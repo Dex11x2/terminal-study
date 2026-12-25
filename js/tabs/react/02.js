@@ -4620,7 +4620,7 @@ export default function Queue() {
           flag: "script",
           deep: {
             why: R`الـ [[<input>]] في الصفحة فيه كلام و focus ومكان المؤشر، والـ component فيه state. لو React غلطت في «ده نفس الصف»، كل ده بيروح لحد تاني. والمستخدم بيشوفها «البيانات اتلخبطت»، ومفيش ولا سطر أحمر.`,
-            how: R`بعد كل رسمة React بتقارن أولاد الـ [[<ul>]] القدام بالجداد. اللي ليه نفس الـ [[key]] ونفس النوع بتعتبره هو هو: بتسيب عنصره وذاكرته وتحدّث الـ props. اللي مفتاحه اختفى بتشيله، والمفتاح الجديد بتعمله من الأول. ومن غير key بتقارن بالترتيب.`,
+            how: R`بعد كل رسمة React بتقارن أولاد الـ [[<ul>]] القدام بالجداد. اللي ليه نفس الـ [[key]] ونفس النوع بتعتبره هو هو: بتسيب عنصره وذاكرته وتحدّث الـ props. اللي مفتاحه اختفى بتشيله، والمفتاح الجديد بتعمله من الأول. ومن غير key بتقارن بالترتيب: الأول بالأول، والتاني بالتاني.`,
             when: R`أي حاجة راجعة من [[map]]. رقم الترتيب مقبول لو القايمة ثابتة: مبيتضافش في نصها ولا بيتشال ولا بتترتب.`,
             mistakes: R`[[key={index}]] عشان التحذير يسكت: بيسكت والمشكلة فاضلة (المشكلة فوق). و key بيتعمل وقت الرسم (قسم ٢). وتقرا [[key]] جوه الـ component (قسم ٤). وتحط الـ key جوه، والعنصر اللي راجع من [[map]] من غيره.`
           },
@@ -5867,7 +5867,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`القوايم هي أغلب التطبيق: حجوزات، وخدمات، ورسايل. وكل واحدة عليها نفس الخمس عمليات. لما تكتبهم بنفس الشكل كل مرة، مش بتفكر فيهم تاني، والشاشة بتتحدّث كل مرة.`,
-            how: R`[[map]] و [[filter]] بيرجّعوا array جديدة، بس العناصر اللي متغيرتش **نفس الـ objects**. فالمتغيّر بس هو اللي اتعمل من جديد، والباقي متشارك بين القديمة والجديدة. ده رخيص حتى مع قايمة كبيرة، ومأمون طول ما محدش بيعدّل جوه عنصر موجود.`,
+            how: R`[[map]] و [[filter]] بيرجّعوا array جديدة، بس العناصر اللي متغيرتش **نفس الـ objects**. فالمتغيّر بس هو اللي اتعمل من جديد، والباقي متشارك بين القديمة والجديدة. ده رخيص حتى مع قايمة كبيرة، ومأمون طول ما محدش بيعدّل جوه عنصر موجود من قبل كده.`,
             when: R`أي تعديل على array جاية من [[useState]] أو من props. جوه دالة، array لسه عاملها بنفسك [[push]] و [[sort]] عليها عادي.`,
             mistakes: R`[[list.sort()]] وقت الرسم: بيرتّب الـ state نفسها (المشكلة فوق). و [[splice]] بدل [[slice]] (قسم ١). و [[[...list] ]] وبعدها [[copy[0].done = true]]: الـ array جديدة والعنصر قديم (قسم ٥).`
           },
@@ -6510,6 +6510,1084 @@ export default function App() {
           ],
           sol: R`«فضّي»: [[setQueue([])]]. و«الأخير الأول»: [[setQueue(queue.toReversed())]]، ومرتين ورا بعض بيرجّعوا الترتيب زي ما كان. لو كتبتها [[queue.reverse(); setQueue(queue)]] الشاشة مش هتتحرك أصلًا: نفس الـ array.`,
           ref: [{ t: "React: Updating Arrays in State", url: "https://react.dev/learn/updating-arrays-in-state" }, { t: "MDN: Array.prototype.toSorted", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted" }]
+        },
+        {
+          cmd: "immer",
+          title: "useImmer: اكتب كأنك بتعدّل، وخد نسخة جديدة",
+          learn: R`تعدّل object متداخل أو array بسطر واحد بـ [[useImmer]]، وتعرف إيه اللي بيحصل من وراك، والغلطتين اللي بيقابلوا أي حد أول مرة، وإمتى متحتاجهاش.`,
+          out: R`نفس التعديل مكتوب مرتين: ٨ سطور spread، وسطرين draft، والنتيجة واحدة.`,
+          pre: [{ to: "react/immutable updates", why: R`اللي Immer بيعمله بدالك` }, { to: "react/arrays في الـ state", why: R`نفس الشكل في array جواها objects` }],
+          desc: R`كل مستوى زيادة في الـ state بيزوّد سطر [[...]] في كل تعديل. **Immer** مكتبة صغيرة بتديك [[draft]]: نسخة شكلها عادي، بتعدّل فيها بـ [[=]] و [[push]] براحتك، وهي بتطلّع الـ object الجديد من غير ما القديم يتلمس. و [[use-immer]] بتلفّها في hook بديل لـ [[useState]].`,
+          example: R`import { useImmer } from 'use-immer'
+
+export default function BranchHours() {
+  const [branch, updateBranch] = useImmer({
+    name: 'عيادة النخيل',
+    rooms: [{ id: 1, hours: { open: 9, close: 14 } }, { id: 2, hours: { open: 15, close: 21 } }],
+  })
+
+  function handleLate(id: number) {
+    updateBranch((draft) => {
+      const room = draft.rooms.find((r) => r.id === id)
+      if (room) room.hours.close += 1
+    })
+  }
+
+  return <button onClick={() => handleLate(2)}>أوضة 2 بتقفل {branch.rooms[1].hours.close}</button>
+}`,
+          try: R`في [[react-lab]] سطّب المكتبة (قسم ١)، وحط المثال في [[src/App.tsx]]، ودوس. بعدين غيّر الدالة لـ [[updateBranch((draft) => (draft.name = 'النخيل'))]] ودوس، واقرا الـ Console.`,
+          flag: "script",
+          deep: {
+            why: R`النسخ المتداخل سليم، بس طويل، وكل مستوى فرصة تنسى فيه [[...]]. لما الكود يبقى «غيّر دي»، الغلطة دي مبيبقاش ليها مكان.`,
+            how: R`الـ [[draft]] عبارة عن Proxy: object بيعترض كل قراية وكتابة. لما تكتب في حتة جواه، Immer بينسخ المستويات اللي في الطريق ليها بس ويكتب في النسخة. ولما دالتك تخلص، بيرجّع النسخة ويقفلها بـ [[Object.freeze]]، والفروع اللي متلمستش بتفضل نفس الـ objects.`,
+            when: R`object جوه array جوه object، أو تعديلات كتير على نفس الشكل. لمستوى واحد الـ spread أقصر من مكتبة. ولو البيانات عميقة أوي، الأول اسأل: ينفع تتبسّط؟`,
+            mistakes: R`[[draft => (draft.x = 1)]]: السهم بيرجّع القيمة، والصفحة بتقع (قسم ٤). وتعدّل في [[branch]] برّه الدالة: مقفول وبيرمي error (قسم ٤). وتستخدم [[draft]] بعد ما الدالة تخلص، زي جوه [[setTimeout]].`
+          },
+          teach: R`## المشكلة: ساعة واحدة، و ٨ سطور
+
+الفرع فيه أوض، وكل أوضة ليها مواعيد. الدكتور هيتأخر ساعة. ده التعديل باللي اتعلمته، وهو سليم ١٠٠٪:
+
+~~~jsx
+setBranch({
+  ...branch,
+  rooms: branch.rooms.map(room =>
+    room.id === 2
+      ? { ...room, hours: { ...room.hours, close: room.hours.close + 1 } }
+      : room
+  ),
+})
+~~~
+
+اللي عايز تقوله «زوّد ساعة قفل أوضة 2». الباقي كله نسخ. وكل واحدة من التلات [[...]] لو نسيتها هتضيّع بيانات.
+
+---
+
+## ١. سطّبها وبدّل سطرين
+
+في [[react-lab]]:
+
+~~~bash
+npm install immer use-immer
+~~~
+
+[[immer]] هي المكتبة، و [[use-immer]] الـ hook. (اتسطّبوا عندنا 11.2.26 و 0.11.0.) وفي الملف:
+
+~~~jsx
+import { useImmer } from 'use-immer'                  // بدل useState
+const [branch, updateBranch] = useImmer(first)        // العادة اسمها update مش set
+~~~
+
+وتقدر تخلط: [[useState]] للرقم والنص، و [[useImmer]] للمتداخل، في نفس الـ component.
+
+---
+
+## ٢. نفس التعديل، ونثبت إن اللي متلمسش هو هو
+
+مكتبات برّه مش متاحة في الصندوق، فالملف التاني نسخة صغيرة كتبناها بنفس الفكرة. **توقّع** قبل ما تدوس: الفرع نفسه جديد؟ والعنوان؟ وأوضة 1؟ وأوضة 2؟
+
+~~~react 130 دوس مرة App.jsx
+import { useImmer } from './use-immer'
+
+const first = {
+  name: 'عيادة النخيل',
+  address: { city: 'المعادي' },
+  rooms: [
+    { id: 1, hours: { open: 9, close: 14 } },
+    { id: 2, hours: { open: 15, close: 21 } },
+  ],
+}
+
+export default function App() {
+  const [branch, updateBranch] = useImmer(first)
+  console.log('جديد؟ الفرع', branch !== first, '| العنوان', branch.address !== first.address,
+    '| أوضة 1', branch.rooms[0] !== first.rooms[0], '| أوضة 2', branch.rooms[1] !== first.rooms[1])
+
+  function handleLate() {
+    updateBranch(draft => {
+      draft.rooms.find(r => r.id === 2).hours.close += 1
+    })
+  }
+
+  return <button onClick={handleLate}>أوضة 2 بتقفل {branch.rooms[1].hours.close}</button>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}
+~~~
+
+~~~text الـ Console بعد دوسة
+جديد؟ الفرع false | العنوان false | أوضة 1 false | أوضة 2 false
+جديد؟ الفرع true | العنوان false | أوضة 1 false | أوضة 2 true
+~~~
+
+بالظبط زي الـ spread المكتوب صح: اللي في الطريق اتنسخ، والعنوان وأوضة 1 نفس الـ objects القديمة. وعدنا نفس التجربة بالمكتبة الحقيقية في مشروع Vite وطلعت نفس الإجابات.
+
+### ومع الـ arrays
+
+جوه الـ draft كل الدوال اللي كانت ممنوعة مسموحة: [[push]] و [[splice]] و [[sort]]، و [[draft[0] = x]].
+
+~~~jsx
+updateQueue(draft => {
+  const i = draft.findIndex(b => b.id === id)
+  const [booking] = draft.splice(i, 1)
+  draft.splice(i + 2, 0, booking)     // أجّله دورين
+})
+~~~
+
+---
+
+## ٣. الـ [[draft]] بيعرف منين؟
+
+مش سحر: JavaScript فيها [[Proxy]]، object بيقعد قدام object تاني ويشوف كل حاجة بتتعمل عليه. ده واحد بيسجّل بس:
+
+~~~react 60 بص على الـ Console App.jsx
+const booking = { name: 'سلمى', hour: 5 }
+
+const spy = new Proxy(booking, {
+  get(target, key) { console.log('قريت', key); return target[key] },
+  set(target, key, value) { console.log('كتبت', key, '=', value); return true },
+})
+
+spy.hour = spy.hour + 1
+console.log('الأصل لسه:', booking.hour)
+
+export default function App() {
+  return null
+}
+~~~
+
+~~~text الـ Console
+قريت hour
+كتبت hour = 6
+الأصل لسه: 5
+~~~
+
+الكتابة اتسجّلت ومحصلتش على الأصل. Immer بيعمل كده لكل مستوى، وبدل ما يطبع بيكتب في نسخة، وفي الآخر يديك object جديد فيه التعديلات.
+
+---
+
+## ٤. غلطتين هيقابلوك
+
+### [Immer] An immer producer returned a new value
+
+~~~jsx
+updateBranch(draft => (draft.name = 'النخيل'))      // السهم بيرجّع 'النخيل'
+~~~
+
+~~~text الـ Console
+Error: [Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.
+~~~
+
+والصفحة بتقع، و TypeScript معترضش. الحل قوسين جسم الدالة: [[draft => { draft.name = 'النخيل' }]].
+
+### Cannot assign to read only property
+
+~~~jsx
+branch.address.city = 'سموحة'        // برّه الـ draft
+~~~
+
+Immer بيقفل اللي بيرجّعه، فالـ mutation اللي كانت صامتة بقت [[TypeError: Cannot assign to read only property 'city']]. دي ميزة: الغلطة بتصرخ من أول مرة. حتى القيمة الابتدائية بتتقفل، جربناها قبل أي تعديل.
+
+---
+
+## الخلاصة
+
+| | [[useState]] و spread | [[useImmer]] |
+|---|---|---|
+| خانة في مستوى واحد | الأقصر، ومن غير مكتبة | [[draft.name = x]] بين قوسين جسم |
+| متداخل أو جوه array | [[...]] لكل مستوى | سطر بيقول التعديل بس |
+| العناصر اللي متلمستش | نفسها لو كتبته صح | نفسها على طول |
+| لو عدّلت برّه بالغلط | صمت، والشاشة واقفة | [[TypeError]] فيه اسم الخانة |`,
+          lines: [
+            R`الـ hook من المكتبة، مش من React.`,
+            R`الـ component اللي ماسك مواعيد الفرع.`,
+            R`زي [[useState]] بالظبط، والدالة اسمها [[update]].`,
+            R`خانة عادية في المستوى الأول.`,
+            R`أوضتين، وكل واحدة جواها مواعيد.`,
+            R`قفلة البيانات الابتدائية بتاعة الفرع.`,
+            R`تأخير أوضة واحدة بالـ id.`,
+            R`الدالة بتاخد [[draft]]، والقوس [[{]] مهم.`,
+            R`دوّر على الأوضة جوه الـ draft نفسه.`,
+            R`عدّل على طول، بعد ما تتأكد إنها موجودة.`,
+            R`قفلة دالة التعديل: Immer بيطلّع النسخة هنا.`,
+            R`قفلة دالة الضغطة.`,
+            R`الشاشة بتقرا من [[branch]] عادي.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**حوّلها:** نفس الشاشة، بس [[handleOpen]] مكتوبة بـ ٣ مستويات spread. اكتبها بـ [[useImmer]] (الملف التاني، متلمسوش). (من قسم ٢)`,
+              done: R`كل دوسة بتبكّر أوضة 1 ساعة، وأوضة 2 زي ما هي.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { useImmer } from './use-immer'
+
+const first = {
+  name: 'عيادة النخيل',
+  rooms: [
+    { id: 1, hours: { open: 9, close: 14 } },
+    { id: 2, hours: { open: 15, close: 21 } },
+  ],
+}
+
+export default function App() {
+  const [branch, setBranch] = useState(first)
+
+  function handleOpen() {
+    // TODO: الأوضة 1 تفتح بدري ساعة
+  }
+
+  return (
+    <main>
+      {branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}
+      <button id="open" onClick={handleOpen}>افتح 1 بدري</button>{' '}
+      <button id="reset" onClick={() => setBranch(first)}>رجّع</button>
+    </main>
+  )
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}`,
+                checks: [
+                  { say: R`دوسة: أوضة 1 بقت [[8 لـ 14]]، وأوضة 2 زي ما هي`, run: R`await click('#open'); const p = $$('main p').map(x => x.textContent); return p.length === 2 && /8 لـ 14/.test(p[0]) && /15 لـ 21/.test(p[1])` },
+                  { say: R`دوستين: [[7]]`, run: R`await click('#open'); await click('#open'); return /7 لـ 14/.test($$('main p')[0].textContent)` },
+                  { say: R`«رجّع» بيرجّع [[9]]: البيانات الأصلية محدش لمسها`, run: R`await click('#open'); if (!/8 لـ/.test($$('main p')[0].textContent)) return false; await click('#reset'); return /9 لـ 14/.test($$('main p')[0].textContent)` }
+                ],
+                bad: [
+                  { why: "التعديل على branch نفسه مش على الـ draft", code: R`import { useImmer } from './use-immer'
+const first = { name: 'عيادة النخيل', rooms: [{ id: 1, hours: { open: 9, close: 14 } }, { id: 2, hours: { open: 15, close: 21 } }] }
+export default function App() {
+  const [branch, updateBranch] = useImmer(first)
+  function handleOpen() {
+    branch.rooms[0].hours.open -= 1
+    updateBranch(branch)
+  }
+  return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => updateBranch(first)}>رجّع</button></main>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` },
+                  { why: "كل الأوض اتعدّلت", code: R`import { useImmer } from './use-immer'
+const first = { name: 'عيادة النخيل', rooms: [{ id: 1, hours: { open: 9, close: 14 } }, { id: 2, hours: { open: 15, close: 21 } }] }
+export default function App() {
+  const [branch, updateBranch] = useImmer(first)
+  function handleOpen() {
+    updateBranch(draft => { for (const r of draft.rooms) r.hours.open -= 1 })
+  }
+  return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => updateBranch(first)}>رجّع</button></main>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { produce } from './use-immer'
+const first = { name: 'عيادة النخيل', rooms: [{ id: 1, hours: { open: 9, close: 14 } }, { id: 2, hours: { open: 15, close: 21 } }] }
+export default function App() {
+  const [branch, setBranch] = useState(first)
+  const handleOpen = () => setBranch(produce(branch, draft => { draft.rooms[0].hours.open-- }))
+  return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => setBranch(first)}>رجّع</button></main>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}`] },
+              sol: R`~~~react 130 App.jsx
+import { useImmer } from './use-immer'
+
+const first = {
+  name: 'عيادة النخيل',
+  rooms: [
+    { id: 1, hours: { open: 9, close: 14 } },
+    { id: 2, hours: { open: 15, close: 21 } },
+  ],
+}
+
+export default function App() {
+  const [branch, updateBranch] = useImmer(first)
+
+  function handleOpen() {
+    updateBranch(draft => {
+      const room = draft.rooms.find(r => r.id === 1)
+      room.hours.open -= 1
+    })
+  }
+
+  return (
+    <main>
+      {branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}
+      <button id="open" onClick={handleOpen}>افتح 1 بدري</button>{' '}
+      <button id="reset" onClick={() => updateBranch(first)}>رجّع</button>
+    </main>
+  )
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}
+~~~
+
+- [[updateBranch]] بتقبل الاتنين: دالة بتعدّل في [[draft]]، أو قيمة جديدة كاملة زي «رجّع».
+- **الغلطة:** تعدّل [[branch.rooms[0].hours.open]]. ده الأصل مش الـ draft، وهو مقفول، فالضغطة بترمي [[Cannot assign to read only property]].` },
+            { lvl: "تطبيق", t: R`**طابور بالـ draft:** ٣ عمليات فاضية. «ضيف» حجز «نور» في الآخر، و«وصل» يعلّم على أول واحد لسه موصلش، و«شيل الأول». اكتبهم بـ [[updateQueue]] من غير [[...]] ولا [[map]]. (من «ومع الـ arrays»)`,
+              done: R`التلات عمليات شغالين ورا بعض، والقايمة الفاضية مبتوقّعش الصفحة.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useImmer } from './use-immer'
+
+export default function App() {
+  const [queue, updateQueue] = useImmer([
+    { id: 1, name: 'سلمى', arrived: false },
+    { id: 2, name: 'كريم', arrived: false },
+  ])
+
+  function handleAdd() {}
+  function handleArrive() {}
+  function handleRemove() {}
+
+  return (
+    <main>
+      <button id="add" onClick={handleAdd}>ضيف</button>{' '}
+      <button id="arrive" onClick={handleArrive}>وصل</button>{' '}
+      <button id="remove" onClick={handleRemove}>شيل الأول</button>
+      <ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol>
+    </main>
+  )
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}`,
+                checks: [
+                  { say: R`«ضيف» مرتين: ٤ حجوزات، والـ Console نضيف`, run: R`await click('#add'); await click('#add'); const l = $$('li').map(x => x.textContent); return l.length === 4 && l[2].includes('نور') && logs('error').length === 0` },
+                  { say: R`«وصل» مرتين: سلمى وبعدها كريم`, run: R`await click('#arrive'); if ($$('li').map(x => x.textContent.includes('✓')).join() !== 'true,false') return false; await click('#arrive'); return $$('li').map(x => x.textContent.includes('✓')).join() === 'true,true'` },
+                  { say: R`«شيل الأول»: كريم بقى الأول`, run: R`await click('#remove'); return $$('li').length === 1 && $$('li')[0].textContent.includes('كريم')` },
+                  { say: R`«وصل» و«شيل» على قايمة فاضية: الصفحة سليمة، و«ضيف» بيشتغل`, run: R`for (let i = 0; i < 3; i++) await click('#remove'); await click('#arrive'); if ($$('li').length !== 0) return false; await click('#add'); return $$('li').length === 1` }
+                ],
+                bad: [
+                  { why: "find من غير ما تتأكد إنها لقت حد", code: R`import { useImmer } from './use-immer'
+export default function App() {
+  const [queue, updateQueue] = useImmer([{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }])
+  const handleAdd = () => updateQueue(draft => { draft.push({ id: crypto.randomUUID(), name: 'نور', arrived: false }) })
+  const handleArrive = () => updateQueue(draft => { draft.find(b => !b.arrived).arrived = true })
+  const handleRemove = () => updateQueue(draft => { draft.shift() })
+  return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` },
+                  { why: "id من الطول: بيتكرر بعد الشيل", code: R`import { useImmer } from './use-immer'
+export default function App() {
+  const [queue, updateQueue] = useImmer([{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }])
+  const handleAdd = () => updateQueue(draft => { draft.push({ id: 3, name: 'نور', arrived: false }) })
+  const handleArrive = () => updateQueue(draft => { const b = draft.find(x => !x.arrived); if (b) b.arrived = true })
+  const handleRemove = () => updateQueue(draft => { draft.shift() })
+  return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` }
+                ],
+                also: [R`import { useImmer } from './use-immer'
+export default function App() {
+  const [queue, updateQueue] = useImmer([{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }])
+  function handleAdd() {
+    const id = crypto.randomUUID()
+    updateQueue(draft => { draft[draft.length] = { id, name: 'نور', arrived: false } })
+  }
+  function handleArrive() {
+    const i = queue.findIndex(b => !b.arrived)
+    if (i >= 0) updateQueue(draft => { draft[i].arrived = true })
+  }
+  function handleRemove() { updateQueue(draft => { draft.splice(0, 1) }) }
+  return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}`] },
+              sol: R`~~~react 190 App.jsx
+import { useImmer } from './use-immer'
+
+export default function App() {
+  const [queue, updateQueue] = useImmer([
+    { id: 1, name: 'سلمى', arrived: false },
+    { id: 2, name: 'كريم', arrived: false },
+  ])
+
+  function handleAdd() {
+    const id = crypto.randomUUID()
+    updateQueue(draft => {
+      draft.push({ id, name: 'نور', arrived: false })
+    })
+  }
+
+  function handleArrive() {
+    updateQueue(draft => {
+      const booking = draft.find(b => !b.arrived)
+      if (booking) booking.arrived = true
+    })
+  }
+
+  function handleRemove() {
+    updateQueue(draft => {
+      draft.shift()
+    })
+  }
+
+  return (
+    <main>
+      <button id="add" onClick={handleAdd}>ضيف</button>{' '}
+      <button id="arrive" onClick={handleArrive}>وصل</button>{' '}
+      <button id="remove" onClick={handleRemove}>شيل الأول</button>
+      <ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol>
+    </main>
+  )
+}
+//// use-immer.js
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  const draft = draftOf(base, () => {})
+  change(draft)
+  return done.get(draft)()
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}
+~~~
+
+- الـ id اتعمل **برّه** الـ updater. لسه نفس قاعدة درس «setState»: في التطوير الـ updater بيتنادى مرتين.
+- [[if (booking)]] لازمة: [[find]] بترجّع [[undefined]] لو الكل وصل.
+- القوسين [[{ }]] حوالين [[draft.shift()]] عن قصد: من غيرهم السهم بيرجّع العنصر اللي اتشال، و Immer الحقيقي بيوقّع الصفحة.` },
+            { lvl: "سريع", t: R`**شخّص:** تلات تعديلات من زمايلك مع [[use-immer]] الحقيقية. لكل واحد: هيشتغل؟ ولو لأ، إيه اللي هيظهر؟ وصلّحه. (من قسم ٤)
+
+~~~jsx
+updateBranch(draft => (draft.name = 'النخيل'))                         // ١
+updateBranch(draft => { draft.rooms.push({ id: 3, hours: {} }) })      // ٢
+setTimeout(() => { branch.name = 'النخيل' }, 1000)                     // ٣
+~~~`,
+              done: R`٣ أحكام، وسطرين متصلّحين.`,
+              sol: R`~~~text اتجرّبوا في مشروع Vite بـ use-immer 0.11.0
+١ لأ    [Immer] An immer producer returned a new value *and* modified its draft.  والصفحة بتقع
+٢ آه    أوضة جديدة، و branch.address لسه نفس الـ object
+٣ لأ    TypeError: Cannot assign to read only property 'name'  والصفحة فاضلة شغالة
+~~~
+
+~~~jsx
+updateBranch(draft => { draft.name = 'النخيل' })                                    // ١
+setTimeout(() => updateBranch(draft => { draft.name = 'النخيل' }), 1000)            // ٣
+~~~
+
+- **١:** أقصر تصليح قوسين. الـ error طلع وقت **الرسم**، فالصفحة كلها اختفت.
+- **٣:** الـ error في timer، فالصفحة فضلت. ومن غير Immer نفس السطر كان هيعدّي في صمت.` }
+          ],
+          sol: R`أول دوسة: 22. وبعد التغيير الصفحة بتقع بـ [[[Immer] An immer producer returned a new value *and* modified its draft]]: القوسين العاديين خلّوا السهم يرجّع [['النخيل']]. رجّعها [[{ draft.name = 'النخيل' }]].
+
+وبعد ما تخلّص تجربة، ممكن تشيلها من [[react-lab]]: [[npm uninstall immer use-immer]].`,
+          ref: [{ t: "React: Write concise update logic with Immer", url: "https://react.dev/learn/updating-objects-in-state#write-concise-update-logic-with-immer" }, { t: "use-immer على GitHub", url: "https://github.com/immerjs/use-immer" }]
         }
       ]
     }
