@@ -8473,7 +8473,7 @@ const onStart = useEffectEvent(() => connect(room, showMessage))
 useEffect(() => {
   const close = onStart()
   return () => close()
-}, []) // ✗ والخط واقف على النخيل
+}, []) // ✗ الخط واقف على النخيل
 ~~~
 
 الـ lint مبيشتكيش، والشاشة تقول «شات ورد» والرسايل من النخيل. ارجع لسؤال قسم ١: [[room]] بتعيد الشغل، فمكانها الـ effect والـ array.
