@@ -3322,6 +3322,8 @@ afterEach(cleanup)
 
 [[setup.ts]] بيشتغل قبل كل ملف اختبار. أول سطر بيعلّم [[expect]] الكلام الجديد، وآخر سطر بيمسح الشاشة بعد كل اختبار. وفي [[package.json]] جوه [[scripts]]: [["test": "vitest",]].
 
+Testing Library نفسها مبتشغّلش اختبارات. اللي بيشغّلها هنا Vitest، ونفس الكود شغال مع Jest لو شغلك عليه.
+
 ### نسيت حتة؟ دي رسالتها
 
 | الرسالة | الناقص |
@@ -3415,18 +3417,38 @@ Received element is not disabled:
 
 زوّد [[className="number"]] على الـ [[<p>]]، واختبار تالت بيلاقيه بيها:
 
-~~~tsx
-const { container } = render(<QueueCounter start={3} />)
-expect(container.querySelector('.number')?.textContent).toBe('في الطابور: 3')
+~~~tsx في آخر ملف الاختبار
+it('العدد مكتوب', () => {
+  const { container } = render(<QueueCounter start={3} />)
+
+  expect(container.querySelector('.number')?.textContent).toBe('في الطابور: 3')
+})
 ~~~
 
-ودلوقتي رتّب الـ component من جوه، والشاشة زي ما هي. توقّع: مين هيقع؟
+ودلوقتي رتّب الـ component من جوه، والشاشة زي ما هي. الأول الـ state تبقى object:
 
-~~~tsx بعد الترتيب
-const [desk, setDesk] = useState({ waiting: start, called: 0 })
-// وفي الـ JSX
-<p className="count">في الطابور: {desk.waiting}</p>
+~~~tsx src/QueueCounter.tsx
+import { useState } from 'react'
+
+export default function QueueCounter({ start = 0 }: { start?: number }) {
+  const [desk, setDesk] = useState({ waiting: start, called: 0 })
+
+  return (
+    <section>
+      <p className="number">في الطابور: {desk.waiting}</p>
+      <button onClick={() => setDesk({ ...desk, waiting: desk.waiting + 1 })}>واحد وصل</button>
+      <button
+        disabled={desk.waiting === 0}
+        onClick={() => setDesk({ waiting: desk.waiting - 1, called: desk.called + 1 })}
+      >
+        نادي اللي بعده
+      </button>
+    </section>
+  )
+}
 ~~~
+
+التلاتة لسه خضر: محدش فيهم بيبص على الـ state. وبعدها غيّر اسم الـ class بس، من [[number]] لـ [[count]]. توقّع: مين هيقع؟
 
 ~~~text npm test
  ✓ «نادي اللي بعده» بينقّص واحد
@@ -3435,7 +3457,7 @@ const [desk, setDesk] = useState({ waiting: start, called: 0 })
    AssertionError: expected undefined to be 'في الطابور: 3'
 ~~~
 
-الاختبارين بتوعنا محسّوش بحاجة، والتالت وقع والصفحة سليمة. اختبار مربوط بتفاصيل الكود بيقع مع كل ترتيب، فالناس بتبطّل تصدّقه.
+وقع من اسم الـ class، والصفحة سليمة ومحدش شاف فرق. اختبار مربوط بتفاصيل الكود بيقع مع كل ترتيب، فالناس بتبطّل تصدّقه. امسح الاختبار التالت وكمّل بالاتنين.
 
 عشان كده المكتبة مبتدّيكش الـ state ولا الـ component نفسه. بتدّيك عناصر الصفحة بس، وتلاقيها باللي المستخدم شايفه: اسم الزرار، والـ label، والكلام. والمبدأ عندهم في سطر:
 
@@ -3469,16 +3491,36 @@ export default function BookingName({ isSending = false, onBook }: BookingNamePr
 }
 ~~~
 
-محدش هيعرف يحجز. ونفس الاختبار مكتوب بطريقتين:
+محدش هيعرف يحجز. احفظه في [[src/BookingName.tsx]]، وجنبه نفس الاختبار بطريقتين:
 
-~~~tsx
-fireEvent.change(screen.getByLabelText('الاسم'), { target: { value: 'منى' } })
-await user.type(screen.getByLabelText('الاسم'), 'منى')
+~~~tsx src/BookingName.test.tsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import BookingName from './BookingName'
+
+it('الاسم بيتكتب (fireEvent)', () => {
+  render(<BookingName />)
+
+  fireEvent.change(screen.getByLabelText('الاسم'), { target: { value: 'منى' } })
+
+  expect(screen.getByText('الحجز باسم: منى')).toBeInTheDocument()
+})
+
+it('الاسم بيتكتب (user-event)', async () => {
+  const user = userEvent.setup()
+  render(<BookingName />)
+
+  await user.type(screen.getByLabelText('الاسم'), 'منى')
+
+  expect(screen.getByText('الحجز باسم: منى')).toBeInTheDocument()
+})
 ~~~
 
 ~~~text npm test
- ✓ الاسم بيتكتب (fireEvent) 81ms
- × الاسم بيتكتب (user-event) 171ms
+ ✓ الاسم بيتكتب (fireEvent) 62ms
+ × الاسم بيتكتب (user-event) 177ms
+   Unable to find an element with the text: الحجز باسم: منى
 ~~~
 
 [[fireEvent]] بيبعت event واحد على أي عنصر، من غير ما يسأل المتصفح كان هيسمح ولا لأ. و [[user-event]] بيعمل اللي إنسان بيعمله. سجّلنا دوسة واحدة بالاتنين:
@@ -3504,28 +3546,41 @@ export default function DoctorPhoto({ name, src }: { name: string; src: string }
 }
 ~~~
 
-~~~tsx
-render(<DoctorPhoto name="د. سلمى" src="/salma.jpg" />)
-fireEvent.error(screen.getByRole('img', { name: 'د. سلمى' }))
-expect(screen.getByText('د. سلمى (من غير صورة)')).toBeInTheDocument()
+~~~tsx src/DoctorPhoto.test.tsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import DoctorPhoto from './DoctorPhoto'
+
+it('الصورة وقعت: الاسم لسه باين', () => {
+  render(<DoctorPhoto name="د. سلمى" src="/salma.jpg" />)
+
+  fireEvent.error(screen.getByRole('img', { name: 'د. سلمى' }))
+
+  expect(screen.getByText('د. سلمى (من غير صورة)')).toBeInTheDocument()
+})
 ~~~
 
 ---
 
 ## ٦. component بيبلّغ أبوه
 
-صلّح [[disabled={isSending}]] الأول. ومفيش أب في الاختبار، فابعت [[vi.fn()]] مكان دالته، واسألها اتنادت كام مرة وبإيه:
+صلّح [[disabled={isSending}]] الأول. ومفيش أب في الاختبار، فابعت [[vi.fn()]] مكان دالته، واسألها اتنادت كام مرة وبإيه. زوّد [[vi]] على [[import { expect, it } from 'vitest']]، وده في آخر [[BookingName.test.tsx]]:
 
-~~~tsx
-const onBook = vi.fn()
-render(<BookingName onBook={onBook} />)
+~~~tsx في آخر الملف
+it('الأب بيوصله الاسم من غير مسافات', async () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingName onBook={onBook} />)
 
-await user.type(screen.getByLabelText('الاسم'), ' منى ')
-await user.click(screen.getByRole('button', { name: 'احجز' }))
+  await user.type(screen.getByLabelText('الاسم'), ' منى ')
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
 
-expect(onBook).toHaveBeenCalledTimes(1)
-expect(onBook).toHaveBeenCalledWith('منى')
+  expect(onBook).toHaveBeenCalledTimes(1)
+  expect(onBook).toHaveBeenCalledWith('منى')
+})
 ~~~
+
+[[Tests  3 passed (3)]] في الملف ده.
 
 ---
 
@@ -3544,6 +3599,43 @@ expect(onBook).toHaveBeenCalledWith('منى')
 
 ## للرجوع: باقي الأدوات
 
+### أول سطرين في دالة
+
+لو كل اختبار بيبدأ بنفس السطرين، الوثائق بتقترح دالة ترجّع الاتنين:
+
+~~~tsx
+import type { ReactNode } from 'react'
+
+function setup(jsx: ReactNode) {
+  return { user: userEvent.setup(), ...render(jsx) }
+}
+
+// وفي الاختبار
+const { user } = setup(<QueueCounter start={3} />)
+~~~
+
+ومتحطش [[render]] ولا [[userEvent.setup()]] في [[beforeEach]]: اللي بيقرا الاختبار مش هيشوف إيه اللي مرسوم قدامه.
+
+### اختيارات [[setup()]]، والحافظة
+
+| الكتابة | بتعمل |
+|---|---|
+| [[userEvent.setup({ delay: 50 })]] | بيستنى 50ms بين كل حرف والتاني، زي حد كتابته بطيئة. الأصل 0 |
+| [[userEvent.setup({ skipHover: true })]] | الدوسة من غير ما الماوس يعدّي على العنصر الأول |
+| [[userEvent.setup({ pointerEventsCheck: 0 })]] | بيدوس حتى على [[pointer-events: none]] |
+
+و [[setup()]] بتبدّل [[navigator.clipboard]] بحافظة وهمية: [[await user.copy()]] وبعدها [[await navigator.clipboard.readText()]] بترجّع اللي اتنسخ، وحافظة جهازك محدش لمسها. الباقي في درس «user-event».
+
+### [[user-event]] بيمنع إيه؟
+
+| العنصر | الدوسة |
+|---|---|
+| [[disabled]] | ولا حاجة بتحصل |
+| [[style]] فيه [[pointer-events: none]] | بيرمي [[Unable to perform pointer interaction]] |
+| [[hidden]] أو [[display: none]]، واتلقى بـ [[getByText]] | **بتشتغل**، مع إن مفيش إنسان يقدر |
+
+آخر صف بيتمنع من الأول لو دوّرت بـ [[getByRole]]: مش بتلاقي المستخبي.
+
 ### [[fireEvent]] و [[createEvent]] بالتفصيل
 
 | الكتابة | لإيه |
@@ -3561,7 +3653,13 @@ expect(onBook).toHaveBeenCalledWith('منى')
 
 ### إرسال فورم في jsdom
 
-[[Not implemented: HTMLFormElement's requestSubmit() method]] معناها فورم اتبعت ومحدش نادى [[e.preventDefault()]]. الـ [[onSubmit]] اشتغلت، و jsdom وقف عند الانتقال لصفحة تانية لأنه مبيعملوش.
+[[Not implemented: HTMLFormElement's requestSubmit() method]] معناها فورم اتبعت ومحدش نادى [[e.preventDefault()]]. الـ [[onSubmit]] اشتغلت، و jsdom وقف عند الانتقال لصفحة تانية لأنه مبيعملوش. والاختبار بيفضل أخضر، وفي المتصفح الصفحة بتتحمّل من الأول. اللي بيمسكها:
+
+~~~tsx
+expect(fireEvent.submit(screen.getByLabelText('الاسم'))).toBe(false)
+~~~
+
+[[fireEvent]] بترجّع [[false]] لو حد نادى [[preventDefault]] على الـ event.
 
 ### كلام [[jest-dom]] لـ [[expect]]
 
@@ -3707,10 +3805,10 @@ export default function DaySlots({ slots }: { slots: string[] }) {
   )
 }`,
                 checks: [
-                  { say: R`المواعيد مش في الصفحة أول ما تفتح، ومفيش غير زرار اسمه «اعرض المواعيد»`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); return !text().includes('3 العصر') && !!named('اعرض المواعيد') && !named('اخفي المواعيد')` },
-                  { say: R`دوسة بتعرض كل المواعيد اللي في [[slots]]، أي [[slots]]`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); const d = await render('DaySlots', { slots: ['7 بالليل', '9 بالليل'] }); const b = [...d.querySelectorAll('button, [role="button"]')][0]; if (!b) return false; await click(b); return d.textContent.includes('7 بالليل') && d.textContent.includes('9 بالليل')` },
-                  { say: R`بعدها اسمه بقى «اخفي المواعيد»، ودوسة عليه بتشيلهم وبترجّع الاسم`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); if (!named('اعرض المواعيد')) return false; await click(named('اعرض المواعيد')); if (!named('اخفي المواعيد')) return false; await click(named('اخفي المواعيد')); return !text().includes('3 العصر') && !!named('اعرض المواعيد')` },
-                  { say: R`الكيبورد بيوصل للزرار، و Enter بيدوسه`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); const b = named('اعرض المواعيد'); if (!b || b.tabIndex < 0) return false; await press(b, 'Enter'); return text().includes('3 العصر')` }
+                  { say: R`المواعيد مش في الصفحة أول ما تفتح، ومفيش غير زرار اسمه «اعرض المواعيد»`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-label') || (n.tagName === 'INPUT' ? n.value : '') || [...n.childNodes].map(nm).join(''); const named = n => $$('button, [role="button"], input[type="button"]').find(b => nm(b).replace(/\s+/g, ' ').trim() === n); return !text().includes('3 العصر') && !!named('اعرض المواعيد') && !named('اخفي المواعيد')` },
+                  { say: R`دوسة بتعرض كل المواعيد اللي في [[slots]]، أي [[slots]]`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-label') || (n.tagName === 'INPUT' ? n.value : '') || [...n.childNodes].map(nm).join(''); const named = n => $$('button, [role="button"], input[type="button"]').find(b => nm(b).replace(/\s+/g, ' ').trim() === n); const d = await render('DaySlots', { slots: ['7 بالليل', '9 بالليل'] }); const b = d.querySelector('button, [role="button"], input[type="button"]'); if (!b) return false; await click(b); return d.textContent.includes('7 بالليل') && d.textContent.includes('9 بالليل')` },
+                  { say: R`بعدها اسمه بقى «اخفي المواعيد»، ودوسة عليه بتشيلهم وبترجّع الاسم`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-label') || (n.tagName === 'INPUT' ? n.value : '') || [...n.childNodes].map(nm).join(''); const named = n => $$('button, [role="button"], input[type="button"]').find(b => nm(b).replace(/\s+/g, ' ').trim() === n); if (!named('اعرض المواعيد')) return false; await click(named('اعرض المواعيد')); if (!named('اخفي المواعيد')) return false; await click(named('اخفي المواعيد')); return !text().includes('3 العصر') && !!named('اعرض المواعيد')` },
+                  { say: R`الكيبورد بيوصل للزرار، و Enter بيدوسه، والمسافة كمان`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-label') || (n.tagName === 'INPUT' ? n.value : '') || [...n.childNodes].map(nm).join(''); const named = n => $$('button, [role="button"], input[type="button"]').find(b => nm(b).replace(/\s+/g, ' ').trim() === n); const b = named('اعرض المواعيد'); if (!b || b.tabIndex < 0) return false; const hit = (b, k) => b.tagName === 'INPUT' ? click(b) : press(b, k); await hit(b, 'Enter'); const opened = text().includes('3 العصر'); const c = named('اخفي المواعيد'); if (!c) return false; await hit(c, ' '); return opened && !text().includes('3 العصر')` }
                 ],
                 bad: [
                   { why: "role على الـ div بيرضي getByRole بس، والكيبورد لسه مبيوصلش", code: R`import DaySlots from './DaySlots'
@@ -3907,6 +4005,62 @@ export default function DaySlots({ slots }: { slots: string[] }) {
       )}
     </section>
   )
+}`,
+                  R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}><span aria-hidden="true">▾</span> {isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</button>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}`,
+                  R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <input type="button" onClick={() => setIsOpen(!isOpen)} value={isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'} />
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 }`]
               },
               sol: R`~~~react 170 الحل App.tsx
@@ -3977,8 +4131,9 @@ export default function SeatCounter({ seats }: { seats: number }) {
 | أ | [[disabled={free === 0}]] | [[disabled={false}]] |
 | ب | [[free === 0 ? 'اتملى']] | [[free <= 1 ? 'اتملى']] |
 | ج | [[disabled={free === seats}]] | امسحها |
-| د | [[setFree(free + 1)]] | [[setFree(free)]] |`,
-              done: R`أخضر على السليم، وأحمر على أ و ب و ج و د. لو واحدة فضلت خضرا، اختبارك فيه خُرم.`,
+| د | [[setFree(free + 1)]] | [[setFree(free)]] |
+| هـ | [[setFree(free + 1)]] | [[setFree(seats)]] |`,
+              done: R`أخضر على السليم، وأحمر على الخمسة. لو واحدة فضلت خضرا، اختبارك فيه خُرم.`,
               sol: R`~~~tsx src/SeatCounter.test.tsx
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -4014,8 +4169,12 @@ it('الرجوع بيزوّد، وبيقف عند العدد الأصلي', asyn
   expect(giveBack).toBeDisabled()
 
   await user.click(screen.getByRole('button', { name: 'احجز مكان' }))
-  await user.click(giveBack)
+  await user.click(screen.getByRole('button', { name: 'احجز مكان' }))
 
+  await user.click(giveBack)
+  expect(screen.getByText('فاضل 1')).toBeInTheDocument()
+
+  await user.click(giveBack)
   expect(screen.getByText('فاضل 2')).toBeInTheDocument()
   expect(giveBack).toBeDisabled()
 })
@@ -4024,12 +4183,13 @@ it('الرجوع بيزوّد، وبيقف عند العدد الأصلي', asyn
 ~~~text اتشغّل على كل نسخة
 السليم  3 passed
 أ       1 failed   بيعد لحد آخر مكان، وبعدها «اتملى» والحجز مقفول
-ب       1 failed   نفس الاختبار، عند «فاضل 1»
+ب       2 failed   نفس الاختبار عند «فاضل 1»، واختبار الرجوع
 ج       1 failed   الرجوع بيزوّد، وبيقف عند العدد الأصلي
-د       1 failed   نفس الاختبار، عند «فاضل 2»
+د       1 failed   نفس الاختبار، عند أول «فاضل 1»
+هـ      1 failed   نفس الاختبار، ونفس السطر: رجع لـ 2 مرة واحدة
 ~~~
 
-**الغلطة الشائعة:** حصلت معانا. كتبنا اختبار «اتملى» بـ [[seats={1}]] «عشان أسرع»: دوسة واحدة واتملى. كسرة **ب** عدّت من تحته خضرا، لأن العدد عمره ما وقف على 1. الأرقام الصغيرة قوي بتخبّي أغلاط الحدود: ابدأ من 2، وبص على الشاشة قبل الحد وبعده.
+**الغلطة الشائعة:** حصلت معانا. كتبنا اختبار «اتملى» بـ [[seats={1}]] «عشان أسرع»: دوسة واحدة واتملى. كسرة **ب** عدّت من تحته خضرا، لأن العدد عمره ما وقف على 1. الأرقام الصغيرة قوي بتخبّي أغلاط الحدود: ابدأ من 2، وبص على الشاشة قبل الحد وبعده. ونفس الفخ في الرجوع: احجز مرة ورجّع مرة، و«رجّع مكان» و«ارجع للأول» شكلهم واحد. عشان كده حجزنا اتنين قبل ما نرجّع.
 
 و [[giveBack]] اتلقت مرة واتستخدمت مرتين: React بتغيّر نفس العنصر، فالمتغير لسه شايفه.` },
             { lvl: "تطبيق", t: R`**اختبارين بيكدبوا:** الاتنين خضر. والـ component ده بيحجز من غير اسم، وبيبعت المسافات. لاقي كل اختبار بيكدب ليه، وصلّح **الاختبارات** الأول لحد ما يبقوا حُمر، وبعدها الـ component. (من قسم ٣ و ٥ و ٦)
@@ -4170,9 +4330,10 @@ it('كل تغيير بيوصل للأب مرة، بالعدد الجديد', asy
   expect(onPick).not.toHaveBeenCalled()
 
   await user.click(screen.getByRole('button', { name: 'زوّد' }))
+  await user.click(screen.getByRole('button', { name: 'زوّد' }))
   await user.click(screen.getByRole('button', { name: 'نقّص' }))
 
-  expect(onPick.mock.calls).toEqual([[2], [1]])
+  expect(onPick.mock.calls).toEqual([[2], [3], [2]])
 })
 ~~~`,
               done: R`الشروط كلها ✓. وفي [[react-lab]]: [[Tests  3 passed (3)]].`,
@@ -4520,7 +4681,7 @@ export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
 **الغلطة الشائعة:** [[setPeople(people + 1)]] وبعدها [[onPick(people)]]. [[people]] في السطر التاني لسه القديمة (درس «setState»)، والاختبار التالت بيقع:
 
 ~~~text
-expected [ [ 1 ], [ 2 ] ] to deeply equal [ [ 2 ], [ 1 ] ]
+expected [ [ 1 ], [ 2 ], [ 3 ] ] to deeply equal [ [ 2 ], [ 3 ], [ 2 ] ]
 ~~~` }
           ],
           sol: R`الأول بس بيقع: [[Unable to find an element with the text: في الطابور: 2]]، والصفحة المطبوعة فيها «مستنيين». التاني مبيقراش الكلام ده.
@@ -4734,7 +4895,7 @@ Found a label with the text of: الاسم, however no form control was found as
 
 ### [[getByText]]
 
-للكلام اللي مش زرار ولا خانة: [[getByText('قدّامك 4')]]. بتقارن نص العنصر كله، بالتشكيل: [['قدامك 4']] من غير شدّة ملقتوش. وكلام جزء منه جوه [[<strong>]] مش نص واحد، فمش هتلاقيه كله.
+للكلام اللي مش زرار ولا خانة: [[getByText('قدّامك 4')]]. بتقارن نص العنصر كله، بالتشكيل: [['قدامك 4']] من غير شدّة ملقتوش. وكلام جزء منه جوه [[<strong>]] مش نص واحد، فمش هتلاقيه كله. ساعتها امسك العنصر بالـ role، واسأل عن كلامه: [[expect(screen.getByRole('paragraph')).toHaveTextContent('قدّامك 4')]] بتجمّع الحتت.
 
 ### [[getByDisplayValue]]
 
@@ -4742,7 +4903,7 @@ Found a label with the text of: الاسم, however no form control was found as
 
 ### [[getByAltText]]
 
-[[getByAltText('د. سلمى')]] للصور. و [[getByRole('img', { name })]] بتلاقيها كمان.
+[[getByAltText('د. سلمى')]] للصور، ولأي عنصر بياخد [[alt]] زي [[<area>]] و [[<input type="image">]]. و [[getByRole('img', { name })]] بتلاقيها كمان.
 
 ### [[getByTitle]]
 
@@ -4756,7 +4917,49 @@ Found a label with the text of: الاسم, however no form control was found as
 
 ## ٤. نفس الزرار بـ ٥ طرق: مين يقع؟
 
-زرار «الغي حجز عمر» قبله زرار «اطبع»، وعليه [[className="danger"]] و [[data-testid="cancel"]]. وعدّلنا الـ component ٤ مرات. توقّع كل خانة قبل ما تكمّل:
+جرّبها بإيدك. الزرار اسمه هو كلامه، من غير [[aria-label]]:
+
+~~~tsx src/CancelRow.tsx
+export default function CancelRow({ onCancel }: { onCancel: () => void }) {
+  return (
+    <p>
+      <button>اطبع</button>
+      <button className="danger" data-testid="cancel" onClick={onCancel}>
+        الغي حجز عمر
+      </button>
+    </p>
+  )
+}
+~~~
+
+واختبار واحد بيتشغّل ٥ مرات. [[it.each]] بيعمل اختبار لكل صف في [[ways]]، و [[%s]] في الاسم بتاخد أول حاجة في الصف:
+
+~~~tsx src/CancelRow.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import CancelRow from './CancelRow'
+
+const ways: [string, (page: HTMLElement) => Element | null][] = [
+  ['getByRole', () => screen.getByRole('button', { name: 'الغي حجز عمر' })],
+  ['getByText', () => screen.getByText('الغي حجز عمر')],
+  ['getByTestId', () => screen.getByTestId('cancel')],
+  ['.danger', (page) => page.querySelector('.danger')],
+  ['تاني زرار', (page) => page.querySelectorAll('button')[1]],
+]
+
+it.each(ways)('%s', async (_, find) => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn()
+  const { container } = render(<CancelRow onCancel={onCancel} />)
+
+  await user.click(find(container)!)
+
+  expect(onCancel).toHaveBeenCalledTimes(1)
+})
+~~~
+
+الخمسة خضر. دلوقتي عدّل الـ component ٤ مرات، كل واحدة لوحدها، ورجّعها: الـ class بقى [[warn]]، وزرار «عدّل» دخل قبله، والكلام بقى «شيل»، والزرار بقى [[<div>]]. توقّع كل خانة قبل ما تشغّل:
 
 | الطريقة | الـ class اتغيّر | زرار دخل قبله | الكلام بقى «شيل» | بقى [[<div onClick>]] |
 |---|---|---|---|---|
@@ -4766,7 +4969,7 @@ Found a label with the text of: الاسم, however no form control was found as
 | [[querySelector('.danger')]] | × | ✓ | ✓ | ✓ |
 | [[querySelectorAll('button')]] والتاني فيهم | ✓ | × | ✓ | × |
 
-أول عمودين الصفحة فيهم سليمة. فاللي وقع هناك وقع من غير سبب، وده آخر اتنين. والعمود التالت المستخدم شاف كلمة جديدة، فطبيعي الاختبار يسألك «ده مقصود؟».
+أول عمودين الصفحة فيهم سليمة. فاللي وقع هناك وقع من غير سبب، وده آخر اتنين. والعمود التالت المستخدم شاف كلمة جديدة، فطبيعي الاختبار يسألك «ده مقصود؟». (لو على الزرار [[aria-label]]، [[getByRole]] كانت هتفضل خضرا، لأن الاسم جاي منه مش من الكلام. لما تغيّر واحد، غيّر التاني معاه.)
 
 والعمود الأخير هو المهم: الـ [[<div>]] الكيبورد مش بيوصله. [[getByRole]] بس مسكت العيب لأنها سألت عن **زرار**. وآخر واحدة وقعت بالصدفة: عدد الزراير قل.
 
@@ -4774,7 +4977,24 @@ Found a label with the text of: الاسم, however no form control was found as
 
 ## ٥. [[getBy]] و [[queryBy]] و [[findBy]]
 
-زرار «قدامي كام؟» بيجيب الرد بعد ١٠٠ ms بـ [[setTimeout]]. دوسنا، وسألنا بالتلاتة عن حاجة موجودة، وحاجة مش موجودة، والرد اللي لسه جاي:
+زرار الرد بتاعه بييجي بعد ١٠٠ ms:
+
+~~~tsx src/CheckTurn.tsx
+import { useState } from 'react'
+
+export default function CheckTurn() {
+  const [answer, setAnswer] = useState('')
+
+  return (
+    <section>
+      <button onClick={() => setTimeout(() => setAnswer('قدّامك 4'), 100)}>قدامي كام؟</button>
+      <p>{answer}</p>
+    </section>
+  )
+}
+~~~
+
+دوسنا، وسألنا بالتلاتة عن حاجة موجودة، وحاجة مش موجودة، والرد اللي لسه جاي:
 
 | | موجود | مش موجود | جاي بعد ١٠٠ ms |
 |---|---|---|---|
@@ -4786,9 +5006,21 @@ Found a label with the text of: الاسم, however no form control was found as
 - **[[queryBy]]** لـ «مش موجود» بس: [[expect(screen.queryByText('غلط')).not.toBeInTheDocument()]]. بـ [[getBy]] السطر ده بيرمي قبل ما يوصل لـ [[expect]].
 - **[[findBy]]** للي جاي. بترجّع Promise، فقدامها [[await]].
 
-~~~tsx
-await user.click(screen.getByRole('button', { name: 'قدامي كام؟' }))
-expect(await screen.findByText('قدّامك 4')).toBeInTheDocument()
+~~~tsx src/CheckTurn.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import CheckTurn from './CheckTurn'
+
+it('الرد بيوصل بعد شوية', async () => {
+  const user = userEvent.setup()
+  render(<CheckTurn />)
+
+  await user.click(screen.getByRole('button', { name: 'قدامي كام؟' }))
+
+  expect(screen.queryByText('قدّامك 4')).not.toBeInTheDocument()
+  expect(await screen.findByText('قدّامك 4')).toBeInTheDocument()
+})
 ~~~
 
 ولأكتر من عنصر: [[getAllBy]] و [[queryAllBy]] و [[findAllBy]] بترجّع array. و [[queryAllBy]] بترجّعها فاضية لو مفيش. واللي من غير All بترمي لو لقت اتنين.
@@ -4837,7 +5069,9 @@ await user.click(tomorrow.getByRole('button', { name: 'الغي حجز منى' }
 | [[/في الطابور/]] | لقته: أي جزء يكفي الـ regex |
 | [[(text, el) => el?.tagName === 'P' && text.endsWith('4')]] | لقته: الدالة بترجّع [[true]] |
 
-ده في كل الـ queries، وفي [[name]] كمان.
+ولـ [[<p>قدّامك <strong>4</strong></p>]] المتقسّم: [[(_, el) => el?.tagName === 'P' && el.textContent === 'قدّامك 4']].
+
+النص والـ regex والدالة شغالين في كل الـ queries، وفي [[name]] بتاعة [[getByRole]]. أما [[exact: false]] و [[normalizer]] فمش لـ [[getByRole]]: لجزء من الاسم اكتب [[{ name: /الغي/ }]].
 
 ### المسافات والحروف المستخبية
 
@@ -4865,6 +5099,8 @@ screen.getByText('١٥٠٫٠٠ ج.م.', {
 | [[hidden: true]] | العناصر المستخبية كمان |
 | [[queryFallbacks: true]] | تاني role في [[role="switch checkbox"]] |
 | [[suggest: false]] | بتقفل اقتراح query أحسن، لو مشغّله من الإعدادات |
+
+والـ role بيتقارن بالحرف: [[<input type="checkbox" role="switch">]] مش هتلاقيه بـ [['checkbox']]، بـ [['switch']] بس.
 
 ### سرعة [[getByRole]]
 
@@ -4979,7 +5215,7 @@ export default function VisitForm({ title }: { title: string }) {
                   { say: R`«الاسم» و«الموبايل» مربوطين بخاناتهم`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const a = field(forms[0], 'الاسم'), b = field(forms[0], 'الموبايل'); return !!a && !!b && a.name === 'name' && b.name === 'phone'` },
                   { say: R`«ملاحظات» كلمة مكتوبة جنب خانتها ومربوطة بيها، مش placeholder بس`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const a = field(forms[0], 'ملاحظات'); return !!a && a.name === 'note'` },
                   { say: R`دوسة على كلام «كشف مستعجل» بتعلّم المربع`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const c = field(forms[0], 'كشف مستعجل'); if (!c || c.type !== 'checkbox') return false; const before = c.checked; await click(c.labels[0]); return c.checked !== before` },
-                  { say: R`الفورم التاني: كل كلمة مربوطة بخانة فيه هو، مش في الأول`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); return !!forms[1] && ['الاسم', 'الموبايل', 'ملاحظات', 'كشف مستعجل'].every(n => { const i = field(forms[1], n); return !!i && forms[1].contains(i.labels[0]) })` }
+                  { say: R`كل فورم في الصفحة كلمه مربوطة بخاناته هو، حتى لو فورمين ليهم نفس العنوان`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const d = await render('VisitForm', { title: 'حجز ليك' }); const all = [...forms, d.querySelector('form') || d]; return all.length === 3 && all.every(f => ['الاسم', 'الموبايل', 'ملاحظات', 'كشف مستعجل'].every(n => { const i = field(f, n); return !!i && f.contains(i.labels[0]) }))` }
                 ],
                 bad: [
                   { why: "id مكتوب بالإيد: كلمة «الاسم» في الفورم التاني بتودّي للأول", code: R`import VisitForm from './VisitForm'
@@ -4997,6 +5233,41 @@ import { useId } from 'react'
 
 export default function VisitForm({ title }: { title: string }) {
   const id = 'visit'
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}` },
+                  { why: "العنوان مكان useId: شغال لحد ما فورمين يبقى ليهم نفس العنوان", code: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+export default function VisitForm({ title }: { title: string }) {
+  const id = title
 
   return (
     <form onSubmit={(e) => e.preventDefault()}>
@@ -5287,7 +5558,8 @@ export default function VisitForm({ title }: { title: string }) {
 **الغلطات الشائعة:**
 
 - [[id="name"]] بالإيد: الاختبار أخضر لأنه بيرسم فورم واحد. في الصفحة اتنين، فكلمة «الاسم» في التاني بتودّي لخانة الأول.
-- [[aria-label="الاسم"]] وسيبان الـ [[<label>]] لوحده: الاختبار أخضر برضه. واللي بيدوس على الكلمة مش بيحصله حاجة.` },
+- [[aria-label="الاسم"]] وسيبان الـ [[<label>]] لوحده: الاختبار أخضر برضه. واللي بيدوس على الكلمة مش بيحصله حاجة.
+- [[const id = title]]: شغالة هنا لأن العنوانين مختلفين. فورمين بنفس العنوان، ورجعنا لأول غلطة.` },
             { lvl: "تطبيق", t: R`**اسم لكل زرار:** كل زرار شكله ✕، والاختبار بيدوّر على [[getByRole('button', { name: 'امسح منى' })]] وبيقع. خلّي كل زرار اسمه «امسح» واسم صاحبه، وشكله على الشاشة يفضل ✕. (من المشكلة وقسم ١)`,
               done: R`الشروط كلها ✓، والصفحة شكلها متغيرش.`,
               work: { react: true, h: 200, file: "App.tsx",
@@ -5316,7 +5588,7 @@ export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
                 checks: [
                   { say: R`٣ زراير، وأساميهم «امسح منى» و«امسح عمر» و«امسح سلمى»`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-labelledby') ? n.getAttribute('aria-labelledby').split(/\s+/).map(i => { const l = document.getElementById(i); return l ? l.textContent : '' }).join(' ') : n.getAttribute('aria-label') || n.getAttribute('alt') || [...n.childNodes].map(nm).join(''); const name = b => nm(b).replace(/\s+/g, ' ').trim(); const l = $$('button').map(name); return l.length === 3 && ['امسح منى', 'امسح عمر', 'امسح سلمى'].every(n => l.includes(n))` },
                   { say: R`مع أي أسماء تانية: كل زرار باسم صاحبه، وبينادي [[onRemove]] بيه`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-labelledby') ? n.getAttribute('aria-labelledby').split(/\s+/).map(i => { const l = document.getElementById(i); return l ? l.textContent : '' }).join(' ') : n.getAttribute('aria-label') || n.getAttribute('alt') || [...n.childNodes].map(nm).join(''); const name = b => nm(b).replace(/\s+/g, ' ').trim(); const got = []; const d = await render('WaitingNames', { names: ['هدى', 'كريم'], onRemove: n => got.push(n) }); const b = [...d.querySelectorAll('button')].find(b => name(b) === 'امسح كريم'); if (!b) return false; await click(b); return got.length === 1 && got[0] === 'كريم'` },
-                  { say: R`الشكل زي ما هو: ✕ باينة في كل زرار، والسطر مفيهوش كلمة «امسح»`, run: R`return $$('button').length === 3 && $$('button').every(b => b.textContent.includes('✕')) && !text().includes('امسح')` }
+                  { say: R`الشكل زي ما هو: ✕ باينة في كل زرار، والسطر مفيهوش كلمة «امسح»`, run: R`const shown = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.hidden || (n.offsetWidth <= 1 && n.offsetHeight <= 1) ? '' : [...n.childNodes].map(shown).join(''); return $$('button').length === 3 && $$('button').every(b => shown(b).includes('✕')) && !$$('li').map(shown).join('').includes('امسح')` }
                 ],
                 bad: [
                   { why: "title بدل aria-label: الزرار فيه كلام (✕)، فالاسم بيفضل ✕", code: R`import { useState } from 'react'
@@ -5467,6 +5739,29 @@ export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
       ))}
     </ul>
   )
+}`,
+                  R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button onClick={() => onRemove(name)}><span aria-hidden="true">✕</span><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>امسح {name}</span></button>
+        </li>
+      ))}
+    </ul>
+  )
 }`]
               },
               sol: R`~~~react 200 الحل App.tsx
@@ -5499,7 +5794,9 @@ export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
 
 [[aria-label]] بياخد مكان الكلام اللي جوه الزرار في الاسم، والشاشة متغيرتش. والاختبار واللي بيسمع الصفحة بقوا يفرّقوا بين الـ ٣.
 
-**الغلطة الشائعة:** [[title]]. بيبقى اسم لو العنصر فاضي. الزرار ده جواه ✕، فـ [[getByRole]] لسه شايفاه اسمه «✕»، و [[title]] وصف زيادة.` },
+**الغلطة الشائعة:** [[title]]. بيبقى اسم لو العنصر فاضي. الزرار ده جواه ✕، فـ [[getByRole]] لسه شايفاه اسمه «✕»، و [[title]] وصف زيادة.
+
+وفيه طريقة تانية سليمة: [[<span aria-hidden="true">✕</span>]] وجنبها «امسح منى» في [[<span>]] مخفي عن العين بس (الـ class المشهورة [[sr-only]] من كورس الـ CSS). الاسم واحد في الاتنين.` },
             { lvl: "تطبيق", t: R`**نفس الزرار في مكانين، ورد بيتأخر:** اكتب [[DayLists.test.tsx]] للـ component ده، باختبارين. الأول: «مفيش حجوزات» في اليوم الفاضي بس. والتاني: منى في اليومين، ودوسة «نادي منى» بتاعة **بكرة** بتطلّع «نادينا على منى (بكرة)». (من قسم ٥ و ٦)
 
 ~~~tsx src/DayLists.tsx
@@ -5952,17 +6249,20 @@ React بعد كل حرف بتكتب الـ [[value]] في الخانة لو مخ
 
 ---
 
-## المنع: سطرين في كل خانة فيها منطق
+## المنع: ٤ سطور في كل خانة فيها منطق
 
-اكتب حرف حرف، واكتب في الأول:
+اكتب في الآخر وفي الأول، ومسافات في الطرفين، واستنى قبل ما تسأل:
 
 ~~~tsx
-await user.type(box, 'milk')
-await user.type(box, '2 ', { initialSelectionStart: 0 })
-expect(box).toHaveValue('2 milk')
+await user.type(box, 'milk ')
+await user.type(box, ' 2 ', { initialSelectionStart: 0 })
+await new Promise((done) => setTimeout(done, 1000))
+expect(box).toHaveValue(' 2 milk ')
 ~~~
 
-[[initialSelectionStart: 0]] بتبدأ الكتابة من أول الخانة. السطور دي بتقع على الأبواب التلاتة، من غير متصفح.
+[[initialSelectionStart: 0]] بتبدأ الكتابة من أول الخانة. والمسافات في الأطراف هي أول حاجة أي تنضيف بياكلها. والثانية عشان التعديل اللي بييجي **بعد** الكتابة، زي خانة بتنضّف نفسها لما تقف نص ثانية: من غير الانتظار الاختبار بيخلص قبلها ويطلع أخضر.
+
+كسرنا الخانة ١١ كسرة من الأبواب التلاتة، والسطور دي وقعت عليهم كلهم. حدّها: لو في الخانة انتظار أطول من ثانية، استنى أكتر منه.
 
 ---
 
@@ -5988,7 +6288,7 @@ expect(box).toHaveValue('2 milk')
 |---|---|---|
 | ١ | المسافة بس، والكود مفيهوش مسافات | أيوه: [[save10]] وفي أوله [[xyz]] طلعت [[XSAVE10YZ]] |
 | ٢ | أيوه: [[12.5]] بتبقى [[125]]. لحظة النقطة [[Number('12.')]] هي 12 | الحروف بتقلب الخانة كلها [[NaN]] |
-| ٣ | اللي مش رقم، وده المقصود | لو كتبت حرف في النص: اترفض، والمؤشر راح للآخر |
+| ٣ | اللي مش رقم، ومعاه الأرقام العربي كلها: [[٠١٠٠]] مبيظهرش منها حاجة. حوّلها للإنجليزي الأول، أو خزّن الخام | لو كتبت حرف في النص: اترفض، والمؤشر راح للآخر |
 | ٤ | اللي بعد ٢٠ | لو الخانة مليانة وكتبت في الأول: آخر حرف اتشال، والمؤشر راح للآخر |
 | ٥ | لأ | لأ |
 
@@ -6043,11 +6343,11 @@ export default function CompanionsField({ onSave }: { onSave: (names: string[]) 
   )
 }`,
                 checks: [
-                  { say: R`كتبت «منى علي» ونزلت سطر وكتبت «عمر» حرف حرف: كل اللي اتكتب ظهر`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('textarea'); if (!b) return false; await type1(b, 'منى علي\nعمر'); return $('textarea').value === 'منى علي\nعمر'` },
+                  { say: R`كتبت أسامي وسطر فاضي ومسافات حرف حرف: كل اللي اتكتب فضل زي ما هو، وبعد ثانية كمان`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('textarea'); if (!b) return false; await type1(b, ' منى علي\n\nعمر '); await wait(1200); return $('textarea').value === ' منى علي\n\nعمر '` },
                   { say: R`رجعت لأول الخانة وكتبت «د. »: اتكتبت في الأول، والمؤشر فضل مكانه`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; let b = $('textarea'); if (!b) return false; await type1(b, 'منى'); b = $('textarea'); await type1(b, 'د. ', 0); await wait(150); b = $('textarea'); return b.value === 'د. منى' && b.selectionStart === 3` },
                   { say: R`العدد على الشاشة من الأسامي بس: السطور الفاضية متتعدّش`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const n = () => (text().match(/عدد المرافقين:\s*(\d+)/) || [])[1]; const b = $('textarea'); if (!b) return false; await type1(b, 'منى\n\n  \nعمر\n'); await wait(150); return n() === '2'` },
-                  { say: R`«احفظ» بيوصل [[onSave]] القايمة نضيفة`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const got = []; const d = await render('CompanionsField', { onSave: l => got.push(l) }); const b = d.querySelector('textarea'); if (!b) return false; await type1(b, ' منى علي \n\nعمر \n'); await wait(150); await submit(d.querySelector('form')); return JSON.stringify(got) === JSON.stringify([['منى علي', 'عمر']])` },
-                  { say: R`«امسح الكل»: الخانة فاضية والعدد 0، وتقدر تكتب تاني`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const n = () => (text().match(/عدد المرافقين:\s*(\d+)/) || [])[1]; const b = $('textarea'); const x = $$('button').find(b => b.textContent.includes('امسح')); if (!b || !x) return false; await type1(b, 'منى'); await wait(150); await click(x); await wait(150); const empty = $('textarea').value === '' && n() === '0'; await type1($('textarea'), 'عمر'); await wait(150); return empty && $('textarea').value === 'عمر' && n() === '1'` }
+                  { say: R`«احفظ» بيوصل [[onSave]] القايمة نضيفة، والصفحة مبتتحمّلش من الأول`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const got = []; const d = await render('CompanionsField', { onSave: l => got.push(l) }); const b = d.querySelector('textarea'); if (!b) return false; await type1(b, ' منى علي \n\nعمر \n'); await wait(150); await submit(d.querySelector('form')); return !logs().some(l => l.includes('preventDefault')) && JSON.stringify(got) === JSON.stringify([['منى علي', 'عمر']])` },
+                  { say: R`«امسح الكل»: الخانة فاضية والعدد 0 ومفيش حاجة اتحفظت، وتقدر تكتب تاني`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const n = () => (text().match(/عدد المرافقين:\s*(\d+)/) || [])[1]; const b = $('textarea'); const x = $$('button').find(b => b.textContent.includes('امسح')); if (!b || !x) return false; await type1(b, 'منى'); await wait(150); await click(x); await wait(150); const empty = $('textarea').value === '' && n() === '0' && !logs().some(l => l.includes('اتحفظ')); await type1($('textarea'), 'عمر'); await wait(150); return empty && $('textarea').value === 'عمر' && n() === '1'` }
                 ],
                 bad: [
                   { why: "تنضيف أخف في onChange: trim لوحدها لسه بتاكل المسافة والسطر", code: R`import CompanionsField from './CompanionsField'
@@ -6194,6 +6494,85 @@ export default function CompanionsField({ onSave }: { onSave: (names: string[]) 
       <p>عدد المرافقين: {names.length}</p>
       <button>احفظ</button>
       <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` },
+                  { why: "التنضيف لما يقف نص ثانية: السطر الجديد بيختفي وهو بيفكّر", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useEffect, useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setText(cleanLines(text).join('\n')), 500)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` },
+                  { why: "«امسح الكل» من غير type=\"button\": بيبعت الفورم وهو بيفضّي", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button onClick={() => setText('')}>
         امسح الكل
       </button>
     </form>
@@ -6360,6 +6739,7 @@ state واحدة، هي النص اللي اتكتب. و [[names]] بتتحسب 
 
 - [[trim()]] لوحدها في [[onChange]]: أخف، وبتاكل نفس الحرفين.
 - تنضّف بـ [[setTimeout]] «لما يخلّص كتابة»: بيقف ثانية يفكّر، فالسطر الجديد بيختفي والمؤشر بينط.
+- تلمّ السطور الفاضية في [[onChange]] بـ [[replace(/\n+/g, '\n')]]: تاني Enter بيتاكل، والمؤشر بينط.
 - عايز الخانة نفسها تبقى نضيفة؟ في [[onBlur]]، لما يخرج منها. التحويل هناك مش بيقطع كتابة حد.` },
             { lvl: "تطبيق", t: R`**خانة تاجات:** اكتب [[TagsField.tsx]]: خانة اسمها «التاجات»، والفاصلة ممكن تبقى عربي [[،]] أو إنجليزي [[,]]. كل تاج بيظهر تحتها في [[<li>]] وانت بتكتب، من غير فاضي ولا مكرر. و«احفظ» بيبعت القايمة لـ [[onSave]]. (من قسم «الحل»)`,
               done: R`الشروط كلها ✓. واكتب «سفر، أكل، سفر، »: تاجين بس.`,
@@ -6382,10 +6762,10 @@ export default function TagsField({ onSave }: { onSave: (tags: string[]) => void
   )
 }`,
                 checks: [
-                  { say: R`«سفر، أكل بيت» حرف حرف: الخانة فيها اللي اتكتب بالظبط`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, 'سفر، أكل بيت'); return $('input').value === 'سفر، أكل بيت' && $$('li').length > 0` },
+                  { say: R`حرف حرف: أول تاج ظهر من قبل أي فاصلة، واللي في الخانة فضل زي ما اتكتب بمسافاته، وبعد ثانية كمان`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, ' سفر'); if ($$('li').length !== 1) return false; await type1(b, '،  أكل بيت، '); await wait(1200); return $('input').value === ' سفر،  أكل بيت، ' && $$('li').length === 2` },
                   { say: R`كل تاج في [[<li>]]، بالفاصلتين العربي والإنجليزي`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, 'سفر، أكل بيت,تصوير'); return JSON.stringify($$('li').map(l => l.textContent.trim())) === JSON.stringify(['سفر', 'أكل بيت', 'تصوير'])` },
                   { say: R`مفيش تاج فاضي ولا مكرر`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, 'سفر، ,أكل ,  سفر،، '); return JSON.stringify($$('li').map(l => l.textContent.trim())) === JSON.stringify(['سفر', 'أكل'])` },
-                  { say: R`«احفظ» بيوصل [[onSave]] نفس القايمة، مرة واحدة`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const got = []; const d = await render('TagsField', { onSave: l => got.push(l) }); const b = d.querySelector('input'); if (!b) return false; await type1(b, ' سفر ، أكل,سفر,'); await submit(d.querySelector('form')); return JSON.stringify(got) === JSON.stringify([['سفر', 'أكل']])` }
+                  { say: R`«احفظ» بيوصل [[onSave]] نفس القايمة مرة واحدة، والصفحة مبتتحمّلش من الأول`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const got = []; const d = await render('TagsField', { onSave: l => got.push(l) }); const b = d.querySelector('input'); if (!b) return false; await type1(b, ' سفر ، أكل,سفر,'); await submit(d.querySelector('form')); return !logs().some(l => l.includes('preventDefault')) && JSON.stringify(got) === JSON.stringify([['سفر', 'أكل']])` }
                 ],
                 bad: [
                   { why: "الـ state هي القايمة، والخانة join: الفاصلة بتتمسح وانت بتكتبها", code: R`import TagsField from './TagsField'
@@ -6566,6 +6946,41 @@ export default function TagsField({ onSave }: { onSave: (tags: string[]) => void
       <button>احفظ</button>
     </form>
   )
+}` },
+                  { why: "من غير preventDefault: الصفحة بتتحمّل من الأول والتاجات بتضيع", code: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/).map((part) => part.trim())
+  return [...new Set(parts.filter(Boolean))]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
 }` }
                 ],
                 also: [R`import TagsField from './TagsField'
@@ -6692,8 +7107,8 @@ export default function TagsField({ onSave }: { onSave: (tags: string[]) => void
 | [[سفر، ]] | سفر بس |
 | [[سفر,سفر ، أكل,,]] | سفر، وأكل |
 
-**الغلطة الشائعة:** state للتاجات، و [[value={tags.join('، ')}]]. الفاصلة لحظة ما بتتكتب بعدها فاضي، فبتتشال، ومحدش يوصل للتاج التاني أبدًا.` },
-            { lvl: "تطبيق", t: R`**اكتب الاختبار اللي كان ناقص:** ٣ اختبارات لخانة كود الخصم دي: الكتابة في الأول بتفضل في الأول، والكود بيوصل نضيف وبحروف كبيرة، ومسافات بس مش بتبعت حاجة. (من قسم المنع)
+**الغلطة الشائعة:** state للتاجات، و [[value={tags.join('، ')}]]. الفاصلة لحظة ما بتتكتب بعدها فاضي، فبتتشال، ومحدش يوصل للتاج التاني أبدًا. وتنسى [[e.preventDefault()]]: «احفظ» بيحمّل الصفحة من الأول، واللي اتكتب راح.` },
+            { lvl: "تطبيق", t: R`**اكتب الاختبار اللي كان ناقص:** ٤ اختبارات لخانة كود الخصم دي: الكتابة في الأول بتفضل في الأول، والكود بيوصل نضيف وبحروف كبيرة، ومسافات بس مش بتبعت حاجة، والإرسال مبيحمّلش الصفحة. للأخير: [[fireEvent.submit(box)]] بترجّع [[false]] لما حد ينادي [[e.preventDefault()]]. (من قسم المنع)
 
 ~~~tsx src/CouponField.tsx
 import { useState, type SubmitEvent } from 'react'
@@ -6727,10 +7142,12 @@ export default function CouponField({ onApply }: CouponFieldProps) {
 | أ | [[setText(e.target.value)]] | [[setText(e.target.value.toUpperCase())]] |
 | ب | [[text.trim().toUpperCase()]] | [[text.toUpperCase()]] |
 | ج | [[setText(e.target.value)]] | تخزين القيمة في متغير، و [[setTimeout(() => setText(value), 50)]] |
-| د | [[if (code) onApply(code)]] | [[onApply(code)]] |`,
-              done: R`[[Tests  3 passed (3)]] على السليم، وكل كسرة بتوقّع اختبار على الأقل.`,
+| د | [[if (code) onApply(code)]] | [[onApply(code)]] |
+| هـ | [[setText(e.target.value)]] | تخزين الخام فورًا، وبعد 100ms النص بحروف كبيرة |
+| و | [[e.preventDefault()]] | امسحها |`,
+              done: R`[[Tests  4 passed (4)]] على السليم، وكل كسرة بتوقّع اختبار على الأقل.`,
               sol: R`~~~tsx src/CouponField.test.tsx
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import CouponField from './CouponField'
@@ -6740,10 +7157,11 @@ it('الكتابة في الأول بتفضل في الأول', async () => {
   render(<CouponField onApply={() => {}} />)
   const box = screen.getByLabelText('كود الخصم')
 
-  await user.type(box, 'save10')
-  await user.type(box, 'xyz', { initialSelectionStart: 0 })
+  await user.type(box, 'save10 ')
+  await user.type(box, ' xyz', { initialSelectionStart: 0 })
+  await new Promise((done) => setTimeout(done, 1000))
 
-  expect(box).toHaveValue('xyzsave10')
+  expect(box).toHaveValue(' xyzsave10 ')
 })
 
 it('الكود بيوصل من غير مسافات وبحروف كبيرة', async () => {
@@ -6767,22 +7185,31 @@ it('خانة فيها مسافات بس: مفيش كود بيتبعت', async ()
 
   expect(onApply).not.toHaveBeenCalled()
 })
+
+it('الإرسال مبيحمّلش الصفحة', () => {
+  render(<CouponField onApply={() => {}} />)
+
+  expect(fireEvent.submit(screen.getByLabelText('كود الخصم'))).toBe(false)
+})
 ~~~
 
 | الكسرة | وقع |
 |---|---|
-| أ | الأول: طلعت [[XSAVE10YZ]] |
+| أ | الأول: طلعت [[XSAVE10 YZ]] |
 | ب | التاني: وصل [[' SAVE10 ']]. والتالت: المسافات اتبعتت |
-| ج | الأول والتاني: الحروف ضاعت، ووصل [['0']] |
+| ج | الأول والتاني: الحروف ضاعت. وصل حرف أو ولا حاجة، وبيختلف كل مرة |
 | د | التالت: [[expected "vi.fn()" to not be called at all]] |
+| هـ | الأول، وغالبًا التاني كمان: التعديل المتأخر بيرجّع نص أقدم، ويمسح اللي اتكتب بعده |
+| و | الرابع بس. والفورم في المتصفح كان هيحمّل الصفحة من الأول |
 
 كسرة أ هي المهمة. اللي بيكتب من الأول للآخر مش هيحس بيها، واختبار [[user.type(box, 'save10')]] لوحده بيشوف [[SAVE10]] ويبان إنه مقصود.
 
 **الغلطات الشائعة:**
 
-- [[user.type(box, 'xyz')]] من غير [[initialSelectionStart]]: بيكتب في الآخر، وكسرة أ محدش مسكها.
+- [[user.type(box, 'xyz')]] من غير [[initialSelectionStart]]: بيكتب في الآخر، فالمؤشر اللي بينط مش هيبان.
+- من غير ثانية الانتظار: خانة بتنضّف نفسها لما تقف نص ثانية بتعدّي خضرا.
 - الاختبار التالت من غير دوسة على «طبّق»: أخضر دايمًا، لأن مفيش حاجة حصلت.` },
-            { lvl: "تحدي", t: R`**لصقة واحدة بدل ٤٠ خانة:** استبيان ٤٠ سؤال مكتوب في ورقة. اكتب [[parseQuestions(text)]] في [[src/parse.ts]]: السطر العادي سؤال، واللي بيبدأ بـ [[-]] اختيار للي فوقه، و [[= 3]] في آخره درجته (ومن غيرها 0). ترقيم السؤال بيتشال. والأرقام ممكن تبقى عربي، بس «أقل من ٥ ساعات» تفضل زي ما هي. والاختبار جاهز، ومتغيّرش فيه حاجة:
+            { lvl: "تحدي", t: R`**لصقة واحدة بدل ٤٠ خانة:** استبيان ٤٠ سؤال مكتوب في ورقة. اكتب [[parseQuestions(text)]] في [[src/parse.ts]]: السطر العادي سؤال، واللي بيبدأ بـ [[-]] اختيار للي فوقه، و [[= 3]] في آخره درجته (ومن غيرها 0). ترقيم السؤال بيتشال، ورقم مش ترقيم (زي «5 - 7 ساعات») بيفضل. ودرجة مش مفهومة زي [[= -2]] خطأ برقم سطره. والأرقام ممكن تبقى عربي، بس «أقل من ٥ ساعات» تفضل زي ما هي. والاختبار جاهز، ومتغيّرش فيه حاجة:
 
 ~~~ts src/parse.test.ts
 import { expect, it } from 'vitest'
@@ -6824,13 +7251,20 @@ it('الأخطاء بتقول المكان', () => {
     '«سؤال لوحده»: محتاج اختيارين على الأقل',
   ])
 })
+
+it('سؤال بيبدأ برقم من غير ترقيم، ودرجة غلط', () => {
+  const { questions, errors } = parseQuestions('5 - 7 ساعات نوم كفاية؟\n  - أيوه = 1\n  - لأ = -2')
+
+  expect(questions.map((question) => question.text)).toEqual(['5 - 7 ساعات نوم كفاية؟'])
+  expect(errors).toEqual(['سطر 3: الدرجة رقم صحيح، زي = 3'])
+})
 ~~~`,
-              done: R`[[Tests  2 passed (2)]].`,
+              done: R`[[Tests  3 passed (3)]].`,
               sol: R`~~~ts src/parse.ts
 export type Option = { text: string; points: number }
 export type Question = { text: string; options: Option[] }
 
-const NUMBERING = /^[\d٠-٩]+\s*[-.)]\s*/ // «1. » أو «٢- »
+const NUMBERING = /^[\d٠-٩]+\s*(?:[.)](?![\d٠-٩])|-(?!\s*[\d٠-٩]))\s*/ // «1. » أو «٢- »، ومش «5 - 7» ولا «2.5»
 const POINTS = /\s*=\s*([\d٠-٩]+)\s*$/ // «= 3» في آخر السطر
 
 const toNumber = (text: string) => Number(text.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d).toString()))
@@ -6854,6 +7288,7 @@ export function parseQuestions(text: string) {
     }
     const option = line.slice(1).trim()
     const points = option.match(POINTS)
+    if (!points && option.includes('=')) errors.push('سطر ' + (index + 1) + ': الدرجة رقم صحيح، زي = 3')
     question.options.push({ text: option.replace(POINTS, ''), points: points ? toNumber(points[1]) : 0 })
   })
 
@@ -6865,10 +7300,11 @@ export function parseQuestions(text: string) {
 ~~~
 
 - [[\d]] في JavaScript الأرقام الإنجليزي بس. فالترقيم [[٢-]] محتاج [[٠-٩]] جنبها جوه الأقواس.
+- [[(?!…)]] في الترقيم معناها «ومش وراه كذا»: شرطة أو نقطة وراها رقم يبقى مدى أو كسر، مش ترقيم. **حدّه:** «1- 2 بيضات كفاية؟» بيفضل بترقيمه، لأنه شبه المدى. اكتبه «1. 2 بيضات».
 - التحويل للإنجليزي على الدرجة لوحدها، بعد ما اتقصّت. لو حوّلت النص كله الأول، «٥ ساعات» بتبقى «5 ساعات» في السؤال نفسه، والاختبار الأول بيقع.
 - الدالة صافية: نص داخل، وأسئلة وأخطاء خارج. فالخانة تفضل بتخزّن النص الخام، والمعاينة تحتها [[parseQuestions(text)]]، و«احفظ» مقفول طول ما فيه أخطاء.
 
-**الغلطة الشائعة:** ترمي خطأ عند أول سطر غلط. اللي لزق ٤٠ سؤال عايز يشوف الأخطاء كلها مرة واحدة، وكل واحد برقم سطره.` }
+**الغلطة الشائعة:** ترمي خطأ عند أول سطر غلط. اللي لزق ٤٠ سؤال عايز يشوف الأخطاء كلها مرة واحدة، وكل واحد برقم سطره. وتحط 0 في السكوت لدرجة مفهمتهاش: الاستبيان كله بيتحسب غلط، ومفيش حاجة حمرا.` }
           ],
           ref: [
             { t: "React: <textarea>", url: "https://react.dev/reference/react-dom/components/textarea" },
