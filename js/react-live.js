@@ -5,22 +5,30 @@
 
 /* ---------- the fence: heights, strict, crash, title, files ---------- */
 // "~~~react 320 400 strict crash title": all of them are optional; without a height the frame fits what the component draws.
+// a height is where the frame starts: it still grows (up to 560) when the content is taller. scroll: the page inside is meant to scroll, so it doesn't grow
 // crash: the red box is the lesson. It changes nothing on the page; tools/work-check.js --run then wants the box to crash, and any other box not to
 function rxTitle(t){
-  const m = String(t || '').trim().match(/^(?:(\d{2,4})(?:[ \t]+(\d{2,4}))?(?=\s|$))?\s*((?:(?:strict|crash)(?:\s+|$))*)(.*)$/), file = m[4].match(/(?:^|\s)([\w./-]+\.[jt]sx?)$/);
-  return {h: m[1] ? +m[1] : 160, hm: +(m[2] || m[1] || 160), auto: !m[1], strict: /strict/.test(m[3]), crash: /crash/.test(m[3]), name: m[4], file: file ? file[1] : 'App.jsx'};
+  const m = String(t || '').trim().match(/^(?:(\d{2,4})(?:[ \t]+(\d{2,4}))?(?=\s|$))?\s*((?:(?:strict|crash|scroll)(?:\s+|$))*)(.*)$/), file = m[4].match(/(?:^|\s)([\w./-]+\.[jt]sx?)$/);
+  return {h: m[1] ? +m[1] : 160, hm: +(m[2] || m[1] || 160), auto: !m[1], strict: /strict/.test(m[3]), crash: /crash/.test(m[3]), scroll: /scroll/.test(m[3]), name: m[4], file: file ? file[1] : 'App.jsx'};
 }
+// «//// use-immer.js helper» is a file the reader needn't read: the page folds it, and the editors leave it out
 // a line «//// Card.jsx» starts a file; what comes before the first one is the entry (App.jsx, or the file the title ends with)
 function rxSplit(code, first){
   const out = [];
   let cur = {name: first || 'App.jsx', code: []};
   for (const l of String(code).split('\n')){
-    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css|html|svg|json))[ \t]*$/);
+    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css|html|svg|json))(?:[ \t]+(helper))?[ \t]*$/);
     if (!m){ cur.code.push(l); continue; }
-    out.push(cur); cur = {name: m[1].replace(/^\.\//, ''), code: []};
+    out.push(cur); cur = {name: m[1].replace(/^\.\//, ''), code: [], helper: !!m[2]};
   }
   out.push(cur);
-  return out.map(f => ({name: f.name, code: f.code.join('\n').replace(/^\n+|\s+$/g, '')})).filter((f, i) => f.code || i);
+  return out.map(f => ({name: f.name, code: f.code.join('\n').replace(/^\n+|\s+$/g, ''), helper: !!f.helper})).filter((f, i) => f.code || i);
+}
+// code as an editor shows it (rxMine), and with the helper files of `from` that it doesn't hold itself (rxFull)
+const rxMine = code => /^\/\/\/\/.*[ \t]helper[ \t]*$/m.test(code) ? String(code).split(/^(?=\/\/\/\/[ \t]+[\w./-]+)/m).filter(p => !/^\/\/\/\/[^\n]*[ \t]helper[ \t]*(\n|$)/.test(p)).join('').replace(/\s+$/, '') : String(code);
+function rxFull(code, from){
+  const has = new Set(rxSplit(code, '').map(f => f.name));
+  return code+rxSplit(from, '').filter(f => f.helper && !has.has(f.name)).map(f => '\n//// '+f.name+' helper\n'+f.code).join('');
 }
 // the packages a piece of code can import, and the vendor file each one lives in ('' = react.js, always loaded)
 const RX_PKG = {'react': '', 'react-dom': '', 'react-dom/client': '', 'react-dom/server': '', 'react-router': 'router.js', 'react-router/dom': 'router.js', '@tanstack/react-query': 'query.js'};
@@ -384,7 +392,7 @@ function rxFrame(msg){
     if (page) page.head.querySelectorAll('style').forEach(s => { s = s.cloneNode(true); document.head.append(s); styles.push(s); });
   }
   function start(){
-    if (entry === 'no script') return fail({title: 'index.html مفيهوش سطر بيشغّل الكود، فالصفحة هتفضل زي ما هي', text: '<script type="module" src="/src/main.jsx"></script>', at: {file: 'index.html'}});
+    if (entry === 'no script') return fail({title: 'index.html مفيهوش سطر بيشغّل الكود، فالصفحة هتفضل زي ما هي', text: '<script type="module" src="/src/main.jsx"><\/script>', at: {file: 'index.html'}});
     if (!entry) return fail({title: 'مفيش كود يتشغّل', text: 'App.jsx is empty'});
     try{
       const ex = load('/'+entry.name, '');
@@ -401,10 +409,17 @@ function rxFrame(msg){
   }
   function size(){ const b = document.body, r = document.createRange(); r.selectNodeContents(b); return Math.ceil(Math.max(b.offsetHeight, r.getBoundingClientRect().bottom + scrollY + 16)); }
 
+  // a frame with a height of its own: taller content asks for more. When the frame got more and still isn't enough, the content follows the frame (100vh): stop asking
+  let wanted = 0, never = false;
+  const over = () => { const d = document.documentElement, h = d.scrollHeight; if (never || h <= innerHeight + 1) return; if (h !== wanted){ wanted = h; send({grow: h}); } };
   if (!probe){
     if (page) open();
     if (compile()) start();
     if (msg.auto && window.ResizeObserver) new ResizeObserver(() => send({h: size()})).observe(document.body);
+    if (msg.grow && window.ResizeObserver){
+      new ResizeObserver(over).observe(document.body);
+      addEventListener('resize', () => { if (wanted && innerHeight >= wanted && document.documentElement.scrollHeight > innerHeight + 1) never = true; });
+    }
     // ready = the first picture is on the screen
     requestAnimationFrame(() => later(() => send({ready: 1, h: size()})));
     return;
@@ -508,7 +523,7 @@ function rxFrame(msg){
     // text('#m') throws while #m isn't there yet: that is «not yet» here, and an error only when the time is over
     until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ try{ if (await f()) return true; if (now() > end) return false; }catch(e){ if (now() > end) throw e; } await new Promise(r => later(r, 20)); } }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
-    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.code
+    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.src === undefined ? msg.code : msg.src
   });
   (async () => {
     const ok = [], why = [], Fn = (async () => {}).constructor, built = compile();
@@ -546,7 +561,7 @@ function rxLib(f){
 const rxWarm = () => Promise.all(['react.js', 'router.js', 'query.js'].map(rxLib)).catch(() => {});
 async function rxPayload(o, extra){
   const need = ['react.js', ...new Set(Object.keys(RX_PKG).filter(p => RX_PKG[p] && (o.code.includes("'"+p+"'") || o.code.includes('"'+p+'"'))).map(p => RX_PKG[p]))];
-  const m = Object.assign({code: o.code, file: o.file, strict: o.strict, auto: o.auto, pkgs: Object.keys(RX_PKG)}, extra);
+  const m = Object.assign({code: o.code, file: o.file, src: o.src, strict: o.strict, auto: o.auto, grow: !o.auto && !o.scroll, pkgs: Object.keys(RX_PKG)}, extra);
   try{ m.libs = await Promise.all(need.map(rxLib)); }
   catch(e){ m.note = e.message === 'file' ? 'معاينة React محتاجة النسخة الأونلاين أو التطبيق: انت فاتح الصفحة كملف من الجهاز، والمتصفح مبيسمحش يحمّل React كده. الكود والشرح كاملين قدامك.' : 'React محملتش: وصّل النت وجرّب «شغّل من الأول». بعد أول مرة بتشتغل من غير نت.'; m.libs = []; }
   return m;
@@ -557,7 +572,7 @@ async function rxDoc(o){
   return RX_STUB.replace(/<script>[\s\S]*<\/script>/, () => '<script>'+rxBoot().replace(/<\/script/g, '<\\/script')+'\nrxFrame('+JSON.stringify(m).replace(/</g, '\\u003c')+')<\/script>');
 }
 let rxN = 0;
-const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), ta = wk ? wk.querySelector('.work-code') : f.closest('.live').querySelector('.live-ed textarea'), o = RX[+f.dataset.rx]; return ta ? Object.assign({}, o, {code: ta.value}) : o; };
+const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), ta = wk ? wk.querySelector('.work-code') : f.closest('.live').querySelector('.live-ed textarea'), o = RX[+f.dataset.rx]; return ta ? Object.assign({}, o, {code: rxFull(ta.value, o.code), src: ta.value}) : o; };
 async function rxSend(f){
   const id = f.rxId = ++rxN, box = f.closest('.live'), o = rxOf(f), checks = f.classList.contains('rx-probe') ? o.checks : null;
   clearTimeout(f.rxTm);
@@ -641,6 +656,10 @@ if (typeof document !== 'undefined' && typeof IntersectionObserver !== 'undefine
       const h = Math.max(+f.dataset.fit, Math.min(560, Math.ceil(d.h) + 2));
       f.dataset.fit = h; f.style.setProperty('--h', h+'px'); f.style.setProperty('--hm', h+'px');
     }
+    if (typeof d.grow === 'number' && !f.dataset.fit && d.grow > f.offsetHeight){   // the same for a frame with a height: it starts there and grows to what is inside
+      f.rxOwn = null;
+      const h = Math.max(f.offsetHeight, Math.min(560, Math.ceil(d.grow) + 2))+'px'; f.style.setProperty('--h', h); f.style.setProperty('--hm', h);
+    }
     // an error box taller than the frame: the frame grows for this run (rxRestart puts its height back)
     if (d.bad && typeof d.h === 'number' && !f.dataset.fit && d.h > f.offsetHeight){ f.rxOwn = f.rxOwn || [f.style.getPropertyValue('--h'), f.style.getPropertyValue('--hm')]; const h = Math.min(560, Math.ceil(d.h) + 2)+'px'; f.style.setProperty('--h', h); f.style.setProperty('--hm', h); }
     if (d.ready || d.bad) f.dispatchEvent(new CustomEvent('rx-'+(d.bad ? 'bad' : 'ready'), {bubbles: true}));
@@ -675,13 +694,14 @@ function jsxHi(code, css){
   }
   return out+arBdi(code.slice(at));
 }
-const rxCode = files => files.map(f => termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+(/\.(html|svg|json)$/.test(f.name) ? arBdi(f.code) : jsxHi(f.code, /\.css$/.test(f.name)))+'</pre>')).join('');
+const rxHelp = (f, html) => f.helper ? '<details class="fold rx-help"><summary>ملف مساعد: <bdi dir="ltr">'+esc(f.name)+'</bdi> (مش محتاج تقراه عشان تفهم المثال)</summary><div class="fold-b">'+html+'</div></details>' : html;
+const rxCode = files => files.map(f => rxHelp(f, termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+(/\.(html|svg|json)$/.test(f.name) ? arBdi(f.code) : jsxHi(f.code, /\.css$/.test(f.name)))+'</pre>'))).join('');
 /* ~~~react (the code, then the result) and ~~~reactview (the result only) */
 function reactHTML(code, title, only){
   const o = Object.assign(rxTitle(title), {code}), name = o.name || 'النتيجة', bare = name.split('[[').join('').split(']]').join('');
   return (only ? '' : rxCode(rxSplit(code, o.file)))+
     '<div class="live rx-box"><div class="live-bar"><span>'+fmt(name)+'</span><span class="live-w">'+rxWidths(RX_W)+RX_AGAIN+'<button type="button" class="live-edit" data-le="1">عدّل وجرّب</button></span></div>'+
-    '<div class="live-ed" hidden><textarea dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="كود React، عدّله وشوف النتيجة تحته" rows="'+Math.min(18, code.split('\n').length + 1)+'">'+esc(code)+'</textarea>'+
+    '<div class="live-ed" hidden><textarea dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="كود React، عدّله وشوف النتيجة تحته" rows="'+Math.min(18, rxMine(code).split('\n').length + 1)+'">'+esc(rxMine(code))+'</textarea>'+
     '<p>غيّر أي حاجة، والنتيجة تحت بتشتغل من الأول لما توقف كتابة. التعديل هنا للتجربة بس ومبيتحفظش. <button type="button" data-lr="1">رجّع الكود الأصلي</button></p></div>'+
     '<div class="live-f">'+rxIframe(o, bare, o.h, o.hm)+'</div>'+RX_CON+'</div>';
 }
@@ -689,7 +709,7 @@ function reactHTML(code, title, only){
 const reactShow = (o, name, h, hm) => '<div class="live show rx-box"><div class="live-bar"><span>'+esc(name)+'</span><span class="live-w">'+rxWidths(RX_W)+RX_AGAIN+'</span></div><div class="live-f">'+rxIframe(o, name, h, hm)+'</div>'+RX_CON+'</div>';
 /* a drill solved in the page. Two frames run what is typed: the one the reader sees and uses, and an invisible one that mounts it again for every condition */
 function reactWork(w, key){
-  const start = w.start || '', saved = store.get('work:'+key), code = saved !== null && saved !== undefined ? saved : start, h = w.h || 220, o = {code, file: w.file || 'App.jsx', strict: !!w.strict, checks: w.checks.map(c => ({run: c.run}))};
+  const full = w.start || '', start = rxMine(full), saved = store.get('work:'+key), code = saved !== null && saved !== undefined ? saved : start, h = w.h || 220, o = {code: rxFull(code, full), src: code, file: w.file || 'App.jsx', strict: !!w.strict, checks: w.checks.map(c => ({run: c.run}))};
   return '<div class="work" data-react="1" data-wk="'+esc(key)+'">'+
     '<div class="work-h"><b>حلّها هنا</b> <span>اكتب في المربع: لما توقف كتابة، الكومبوننت بيشتغل من الأول والشروط اللي تحته بتتفحص. شغلك بيتحفظ على جهازك.</span></div>'+
     '<textarea class="work-code" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="كود التمرين: اكتب حلّك هنا" rows="'+Math.max(6, Math.min(20, code.split('\n').length + 2))+'">'+esc(code)+'</textarea>'+

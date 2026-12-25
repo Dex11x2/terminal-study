@@ -1,32 +1,31 @@
-# منهج React (react): 187 من 1289 بند متغطي (14٪)
+# منهج React (react): 242 من 1289 بند متغطي (18٪)
 
-اتبنى 2026-12-24 من: [react.dev: Reference (React 19.3)](https://react.dev/reference/react)، [react.dev: Learn](https://react.dev/learn)، [React Router docs](https://reactrouter.com/start/modes)، [TanStack Query docs (React)](https://tanstack.com/query/latest/docs/framework/react/overview)، [Testing Library docs](https://testing-library.com/docs/)، [Vite guide](https://vite.dev/guide/). الكورس فيه 89 درس. الملف ده بيتولّد بـ `node tools/syllabus.js react --write`، متعدّلوش بإيدك.
+اتبنى 2026-12-24 من: [react.dev: Reference (React 19.3)](https://react.dev/reference/react)، [react.dev: Learn](https://react.dev/learn)، [React Router docs](https://reactrouter.com/start/modes)، [TanStack Query docs (React)](https://tanstack.com/query/latest/docs/framework/react/overview)، [Testing Library docs](https://testing-library.com/docs/)، [Vite guide](https://vite.dev/guide/). الكورس فيه 95 درس. الملف ده بيتولّد بـ `node tools/syllabus.js react --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| واجهات المرجع (hooks و components و APIs) | 93 | 0 | 52 | 41 | 17 |
-| استخدامات رسمية (Usage) | 310 | 51 | 0 | 259 | 7 |
-| مشاكل وتحذيرات رسمية | 113 | 12 | 0 | 101 | 5 |
-| props و methods | 181 | 20 | 69 | 92 | 177 |
-| قواعد eslint | 17 | 0 | 9 | 8 | 0 |
-| Rules of React | 3 | 0 | 0 | 3 | 0 |
-| صفحات مسار Learn | 44 | 3 | 0 | 41 | 7 |
-| مهارات (أهداف رسمية) | 147 | 83 | 0 | 64 | 2 |
-| Deep Dives | 84 | 13 | 0 | 71 | 2 |
-| أدلة المكتبات | 199 | 5 | 0 | 194 | 80 |
-| caveats و pitfalls ومقالات الإصدارات | 98 | 0 | 0 | 98 | 0 |
+| واجهات المرجع (hooks و components و APIs) | 93 | 2 | 55 | 36 | 17 |
+| استخدامات رسمية (Usage) | 310 | 55 | 0 | 255 | 7 |
+| مشاكل وتحذيرات رسمية | 113 | 17 | 0 | 96 | 5 |
+| props و methods | 181 | 23 | 76 | 82 | 177 |
+| قواعد eslint | 17 | 0 | 17 | 0 | 0 |
+| Rules of React | 3 | 0 | 1 | 2 | 0 |
+| صفحات مسار Learn | 44 | 13 | 0 | 31 | 7 |
+| مهارات (أهداف رسمية) | 147 | 98 | 0 | 49 | 2 |
+| Deep Dives | 84 | 22 | 0 | 62 | 2 |
+| أدلة المكتبات | 199 | 9 | 0 | 190 | 80 |
+| caveats و pitfalls ومقالات الإصدارات | 98 | 3 | 0 | 95 | 0 |
 
-## واجهات المرجع (hooks و components و APIs): ناقص 93
+## واجهات المرجع (hooks و components و APIs): ناقص 91
 
-- **react** ناقص: `useDebugValue` `<Fragment> (<>)` `<Activity>` `<ViewTransition>` `addTransitionType` `cacheSignal` `captureOwnerStack`. مذكور من غير شرح: `useActionState` (1) `useCallback` (4) `useContext` (5) `useDeferredValue` (2) `useEffect` (22) `useEffectEvent` (2) `useId` (2) `useImperativeHandle` (1) `useInsertionEffect` (1) `useLayoutEffect` (1) `useMemo` (14) `useOptimistic` (2) `useReducer` (3) `useRef` (11) `useState` (46) `useSyncExternalStore` (4) `useTransition` (1) `<Profiler>` (1) `<StrictMode>` (8) `<Suspense>` (3) `act` (4) `cache` (7) `createContext` (4) `lazy` (6) `memo` (11) `startTransition` (2) `use` (20)
-- **react-dom** ناقص: `Common (e.g. <div>)` `<option>` `<progress>` `<select>` `<link>` `<meta>` `<title>` `requestFormReset` `preconnect` `prefetchDNS` `preinit` `preinitModule` `preloadModule` `renderToStaticMarkup` `resume` `resumeToPipeableStream` `prerender` `prerenderToNodeStream` `resumeAndPrerender` `resumeAndPrerenderToNodeStream`. مذكور من غير شرح: `useFormStatus` (1) `<form>` (5) `<input>` (8) `<textarea>` (1) `<img>` (1) `<script>` (3) `<style>` (1) `browser` (7) `createPortal` (2) `flushSync` (1) `preload` (1) `createRoot` (9) `hydrateRoot` (1) `renderToPipeableStream` (1) `renderToReadableStream` (1) `renderToString` (1)
-- **React Compiler** ناقص: `Configuration` `gating` `logger` `panicThreshold` `Directives` `"use memo"` `"use no memo"`. مذكور من غير شرح: `compilationMode` (1) `target` (19)
+- **react** ناقص: `useDebugValue` `<Fragment> (<>)` `<Activity>` `<ViewTransition>` `addTransitionType` `cacheSignal` `captureOwnerStack`. مذكور من غير شرح: `useActionState` (1) `useCallback` (4) `useContext` (5) `useDeferredValue` (2) `useEffect` (21) `useEffectEvent` (2) `useId` (3) `useImperativeHandle` (1) `useInsertionEffect` (1) `useLayoutEffect` (1) `useMemo` (15) `useOptimistic` (2) `useReducer` (3) `useRef` (11) `useState` (46) `useSyncExternalStore` (4) `useTransition` (1) `<Profiler>` (1) `<StrictMode>` (9) `<Suspense>` (3) `act` (4) `cache` (9) `createContext` (4) `lazy` (6) `memo` (10) `startTransition` (2) `use` (23)
+- **react-dom** ناقص: `Common (e.g. <div>)` `<option>` `<progress>` `<select>` `<link>` `<meta>` `requestFormReset` `preconnect` `prefetchDNS` `preinit` `preinitModule` `preloadModule` `renderToStaticMarkup` `resume` `resumeToPipeableStream` `prerender` `prerenderToNodeStream` `resumeAndPrerender` `resumeAndPrerenderToNodeStream`. مذكور من غير شرح: `useFormStatus` (1) `<form>` (4) `<input>` (9) `<textarea>` (1) `<img>` (2) `<script>` (5) `<style>` (1) `<title>` (1) `browser` (8) `createPortal` (2) `flushSync` (1) `preload` (1) `hydrateRoot` (2) `renderToPipeableStream` (1) `renderToReadableStream` (1) `renderToString` (1)
+- **React Compiler** ناقص: `Configuration` `logger` `panicThreshold` `Directives` `"use memo"` `"use no memo"`. مذكور من غير شرح: `compilationMode` (1) `gating` (1) `target` (19)
 - **React DevTools** ناقص: `React Performance tracks`
-- **eslint-plugin-react-hooks** ناقص: `Lints`
-- **React Server Components** ناقص: `Server Functions`. مذكور من غير شرح: `Server Components` (3) `'use client'` (2) `'use server'` (1)
-- **Legacy APIs** ناقص: `createElement` `createRef` `isValidElement` `PureComponent`. مذكور من غير شرح: `Children` (2) `cloneElement` (2) `Component` (12) `forwardRef` (1)
+- **React Server Components** ناقص: `Server Functions`. مذكور من غير شرح: `Server Components` (4) `'use client'` (2) `'use server'` (1)
+- **Legacy APIs** ناقص: `createRef` `PureComponent`. مذكور من غير شرح: `Children` (2) `cloneElement` (1) `Component` (14) `createElement` (3) `forwardRef` (1) `isValidElement` (1)
 
-## استخدامات رسمية (Usage): ناقص 259
+## استخدامات رسمية (Usage): ناقص 255
 
 - **useActionState** ناقص: `Adding state to an Action` `Using multiple Action types` `Using with useOptimistic` `Using with Action props` `Cancelling queued Actions` `Handling errors`
 - **useCallback** ناقص: `Updating state from a memoized callback` `Preventing an Effect from firing too often` `Optimizing a custom Hook`
@@ -45,7 +44,7 @@
 - **useState** ناقص: `Storing information from previous renders`
 - **useSyncExternalStore** ناقص: `Subscribing to an external store` `Subscribing to a browser API` `Extracting the logic to a custom Hook` `Adding support for server rendering`
 - **useTransition** ناقص: `Perform non-blocking updates with Actions` `Exposing action prop from components` `Preventing unwanted loading indicators` `Building a Suspense-enabled router` `Displaying an error to users with an error boundary`
-- **<Fragment> (<>)** ناقص: `Assigning multiple elements to a variable` `Grouping elements with text` `Rendering a list of Fragments` `Adding event listeners without a wrapper element` `Managing focus across a group of elements` `Scrolling a group of elements into view` `Observing visibility without a wrapper element` `Caching a global IntersectionObserver`
+- **<Fragment> (<>)** ناقص: `Rendering a list of Fragments` `Adding event listeners without a wrapper element` `Managing focus across a group of elements` `Scrolling a group of elements into view` `Observing visibility without a wrapper element` `Caching a global IntersectionObserver`
 - **<Profiler>** ناقص: `Measuring different parts of the application`
 - **<StrictMode>** ناقص: `Enabling Strict Mode for entire app` `Enabling Strict Mode for a part of the app` `Fixing bugs found by double rendering in development` `Fixing bugs found by re-running ref callbacks in development` `Fixing deprecation warnings enabled by Strict Mode`
 - **<Suspense>** ناقص: `Displaying a fallback while content is loading` `Revealing nested content as it loads` `Showing stale content while fresh content is loading` `Preventing already revealed content from hiding` `Indicating that a Transition is happening` `Resetting Suspense boundaries on navigation` `Providing a fallback for server errors and client-only content` `Providing a fallback for browser-only content` `Waiting for a stylesheet to load` `Animating from Suspense content` `Waiting for a font to load` `Waiting for an image to load` `Coordinating fonts, images, and stylesheets`
@@ -61,7 +60,7 @@
 - **startTransition** ناقص: `Marking a state update as a non-blocking Transition`
 - **use** ناقص: `Reading context with use` `Reading a Promise from context` `Reading a Promise with use` `Caching Promises for Client Components` `Re-fetching data in Client Components` `Preloading data on hover` `Streaming data from server to client` `Displaying an error with an Error Boundary` `Rendering a component only in the browser`
 - **useFormStatus** ناقص: `Display a pending state with an onSubmit handler` `Read the form data being submitted`
-- **Common (e.g. <div>)** ناقص: `Applying CSS styles` `Dangerously setting the inner HTML` `Handling mouse events` `Handling pointer events` `Handling focus events` `Handling keyboard events`
+- **Common (e.g. <div>)** ناقص: `Dangerously setting the inner HTML` `Handling mouse events` `Handling pointer events` `Handling focus events` `Handling keyboard events`
 - **<form>** ناقص: `Handling form submission with an event handler` `Handling form submission with an action prop` `Handling form submission with a Server Function` `Optimistically updating form data` `Handling form submission errors` `Preserving form values after an Action` `Handling multiple submission types`
 - **<input>** ناقص: `Displaying inputs of different types` `Providing a label for an input` `Providing an initial value for an input` `Optimizing re-rendering on every keystroke`
 - **<option>** ناقص: `Displaying a select box with options`
@@ -84,7 +83,7 @@
 - **preinitModule** ناقص: `Preloading when rendering` `Preloading in an event handler`
 - **preload** ناقص: `Preloading when rendering` `Preloading in an event handler`
 - **preloadModule** ناقص: `Preloading when rendering` `Preloading in an event handler`
-- **createRoot** ناقص: `Rendering a page partially built with React` `Updating a root component` `Error logging in production`
+- **createRoot** ناقص: `Rendering a page partially built with React` `Error logging in production`
 - **hydrateRoot** ناقص: `Hydrating an entire document` `Suppressing unavoidable hydration mismatch errors` `Handling different client and server content` `Updating a hydrated root component` `Error logging in production`
 - **renderToPipeableStream** ناقص: `Rendering a React tree as HTML to a Node.js Stream` `Streaming more content as it loads` `Specifying what goes into the shell` `Logging crashes on the server` `Recovering from errors inside the shell` `Recovering from errors outside the shell` `Setting the status code` `Handling different errors in different ways` `Waiting for all content to load for crawlers and static generation` `Aborting server rendering`
 - **renderToReadableStream** ناقص: `Rendering a React tree as HTML to a Readable Web Stream` `Streaming more content as it loads` `Specifying what goes into the shell` `Logging crashes on the server` `Recovering from errors inside the shell` `Recovering from errors outside the shell` `Setting the status code` `Handling different errors in different ways` `Waiting for all content to load for crawlers and static generation` `Aborting server rendering`
@@ -111,7 +110,7 @@
 - **isValidElement** ناقص: `Checking if something is a React element`
 - **PureComponent** ناقص: `Skipping unnecessary re-renders for class components`
 
-## مشاكل وتحذيرات رسمية: ناقص 101
+## مشاكل وتحذيرات رسمية: ناقص 96
 
 - **useActionState** ناقص: `My isPending flag is not updating` `My Action cannot read form data` `My actions are being skipped` `My state doesn't reset` `I'm getting an error: "An async function with useActionState was called outside of a transition."` `I'm getting an error: "Cannot update action state while rendering"`
 - **useCallback** ناقص: `Every time my component renders, useCallback returns a different function` `I need to call useCallback for each list item in a loop, but it's not allowed`
@@ -139,7 +138,7 @@
 - **<input>** ناقص: `My text input doesn't update when I type into it` `My checkbox doesn't update when I click on it` `My input caret jumps to the beginning on every keystroke`
 - **<textarea>** ناقص: `My text area doesn't update when I type into it` `My text area caret jumps to the beginning on every keystroke`
 - **flushSync** ناقص: `I'm getting an error: "flushSync was called from inside a lifecycle method"`
-- **createRoot** ناقص: `I've created a root, but nothing is displayed` `I'm getting an error: "You passed a second argument to root.render"` `I'm getting an error: "Target container is not a DOM element"` `I'm getting an error: "Functions are not valid as a React child."` `My server-rendered HTML gets re-created from scratch`
+- **createRoot** ناقص: `My server-rendered HTML gets re-created from scratch`
 - **hydrateRoot** ناقص: `I'm getting an error: "You passed a second argument to root.render"`
 - **renderToString** ناقص: `When a component suspends, the HTML always contains a fallback`
 - **prerender** ناقص: `My stream doesn't start until the entire app is rendered`
@@ -162,63 +161,50 @@
 - **use-memo** ناقص: `I need to run side effects when dependencies change`
 - **Children** ناقص: `I pass a custom component, but the Children methods don't show its render result`
 - **forwardRef** ناقص: `My component is wrapped in forwardRef, but the ref to it is always null`
-- **Warnings** ناقص: `Invalid ARIA Prop Warning` `Rules of Hooks` `react-dom/test-utils Deprecation Warnings` `react-test-renderer Deprecation Warnings` `Special Props Warning` `Unknown Prop Warning`
+- **Warnings** ناقص: `Invalid ARIA Prop Warning` `Rules of Hooks` `react-dom/test-utils Deprecation Warnings` `react-test-renderer Deprecation Warnings` `Special Props Warning`
 
-## props و methods: ناقص 161
+## props و methods: ناقص 158
 
-- **<Fragment> (<>)** ناقص: `dispatchEvent` `observeUsing` `getClientRects` `getRootNode` `compareDocumentPosition`. مذكور من غير شرح: `addEventListener` (4) `focus` (13) `scrollIntoView` (2)
+- **<Fragment> (<>)** ناقص: `dispatchEvent` `observeUsing` `getClientRects` `getRootNode`. مذكور من غير شرح: `addEventListener` (5) `focus` (12) `compareDocumentPosition` (1) `scrollIntoView` (2)
 - **<Profiler>** ناقص: `startTime` `commitTime`
-- **Common (e.g. <div>)** ناقص: `suppressContentEditableWarning` `suppressHydrationWarning` `aria-*` `contentEditable` `data-*` `onAnimationEnd` `onAnimationIteration` `onAnimationStart` `onAuxClick` `onBeforeInput` `onCompositionStart` `onCompositionEnd` `onCompositionUpdate` `onContextMenu` `onCopy` `onCut` `onDoubleClick` `onDrag` `onDragEnd` `onDragEnter` `onDragOver` `onDragStart` `onDrop` `onKeyUp` `onMouseDown` `onMouseLeave` `onMouseMove` `onMouseOut` `onMouseUp` `onPointerCancel` `onPointerDown` `onPointerEnter` `onPointerLeave` `onPointerMove` `onPointerOut` `onPointerUp` `onPaste` `onScroll` `onSelect` `onTouchCancel` `onTouchEnd` `onTouchMove` `onTouchStart` `onTransitionEnd` `onWheel` `tabIndex` `onCancel` `onToggle` `onLoad` `bubbles` `isDefaultPrevented()` `isPropagationStopped()`. مذكور من غير شرح: `dangerouslySetInnerHTML` (2) `ref` (16) `style` (11) `hidden` (5) `is` (29) `onBlur` (4) `onFocus` (1) `onKeyDown` (1) `onMouseEnter` (1) `slot` (1) `onReset` (1) `onClose` (3) `onError` (3) `target` (19) `nativeEvent` (1) `stopPropagation()` (2)
-- **<input>** ناقص: `capture` `autoFocus` `onInput` `onInvalid` `onSelect` `readOnly`. مذكور من غير شرح: `checked` (3) `value` (33) `defaultChecked` (1) `disabled` (12) `children` (25) `formAction` (1) `multiple` (1) `type` (47)
-- **<select>** ناقص: `autoFocus` `onInput` `onInvalid`. مذكور من غير شرح: `value` (33) `defaultValue` (7) `children` (25) `disabled` (12) `multiple` (1) `onChange` (23)
-- **<textarea>** ناقص: `autoFocus` `onInput` `onInvalid` `onSelect` `readOnly`. مذكور من غير شرح: `defaultValue` (7) `children` (25) `disabled` (12)
+- **Common (e.g. <div>)** ناقص: `suppressContentEditableWarning` `suppressHydrationWarning` `contentEditable` `onAnimationEnd` `onAnimationIteration` `onAnimationStart` `onAuxClick` `onBeforeInput` `onCompositionStart` `onCompositionEnd` `onCompositionUpdate` `onContextMenu` `onCopy` `onCut` `onDoubleClick` `onDrag` `onDragEnd` `onDragEnter` `onDragOver` `onDragStart` `onDrop` `onKeyUp` `onMouseDown` `onMouseLeave` `onMouseMove` `onMouseOut` `onMouseUp` `onPointerCancel` `onPointerDown` `onPointerEnter` `onPointerLeave` `onPointerMove` `onPointerOut` `onPointerUp` `onPaste` `onScroll` `onSelect` `onTouchCancel` `onTouchEnd` `onTouchMove` `onTouchStart` `onTransitionEnd` `onWheel` `onCancel` `onToggle` `onLoad` `bubbles` `isDefaultPrevented()` `isPropagationStopped()`. مذكور من غير شرح: `dangerouslySetInnerHTML` (1) `ref` (27) `aria-*` (1) `is` (32) `onBlur` (4) `onFocus` (1) `onKeyDown` (1) `onMouseEnter` (1) `slot` (2) `tabIndex` (1) `onReset` (1) `onClose` (3) `onError` (3) `target` (19) `nativeEvent` (1) `stopPropagation()` (2)
+- **<input>** ناقص: `capture` `autoFocus` `onInput` `onInvalid` `onSelect`. مذكور من غير شرح: `checked` (3) `value` (37) `defaultChecked` (1) `disabled` (12) `children` (28) `formAction` (1) `multiple` (2) `readOnly` (1) `type` (50)
+- **<select>** ناقص: `autoFocus` `onInput` `onInvalid`. مذكور من غير شرح: `value` (37) `defaultValue` (6) `children` (28) `disabled` (12) `multiple` (2) `onChange` (22)
+- **<textarea>** ناقص: `autoFocus` `onInput` `onInvalid` `onSelect`. مذكور من غير شرح: `defaultValue` (6) `children` (28) `disabled` (12) `readOnly` (1)
 - **<img>** ناقص: `fetchPriority` `onLoad`. مذكور من غير شرح: `loading` (24) `onError` (3)
-- **<link>** ناقص: `precedence` `onLoad`. مذكور من غير شرح: `disabled` (12) `onError` (3) `type` (47)
+- **<link>** ناقص: `precedence` `onLoad`. مذكور من غير شرح: `disabled` (12) `onError` (3) `type` (50)
 - **<meta>** ناقص: `httpEquiv`
-- **<script>** ناقص: `onLoad`. مذكور من غير شرح: `children` (25) `async` (28) `type` (47) `onError` (3)
-- **<style>** ناقص: `precedence`. مذكور من غير شرح: `children` (25) `href` (8)
-- **createRoot** ناقص: `onRecoverableError` `identifierPrefix`. مذكور من غير شرح: `onCaughtError` (1) `onUncaughtError` (1)
-- **hydrateRoot** ناقص: `onRecoverableError` `identifierPrefix`. مذكور من غير شرح: `onCaughtError` (1) `onUncaughtError` (1) `formState` (2)
-- **Component** ناقص: `componentDidMount()` `componentDidUpdate(prevProps, prevState, snapshot?)` `componentWillUnmount()` `getSnapshotBeforeUpdate(prevProps, prevState)` `shouldComponentUpdate(nextProps, nextState, nextContext)` `static contextType` `static defaultProps` `static getDerivedStateFromProps(props, state)`. مذكور من غير شرح: `context` (20) `props` (41) `state` (67) `constructor(props)` (2) `componentDidCatch(error, info)` (1) `forceUpdate(callback?)` (2) `render()` (72) `setState(nextState, callback?)` (16) `static getDerivedStateFromError(error)` (1)
-- **<Suspense>** مذكور من غير شرح: `fallback` (5)
-- **<Activity>** مذكور من غير شرح: `children` (25) `mode` (16)
-- **<form>** مذكور من غير شرح: `action` (7)
-- **<option>** مذكور من غير شرح: `disabled` (12) `value` (33)
-- **<progress>** مذكور من غير شرح: `value` (33)
-- **<title>** مذكور من غير شرح: `children` (25)
+- **<script>** ناقص: `onLoad`. مذكور من غير شرح: `children` (28) `async` (28) `type` (50) `onError` (3)
+- **<style>** ناقص: `precedence`. مذكور من غير شرح: `children` (28) `href` (11)
+- **Component** ناقص: `componentDidMount()` `componentDidUpdate(prevProps, prevState, snapshot?)` `componentWillUnmount()` `getSnapshotBeforeUpdate(prevProps, prevState)` `shouldComponentUpdate(nextProps, nextState, nextContext)` `static contextType` `static defaultProps` `static getDerivedStateFromProps(props, state)`. مذكور من غير شرح: `context` (19) `props` (45) `state` (65) `constructor(props)` (2) `componentDidCatch(error, info)` (1) `forceUpdate(callback?)` (2) `render()` (78) `setState(nextState, callback?)` (16) `static getDerivedStateFromError(error)` (1)
+- **<Suspense>** مذكور من غير شرح: `fallback` (6)
+- **<Activity>** مذكور من غير شرح: `children` (28) `mode` (16)
+- **<form>** مذكور من غير شرح: `action` (8)
+- **<option>** مذكور من غير شرح: `disabled` (12) `value` (37)
+- **<progress>** مذكور من غير شرح: `value` (37)
+- **<title>** مذكور من غير شرح: `children` (28)
+- **createRoot** مذكور من غير شرح: `onCaughtError` (2) `onUncaughtError` (2) `onRecoverableError` (1) `identifierPrefix` (1)
+- **hydrateRoot** مذكور من غير شرح: `onCaughtError` (2) `onUncaughtError` (2) `onRecoverableError` (1) `identifierPrefix` (1) `formState` (2)
 
 ## قواعد eslint: ناقص 17
 
-- **eslint-plugin-react-hooks** ناقص: `component-hook-factories` `error-boundaries` `gating` `incompatible-library` `preserve-manual-memoization` `set-state-in-effect` `unsupported-syntax` `use-memo`. مذكور من غير شرح: `exhaustive-deps` (4) `rules-of-hooks` (2) `config` (12) `globals` (6) `immutability` (1) `purity` (1) `refs` (2) `set-state-in-render` (1) `static-components` (1)
+- **eslint-plugin-react-hooks** مذكور من غير شرح: `exhaustive-deps` (5) `rules-of-hooks` (3) `component-hook-factories` (1) `config` (14) `error-boundaries` (1) `gating` (1) `globals` (7) `immutability` (3) `incompatible-library` (1) `preserve-manual-memoization` (1) `purity` (2) `refs` (3) `set-state-in-effect` (1) `set-state-in-render` (2) `static-components` (2) `unsupported-syntax` (1) `use-memo` (1)
 
 ## Rules of React: ناقص 3
 
-- **Rules of React** ناقص: `Components and Hooks must be pure` `React calls Components and Hooks` `Rules of Hooks`
+- **Rules of React** ناقص: `React calls Components and Hooks` `Rules of Hooks`. مذكور من غير شرح: `Components and Hooks must be pure` (1)
 
-## صفحات مسار Learn: ناقص 41
+## صفحات مسار Learn: ناقص 31
 
-- **Learn › GET STARTED** ناقص: `Quick Start` `Tutorial: Tic-Tac-Toe` `Thinking in React` `Creating a React App` `Build a React App from Scratch` `Add React to an Existing Project` `Editor Setup` `Using TypeScript` `React Developer Tools` `Introduction` `Installation` `Incremental Adoption` `Debugging and Troubleshooting`
-- **Learn › LEARN REACT** ناقص: `Your First Component` `Importing and Exporting Components` `Writing Markup with JSX` `JavaScript in JSX with Curly Braces` `Passing Props to a Component` `Conditional Rendering` `Rendering Lists` `Keeping Components Pure` `Your UI as a Tree` `Responding to Events` `State: A Component's Memory` `Render and Commit` `State as a Snapshot` `Queueing a Series of State Updates` `Updating Objects in State` `Updating Arrays in State` `Reacting to Input with State` `Choosing the State Structure` `Preserving and Resetting State` `Extracting State Logic into a Reducer` `Passing Data Deeply with Context` `Manipulating the DOM with Refs` `Synchronizing with Effects` `You Might Not Need an Effect` `Lifecycle of Reactive Effects` `Separating Events from Effects` `Removing Effect Dependencies` `Reusing Logic with Custom Hooks`
+- **Learn › GET STARTED** ناقص: `Quick Start` `Tutorial: Tic-Tac-Toe` `Thinking in React` `Add React to an Existing Project` `Using TypeScript` `Introduction` `Installation` `Incremental Adoption` `Debugging and Troubleshooting`
+- **Learn › LEARN REACT** ناقص: `Conditional Rendering` `Rendering Lists` `Keeping Components Pure` `Responding to Events` `State: A Component's Memory` `Render and Commit` `State as a Snapshot` `Queueing a Series of State Updates` `Updating Objects in State` `Updating Arrays in State` `Reacting to Input with State` `Choosing the State Structure` `Preserving and Resetting State` `Extracting State Logic into a Reducer` `Passing Data Deeply with Context` `Manipulating the DOM with Refs` `Synchronizing with Effects` `You Might Not Need an Effect` `Lifecycle of Reactive Effects` `Separating Events from Effects` `Removing Effect Dependencies` `Reusing Logic with Custom Hooks`
 
-## مهارات (أهداف رسمية): ناقص 64
-
-**Learn › Quick Start**
-
-- `out:quick-start/2` How to add markup and styles ← how to write and load the CSS file behind className
-
-**Learn › Editor Setup**
-
-- `out:editor-setup/1` What the most popular editors are
-- `out:editor-setup/2` How to format your code automatically
+## مهارات (أهداف رسمية): ناقص 49
 
 **Learn › Using TypeScript**
 
 - `out:typescript/2` Examples of typing with Hooks ← type inference from the initial value, and typing a useCallback event handler
 - `out:typescript/3` Common types from @types/react ← ReactElement vs ReactNode, React.CSSProperties, ChangeEvent/SyntheticEvent and finding an event's type
-
-**Learn › React Developer Tools**
-
-- `out:react-developer-tools/1` How to install React Developer Tools
 
 **Learn › Introduction**
 
@@ -243,37 +229,11 @@
 - `out:react-compiler/debugging/2` Common patterns that break compilation ← code that relies on memoization for correctness (effects and checks on referential equality)
 - `out:react-compiler/debugging/3` Step-by-step debugging workflow ← the ordered steps: isolate with 'use no memo', try without manual memo, fix the cause, test, remove the directive, check the badge
 
-**Learn › Importing and Exporting Components**
-
-- `out:importing-and-exporting-components/1` What a root component file is ← the idea of the root component file and that a framework can have one per page
-- `out:importing-and-exporting-components/2` How to import and export a component ← named export with its import, and a real two-file example
-- `out:importing-and-exporting-components/3` When to use default and named imports and exports ← only the import side (braces or not): when to use each, one default per file, and named exports of your own components
-- `out:importing-and-exporting-components/4` How to import and export multiple components from one file
-- `out:importing-and-exporting-components/5` How to split components into multiple files
-
-**Learn › Writing Markup with JSX**
-
-- `out:writing-markup-with-jsx/1` Why React mixes markup with rendering logic ← logic decides the markup, so related pieces stay in sync and unrelated ones stay isolated
-
-**Learn › JavaScript in JSX with Curly Braces**
-
-- `out:javascript-in-jsx-with-curly-braces/3` How to call a JavaScript function inside JSX with curly braces ← an example that calls your own function inside the braces, like {formatDate(d)}; other lessons only show a method call such as {total.toFixed(2)}
-
-**Learn › Passing Props to a Component**
-
-- `out:passing-props-to-a-component/5` How props change over time ← a running example where a prop changes every render, and that each render gets a new immutable props object
-
 **Learn › Keeping Components Pure**
 
 - `out:keeping-components-pure/1` What purity is and how it helps you avoid bugs ← what goes wrong without purity, shown with an impure component
 - `out:keeping-components-pure/2` How to keep components pure by keeping changes out of the render phase ← an example fixed by moving the change out of render, and local mutation being fine
 - `out:keeping-components-pure/3` How to use Strict Mode to find mistakes in your components ← an impure component whose wrong output Strict Mode exposes, and its fix
-
-**Learn › Your UI as a Tree**
-
-- `out:understanding-your-ui-as-a-tree/1` How React "sees" component structures
-- `out:understanding-your-ui-as-a-tree/2` What a render tree is and what it is useful for
-- `out:understanding-your-ui-as-a-tree/3` What a module dependency tree is and what it is useful for
 
 **Learn › Responding to Events**
 
@@ -354,18 +314,13 @@
 - `out:reusing-logic-with-custom-hooks/4` When and why to extract custom Hooks ← wrap most effects in a named hook to show intent; some duplication is fine; easier migration later
 
 
-## Deep Dives: ناقص 71
+## Deep Dives: ناقص 62
 
 - **Learn › Thinking in React** ناقص: `Props vs State`
-- **Learn › Creating a React App** ناقص: `Which features make up the React team’s full-stack architecture vision?`
-- **Learn › Build a React App from Scratch** ناقص: `Consider using a framework`
 - **Learn › Introduction** ناقص: `What kind of memoization does React Compiler add?`
-- **Learn › Your First Component** ناقص: `Components all the way down`
-- **Learn › Importing and Exporting Components** ناقص: `Default vs named exports`
 - **Learn › Conditional Rendering** ناقص: `Are these two examples fully equivalent?`
 - **Learn › Rendering Lists** ناقص: `Displaying several DOM nodes for each list item`
 - **Learn › Keeping Components Pure** ناقص: `Detecting impure calculations with StrictMode` `Why does React care about purity?`
-- **Learn › Your UI as a Tree** ناقص: `Where are the HTML tags in the render tree?`
 - **Learn › Responding to Events** ناقص: `Capture phase events`
 - **Learn › Updating Objects in State** ناقص: `Local mutation is fine` `Using a single event handler for multiple fields` `How does Immer work?` `Why is mutating state not recommended in React?`
 - **Learn › Reacting to Input with State** ناقص: `Eliminating “impossible” states with a reducer`
@@ -388,13 +343,12 @@
 - **useOptimistic** ناقص: `How optimistic state works` `Why doesn't this need startTransition?` `Choosing between updaters and reducers`
 - **useRef** ناقص: `How to avoid null checks when initializing useRef later`
 - **useState** ناقص: `Is using an updater always preferred?`
-- **<Fragment> (<>)** ناقص: `How to write a Fragment without the special syntax?` `Which children does a Fragment ref target?`
+- **<Fragment> (<>)** ناقص: `Which children does a Fragment ref target?`
 - **<ViewTransition>** ناقص: `How does <ViewTransition> work?`
 - **cache** ناقص: `Caching asynchronous work` `When should I use cache, memo, or useMemo?`
 - **captureOwnerStack** ناقص: `Owner Stack vs Component Stack`
 - **memo** ناقص: `Should you add memo everywhere?`
 - **use** ناقص: `Why are Promises recreated on every render?` `How to implement a promise cache` `Should I resolve a Promise in a Server or Client Component?`
-- **Common (e.g. <div>)** ناقص: `How to apply multiple CSS classes conditionally?`
 - **<form>** ناقص: `Passing extra data to an Action` `Other ways to control form resets`
 - **renderToPipeableStream** ناقص: `Reading CSS and JS asset paths from the build output`
 - **renderToReadableStream** ناقص: `Reading CSS and JS asset paths from the build output`
@@ -403,11 +357,9 @@
 - **incompatible-library** ناقص: `Designing APIs that follow the Rules of React`
 - **Components and Hooks must be pure** ناقص: `How to tell if code runs in render`
 - **'use client'** ناقص: `How is FancyText both a Server and a Client Component?` `Why is Copyright a Server Component?`
-- **Children** ناقص: `Why is the children prop not always an array?`
 - **createElement** ناقص: `What is a React element, exactly?`
-- **isValidElement** ناقص: `React elements vs React nodes`
 
-## أدلة المكتبات: ناقص 194
+## أدلة المكتبات: ناقص 190
 
 - **React Router › api/components** ناقص: `Await` `Form` `Link` `NavLink` `Navigate` `Outlet` `Route` `Routes` `ScrollRestoration`
 - **React Router › api/data-routers** ناقص: `RouterProvider` `StaticRouterProvider` `createBrowserRouter` `createHashRouter` `createMemoryRouter` `createStaticHandler` `createStaticRouter`
@@ -426,18 +378,17 @@
 - **Testing Library › queries** ناقص: `About Queries` `ByAltText` `ByDisplayValue` `ByLabelText` `ByPlaceholderText` `ByRole` `ByTestId` `ByText` `ByTitle`
 - **Testing Library › react-testing-library** ناقص: `API` `Cheatsheet` `FAQ` `React Testing Library` `Setup`
 - **Testing Library › user-event** ناقص: `Clipboard` `Convenience APIs` `Keyboard` `Pointer` `Utility APIs` `Installation` `Introduction` `Options` `Setup`
-- **Vite** ناقص: `Static Asset Handling` `Building for Production` `Command Line Interface` `Dependency Pre-Bundling` `Env Variables and Modes` `Features` `Getting Started` `Performance` `Deploying a Static Site` `Troubleshooting` `Using Plugins` `Why Vite`
+- **Vite** ناقص: `Building for Production` `Command Line Interface` `Dependency Pre-Bundling` `Env Variables and Modes` `Features` `Performance` `Troubleshooting` `Using Plugins`
 
-## caveats و pitfalls ومقالات الإصدارات: ناقص 98
+## caveats و pitfalls ومقالات الإصدارات: ناقص 95
 
 - **react.dev › reference/react** ناقص: `State setter rules: Object.is bail-out, updates after all handlers run, stable identity` `Effects and paint: when an Effect runs before or after the browser paints` `useLayoutEffect cost: it blocks paint, and a state update inside it flushes all remaining Effects` `useMemo and useCallback are not a semantic guarantee: when React drops the cache` `Context caveats: memo does not stop context updates, and duplicate modules break context` `useDeferredValue caveats: stable values only, no fixed delay, does not cut network requests` `useSyncExternalStore caveats: immutable snapshots, blocking updates, do not suspend on store values` `useId must not be used for list keys or cache keys` `Transitions can be interrupted, and errors in standalone startTransition go to reportError` `use: always pass the Promise, never branch on promise.status` `useActionState: display validation errors and keep the submitted values` `Suspense caveats: 300ms reveal batching, no state kept before first mount, layout Effects cleaned when hidden` `Activity limits: pre-rendering fetches only Suspense data, and a hidden text-only child renders nothing` `Error Boundaries: which errors they do not catch` `Fragment ref: removeEventListener, focusLast, blur and unobserveUsing` `FragmentInstance caveats: first-level DOM children only, text nodes, hidden Activity` `ViewTransition triggers: enter, exit, update and share, and which one wins` `ViewTransition props: default, enter, exit, update, share with auto, none, class names and type maps` `ViewTransition events: the instance and types arguments, one event per Transition, and cleanup` `ViewTransition enter and exit work only when it comes before any DOM node` `Respect prefers-reduced-motion with View Transitions` `cache caveats: per request, errors are cached too, one shared function per module`
 - **react.dev › blog/2026** ناقص: `React 19.3: independent Transitions no longer hold each other up` `Animating Suspense well: instant fallback, animated reveal, no animation for cached content` `Trusted Types: let CSP block unsafe HTML in React` `Strict Mode runs Effects twice during hydration too (19.3)`
 - **react.dev › blog/2024** ناقص: `React 19 Suspense: fallback commits first, siblings are pre-warmed after` `Reading the hydration error diff in React 19` `Hydration and tags added by browser extensions or third-party scripts` `React 19 types: a ref callback must not return a value implicitly` `React 19 types: useRef needs an argument and every ref is mutable` `React 19 types: ReactElement props are unknown` `React 19 types: React.JSX and declaring a custom element` `Upgrade a project to React 19: 18.3 first, then codemods, then types` `APIs removed in React 19 and their replacements` `react-dom APIs removed in React 19: render, hydrate, unmountComponentAtNode, findDOMNode` `How React 19 reports errors: window.reportError and console.error`
-- **react.dev › reference/react-dom** ناقص: `Custom elements: attributes versus properties` `Custom elements: listening to custom events with on + event name` `SVG in JSX: camelCase attributes and namespaced names such as xlinkHref` `How React events differ from browser events: root delegation, nativeEvent, onLoad bubbling` `Pointer capture events: onGotPointerCapture and onLostPointerCapture` `Buttons inside a form submit by default: write type="button"` `Form elements that differ from HTML: no selected on option, no children in textarea` `Function actions: method is always POST and a successful action resets the form` `img rules: never pass an empty src, no children` `Metadata hoisting rules: title, meta and link move to head, with exceptions, and only one title` `Stylesheet rules: precedence is required, onLoad turns the behaviour off, the node may stay after unmount` `Async scripts: React moves and de-duplicates a script only with src and async` `Portals: events bubble through the React tree, and focus must be managed` `Preload and preinit options: as, crossOrigin, fetchPriority, imageSrcSet, precedence` `Hydration mismatch: the common causes` `Server render options: bootstrapScripts, bootstrapModules, nonce, identifierPrefix, onHeaders, importMap`
-- **react.dev › blog/2025** ناقص: `Node Streams or Web Streams: which server API to choose in Node.js` `Partial Pre-rendering from start to end: prerender, postponed state, resume` `Server-rendered Suspense boundaries are revealed in batches` `React Server Components vulnerabilities: check your version and upgrade` `Never put secrets in Server Function source code` `Create React App is deprecated: move to a framework or a build tool` `ESLint setup: flat config with the recommended preset, and recommended-legacy for old configs` `Compiler-powered lint without the compiler: replace eslint-plugin-react-compiler` `New apps: start with React Compiler on` `React Compiler with existing useMemo and useCallback: keep, remove or write new` `Upgrade React Compiler safely: pin an exact version and test end to end`
+- **react.dev › reference/react-dom** ناقص: `Custom elements: attributes versus properties` `Custom elements: listening to custom events with on + event name` `How React events differ from browser events: root delegation, nativeEvent, onLoad bubbling` `Pointer capture events: onGotPointerCapture and onLostPointerCapture` `Buttons inside a form submit by default: write type="button"` `Form elements that differ from HTML: no selected on option, no children in textarea` `Function actions: method is always POST and a successful action resets the form` `img rules: never pass an empty src, no children` `Metadata hoisting rules: title, meta and link move to head, with exceptions, and only one title` `Stylesheet rules: precedence is required, onLoad turns the behaviour off, the node may stay after unmount` `Async scripts: React moves and de-duplicates a script only with src and async` `Portals: events bubble through the React tree, and focus must be managed` `Preload and preinit options: as, crossOrigin, fetchPriority, imageSrcSet, precedence` `Hydration mismatch: the common causes` `Server render options: bootstrapScripts, bootstrapModules, nonce, identifierPrefix, onHeaders, importMap`
+- **react.dev › blog/2025** ناقص: `Node Streams or Web Streams: which server API to choose in Node.js` `Partial Pre-rendering from start to end: prerender, postponed state, resume` `Server-rendered Suspense boundaries are revealed in batches` `React Server Components vulnerabilities: check your version and upgrade` `Never put secrets in Server Function source code` `Create React App is deprecated: move to a framework or a build tool` `Compiler-powered lint without the compiler: replace eslint-plugin-react-compiler` `New apps: start with React Compiler on` `React Compiler with existing useMemo and useCallback: keep, remove or write new` `Upgrade React Compiler safely: pin an exact version and test end to end`
 - **react.dev › reference/rsc** ناقص: `Server Components without a server: render at build time` `Server Components with a server: read the data layer directly` `Render a context provider directly from a Server Component` `Add interactivity by composing Client Components inside Server Components` `Async components: await on the server, pass a Promise and use it on the client` `Server Function limits: async only, for mutations not data fetching, module-level to import on the client`
 - **react.dev › learn/typescript** ناقص: `TypeScript setup for React: @types packages, lib dom, jsx option, .tsx files` `Typing useState with unions and discriminated unions` `Typing useReducer: state and action types` `Typing context: a null default and a hook that throws` `Typing useMemo and useCallback, and event-handler types` `Typing DOM events when the handler is a separate function` `Typing children: ReactNode or ReactElement, and what cannot be typed` `Typing style props with React.CSSProperties`
-- **react.dev › errors** ناقص: `Minified production errors: decode them on react.dev/errors`
 - **react.dev › community/versioning-policy** ناقص: `React versioning: semver, release channels and what counts as breaking`
 - **react.dev › reference/eslint-plugin-react-hooks** ناقص: `eslint-plugin-react-hooks options: check your own Effect hooks`
 - **react.dev › reference/dev-tools** ناقص: `Performance tracks: Scheduler lanes, render phases and cascading updates` `Performance tracks: component durations and changed props`

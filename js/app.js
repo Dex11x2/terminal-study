@@ -13,7 +13,7 @@ const fmt = s => {
   return esc(s).replace(/\[\[(.+?\]*)\]\]/g, (_, c) => '\u0000' + (codes.push(c) - 1) + '\u0000')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/(\()?\u0000(\d+)\u0000(\))?/g, (_, o, i, c) => { const g = (o || c) && codes[i].length <= 16;   // a long chip must still wrap on a phone
-      return (g ? '<span class="glue">' : '') + (o || '') + '<code>' + codes[i] + '</code>' + (c || '') + (g ? '</span>' : ''); });
+      return (g ? '<span class="glue">' : '') + (o || '') + (codes[i].length <= 12 && codes[i].includes(' ') ? '<code class="nw">' : '<code>') + codes[i] + '</code>' + (c || '') + (g ? '</span>' : ''); });
 };
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -205,7 +205,7 @@ function showHTML(code, name, h, hm, auto, rx){
 const solBox = (sol, first) => {
   if (!sol) return '';
   const files = [...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].length + rxFileNames(sol).length;
-  const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+' ملفات) والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
+  const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+(files > 10 ? ' ملف)' : ' ملفات)')+' والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
   const eager = typeof window !== 'undefined' && window.EAGER_SOLS;

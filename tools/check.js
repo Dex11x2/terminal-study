@@ -27,6 +27,10 @@ for (const f of files) {
   try { vm.runInContext(code, ctx, { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
+// tools/build.js puts every script inside the single file, where the words of a closing tag in a string end the script: write <\\/script>.
+// It used to be found only in GitHub Actions, after the push
+for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')))
+  if (/<\/script/i.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))) { console.error('✗ js/' + f + ': فيه </script> جوه الكود، هيكسر الملف الواحد: اكتبها <\\/script>'); process.exit(1); }
 for (const f of ['js/app.js', 'js/look.js']) {
   try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
@@ -65,7 +69,7 @@ const fences = (where, s) => {
   if (typeof s !== 'string' || !s.includes('~~~react')) return;
   let open = '', files = [];
   for (const l of s.split('\n')) {
-    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+([\w./-]+\.([jt]sx?|css|svg|json)|index\.html)[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css svg json، و index.html)`); continue; }
+    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+([\w./-]+\.([jt]sx?|css|svg|json)|index\.html)([ \t]+helper)?[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css svg json، و index.html)`); continue; }
     const m = l.match(/^~~~(\w*)[ \t]*(.*)$/);
     if (!m || !m[1]) continue;
     open = l;
