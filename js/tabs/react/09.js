@@ -348,7 +348,9 @@ case 'picked_service':
   draft.service = action.service
   draft.time = ''
   break
-~~~`,
+~~~
+
+جربنا الـ reducer ده بـ [[produce]] من [[immer]]. شكل الـ hook نفسه من صفحة [[use-immer]].`,
           lines: [
             R`هات [[useReducer]] من React.`,
             R`أول state، برّه الـ component.`,
@@ -9220,6 +9222,1669 @@ export function useLocalStorage(key, initial) {
           ],
           sol: R`بعد «شغّل» لسه 4. ومع [[{بايظ]] هتشوف 1: [[JSON.parse]] رمت، و [[catch]] رجّعت الابتدائية، والـ effect كتب [[1]] مكان البايظ. شيل السطر بعدها، وإلا هيبوّظها مع كل تشغيل.`,
           ref: [{ t: "React: Reusing Logic with Custom Hooks", url: "https://react.dev/learn/reusing-logic-with-custom-hooks" }, { t: "React: useState (Avoiding recreating the initial state)", url: "https://react.dev/reference/react/useState#avoiding-recreating-the-initial-state" }, { t: "MDN: storage event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event" }, { t: "MDN: Storage quotas", url: "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" }]
+        },
+        {
+          cmd: "useSyncExternalStore",
+          title: "اسمع لحاجة برّه React: حجم الشاشة، والاتصال، و store بتاعك",
+          learn: R`تخلّي الشاشة تمشي مع قيمة عايشة برّه React: متغير في ملف، أو حاجة في المتصفح. وتفهم رسالة [[getSnapshot should be cached]] وتصلّحها.`,
+          out: R`سلة في ملف عادي، أي component يقراها وأي كود يغيّرها، والشاشة ماشية معاها.`,
+          pre: [{ to: "react/custom hook", why: R`هنغلّفها في hook` }, { to: "react/useLocalStorage", why: R`التخزين مثال على حاجة برّه` }, { to: "react/dependency array", why: R`نفس مشكلة الدالة الجديدة` }],
+          desc: R`React بترسم لما state تتغير. متغير في ملف، أو حجم الشباك، أو الاتصال: مفيش [[set]] بتتنادى، فمفيش رسمة. [[useSyncExternalStore]] بتقول لـ React حاجتين: تعرف إمتى إن فيه جديد، وتقرا القيمة منين.`,
+          example: R`import { useSyncExternalStore } from 'react'
+
+let count = 0
+const listeners = new Set()
+
+function add() {
+  count = count + 1
+  listeners.forEach(listener => listener())
+}
+
+function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function Badge() {
+  const shown = useSyncExternalStore(subscribe, () => count)
+  return <p>السلة: {shown}</p>
+}
+
+export default function App() {
+  return <main><Badge /><button onClick={add}>ضيف خدمة</button><Badge /></main>
+}`,
+          try: R`امسح سطر [[listeners.forEach]] ودوس. [[count]] بيزيد ولا لأ؟ والشاشة؟ وبعدها رجّعه، واعمل [[<Badge />]] تالتة: عدّلت حاجة في [[add]]؟`,
+          flag: "script",
+          deep: {
+            why: R`مكتبات الـ stores، والمتصفح نفسه، قيمهم برّه React. لازم طريقة تقول لـ React: القيمة دي اتغيرت، ارسم.`,
+            how: R`بعد أول رسمة React بتنادي [[subscribe]] وتديها دالة. كل ما الـ store ينادي الدالة دي، React بتنادي [[getSnapshot]]، وتقارن بـ [[Object.is]]: اتغيرت؟ ارسم. وبتنادي [[getSnapshot]] كمان وقت الرسم، فلو القيمة اتغيرت قبل ما الاشتراك يتركّب، مش بتفوتها.`,
+            when: R`قيمة صاحبها مش React: متصفح، أو store، أو كود قديم جنب React.`,
+            mistakes: R`object جديد في [[getSnapshot]]، و [[subscribe]] جوه الـ component (قسم ٣). store لحاجة [[useState]] بتكفيها (قسم ٤).`
+          },
+          teach: R`## المشكلة: القيمة اتغيرت، والشاشة متعرفش
+
+سلة في متغير، برّه أي component. دوس مرتين:
+
+~~~react 130 App.jsx
+let items = []
+
+function add(name) {
+  items = [...items, name]
+  console.log('في السلة:', items.length)
+}
+
+export default function App() {
+  return (
+    <main>
+      <h3>السلة: {items.length}</h3>
+      <button onClick={() => add('كشف')}>ضيف كشف</button>
+    </main>
+  )
+}
+~~~
+
+الـ Console بيقول 2، والشاشة 0. محدش نادى [[set]]، فمفيش رسمة. ونفس الحال مع [[window.innerWidth]] و [[navigator.onLine]]: بيتغيروا من غير ما يقولوا لـ React.
+
+---
+
+## ١. store: القيمة، واللي عايز يعرف
+
+محتاجين دالتين:
+
+- **[[subscribe(listener)]]:** «لما حاجة تتغير، نادي دي». وترجّع دالة بتلغي.
+- **[[getSnapshot()]]:** «القيمة دلوقتي».
+
+~~~react 160 App.jsx
+import { useSyncExternalStore } from 'react'
+import { add, getItems, subscribe } from './cart'
+
+function Count() {
+  const items = useSyncExternalStore(subscribe, getItems)
+  return <h3>السلة: {items.length}</h3>
+}
+
+function List() {
+  const items = useSyncExternalStore(subscribe, getItems)
+  return <p>{items.join('، ') || 'فاضية'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Count />
+      <button onClick={() => add('كشف')}>كشف</button> <button onClick={() => add('تنضيف')}>تنضيف</button>
+      <List />
+    </main>
+  )
+}
+//// cart.js
+let items = []
+const listeners = new Set()
+
+export function add(name) {
+  items = [...items, name]
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export function getItems() {
+  return items
+}
+~~~
+
+[[add]] بتغيّر القيمة، وبعدها بتنادي كل المشتركين. [[Count]] و [[List]] من غير provider ولا props، وأي كود في المشروع يقدر ينادي [[add]]، حتى لو مش component.
+
+---
+
+## ٢. المتصفح نفسه store
+
+عنده القيمة، وعنده حدث بيقول إنها اتغيرت. غلّفهم في hook، واللي بينادي ميشوفش حاجة. صغّر الشباك، أو لف الموبايل:
+
+~~~react 110 App.jsx
+import { useOnline, useWidth } from './browser'
+
+export default function App() {
+  const width = useWidth()
+  const isOnline = useOnline()
+  return <main><h3>العرض: {width}</h3><p>{isOnline ? 'متصل' : 'مفيش نت'}</p></main>
+}
+//// browser.js
+import { useSyncExternalStore } from 'react'
+
+function subscribeToSize(listener) {
+  window.addEventListener('resize', listener)
+  return () => window.removeEventListener('resize', listener)
+}
+
+export function useWidth() {
+  return useSyncExternalStore(subscribeToSize, () => window.innerWidth)
+}
+
+function subscribeToNetwork(listener) {
+  window.addEventListener('online', listener)
+  window.addEventListener('offline', listener)
+  return () => {
+    window.removeEventListener('online', listener)
+    window.removeEventListener('offline', listener)
+  }
+}
+
+export function useOnline() {
+  return useSyncExternalStore(subscribeToNetwork, () => navigator.onLine)
+}
+~~~
+
+عندك [[useOnline]] قديمة بـ [[useState]] و [[useEffect]]؟ بدّل اللي جواها بس. ولا component بينادي عليها هيتغير. دي فايدة الـ hook.
+
+---
+
+## ٣. غلطتين هتقابلهم
+
+### [[getSnapshot]] بترجّع حاجة جديدة كل مرة
+
+عايز الكشوفات بس، فكتبت [[filter]] جواها:
+
+~~~react 100 crash App.jsx
+import { useSyncExternalStore } from 'react'
+import { getItems, subscribe } from './cart'
+
+export default function App() {
+  const visits = useSyncExternalStore(subscribe, () => getItems().filter(name => name === 'كشف'))
+  return <h3>كشوفات: {visits.length}</h3>
+}
+//// cart.js
+const items = ['كشف', 'تنضيف', 'كشف']
+
+export const getItems = () => items
+export const subscribe = () => () => {}
+~~~
+
+~~~text الـ Console
+The result of getSnapshot should be cached to avoid an infinite loop
+~~~
+
+[[filter]] بترجّع array جديدة، فـ React شايفة قيمة جديدة، فترسم، فتقرا، فتلاقي جديدة. وبعدها الصفحة بتقع بـ [[Maximum update depth exceeded]].
+
+رجّع القيمة المخزّنة زي ما هي، واحسب وقت الرسم:
+
+~~~jsx
+const items = useSyncExternalStore(subscribe, getItems)
+const visits = items.filter(name => name === 'كشف')
+~~~
+
+رقم أو نص مفيش معاه المشكلة: [[() => getItems().length]] سليمة، وبترسم لما العدد يتغير بس.
+
+### [[subscribe]] جوه الـ component
+
+~~~react 130 App.jsx
+import { useState, useSyncExternalStore } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('')
+
+  function subscribe(listener) {
+    console.log('اشتراك')
+    window.addEventListener('resize', listener)
+    return () => {
+      console.log('إلغاء')
+      window.removeEventListener('resize', listener)
+    }
+  }
+
+  const width = useSyncExternalStore(subscribe, () => window.innerWidth)
+
+  return <label>{width} <input value={note} onChange={e => setNote(e.target.value)} /></label>
+}
+~~~
+
+كل حرف: إلغاء، واشتراك. دالة جديدة كل رسمة، فـ React بتشترك من جديد. مع [[resize]] مش هتحس، ومع خط لسيرفر هتحس. طلّعها برّه. محتاجة prop؟ لفّها بـ [[useCallback]]:
+
+~~~jsx
+const subscribe = useCallback(listener => listenTo(room, listener), [room])
+~~~
+
+---
+
+## ٤. إمتى؟
+
+| القيمة | الحل |
+|---|---|
+| بيغيّرها component، وبيقراها هو أو اللي تحته | [[useState]] |
+| جزء من الشجرة كله بيقراها | reducer و context |
+| المتصفح هو اللي بيغيّرها | [[useSyncExternalStore]] في hook |
+| store برّه React | [[useSyncExternalStore]]، أو مكتبة مبنية عليها: درس «Zustand» |
+
+الـ store العادي عام: واحد للصفحة كلها. حجزين جنب بعض محتاجين [[useState]] أو provider لكل واحد.
+
+---
+
+## الخلاصة
+
+- [[subscribe]] تبلّغ وترجّع الإلغاء، و [[getSnapshot]] تقرا.
+- [[getSnapshot]] ترجّع نفس القيمة طول ما مفيش جديد.
+- [[subscribe]] برّه الـ component، أو في [[useCallback]].
+- غلّفها في hook باسم اللي بيرجع منها.
+
+---
+
+## للرجوع: التفاصيل
+
+### [[useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)]]
+
+- بترجّع اللي [[getSnapshot]] رجّعته.
+- **[[getServerSnapshot]]:** القيمة وقت الرسم على السيرفر، لأن مفيش هناك [[window]]. درس «hydration mismatch».
+
+### من الـ docs: ٣ حدود
+
+- القيمة متتعدّلش في مكانها: [[items.push()]] بترجّع نفس الـ array، فـ React تقول مفيش جديد.
+- رسمة جاية من store مبتتأجلش: حتى جوه Transition بتترسم على طول.
+- متخليهاش تقرر تحميل component بـ [[lazy]]: مع كل تغيير الجزء كله يختفي ويبان مكانه الـ fallback.`,
+          lines: [
+            R`هات الـ hook.`,
+            R`القيمة، برّه أي component.`,
+            R`اللي عايزين يعرفوا بالتغيير.`,
+            R`أي كود يقدر يناديها.`,
+            R`غيّر القيمة.`,
+            R`وبلّغ كل المشتركين.`,
+            R`قفلة [[add]].`,
+            R`React بتبعتلها دالة.`,
+            R`سجّلها.`,
+            R`ورجّع اللي يشيلها، لما الـ component يمشي.`,
+            R`قفلة [[subscribe]].`,
+            R`component بيقرا.`,
+            R`اعرف منين، واقرا إيه.`,
+            R`زي أي قيمة.`,
+            R`قفلة [[Badge]].`,
+            R`من غير state ولا provider.`,
+            R`الاتنين نفس الرقم دايمًا.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**state، ولا context، ولا [[useSyncExternalStore]]، ولا ولا حاجة؟** (من قسم ٤)
+
+1. خانة بحث في صفحة.
+2. الثيم، وبيتغير من زرار في الهيدر.
+3. الموبايل متصل ولا لأ.
+4. عدد الحجوزات، وعندك [[visits]] في state.
+5. لعبة قديمة مكتوبة من غير React، وعايز النقط في الهيدر. عندها [[game.onScore(fn)]] و [[game.score]].`,
+              done: R`٥ اختيارات. وللخامسة اكتب [[subscribe]] و [[getSnapshot]].`,
+              sol: R`| | |
+|---|---|
+| 1 | [[useState]] |
+| 2 | [[useState]] فوق، و context |
+| 3 | [[useSyncExternalStore]] في [[useOnline]] |
+| 4 | ولا حاجة: [[visits.length]] |
+| 5 | [[useSyncExternalStore]] |
+
+~~~js
+function subscribe(listener) {
+  return game.onScore(listener)
+}
+
+const score = useSyncExternalStore(subscribe, () => game.score)
+~~~
+
+لو [[game.onScore]] مبترجّعش دالة إلغاء، رجّع انت واحدة بـ [[game.offScore(listener)]] أو اللي زيها.
+
+**الغلطة الشائعة:** store عام لكل حاجة. التانية محتاجة React بس، ومش محتاجة تعيش برّه.` },
+            { lvl: "تطبيق", t: R`**الطابور بيتحرك، والشاشة واقفة.** [[queue.js]] فيه القيمة وبيغيّرها، ومحدش بيبلّغ React. زوّد [[subscribe]]، وخلّي [[Board]] و [[Next]] يقروا بـ [[useSyncExternalStore]]. (من قسم ١)`,
+              done: R`الزرارين بيحرّكوا السطرين مع بعض. وأي كود ينادي [[join]] من برّه React بيبان كمان.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { callNext, getWaiting, join } from './queue'
+
+function Board() {
+  const waiting = getWaiting()
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = getWaiting()
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+
+function change(next) {
+  waiting = next
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting`,
+                checks: [
+                  { say: R`«هبة وصلت» بتزوّد العدد`, run: R`const n = () => +text('h3').match(/\d+/)[0], a = n(); await click($$('button')[0]); return n() === a + 1` },
+                  { say: R`«نادي اللي بعده» بيغيّر السطرين`, run: R`const n = () => +text('h3').match(/\d+/)[0], a = n(); await click($$('button')[1]); return n() === a - 1 && text('p').includes('كريم')` },
+                  { say: R`ولما الطابور يفضى: «مفيش حد»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return text('h3').includes('0') && text('p').includes('مفيش حد')` },
+                  { say: R`نداء من برّه React بيبان على طول`, run: R`const q = exports('queue'); q.callNext(); await wait(30); const a = text('p').includes('كريم'); q.join('منى'); await wait(30); return a && text('h3').includes('2')` },
+                  { say: R`[[subscribe]] بترجّع إلغاء شغال`, run: R`const q = exports('queue'); let n = 0; const stop = q.subscribe(() => n++); q.join('أ'); const a = n; stop(); q.join('ب'); return a === 1 && n === 1` },
+                  { say: R`محدش بيبص كل شوية`, run: R`const si = window.setInterval, raf = window.requestAnimationFrame; let n = 0; window.setInterval = (...a) => { n++; return si(...a) }; try { await remount(); return n === 0 && text('h3').includes('2') } finally { window.setInterval = si; window.requestAnimationFrame = raf }` }
+                ],
+                bad: [
+                  { why: "نسي يبلّغ", code: R`import { useSyncExternalStore } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function Board() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "[[push]] في نفس الـ array", code: R`import { useSyncExternalStore } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function Board() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => { waiting.push(name); change(waiting) }
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "مبيرجّعش إلغاء", code: R`import { useSyncExternalStore } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function Board() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+}` },
+                  { why: "بيبص كل 100ms", code: R`import { useEffect, useState } from 'react'
+import { callNext, getWaiting, join } from './queue'
+
+function Board() {
+  const [waiting, setWaiting] = useState(getWaiting)
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(getWaiting()), 20)
+    return () => clearInterval(id)
+  }, [])
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const [waiting, setWaiting] = useState(getWaiting)
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(getWaiting()), 20)
+    return () => clearInterval(id)
+  }, [])
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+
+function change(next) {
+  waiting = next
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting` }
+                ],
+                also: [R`import { useSyncExternalStore } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function Board() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+let listeners = []
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners = [...listeners, listener]
+  return () => {
+    listeners = listeners.filter(l => l !== listener)
+  }
+}`,
+                  R`import { useSyncExternalStore } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function Board() {
+  const count = useSyncExternalStore(subscribe, () => getWaiting().length)
+  return <h3>مستنيين: {count}</h3>
+}
+
+function Next() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useSyncExternalStore } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function Board() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useSyncExternalStore(subscribe, getWaiting)
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => change([...waiting, name])
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+~~~
+
+- [[change]] دالة واحدة بتغيّر وتبلّغ، فمحدش يقدر ينسى التبليغ.
+- الترتيب مهم: غيّر، وبعدها بلّغ. لو بلّغت الأول، React هتقرا القديم وتقول مفيش جديد.
+- **الغلطة الشائعة:** [[waiting.push(name)]]. بلّغت، و React قرت، ولقت نفس الـ array، فمرسمتش.` },
+            { lvl: "تطبيق", t: R`**الصفحة بتقع أول ما تفتح.** اقرا الرسالة في الـ Console، وصلّح [[App.jsx]]. وبعد ما تفتح، «خلص» مش هتعمل حاجة: الغلطة التانية في [[finish]]. (من قسم ٣)`,
+              done: R`«فاضل 2 من 3». و«خلص» عند سلمى: «فاضل 1 من 3».`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const { open, total } = useSyncExternalStore(subscribe, () => ({
+    open: getVisits().filter(v => !v.isDone),
+    total: getVisits().length,
+  }))
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {total}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits.find(v => v.id === id).isDone = true
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}`,
+                checks: [
+                  { say: R`بتفتح: فاضل 2 من 3`, run: R`return /2.*3/.test(text('h3')) && $$('li').length === 2` },
+                  { say: R`ولا رسالة حمرا في الـ Console`, run: R`return !!$('h3') && logs('error').length === 0` },
+                  { say: R`«خلص» بيشيل صاحبه بس`, run: R`await click($$('li button')[0]); return /1.*3/.test(text('h3')) && $$('li').length === 1 && text('li').includes('منى')` },
+                  { say: R`والتغيير من برّه React بيبان`, run: R`exports('visits').finish(3); await wait(30); return /1.*3/.test(text('h3')) && text('li').includes('سلمى')` },
+                  { say: R`[[finish]] بتعمل نسخة، ومبتعدّلش القديم`, run: R`const v = exports('visits'), a = v.getVisits(), first = a.find(x => x.id === 1); v.finish(1); return v.getVisits() !== a && first.isDone === false` }
+                ],
+                bad: [
+                  { why: "صلّح القراية، و [[finish]] لسه بتعدّل القديم", code: R`import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const visits = useSyncExternalStore(subscribe, getVisits)
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits.find(v => v.id === id).isDone = true
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "array جديدة والعنصر نفسه اتعدّل", code: R`import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const visits = useSyncExternalStore(subscribe, getVisits)
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits.find(v => v.id === id).isDone = true
+  visits = [...visits]
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "نسخة في [[getVisits]]: نفس الـ loop", code: R`import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const visits = useSyncExternalStore(subscribe, getVisits)
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => [...visits]
+
+export function finish(id) {
+  visits = visits.map(v => (v.id === id ? { ...v, isDone: true } : v))
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "[[useMemo]] على [[getSnapshot]] مش على النتيجة", code: R`import { useMemo, useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const visits = useSyncExternalStore(subscribe, useMemo(() => () => getVisits().slice(), []))
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits = visits.map(v => (v.id === id ? { ...v, isDone: true } : v))
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` }
+                ],
+                also: [R`import { useMemo, useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const visits = useSyncExternalStore(subscribe, getVisits)
+  const open = useMemo(() => visits.filter(v => !v.isDone), [visits])
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits = visits.map(v => (v.id === id ? { ...v, isDone: true } : v))
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}`,
+                  R`import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  useSyncExternalStore(subscribe, () => getVisits().filter(v => v.isDone).length)
+  const visits = getVisits()
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits = visits.map(v => (v.id === id ? { ...v, isDone: true } : v))
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
+  const visits = useSyncExternalStore(subscribe, getVisits)
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits = visits.map(v => (v.id === id ? { ...v, isDone: true } : v))
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+~~~
+
+الغلطتين عكس بعض:
+
+| | React بتشوف | النتيجة |
+|---|---|---|
+| [[getSnapshot]] بتعمل object كل مرة | جديد دايمًا | loop، والصفحة تقع |
+| [[finish]] بتعدّل في نفس الـ array | قديم دايمًا | مفيش رسمة |
+
+القاعدة: قيمة جديدة **لما** حاجة تتغير، ونفس القيمة **طول ما** مفيش.
+
+**الغلطة الشائعة:** تفك الـ loop بـ [[JSON.stringify]] في [[getSnapshot]]. بتشتغل، وبتحوّل كل القايمة لنص مع كل رسمة.` },
+            { lvl: "تطبيق", t: R`**الخط بيقفل ويفتح مع كل حرف.** [[useWaiting(branch)]] بيشترك في فرع. الكتابة في الملحوظة ملهاش علاقة بالفرع، وبص على الـ Console. صلّح [[useWaiting.js]] بس. (من قسم ٣)`,
+              done: R`الكتابة: ولا سطر. «غيّر الفرع»: قفل القديم وفتح الجديد، والعدد 9.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  return useSyncExternalStore(listener => listenTo(branch, listener), () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}`,
+                checks: [
+                  { say: R`الكتابة مبتفتحش خط`, run: R`const a = logs().length; await type('input', 'سلمى'); return a > 0 && $('input').value === 'سلمى' && logs().length === a` },
+                  { say: R`تغيير الفرع: قفل القديم وفتح الجديد`, run: R`const a = logs().length; await click('button'); const l = logs().slice(a); return text('h3').includes('9') && l.some(x => x.includes('قفل') && x.includes('النخيل')) && l.at(-1).includes('فتح') && l.at(-1).includes('ورد')` },
+                  { say: R`عدد الفرع المفتوح بيتحدّث`, run: R`exports('branches').setCount('النخيل', 6); await wait(30); const a = text('h3').includes('6'); await click('button'); exports('branches').setCount('ورد', 12); await wait(30); return a && text('h3').includes('12')` },
+                  { say: R`مفيش خط بيفضل بعد ما الشاشة تتشال`, run: R`await click('button'); await unmount(); const l = logs(); return l.filter(x => x.includes('فتح')).length === l.filter(x => x.includes('قفل')).length && l.length > 1` }
+                ],
+                bad: [
+                  { why: "array فاضية: لسه بيسمع الفرع القديم", code: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useCallback, useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const subscribe = useCallback(listener => listenTo(branch, listener), [])
+  return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}` },
+                  { why: "برّه الـ hook، وبفرع ثابت", code: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useCallback, useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+const subscribe = listener => listenTo('النخيل', listener)
+
+export function useWaiting(branch) {
+  return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}` },
+                  { why: "من غير إلغاء", code: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useCallback, useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const subscribe = useCallback(listener => { listenTo(branch, listener); return () => {} }, [branch])
+  return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}` },
+                  { why: "[[useCallback]] على [[getSnapshot]] بس", code: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useCallback, useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const getSnapshot = useCallback(() => countOf(branch), [branch])
+  return useSyncExternalStore(listener => listenTo(branch, listener), getSnapshot)
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useMemo, useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const subscribe = useMemo(() => listener => listenTo(branch, listener), [branch])
+  return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}`,
+                  R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useEffect, useState } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const [count, setCount] = useState(() => countOf(branch))
+
+  useEffect(() => {
+    const update = () => setCount(countOf(branch))
+    update()
+    return listenTo(branch, update)
+  }, [branch])
+
+  return count
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useCallback, useSyncExternalStore } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const subscribe = useCallback(listener => listenTo(branch, listener), [branch])
+  return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}
+~~~
+
+[[subscribe]] محتاجة [[branch]]، فمينفعش تطلع برّه. [[useCallback]] بتسيبها نفس الدالة لحد ما الفرع يتغير، وساعتها دالة جديدة معناها خط جديد، وده اللي عايزينه.
+
+[[getSnapshot]] ممكن تبقى دالة جديدة كل رسمة عادي. React بتقارن **اللي بترجّعه**، مش الدالة.
+
+**الغلطة الشائعة:** array فاضية. الـ Console هدي، والشاشة بتسمع فرع محدش فاتحه.` },
+            { lvl: "تحدي", t: R`**نسختين من نفس القيمة.** الزرار بيقول 3، والسطر تحته بيقول 1، مع إن الاتنين [[useStored('people')]]. اكتب [[useStored]] بحيث التخزين هو الأصل الوحيد: من غير [[useState]]، وكل اللي على نفس المفتاح يتحرك مع بعض، والتابات التانية كمان. (من قسم ١ و ٣)`,
+              done: R`الزرار والسطر رقم واحد دايمًا، وبعد «شغّل» كمان. وتاب تاني غيّر [[staff]]: الاسم بيتغير.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useState } from 'react'
+
+export function useStored(key, initial) {
+  const [value, setValue] = useState(initial)
+  return [value, setValue]
+}`,
+                checks: [
+                  { say: R`الاتنين بيتحركوا مع بعض`, run: R`const n = s => +text(s).match(/\d+/)[0]; await click('button'); await click('button'); return n('button') === 3 && n('p') === 3` },
+                  { say: R`وموجودين بعد الـ refresh`, run: R`await click('button'); await remount(); return text('button').includes('2') && text('p').includes('2')` },
+                  { say: R`تغيير من تاب تاني بيبان في الاتنين`, run: R`localStorage.setItem('people', '7'); window.dispatchEvent(new StorageEvent('storage', { key: 'people', newValue: '7' })); await wait(40); return text('button').includes('7') && text('p').includes('7')` },
+                  { say: R`object محفوظ شغال من غير loop`, run: R`localStorage.setItem('staff', '{"name":"عمر"}'); window.dispatchEvent(new StorageEvent('storage', { key: 'staff', newValue: '{"name":"عمر"}' })); await wait(40); return text('p').includes('عمر') && logs('error').length === 0` },
+                  { say: R`[[clear()]] بترجّع الابتدائية`, run: R`await click('button'); localStorage.clear(); window.dispatchEvent(new StorageEvent('storage', { key: null, newValue: null })); await wait(40); return text('button').includes('1') && text('p').includes('1') && text('p').includes('هبة')` },
+                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') open.add(f); return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await unmount(); return n > 0 && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
+                ],
+                bad: [
+                  { why: "[[JSON.parse]] جوه [[getSnapshot]]: object جديد كل مرة", code: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const value = useSyncExternalStore(subscribe, () => JSON.parse(localStorage.getItem(key)) ?? initial)
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+    listeners.forEach(listener => listener())
+  }, [key])
+
+  return [value, setValue]
+}` },
+                  { why: "بيسمع [[storage]] بس: الكود اللي هنا ميسمعش نفسه", code: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+  }, [key])
+
+  return [value, setValue]
+}` },
+                  { why: "مبيسمعش التابات التانية", code: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+    listeners.forEach(listener => listener())
+  }, [key])
+
+  return [value, setValue]
+}` },
+                  { why: "[[useState]] واشتراك: كل واحد بنسخته", code: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useEffect, useState } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const [value, setLocal] = useState(() => JSON.parse(localStorage.getItem(key)) ?? initial)
+  useEffect(() => {
+    const read = () => setLocal(JSON.parse(localStorage.getItem(key)) ?? initial)
+    window.addEventListener('storage', read)
+    return () => window.removeEventListener('storage', read)
+  }, [key])
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+    setLocal(next)
+  }, [key])
+
+  return [value, setValue]
+}` }
+                ],
+                also: [R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = text === null ? initial : JSON.parse(text)
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+    listeners.forEach(listener => listener())
+  }, [key])
+
+  return [value, setValue]
+}`,
+                  R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+    window.dispatchEvent(new StorageEvent('storage', { key }))
+  }, [key])
+
+  return [value, setValue]
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+
+  const setValue = useCallback(next => {
+    localStorage.setItem(key, JSON.stringify(next))
+    listeners.forEach(listener => listener())
+  }, [key])
+
+  return [value, setValue]
+}
+~~~
+
+- [[getSnapshot]] بترجّع **النص**. نفس النص يعني [[Object.is]] تقول مفيش جديد. والـ [[JSON.parse]] برّه، وقت الرسم.
+- [[storage]] بيوصل للتابات التانية بس، فمحتاجين [[listeners]] للي في نفس الصفحة.
+- ناقص هنا [[try]] من الدرس اللي فات. زوّده قبل ما تستخدمه في مشروع.
+
+| | [[useLocalStorage]] | [[useStored]] |
+|---|---|---|
+| الأصل | الـ state | التخزين |
+| اتنين على نفس المفتاح في الصفحة | كل واحد بنسخته | واحد |
+| التخزين ممنوع | الصفحة شغالة | محتاج قيمة احتياطي |` }
+          ],
+          sol: R`[[count]] بيزيد، والشاشة واقفة: محدش بلّغ React. رجّع السطر، والتلاتة بيتحركوا مع بعض. و [[add]] متغيرتش: كل [[Badge]] بتسجّل نفسها لما تترسم.`,
+          ref: [{ t: "React: useSyncExternalStore", url: "https://react.dev/reference/react/useSyncExternalStore" }, { t: "React: You Might Not Need an Effect (Subscribing to an external store)", url: "https://react.dev/learn/you-might-not-need-an-effect#subscribing-to-an-external-store" }]
         }
       ]
     }
