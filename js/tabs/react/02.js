@@ -6001,7 +6001,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`العيادة بتبدأ «صداع»، والصالون «بني»`, run: R`if ($('input').value !== 'صداع') return false; await click('button'); return $('input').value === 'بني'` },
+                  { say: R`العيادة بتبدأ «صداع»، والصالون «بني»`, run: R`if ($('input')?.value !== 'صداع') return false; await click('button'); return $('input').value === 'بني'` },
                   { say: R`الشكوى بتفضل بعد ما تروح وترجع`, run: R`await type('input', 'ألم'); await click('button'); await click('button'); return $('input').value === 'ألم'` },
                   { say: R`واللون كمان، ومن غير ما يدخلوا في بعض`, run: R`await type('input', 'ألم'); await click('button'); await type('input', 'أحمر'); await click('button'); if ($('input').value !== 'ألم') return false; await click('button'); return $('input').value === 'أحمر'` },
                   { say: R`السؤال نفسه بيتغير: كلمة «الشكوى» مش باينة في الصالون`, run: R`await click('button'); return !!$('input') && !/الشكوى/.test(text('main'))` }
@@ -8244,7 +8244,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`«تراجع» مقفول في الأول`, run: R`return $('#undo').disabled && /الساعة 5/.test(text('p'))` },
+                  { say: R`«تراجع» مقفول في الأول`, run: R`return $('#undo')?.disabled && /الساعة 5/.test(text('p'))` },
                   { say: R`التأخير بيزوّد ساعة، والأوضة زي ما هي`, run: R`await click('#later'); return /الساعة 6/.test(text('p')) && /أوضة 2/.test(text('p')) && !$('#undo').disabled` },
                   { say: R`تأخير مرتين وتراجع: [[6]]`, run: R`await click('#later'); await click('#later'); if (!/الساعة 7/.test(text('p'))) return false; await click('#undo'); return /الساعة 6/.test(text('p')) && /أوضة 2/.test(text('p'))` },
                   { say: R`وتأخير جديد بعد التراجع بيفتح الزرار تاني`, run: R`await click('#later'); await click('#undo'); if (!/الساعة 5/.test(text('p')) || !$('#undo').disabled) return false; await click('#later'); return /الساعة 6/.test(text('p')) && !$('#undo').disabled` },
