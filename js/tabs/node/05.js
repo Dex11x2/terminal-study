@@ -5463,6 +5463,529 @@ for (const n of [0, PIECE, PIECE + 1, 100000]) {
   console.log(n, "bytes", pieces.length, "pieces", back.equals(Buffer.alloc(n, "xyz")));
 }`, expect: [R`0 bytes 1 pieces true`, R`16383 bytes 1 pieces true`, R`16384 bytes 2 pieces true`, R`100000 bytes 7 pieces true`] },
           ],
+        },
+        {
+          cmd: "بث أبطأ من الوصلة: حد للي لسه موصلش",
+          title: "ضغطة بتوصل بعد ٥ ثواني: الفيديو سابقها في الطابور، والشبكة سليمة",
+          desc: R`برنامج بيبعت فيديو شاشة، وعلى نفس الاتصال بيبعت ضغطات وأوامر. على شبكة البيت تمام. على نت الموبايل: كل ضغطة بتتأخر أكتر من اللي قبلها، لحد ما البرنامج يبان معلّق.
+
+1. **قيس المصدر الأول:** هل اللي بيضغط الفيديو ملاحق أصلًا؟ [[ffmpeg]] بيقولها في [[speed=]].
+2. **احسب:** بتنتج كام في الثانية، والوصلة بتشيل كام؟
+3. **السبب:** الفرق بينهم بيتكوّم في طابور، والضغطة بتقف في آخره.
+4. **الحل:** حد أقصى للي اتبعت ولسه متأكدش وصوله. اللي فوق الحد **يتساب**، لأن الفريم اللي بعده أحدث منه.`,
+          example: R`ffmpeg -nostdin -hide_banner -loglevel error -stats -f lavfi -i testsrc2=size=3840x2160:rate=30 -t 6 -c:v libx264 -preset slower -b:v 1500k -f null -
+ffmpeg -nostdin -hide_banner -loglevel error -stats -f lavfi -i testsrc2=size=3840x2160:rate=30 -t 6 -c:v libx264 -preset ultrafast -tune zerolatency -b:v 1500k -f null -
+node compare.mjs
+node grace.mjs`,
+          lines: [
+            R`فيديو متولّد ([[testsrc2]]) بـ 4K، وبيتضغط ويترمي ([[-f null -]]). مفيش شبكة ولا ملف، فالسرعة هي سرعة الضغط بس. طلع [[speed=0.513x]]: أبطأ من الحقيقة.`,
+            R`نفس الفيديو بإعدادات البث المباشر. طلع [[speed=3.56x]]: ملاحق وزيادة.`,
+            R`نفس البث على وصلة ١ ميجابت وهمية: من غير حد، وبحد، وبحد مع تنزيل الجودة.`,
+            R`وصلة بطيئة أول ثانيتين بس: نحكم من البداية، ولا نستنى ٣ ثواني؟`,
+          ],
+          try: R`في [[compare.mjs]] زوّد سطر بـ [[cap: 400_000]]. الضغطات هترجع تتأخر: حد كبير = طابور كبير. احسب: ٤٠٠ ألف على ١٢٥ ألف = كام ثانية؟`,
+          pre: [{ to: "node/streams و pipeline", why: R`backpressure جوه نفس البرنامج. هنا بين جهازين` }, { to: "node/WebRTC بين جهازين من Node", why: R`الـ data channel اللي الكلام ده بيتطبّق عليه` }],
+          teach: R`## ١. قبل ما تتهم الشبكة: المصدر ملاحق؟
+
+~~~text الناتج (180 فريم = 6 ثواني فيديو)
+4K   slower      frame=  180 fps= 16 … speed=0.513x elapsed=0:00:11.56
+4K   ultrafast   frame=  180 fps=107 … speed=3.56x elapsed=0:00:01.68
+720p slower      frame=  180 fps= 63 … speed=2.08x elapsed=0:00:02.84
+720p ultrafast   frame=  180 fps=0.0 … speed=23.8x elapsed=0:00:00.25
+~~~
+
+- **[[speed=]]** أقل من [[1x]] = المشكلة عندك: دقيقة فيديو محتاجة أكتر من دقيقة ضغط. مفيش شبكة هتصلّح ده.
+- **[[fps=0.0]]** في آخر سطر مش عطل: التشغيل خلص في ربع ثانية، قبل ما يلحق يحسب. اقرا [[speed]]، أو طوّل المدة.
+- **فخ [[-re]]:** بتخلّي ffmpeg يقرا بسرعة الحقيقة، فـ [[speed]] بيطلع حوالي [[1x]] (طلع [[1.08x]]) مهما كان جهازك قوي. وأي مصدر مباشر زي الكاميرا كده. وإنت بتقيس، شيلها.
+- المصدر [[testsrc2]] مش شاشتك: للقياس مش محتاج تصوّر حاجة حقيقية.
+
+لو [[speed]] مريح، انزل للخطوة اللي بعدها.
+
+---
+
+## ٢. الحسبة
+
+| | في الثانية |
+|---|---|
+| فريم ٢٥٬٠٠٠ بايت × ١٠ فريم | ٢٥٠٬٠٠٠ بايت |
+| وصلة ١ ميجابت | ١٢٥٬٠٠٠ بايت |
+| بيتكوّم | ١٢٥٬٠٠٠ بايت |
+
+كل ثانية بتزوّد ثانية تأخير. مش بيستقر، بيكبر. وده الفرق عن شبكة «بطيئة»: لو التأخير **ثابت** دي مسافة، ولو **بيزيد** ده طابور.
+
+---
+
+## ٣. المعمل
+
+~~~js link.mjs
+// وصلة وهمية: بتوصّل عدد معيّن من البايتات في الثانية، حاجة ورا حاجة بالترتيب
+export function slowLink(speedAt, onArrive) {
+  const queue = [];
+  let busy = false;
+  const next = () => {
+    const item = queue.shift();
+    busy = Boolean(item);
+    if (item) setTimeout(() => { onArrive(item); next(); }, (item.bytes / speedAt()) * 1000);
+  };
+  return (item) => { queue.push(item); if (!busy) next(); };
+}
+~~~
+
+~~~js stream.mjs
+import { slowLink } from './link.mjs';
+const LEVELS = [25_000, 12_500, 6_000];   // بايت للفريم: مع ١٠ فريم في الثانية = 2 و 1 و 0.5 ميجابت
+
+export async function run({ speed = () => 125_000, cap = Infinity, adapt = false, grace = 3000, seconds = 10 }) {
+  const start = performance.now();
+  const now = () => Math.round(performance.now() - start);
+  let unacked = 0, level = 0, bad = 0, sent = 0, skipped = 0;
+  const clicks = [], changes = [];
+  const link = slowLink(() => speed(now()), (item) => {
+    unacked -= item.bytes;                              // الطرف التاني قال «وصل»
+    if (item.kind === 'click') clicks.push(now() - item.at);
+  });
+  const send = (kind, bytes) => { unacked += bytes; link({ kind, bytes, at: now() }); };
+
+  const video = setInterval(() => {
+    const bytes = LEVELS[level];
+    if (unacked + bytes <= cap) { send('frame', bytes); sent++; return; }
+    skipped++;                                          // الفريم ده فات، اللي بعده أحدث منه
+    if (!adapt || now() < grace) return;
+    if (++bad >= 5 && level < LEVELS.length - 1) { level++; bad = 0; changes.push($__bt$__{now()}ms: $__{LEVELS[level]}$__bt); }
+  }, 100);
+  const click = setInterval(() => send('click', 50), 1000);
+  await new Promise((done) => setTimeout(done, seconds * 1000));
+  clearInterval(video); clearInterval(click);
+  return { clicks: clicks.join(' '), sent, skipped, waiting: unacked, changes: changes.join(', ') };
+}
+~~~
+
+~~~js compare.mjs
+import { run } from './stream.mjs';
+console.log('no limit', await run({}));
+console.log('cap', await run({ cap: 40_000 }));
+console.log('cap + adapt', await run({ cap: 40_000, adapt: true }));
+process.exit();
+~~~
+
+~~~text الناتج ([[clicks]] = تأخير كل ضغطة بالمللي ثانية، في ١٠ ثواني)
+no limit {
+  clicks: '960 1793 2638 3711 4549',
+  sent: 92, skipped: 0, waiting: 1100200, changes: ''
+}
+cap {
+  clicks: '184 46 122 187 49 139 93 170 32',
+  sent: 46, skipped: 46, waiting: 25000, changes: ''
+}
+cap + adapt {
+  clicks: '200 155 16 93 78 61 46 122 107',
+  sent: 73, skipped: 19, waiting: 25000, changes: '4009ms: 12500'
+}
+~~~
+
+**من غير حد:** كل ضغطة متأخرة حوالي ٩٠٠ms عن اللي قبلها، وخمسة بس وصلوا من تسعة. وفي الآخر فيه مليون و ١٠٠ ألف بايت مستنيين: لو وقفت كل حاجة، الشاشة هتفضل تتحرك حوالي ٩ ثواني كمان بفيديو قديم.
+
+**بحد ٤٠ ألف:** أسوأ ضغطة ١٨٧ms. المتوقع من الحسبة: أسوأ حالة ٤٠ ألف ÷ ١٢٥ ألف = ٣٢٠ms.
+
+والمقابل: نص الفريمات اتساب. وده صح في بث مباشر: محدش عايز يشوف الشاشة من ٥ ثواني.
+
+**ومع تنزيل الجودة:** بعد ما ٥ فريمات اتسابت، الفريم نزل للنص، فاتبعت ٧٣ بدل ٤٦. نفس الاستجابة، وحركة أنعم.
+
+---
+
+## ٤. ليه نستنى ٣ ثواني؟
+
+أول ما الاتصال يفتح، السرعة لسه بتطلع، وأول فريم فيديو كبير. لو حكمت من هنا هتنزّل الجودة من غير لازمة:
+
+~~~js grace.mjs
+import { run } from './stream.mjs';
+const speed = (ms) => (ms < 2000 ? 30_000 : 500_000);   // أول ثانيتين بطيئة وبعدها سريعة
+console.log('grace 0', await run({ speed, cap: 40_000, adapt: true, grace: 0 }));
+console.log('grace 3000', await run({ speed, cap: 40_000, adapt: true }));
+process.exit();
+~~~
+
+~~~text الناتج
+grace 0    { sent: 79, skipped: 13, changes: '650ms: 12500, 1619ms: 6000' }
+grace 3000 { sent: 71, skipped: 21, changes: '' }
+~~~
+
+من غير سماح: نزل لأقل جودة في أول ثانيتين، والوصلة بقت سريعة، والصورة فضلت وحشة. بالسماح: فريمات أكتر اتسابت في الأول، والجودة فضلت كاملة. **الحد شغال طول الوقت**، اللي بيستنى هو قرار الجودة بس.
+
+---
+
+## ٥. البدايل
+
+| البديل | ليه لأ لوحده |
+|---|---|
+| اتصال منفصل للأوامر | مفيد، بس الوصلة نفسها واحدة: الفيديو لسه مالي الطابور في الراوتر |
+| أولوية للأوامر في الطابور بتاعك | بتساعد للي **لسه عندك**. اللي اتبعت خلاص مش هترجّعه |
+| جودة أقل ثابتة | بتظلم اللي نته سريع، ولسه بتقع مع الأبطأ |
+| buffer أكبر | بيزوّد التأخير نفسه |
+
+وفي [[RTCDataChannel]] و [[WebSocket]] فيه [[bufferedAmount]]: اللي لسه عندك ومخرجش. ابدأ بيها، بس هي مبتشوفش اللي خرج ولسه في الطريق. الرد «وصل» من الطرف التاني بيشوف الاتنين.
+
+## الخلاصة
+
+| شفت | يعني |
+|---|---|
+| [[speed]] أقل من ١x | الضغط نفسه بطيء: [[preset]] أسرع أو مقاس أصغر |
+| تأخير بيزيد مع الوقت | طابور بيكبر: حط حد |
+| تأخير ثابت | مسافة أو VPN بعيد. الحد مش هيفرق |
+| الصورة وحشة من أول ثانية ومبتتحسنش | قرار الجودة اتاخد بدري |`,
+          deep: {
+            why: R`المستخدم بيسامح في صورة أقل وضوحًا، ومبيسامحش في ضغطة ملهاش رد. وأي برنامج بيخلط بيانات كتير وأوامر صغيرة على نفس الوصلة هيقابل ده: ألعاب، ومكالمات، ورفع ملفات في الخلفية.`,
+            how: R`التأخير = اللي قدامك في الطابور ÷ سرعة الوصلة. [[send]] مبترفضش: بتحط في الذاكرة وترجع فورًا، فمفيش error يقولك إنك سابق الوصلة. لما تحط حد على المجموع، بتحط حد على التأخير نفسه: الحد بالبايت ÷ السرعة = أسوأ انتظار. فالحد بيتحسب من التأخير اللي تقبله، مش رقم بالحظ.`,
+            when: R`سيب الفريم الزيادة في الحاجات اللي الجديد فيها بيلغي القديم: شاشة، ومكان المؤشر، وأرقام مباشرة. لكن في ملف أو رسالة أو ترمنال **متسيبش حاجة**: وقّف القراية من المصدر لحد ما فيه مكان (تمرين ٢). ومع H.264، فريم متساب بيبوّظ اللي بعده، فلازم تسيب لحد الـ keyframe الجاي أو تطلب واحد.`,
+            mistakes: R`تقيس على شبكة البيت بس. وتقيس السرعة بـ [[-re]]. وتحط الحد على عدد الفريمات مش البايتات. وتنزّل الجودة ومفيش طريق ترجّعها (تمرين ٣). وتحسب الفيديو وتنسى إن رفع ملف في نفس الوقت بياكل نفس الوصلة.`,
+          },
+          sol: R`اتشغّل على ويندوز 11 بـ Node 24.22 و ffmpeg 9.0.2. الوصلة محاكاة بـ [[setTimeout]] مش شبكة حقيقية: بتوري شكل الطابور، ومبتوريش ضياع الحزم. الأرقام بتتغيّر شوية كل مرة، والشكل ثابت. (الناتج اتلمّ في سطور أقل.)`,
+          practice: [
+            { lvl: 'سريع', t: R`**احسب:** الوصلة ٢ ميجابت (٢٥٠ ألف بايت في الثانية). عايز أسوأ ضغطة ٢٠٠ms. الحد كام بايت؟ وأكبر فريم مسموح بيه كام لو عايز ١٥ فريم في الثانية؟`, done: R`طلّعت ٥٠ ألف للحد، وحوالي ١٦ ألف للفريم.`, sol: R`~~~text الحساب
+الحد   = 250,000 × 0.2  = 50,000 بايت
+الفريم = 250,000 ÷ 15   = 16,666 بايت
+~~~
+
+- الفريم لازم يبقى أصغر من الحد بكتير. لو الحد أصغر من فريم واحد، مفيش فريم هيتبعت أبدًا، وده باج حقيقي: صورة سودا من غير error.
+- إنت مش عارف السرعة مقدمًا، فالحسبة دي بتديك رقم البداية، والتعديل التلقائي بيكمّل.` },
+            { lvl: 'تطبيق', t: R`**رفع ملف مش لازم يعطّل الضغطات:** ملف مليون بايت على نفس الوصلة. قارن: كله مرة واحدة، وقطع ٦٤ ألف بحد ١٢٨ ألف، وقطع ١٦ ألف بحد ٣٢ ألف. هنا مينفعش تسيب ولا بايت.`, done: R`الضغطة نزلت من ٧٫٧ ثانية لأقل من ٣٠٠ms، ووقت الملف كله متغيّرش تقريبًا.`, sol: R`~~~js upload.mjs
+import { slowLink } from './link.mjs';
+const FILE = 1_000_000;
+
+function upload({ chunk, cap }) {
+  return new Promise((finish) => {
+    const start = performance.now(), ms = () => Math.round(performance.now() - start);
+    let unacked = 0, left = FILE, arrived = 0, fileMs, clickMs;
+    const link = slowLink(() => 125_000, (item) => {
+      unacked -= item.bytes;
+      if (item.kind === 'click') clickMs = ms() - item.at;
+      else { arrived += item.bytes; if (arrived === FILE) fileMs = ms(); fill(); }
+      if (fileMs && clickMs !== undefined) finish({ fileMs, clickMs });
+    });
+    const send = (kind, bytes) => { unacked += bytes; link({ kind, bytes, at: ms() }); };
+    function fill() {
+      while (left > 0 && unacked + chunk <= cap) { const bytes = Math.min(chunk, left); left -= bytes; send('file', bytes); }
+    }
+    fill();
+    setTimeout(() => send('click', 50), 1000);
+  });
+}
+console.log('no limit     ', await upload({ chunk: 16_000, cap: Infinity }));
+console.log('64 KB, cap 128', await upload({ chunk: 64_000, cap: 128_000 }));
+console.log('16 KB, cap 32 ', await upload({ chunk: 16_000, cap: 32_000 }));
+~~~
+
+~~~text الناتج
+no limit      { fileMs: 8695, clickMs: 7702 }
+64 KB, cap 128 { fileMs: 8175, clickMs: 570 }
+16 KB, cap 32  { fileMs: 8718, clickMs: 264 }
+~~~
+
+- الفرق عن الفيديو: مفيش [[skipped]]. [[fill]] بتقف لما الحد يتملى، وبتتنادى تاني مع كل «وصل».
+- الملف خد نفس الوقت تقريبًا في التلاتة: الوصلة مشغولة طول الوقت في كل الحالات. إنت مخسرتش سرعة.
+- متصغّرش القطع أوي: كل قطعة ليها رسالة ورد. وعلى وصلة بعيدة، حد صغير بيخلّي الوصلة واقفة مستنية الرد.` },
+            { lvl: 'تحدي', t: R`**رجّع الجودة لوحدها:** الوصلة وحشة ٦ ثواني وبعدين كويسة. زوّد عدّاد [[good]]: بعد ٣٠ فريم ورا بعض عدّوا، اطلع درجة.`, done: R`شفت نزول مرتين وبعدهم طلوع مرتين لحد ٢٥ ألف.`, sol: R`في [[stream-up.mjs]] (نسخة من [[stream.mjs]]) زوّد [[good = 0]] مع المتغيرات، وغيّر سطر الإرسال:
+
+~~~js
+    if (unacked + bytes <= cap) {
+      send('frame', bytes); sent++;
+      if (adapt && ++good >= 30 && level > 0) { level--; good = 0; changes.push($__bt$__{now()}ms: $__{LEVELS[level]}$__bt); }
+      return;
+    }
+    good = 0;
+~~~
+
+~~~js up.mjs
+import { run } from './stream-up.mjs';
+const speed = (ms) => (ms < 6000 ? 60_000 : 500_000);   // زحمة ٦ ثواني وبعدها الوصلة رجعت
+console.log(await run({ speed, cap: 40_000, adapt: true, seconds: 14 }));
+process.exit();
+~~~
+
+~~~text الناتج
+clicks: '401 263 124 525 406 108 16 15 15 32 16 16 63'
+sent: 99, skipped: 30, waiting: 0
+changes: '3563ms: 12500, 4972ms: 6000, 8217ms: 12500, 11466ms: 25000'
+~~~
+
+- النزول بعد ٥ والطلوع بعد ٣٠ **عن قصد**: نزول سريع عشان الاستجابة، وطلوع بطيء عشان متفضلش تتنطط بين درجتين.
+- [[good = 0]] مع كل فريم متساب: محتاجين ٣٠ **ورا بعض**.
+- الضغطات اللي وصلت لـ ٥٢٥ms: الوصلة هنا ٦٠ ألف بايت بس، والحد ثابت على ٤٠ ألف، يعني أسوأ حالة ٦٦٧ms. نسخة أحسن تحسب الحد من السرعة المقاسة.` },
+          ],
+          ref: [
+            { t: "MDN: RTCDataChannel.bufferedAmount", url: "https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannel/bufferedAmount" },
+            { t: "MDN: WebSocket.bufferedAmount", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount" },
+            { t: "ffmpeg: الخيارات (-stats و -re)", url: "https://ffmpeg.org/ffmpeg.html" },
+            { t: "Node.js: Backpressuring in Streams", url: "https://nodejs.org/en/learn/modules/backpressuring-in-streams" },
+          ],
+        },
+        {
+          cmd: "الحدث فات قبل الـ listener",
+          title: "أول رسالة بتضيع ساعات: الاتصال فتح قبل ما تقوله «ناديني لما تفتح»",
+          desc: R`كود بيفتح اتصال، ويحمّل إعدادات، وبعدين يقول «لما يفتح ابعت hello». على جهازك تمام. وعند حد تاني [[hello]] مبتوصلش، ومفيش error.
+
+الحدث بيتنده **مرة**، وللي مستني ساعتها بس. لو الاتصال فتح وإنت لسه بتحمّل الإعدادات، الحدث حصل ومحدش سمعه، والـ listener اللي ركّبته بعده مستني حاجة عدّت.
+
+الحل خطوتين بالترتيب: **ركّب الـ listener، وبعدها اقرا الحالة دلوقتي.** ورسايل بتيجي أول ما يفتح؟ ركّب بتاعها في نفس سطر الإنشاء.`,
+          example: R`import { EventEmitter } from 'node:events';
+const channel = Object.assign(new EventEmitter(), { state: 'connecting' });
+const open = () => { channel.state = 'open'; channel.emit('open'); };
+open();
+channel.once('open', () => console.log('naive: sent hello'));
+const whenOpen = (run) => (channel.state === 'open' ? run() : channel.once('open', run));
+whenOpen(() => console.log('fixed: sent hello'));`,
+          lines: [
+            R`نفس الـ [[EventEmitter]] اللي تحت [[net]] و [[http]] و [[child_process]].`,
+            R`قناة صغيرة ليها حالة تتقري، زي [[readyState]].`,
+            R`لما تفتح: الحالة بتتغيّر **الأول**، وبعدين الحدث.`,
+            R`فتحت بدري، قبل ما حد يستنى.`,
+            R`الكود اللي فيه الباج: مستني حدث عدّى. السطر ده عمره ما هيطبع.`,
+            R`الحل: لو مفتوحة خلاص اشتغل دلوقتي، ولو لأ استنى الحدث.`,
+            R`بيطبع [[fixed: sent hello]]. ده السطر الوحيد في الناتج.`,
+          ],
+          try: R`انقل سطر [[open();]] لآخر الملف. الاتنين هيطبعوا. يعني الكود الغلط بيشتغل لما الترتيب يبقى في صالحه، وده بالظبط اللي بيحصل على جهازك.`,
+          pre: [{ to: "node/EventEmitter في Node", why: R`[[on]] و [[once]] و [[emit]]` }, { to: "node/event loop", why: R`ليه الحدث مبيقطعش كود شغال` }],
+          teach: R`## ١. المعمل: نفس الكود مرتين
+
+سيرفر وعميل حقيقيين، والفرق الوحيد وقت تحميل الإعدادات:
+
+~~~js late.mjs
+import net from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const server = net.createServer((s) => s.on('data', (d) => console.log('server got:', String(d)))).listen(0, '127.0.0.1');
+await new Promise((ready) => server.once('listening', ready));
+const settings = Number(process.argv[2]);          // تحميل الإعدادات بياخد كام ms
+
+const socket = net.connect(server.address().port, '127.0.0.1');
+if (settings) await sleep(settings);
+socket.on('connect', () => socket.write('hello'));
+await sleep(300);
+console.log('connecting:', socket.connecting, 'readyState:', socket.readyState);
+process.exit();
+~~~
+
+~~~text
+$ node late.mjs 0
+server got: hello
+connecting: false readyState: open
+
+$ node late.mjs 50
+connecting: false readyState: open
+~~~
+
+في المرة التانية الاتصال **مفتوح وسليم**، و [[hello]] متبعتتش.
+
+---
+
+## ٢. التضييق
+
+| # | السؤال | الفحص | طلع إيه |
+|---|---|---|---|
+| ١ | الاتصال فتح أصلًا؟ | اطبع [[readyState]] متأخر شوية | [[open]]: الشبكة بريئة |
+| ٢ | الدالة اتنادت؟ | [[console.log]] أول سطر فيها | لأ |
+| ٣ | الـ listener اتركّب إمتى؟ | log قبل [[.on]] وعند الفتح | بعد ما فتح |
+
+**مفتوح والدالة متنادتش** = الحدث فات. وعلامة تانية: زوّد [[sleep]] قبل الـ listener. لو العطل بقى يحصل كل مرة، لقيت السبب. ده أحسن من إنك تستنى يظهر بالصدفة.
+
+### ليه [[0]] بيشتغل دايمًا؟
+
+كود JavaScript اللي ماشي مبيتقطعش. طول ما مفيش [[await]] بين الإنشاء والـ listener، الحدث ميقدرش يحصل في النص. أول [[await]] بيفتح الباب، حتى لو ثانية من ألف. فالباج بيدخل يوم ما حد يزوّد [[await]] «بريء» في النص.
+
+---
+
+## ٣. الحل
+
+~~~js when-open.mjs
+import net from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+function whenOpen(socket, run) {
+  if (socket.connecting) socket.once('connect', run);
+  else if (socket.readyState === 'open') run();
+}
+
+const server = net.createServer((s) => s.on('data', (d) => console.log('server got:', String(d)))).listen(0, '127.0.0.1');
+await new Promise((ready) => server.once('listening', ready));
+for (const settings of [0, 50]) {
+  const socket = net.connect(server.address().port, '127.0.0.1');
+  if (settings) await sleep(settings);
+  whenOpen(socket, () => socket.write($__bthello after $__{settings}ms$__bt));
+  await sleep(100);
+}
+process.exit();
+~~~
+
+~~~text الناتج
+server got: hello after 0ms
+server got: hello after 50ms
+~~~
+
+لو فيه أكتر من خيط، أو مكتبة بتنده الحدث من برّه JavaScript (زي القنوات في Android)، الترتيب لازم يبقى: **ركّب، وبعدين اقرا**. لو قريت الأول، الاتصال ممكن يفتح بين القراية والتركيب. وساعتها الدالة ممكن تتنادى مرتين، فخليها تشتغل مرة بس (الـ Promise بتعمل ده لوحدها، تمرين ٢).
+
+### والرسايل؟
+
+الحالة ينفع تقراها تاني. الرسالة لأ:
+
+~~~js messages.mjs
+class Channel extends EventTarget {
+  readyState = 'connecting';
+  constructor() {
+    super();
+    setTimeout(() => {
+      this.readyState = 'open';
+      this.dispatchEvent(new Event('open'));
+      this.dispatchEvent(new MessageEvent('message', { data: 'welcome' }));
+    }, 10);
+  }
+}
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+const late = new Channel();
+await wait(50);
+late.addEventListener('message', (e) => console.log('late got', e.data));
+console.log('late', late.readyState);
+
+const early = new Channel(), inbox = [];
+early.addEventListener('message', (e) => inbox.push(e.data));
+await wait(50);
+console.log('early', early.readyState, inbox);
+~~~
+
+~~~text الناتج
+late open
+early open [ 'welcome' ]
+~~~
+
+[[late]] عرف إنه مفتوح، و [[welcome]] راحت. فـ listener الرسايل بيتركّب مع الإنشاء، حتى لو هتخزّن بس (تمرين ٣).
+
+الـ streams في Node (زي [[net.Socket]]) أحن شوية: البيانات بتستنى في buffer لحد أول [[on('data')]]. إنما [[EventEmitter]] عادي و [[WebSocket]] و [[RTCDataChannel]] مبيستنوش.
+
+| البديل | ليه لأ |
+|---|---|
+| [[setTimeout(send, 500)]] | تخمين: كتير على السريع، وقليل على البطيء |
+| تلف كل ١٠٠ms تشوف الحالة | بيشتغل، بس بتأخير وكود زيادة، ومبينقذش الرسايل |
+| تنقل تحميل الإعدادات قبل الاتصال | كويس وبسيط لو ينفع، بس بيرجع مع أول [[await]] جديد |
+
+---
+
+## ٤. فين تاني؟
+
+- [[DOMContentLoaded]]: سكربت اتحمّل متأخر. الحل نفسه: اقرا [[document.readyState]].
+- صورة من الكاش: [[load]] ممكن يعدّي قبلك. اقرا [[img.complete]].
+- عملية ابن ماتت بسرعة: ركّب [[exit]] و [[error]] في السطر اللي بعد [[spawn]].
+
+## الخلاصة
+
+| القاعدة | ليه |
+|---|---|
+| ركّب، وبعدين اقرا الحالة | الحدث بيقول «اتغيّر»، مش «دلوقتي إيه» |
+| listener الرسايل مع الإنشاء | الرسالة مبتتعادش |
+| مفيش [[await]] بين الاتنين | هو اللي بيفتح الفجوة |
+| لو الباج بيظهر ساعات، زوّد تأخير | هيبقى يحصل كل مرة وتقدر تصلّحه |`,
+          deep: {
+            why: R`الباج بيختفي على جهاز سريع أو شبكة محلية بشكل معيّن، وبيظهر عند المستخدم. ومفيش error لأن من وجهة نظر المكتبة كل حاجة نجحت.`,
+            how: R`[[emit]] بيلف على قايمة المستمعين الموجودين دلوقتي وينادي عليهم، ومبيحتفظش بحاجة. مفيش ذاكرة للأحداث. الحالة ([[readyState]]) هي الذاكرة. و Promise بتجمع الاتنين: لو خلصت خلاص، [[then]] بتشتغل برضه. عشان كده تحويل «افتح» لـ Promise بيقفل الباب ده. والرسايل ملهاش حالة تتقري بعدين، فالذاكرة بتاعتها لازم تعملها إنت: قايمة بتخزّن لحد ما حد يستلم.`,
+            when: R`أي حاجة بتحصل مرة: فتح اتصال، وتحميل، وجاهزية، وخروج عملية. مش محتاجه لأحداث بتتكرر زي حركة الماوس: اللي فات منها ملوش قيمة.`,
+            mistakes: R`تزوّد [[setTimeout]] وتقول اتحلت. وتفحص الحالة من غير ما تركّب listener (بيشتغل لو مفتوح، وبيضيع لو لسه). وتنسى حالة [[closed]]: هتستنى للأبد. وتستلم القناة من مكتبة وتفترض إنها لسه بتفتح.`,
+          },
+          sol: R`اتشغّل بـ Node 24.22 على ويندوز 11، من غير مكتبات. [[messages.mjs]] بيقلّد قناة المتصفح بـ [[EventTarget]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** أنهي سطر فيه خطر؟
+
+~~~js
+// أ
+const a = net.connect(80, host);  a.on('connect', go);
+// ب
+const b = net.connect(80, host);  const user = await getUser();  b.on('connect', go);
+// ج
+const user2 = await getUser();  const c = net.connect(80, host);  c.on('connect', go);
+~~~`, done: R`اخترت (ب) بس، وقلت إيه اللي بين السطرين.`, sol: R`~~~text الإجابة
+ب
+~~~
+
+- في (أ) و (ج) مفيش [[await]] بين الإنشاء والتركيب، فالحدث ميقدرش يسبق.
+- في (ب) لو [[getUser]] خدت وقت أطول من الاتصال، [[go]] مش هتتنادى.
+- ومعاه خطر أكبر: لو الاتصال فشل وقت الـ [[await]]، مفيش [[on('error')]]، و Node بيقفل البرنامج.` },
+            { lvl: 'تطبيق', t: R`**اكتب:** [[opened(channel)]] بترجّع Promise: بتنجح لو القناة مفتوحة خلاص أو فتحت بعدين، وبتفشل لو اتقفلت قبل ما تفتح. جرّبها على تلات قنوات بعد ٥٠ms.`, done: R`quick و slow طلعوا open، و broken طلّعت رسالة خطأ بدل ما تستنى للأبد.`, sol: R`~~~js opened.mjs
+class Channel extends EventTarget {
+  readyState = 'connecting';
+  constructor(ms, end = 'open') {
+    super();
+    setTimeout(() => { this.readyState = end === 'open' ? 'open' : 'closed'; this.dispatchEvent(new Event(end)); }, ms);
+  }
+}
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+function opened(channel) {
+  return new Promise((resolve, reject) => {
+    const check = () => {
+      if (channel.readyState === 'open') resolve(channel);
+      if (channel.readyState === 'closed') reject(new Error('channel closed before it opened'));
+    };
+    channel.addEventListener('open', check, { once: true });
+    channel.addEventListener('close', check, { once: true });
+    check();
+  });
+}
+const quick = new Channel(10), slow = new Channel(100), broken = new Channel(10, 'close');
+await wait(50);
+for (const [name, channel] of Object.entries({ quick, slow, broken })) {
+  console.log(name, await opened(channel).then(() => 'open', (error) => error.message));
+}
+~~~
+
+~~~text الناتج
+quick open
+slow open
+broken channel closed before it opened
+~~~
+
+- [[check]] واحدة بتتنادى من تلات أماكن: حدثين، ومرة دلوقتي. مفيش كود متكرر.
+- الـ Promise بتتحسم مرة واحدة، فلو [[check]] اتنادت مرتين مفيش ضرر.
+- [[broken]] هي الحالة اللي الناس بتنساها. في الواقع زوّد مهلة كمان.` },
+            { lvl: 'تطبيق', t: R`**متضيّعش رسالة:** [[keepUntilReady(channel)]] تخزّن أي رسالة لحد ما الكود يبقى جاهز، وبعدها تسلّم القديم بالترتيب وتكمّل عادي.`, done: R`welcome و room is lab اتسلّموا بالترتيب، و live وصلت بعدهم.`, sol: R`~~~js inbox.mjs
+import { EventEmitter } from 'node:events';
+function keepUntilReady(channel) {
+  const waiting = [];
+  let handler = null;
+  channel.on('message', (m) => (handler ? handler(m) : waiting.push(m)));
+  return (run) => { handler = run; for (const m of waiting.splice(0)) run(m); };
+}
+const channel = new EventEmitter();
+const onMessage = keepUntilReady(channel);
+channel.emit('message', 'welcome');
+channel.emit('message', 'room is lab');
+onMessage((m) => console.log('got', m));
+channel.emit('message', 'live');
+~~~
+
+~~~text الناتج
+got welcome
+got room is lab
+got live
+~~~
+
+- [[on]] بتتركّب جوه الدالة، يعني مع الإنشاء. الكود الجاهز متأخر بياخد [[onMessage]].
+- [[splice(0)]] بتاخد كل اللي مستني وتفضّي القايمة، فمفيش رسالة تتسلّم مرتين.
+- في برنامج حقيقي حط حد لحجم [[waiting]]: لو محدش بقى جاهز أبدًا، القايمة هتكبر.` },
+          ],
+          ref: [
+            { t: "Node.js: Events", url: "https://nodejs.org/api/events.html" },
+            { t: "Node.js: net.Socket", url: "https://nodejs.org/api/net.html#class-netsocket" },
+            { t: "MDN: RTCDataChannel.readyState", url: "https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannel/readyState" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`import { EventEmitter } from "node:events";
+const channel = Object.assign(new EventEmitter(), { state: "connecting" });
+const open = () => { channel.state = "open"; channel.emit("open"); };
+open();
+let naive = 0, fixed = 0;
+channel.once("open", () => naive++);
+const whenOpen = (run) => (channel.state === "open" ? run() : channel.once("open", run));
+whenOpen(() => fixed++);
+console.log("naive", naive, "fixed", fixed);`, expect: [R`naive 0 fixed 1`] },
+          ],
         }
       ]
     }

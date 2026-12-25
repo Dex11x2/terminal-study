@@ -1304,6 +1304,11 @@
   "date": "2026-10-07",
   "on": "Windows 11 pwsh 7 (electron-builder 26.15.3, nsis + portable built, not installed)"
  },
+ "apps|emulator -no-window": {
+  "hash": "bb6ff029f4f3",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com"
+ },
  "apps|keytool": {
   "hash": "55964086da84",
   "date": "2026-12-24",
@@ -12509,6 +12514,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (sols re-run), Chrome 157 for the prompt projects, node inspect for the debugger drills"
  },
+ "kotlin|-keep لكلاس بتناديه مكتبة native": {
+  "hash": "73c8d4931824",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com"
+ },
  "kotlin|Activity و lifecycle": {
   "hash": "3d31db0d8175",
   "date": "2026-10-08",
@@ -12523,6 +12533,11 @@
   "hash": "820fa457d8a9",
   "date": "2026-10-08",
   "on": "ghcr.io/cirruslabs/flutter:stable (merged manifest, R via javap, aapt2, resource/exported/INTERNET errors, lint, Robolectric en/ar/fr + RTL); docs: launcher on device, runtime network errors"
+ },
+ "kotlin|AndroidView و LayoutDirection.Ltr": {
+  "hash": "7590067e9ad7",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com"
  },
  "kotlin|Coil": {
   "hash": "6d98ffd5df0a",
@@ -14119,6 +14134,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|الحدث فات قبل الـ listener": {
+  "hash": "8a3c207ce9d3",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، Node 24.22 (٢٥ ديسمبر); docs: nodejs.org/api/events"
+ },
  "node|الذاكرة": {
   "hash": "facf5c377e22",
   "date": "2026-11-03",
@@ -14143,6 +14163,11 @@
   "hash": "6be633bb4109",
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+ },
+ "node|بث أبطأ من الوصلة: حد للي لسه موصلش": {
+  "hash": "e2a711d72134",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، Node 24.22 (٢٥ ديسمبر) و ffmpeg 9.0.2; docs: ffmpeg.org و MDN"
  },
  "node|بيانات: لوج JSONL و CSV": {
   "hash": "279fe99cae3d",
@@ -16054,6 +16079,11 @@
   "date": "2026-12-23",
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
+ "ps|taskkill /PID مش بالاسم": {
+  "hash": "880122d66b6d",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، PowerShell 7.7.1 (٢٥ ديسمبر); docs: learn.microsoft.com و docs.gradle.org"
+ },
  "ps|try / catch": {
   "hash": "c62f8bad53fe",
   "date": "2026-12-24",
@@ -17548,6 +17578,11 @@
   "hash": "8ab6398287a1",
   "date": "2026-12-24",
   "on": "Playwright 1.66.1 + Chrome, Node 24.22, Windows; reviewed again 24 Dec"
+ },
+ "quality|dry-run بيقرا الحقيقي": {
+  "hash": "de726fd5fdee",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، Node 24.22 (٢٥ ديسمبر) و ffmpeg 9.0.2; docs: nodejs.org/api/test"
  },
  "quality|eslint": {
   "hash": "dec5cba32ea4",
@@ -19078,6 +19113,11 @@
   "hash": "7cd17713e69d",
   "date": "2026-12-24",
   "on": "Node 24 on Windows (Git Bash); reviewed again 24 Dec"
+ },
+ "sec|توقيع صح بيترفض بين لغتين": {
+  "hash": "f996d5e4f519",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com و nodejs.org/api/crypto"
  },
  "sec|حذف الحساب": {
   "hash": "2e472b961b57",
