@@ -1396,6 +1396,1312 @@ export function save(text) {
           ref: [{ t: "React: useRef", url: "https://react.dev/reference/react/useRef" }, { t: "React: Referencing Values with Refs", url: "https://react.dev/learn/referencing-values-with-refs" }, { t: "ESLint: refs", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/refs" }]
         },
         {
+          cmd: "DOM refs",
+          title: "عناصر القايمة: تنزل لآخر سطر، وتوصل لأي صف",
+          learn: R`تعرف React بتكتب العنصر في الـ ref إمتى، وتنزل لسطر لسه متضاف حالًا، وتمسك صف معيّن من قايمة، وعنصر جوه component تاني. وتعرف إيه اللي ينفع تعمله في العنصر وإيه اللي بيوقّع الصفحة.`,
+          out: R`كشف نداءات بينزل لآخر نداء لوحده، وقايمة مرضى بتوصل فيها لأي رقم بدوسة.`,
+          pre: [{ to: "react/useRef", why: R`[[ref={…}]] على عنصر، و [[current]] في دوال الأحداث` }, { to: "react/reconciliation", why: R`الـ render والـ commit` }, { to: "react/key", why: R`كل صف له id ثابت` }],
+          desc: R`الـ ref في درس «useRef» كان لعنصر واحد موجود من الأول. القوايم أصعب: السطر لسه متضاف، والصفوف كتير، والعنصر أحيانًا جوه component تاني. هنا هتعرف العنصر بيوصل للـ ref إمتى بالظبط، وتبني عليه.`,
+          example: R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function CallLog() {
+  const [calls, setCalls] = useState([21, 22, 23])
+  const listRef = useRef(null)
+
+  function handleCall() {
+    flushSync(() => {
+      setCalls([...calls, calls[calls.length - 1] + 1])
+    })
+    listRef.current.lastElementChild.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+          try: R`زوّد زرار «أول نداء» بيطلع لأول سطر في الكشف. محتاج [[flushSync]]؟`,
+          flag: "script",
+          deep: {
+            why: R`الـ state بيقول الشاشة فيها إيه. مبيقولش المؤشر فين، ولا القايمة واقفة عند أنهي سطر. دي حاجات في المتصفح، وبتوصل لها من العنصر نفسه.`,
+            how: R`React بتكتب في الـ ref في الـ commit: بتفضّي اللي اتغير، وتعدّل الصفحة، وتحط العناصر الجديدة. فقبل الـ commit إنت ماسك الصورة القديمة.`,
+            when: R`focus، و scroll، وقياس مكان عنصر، وتشغيل فيديو. تغيير نص أو لون أو ظهور عنصر: ده state.`,
+            mistakes: R`تقرا العنصر بعد [[set]] على طول (قسم ١). وتحط [[useRef]] جوه [[map]] (قسم ٣). وتشيل بـ [[remove()]] عنصر React عاملاه (قسم ٥).`
+          },
+          teach: R`## المشكلة: النزول بيقف عند اللي قبل الأخير
+
+كشف نداءات ارتفاعه صغير، وكل نداء المفروض ينزل لآخر سطر. دوس ٣ مرات:
+
+~~~react 190 App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23])
+  const listRef = useRef(null)
+
+  function handleCall() {
+    setCalls([...calls, calls[calls.length - 1] + 1])
+    const last = listRef.current.lastElementChild
+    console.log('نزلت لـ', last.textContent)
+    last.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+أول دوسة ضافت 24، والـ Console قال «نزلت لـ رقم 23». [[setCalls]] طلبت رسمة، بس الدالة كمّلت قبل ما الرسمة تحصل، فآخر سطر في الصفحة كان لسه القديم.
+
+---
+
+## ١. React بتكتب في الـ ref إمتى؟
+
+في الـ commit، مش وقت الرسم:
+
+| اللحظة | [[ref.current]] |
+|---|---|
+| أول رسمة، والدالة شغالة | [[null]]: مفيش عناصر لسه |
+| رسمة بعدها، والدالة شغالة | العنصر، بشكله القديم |
+| الـ commit، قبل تعديل الصفحة | الـ refs اللي هتتغير بترجع [[null]] |
+| الـ commit، بعد التعديل على طول | العنصر الجديد |
+| جوه الضغطة | اللي سابه آخر commit |
+
+فالمكان الطبيعي لاستخدام الـ ref هو دوال الأحداث. المشكلة هنا إن السطر اللي إنت عايزه لسه في commit جاي.
+
+---
+
+## ٢. [[flushSync]]: ارسم دلوقتي
+
+[[flushSync]] من [[react-dom]] بتاخد دالة، وتنفّذ اللي فيها، وتخلّص الـ commit **قبل ما ترجع**. السطر اللي بعدها بيلاقي الصفحة متحدّثة:
+
+~~~jsx
+import { flushSync } from 'react-dom'
+
+flushSync(() => {
+  setCalls([...calls, calls[calls.length - 1] + 1])
+})
+const last = listRef.current.lastElementChild
+~~~
+
+جرّبها في الصندوق اللي فوق: الـ Console بقى «نزلت لـ رقم 24».
+
+- الـ [[set]] جواها، والقراية براها وبعدها.
+- بتلغي الـ batching: مرتين [[flushSync]] في ضغطة واحدة يبقوا رسمتين بدل واحدة. فهي **آخر حل**، لما سطرك الجاي محتاج الصفحة نفسها.
+
+### والطباعة
+
+كشف بيعرض أول ٥، وعند الطباعة عايزه كامل. المتصفح بيطلق [[beforeprint]] وبيصوّر الصفحة أول ما دالتك تخلص، ومبيستناش رسمة React. جربناها على ٩٠ كشف وطبعنا PDF:
+
+| جوه دالة [[beforeprint]] | اللي اتطبع |
+|---|---|
+| [[setAll(true)]] | ٥ كشوف، صفحة واحدة |
+| [[flushSync(() => setAll(true))]] | ٩٠ كشف، صفحتين |
+
+ده المكان اللي [[flushSync]] معمولة له: كود مش React مستني الصفحة تجهز في نفس اللحظة. تركيب الـ listener نفسه في درس «useEffect».
+
+---
+
+## ٣. ref لكل صف في القايمة
+
+[[useRef]] جوه [[map]] ممنوع: ده hook جوه loop. و ref واحد على كل الصفوف بيشيل آخر صف بس. الحل إن [[ref]] بتقبل **دالة**: React بتناديها بالعنصر لما يدخل الصفحة، وبتنادي الدالة اللي رجّعتها لما يخرج.
+
+~~~react 230 App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25, 26, 27, 28])
+  const nodesRef = useRef(new Map())
+
+  function handleFind(n) {
+    console.log('محفوظ', nodesRef.current.size)
+    nodesRef.current.get(n)?.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleFind(21)}>روح لـ 21</button>{' '}
+      <button onClick={() => handleFind(28)}>روح لـ 28</button>
+      <ul style={{ height: 90, overflowY: 'auto' }}>
+        {rows.map(n => (
+          <li
+            key={n}
+            ref={node => {
+              nodesRef.current.set(n, node)
+              return () => nodesRef.current.delete(n)
+            }}
+          >
+            رقم {n} <button onClick={() => setRows(rows.filter(r => r !== n))}>خرج</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+[[Map]] مفتاحها رقم المريض وقيمتها الصف. خرّج 28 ودوس «روح لـ 28»: المحفوظ 7، و [[get]] رجّعت [[undefined]]، فـ [[?.]] عدّتها.
+
+(الـ [[Map]] الفاضية رخيصة، فسيبناها في [[useRef]] على طول. اللي بيتقل عمله، زي الجرس، له شرط [[=== null]].)
+
+### نسيت الـ cleanup؟ StrictMode بيبيّنها
+
+قايمة ٣ صفوف في StrictMode، والدالة بتضيف ومبتشيلش:
+
+~~~react 130 strict App.jsx
+import { useRef } from 'react'
+
+export default function App() {
+  const nodesRef = useRef([])
+  return (
+    <main>
+      {[21, 22, 23].map(n => <p key={n} ref={node => { nodesRef.current.push(node) }}>رقم {n}</p>)}
+      <button onClick={() => console.log('محفوظ', nodesRef.current.length)}>كام صف؟</button>
+    </main>
+  )
+}
+~~~
+
+٩ بدل ٣: StrictMode ركّبت كل ref، وفكّته، وركّبته تاني، وفي الفك نادت دالتك بـ [[null]]. من غيره كنت هتلاقي نفس الزيادة بعد أول رسمة تانية. الـ cleanup اللي بيشيل اللي ضفته بيحلها.
+
+---
+
+## ٤. عنصر جوه component تاني
+
+[[ref]] على component بتاعك بتوصله prop عادية، وهو اللي يقرر يحطها فين:
+
+~~~react 130 App.jsx
+import { useRef } from 'react'
+
+function Field({ label, ref }) {
+  return <label>{label} <input ref={ref} /></label>
+}
+
+export default function App() {
+  const phoneRef = useRef(null)
+  return (
+    <main>
+      <Field label="الموبايل" ref={phoneRef} />{' '}
+      <button onClick={() => phoneRef.current.focus()}>عدّل الموبايل</button>
+    </main>
+  )
+}
+~~~
+
+لو [[Field]] نسي يحطها على عنصر، [[phoneRef.current]] بيفضل [[null]] من غير أي تحذير. ولما component يسلّم عنصره، اللي فوق يقدر يعمل فيه أي حاجة. تحديد المسموح في درس «ref كـ prop».
+
+---
+
+## ٥. امسك، ومتعدّلش اللي React عاملاه
+
+دوس «شيلها بإيدي»، وبعدها «اعرض / اخفي»:
+
+~~~react 150 App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(true)
+  const noteRef = useRef(null)
+  return (
+    <main>
+      <button onClick={() => noteRef.current?.remove()}>شيلها بإيدي</button>{' '}
+      <button onClick={() => setOpen(!open)}>اعرض / اخفي</button>
+      {open && <p ref={noteRef}>العيادة قفلت بدري</p>}
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+~~~
+
+React راحت تشيل عنصر إنت شلته قبلها، فالشاشة كلها وقعت. قسّمها كده:
+
+- **آمن:** [[focus]]، [[scrollIntoView]]، [[getBoundingClientRect]]، [[play]]. مبتغيرش اللي React رسمته.
+- **خطر:** [[remove]]، [[append]]، [[textContent =]] على عنصر React بتكتب جواه.
+- **استثناء آمن:** عنصر سايبه فاضي في الـ JSX، زي [[<div ref={mapRef} />]]. React ملهاش حاجة جواه، فتقدر مكتبة تانية تملاه.
+
+---
+
+## الخلاصة
+
+- الـ ref بيتكتب في الـ commit. بعد [[set]] على طول لسه قديم.
+- محتاج العنصر الجديد في السطر الجاي: [[flushSync]]، وبعدها اقرا.
+- صفوف كتير: [[ref]] دالة، و [[Map]] بالـ id، و cleanup بيشيل.
+- على العنصر: حرّك وقيس. التغيير نفسه في الـ state.
+
+---
+
+## للرجوع: أشكال [[ref]]، وحدود [[flushSync]]
+
+### اللي بتقبله [[ref]]
+
+| القيمة | بيحصل إيه |
+|---|---|
+| object من [[useRef]] أو [[createRef]] | العنصر في [[current]]، و [[null]] لما يخرج |
+| دالة بترجّع cleanup | بتتنادى بالعنصر، والـ cleanup لما يخرج (من React 19) |
+| دالة مبترجّعش حاجة | بتتنادى تاني بـ [[null]] لما يخرج. الوثائق بتقول ده هيتشال في نسخة جاية |
+| نص: [[ref="note"]] | اتشال في React 19 |
+
+الدالة المكتوبة جوه الـ JSX دالة جديدة كل رسمة، فـ React بتفك القديمة وتركّب الجديدة مع كل رسمة. مع [[Map]] ده مبيأثرش.
+
+### حدود [[flushSync]]
+
+- ممكن تنفّذ معاها أي [[set]] مستني من نفس الضغطة، و effects كانت لسه مستنية.
+- مبترجّعش حاجة، وممكن تبطّأ الصفحة لو كترت، وممكن ترجّع شاشة تحميل كانت خلصت (درس «lazy و Suspense»).
+- جوه effect مبترسمش في ساعتها. الـ set بيحصل بعدين، والـ Console فيه:
+
+~~~text
+flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.
+~~~
+
+الحل إنها تتنقل لدالة الحدث.`,
+          lines: [
+            R`الـ hooks من [[react]].`,
+            R`و [[flushSync]] من [[react-dom]]: شغلها على صفحة المتصفح.`,
+            R`كشف النداءات.`,
+            R`الأرقام اللي اتنادت.`,
+            R`صندوق للقايمة نفسها، مش لكل سطر.`,
+            R`بيشتغل مع كل نداء.`,
+            R`اللي جوه القوس يترسم حالًا.`,
+            R`آخر رقم زائد واحد، في array جديدة.`,
+            R`هنا الصفحة بقت متحدّثة.`,
+            R`آخر ابن للقايمة هو السطر الجديد. [[nearest]]: حرّك أقل حاجة تخليه يبان.`,
+            R`قفلة [[handleCall]].`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`زرار النداء.`,
+            R`ارتفاع ثابت و scroll جواه، والـ ref عليه.`,
+            R`سطر لكل رقم.`,
+            R`قفلة القايمة.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**آمن ولا خطر؟** [[boxRef.current]] عنصر React رسمته، ومحدّش مشيله. لكل سطر: آمن، ولا مكانه state؟ (من قسم ٥)
+
+~~~text ٨ سطور
+1  boxRef.current.scrollIntoView()
+2  boxRef.current.textContent = 'اتلغى'
+3  boxRef.current.getBoundingClientRect().height
+4  boxRef.current.style.display = 'none'
+5  videoRef.current.pause()
+6  boxRef.current.remove()
+7  mapRef.current.append(canvas)      وفي الـ JSX: <div ref={mapRef} />
+8  boxRef.current.append(canvas)      وفي الـ JSX: <div ref={boxRef}>{name}</div>
+~~~`,
+              done: R`٨ إجابات، ومع كل «خطر» السطر اللي هتكتبه بداله.`,
+              sol: R`| | | |
+|---|---|---|
+| ١ | آمن | بيحرّك، مبيغيرش |
+| ٢ | state | [[<p>{status}</p>]]. React لسه فاكرة النص القديم |
+| ٣ | آمن | قراية |
+| ٤ | state | [[{open && <p>…</p>}]] |
+| ٥ | آمن | نداء على العنصر، والصفحة زي ما هي |
+| ٦ | state | نفس حل ٤. ودي بتوقّع الشاشة كلها |
+| ٧ | آمن | العنصر فاضي في الـ JSX، فـ React ملهاش حاجة جواه |
+| ٨ | خطر | جواه نص React بتكتبه. افصل: عنصر للاسم، وعنصر فاضي للـ canvas |
+
+**الغلطة الشائعة:** تحكم على ٧ و ٨ من اسم الدالة. الاتنين [[append]]، والفرق مين بيملا العنصر.` },
+            { lvl: "سريع", t: R`**٤ ضغطات:** «عادي»، «عادي»، «حالًا»، «حالًا». اكتب السطور الأربعة قبل ما تشغّل. (من قسم ١ و ٢)
+
+~~~jsx App.jsx
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const noteRef = useRef(null)
+
+  function handlePlain() {
+    setOpen(!open)
+    console.log('عادي', noteRef.current?.tagName)
+  }
+
+  function handleNow() {
+    flushSync(() => setOpen(!open))
+    console.log('حالًا', noteRef.current?.tagName)
+  }
+
+  return (
+    <main>
+      <button onClick={handlePlain}>عادي</button> <button onClick={handleNow}>حالًا</button>
+      {open && <p><input ref={noteRef} aria-label="ملاحظة" /></p>}
+    </main>
+  )
+}
+~~~`,
+              done: R`٤ سطور، وجنب كل واحد: الخانة على الشاشة ولا لأ بعد الضغطة.`,
+              sol: R`~~~react 130 عادي مرتين، وحالًا مرتين App.jsx
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const noteRef = useRef(null)
+
+  function handlePlain() {
+    setOpen(!open)
+    console.log('عادي', noteRef.current?.tagName)
+  }
+
+  function handleNow() {
+    flushSync(() => setOpen(!open))
+    console.log('حالًا', noteRef.current?.tagName)
+  }
+
+  return (
+    <main>
+      <button onClick={handlePlain}>عادي</button> <button onClick={handleNow}>حالًا</button>
+      {open && <p><input ref={noteRef} aria-label="ملاحظة" /></p>}
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+عادي undefined
+عادي INPUT
+حالًا INPUT
+حالًا undefined
+~~~
+
+- «عادي» بتطبع حال الصفحة **قبل** الضغطة. فالسطرين عكس اللي على الشاشة: أول ضغطة فتحت الخانة والـ ref لسه فاضي، والتانية قفلتها والـ ref لسه ماسكها.
+- «حالًا» بتطبع حالها **بعد** الضغطة. وآخر سطر [[undefined]] لأن React رجّعت الـ ref لـ [[null]] لما الخانة خرجت.` },
+            { lvl: "تطبيق", t: R`**آخر نداء يبان دايمًا:** «رقم جديد» بيضيف سطر، و«نادي تاني على 21» بينقل 21 لآخر الكشف. بعد أي واحدة فيهم، الكشف لازم يكون نازل لآخره. (من قسم ٢)`,
+              done: R`٣ أرقام جداد ورا بعض، وبعدها نداء تاني على 21: كل مرة آخر سطر باين كامل.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    setCalls([...calls.filter(c => c !== n), n])
+    listRef.current.lastElementChild.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٣ أرقام جداد: بعد كل واحد، آخر سطر هو الجديد وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); for (const n of [26, 27, 28]) { await click('main button'); if (!last(u).includes(n) || !end(u)) return false } return $$('main li').length === 8` },
+                  { say: R`«نادي تاني على 21»: اتنقل للآخر من غير تكرار، وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); await click($$('main button')[1]); return last(u).includes('21') && $$('main li').length === 5 && end(u)` },
+                  { say: R`كشفين على الصفحة: كل زرار بينزّل كشفه بس`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const b = await render('App'), v = b.querySelector('ul'), u = $('main ul'); await click(b.querySelector('button')); if (!end(v) || u.scrollTop !== 0) return false; await click('main button'); return end(u) && last(u).includes('26')` },
+                  { say: R`الـ Console من غير أخطاء`, run: R`await click('main button'); return errors().length === 0` }
+                ],
+                bad: [
+                  { why: "القراية جوه flushSync: لسه قبل الرسم", code: R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+      listRef.current.lastElementChild.scrollIntoView({ block: 'nearest' })
+    })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "flushSync حوالين الـ scroll بس، والـ set براها", code: R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    setCalls([...calls.filter(c => c !== n), n])
+    flushSync(() => {})
+    setCalls([...calls.filter(c => c !== n), n])
+    listRef.current.children[calls.length - 1].scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "بالترتيب: children[calls.length]، ومع النقل مفيش سطر زيادة", code: R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    listRef.current.children[calls.length].scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "بيدوّر على أول كشف في الصفحة", code: R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    document.querySelector('ul').lastElementChild.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    listRef.current.scrollTop = listRef.current.scrollHeight
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+  const lastRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    lastRef.current.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map((n, i) => <li key={n} ref={i === calls.length - 1 ? lastRef : null}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    listRef.current.lastElementChild.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+- الـ [[set]] جوه [[flushSync]]، والقراية بعدها. لما ترجع، آخر سطر في الصفحة هو الجديد.
+- [[lastElementChild]] بيشتغل مع الإضافة ومع النقل. [[children[calls.length] ]] كان هيشتغل مع الإضافة بس: في النقل عدد السطور زي ما هو.
+- **الغلطة الشائعة:** تحط سطر الـ scroll جوه [[flushSync]] مع الـ [[set]]. جواها لسه مفيش رسم. الرسم بيحصل وهي بترجع.` },
+            { lvl: "تطبيق", t: R`**«روح له» بيروح لآخر صف دايمًا:** ref واحد متحط على كل الأزرار. اكتب رقم ودوس «روح له»: المؤشر المفروض يروح لزرار «خرج» بتاع نفس الرقم. رقم مش في القايمة: «مش موجود». (من قسم ٣)`,
+              done: R`كل رقم بيوصل لزراره، وبعد ما 23 يخرج، البحث عنه بيقول «مش موجود»، والباقي لسه بيوصل صح.`,
+              work: { react: true, h: 250, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const rowRef = useRef(null)
+
+  function handleFind() {
+    setNote('')
+    rowRef.current.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button ref={rowRef} onClick={() => setRows(rows.filter(r => r !== n))}>
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كل رقم بيوصل لزرار صفه`, run: R`const row = n => $$('main li').find(l => l.textContent.includes(n)); for (const n of [22, 25, 21]) { await type('main input', String(n)); await click('main > button, main button'); const a = document.activeElement; if (a.tagName !== 'BUTTON' || a.closest('li') !== row(n)) return false } return true` },
+                  { say: R`رقم مش موجود: «مش موجود»، والمؤشر مراحش لصف حد`, run: R`await type('main input', '90'); await click('main button'); return text('main [role=status]').includes('مش موجود') && !document.activeElement.closest('li')` },
+                  { say: R`23 خرج: 24 لسه بيوصل لصفه، و 23 «مش موجود»`, run: R`const row = n => $$('main li').find(l => l.textContent.includes(n)); await click(row(23).querySelector('button')); await type('main input', '24'); await click('main button'); if (document.activeElement.closest('li') !== row(24) || !row(24)) return false; document.activeElement.blur(); await type('main input', '23'); await click('main button'); return $$('main li').length === 4 && text('main [role=status]').includes('مش موجود') && !document.activeElement.closest('li')` },
+                  { say: R`قايمتين على الصفحة: كل بحث في قايمته`, run: R`const b = await render('App'); await type(b.querySelector('input'), '22'); await click(b.querySelector('button')); const a = document.activeElement; return b.contains(a) && a.closest('li')?.textContent.includes('22') && errors().length === 0` }
+                ],
+                bad: [
+                  { why: "بالترتيب: الرقم ناقص 21. بعد أول خروج بيوصل للصف الغلط", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const listRef = useRef(null)
+
+  function handleFind() {
+    const button = listRef.current.children[Number(wanted) - 21]?.querySelector('button')
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul ref={listRef}>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "بيدوّر بالـ id في الصفحة كلها: القايمة التانية بتروح للأولى", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const nodesRef = useRef(new Map())
+
+  function handleFind() {
+    const button = document.getElementById('row-' + wanted)
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              id={'row-' + n}
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "المفتاح رقم الصف في القايمة، مش رقم المريض", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const nodesRef = useRef(new Map())
+
+  function handleFind() {
+    const button = nodesRef.current.get(Number(wanted))
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map((n, i) => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              ref={node => {
+                nodesRef.current.set(i + 21, node)
+                return () => nodesRef.current.delete(i + 21)
+              }}
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "wanted نص والمفتاح رقم: مبيلاقيش حد", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const nodesRef = useRef(new Map())
+
+  function handleFind() {
+    const button = nodesRef.current.get(wanted)
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              ref={node => {
+                nodesRef.current.set(n, node)
+                return () => nodesRef.current.delete(n)
+              }}
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const nodesRef = useRef(new Map())
+
+  function handleFind() {
+    const button = nodesRef.current.get(Number(wanted))
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              ref={node => {
+                nodesRef.current.set(n, node)
+              }}
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const nodesRef = useRef({})
+
+  function handleFind() {
+    const button = nodesRef.current[wanted]
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              ref={node => {
+                nodesRef.current[n] = node
+                return () => delete nodesRef.current[n]
+              }}
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 250 الحل App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([21, 22, 23, 24, 25])
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const nodesRef = useRef(new Map())
+
+  function handleFind() {
+    const button = nodesRef.current.get(Number(wanted))
+    setNote(button ? '' : 'مش موجود')
+    button?.focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="رقم المريض" value={wanted} onChange={e => setWanted(e.target.value)} />{' '}
+      <button onClick={handleFind}>روح له</button> {note && <b role="status">{note}</b>}
+      <ul>
+        {rows.map(n => (
+          <li key={n}>
+            رقم {n}{' '}
+            <button
+              ref={node => {
+                nodesRef.current.set(n, node)
+                return () => nodesRef.current.delete(n)
+              }}
+              onClick={() => setRows(rows.filter(r => r !== n))}
+            >
+              خرج
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+- المفتاح رقم المريض، لأنه مبيتغيرش لما حد يخرج.
+- **الغلطة الشائعة:** تحسب المكان: [[children[wanted - 21] ]]. بتشتغل لحد ما 23 يخرج، وبعدها 24 بيودّيك لـ 25.
+- [[document.getElementById('row-22')]] بتشتغل لقايمة واحدة. قايمتين، والـ id بقى مكرر والأولى بس اللي بترد.
+- وخلّي بالك من النوع: [[wanted]] جاي من خانة، فهو [["22"]]، والمفتاح [[22]].` },
+            { lvl: "تطبيق", t: R`**زرارين مبيعملوش حاجة:** [[App]] بيبعت ref لكل [[Field]]، والزراير بتقع بـ [[Cannot read properties of null (reading 'focus')]]. صلّح [[Field]] من غير ما تلمس [[App]]. (من قسم ٤)`,
+              done: R`«عدّل الموبايل» بيعلّم على رقم الموبايل كله، فأول حرف تكتبه بيمسحه. و«عدّل الاسم» نفس الكلام.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+
+function Field({ label, value, onChange }) {
+  return (
+    <p><label>{label} <input value={value} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كل زرار بيعلّم على خانته هو`, run: R`const B = $$('main button'), I = $$('main input'); await click(B[1]); if (document.activeElement !== I[1] || I[1].selectionEnd - I[1].selectionStart !== 11) return false; await click(B[0]); return document.activeElement === I[0] && I[0].selectionEnd === 4 && I[0].selectionStart === 0` },
+                  { say: R`الكتابة في الخانتين لسه شغالة، والاسمين لسه جنبهم`, run: R`const I = $$('main input'); await type(I[0], 'هبة'); await type(I[1], '01000000022'); return I[0].value === 'هبة' && I[1].value === '01000000022' && I[0].closest('label')?.textContent.includes('الاسم') && I[1].closest('label')?.textContent.includes('الموبايل')` },
+                  { say: R`الـ ref ماسك الخانة نفسها، لأي حد يستخدم Field`, run: R`const r = { current: null }, b = await render('Field', { label: 'العنوان', value: 'طنطا', onChange() {}, ref: r }), i = b.querySelector('input'); return !!i && r.current === i` },
+                  { say: R`فورمين على الصفحة: كل زرار في فورمه`, run: R`const b = await render('App'); await click(b.querySelectorAll('button')[1]); return document.activeElement === b.querySelectorAll('input')[1]` }
+                ],
+                bad: [
+                  { why: "الـ ref على الـ label: مفيهوش select", code: R`import { useRef, useState } from 'react'
+
+function Field({ label, value, onChange, ref }) {
+  return (
+    <p><label ref={ref}>{label} <input value={value} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}` },
+                  { why: "ref جديد جوه Field: بتاع App لسه null", code: R`import { useRef, useState } from 'react'
+
+function Field({ label, value, onChange }) {
+  const ref = useRef(null)
+  return (
+    <p><label>{label} <input ref={ref} value={value} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}` },
+                  { why: "autoFocus في Field: بيشتغل مرة عند الفتح، والزراير لسه واقعة", code: R`import { useRef, useState } from 'react'
+
+function Field({ label, value, onChange }) {
+  return (
+    <p><label>{label} <input autoFocus value={value} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+
+function Field({ label, onChange, ...rest }) {
+  return (
+    <p><label>{label} <input {...rest} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
+
+function Field(props) {
+  const { label, value, onChange } = props
+  return (
+    <p><label>{label} <input ref={props.ref} value={value} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useRef, useState } from 'react'
+
+function Field({ label, value, onChange, ref }) {
+  return (
+    <p><label>{label} <input ref={ref} value={value} onChange={e => onChange(e.target.value)} /></label></p>
+  )
+}
+
+function edit(ref) {
+  ref.current.focus()
+  ref.current.select()
+}
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [phone, setPhone] = useState('01000000021')
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  return (
+    <main>
+      <Field label="الاسم" value={name} onChange={setName} ref={nameRef} />
+      <Field label="الموبايل" value={phone} onChange={setPhone} ref={phoneRef} />
+      <button onClick={() => edit(nameRef)}>عدّل الاسم</button>{' '}
+      <button onClick={() => edit(phoneRef)}>عدّل الموبايل</button>
+    </main>
+  )
+}
+~~~
+
+- [[ref]] prop زي أي prop. [[App]] بعتها، و [[Field]] مكانتش بتقراها، فمحدش حط العنصر فيها. ومفيش تحذير واحد في الـ Console قبل الدوسة.
+- لازم تتحط على الـ [[<input>]]: الـ [[<label>]] ملوش [[select]]، فالزرار هيقع برسالة تانية.
+- [[edit]] بتنادي الاتنين لأن [[select]] لوحدها بتعلّم على النص ومبتنقلش المؤشر.
+- **الغلطة الشائعة:** [[const ref = useRef(null)]] جوه [[Field]]. بقى عندك صندوقين، و [[App]] بيبص في الفاضي.` },
+            { lvl: "تحدي", t: R`**الإعلان اللي مبيرجعش:** «اقفل الإعلان»، وبعدها «إعلان جديد»: مبيظهرش حاجة. وبعدها «اقفل العيادة»: الشاشة كلها بتقع. صلّح الاتنين. (من قسم ٥)`,
+              done: R`إعلان مقفول بيفضل مقفول لحد «إعلان جديد»، وفتح وقفل العيادة في أي وقت مبيوقّعش حاجة ومبيرجّعش اللي قفلته.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [closed, setClosed] = useState(false)
+  const noteRef = useRef(null)
+
+  function handleNext() {
+    setTurn(turn + 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => noteRef.current.remove()}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && <p ref={noteRef} role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`اقفل الإعلان: اختفى. إعلان جديد: ظهر التاني`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; if (!said().includes('ربع ساعة')) return false; await click(B[0]); if (said()) return false; await click(B[1]); return said().includes('المعمل')` },
+                  { say: R`اقفل الإعلان، وبعدها اقفل العيادة وافتحها: مفيش وقوع، والإعلان لسه مقفول`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; await click(B[0]); await click(B[2]); if (!text('main h3').includes('قافلة') || said()) return false; await click(B[2]); return !$('main h3') && !said()` },
+                  { say: R`من غير ما تقفل الإعلان: العيادة بتقفل وبتفتح، والإعلان بيرجع`, run: R`const B = $$('main button'); await click(B[1]); await click(B[1]); await click(B[2]); if ($('main [role=status]')) return false; await click(B[2]); return text('main [role=status]').includes('الجراج')` },
+                  { say: R`«اقفل الإعلان» مرتين ورا بعض مبتوقّعش`, run: R`const B = $$('main button'); await click(B[0]); await click(B[0]); await click(B[1]); return text('main [role=status]').includes('المعمل') && errors().length === 0` }
+                ],
+                bad: [
+                  { why: "display none بالـ ref: React مش عارفة، فالإعلان الجديد مخفي", code: R`import { useRef, useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const noteRef = useRef(null)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => { noteRef.current.style.display = 'none' }}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && <p ref={noteRef} role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}` },
+                  { why: "hidden بقت state، بس الإعلان الجديد مبيرجّعهاش", code: R`import { useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setHidden(true)}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && !hidden && <p role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}` },
+                  { why: "?. على remove: الوقوع لسه موجود", code: R`import { useRef, useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const noteRef = useRef(null)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => noteRef.current?.remove()}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && <p ref={noteRef} role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [hiddenTurn, setHiddenTurn] = useState(-1)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setHiddenTurn(turn)}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && hiddenTurn !== turn && <p role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+    setHidden(false)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setHidden(true)}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && <p role="status" hidden={hidden}>{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+    setHidden(false)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setHidden(true)}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && !hidden && <p role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}
+~~~
+
+- الظهور والاختفاء قرار بتاع الشاشة، فمكانه state. ومعاه الـ ref مبقاش له لازمة.
+- **ليه مكانش بيرجع؟** بعد [[remove()]]، React كملت تكتب النص الجديد في عنصر مبقاش في الصفحة. مفيش خطأ، ومفيش إعلان.
+- **وليه وقع؟** «اقفل العيادة» خلّتها تشيل العنصر ده من مكانه، وهو مش هناك.
+- **الغلطة الشائعة:** [[noteRef.current?.remove()]]. الـ [[?.]] بتحمي من [[null]]، والعنصر هنا مش [[null]].
+- ولو نسيت [[setHidden(false)]] في «إعلان جديد»، رجعت لنص المشكلة: متقفل مرة، متقفل على طول.` }
+          ],
+          sol: R`لأ. أول سطر موجود في الصفحة من قبل الضغطة، ومفيش [[set]] أصلًا:
+
+~~~jsx
+function handleFirst() {
+  listRef.current.firstElementChild.scrollIntoView({ block: 'nearest' })
+}
+~~~
+
+[[flushSync]] بتلزم لما السطر اللي بعدها يقرا حاجة الـ [[set]] لسه هتعملها.`,
+          ref: [{ t: "React: Manipulating the DOM with Refs", url: "https://react.dev/learn/manipulating-the-dom-with-refs" }, { t: "React: ref callback function", url: "https://react.dev/reference/react-dom/components/common#ref-callback" }, { t: "React: flushSync", url: "https://react.dev/reference/react-dom/flushSync" }, { t: "React: StrictMode", url: "https://react.dev/reference/react/StrictMode" }]
+        },
+        {
           cmd: "useEffect",
           title: "زامن الـ component مع حاجة برا React",
           desc: R`[[useEffect]] بيشغّل كود بعد ما الشاشة تترسم، عشان تتعامل مع حاجات برا React: اتصال WebSocket، أو event على الـ window، أو timer، أو مكتبة بتلمس الـ DOM بنفسها.
