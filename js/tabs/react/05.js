@@ -3273,12 +3273,12 @@ export default function App() {
 
 اكتب 7 في الدولار: الجنيه بقى 350. تتبّع السكة:
 
-~~~text حرف واحد في خانة الدولار
-MoneyField (دولار)   onChange('7')          بيبلّغ لفوق
-App                  setEgp(7 * 50)         بيغيّر عنده
-MoneyField (جنيه)    value = 350            بتنزل prop
-MoneyField (دولار)   value = 350 / 50       بتنزل prop
-~~~
+| مين | حصل إيه |
+|---|---|
+| خانة الدولار | بلّغت لفوق: [[onChange('7')]] |
+| [[App]] | غيّر عنده: [[setEgp(7 * 50)]] |
+| خانة الجنيه | نزل لها [[value]] بـ 350 |
+| خانة الدولار | نزل لها [[value]] بـ [[350 / 50]] |
 
 ### مصدر واحد لكل قيمة
 
@@ -3292,12 +3292,11 @@ MoneyField (دولار)   value = 350 / 50       بتنزل prop
 
 في الصندوق اللي فوق، فضّي الدولار واكتب **1.5** حرف حرف. طلعت 15، والجنيه 750. دولار ونص بقوا خمستاشر.
 
-~~~text النقطة راحت فين
-كتبت    [egp]          خانة الدولار (egp / 50)
-1       1 * 50 = 50    1
-1.      1. * 50 = 50   1        الرقم 1. هو 1، فالنقطة اتمسحت
-15      15 * 50 = 750  15
-~~~
+| في الخانة | [[egp]] | رجع للخانة |
+|---|---|---|
+| [[1]] | 50 | 1 |
+| 1 وبعدها نقطة | 50 | 1، والنقطة اتمسحت |
+| [[15]] | 750 | 15 |
 
 إحنا حافظين **جنيه**، والمستخدم كتب **دولار**. فاللي كتبه بيتحوّل ويرجع، ومبيرجعش زي ما كان. احفظ اللي حصل فعلًا: كتب إيه، وفين. والباقي حساب:
 
@@ -3378,16 +3377,23 @@ export default function App() {
             R`قفلة [[App]].`
           ],
           practice: [
-            { lvl: "سريع", t: R`**مين المالك؟** دي شجرة صفحة حجز، وجنب كل component اللي بيعرضه أو بيغيّره. لكل قيمة من الخمسة اكتب مكانها، أو اكتب «مش state». (من قسم ١ و ٣)
+            { lvl: "سريع", t: R`**مين المالك؟** دي شجرة صفحة حجز، وتحتها كل component بيعرض أو بيغيّر إيه. لكل قيمة من الخمسة اكتب مكانها، أو اكتب «مش state». (من قسم ١ و ٣)
 
 ~~~text الشجرة
 App
 ├── Header
-│   └── Basket        عدد الخدمات اللي اتضافت
-├── Filters           خانة البحث
-└── ServiceList       الخدمات اللي فيها كلمة البحث
-    └── ServiceCard   زرار «ضيف»، و«التفاصيل» بتفتح وتقفل
+│   └── Basket
+├── Filters
+└── ServiceList
+    └── ServiceCard
 ~~~
+
+- [[Basket]]: عدد الخدمات اللي اتضافت.
+- [[Filters]]: خانة البحث.
+- [[ServiceList]]: الخدمات اللي فيها كلمة البحث.
+- [[ServiceCard]]: زرار «ضيف»، و«التفاصيل» بتفتح وتقفل.
+
+القيم:
 
 1. كلمة البحث
 2. الخدمات اللي اتضافت
@@ -4343,8 +4349,11 @@ export default function App() {
 أقسام جواها أقسام جواها خدمات. لو كل قسم شايل أولاده جواه، شيل خدمة في المستوى التالت معناه تنسخ كل اللي فوقها. البديل من قواعد البيانات: كل عنصر في صف لوحده، وكل أب شايل **أرقام** أولاده بس:
 
 ~~~text متداخل، ومتسطّح
-{ name: 'أسنان',                          1: { name: 'أسنان', childIds: [3, 4] }
-  children: [{ name: 'كشف' }, …] }        3: { name: 'كشف', childIds: [] }
+{ name: 'أسنان',
+  children: [{ name: 'كشف' }, …] }
+
+1: { name: 'أسنان', childIds: [3, 4] }
+3: { name: 'كشف', childIds: [] }
 ~~~
 
 ~~~react 330 شيل «أسنان»، وبص على العدد App.jsx
@@ -4394,7 +4403,8 @@ export default function App() {
 
 ~~~jsx
 updateNodes(draft => {
-  const parent = Object.values(draft).find(n => n.childIds.includes(id))
+  const all = Object.values(draft)
+  const parent = all.find(n => n.childIds.includes(id))
   parent.childIds = parent.childIds.filter(c => c !== id)
   function removeAll(nodeId) {
     draft[nodeId].childIds.forEach(removeAll)
@@ -4422,7 +4432,7 @@ updateNodes(draft => {
 
 ## للرجوع: الـ state بتتغير وقت الرسم
 
-الـ set مكانها الـ events. الحالتين دول نادرين، والتالت غالبًا أبسط: احسب، أو صفّر بـ [[key]].
+الـ set مكانها الـ events. الحالتين دول نادرين. جرّب الأبسط الأول: احسبها، أو صفّر بـ [[key]].
 
 ### القيمة عدّت الحد الجديد
 
@@ -4488,7 +4498,7 @@ React بترمي الرسمة دي وبتعيدها على طول قبل ما ت
 
 ~~~jsx
 const [search, setSearch] = useState('')
-const [results, setResults] = useState([])        // الخدمات اللي فيها كلمة البحث
+const [results, setResults] = useState([])
 const [pickedIds, setPickedIds] = useState([])
 const [pickedCount, setPickedCount] = useState(0)
 const [firstName, setFirstName] = useState('')
@@ -4496,8 +4506,10 @@ const [lastName, setLastName] = useState('')
 const [fullName, setFullName] = useState('')
 const [isSending, setIsSending] = useState(false)
 const [isSent, setIsSent] = useState(false)
-const [openService, setOpenService] = useState(null) // object الخدمة المفتوحة
-~~~`,
+const [openService, setOpenService] = useState(null)
+~~~
+
+[[results]] هي الخدمات اللي فيها كلمة البحث، و [[openService]] هي object الخدمة المفتوحة.`,
               done: R`١٠ إجابات، وعدد الـ [[useState]] اللي هيفضل.`,
               sol: R`| السطر | الجواب |
 |---|---|
@@ -6436,12 +6448,10 @@ git commit -am "one board in App, turns and winner"
 
 كل حركة بتعمل array جديدة، والقديمة بنرميها. بدل ما نرميها، نحطها في قايمة:
 
-~~~text history بعد حركتين
-[
-  [null, null, null, null, null, null, null, null, null], البداية
-  [null, null, null, null, 'X', null, null, null, null],  حركة 1
-  ['O', null, null, null, 'X', null, null, null, null],   حركة 2
-]
+~~~text بعد حركتين، والنقطة معناها null
+history[0]   . . .  . . .  . . .
+history[1]   . . .  . X .  . . .
+history[2]   O . .  . X .  . . .
 ~~~
 
 ومعاها رقم: [[move]]، إحنا بنتفرج على أنهي واحدة. [[Square]] و [[Board]] و [[getWinner]] زي ما هم، و [[App]] بس اللي بتتغير:
@@ -6568,8 +6578,11 @@ console.log(history.map(board => board === history[0]))
 **توقّع** قبل ما تلعب: بعد ٣ حركات، كام لوحة مختلفة في [[history]]؟
 
 ~~~text آخر سطر في الـ Console بعد ٣ حركات
-squares           [true, true, true, true]
-squares.slice()   [true, false, false, false]
+squares:
+[true, true, true, true]
+
+squares.slice():
+[true, false, false, false]
 ~~~
 
 الأربعة نفس الـ array. كل حركة كتبت فيها، وحطّت **نفس العنوان** في القايمة تاني. فمهما رجعت، بتفتح نفس اللوحة. دي اللعبة اللي في أول الدرس.
@@ -10175,8 +10188,8 @@ MyBookings
             { lvl: "تطبيق", t: R`**الخطوة ٢: نسخة ثابتة.** ابني الشاشة دي من [[queues.js]]، من غير أي state:
 
 ~~~text الشاشة: ٣ كروت جنب بعض
-أسنان: 3          عيون: 1        جلدية: 0
-1. سلمى           1. يوسف        مفيش حد مستني
+أسنان: 3  عيون: 1   جلدية: 0
+1. سلمى   1. يوسف   مفيش حد مستني
 2. كريم
 3. هبة
 ~~~
