@@ -1977,417 +1977,4286 @@ export function bookNumber() {
         {
           cmd: "useContext",
           title: "وصّل قيمة لأي component في الشجرة من غير props",
-          desc: R`الـ context بيخليك تحط قيمة فوق في الشجرة، وأي component تحت يقراها مباشرة من غير ما تعدّي على كل مستوى props. مناسب لحاجات قليلة التغيير كتير ناس محتاجاها: المستخدم الحالي، والثيم، واللغة.
+          learn: R`توصّل قيمة لأي عمق من غير ما تعدّي على اللي في النص، وتعرف إمتى [[children]] أو props أحسن، وتلاقي ليه component مش شايف القيمة.`,
+          out: R`اسم الموظف بيبان على كل زرار في الصالة، ومفيش component في النص يعرف عنه حاجة.`,
+          pre: [{ to: "react/children", why: R`أول بديل قبل الـ context` }, { to: "react/lifting state up", why: R`الـ state بتطلع فوق لأقرب أب مشترك` }, { to: "react/React.memo", why: R`شفت هناك context بيرسم component ملفوف` }],
+          desc: R`الـ context قيمة بيعرضها component فوق، وأي component تحته يقراها على طول، مهما كان عميق. مناسب لحاجة ناس كتير بعيد عن بعض محتاجاها: الموظف الحالي، أو الثيم، أو اللغة. والـ props لسه الاختيار الأول.`,
+          example: R`import { createContext, useContext, useState } from 'react'
 
-في React 19 بتكتب [[<AuthContext value={...}>]] مباشرة بدل [[.Provider]]. والعادة تلف القراية في custom hook بيرمي error لو اتنده برا الـ provider. ومش لكل حاجة: كل تغيير في القيمة بيعيد رسم كل اللي بيقروها.`,
-          example: R`type Auth = { user: User | null; logout: () => void }
-const AuthContext = createContext<Auth | null>(null)
+const Theme = createContext('light')
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const value = useMemo(() => ({ user, logout: () => setUser(null) }), [user])
-  return <AuthContext value={value}>{children}</AuthContext>
+function Panel({ title }) {
+  const theme = useContext(Theme)
+  const style = theme === 'dark' ? { background: '#17323a', color: '#fff' } : { background: '#faf6ec' }
+  return <section style={{ ...style, padding: 12, marginTop: 8 }}>{title}: {theme}</section>
 }
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
-  return ctx
+
+export default function App() {
+  const [theme, setTheme] = useState('light')
+
+  return (
+    <main>
+      <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>بدّل</button>
+      <Panel title="برّه" />
+      <Theme value={theme}>
+        <Panel title="جوه" />
+      </Theme>
+    </main>
+  )
 }`,
-          try: R`استخدم [[useAuth()]] في component برا الـ AuthProvider واقرا رسالة الـ error. وبعدين شيل الـ useMemo وحط [[console.log]] في consumer: هتلاقيه بيعيد الرسم مع كل render للـ provider حتى لو user زي ما هو.`,
+          try: R`دوس «بدّل» مرتين: أنهي [[Panel]] بيتغير، وليه؟ وبعدها امسح [[value={theme}]] وبص على الاتنين وعلى الـ Console.`,
           flag: "script",
           deep: {
-            why: "المستخدم الحالي محتاجه الـ header، وصفحة البروفايل، وزرار «اطلب»، و ٢٠ component تانيين في أعماق مختلفة. تعدّيه props من App لكل دول (prop drilling) بيخلي components في النص تاخد props مبتستخدمهاش.",
-            how: R`[[createContext(default)]] بيعمل «قناة». الـ provider بيحط قيمة في القناة للي تحته، و [[useContext]] بيطلع لفوق لأقرب provider ويقرا قيمته. لو مفيش provider، بياخد الـ default (هنا null، والـ hook بيحوّلها لـ error واضح).
-
-لما قيمة الـ provider تتغير (بـ [[Object.is]])، React بتعيد رسم كل component بيقرا الـ context ده، حتى لو في النص component ملفوف في [[memo]]. وأي component بيقرا الـ context كله، مش جزء منه: لو القيمة فيها user و theme، اللي بيقرا user بس هيعيد الرسم لما theme تتغير.
-
-عشان كده: ثبّت القيمة بـ [[useMemo]] (وإلا كل render للـ provider بيعمل object جديد، وكل الـ consumers يعيدوا الرسم). وقسّم الـ contexts حسب معدل التغيير: [[AuthContext]] لوحده و [[ThemeContext]] لوحده، أو القيمة لوحدها والدوال لوحدها. وأي حاجة بتتغير كتير (مكان الماوس، أو نص بيتكتب) مكانها مش context. ولـ state عام بيتغير كتير ومحتاج كل component يقرا جزء بس، Zustand بالـ selectors أنسب.
-
-وفي React 19 فيه [[use(AuthContext)]] بيعمل نفس الشغل بس ينفع يتنادى جوه if.`,
-            when: "Theme، والمستخدم الحالي، واللغة، و feature flags، والـ state الداخلية لـ compound components (درس compound components في المستوى التالت). ومش لبيانات السيرفر (TanStack Query) ولا لـ state بتتغير كل ثانية.",
-            mistakes: R`قيمة provider بتتعمل object جديد كل render. و context واحد عملاق فيه كل حاجة. وفي مشروع حقيقي كان فيه ٤ providers متداخلين (Auth و Currency و Cart و Toast)، و CartContext شايل بيانات السلة من الـ API بـ loading و error و cache يدوي: ده server state مكانه React Query. وتنسى إن الـ default بيتستخدم لما مفيش provider، فالـ bug بيبقى صامت بدل error.`
+            why: R`قيمة محتاجها ١٠ components في أماكن بعيدة معناها prop بتعدّي على كل اللي في النص. وكل ما تنقل حاجة، تعدّل السلسلة كلها.`,
+            how: R`الـ component اللي بينادي [[useContext]] بيدوّر لفوق في الشجرة على أقرب [[<Theme>]]، وياخد [[value]] بتاعتها. ولما [[value]] تتغير ([[Object.is]])، React بترسم كل اللي بيقروها تحتها. الـ context نفسه مفيهوش قيمة: هو اسم القناة بس.`,
+            when: R`قيمة محتاجها ناس بعيد عن بعض، وبتتغير على مهلها.`,
+            mistakes: R`تبدأ بيه قبل props و [[children]] (قسم ١). تفتكر إن القيمة الافتراضية بتتغير (قسم ٣). تقرا القيمة في نفس الـ component اللي بيعرضها (قسم ٥).`
           },
-          teach: R`## الفكرة: قناة من فوق لتحت
+          teach: R`## المشكلة: prop بتعدّي على ناس مش محتاجينها
 
-الـ context بيحط قيمة في «قناة» عند component فوق، وأي component تحته (مهما كان عمقه) يقراها على طول من غير ما الـ props تعدّي على كل مستوى. المثال بيعمل ٣ حاجات: القناة نفسها، و provider بيملاها، و hook بيقراها. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless (من غير Strict Mode عشان كل سطر يتطبع مرة).
+اسم الموظف لازم يبان على زرار النداء. عدّ كام مرة [[staff]] مكتوبة في الكود:
 
----
+~~~react 180 App.jsx
+import { useState } from 'react'
 
-## ١. شكل القيمة والقناة
+function Hall({ staff }) {
+  return (
+    <ul>
+      <Row name="سلمى" staff={staff} />
+      <Row name="كريم" staff={staff} />
+    </ul>
+  )
+}
 
-~~~text AuthContext.tsx
-type Auth = { user: User | null; logout: () => void }
-const AuthContext = createContext<Auth | null>(null)
-~~~
+function Row({ name, staff }) {
+  return <li>{name} <CallButton staff={staff} /></li>
+}
 
-- [[type Auth]]: نوع TypeScript للي جوه القناة: المستخدم (أو [[null]] لو مش داخل)، ودالة خروج. [[() => void]] يعني دالة مش بتاخد حاجة ومش بترجّع حاجة.
-- [[createContext<Auth | null>(null)]]: بيعمل القناة. الـ [[null]] بين القوسين هو الـ **default**: القيمة اللي أي حد هياخدها لو قرا القناة ومفيش provider فوقه. اخترنا [[null]] عشان نكشف الحالة دي بعدين.
+function CallButton({ staff }) {
+  return <button>نادي ({staff})</button>
+}
 
-## ٢. الـ provider
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
 
-~~~text AuthContext.tsx
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const value = useMemo(() => ({ user, logout: () => setUser(null) }), [user])
-  return <AuthContext value={value}>{children}</AuthContext>
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>
+      <Hall staff={staff} />
+    </main>
+  )
 }
 ~~~
 
-- [[children: ReactNode]]: أي حاجة هتتحط جوه [[<AuthProvider>...</AuthProvider>]]. [[ReactNode]] نوع «أي حاجة React تعرف ترسمها».
-- [[useState]]: الـ state الحقيقية عايشة هنا، في الـ provider.
-- [[useMemo(..., [user])]]: بيبني الـ object [[{ user, logout }]] **مرة واحدة**، ومش بيعمل واحد جديد غير لما [[user]] يتغير. ليه ده مهم؟ تحت في التجربة.
-- [[<AuthContext value={value}>]]: في React 19 الـ context نفسه بيتكتب كـ component ويبقى provider. في React 18 كانت [[<AuthContext.Provider value={value}>]] (لسه شغالة).
-
-## ٣. hook القراية
-
-~~~text AuthContext.tsx
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
-  return ctx
-}
-~~~
-
-- [[useContext(AuthContext)]]: بيطلع لفوق في الشجرة لأقرب [[<AuthContext>]] ويرجّع قيمته. مفيش؟ يرجّع الـ default ([[null]]).
-- [[if (!ctx) throw ...]]: [[!ctx]] صح لو [[ctx]] بـ [[null]]. بدل ما الـ null يعدّي ويوقع الكود بعدين في مكان بعيد، بنرمي error برسالة بتقول المشكلة بالظبط.
-- بعد السطر ده TypeScript عارف إن [[ctx]] نوعه [[Auth]] مش [[Auth | null]]، فاللي بيستخدم [[useAuth()]] مش محتاج يتأكد من null.
+[[Hall]] و [[Row]] مش بيستخدموها. بيوصّلوها وبس. اسمها prop drilling، ومع ٦ مستويات أي نقلة بتبقى شغل نص يوم.
 
 ---
 
-## ٤. اللي حصل
+## ١. قبل الـ context: props، وبعدها [[children]]
 
-ركّبنا [[Consumer]] بيقرا [[useAuth()]] ويطبع [[consumer render]] وفيه زرار Logout، وزرار [[tick]] جوه الـ provider بيغيّر state تانية خالص (زي ما الـ sol بيقول). وبدأنا بـ [[user]] قيمته Sara عشان يبقى فيه حد يعمل logout.
+- **مستويين تلاتة؟** سيب الـ props. اللي يقرا الكود يشوف كل قيمة رايحة فين.
+- **component في النص بيغلّف بس؟** خليه ياخد [[children]]. اللي معاه القيمة يكتب اللي محتاجها بنفسه:
 
-### مع الـ useMemo
-
-~~~text الـ Console (Chrome)
-[log] consumer render Sara
->> tick
->> tick
->> Logout
-[log] consumer render null
+~~~jsx
+<Hall>
+  <Row name="سلمى" action={<CallButton staff={staff} />} />
+</Hall>
 ~~~
 
-الـ tick مرتين: الـ provider اترسم، بس [[value]] هو نفس الـ object (لأن [[user]] متغيرش)، فـ React مش بتعيد رسم الـ Consumer. الـ Logout غيّر [[user]]، فـ [[useMemo]] عمل object جديد، والـ Consumer اترسم وعرض «Logged out».
+[[Hall]] و [[Row]] مبقوش يعرفوا [[staff]]. ده بيكفي في صفحات كتير. ولو القيمة محتاجها ١٠ أماكن بعيد عن بعض، هنا الـ context.
 
-### من غير الـ useMemo
+---
 
-بدّلناها بـ [[const value = { user, logout: () => setUser(null) }]]:
+## ٢. ٣ خطوات
+
+### اعمله في ملف لوحده
+
+~~~js contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext('مفيش حد')
+~~~
+
+اللي بيعرض القيمة واللي بيقراها بيستوردوا نفس [[Staff]]. ملف لوحده، لأن الـ lint بيرفض [[export]] لـ context جنب component.
+
+### اقراه من أي عمق
+
+~~~jsx
+const staff = useContext(Staff)
+~~~
+
+### اعرض القيمة من فوق
+
+الـ context نفسه بيتكتب كـ component، والقيمة في [[value]]:
+
+~~~react 180 App.jsx
+import { useContext, useState } from 'react'
+import { Staff } from './contexts'
+
+function Hall() {
+  return (
+    <ul>
+      <Row name="سلمى" />
+      <Row name="كريم" />
+    </ul>
+  )
+}
+
+function Row({ name }) {
+  return <li>{name} <CallButton /></li>
+}
+
+function CallButton() {
+  const staff = useContext(Staff)
+  return <button>نادي ({staff})</button>
+}
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>
+      <Staff value={staff}>
+        <Hall />
+      </Staff>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext('مفيش حد')
+~~~
+
+[[<Staff value={…}>]] ده اسمه **provider**. اللي في النص رجعوا نضاف.
+
+---
+
+## ٣. القيمة بتتغير إزاي؟
+
+[['مفيش حد']] في [[createContext]] ثابتة: بتظهر لما مفيش provider فوق، ومفيش حاجة بتغيّرها. اللي بيتغير هو [[value]]. حط فيها state زي فوق، وكل [[setStaff]] بترسم كل اللي بيقروا.
+
+واللي تحت عايز يغيّر؟ ابعتله دالة في نفس الـ context: [[value={{ staff, setStaff }}]]. (الـ object ده جديد كل رسمة، والدرس الجاي بيقيس تمنه.)
+
+---
+
+## ٤. جزء من الشجرة بقيمة تانية
+
+القارئ بياخد **أقرب** provider فوقه. يعني تقدر تغيّر القيمة لجزء بس، من غير ما تلمس الباقي. وممكن component يقرا القيمة ويعرض غيرها للي جواه:
+
+~~~react 230 App.jsx
+import { createContext, useContext } from 'react'
+
+const Level = createContext(1)
+
+function Heading({ children }) {
+  const level = useContext(Level)
+  const Tag = 'h' + level
+  return <Tag>{children} ({Tag})</Tag>
+}
+
+function Section({ children }) {
+  const level = useContext(Level)
+  return <Level value={level + 1}><section>{children}</section></Level>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Heading>عيادة النخيل</Heading>
+      <Section>
+        <Heading>الخدمات</Heading>
+        <Section>
+          <Heading>تنضيف</Heading>
+        </Section>
+      </Section>
+    </main>
+  )
+}
+~~~
+
+نفس [[Heading]]، وكل واحد عرف مستواه من مكانه. انقل [[Section]] جوه التانية، والعناوين تتظبط لوحدها.
+
+---
+
+## ٥. «مش شايف القيمة»: ٣ أسباب، و٣ نواتج
+
+توقّع كل سطر هيكتب إيه، وبعدها شغّل:
+
+~~~react 200 App.jsx
+import { createContext, useContext } from 'react'
+
+const Staff = createContext('مفيش حد')
+
+function Name({ from }) {
+  return <p>{from}: {String(useContext(Staff))}</p>
+}
+
+function Desk() {
+  const staff = useContext(Staff)
+  return (
+    <Staff value="هبة">
+      <p>جوه نفس الـ component: {staff}</p>
+      <Name from="ابن جواه" />
+    </Staff>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Name from="من غير provider" />
+      <Staff><Name from="من غير value" /></Staff>
+      <Desk />
+    </main>
+  )
+}
+~~~
+
+### من غير provider: القيمة الافتراضية
+
+«مفيش حد». ممكن تبقى قيمة مفيدة ([['light']])، وممكن تخبّي إنك نسيت الـ provider. لو ملهاش معنى، ابدأ بـ [[null]].
+
+### provider من غير [[value]]: ‏[[undefined]]
+
+لقى provider، فمبصش على الافتراضية. ونفس الشكل لو كتبت [[staff={…}]] بدل [[value]]. الـ Console بيقول:
 
 ~~~text الـ Console
-[log] consumer render Sara
->> tick
-[log] consumer render Sara
->> tick
-[log] consumer render Sara
->> Logout
-[log] consumer render null
+The $__btvalue$__bt prop is required for the $__bt<Context.Provider>$__bt. Did you misspell it or forget to pass it?
 ~~~
 
-كل tick عمل object جديد. React بتقارن القيمة القديمة بالجديدة بـ [[Object.is]]: نفس المحتوى بس مرجع مختلف، يعني «اتغيرت»، فكل اللي بيقرا الـ context بيترسم تاني. مع consumer واحد مش فارق، مع ٥٠ فارق.
+### الـ provider جوه نفس الـ component
 
-> ليه الـ tick جوه الـ provider مش في App؟ لأن [[Consumer]] ابن App، فلو App اترسم، الـ Consumer هيترسم كابن عادي في الحالتين، ومش هتشوف أثر الـ context.
+[[Desk]] شاف «مفيش حد»، وابنه شاف «هبة». [[useContext]] بتدوّر **فوق** الـ component، مش في الـ JSX اللي هو بيرجّعه. طلّع الـ provider للأب.
 
-### برا الـ provider
+---
 
-حطينا component بينادي [[useAuth()]] من غير [[AuthProvider]] فوقه:
+## ٦. يستاهل context؟
 
-~~~text الـ Console
-[pageerror] useAuth must be used inside <AuthProvider>
-[warning] An error occurred in the <Outside> component.
-~~~
-
-الصفحة فضيت، والرسالة بتقول بالظبط إيه الغلط وفين. من غير الـ [[throw]]، كان هيرجع [[null]] والكود يقع بعدين بـ «Cannot read properties of null».
+- **أيوه:** الثيم، والموظف الحالي، واللغة، والصفحة المفتوحة، و state محتاجها ناس كتير بعيد (الدرس الجاي).
+- **لأ:** قيمة محتاجها أب وابنه. أو حاجة بتتغير مع كل حرف، وكل الصفحة بتقراها.
+- **بيانات من سيرفر؟** ليها تحميل وغلط وتجديد، والـ context مبيعملش ولا واحدة. درس «useQuery».
 
 ---
 
 ## الخلاصة
 
-| الحتة | بتعمل إيه |
-|---|---|
-| [[createContext(default)]] | القناة، والـ default لو مفيش provider |
-| [[<Ctx value={v}>]] | بيحط [[v]] لكل اللي تحته (React 19) |
-| [[useContext(Ctx)]] | يقرا أقرب provider فوقه |
-| [[useMemo]] للقيمة | من غيرها كل render للـ provider بيعيد رسم كل الـ consumers |
-| hook بيرمي error | null صامت يتحول لرسالة واضحة |
+- [[createContext]] في ملف، و [[<Staff value>]] فوق، و [[useContext(Staff)]] تحت.
+- أقرب provider **فوق** بيكسب. ومن غيره: الافتراضية.
+- props الأول، وبعدها [[children]]، وبعدها context.
 
-الـ context للحاجات قليلة التغيير اللي ناس كتير محتاجاها (المستخدم، والثيم، واللغة). أي تغيير في القيمة بيعيد رسم كل اللي بيقروها.`,
+---
+
+## للرجوع: من جوه، والباقي
+
+### [[createContext(defaultValue)]]
+
+بتتنادى برّه أي component، وبترجّع object. مفيهوش القيمة، ده اسم القناة بس.
+
+- **الـ provider:** [[<Staff value={…}>]] من React 19. في كود أقدم هتلاقي [[<Staff.Provider value={…}>]]، وهي نفس الحاجة.
+- **[[<Staff.Consumer>]]:** قراية بالطريقة القديمة، جواها دالة: [[{staff => <p>{staff}</p>}]]. في كود جديد [[useContext]].
+
+### [[useContext(SomeContext)]]
+
+hook عادي: في أول الـ component، مش جوه [[if]]. (اللي بتتنادى جوه [[if]] اسمها [[use]]، في درس «use(Promise)».) بترجّع [[value]] بتاعة أقرب provider، والـ component بيترسم لوحده لما تتغير.
+
+### [[memo]] مبتمنعش القيمة الجديدة
+
+component ملفوف في [[memo]] وبيقرا context بيترسم مع كل قيمة جديدة. [[memo]] بتقارن الـ props بس. التجربة في درس «React.memo».
+
+### نسختين من نفس الـ context
+
+الملف اتنسخ، أو اتستورد من مسارين بيطلعوا نسختين (بيحصل مع symlinks وإعدادات build). كل [[createContext]] قناة لوحدها، حتى لو الاسم واحد:
+
+~~~react 100 App.jsx
+import { useContext } from 'react'
+import { Staff } from './contexts'
+import { Staff as OtherStaff } from './shared/contexts'
+
+function Name() {
+  return <p>{useContext(OtherStaff)}</p>
+}
+
+export default function App() {
+  console.log('نفس الـ context؟', Staff === OtherStaff)
+  return <Staff value="هبة"><Name /></Staff>
+}
+//// contexts.js
+import { createContext } from 'react'
+export const Staff = createContext('مفيش حد')
+//// shared/contexts.js
+import { createContext } from 'react'
+export const Staff = createContext('مفيش حد')
+~~~
+
+الـ provider موجود، وفوقه، وبقيمة، ولسه «مفيش حد». السطر ده بيكشفها: [[false]] يعني قناتين. سيب ملف واحد، والكل يستورد منه.`,
           lines: [
-            R`شكل القيمة اللي هتتوزع على الـ components: المستخدم الحالي (أو [[null]] لو مش داخل)، ودالة [[logout]]. الـ type ده بيخلي أي حد بيقرا الـ context يعرف هيلاقي إيه.`,
-            R`[[createContext]] بتعمل «قناة» تقدر تحط فيها قيمة فوق، وأي component تحت يقراها من غير ما تعدّيها prop prop. الـ default [[null]] هو اللي بيرجع لو حد قرا الـ context وهو مش جوه provider، وده اللي هنستخدمه عشان نكتشف الغلطة دي.`,
-            R`الـ provider component: بيلف جزء من التطبيق، و [[children]] هو أي حاجة تتكتب جواه (زي [[<AuthProvider><App /></AuthProvider>]]). نوعها [[ReactNode]] يعني أي حاجة React يعرف يرسمها.`,
-            R`الـ state الحقيقية بتاعة المستخدم عايشة هنا، في الـ provider، مش في الـ context نفسه. أي [[setUser]] بتعمل re-render للـ provider، وده بيوصل قيمة جديدة لكل اللي بيقروا.`,
-            R`بنبني الـ object اللي هيتوزع جوه [[useMemo]] بـ deps [[[user]]]. ليه؟ لو كتبته من غير memo، كل re-render للـ provider (حتى لسبب ملوش علاقة) هيعمل object جديد، و React بيقارن قيمة الـ context بالمرجع، فكل اللي بيقروا هيترسموا تاني على الفاضي. و [[setUser]] ثابتة فمش محتاجة تبقى في الـ deps.`,
-            R`في React 19 الـ context نفسه بيتكتب كـ provider: [[<AuthContext value={...}>]]، والقديم [[<AuthContext.Provider>]] لسه شغال. الـ [[value]] هي اللي أي [[useContext(AuthContext)]] تحت هيلاقيها، و [[{children}]] بيرسم الأولاد جوه.`,
-            R`قفلة [[AuthProvider]].`,
-            R`custom hook للقراية: بدل ما كل component يكتب [[useContext(AuthContext)]] ويتحقق من [[null]] بنفسه، كله بينادي [[useAuth()]]. واسمه بيبدأ بـ [[use]] عشان React و الـ linter يعاملوه كـ hook.`,
-            R`[[useContext]] بترجّع قيمة أقرب provider لـ [[AuthContext]] فوق الـ component ده في الشجرة. وأي component بينادي السطر ده بيعمل re-render لوحده كل ما الـ [[value]] تتغير، حتى لو الأب بتاعه ماترسمش.`,
-            R`لو مفيش provider فوق، القيمة هتبقى الـ default [[null]]، فبنرمي error برسالة بتقول الحل بالظبط. من غير السطر ده، الغلطة هتظهر بعدين كـ «Cannot read properties of null» في مكان بعيد ومش واضح.`,
-            R`بعد الـ [[if]]، TypeScript عارف إن [[ctx]] نوعها [[Auth]] مش [[null]]، فاللي بيستخدم [[useAuth()]] يقرا [[user]] و [[logout]] من غير [[?.]] ولا [[!]].`,
-            R`قفلة [[useAuth]].`,
+            R`هات الاتنين: يعمل القناة، ويقراها.`,
+            R`القناة، و [['light']] لما مفيش provider.`,
+            R`أي component، في أي عمق.`,
+            R`اقرا من أقرب provider فوق.`,
+            R`ألوان على حسب القيمة.`,
+            R`بيكتب القيمة اللي شافها.`,
+            R`قفلة [[Panel]].`,
+            R`الـ component اللي فوق.`,
+            R`القيمة اللي بتتغير state عادية.`,
+            R`من هنا اللي هيبان على الشاشة.`,
+            R`عنصر واحد حوالين الباقي.`,
+            R`بيغيّر الـ state وبس.`,
+            R`برّه الـ provider.`,
+            R`اعرض القيمة لكل اللي جواه.`,
+            R`جوه الـ provider.`,
+            R`آخر الجزء اللي بيشوف القيمة.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`برا الـ provider الصفحة بتقع وفي الـ console (و overlay بتاع Vite) هتلاقي [[Error: useAuth must be used inside <AuthProvider>]]. ده أحسن من إن [[ctx]] يطلع null وتقع بعدين بـ «Cannot read properties of null» في مكان بعيد.
+          practice: [
+            { lvl: "سريع", t: R`**props، ولا [[children]]، ولا context؟** لكل حالة اختار واحدة، وقول ليه في جملة. (من قسم ١ و ٦)
 
-الجزء التاني محتاج الـ provider يعيد الرسم لسبب تاني غير user، وإلا مش هتشوف فرق. زوّد في AuthProvider state زي [[tick]] بزرار. بالـ useMemo الـ consumer بيطبع مرة واحدة بس مهما دوست، ومن غيرها بيطبع مع كل ضغطة، لأن [[{ user, logout }]] بقى object جديد كل render، و React بتقارن قيمة الـ context بـ [[Object.is]]. (لو حطيت الـ state في App فوق الـ provider، الـ consumer هيعيد الرسم في الحالتين لأنه ابن App عادي، فمش هتشوف الفرق.)`,
-          solCode: R`export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [tick, setTick] = useState(0)
-  const value = { user, logout: () => setUser(null) } // من غير useMemo للتجربة
+1. [[PriceTag]] محتاج [[price]] من الأب اللي فوقه على طول.
+2. ١٢ component في أماكن مختلفة محتاجين لغة الصفحة.
+3. [[Card]] بيرسم إطار، وجواه مرة صورة ومرة فورم. وبيستقبل [[photo]] و [[form]] وبيوصّلهم وبس.
+4. خانة البحث، وكل حرف فيها. القايمة اللي جنبها بس محتاجاه.
+5. قايمة الحجوزات من السيرفر، ومحتاجاها ٣ شاشات.`,
+              done: R`٥ إجابات، وكل واحدة بجملة عن **مين** محتاج القيمة.`,
+              sol: R`| | الاختيار | ليه |
+|---|---|---|
+| 1 | props | خطوة واحدة، وواضحة |
+| 2 | context | ناس كتير، بعيد عن بعض، وبتتغير نادر |
+| 3 | [[children]] | [[Card]] بيغلّف، ومش محتاج يعرف جواه إيه |
+| 4 | props من أب مشترك | اتنين جنب بعض، وبتتغير مع كل حرف |
+| 5 | ولا واحدة لوحدها | محتاجة تحميل وغلط وتجديد: أداة لبيانات السيرفر |
+
+**الغلطة الشائعة:** «محتاجينها في كذا مكان» تبقى context على طول. اسأل الأول: هو في كذا مكان، ولا بيعدّي على كذا مكان؟` },
+            { lvl: "تطبيق", t: R`**[[size]] بتعدّي على اتنين.** انقلها لـ context اسمه [[PhotoSize]] في [[contexts.js]]، و [[Photo]] تقراه. [[Gallery]] و [[Place]] ميبقاش فيهم كلمة [[size]]. (من قسم ٢)`,
+              done: R`العلامة بتكبّر التلاتة وبترجّعهم، و [[size]] مش في [[Gallery]] ولا [[Place]].`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery({ size }) {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} size={size} />)}</ul>
+}
+
+function Place({ name, size }) {
+  return <li><Photo name={name} size={size} /></li>
+}
+
+function Photo({ name, size }) {
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
   return (
-    <AuthContext value={value}>
-      <button onClick={() => setTick(t => t + 1)}>tick {tick}</button>
-      {children}
-    </AuthContext>
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <Gallery size={isLarge ? 160 : 90} />
+    </main>
   )
 }
-function Consumer() {
-  useAuth()
-  console.log('consumer render')
-  return null
-}`
+//// contexts.js
+// اعمل PhotoSize هنا`,
+                checks: [
+                  { say: R`٣ صور، بعرض 90`, run: R`return $$('.photo').length === 3 && $$('.photo').every(p => p.style.width === '90px')` },
+                  { say: R`العلامة بتخلّيهم 160، وشيلها بيرجّعهم`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); await click('input'); const a = w(); await click('input'); return a === '160px,160px,160px' && w() === '90px,90px,90px'` },
+                  { say: R`[[Photo]] بتقرا من [[PhotoSize]]: أي قيمة فوقها بتبان`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); const p = await render(el(C, { value: 47 }, el('Photo', { name: 'تجربة' }))); return p.querySelector('.photo')?.style.width === '47px'` },
+                  { say: R`[[Gallery]] و [[Place]] مبيوصّلوش حاجة`, run: R`const all = [...made('App').filter(x => x.name === 'Gallery'), ...made('Gallery').filter(x => x.name === 'Place'), ...made('Place').filter(x => x.name === 'Photo')]; return all.length >= 3 && all.every(x => !Object.values(x.props).some(v => v === 90 || v === '90px'))` }
+                ],
+                bad: [
+                  { why: "لسه بتتبعت prop، والـ context للزينة", code: R`import { useState } from 'react'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery({ size }) {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} size={size} />)}</ul>
+}
+
+function Place({ name, size }) {
+  return <li><Photo name={name} size={size} /></li>
+}
+
+function Photo({ name, size }) {
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <Gallery size={isLarge ? 160 : 90} />
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+export const PhotoSize = createContext(90)` },
+                  { why: "غيّر الافتراضية بدل [[value]]: الصفحة ثابتة", code: R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize)
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <Gallery />
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` },
+                  { why: "متغير برّه بدل context", code: R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const shared = { size: 90 }
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = shared.size
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  shared.size = isLarge ? 160 : 90
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize value={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` },
+                  { why: "الاسم [[size]] بدل [[value]]", code: R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize)
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize size={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` }
+                ],
+                also: [R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize) + 'px'
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize value={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext('90')`,
+                  R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize)
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize.Provider value={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize.Provider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize)
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize value={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)
+~~~
+
+- [[App]] صاحب الـ state زي ما هو. اللي اتغير طريقة التوصيل بس.
+- [[createContext(90)]]: لو حد رسم [[Photo]] من غير provider، هتطلع بالمقاس العادي.
+- **الغلطة الشائعة:** تعدّل الرقم اللي في [[createContext]] وتستنى الصفحة تتحرك. دي قيمة احتياطي، ومفيش حاجة بتغيّرها وقت التشغيل.` },
+            { lvl: "فهم", t: R`**توقّع الخمس سطور.** اكتبهم على ورقة، وبعدها افتح الحل وقارن. (من قسم ٤ و ٥)
+
+~~~jsx
+const Staff = createContext('مفيش حد')
+
+function Name() {
+  return <p>{String(useContext(Staff))}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Name />
+      <Staff value="هبة">
+        <Name />
+        <Staff value="عمر">
+          <Name />
+        </Staff>
+        <Staff value={null}>
+          <Name />
+        </Staff>
+        <Name />
+      </Staff>
+    </main>
+  )
+}
+~~~`,
+              done: R`٥ كلمات بالترتيب، ومعاهم السبب للرابعة.`,
+              sol: R`~~~react 200 App.jsx
+import { createContext, useContext } from 'react'
+
+const Staff = createContext('مفيش حد')
+
+function Name() {
+  return <p>{String(useContext(Staff))}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Name />
+      <Staff value="هبة">
+        <Name />
+        <Staff value="عمر">
+          <Name />
+        </Staff>
+        <Staff value={null}>
+          <Name />
+        </Staff>
+        <Name />
+      </Staff>
+    </main>
+  )
+}
+~~~
+
+«مفيش حد»، هبة، عمر، [[null]]، هبة.
+
+- الرابعة [[null]] مش «هبة» ولا «مفيش حد». أقرب provider كسب، وقيمته [[null]]. الافتراضية بتظهر لما مفيش provider **خالص**.
+- الخامسة رجعت «هبة»: القيمة الجديدة لحد قفلة [[</Staff>]] بتاعتها بس.` },
+            { lvl: "تطبيق", t: R`**فاتورة فيها ٣ أغلاط context.** اسم الموظف فاضي فوق، و«الكاشير» فاضي، والعملة مش باينة في السطرين. صلّح الترتيب والأسماء، من غير ما تضيف prop جديدة. (من قسم ٥)`,
+              done: R`الاسم في مكانين، والعملة في مكانين، والزرارين بيغيّروا الأربعة.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Header />
+      <Staff staff={staff}>
+        <Bill money={money} />
+        <Total amount={550} />
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill({ money }) {
+  return (
+    <Money value={money}>
+      <p id="bill">كشف 300 {useContext(Money)}</p>
+    </Money>
+  )
+}
+
+export function Total({ amount }) {
+  return <p id="total">الإجمالي {amount} {useContext(Money)}، الكاشير {useContext(Staff)}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)`,
+                checks: [
+                  { say: R`اسم الموظف في العنوان وفي الإجمالي`, run: R`return text('h3').includes('هبة') && text('#total').includes('الكاشير هبة')` },
+                  { say: R`العملة في السطرين`, run: R`return text('#bill').includes('300 جنيه') && text('#total').includes('550 جنيه')` },
+                  { say: R`«بدّل الوردية» بتغيّر الاسم في المكانين`, run: R`await click($$('button')[0]); return text('h3').includes('عمر') && text('#total').includes('عمر')` },
+                  { say: R`«بدّل العملة» بتغيّر السطرين`, run: R`await click($$('button')[1]); return text('#bill').includes('دولار') && text('#total').includes('دولار') && !text('main p').includes('جنيه')` },
+                  { say: R`التلاتة بيقروا من الـ context، مش من props`, run: R`const { Staff: S, Money: M } = exports('contexts'); const r = await render(el(S, { value: 'ليلى' }, el(M, { value: 'ريال' }, el('Header'), el('Bill'), el('Total', { amount: 7 })))); const t = text(r); return t.includes('الاستقبال: ليلى') && t.includes('300 ريال') && t.includes('7 ريال') && t.includes('الكاشير ليلى')` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('h3') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "[[Header]] لسه برّه الـ provider", code: R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Money, Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Header />
+      <Staff value={staff}>
+        <Money value={money}>
+          <Bill />
+          <Total amount={550} />
+        </Money>
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill() {
+  const money = useContext(Money)
+  return <p id="bill">كشف 300 {money}</p>
+}
+
+export function Total({ amount }) {
+  return <p id="total">الإجمالي {amount} {useContext(Money)}، الكاشير {useContext(Staff)}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)` },
+                  { why: "القيمة اتكتبت في [[createContext]]", code: R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Header />
+      <Staff staff={staff}>
+        <Bill money={money} />
+        <Total amount={550} />
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill({ money }) {
+  return (
+    <Money value={money}>
+      <p id="bill">كشف 300 {useContext(Money)}</p>
+    </Money>
+  )
+}
+
+export function Total({ amount }) {
+  return <p id="total">الإجمالي {amount} {useContext(Money)}، الكاشير {useContext(Staff)}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext('هبة')
+export const Money = createContext('جنيه')` },
+                  { why: "ابعتها props وخلاص", code: R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Money, Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Staff value={staff}>
+        <Money value={money}>
+          <Header staff={staff} />
+          <Bill />
+          <Total amount={550} money={money} staff={staff} />
+        </Money>
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header({ staff }) {
+  return <h3>على الاستقبال: {staff}</h3>
+}
+
+export function Bill() {
+  const money = useContext(Money)
+  return <p id="bill">كشف 300 {money}</p>
+}
+
+export function Total({ amount, money, staff }) {
+  return <p id="total">الإجمالي {amount} {money}، الكاشير {staff}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)` },
+                  { why: "لسه بيقرا ويعرض في نفس الـ component", code: R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Money, Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Bill />
+      <Staff value={staff}>
+        <Money value={money}>
+          <Header />
+          <Total amount={550} />
+        </Money>
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill() {
+  return <Money value="جنيه"><p id="bill">كشف 300 {useContext(Money)}</p></Money>
+}
+
+export function Total({ amount }) {
+  return <p id="total">الإجمالي {amount} {useContext(Money)}، الكاشير {useContext(Staff)}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)` }
+                ],
+                also: [R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Money, Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Money value={money}>
+        <Staff value={staff}>
+          <Header />
+          <Bill />
+          <Total amount={550} />
+        </Staff>
+      </Money>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill() {
+  const money = useContext(Money)
+  return <p id="bill">كشف 300 {money}</p>
+}
+
+export function Total({ amount }) {
+  return <p id="total">الإجمالي {amount} {useContext(Money)}، الكاشير {useContext(Staff)}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)`,
+                  R`import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Money, Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Staff value={staff}>
+        <Money value={money}>
+          <Header />
+          <Bill />
+          <Total amount={550} />
+        </Money>
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill() {
+  const money = useContext(Money)
+  return <p id="bill">كشف 300 {money}</p>
+}
+
+export function Total({ amount }) {
+  const money = useContext(Money)
+  const staff = useContext(Staff)
+  return <p id="total">الإجمالي {amount} {money}، الكاشير {staff}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useState } from 'react'
+import { Bill, Header, Total } from './parts'
+import { Money, Staff } from './contexts'
+
+export default function App() {
+  const [staff, setStaff] = useState('هبة')
+  const [money, setMoney] = useState('جنيه')
+
+  return (
+    <main>
+      <button onClick={() => setStaff(staff === 'هبة' ? 'عمر' : 'هبة')}>بدّل الوردية</button>{' '}
+      <button onClick={() => setMoney(money === 'جنيه' ? 'دولار' : 'جنيه')}>بدّل العملة</button>
+      <Staff value={staff}>
+        <Money value={money}>
+          <Header />
+          <Bill />
+          <Total amount={550} />
+        </Money>
+      </Staff>
+    </main>
+  )
+}
+//// parts.jsx
+import { useContext } from 'react'
+import { Money, Staff } from './contexts'
+
+export function Header() {
+  return <h3>على الاستقبال: {useContext(Staff)}</h3>
+}
+
+export function Bill() {
+  const money = useContext(Money)
+  return <p id="bill">كشف 300 {money}</p>
+}
+
+export function Total({ amount }) {
+  return <p id="total">الإجمالي {amount} {useContext(Money)}، الكاشير {useContext(Staff)}</p>
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Staff = createContext(null)
+export const Money = createContext(null)
+~~~
+
+| العرض | السبب |
+|---|---|
+| العنوان فاضي | [[Header]] كان فوق الـ provider، مش جواه |
+| «الكاشير» فاضي | [[staff={staff}]] بدل [[value={staff}]] |
+| [[Bill]] من غير عملة | بيعرض [[Money]] وبيقراها في نفس الـ component |
+| الإجمالي من غير عملة | الـ provider كان جوه [[Bill]]، و [[Total]] أخوه |
+
+الأربعة طلعوا [[null]] أو [[undefined]]، و React مبتكتبش ولا واحدة. لما قيمة context تختفي، اطبعها بـ [[String(…)]]: [[null]] معناها «مفيش provider»، و [[undefined]] معناها «provider من غير [[value]]».
+
+**الغلطة الشائعة:** تحط القيمة في [[createContext('هبة')]]. الشاشة بتتصلّح، والزراير مبتعملش حاجة.` },
+            { lvl: "تطبيق", t: R`**نفس القايمة، بعملة تانية.** «للسياح» لازم تطلع بالدولار، والفوقانية بالجنيه، ونفس [[PriceList]] في المكانين من غير prop جديدة. حط العلامة والسعر في context اسمه [[Money]]، و [[Price]] تحسب وتقرّب لأقرب رقم صحيح. (من قسم ٤)`,
+              done: R`فوق 300 و 450 جنيه، وتحت 6 و 9 دولار. غيّر السعر لـ 0.03: اللي تحت بس بيتغير.`,
+              work: { react: true, h: 330, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  return <b>{amount} جنيه</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <PriceList title="الأسعار" />
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <PriceList title="للسياح" />
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext(null)`,
+                checks: [
+                  { say: R`فوق: 300 جنيه و 450 جنيه`, run: R`const s = $$('section')[0].textContent; return s.includes('300 جنيه') && s.includes('450 جنيه')` },
+                  { say: R`تحت: 6 دولار و 9 دولار`, run: R`const s = $$('section')[1].textContent; return s.includes('6 دولار') && s.includes('9 دولار') && !s.includes('جنيه')` },
+                  { say: R`سعر جديد بيغيّر اللي تحت بس`, run: R`await type('input', '0.03'); const [a, b] = $$('section').map(s => s.textContent); return a.includes('300 جنيه') && b.includes('9 دولار') && b.includes('14 دولار')` },
+                  { say: R`[[PriceList]] مخدتش غير العنوان`, run: R`return made('App').filter(x => x.name === 'PriceList').every(x => Object.keys(x.props).join() === 'title') && made('PriceList').filter(x => x.name === 'Price').every(x => Object.keys(x.props).join() === 'amount')` }
+                ],
+                bad: [
+                  { why: "provider حوالين الاتنين", code: R`import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  const { sign, rate } = useContext(Money)
+  return <b>{Math.round(amount * rate)} {sign}</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={{ sign: 'دولار', rate: Number(rate) }}>
+        <PriceList title="الأسعار" />
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext({ sign: 'جنيه', rate: 1 })` },
+                  { why: "بيبص على العنوان", code: R`import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount, isDollar }) {
+  useContext(Money)
+  const sign = isDollar ? 'دولار' : 'جنيه', rate = isDollar ? 0.02 : 1
+  return <b>{Math.round(amount * rate)} {sign}</b>
+}
+
+function PriceList({ title }) {
+  const isDollar = title === 'للسياح'
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} isDollar={isDollar} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <PriceList title="الأسعار" />
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={{ sign: 'دولار', rate: Number(rate) }}>
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext({ sign: 'جنيه', rate: 1 })` },
+                  { why: "السعر مكتوب بالإيد", code: R`import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  const { sign, rate } = useContext(Money)
+  return <b>{Math.round(amount * rate)} {sign}</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <PriceList title="الأسعار" />
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={{ sign: 'دولار', rate: 0.02 }}>
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext({ sign: 'جنيه', rate: 1 })` },
+                  { why: "العلامة اتغيرت والسعر لأ", code: R`import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  const { sign, rate } = useContext(Money)
+  return <b>{amount} {sign}</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <PriceList title="الأسعار" />
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={{ sign: 'دولار', rate: Number(rate) }}>
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext({ sign: 'جنيه', rate: 1 })` }
+                ],
+                also: [R`import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  const { sign, rate } = useContext(Money)
+  return <b>{Math.round(amount * rate)} {sign}</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <Money value={{ sign: 'جنيه', rate: 1 }}>
+        <PriceList title="الأسعار" />
+      </Money>
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={{ sign: 'دولار', rate: Number(rate) }}>
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext(null)`,
+                  R`import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  const rate = useContext(Money)
+  return <b>{rate ? (amount * rate).toFixed(0) + ' دولار' : amount + ' جنيه'}</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <PriceList title="الأسعار" />
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={Number(rate)}>
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext(null)`]
+              },
+              sol: R`~~~react 330 الحل App.jsx
+import { useContext, useState } from 'react'
+import { Money } from './contexts'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'تنضيف', price: 450 }]
+
+function Price({ amount }) {
+  const { sign, rate } = useContext(Money)
+  return <b>{Math.round(amount * rate)} {sign}</b>
+}
+
+function PriceList({ title }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      {services.map(s => <p key={s.name}>{s.name}: <Price amount={s.price} /></p>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [rate, setRate] = useState(0.02)
+
+  return (
+    <main>
+      <PriceList title="الأسعار" />
+      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <Money value={{ sign: 'دولار', rate: Number(rate) }}>
+        <PriceList title="للسياح" />
+      </Money>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Money = createContext({ sign: 'جنيه', rate: 1 })
+~~~
+
+- الافتراضية هنا مفيدة: [[{ sign: 'جنيه', rate: 1 }]]، فالقايمة الفوقانية شغالة من غير provider.
+- القايمة اللي تحت نفس الـ component بالظبط. اللي اتغير مكانها.
+- **الغلطة الشائعة:** [[if (title === 'للسياح')]] جوه [[PriceList]]. يوم ما العنوان يتغير، الأسعار تتغير معاه.` },
+            { lvl: "تحدي", t: R`**رسالة من أي زرار.** «احفظ» بيعمل [[alert]]، وبيوقف الصفحة. خلّي [[NotesProvider]] يعرض **دالة** في context اسمه [[Notes]]، وأي زرار يبعتلها نص. النصوص تظهر في [[#notes]]، وكل واحدة ليها ✕ بيمسحها هي بس. [[Hall]] و [[Row]] زي ما هما. (من قسم ٣)`,
+              done: R`احفظ سلمى مرتين وكريم مرة: ٣ رسايل. ✕ على اللي في النص بيسيب الاتنين التانيين. ومفيش تحذير [[key]].`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function SaveButton({ name }) {
+  return <button onClick={() => alert('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+
+  return (
+    <>
+      {children}
+      <ul id="notes" role="status"></ul>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)`,
+                checks: [
+                  { say: R`«احفظ» جنب سلمى بيكتب رسالة فيها اسمها`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); return notes().length === 1 && notes()[0].textContent.includes('سلمى')` },
+                  { say: R`٣ دوسات، ٣ رسايل بالترتيب`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[1]); await click(saves()[0]); const t = notes().map(n => n.textContent); return t.length === 3 && t[0].includes('سلمى') && t[1].includes('كريم') && t[2].includes('سلمى')` },
+                  { say: R`✕ بيمسح رسالته هي بس، والرسايل الجديدة لسه بتوصل`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); for (const i of [0, 1, 0, 1]) await click(saves()[i]); await click(notes()[1].querySelector('button')); const a = notes().map(n => n.textContent); await click(saves()[1]); return a.length === 3 && a[0].includes('سلمى') && a[1].includes('سلمى') && a[2].includes('كريم') && notes().length === 4 && logs('error').length === 0` },
+                  { say: R`الدالة جاية من [[Notes]]`, run: R`const C = exports('contexts').Notes, got = []; const r = await render(el(C, { value: new Proxy(t => got.push(t), { get: (f, k) => (k === 'notify' || k === 'add' ? f : f[k]) }) }, el('SaveButton', { name: 'ليلى' }))); await click(r.querySelector('button')); return got.length === 1 && String(got[0]).includes('ليلى')` },
+                  { say: R`ولا [[alert]]، ولا أحمر في الـ Console`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[0]); return notes().length === 2 && logs('error').length === 0 && !logs().some(l => l.includes('alert'))` }
+                ],
+                bad: [
+                  { why: "[[key]] مكرر: نفس النص مرتين", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: nextId, text }])
+    setNextId(nextId + 1)
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.text}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "✕ بيمسح كل اللي بنفس النص", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: nextId, text }])
+    setNextId(nextId + 1)
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.text !== n.text))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "رسالة واحدة بس بتفضل", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [{ id: nextId, text }])
+    setNextId(nextId + 1)
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "الـ id من طول القايمة، وبيتكرر بعد المسح", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: old.length + 1, text }])
+    setNextId(nextId + 1)
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` }
+                ],
+                also: [R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+
+  function notify(text) {
+    setNotes(old => [...old, { id: crypto.randomUUID(), text }])
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)`,
+                  R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const { notify } = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: nextId, text }])
+    setNextId(nextId + 1)
+  }
+
+  return (
+    <Notes value={{ notify }}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: nextId, text }])
+    setNextId(nextId + 1)
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)
+~~~
+
+- القيمة في الـ context ممكن تبقى دالة. الزرار مش محتاج يعرف الرسايل فين ولا شكلها إيه.
+- الـ state في [[NotesProvider]]، و [[Hall]] جاي [[children]]: رسالة جديدة بترسم القايمة. [[SaveButton]] كمان بيترسم، لأن [[notify]] دالة جديدة كل رسمة. (الدرس الجاي بيقيس ده.)
+- **الغلطة الشائعة:** [[key={n.text}]]. نفس الرسالة مرتين يعني نفس الـ key، والـ Console بيشتكي. ونفس المشكلة لو الـ id هو [[old.length + 1]]: امسح واحدة، والجديدة هتاخد رقم موجود.` }
+          ],
+          sol: R`«جوه» بس. «برّه» مفيش provider فوقه، فبيقرا [['light']] الافتراضية، ودي مبتتغيرش. ومن غير [[value]]: «برّه» لسه [[light]]، و«جوه» مكتوب جنبه فاضي: القيمة [[undefined]]، و React مبترسمش [[undefined]]. والـ Console بيقول إن [[value]] ناقصة.`,
+          ref: [{ t: "React: useContext", url: "https://react.dev/reference/react/useContext" }, { t: "React: createContext", url: "https://react.dev/reference/react/createContext" }, { t: "React: Passing Data Deeply with Context", url: "https://react.dev/learn/passing-data-deeply-with-context" }]
         },
         {
           cmd: "reducer + context",
           title: "wizard من كذا خطوة: reducer واحد وكل الخطوات تقراه",
-          desc: R`لما الـ state بتاعة الـ reducer محتاجاها components كتير في أعماق مختلفة (كل خطوة في الـ wizard component لوحده، والـ header بيعرض رقم الخطوة، والملخص على الجنب)، حط الـ reducer في provider وابعت الـ state والـ dispatch في contextين منفصلين.
+          learn: R`توصّل الـ state و [[dispatch]] بتوع reducer واحد لكل الخطوات من غير props، وتقسّمهم على ملفات، ومتخلّيش زرار يترسم مع كل حرف من غير سبب.`,
+          out: R`حجز من ٣ خطوات، كل خطوة component لوحدها، وشريط تقدم وزرار «رجوع» في أي مكان.`,
+          pre: [{ to: "react/useReducer", why: R`الأحداث والقواعد في دالة واحدة` }, { to: "react/useContext", why: R`توصيل القيمة لأي عمق` }],
+          desc: R`الـ reducer بيجمع القواعد في مكان واحد، والـ context بيوصّل لأي عمق. مع بعض: كل شاشة تقرا اللي محتاجاه، وتبعت حدث، ومحدش في النص بيوصّل حاجة.`,
+          example: R`import { createContext, useContext, useReducer } from 'react'
 
-كده أي خطوة تقرا اللي محتاجاه بـ [[useCheckout()]] وتبعت أحداث بـ [[useCheckoutDispatch()]]، من غير ما تعدّي props على كل مستوى.`,
-          example: R`import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from 'react'
+const People = createContext(null)
+const PeopleDispatch = createContext(null)
 
-const StateCtx = createContext<State | null>(null)
-const DispatchCtx = createContext<Dispatch<Action> | null>(null)
+function peopleReducer(people, action) {
+  if (action.type === 'added') return people + 1
+  if (action.type === 'reset') return 1
+  throw new Error('حدث مش معروف: ' + action.type)
+}
 
-export function CheckoutProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(checkoutReducer, initial)
-  return <StateCtx value={state}><DispatchCtx value={dispatch}>{children}</DispatchCtx></StateCtx>
+function AddButton() {
+  const dispatch = useContext(PeopleDispatch)
+  return <button onClick={() => dispatch({ type: 'added' })}>فرد كمان</button>
 }
-export function useCheckout() {
-  const state = useContext(StateCtx)
-  if (!state) throw new Error('useCheckout must be used inside <CheckoutProvider>')
-  return state
+
+function Summary() {
+  return <h3>{useContext(People)} فرد</h3>
 }
-export function useCheckoutDispatch() {
-  const dispatch = useContext(DispatchCtx)
-  if (!dispatch) throw new Error('useCheckoutDispatch must be used inside <CheckoutProvider>')
-  return dispatch
-}
-function ShippingStep() {
-  const { shipping } = useCheckout()
-  const dispatch = useCheckoutDispatch()
-  return <><input aria-label="City" value={shipping.city} onChange={e => dispatch({ type: 'setShipping', city: e.target.value })} /><button onClick={() => dispatch({ type: 'next' })}>Next</button></>
-}
-const StepTitle = () => <h2>Step {useCheckout().step}</h2>
-export const Checkout = () => <CheckoutProvider><StepTitle /><ShippingStep /></CheckoutProvider>`,
-          try: R`كمّل الـ wizard: [[PaymentStep]] فيه radio لـ cash و card، و [[ReviewStep]] بيعرض المدينة وطريقة الدفع وزرار «أكّد» بيعمل [[reset]]. اعرض الخطوة المناسبة حسب [[state.step]]. بعدين اعمل component [[BackButton]] بيستخدم [[useCheckoutDispatch()]] بس، وحط فيه [[console.log('BackButton render')]]: اكتب في خانة المدينة وشوف هل بيطبع مع كل حرف.`,
+
+export default function App() {
+  const [people, dispatch] = useReducer(peopleReducer, 1)
+
+  return (
+    <People value={people}>
+      <PeopleDispatch value={dispatch}>
+        <Summary />
+        <AddButton />
+      </PeopleDispatch>
+    </People>
+  )
+}`,
+          try: R`اعمل [[ResetButton]] بيبعت [['reset']]، وحط [[<Summary />]] تانية تحت الزراير. عدّلت إيه في [[AddButton]] أو في الـ reducer؟`,
           flag: "script",
           deep: {
-            why: R`الـ wizard بطبيعته متقسم: كل خطوة component، وفيه مؤشر الخطوات فوق، وملخص الطلب على الجنب، وكلهم محتاجين نفس البيانات. من غير context، الأب الكبير بيعدّي [[state]] و [[dispatch]] لكل واحد. ومن غير reducer، كل خطوة بتعمل setState بقواعدها هي، فالقواعد بتتفرق. الاتنين مع بعض هما «Redux صغير» جوه React من غير مكتبة.`,
-            how: R`contextين مش واحد: [[dispatch]] مرجعها ثابت للأبد، فالـ [[DispatchCtx]] قيمته عمرها ما بتتغير، وأي component بيقرا الـ dispatch بس (زرار Back مثلًا) مش هيعيد الرسم لما المستخدم يكتب. لو حطيتهم في object واحد [[{ state, dispatch }]]، كل consumer هيعيد الرسم مع كل حرف. وكده كمان مش محتاج [[useMemo]] للقيمة، لأن [[state]] نفسها بتتغير بس لما الـ reducer يرجّع object جديد.
-
-الـ hooks اللي بترمي error برا الـ provider بتحوّل bug صامت (قيمة null) لرسالة واضحة، و TypeScript بعدها عارف إن القيمة موجودة.
-
-الـ state بتتصفّر لو الـ provider اتشال من الشجرة: لو الـ wizard في modal بيتقفل، البيانات بتروح. لو عايزها تفضل، ارفع الـ provider فوق، أو خزّن مسودة (الـ init function بتاعة useReducer تقرا من localStorage).
-
-وأي component بيقرا [[useCheckout()]] بيعيد الرسم مع أي تغيير في الـ state كلها، حتى لو بيقرا [[step]] بس. لـ wizard عادي ده مش فارق. لو الـ state كبيرة وبتتغير كتير وفيه components كتير بتقرا أجزاء صغيرة، Zustand بالـ selectors أنسب.`,
-            when: R`wizard أو checkout من كذا خطوة، أو محرر فيه toolbar و sidebar و canvas بيشتغلوا على نفس البيانات، أو أي feature state ليها قواعد ومحتاجاها components كتير جوه جزء واحد من التطبيق.`,
-            mistakes: R`context واحد فيه [[{ state, dispatch }]] من غير تفكير، فالأزرار اللي بتبعت بس بتعيد الرسم مع كل حرف. وتحط الـ provider فوق التطبيق كله وهو محتاج جوه صفحة الـ checkout بس. وتخزّن بيانات السيرفر (المنتجات والأسعار) في الـ reducer بدل React Query. وتنادي [[useCheckout()]] في component برا الـ provider فتاخد error، والحل مكان الـ provider مش إنك تشيل الـ throw.`
+            why: R`من غير context، الأب بيعدّي [[state]] و [[dispatch]] على كل مستوى. ومن غير reducer، كل خطوة بتغيّر الـ state بقواعدها.`,
+            how: R`[[dispatch]] نفس الدالة طول عمر الـ component، فالـ context بتاعها قيمته مبتتغيرش، واللي بيقراها لوحدها مبيترسمش بسببها. الـ state بتتغير مع كل حدث، فكل اللي بيقروها بيترسموا، حتى لو محتاجين خانة واحدة منها.`,
+            when: R`جزء من الصفحة فيه components كتير على نفس البيانات، وليها قواعد: حجز من خطوات، أو محرر، أو سلة.`,
+            mistakes: R`object واحد فيه الاتنين (قسم ٣). الـ provider فوق التطبيق كله وهو محتاج في صفحة (قسم ٥). بيانات السيرفر في الـ reducer.`
           },
-          teach: R`## الفكرة: الـ reducer في provider، والـ state والـ dispatch في قناتين
+          teach: R`## المشكلة: [[dispatch]] رايحة لحد مش محتاجها
 
-الدرس ده بيجمع الدرسين اللي فاتوا: [[useReducer]] (قواعد التغيير في مكان واحد) جوه provider، و [[useContext]] (أي component تحت يوصل له). نفس [[checkoutReducer]] و [[initial]] و [[State]] و [[Action]] من درس useReducer. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والكتابة والضغط بـ Playwright (من غير Strict Mode عشان كل سطر يتطبع مرة).
+حجز من ٣ خطوات، والـ state في [[useReducer]] فوق. زرار «رجوع» تحت ٣ مستويات، فلازم حد يوصّله:
+
+~~~jsx
+<Wizard visit={visit} dispatch={dispatch} />
+  <Step visit={visit} dispatch={dispatch} />
+    <Footer dispatch={dispatch} />
+      <BackButton dispatch={dispatch} />
+~~~
+
+الـ reducer حل مشكلة القواعد. مشكلة التوصيل لسه، والـ context بيحلها.
 
 ---
 
-## ١. الـ imports
+## ١. قناتين: واحدة للـ state، وواحدة لـ [[dispatch]]
 
-~~~text CheckoutContext.tsx
-import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from 'react'
+~~~js contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
 ~~~
 
-[[type Dispatch]] و [[type ReactNode]] أنواع TypeScript بس. كلمة [[type]] قدامهم بتقول «ده import للـ types، امسحه وقت الـ build». [[Dispatch<Action>]] نوع دالة بتاخد [[Action]] ومبترجّعش حاجة، يعني نوع [[dispatch]].
+والـ provider بيشغّل الـ reducer، ويعرض الاتنين، وياخد الصفحة [[children]]:
 
-## ٢. قناتين مش واحدة
+~~~jsx VisitProvider.jsx
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
 
-~~~text CheckoutContext.tsx
-const StateCtx = createContext<State | null>(null)
-const DispatchCtx = createContext<Dispatch<Action> | null>(null)
-~~~
-
-- [[StateCtx]]: فيها الـ state، وبتتغير مع كل حرف وكل خطوة.
-- [[DispatchCtx]]: فيها [[dispatch]]، و [[dispatch]] مرجعها ثابت طول عمر الـ component، فالقيمة دي **عمرها ما بتتغير**.
-
-ليه ده فارق؟ تحت في التجربة.
-
-## ٣. الـ provider
-
-~~~text CheckoutContext.tsx
-export function CheckoutProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(checkoutReducer, initial)
-  return <StateCtx value={state}><DispatchCtx value={dispatch}>{children}</DispatchCtx></StateCtx>
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
 }
 ~~~
 
-- [[useReducer]] عايش هنا، مرة واحدة للـ wizard كله.
-- الـ providers متداخلين: [[StateCtx]] برة و [[DispatchCtx]] جوه، و [[children]] جوه الاتنين، فأي component تحت يقدر يقرا من أي واحدة.
-- مش محتاجين [[useMemo]] هنا (زي درس useContext) لأن [[state]] نفسها object مبيتعملش جديد غير لما الـ reducer يرجّع واحد جديد، و [[dispatch]] ثابتة.
+---
 
-## ٤. hooks القراية
+## ٢. كل خطوة تقرا وتبعت بنفسها
 
-~~~text CheckoutContext.tsx
-export function useCheckout() {
-  const state = useContext(StateCtx)
-  if (!state) throw new Error('useCheckout must be used inside <CheckoutProvider>')
-  return state
+امشي الخطوات للآخر، وارجع، وغيّر الخدمة:
+
+~~~react 270 App.jsx
+import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 3 <progress value={step} max={3} /></label>
 }
-export function useCheckoutDispatch() {
-  const dispatch = useContext(DispatchCtx)
-  if (!dispatch) throw new Error('useCheckoutDispatch must be used inside <CheckoutProvider>')
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(service => (
+    <button key={service} onClick={() => dispatch({ type: 'picked_service', service })}>{service}</button>
+  ))
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return ['10:00', '11:00'].map(time => (
+    <button key={time} onClick={() => dispatch({ type: 'picked_time', time })}>{time}</button>
+  ))
+}
+
+function NameStep() {
+  const { service, time, name } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <label>
+        الاسم <input value={name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+      </label>
+      <p>{name || 'من غير اسم'}، {service}، الساعة {time}</p>
+    </>
+  )
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <TimeStep />
+  return <NameStep />
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  if (visit === null) throw new Error('useVisit محتاجة VisitProvider فوقها')
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  if (dispatch === null) throw new Error('useVisitDispatch محتاجة VisitProvider فوقها')
   return dispatch
 }
-~~~
+//// visit.js
+export const firstVisit = { step: 1, service: '', time: '', name: '' }
 
-نفس فكرة [[useAuth]]: اقرا، ولو [[null]] (مفيش provider) ارمي error واضح، وبعدها TypeScript عارف إن القيمة موجودة.
-
-## ٥. الخطوات
-
-~~~text Checkout.tsx
-function ShippingStep() {
-  const { shipping } = useCheckout()
-  const dispatch = useCheckoutDispatch()
-  return <><input aria-label="City" value={shipping.city} onChange={e => dispatch({ type: 'setShipping', city: e.target.value })} /><button onClick={() => dispatch({ type: 'next' })}>Next</button></>
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, time: '', step: 2 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 3 }
+    case 'changed_name':
+      return { ...visit, name: action.name }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
 }
 ~~~
 
-- [[const { shipping } = useCheckout()]]: خد [[shipping]] بس من الـ state.
-- [[<>...</>]]: Fragment، بيلم عنصرين من غير ما يزوّد [[<div>]].
-- [[aria-label="City"]]: اسم للخانة لقارئ الشاشة (وللاختبارات تلاقيها بيه).
-- [[onChange]]: كل حرف بيبعت [[setShipping]] بالقيمة الجديدة ([[e.target.value]]). الخانة controlled: قيمتها جاية من الـ state.
-- Next بيبعت [[next]] وبس. القاعدة «مينفعش من غير مدينة» في الـ reducer.
+[[App]] مفيهاش ولا prop. و [[ServiceStep]] ميعرفش الخطوة التانية فيها إيه: بيقول «اختار خدمة»، والـ reducer ينقل.
 
-~~~text Checkout.tsx
-const StepTitle = () => <h2>Step {useCheckout().step}</h2>
-export const Checkout = () => <CheckoutProvider><StepTitle /><ShippingStep /></CheckoutProvider>
-~~~
+[[useVisit]] دالة صغيرة حوالين [[useContext]]. من غير provider بترمي رسالة فيها الحل، بدل [[Cannot destructure property 'step'…]].
 
-- [[StepTitle]] component بسطر واحد (arrow function بترجّع JSX)، بيقرا [[step]] من نفس الـ state. مفيش props اتعدّت.
-- [[Checkout]] بيلف كل حاجة في الـ provider.
+### كل حاجة في ملف
+
+| الملف | فيه |
+|---|---|
+| [[visit.js]] | أول state، والـ reducer |
+| [[contexts.js]] | القناتين، و [[useVisit]] و [[useVisitDispatch]] |
+| [[VisitProvider.jsx]] | الـ provider بس |
+
+الـ docs بتحط التلاتة في ملف واحد. الـ lint بتاعنا بيرفض: ملف بيطلّع component مع حاجة تانية، React مبتعرفش تحدّثه لوحده وانت بتكتب.
 
 ---
 
-## ٦. اللي حصل
+## ٣. ليه قناتين؟
 
-شغّلنا الـ wizard الكامل من الـ solCode ([[PaymentStep]] و [[ReviewStep]] و [[BackButton]] و [[CurrentStep]] بيختار الخطوة حسب [[step]])، و [[console.log]] في [[StepTitle]] و [[BackButton]]. كتبنا Cai، و Next، واخترنا Card، و Next، و Confirm:
+[[value={{ state, dispatch }}]] في قناة واحدة أقصر. قيسها: ٣ قرّاء، وكل واحد بيكتب في الـ Console لما يترسم. اكتب حرف في الخانة، وبعدها دوس «مساعدة»:
 
-~~~text الـ Console (Chrome)
-[log] StepTitle render 1
-[log] BackButton render
->> type Cai
-[log] StepTitle render 1
-[log] StepTitle render 1
-[log] StepTitle render 1
->> Next
-[log] StepTitle render 2
->> Card
-[log] StepTitle render 2
->> Next
-[log] StepTitle render 3
->> Confirm
-[log] StepTitle render 1
+~~~react 170 App.jsx
+import { createContext, useContext, useReducer, useState } from 'react'
+
+const Both = createContext(null)
+const Name = createContext(null)
+const NameDispatch = createContext(null)
+
+function nameReducer(name, action) {
+  return action.type === 'changed' ? action.name : ''
+}
+
+function ClearFromBoth() {
+  const { dispatch } = useContext(Both)
+  console.log('زرار من القناة الواحدة')
+  return <button onClick={() => dispatch({ type: 'cleared' })}>امسح ١</button>
+}
+
+function ClearFromDispatch() {
+  const dispatch = useContext(NameDispatch)
+  console.log('زرار من قناة dispatch')
+  return <button onClick={() => dispatch({ type: 'cleared' })}>امسح ٢</button>
+}
+
+function Hello() {
+  const name = useContext(Name)
+  console.log('الاسم من قناة الـ state')
+  return <p>أهلًا {name}</p>
+}
+
+function Provider({ children }) {
+  const [name, dispatch] = useReducer(nameReducer, '')
+  const [isHelpOpen, setIsHelpOpen] = useState(false)
+
+  return (
+    <main>
+      <input aria-label="الاسم" value={name} onChange={e => dispatch({ type: 'changed', name: e.target.value })} />{' '}
+      <button onClick={() => setIsHelpOpen(!isHelpOpen)}>مساعدة</button> {isHelpOpen && 'اكتب اسمك'}
+      <Both value={{ name, dispatch }}>
+        <Name value={name}>
+          <NameDispatch value={dispatch}>{children}</NameDispatch>
+        </Name>
+      </Both>
+    </main>
+  )
+}
+
+export default function App() {
+  return <Provider><Hello /><ClearFromBoth /> <ClearFromDispatch /></Provider>
+}
 ~~~
 
-~~~text الـ HTML في الخطوة ٣
-<h2>Step 3</h2><p>Cai · card <button>Confirm</button></p><button>Back</button>
+| مين اترسم؟ | حرف في الخانة | «مساعدة» |
+|---|---|---|
+| زرار من [[{ name, dispatch }]] | أيوه | أيوه |
+| الاسم من قناة الـ state | أيوه | لأ |
+| زرار من قناة [[dispatch]] | لأ | لأ |
+
+الـ object جديد في كل رسمة، فـ React شايفاه قيمة جديدة حتى لو مفيش حاجة جواه اتغيرت. في صفحة صغيرة الفرق مبيتحسش، وبيكبر مع عدد القرّاء. والقناتين مش أصعب، فابدأ بيهم.
+
+---
+
+## ٤. شريط التقدم: [[<progress>]]
+
+[[value]] وصلنا لفين، و [[max]] الآخر. ولو مش عارف فاضل قد إيه، [[value={null}]]:
+
+~~~react 130 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [step, setStep] = useState(1)
+  const [isSending, setIsSending] = useState(false)
+
+  return (
+    <main>
+      <label>الحجز <progress value={isSending ? null : step} max={3} /></label>
+      <p>
+        <button onClick={() => setStep(step % 3 + 1)}>الخطوة الجاية</button>{' '}
+        <button onClick={() => setIsSending(!isSending)}>ابعت / وقّف</button>
+      </p>
+    </main>
+  )
+}
 ~~~
 
-- [[StepTitle]] بيقرا [[useCheckout()]]، فبيترسم مع **كل** تغيير في الـ state: ٣ حروف = ٣ renders، حتى لو [[step]] متغيرش. ده الثمن العادي للـ context.
-- [[BackButton]] اترسم **مرة واحدة** بس طول التجربة، لأنه بيقرا [[DispatchCtx]] بس، وقيمتها متغيرتش أبدًا.
-- بعد Confirm رجعنا [[Step 1]] والخانة فاضية: [[reset]] رجّع [[initial]].
+مع [[null]] الشريط بيتحرك رايح جاي: «شغال، ومش معروف قد إيه».
 
-### لو حطيناهم في قناة واحدة
+---
 
-عملنا نسخة فيها context واحد قيمته [[{ state, dispatch }]]، و [[BackButton]] بياخد [[dispatch]] منه:
+## ٥. الـ provider فين؟
 
-~~~text الـ Console
-[log] BackButton render
->> type Cai
-[log] BackButton render
-[log] BackButton render
-[log] BackButton render
-~~~
+حوالين الجزء اللي محتاجه: صفحة الحجز، مش التطبيق كله. لما الـ provider يتشال من الصفحة، الـ state بتروح معاه، والحجز الجاي يبدأ فاضي. عايزها تفضل؟ طلّعه لفوق، أو احفظها (درس «useLocalStorage»).
 
-كل حرف بيعمل object جديد [[{ state, dispatch }]]، فكل اللي بيقرا القناة (حتى اللي محتاج dispatch بس) بيترسم تاني. القناتين بيحلّوا ده من غير أي [[memo]].
+قايمة الحجوزات اللي جاية من السيرفر مكانها مش هنا: درس «useQuery».
 
 ---
 
 ## الخلاصة
 
-| الحتة | بتعمل إيه |
+- reducer في ملف، وقناتين في ملف، و provider في ملف.
+- الـ state في قناة، و [[dispatch]] في قناة: اللي بيبعت بس مبيترسمش مع كل حرف.
+- [[useVisit()]] بترمي رسالة واضحة لو مفيش provider.
+- الـ provider حوالين اللي محتاجه بس.
+
+---
+
+## للرجوع: تفاصيل
+
+### object لازم يتبعت؟ [[useMemo]]
+
+[[value={{ staff, setStaff }}]] من [[useState]] ملهاش [[dispatch]]. ثبّت الـ object، ويتغير لما [[staff]] تتغير بس:
+
+~~~jsx
+const session = useMemo(() => ({ staff, setStaff }), [staff])
+
+return <Session value={session}>{children}</Session>
+~~~
+
+ده بيصلّح عمود «مساعدة» في الجدول، مش عمود الحرف. ولو جواه دالة بتاعتك، لفّها بـ [[useCallback]] الأول.
+
+### [[<progress>]]
+
+| | |
 |---|---|
-| [[useReducer]] في الـ provider | state واحدة وقواعد واحدة للـ wizard كله |
-| [[StateCtx]] | الـ state، واللي بيقراها بيترسم مع أي تغيير فيها |
-| [[DispatchCtx]] | [[dispatch]] الثابتة، واللي بيقراها بس مبيترسمش |
-| [[useCheckout()]] و [[useCheckoutDispatch()]] | قراية آمنة بتقع برسالة واضحة برا الـ provider |
+| [[value]] | رقم من 0 لـ [[max]]، أو [[null]]. أكبر من [[max]] بيتقص عندها |
+| [[max]] | من غيرها 1، يعني [[value={0.4}]] هي 40% |
+| [[position]] | للقراية من الـ DOM: النسبة، أو [[-1]] مع [[null]] |
 
-لو الـ provider اتشال من الشجرة (الـ modal اتقفل مثلًا) الـ state بتروح معاه.`,
+لازم [[<label>]] حواليه أو [[aria-label]]: قارئ الشاشة بيقرا الاسم وبعده النسبة. وهو للعرض بس، فمفيهوش [[onChange]].
+
+### اسم الـ hook
+
+الـ docs بتسمّيهم [[useTasks]] و [[useTasksDispatch]]. الدرس الجاي عن الـ hooks اللي انت بتعملها.`,
           lines: [
-            R`بنجيب [[createContext]] و [[useContext]] للقنوات، و [[useReducer]] للـ state. و [[type Dispatch]] و [[type ReactNode]] أنواع بس (كلمة [[type]] بتقول كده)، فمبيدخلوش في الـ bundle.`,
-            R`context أول شايل الـ state نفسها، و default [[null]] عشان نكشف لو حد استخدمه برا الـ provider. أي component بيقرا القناة دي بيعمل re-render مع كل تغيير في الـ state.`,
-            R`context تاني منفصل للـ [[dispatch]] بس. React ضامنة إن [[dispatch]] مرجعها ثابت طول عمر الـ component، فالـ components اللي بتبعت أحداث بس (زي زرار) ومبتقراش الـ state مش هتترسم تاني لما الـ state تتغير.`,
-            R`الـ provider اللي بيلف الـ wizard كله، و [[children]] هي الخطوات اللي جواه.`,
-            R`نفس [[checkoutReducer]] و [[initial]] بتوع الدرس اللي فات، بس دلوقتي عايشين في مكان واحد فوق، بدل ما كل خطوة تحتاج تاخدهم props.`,
-            R`بنحط الـ state في قناة والـ [[dispatch]] في قناة، والاتنين متداخلين حوالين [[children]]. في React 19 الـ context نفسه بيتكتب كـ provider بـ [[value]]. ولأن [[children]] اتعملت فوق في [[Checkout]]، تغيير الـ state بيرسم تاني اللي بيقرا [[StateCtx]] بس، مش كل الأولاد (جرّبناها: component بيقرا [[DispatchCtx]] بس فضل متعملش له render).`,
-            R`قفلة [[CheckoutProvider]].`,
-            R`custom hook لقراية الـ state، عشان كل الخطوات تنادي [[useCheckout()]] بدل ما تعرف اسم الـ context وتتحقق من [[null]] بنفسها.`,
-            R`بيقرا الـ state من أقرب [[StateCtx]]، والـ component اللي بينادي ده بيتسجل إنه بيقرا القناة دي، فيعمل re-render مع كل حدث بيغيّر الـ state.`,
-            R`لو مفيش provider فوق، القيمة [[null]] فبنرمي error واضح فيه اسم الـ provider الناقص، بدل «Cannot read properties of null» بعدين في مكان مش مفهوم.`,
-            R`بنرجّع الـ state، و TypeScript عارف إنها [[State]] مش [[null]] بعد الـ [[if]].`,
-            R`قفلة [[useCheckout]].`,
-            R`custom hook تاني لـ [[dispatch]] بس. الـ component اللي بيبعت أحداث ومبيعرضش بيانات يستخدم ده لوحده، فمبيتربطش بتغييرات الـ state.`,
-            R`بيقرا الـ [[dispatch]] من [[DispatchCtx]]. ولأن قيمتها عمرها ما بتتغير، السطر ده عمره ما هيسبب re-render.`,
-            R`نفس الحماية: لو اتنادى برا الـ provider، error فيه اسم الـ hook والـ provider المطلوب.`,
-            R`بنرجّع [[dispatch]] بنوعها [[Dispatch<Action>]]، فـ TypeScript يرفض أي حدث مش من الأنواع المعرّفة.`,
-            R`قفلة [[useCheckoutDispatch]].`,
-            R`خطوة الشحن: component عادي جوه الـ wizard، مش بياخد أي props.`,
-            R`بيقرا [[shipping]] من الـ state المشتركة، فالخطوة دي هتترسم تاني مع كل حرف بيتكتب (لأن الـ state بتتغير).`,
-            R`وبياخد [[dispatch]] عشان يبعت الأحداث.`,
-            R`الخانة controlled: قيمتها من الـ state، و [[onChange]] بيبعت حدث [[setShipping]] بالقيمة الجديدة مع كل حرف. والزرار بيبعت [[next]] بس من غير ما يقرر حاجة، والـ reducer هو اللي يرفض لو المدينة فاضية. و [[<>...</>]] Fragment عشان نرجّع عنصرين من غير div زيادة.`,
-            R`قفلة [[ShippingStep]].`,
-            R`عنوان الخطوة: arrow component بيقرا [[step]] بـ [[useCheckout()]] جوه الـ JSX مباشرة. ده نداء hook عادي لأنه بيحصل كل render وبنفس الترتيب. ولما الخطوة تتغير بيتحدّث لوحده، من غير ما حد يبعتله الرقم.`,
-            R`الـ wizard كله: الـ provider بيلف العنوان والخطوة، فالاتنين بيشوفوا نفس الـ state. لو [[StepTitle]] اتحطت برا [[CheckoutProvider]]، الـ hook هيرمي الـ error اللي كتبناه.`,
+            R`هات التلاتة.`,
+            R`قناة الـ state.`,
+            R`قناة [[dispatch]].`,
+            R`القواعد، برّه الـ components.`,
+            R`حد زاد.`,
+            R`رجّع للأول.`,
+            R`اسم غلط يبان على طول.`,
+            R`قفلة الـ reducer.`,
+            R`زرار بيبعت بس.`,
+            R`بيقرا قناة [[dispatch]]، مش الـ state.`,
+            R`يقول حصل إيه.`,
+            R`قفلة الزرار.`,
+            R`component بيعرض بس.`,
+            R`بيقرا قناة الـ state.`,
+            R`قفلة [[Summary]].`,
+            R`صاحب الـ state.`,
+            R`الـ reducer بيشتغل هنا، مرة واحدة للكل.`,
+            R`من هنا اللي هيبان على الشاشة.`,
+            R`اعرض الـ state لكل اللي جواه.`,
+            R`واعرض [[dispatch]].`,
+            R`من غير props.`,
+            R`من غير props.`,
+            R`قفلة قناة [[dispatch]].`,
+            R`قفلة قناة الـ state.`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`الـ BackButton مش المفروض يطبع مع كل حرف، لأنه بيقرا [[DispatchCtx]] بس، وقيمته ثابتة. لو بيطبع، يا إما حاطط الـ state والـ dispatch في context واحد، يا إما الـ BackButton ابن مباشر لـ component بيعيد الرسم (زي الخطوة نفسها) فبيترسم معاه كابن عادي، وده مش ذنب الـ context. حطه جنب الخطوات مش جواها، أو لفّه في [[memo]]، وشوف الفرق.
+          practice: [
+            { lvl: "سريع", t: R`**فين الـ provider؟** لكل حالة قول يتحط حوالين إيه، وإيه اللي يحصل للـ state لما المستخدم يسيب الصفحة. (من قسم ٥)
 
-الـ wizard الصح: Next من غير مدينة مبيعملش حاجة، وفي الخطوة ٢ Next من غير طريقة دفع كمان لازم يتمنع (ضيف القاعدة دي في الـ reducer نفسه مش في الزرار)، و «أكّد» بيرجّعك لـ Step 1 وخانة فاضية.`,
-          solCode: R`function PaymentStep() {
-  const { payment } = useCheckout()
-  const dispatch = useCheckoutDispatch()
+1. الموظف الحالي، وبيبان في كل الشاشات.
+2. حجز من ٣ خطوات في صفحة [[/book]].
+3. سلة خدمات: صفحة الخدمات بتضيف، وصفحة الدفع بتعرض.
+4. فورم تعديل جوه نافذة، وكل مرة تتفتح تبدأ من جديد.`,
+              done: R`٤ أماكن، والرابعة فيها ليه المكان ده بيفضّيها لوحده.`,
+              sol: R`| | حوالين إيه | لما يسيب الصفحة |
+|---|---|---|
+| 1 | التطبيق كله | موجودة |
+| 2 | صفحة الحجز بس | بتروح، والحجز الجاي فاضي |
+| 3 | أقرب أب للصفحتين | موجودة بينهم |
+| 4 | جوه النافذة | بتروح مع القفلة |
+
+الرابعة: النافذة بتتقفل، فالـ provider بيتشال من الصفحة، والـ state معاه. مش محتاج حدث [[reset]].
+
+**الغلطة الشائعة:** كل الـ providers فوق [[App]] «عشان نرتاح». الحجز القديم بيفضل موجود لما المستخدم يرجع يحجز تاني.` },
+            { lvl: "تطبيق", t: R`**زرارين بيترسموا مع كل حرف.** «فرد كمان» و«من الأول» بيبعتوا أحداث بس. اكتب في الاسم، والاتنين بيترسموا. قسّم القناة لاتنين: [[Booking]] للـ state، و [[BookingDispatch]] للـ dispatch، من غير [[memo]]. (من قسم ٣)`,
+              done: R`حروف الاسم مبترسمش الزرارين، والتلاتة لسه شغالين.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useContext, useReducer } from 'react'
+import { Booking } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
   return (
-    <fieldset>
-      <label><input type="radio" name="pay" checked={payment === 'cash'} onChange={() => dispatch({ type: 'setPayment', method: 'cash' })} /> Cash</label>
-      <label><input type="radio" name="pay" checked={payment === 'card'} onChange={() => dispatch({ type: 'setPayment', method: 'card' })} /> Card</label>
-      <button onClick={() => dispatch({ type: 'next' })}>Next</button>
-    </fieldset>
+    <Booking value={{ booking, dispatch }}>{children}</Booking>
   )
 }
+
+function NameInput() {
+  const { booking, dispatch } = useContext(Booking)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+function PeopleButton() {
+  const { dispatch } = useContext(Booking)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+}
+
+function ResetButton() {
+  const { dispatch } = useContext(Booking)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const { booking } = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                checks: [
+                  { say: R`الاسم والعدد شغالين`, run: R`await type('input', 'سلمى'); await click($$('button')[0]); return text('h3').includes('سلمى') && text('h3').includes('2 فرد')` },
+                  { say: R`«من الأول» بيفضّي الاتنين`, run: R`await type('input', 'سلمى'); await click($$('button')[0]); await click($$('button')[1]); return $('input').value === '' && text('h3').includes('1 فرد')` },
+                  { say: R`الكتابة مبترسمش «فرد كمان»`, run: R`const a = renders('PeopleButton'); await type('input', 'س'); await type('input', 'سل'); return a > 0 && text('h3').includes('سل') && renders('PeopleButton') === a` },
+                  { say: R`ولا «من الأول»`, run: R`const a = renders('ResetButton'); await type('input', 'س'); await type('input', 'سل'); return a > 0 && text('h3').includes('سل') && renders('ResetButton') === a` },
+                  { say: R`[[dispatch]] جاية من [[BookingDispatch]]`, run: R`const got = [], { BookingDispatch: D } = exports('contexts'); const r = await render(el(D, { value: a => got.push(a.type) }, el('PeopleButton'), el('ResetButton'))); for (const b of r.querySelectorAll('button')) await click(b); return got.join() === 'added_person,reset'` }
+                ],
+                bad: [
+                  { why: "[[useMemo]] على الـ object: بيتغير مع كل حرف برضه", code: R`import { useContext, useMemo, useReducer } from 'react'
+import { Booking } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
+  return (
+    <Booking value={useMemo(() => ({ booking, dispatch }), [booking])}>{children}</Booking>
+  )
+}
+
+function NameInput() {
+  const { booking, dispatch } = useContext(Booking)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+function PeopleButton() {
+  const { dispatch } = useContext(Booking)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+}
+
+function ResetButton() {
+  const { dispatch } = useContext(Booking)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const { booking } = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "[[memo]] على الزرار، والقناة زي ما هي", code: R`import { memo, useContext, useReducer } from 'react'
+import { Booking } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
+  return (
+    <Booking value={{ booking, dispatch }}>{children}</Booking>
+  )
+}
+
+function NameInput() {
+  const { booking, dispatch } = useContext(Booking)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+const PeopleButton = memo(function PeopleButton() {
+  const { dispatch } = useContext(Booking)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+})
+
+function ResetButton() {
+  const { dispatch } = useContext(Booking)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const { booking } = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "قناتين، والتانية فيها object جديد", code: R`import { useContext, useReducer } from 'react'
+import { Booking, BookingDispatch } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
+  return (
+    <Booking value={booking}>
+      <BookingDispatch value={{ dispatch }}>{children}</BookingDispatch>
+    </Booking>
+  )
+}
+
+function NameInput() {
+  const booking = useContext(Booking)
+  const { dispatch } = useContext(BookingDispatch)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+function PeopleButton() {
+  const { dispatch } = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+}
+
+function ResetButton() {
+  const { dispatch } = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const booking = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+export const BookingDispatch = createContext(null)
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` }
+                ],
+                also: [R`import { useContext, useReducer } from 'react'
+import { Booking, BookingDispatch } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
+  return (
+    <BookingDispatch value={dispatch}>
+      <Booking value={booking}>{children}</Booking>
+    </BookingDispatch>
+  )
+}
+
+function NameInput() {
+  const booking = useContext(Booking)
+  const dispatch = useContext(BookingDispatch)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+function PeopleButton() {
+  const dispatch = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+}
+
+function ResetButton() {
+  const dispatch = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const booking = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+export const BookingDispatch = createContext(null)
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                  R`import { useContext, useReducer } from 'react'
+import { Booking, BookingDispatch } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
+  return (
+    <Booking value={booking}>
+      <BookingDispatch value={dispatch}>{children}</BookingDispatch>
+    </Booking>
+  )
+}
+
+function NameInput() {
+  const booking = useContext(Booking)
+  const dispatch = useContext(BookingDispatch)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+function PeopleButton() {
+  const dispatch = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+}
+
+function ResetButton() {
+  const dispatch = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const booking = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+export const BookingDispatch = createContext(() => {})
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useContext, useReducer } from 'react'
+import { Booking, BookingDispatch } from './contexts'
+import { bookingReducer, firstBooking } from './booking'
+
+function BookingProvider({ children }) {
+  const [booking, dispatch] = useReducer(bookingReducer, firstBooking)
+
+  return (
+    <Booking value={booking}>
+      <BookingDispatch value={dispatch}>{children}</BookingDispatch>
+    </Booking>
+  )
+}
+
+function NameInput() {
+  const booking = useContext(Booking)
+  const dispatch = useContext(BookingDispatch)
+  return (
+    <label>
+      الاسم <input value={booking.name} onChange={e => dispatch({ type: 'changed_name', name: e.target.value })} />
+    </label>
+  )
+}
+
+function PeopleButton() {
+  const dispatch = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'added_person' })}>فرد كمان</button>
+}
+
+function ResetButton() {
+  const dispatch = useContext(BookingDispatch)
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Summary() {
+  const booking = useContext(Booking)
+  return <h3>{booking.name || 'من غير اسم'}، {booking.people} فرد</h3>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BookingProvider>
+        <NameInput />
+        <Summary />
+        <PeopleButton /> <ResetButton />
+      </BookingProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Booking = createContext(null)
+export const BookingDispatch = createContext(null)
+//// booking.js
+export const firstBooking = { name: '', people: 1 }
+
+export function bookingReducer(booking, action) {
+  switch (action.type) {
+    case 'changed_name':
+      return { ...booking, name: action.name }
+    case 'added_person':
+      return { ...booking, people: booking.people + 1 }
+    case 'reset':
+      return firstBooking
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+~~~
+
+[[dispatch]] نفس الدالة دايمًا، فقناتها مبتتغيرش، واللي بيقراها لوحدها مبيترسمش.
+
+| المحاولة | ليه مش كفاية |
+|---|---|
+| [[useMemo]] على [[{ booking, dispatch }]] | [[booking]] بتتغير مع كل حرف، فالـ object بيتعمل جديد |
+| [[memo]] على الزرار | بتقارن الـ props، والقيمة هنا جاية من context |
+| [[value={{ dispatch }}]] في القناة التانية | object جديد كل رسمة، فرجعنا لنفس المشكلة |` },
+            { lvl: "تطبيق", t: R`**شريط واقف على ١٠٠% من أول خطوة.** صلّحه: يمشي مع الـ ٤ خطوات، ووقت الحجز يبقى «شغال، ومش معروف قد إيه»، ويبقى ليه اسم لقارئ الشاشة. (من قسم ٤)`,
+              done: R`ربع، نص، ٣ أرباع، كله. وبعد «احجز»: بيتحرك رايح جاي لحد «اتحجز».`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress value={step} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الخطوة الأولى ربع الشريط`, run: R`return $('progress').position === 0.25` },
+                  { say: R`كل «التالي» بتزوّد ربع، و«رجوع» بينقّص`, run: R`const p = [], n = () => $$('button')[1]; for (let i = 0; i < 3; i++) { await click(n()); p.push($('progress').position) } await click($$('button')[0]); return p.join() === '0.5,0.75,1' && $('progress').position === 0.75` },
+                  { say: R`وقت الإرسال مفيش نسبة`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return $('progress').position === -1` },
+                  { say: R`وبعدها «اتحجز»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); await wait(400); return text().includes('اتحجز') && !$('progress')` },
+                  { say: R`الشريط ليه اسم`, run: R`const p = $('progress'); return !!(p.getAttribute('aria-label')?.trim() || p.labels?.[0]?.textContent.trim() || (p.getAttribute('aria-labelledby') && document.getElementById(p.getAttribute('aria-labelledby'))?.textContent.trim()))` },
+                  { say: R`الـ Console من غير أحمر`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return $('progress')?.position === -1 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "صفر بدل [[null]]: كأنه رجع للأول", code: R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress aria-label="تقدم الحجز" value={status === 'sending' ? 0 : step} max={steps.length} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}` },
+                  { why: "[[max]] ناقصة", code: R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress aria-label="تقدم الحجز" value={status === 'sending' ? null : step} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}` },
+                  { why: "من غير اسم", code: R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress value={status === 'sending' ? null : step} max={steps.length} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}` },
+                  { why: "النسبة مئوية من غير [[max]]", code: R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress aria-label="تقدم الحجز" value={status === 'sending' ? null : step * 25} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress aria-label="تقدم الحجز" value={status === 'sending' ? undefined : step / steps.length} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <label>التقدم <progress value={status === 'sending' ? null : step} max={4} /></label>
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      <progress aria-label="تقدم الحجز" value={status === 'sending' ? null : step} max={steps.length} />
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}
+~~~
+
+- من غير [[max]]، الآخر [[1]]. الخطوة الأولى قيمتها 1، يعني خلصنا.
+- [[null]] بتشيل [[value]] من العنصر خالص. [[0]] حاجة تانية: «لسه مبدأناش».
+- **الغلطة الشائعة:** شريط بيمشي بـ [[setInterval]] ويقف عند ٩٠%. لو مش عارف فاضل قد إيه، قول كده.` },
+            { lvl: "تطبيق", t: R`**خطوة جديدة في النص.** بين الخدمة والميعاد: عدد الأفراد، من ١ لـ ٤، بأزرار «أقل» و«أكتر» و«تمام». القواعد كلها في [[visit.js]]، و [[PeopleStep]] يبعت أحداث بس. الشريط يبقى على ٤. (من قسم ٢)`,
+              done: R`كشف، وأكتر مرتين، وتمام، و 11:00: «كشف، 3 فرد، الساعة 11:00». و«رجوع» بيمشي خطوة خطوة، والعدد لسه 3.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 3 <progress value={step} max={3} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  return <p>هنا: أقل، العدد، أكتر، وتمام</p>
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
 function ReviewStep() {
-  const { shipping, payment } = useCheckout()
-  const dispatch = useCheckoutDispatch()
-  return <p>{shipping.city} · {payment} <button onClick={() => dispatch({ type: 'reset' })}>Confirm</button></p>
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
 }
-function BackButton() {
-  const dispatch = useCheckoutDispatch()
-  console.log('BackButton render')
-  return <button onClick={() => dispatch({ type: 'back' })}>Back</button>
-}
+
 function CurrentStep() {
-  const { step } = useCheckout()
-  return step === 1 ? <ShippingStep /> : step === 2 ? <PaymentStep /> : <ReviewStep />
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <TimeStep />
+  return <ReviewStep />
 }
-export const Checkout = () => (
-  <CheckoutProvider><StepTitle /><CurrentStep /><BackButton /></CheckoutProvider>
-)
-// وفي الـ reducer:
-// if (state.step === 2 && !state.payment) return state`
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 3 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)`,
+                checks: [
+                  { say: R`بعد الخدمة: خطوة 2 من 4، وفيها العدد`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); return text('label').includes('2') && $('progress').position === 0.5 && !!bt('أكتر') && text().includes('1 فرد')` },
+                  { say: R`العدد بين ١ و ٤`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); await click(bt('أقل')); const a = text().includes('1 فرد'); for (let i = 0; i < 6; i++) { if (!bt('أكتر').disabled) await click(bt('أكتر')) } return a && text().includes('4 فرد')` },
+                  { say: R`المراجعة فيها التلاتة`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); await click(bt('أكتر')); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); return text('#review').includes('كشف') && text('#review').includes('3 فرد') && text('#review').includes('11:00') && $('progress').position === 1` },
+                  { say: R`«رجوع» خطوة خطوة، والعدد محفوظ`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); await click(bt('رجوع')); const a = !!bt('11:00'); await click(bt('رجوع')); return a && text().includes('2 فرد') && !!bt('تمام')` },
+                  { say: R`العدد في الـ state بتاعة الـ reducer`, run: R`return Object.entries(exports('visit').firstVisit).some(([k, v]) => k !== 'step' && v === 1)` }
+                ],
+                bad: [
+                  { why: "العدد [[useState]] جوه الخطوة: المراجعة متشوفوش", code: R`import { useState } from 'react'
+import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const [people, setPeople] = useState(1)
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => setPeople(Math.max(1, people - 1))}>أقل</button> {people} فرد{' '}
+      <button onClick={() => setPeople(Math.min(4, people + 1))}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: Math.min(4, visit.people + 1) }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "نسي ينقل رقم الخطوة اللي بعدها", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: Math.min(4, visit.people + 1) }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 3 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الشريط لسه على ٣", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={3} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: Math.min(4, visit.people + 1) }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "العدد من غير حد", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: visit.people + 1 }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` }
+                ],
+                also: [R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'changed_people', by: -1 })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'changed_people', by: 1 })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'changed_people':
+      return { ...visit, people: Math.min(4, Math.max(1, visit.people + action.by)) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)`,
+                  R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })} disabled={people === 4}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: visit.people + 1 }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: Math.min(4, visit.people + 1) }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)
+~~~
+
+اتغير: ٣ أحداث و [[people: 1]] في [[visit.js]]، والخطوة نفسها، وترتيب [[CurrentStep]]. [[ServiceStep]] و [[TimeStep]] و [[BackButton]] متلمسوش: محدش فيهم بيقول «روح للخطوة 3».
+
+**الغلطة الشائعة:** العدد في [[useState]] جوه [[PeopleStep]]. الخطوة بتتشال من الشاشة بعد «تمام»، والعدد بيروح معاها.` },
+            { lvl: "تحدي", t: R`**حجزين في صفحة، والاتنين بيتغيروا مع بعض.** اختار «كشف» لسلمى، وكريم هياخدها كمان. وكل حاجة واصلة بـ props. انقلها لـ [[VisitProvider]] و [[useVisit]] و [[useVisitDispatch]] في [[visit.jsx]]، وكل كارت يبقى له حجزه. والـ hooks من غير provider ترمي رسالة فيها [[VisitProvider]]. (من قسم ٢ و ٥)`,
+              done: R`سلمى «كشف» وكريم «تنضيف» في نفس الوقت، و«من الأول» بيفضّي كارته بس. [[Services]] و [[ResetButton]] من غير props.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useReducer } from 'react'
+import { firstVisit, visitReducer } from './visit'
+
+function Services({ service, dispatch }) {
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton({ dispatch }) {
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name, visit, dispatch }) {
+  return (
+    <section>
+      <h3>{name}: {visit.service || 'مختارش'}</h3>
+      <Services service={visit.service} dispatch={dispatch} /> <ResetButton dispatch={dispatch} />
+    </section>
+  )
+}
+
+export default function App() {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <main>
+      <Card name="سلمى" visit={visit} dispatch={dispatch} />
+      <Card name="كريم" visit={visit} dispatch={dispatch} />
+    </main>
+  )
+}
+//// visit.jsx
+export const firstVisit = { service: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                checks: [
+                  { say: R`كل كارت له اختياره`, run: R`const s = i => $$('section')[i], b = (i, t) => [...s(i).querySelectorAll('button')].find(x => x.textContent.includes(t)); await click(b(0, 'كشف')); const a = text(s(1).querySelector('h3')); await click(b(1, 'تنضيف')); return a.includes('مختارش') && text(s(0).querySelector('h3')).includes('كشف') && text(s(1).querySelector('h3')).includes('تنضيف')` },
+                  { say: R`«من الأول» بيفضّي كارته بس`, run: R`const s = i => $$('section')[i], b = (i, t) => [...s(i).querySelectorAll('button')].find(x => x.textContent.includes(t)); await click(b(0, 'كشف')); await click(b(1, 'تنضيف')); await click(b(0, 'من الأول')); return text(s(0).querySelector('h3')).includes('مختارش') && text(s(1).querySelector('h3')).includes('تنضيف')` },
+                  { say: R`[[Services]] و [[ResetButton]] من غير props`, run: R`const m = made('Card').filter(x => x.name === 'Services' || x.name === 'ResetButton'); return m.length >= 2 && m.every(x => Object.keys(x.props).length === 0)` },
+                  { say: R`[[visit.jsx]] بيطلّع التلاتة`, run: R`const v = exports('visit'); return ['VisitProvider', 'useVisit', 'useVisitDispatch'].every(n => typeof v[n] === 'function')` },
+                  { say: R`من غير provider: رسالة فيها [[VisitProvider]]`, run: R`const v = exports('visit'), said = []; if (!v.useVisit || !v.useVisitDispatch) return false; for (const h of ['useVisit', 'useVisitDispatch']) { const T = () => { try { v[h]() } catch (e) { said.push(e.message) } return null }; await render(el(T)) } return said.length >= 2 && said.every(m => m.includes('VisitProvider'))` }
+                ],
+                bad: [
+                  { why: "provider واحد حوالين الاتنين", code: R`import { useVisit, useVisitDispatch, VisitProvider } from './visit'
+
+function Services() {
+  const { service } = useVisit()
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name }) {
+  const { service } = useVisit()
+  return (
+    <section>
+      <h3>{name}: {service || 'مختارش'}</h3>
+      <Services /> <ResetButton />
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <VisitProvider>
+        <Card name="سلمى" />
+        <Card name="كريم" />
+      </VisitProvider>
+    </main>
+  )
+}
+//// visit.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Visit = createContext(null)
+const VisitDispatch = createContext(null)
+const firstVisit = { service: '' }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  if (visit === null) throw new Error('useVisit محتاجة VisitProvider فوقها')
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  if (dispatch === null) throw new Error('useVisitDispatch محتاجة VisitProvider فوقها')
+  return dispatch
+}` },
+                  { why: "من غير رسالة", code: R`import { useVisit, useVisitDispatch, VisitProvider } from './visit'
+
+function Services() {
+  const { service } = useVisit()
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name }) {
+  const { service } = useVisit()
+  return (
+    <section>
+      <h3>{name}: {service || 'مختارش'}</h3>
+      <Services /> <ResetButton />
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <VisitProvider><Card name="سلمى" /></VisitProvider>
+      <VisitProvider><Card name="كريم" /></VisitProvider>
+    </main>
+  )
+}
+//// visit.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Visit = createContext(null)
+const VisitDispatch = createContext(null)
+const firstVisit = { service: '' }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  return dispatch
+}` },
+                  { why: "الـ provider جوه [[Card]] اللي بيقرا", code: R`import { useVisit, useVisitDispatch, VisitProvider } from './visit'
+
+function Services() {
+  const { service } = useVisit()
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name }) {
+  const { service } = useVisit()
+  return (
+    <VisitProvider>
+      <section>
+        <h3>{name}: {service || 'مختارش'}</h3>
+        <Services /> <ResetButton />
+      </section>
+    </VisitProvider>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <VisitProvider><Card name="سلمى" /></VisitProvider>
+      <VisitProvider><Card name="كريم" /></VisitProvider>
+    </main>
+  )
+}
+//// visit.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Visit = createContext(null)
+const VisitDispatch = createContext(null)
+const firstVisit = { service: '' }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  if (visit === null) throw new Error('useVisit محتاجة VisitProvider فوقها')
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  if (dispatch === null) throw new Error('useVisitDispatch محتاجة VisitProvider فوقها')
+  return dispatch
+}` }
+                ],
+                also: [R`import { useVisit, useVisitDispatch, VisitProvider } from './visit'
+
+function Services() {
+  const { service } = useVisit()
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name }) {
+  const { service } = useVisit()
+  return (
+    <section>
+      <h3>{name}: {service || 'مختارش'}</h3>
+      <Services /> <ResetButton />
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      {['سلمى', 'كريم'].map(name => <VisitProvider key={name}><Card name={name} /></VisitProvider>)}
+    </main>
+  )
+}
+//// visit.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Visit = createContext(null)
+const VisitDispatch = createContext(null)
+const firstVisit = { service: '' }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  if (visit === null) throw new Error('useVisit محتاجة VisitProvider فوقها')
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  if (dispatch === null) throw new Error('useVisitDispatch محتاجة VisitProvider فوقها')
+  return dispatch
+}`,
+                  R`import { useVisit, useVisitDispatch, VisitProvider } from './visit'
+
+function Services() {
+  const { service } = useVisit()
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name }) {
+  const { service } = useVisit()
+  return (
+    <section>
+      <h3>{name}: {service || 'مختارش'}</h3>
+      <Services /> <ResetButton />
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <VisitProvider><Card name="سلمى" /></VisitProvider>
+      <VisitProvider><Card name="كريم" /></VisitProvider>
+    </main>
+  )
+}
+//// visit.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Visit = createContext(null)
+const VisitDispatch = createContext(null)
+const firstVisit = { service: '' }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  if (!visit) throw new Error('useVisit محتاجة VisitProvider فوقها')
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  if (!dispatch) throw new Error('useVisitDispatch محتاجة VisitProvider فوقها')
+  return dispatch
+}`]
+              },
+              sol: R`~~~react 260 الحل App.jsx
+import { useVisit, useVisitDispatch, VisitProvider } from './visit'
+
+function Services() {
+  const { service } = useVisit()
+  const dispatch = useVisitDispatch()
+  return ['كشف', 'تنضيف'].map(name => (
+    <button key={name} aria-pressed={service === name} onClick={() => dispatch({ type: 'picked_service', service: name })}>
+      {name}
+    </button>
+  ))
+}
+
+function ResetButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+}
+
+function Card({ name }) {
+  const { service } = useVisit()
+  return (
+    <section>
+      <h3>{name}: {service || 'مختارش'}</h3>
+      <Services /> <ResetButton />
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <VisitProvider><Card name="سلمى" /></VisitProvider>
+      <VisitProvider><Card name="كريم" /></VisitProvider>
+    </main>
+  )
+}
+//// visit.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Visit = createContext(null)
+const VisitDispatch = createContext(null)
+const firstVisit = { service: '' }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service }
+    case 'reset':
+      return firstVisit
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+
+export function useVisit() {
+  const visit = useContext(Visit)
+  if (visit === null) throw new Error('useVisit محتاجة VisitProvider فوقها')
+  return visit
+}
+
+export function useVisitDispatch() {
+  const dispatch = useContext(VisitDispatch)
+  if (dispatch === null) throw new Error('useVisitDispatch محتاجة VisitProvider فوقها')
+  return dispatch
+}
+~~~
+
+- كل [[<VisitProvider>]] بينادي [[useReducer]] بتاعه، فالاتنين مستقلين. نفس القناة، وكل قارئ بياخد أقرب provider فوقه.
+- الملف ده فيه component و hooks مع بعض عشان التمرين قصير. في المشروع اقسمه زي جدول قسم ٢.
+- **الغلطة الشائعة:** provider واحد حوالين الاتنين. الـ props اختفت، والمشكلة لسه: state واحدة لكارتين.` }
+          ],
+          sol: R`ولا سطر. [[ResetButton]] شبه [[AddButton]] وبيبعت [['reset']]، والقاعدة موجودة أصلًا. و [[Summary]] التانية بتقرا نفس القناة، فالرقمين واحد دايمًا. أي component جديد بيضيف نفسه من غير ما يلمس اللي قبله.`,
+          ref: [{ t: "React: Scaling Up with Reducer and Context", url: "https://react.dev/learn/scaling-up-with-reducer-and-context" }, { t: "React: useContext (Optimizing re-renders)", url: "https://react.dev/reference/react/useContext#optimizing-re-renders-when-passing-objects-and-functions" }, { t: "React: progress", url: "https://react.dev/reference/react-dom/components/progress" }]
         },
         {
           cmd: "custom hook",
