@@ -6261,335 +6261,2965 @@ export function useVisitDispatch() {
         {
           cmd: "custom hook",
           title: "اعمل hook بتاعك تعيد بيه نفس المنطق",
-          desc: R`الـ custom hook دالة اسمها بيبدأ بـ [[use]] وجواها hooks تانية. بتاخد منطق بيتكرر (state و effects) وتحطه في مكان واحد، وكل component بيستخدمه بياخد نسخة state خاصة بيه.
+          learn: R`تطلّع state و effect متكررين في دالة واحدة باسم واضح، وتبعتلها قيم ودوال بتتغير من غير ما تبوّظها، وتعرف إمتى متعملش hook.`,
+          out: R`عداد وقت شغال في كذا مكان في الصفحة، ومنطقه مكتوب مرة واحدة.`,
+          pre: [{ to: "react/useEffect", why: R`الـ cleanup هو نص الشغل هنا` }, { to: "react/قواعد الـ hooks", why: R`نفس القواعد بتمشي على اللي هتعمله` }, { to: "react/useEffectEvent", why: R`لما الـ hook ياخد دالة` }],
+          desc: R`الـ custom hook دالة عادية اسمها بيبدأ بـ [[use]]، وجواها hooks. بتنقل ليها state و effect كانوا متكررين، والـ component يبقى سطر واحد بيقول عايز إيه.`,
+          example: R`import { useEffect, useState } from 'react'
 
-مثال مشهور [[useDebounce]]: بيأخر القيمة لحد ما المستخدم يبطّل كتابة، فمش هتبعت طلب بحث مع كل حرف.`,
-          example: R`export function useDebounce<T>(value: T, delay = 400): T {
-  const [debounced, setDebounced] = useState(value)
+function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delay)
+    const id = setTimeout(() => setSettled(value), delay)
     return () => clearTimeout(id)
   }, [value, delay])
-  return debounced
+
+  return settled
 }
-function SearchPage() {
-  const [q, setQ] = useState('')
-  const debouncedQ = useDebounce(q, 500)
-  return <><input value={q} onChange={e => setQ(e.target.value)} /><Results query={debouncedQ} /></>
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const query = useDebounce(text)
+
+  return (
+    <main>
+      <input aria-label="ابحث باسم" value={text} onChange={e => setText(e.target.value)} />
+      <p>بندوّر على: {query || '…'}</p>
+    </main>
+  )
 }`,
-          try: R`خلي Results يطبع [[console.log('search', query)]] جوه [[useEffect]] معتمد على [[[query]]]، واكتب كلمة طويلة بسرعة: هيطبع مرة واحدة بعد ما تقف. (لو حطيته في جسم الـ component هيطبع مع كل حرف بالقيمة القديمة، لأن Results بيعيد الرسم مع كل render للأب.) غيّر الـ delay لـ 0 وشوف الفرق.`,
+          try: R`اكتب اسم طويل بسرعة: السطر اللي تحت بيتغير كام مرة؟ وبعدها غيّر النداء لـ [[useDebounce(text, 2000)]]، واكتب حرف كل ثانية.`,
           flag: "script",
           deep: {
-            why: "نفس الـ state ونفس الـ effect بيتكتبوا في عشر components: debounce، و localStorage، و media query، و online status. نسخهم معناه عشر أماكن للـ bugs. الـ custom hook بيحطهم في مكان واحد باسم واضح.",
-            how: R`الـ hook مش سحر: دالة عادية بتتنادى جوه الـ component في كل render، والـ hooks اللي جواها بتتسجل في الـ component اللي ناداها. عشان كده اتنين components بيستخدموا [[useDebounce]] كل واحد ليه state منفصلة. الـ hooks بتشارك المنطق، مش الـ state.
-
-إزاي الـ debounce شغال: كل ما [[value]] يتغير (حرف جديد)، الـ cleanup بيلغي الـ timeout القديم والـ effect يعمل واحد جديد. لو فضلت تكتب، مفيش timeout بيلحق يخلص. أول ما تقف 500ms، آخر timeout يخلص و [[debounced]] تتحدث، و Results بيشوف القيمة الجديدة.
-
-البادئة [[use]] مش شكليات: eslint بيطبّق قواعد الـ hooks على أي دالة اسمها كده (متتنادش جوه if، والـ dependencies)، و React Compiler بيعتمد عليها. ولو الدالة مفيهاش أي hook، متسميهاش use: دي دالة عادية.
-
-والـ debounce بيقلل عدد الطلبات بس، مبيحلش race condition: الردود لسه ممكن ترجع بترتيب غلط. لو Results بيستخدم TanStack Query بـ key فيه الـ query، المشكلة دي محلولة لوحدها.`,
-            when: "أي منطق فيه hooks اتكرر مرتين: [[useDebounce]]، و [[useLocalStorage]]، و [[useMediaQuery]]، و [[useAuth]]، و hooks بتلف TanStack Query لكل resource ([[useProducts]]).",
-            mistakes: R`دالة من غير hooks اسمها [[useFormatDate]]. و hook بيرجّع object أو دالة جديدة كل مرة، وحد يحطها في dependencies فيعمل loop. و debounce بـ lodash جوه الـ component من غير [[useMemo]] أو [[useRef]]: بيتعمل debounce جديد كل render، فكل حرف بيتأخر لوحده ومفيش حاجة بتتلغي، يعني طلب لكل حرف برضه.`
+            why: R`نفس الـ effect في ٥ أماكن معناه إن الـ cleanup هيتنسي في واحد منهم. في مكان واحد، بيتصلّح مرة.`,
+            how: R`React مبتعرفش إن فيه custom hook أصلًا. الدالة بتتنادى جوه الـ component، فالـ [[useState]] اللي جواها بتتسجّل للـ component ده، كأنك كتبتها فيه. اتنين نادوا نفس الـ hook؟ كل واحد له state لوحده.`,
+            when: R`effect بيكلم حاجة برّه React، أو state و effect دايمًا مع بعض، وعندك مكانين محتاجينهم.`,
+            mistakes: R`تفتكر إنه بيشارك الـ state (قسم ٢). دالة جاية من برّه في الـ array (قسم ٤). اسم [[useMount]]، أو [[use]] على دالة مفيهاش hooks (قسم ٥).`
           },
-          teach: R`## الفكرة: دالة اسمها [[use...]] جواها hooks
+          teach: R`## المشكلة: نفس السطور في كارتين
 
-الـ custom hook مش حاجة جديدة في React: دالة عادية اسمها بيبدأ بـ [[use]] وبتنادي hooks تانية ([[useState]] و [[useEffect]]). المثال [[useDebounce]]: بياخد قيمة بتتغير بسرعة (اللي بيتكتب) ويرجّع نسخة منها مبتتحدثش غير لما التغيير يقف مدة معينة. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والكتابة بـ Playwright حرف كل 80ms (من غير Strict Mode عشان كل سطر يتطبع مرة).
+كارت الانتظار بيعدّ ثواني، وكارت الكشف بيعدّ ثواني. الـ state والـ effect منسوخين في الاتنين:
+
+~~~jsx
+const [seconds, setSeconds] = useState(0)
+
+useEffect(() => {
+  if (!isRunning) return
+  const id = setInterval(() => setSeconds(s => s + 1), 1000)
+  return () => clearInterval(id)
+}, [isRunning])
+~~~
+
+تعديل واحد، زي «عدّ بالدقايق»، يتعمل مرتين. واللي هينسى [[clearInterval]] في التالت مش هياخد باله.
 
 ---
 
-## ١. التعريف
+## ١. طلّعهم في دالة اسمها [[use…]]
 
-~~~text useDebounce.ts
-export function useDebounce<T>(value: T, delay = 400): T {
-~~~
+١. انقل السطور زي ما هي لدالة، في ملف باسمها.
+٢. اللي كانت بتقراه من الـ component ([[isRunning]]) يبقى parameter.
+٣. اللي الـ component محتاجه ([[seconds]]) يبقى [[return]].
 
-- [[<T>]]: generic في TypeScript. [[T]] «أي نوع»، ويتحدد وقت الاستخدام: لو بعت string يرجع string، لو بعت رقم يرجع رقم.
-- [[value: T]]: القيمة اللي بتتغير بسرعة.
-- [[delay = 400]]: parameter ليه قيمة افتراضية: لو ماحددتش، 400 ميلي ثانية.
-- [[: T]] بعد القوسين: بيرجّع نفس النوع.
+~~~react 190 App.jsx
+import { useState } from 'react'
+import { useSeconds } from './useSeconds'
 
-## ٢. القيمة المتأخرة
+function Waiting({ name }) {
+  const [isRunning, setIsRunning] = useState(true)
+  const seconds = useSeconds(isRunning)
+  return (
+    <li>
+      {name} مستني من {seconds} ثانية{' '}
+      <button onClick={() => setIsRunning(!isRunning)}>{isRunning ? 'وقّف' : 'كمّل'}</button>
+    </li>
+  )
+}
 
-~~~text useDebounce.ts
-const [debounced, setDebounced] = useState(value)
-~~~
+function Visit() {
+  const [isOpen, setIsOpen] = useState(false)
+  const seconds = useSeconds(isOpen)
+  return <h3>الكشف: {seconds} ثانية <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'خلص' : 'ابدأ'}</button></h3>
+}
 
-state جوه الـ hook، بتبدأ بنفس القيمة. الـ state دي بتتسجل في الـ component اللي نادى الـ hook، يعني لو component تاني استخدم [[useDebounce]] هياخد state منفصلة خالص.
+export default function App() {
+  return (
+    <main>
+      <Visit />
+      <ul><Waiting name="سلمى" /><Waiting name="كريم" /></ul>
+    </main>
+  )
+}
+//// useSeconds.js
+import { useEffect, useState } from 'react'
 
-## ٣. الـ effect: timer يتلغي ويتعمل من جديد
+export function useSeconds(isRunning) {
+  const [seconds, setSeconds] = useState(0)
 
-~~~text useDebounce.ts
-useEffect(() => {
-  const id = setTimeout(() => setDebounced(value), delay)
-  return () => clearTimeout(id)
-}, [value, delay])
-~~~
+  useEffect(() => {
+    if (!isRunning) return
+    const id = setInterval(() => setSeconds(s => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [isRunning])
 
-- [[setTimeout(fn, delay)]]: نادي [[fn]] بعد [[delay]] ميلي ثانية، وبيرجّع رقم ([[id]]) تقدر تلغيه بيه.
-- [[setDebounced(value)]]: لما الوقت يخلص، القيمة المتأخرة تبقى القيمة الحالية.
-- [[return () => clearTimeout(id)]]: الـ cleanup. React بتناديها **قبل** ما تشغّل الـ effect تاني، وكمان لما الـ component يتشال.
-- [[[value, delay]]]: شغّل الـ effect تاني مع أي تغيير فيهم.
-
-السيناريو مع كل حرف:
-
-1. حرف جديد، فـ [[value]] اتغيرت.
-2. React تنادي الـ cleanup القديم: الـ timer اللي فات **اتلغى** قبل ما يخلص.
-3. الـ effect يعمل timer جديد.
-4. لو الحرف اللي بعده جه قبل [[delay]]، نفس الكلام تاني. ولو المستخدم وقف، آخر timer بيخلص و [[debounced]] تتحدث.
-
-## ٤. الرجوع
-
-~~~text useDebounce.ts
-return debounced
-~~~
-
-الـ hook بيرجّع القيمة المتأخرة بس. اللي بينادي مش محتاج يعرف أي حاجة عن الـ timers.
-
-## ٥. الاستخدام
-
-~~~text SearchPage.tsx
-function SearchPage() {
-  const [q, setQ] = useState('')
-  const debouncedQ = useDebounce(q, 500)
-  return <><input value={q} onChange={e => setQ(e.target.value)} /><Results query={debouncedQ} /></>
+  return seconds
 }
 ~~~
 
-- [[q]]: اللي في الخانة دلوقتي، بيتحدث مع كل حرف (controlled input).
-- [[debouncedQ]]: نفس الكلام بس متأخر 500ms بعد آخر حرف.
-- الخانة بتاخد [[q]] (عشان الكتابة متتأخرش)، و [[Results]] بياخد [[debouncedQ]] (عشان البحث ميحصلش مع كل حرف).
+[[Visit]] بقى يقول «عايز الثواني»، مش إزاي بتتعد.
 
 ---
 
-## ٦. اللي حصل
+## ٢. بيشارك المنطق، مش الـ state
 
-[[Results]] بيطبع جوه [[useEffect]] معتمد على [[query]] (زي الـ solCode)، ومعاه الوقت من أول ما الصفحة اتفتحت ([[performance.now()]]). كتبنا [[react]] حرف كل 80ms:
+دوس «وقّف» عند سلمى. كريم لسه بيعدّ، مع إن الاتنين بينادوا [[useSeconds]]. كل نداء كأنك كتبت [[useState]] في مكانه: state جديدة للي نادى.
 
-~~~text الـ Console (Chrome، delay 500)
-[log] search "" 207ms
->> typing react (80ms per key)
->> done typing 1620ms
-[log] search "react" 2040ms
+عايز الاتنين يشوفوا **نفس** الرقم؟ ده مش شغل hook. طلّع الـ state لأب مشترك، أو حطها في context. وممكن الـ hook يقرا الـ context ده، زي [[useVisit]] الدرس اللي فات.
+
+---
+
+## ٣. القيمة اللي بتبعتها بتتغير عادي
+
+الـ hook بيتنادى مع كل رسمة، فبياخد آخر [[isRunning]] كل مرة. وطول ما هي مكتوبة في الـ array، الـ effect يمشي معاها.
+
+[[useDebounce]] في مثال الدرس مبني على كده: [[text]] بتتغير مع كل حرف، فالـ cleanup يلغي الـ timer القديم ويبدأ غيره. لما تبطّل كتابة، آخر timer يخلص. هتحتاجه في أي بحث.
+
+---
+
+## ٤. ودالة؟ دي بتتغير كل رسمة
+
+[[useInterval]] بياخد دالة ومدة. عدادين: واحد كل ٣٠٠ms، وواحد كل ثانية. استنى ٣ ثواني:
+
+~~~react 130 App.jsx
+import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function App() {
+  const [fast, setFast] = useState(0)
+  const [slow, setSlow] = useState(0)
+  useInterval(() => setFast(fast + 1), 300)
+  useInterval(() => setSlow(slow + 1), 1000)
+  return <h3>كل ٣٠٠ms: {fast}، كل ثانية: {slow}</h3>
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    const id = setInterval(onTick, ms)
+    return () => clearInterval(id)
+  }, [onTick, ms])
+}
 ~~~
 
-- [[search ""]] أول مرة: الـ effect بيشتغل بعد أول render دايمًا.
-- ٥ حروف ومفيش غير بحث واحد. آخر حرف اتكتب حوالي 1540ms (Playwright بيستنى 80ms بعده قبل ما يكمّل، فطبعنا 1620)، والبحث 2040ms: بعد آخر حرف بـ 500ms بالظبط تقريبًا.
+التاني واقف على 0. السريع بيرسم كل ٣٠٠ms، والرسمة بتعمل دالة جديدة، فالـ effect بتاع البطيء بيتقفل ويبدأ من الصفر. عمره ما بيوصل لثانية.
 
-~~~text الـ HTML
-50ms بعد الكتابة:   <input value="react"><p>Results for: </p>
-750ms بعد الكتابة:  <input value="react"><p>Results for: react</p>
+الدالة هنا بتتنادى بس، ومش سبب نعيد الـ timer. يعني [[useEffectEvent]]، جوه الـ hook:
+
+~~~js useInterval.js
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInterval(onTick, ms) {
+  const tick = useEffectEvent(onTick)
+
+  useEffect(() => {
+    const id = setInterval(() => tick(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}
 ~~~
 
-الخانة فيها الكلمة على طول، والنتايج لسه فاضية لحد ما الـ debounce يخلص.
+حطه مكان الملف التاني: الاتنين شغالين. واللي بينادي مش محتاج [[useCallback]] ولا يعرف المشكلة.
 
-### بـ delay صفر
+---
 
-~~~text الـ Console (delay 0)
-[log] search "" 213ms
->> typing react (80ms per key)
-[log] search "r" 1248ms
-[log] search "re" 1283ms
-[log] search "rea" 1374ms
-[log] search "reac" 1467ms
-[log] search "react" 1562ms
-~~~
+## ٥. hook، ولا دالة، ولا ولا حاجة؟
 
-كل timer بيخلص قبل الحرف اللي بعده (0ms أقل من 80ms)، فمفيش حاجة بتتلغي: بحث مع كل حرف.
+| عندك | اعمل |
+|---|---|
+| effect بيكلم حاجة برّه (timer، اتصال، تخزين) في مكانين | hook |
+| حساب من غير hooks: [[formatPrice]] | دالة عادية، من غير [[use]] |
+| سطر [[useState]] واحد متكرر | سيبه. التكرار ده رخيص |
+| «يشتغل مرة أول ما يفتح»: [[useMount(fn)]] | لأ. بيخبّي الـ array من الـ lint |
+
+**الاسم يقول الشغلانة:** [[useSeconds]]، [[useOnline]]، [[useChatRoom(room)]]. لو الاسم طلع [[useCardLogic]]، يبقى انت نقلت الكود من مكانه وبس.
 
 ---
 
 ## الخلاصة
 
-| الحتة | ليه |
-|---|---|
-| اسمه [[use...]] | eslint و React Compiler يطبّقوا قواعد الـ hooks عليه |
-| [[useState]] جواه | كل component بينادي الـ hook بياخد نسخة state خاصة بيه |
-| [[setTimeout]] في effect | التأخير |
-| الـ cleanup بـ [[clearTimeout]] | يلغي الـ timer القديم مع كل حرف، فمفيش غير آخر واحد اللي يخلص |
-| [[<T>]] | الـ hook يشتغل مع أي نوع |
+- دالة اسمها [[use…]]، جواها hooks. اللي بتقراه parameters، واللي محتاجينه [[return]].
+- كل نداء له state لوحده.
+- دالة جاية من برّه: [[useEffectEvent]] جوه الـ hook.
+- الاسم شغلانة محددة. ومفيش hooks جوه؟ مفيش [[use]].
 
-الـ hooks بتشارك **المنطق** بين الـ components، مش الـ state.`,
+---
+
+## للرجوع: تفاصيل
+
+### hook بيرجّع دوال
+
+اللي بينادي ممكن يحط الدالة في array أو يبعتها لـ component في [[memo]]. لفّها بـ [[useCallback]]، عشان متبقاش جديدة كل رسمة:
+
+~~~js
+export function useToggle(first = false) {
+  const [isOn, setIsOn] = useState(first)
+  const toggle = useCallback(() => setIsOn(on => !on), [])
+  return [isOn, toggle]
+}
+~~~
+
+(مع React Compiler ده بيتعمل لوحده.)
+
+### ليه الاسم لازم [[use]]؟
+
+الـ lint بيعرف الـ hooks من الاسم. دالة اسمها [[getSeconds]] وجواها [[useState]]: الـ lint يوقّفك عندها. والعكس: [[useFormat]] من غير hooks بتمنع اللي بيناديها يحطها في [[if]] من غير سبب.
+
+### [[useDebugValue(value, format?)]]
+
+بيكتب قيمة جنب اسم الـ hook في React DevTools، وبيتكتب جوه الـ hook:
+
+~~~js
+useDebugValue(isOnline ? 'متصل' : 'مقطوع')
+useDebugValue(date, d => d.toLocaleTimeString())
+~~~
+
+التانية للتنسيق التقيل: DevTools بتنادي الدالة لما تفتح الـ component بس. (جربنا من غير DevTools: ولا مرة اتنادت. وشكلها في DevTools من الـ docs.) مبيغيّرش حاجة في الصفحة، ومش محتاجه في كل hook. مفيد في hook بيستخدمه ناس كتير وجواه state صعبة القراية.
+
+### طلب البيانات في hook؟
+
+[[useData(url)]] فيه [[fetch]] و loading و error أحسن من نسخها، ولما تجيب مكتبة تبدّلها من مكان واحد. React نفسها ماشية ناحية قراية الـ promise وقت الرسم: درس «use(Promise)».`,
           lines: [
-            R`hook عام: [[<T>]] معناها إنه شغال مع أي نوع (نص، رقم، object)، وبيرجّع نفس النوع اللي دخل. و [[delay = 400]] قيمة افتراضية لو اللي بينادي مبعتش مدة.`,
-            R`state جوه الـ hook شايلة القيمة «المتأخرة»، وبتبدأ بنفس القيمة الأولى. كل component بينادي [[useDebounce]] بياخد نسخة state خاصة بيه، مش مشتركة.`,
-            R`effect بيشتغل بعد الرسم، وبيتعاد كل ما [[value]] أو [[delay]] يتغيروا (حسب الـ deps تحت).`,
-            R`بيبدأ timer: بعد [[delay]] ملي ثانية يحط [[value]] في الـ state المتأخرة، وده بيعمل re-render للـ component اللي بيستخدم الـ hook. و [[id]] بنحتفظ بيه عشان نقدر نلغي الـ timer.`,
-            R`الـ cleanup: React بتناديها قبل ما تشغّل الـ effect تاني (يعني لما [[value]] تتغير قبل ما المدة تخلص)، وكمان لما الـ component يتشال. فالـ timer القديم بيتلغى ويبدأ واحد جديد، والقيمة مبتتحدّثش غير لما الكتابة تقف [[delay]] كاملة. من غيرها كل حرف هيوصل متأخر، مش بس آخر واحد.`,
-            R`قفلة الـ effect، والـ deps [[[value, delay]]]: لو شيلت [[value]] الـ effect مش هيعرف إن فيه قيمة جديدة، ولو شيلت الـ array خالص هيشتغل بعد كل render.`,
-            R`بيرجّع القيمة المتأخرة بس. الـ hook ده بيخبي الـ state والـ effect جواه، واللي بيستخدمه بيشوف قيمة وخلاص.`,
-            R`قفلة [[useDebounce]].`,
-            R`صفحة بحث بتستخدم الـ hook.`,
-            R`[[q]] هي اللي بتتكتب دلوقتي، وبتتحدّث مع كل حرف فالخانة تفضل سريعة الاستجابة.`,
-            R`[[debouncedQ]] نفس [[q]] بس متأخرة: مبتتغيرش غير لما المستخدم يبطّل كتابة نص ثانية. فلو كتب «mug» بسرعة، [[debouncedQ]] هتتغير مرة واحدة بدل تلات مرات.`,
-            R`الخانة controlled بـ [[q]] اللحظية (لو حطيت [[debouncedQ]] هنا الكتابة هتعلّق). و [[Results]] بتاخد المتأخرة، فالطلب أو الفلترة التقيلة بتحصل مرة بعد ما الكتابة تقف، مش مع كل حرف.`,
-            R`قفلة [[SearchPage]].`,
+            R`هات الاتنين.`,
+            R`الـ hook: القيمة اللي بتتغير بسرعة، والمدة.`,
+            R`القيمة المتأخرة، state للي نادى.`,
+            R`شغل بعد الرسم.`,
+            R`بعد المدة، خد القيمة.`,
+            R`حرف جديد؟ الـ timer القديم يتلغي.`,
+            R`عيد مع كل قيمة أو مدة جديدة.`,
+            R`رجّع المتأخرة بس.`,
+            R`قفلة الـ hook.`,
+            R`صفحة البحث.`,
+            R`اللي في الخانة دلوقتي.`,
+            R`نفسه، بعد ما الكتابة تقف.`,
+            R`من هنا اللي هيبان على الشاشة.`,
+            R`عنصر واحد حوالين الباقي.`,
+            R`الخانة بتاخد [[text]]، فالكتابة سريعة.`,
+            R`والبحث بياخد [[query]].`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`لو كتبت «react» بسرعة هتلاقي [[search react]] مرة واحدة بعد نص ثانية من آخر حرف. كل حرف بيغيّر [[value]]، فالـ cleanup بيلغي الـ timeout اللي فات قبل ما يخلص، ومفيش غير آخر واحد اللي بيكمّل.
+          practice: [
+            { lvl: "سريع", t: R`**hook، ولا دالة، ولا سيبه؟** لكل واحد اكتب الاختيار والاسم. (من قسم ٥)
 
-مع delay [[0]] هيطبع مع كل حرف ([[search r]]، [[search re]]...) لأن الـ timeout بيخلص قبل ما تلحق تكتب الحرف اللي بعده. ولو حطيت الـ log في جسم Results بدل الـ effect، هيطبع مع كل حرف بقيمة فاضية أو قديمة، ودا مش معناه إن الـ debounce بايظ: ده render عادي للابن مع أبوه، والـ query لسه متغيرتش.`,
-          solCode: R`function Results({ query }: { query: string }) {
+1. [[price.toLocaleString() + ' جنيه']] مكتوبة في ٧ أماكن.
+2. [[addEventListener('keydown')]] وتنضيفه، في ٣ شاشات.
+3. [[const [isOpen, setIsOpen] = useState(false)]] في ٥ كروت.
+4. effect بيفتح خط شات، وفي شاشة واحدة، ٢٠ سطر.
+5. [[useEffect(() => track('open'), [])]] في كل صفحة.`,
+              done: R`٥ اختيارات، ومع كل hook اسم بيقول الشغلانة.`,
+              sol: R`| | الاختيار | الاسم |
+|---|---|---|
+| 1 | دالة | [[formatPrice]]: مفيهاش hooks |
+| 2 | hook | [[useKeyDown(onKey)]] |
+| 3 | سيبه | سطر واحد واضح. ولو بتقلبه كتير: [[useToggle]] |
+| 4 | hook، حتى لو مرة | [[useChatRoom(room)]]: الشاشة تقول عايزة إيه، والتفاصيل في ملفها |
+| 5 | hook باسم الشغلانة | [[useOpenLog(page)]]، مش [[useMount(fn)]] |
+
+**الغلطة الشائعة:** تستنى التكرار بس. الرابعة مش متكررة، والـ effect لوحده بيغطي على كود الشاشة.` },
+            { lvl: "تطبيق", t: R`**نفس الـ ٧ سطور مرتين.** الكلمة بتظهر شوية وتختفي في زرارين. طلّعهم في [[useFlash(ms)]] في ملفها، وترجّع [[[isOn, flash]]]. المدتين مختلفين: 800 و 1500. (من قسم ١)`,
+              done: R`الاتنين زي ما كانوا، كل واحد بمدته، ومفيش [[useEffect]] ولا [[useState]] في [[App.jsx]].`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+
+function CopyPhone() {
+  const [clicks, setClicks] = useState(0)
+
   useEffect(() => {
-    console.log('search', query)
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), 800)
+    return () => clearTimeout(id)
+  }, [clicks])
+
+  return <button onClick={() => setClicks(clicks + 1)}>{clicks > 0 ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), 1500)
+    return () => clearTimeout(id)
+  }, [clicks])
+
+  return <p>سلمى <button onClick={() => setClicks(clicks + 1)}>احفظ</button> {clicks > 0 && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+// اكتب useFlash(ms) هنا، ورجّع [isOn, flash]`,
+                checks: [
+                  { say: R`«انسخ» بتقول «اتنسخ» وترجع بعد 800`, run: R`const b = $$('button')[0]; await click(b); const a = b.textContent; await wait(500); const c = b.textContent; await wait(550); return a === 'اتنسخ' && c === 'اتنسخ' && b.textContent.includes('الرقم')` },
+                  { say: R`«احفظ» مدتها 1500، والتانية ساكتة`, run: R`await click($$('button')[1]); await wait(1100); const a = text('p'), b = text($$('button')[0]); await wait(650); return a.includes('اتحفظ') && b.includes('الرقم') && !text('p').includes('اتحفظ')` },
+                  { say: R`دوسة تانية بتبدأ المدة من الأول`, run: R`const b = $$('button')[0]; await click(b); await wait(550); await click(b); await wait(500); const a = b.textContent; await wait(600); return a === 'اتنسخ' && b.textContent.includes('الرقم')` },
+                  { say: R`الزرارين بياخدوا الكلمة من [[useFlash]]، كل واحد بمدته`, run: R`const m = exports('useFlash'); if (!m.useFlash) return false; m.useFlash = ms => [ms === 800, () => {}]; const a = await render(el('CopyPhone')), b = await render(el('SaveName')); m.useFlash = ms => [ms === 1500, () => {}]; const c = await render(el('CopyPhone')), d = await render(el('SaveName')); return text(a) === 'اتنسخ' && !text(b).includes('اتحفظ') && text(c).includes('الرقم') && text(d).includes('اتحفظ')` }
+                ],
+                bad: [
+                  { why: "المدة ثابتة جوه الـ hook", code: R`import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), 800)
+    return () => clearTimeout(id)
+  }, [clicks, ms])
+
+  function flash() {
+    setClicks(clicks + 1)
+  }
+
+  return [clicks > 0, flash]
+}` },
+                  { why: "من غير cleanup: الدوسة التانية بتختفي بدري", code: R`import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), ms)
+  }, [clicks, ms])
+
+  function flash() {
+    setClicks(clicks + 1)
+  }
+
+  return [clicks > 0, flash]
+}` },
+                  { why: "[[isOn]] بـ true و false: الدوسة التانية مش تغيير", code: R`import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [isOn, setIsOn] = useState(false)
+
+  useEffect(() => {
+    if (!isOn) return
+    const id = setTimeout(() => setIsOn(false), ms)
+    return () => clearTimeout(id)
+  }, [isOn, ms])
+
+  function flash() {
+    setIsOn(true)
+  }
+
+  return [isOn, flash]
+}` }
+                ],
+                also: [R`import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useRef, useState } from 'react'
+
+export function useFlash(ms) {
+  const [isOn, setIsOn] = useState(false)
+  const timer = useRef(null)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  function flash() {
+    clearTimeout(timer.current)
+    setIsOn(true)
+    timer.current = setTimeout(() => setIsOn(false), ms)
+  }
+
+  return [isOn, flash]
+}`,
+                  R`import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), ms)
+    return () => clearTimeout(id)
+  }, [clicks, ms])
+
+  function flash() {
+    setClicks(c => c + 1)
+  }
+
+  return [clicks > 0, flash]
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), ms)
+    return () => clearTimeout(id)
+  }, [clicks, ms])
+
+  function flash() {
+    setClicks(clicks + 1)
+  }
+
+  return [clicks > 0, flash]
+}
+~~~
+
+- اللي كان مختلف بين الاتنين (المدة) بقى parameter. اللي كان زي بعضه اتنقل.
+- اللي بينادي ميعرفش إن جوه [[clicks]]. لو غيّرتها لـ [[useRef]] بكرة، الزرارين مش هيحسوا.
+- **الغلطة الشائعة:** تبسّط [[clicks]] لـ [[true]] و [[false]] وانت بتنقل. الدوسة التانية مش هتغيّر حاجة، فالمدة مش هتبدأ من الأول. انقل الأول، وجرّب، وبعدها حسّن.` },
+            { lvl: "تطبيق", t: R`**بحث بيبعت طلب مع كل حرف.** [[useDebounce]] بترجّع القيمة زي ما هي. خلّيها تستنى [[delay]] بعد آخر حرف، من غير ما تلمس [[App.jsx]]. (من قسم ٣)`,
+              done: R`«سلمى» بسرعة: «طلب» واحدة في الـ Console. و«استنى أكتر» بتطوّل المدة.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
   }, [query])
-  return <p>Results for: {query}</p>
-}`
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+export function useDebounce(value, delay = 400) {
+  return value
+}`,
+                checks: [
+                  { say: R`٤ حروف بسرعة: طلب واحد، بالكلمة كلها`, run: R`for (const v of ['س', 'سل', 'سلم', 'سلمى']) { await type('input', v); await wait(40) } await wait(450); const l = logs().filter(x => x.includes('طلب')); return l.length === 1 && l[0].includes('سلمى')` },
+                  { say: R`الخانة نفسها مبتتأخرش`, run: R`await type('input', 'هب'); return $('input').value === 'هب' && !text('p').includes('هب')` },
+                  { say: R`قبل المدة مفيش طلب، وبعدها فيه`, run: R`await type('input', 'منى'); await wait(150); const a = logs().length; await wait(300); return a === 0 && logs().length === 1` },
+                  { say: R`المدة بتتغير وهي شغالة`, run: R`await click('button'); await type('input', 'عمر'); await wait(500); const a = text('p').includes('عمر'); await wait(600); return !a && text('p').includes('عمر')` },
+                  { say: R`مفيش timer فاضل بعد ما الصفحة تتشال`, run: R`const st = window.setTimeout, ct = window.clearTimeout, open = new Set(); window.setTimeout = (f, ms, ...a) => { const id = st(() => { open.delete(id); f(...a) }, ms); if (ms >= 200) open.add(id); return id }; window.clearTimeout = id => { open.delete(id); ct(id) }; try { await type('input', 'كريم'); const had = open.size; await unmount(); return had > 0 && open.size === 0 } finally { window.setTimeout = st; window.clearTimeout = ct }` }
+                ],
+                bad: [
+                  { why: "من غير cleanup: كل حرف بيوصل متأخر", code: R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), delay)
+  }, [value, delay])
+
+  return settled
+}` },
+                  { why: "المدة ثابتة", code: R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), 300)
+    return () => clearTimeout(id)
+  }, [value, delay])
+
+  return settled
+}` },
+                  { why: "array فاضية: الطلب مبيروحش", code: R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), delay)
+    return () => clearTimeout(id)
+  }, [])
+
+  return settled
+}` },
+                  { why: "بيبعت على طول ويسكت بعدها", code: R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    setSettled(value)
+  }, [value, delay])
+
+  return settled
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(setSettled, delay, value)
+    return () => clearTimeout(id)
+  }, [value, delay])
+
+  return settled
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export const useDebounce = (value, delay = 400) => {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), delay)
+    return () => clearTimeout(id)
+  }, [value, delay])
+
+  return settled
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { useDebounce } from './useDebounce'
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const [delay, setDelay] = useState(300)
+  const query = useDebounce(text, delay)
+
+  useEffect(() => {
+    if (query) console.log('طلب:', query)
+  }, [query])
+
+  return (
+    <main>
+      <input aria-label="ابحث" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => setDelay(900)}>استنى أكتر</button>
+      <p>بندوّر على: {query}</p>
+    </main>
+  )
+}
+//// useDebounce.js
+import { useEffect, useState } from 'react'
+
+export function useDebounce(value, delay = 400) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), delay)
+    return () => clearTimeout(id)
+  }, [value, delay])
+
+  return settled
+}
+~~~
+
+- [[App.jsx]] متغيرش: كان بينادي الـ hook من الأول، والتصليح في مكان واحد.
+- [[text]] للخانة، و [[query]] للطلب. لو الخانة خدت [[query]]، الكتابة نفسها هتتأخر.
+- **الغلطة الشائعة:** [[setTimeout]] من غير [[clearTimeout]]. الأربع طلبات لسه بيروحوا، بس متأخرين.
+- الردود لسه ممكن ترجع بترتيب غلط. ده درس «race condition»، والـ debounce مبيحلوش.` },
+            { lvl: "تطبيق", t: R`**العداد بيقف طول ما بتكتب.** كل ٦٠٠ms المفروض حد جديد ينضم، والكتابة في الملحوظة بتوقّفه. صلّح [[useInterval]] بس، و [[App.jsx]] زي ما هو. (من قسم ٤)`,
+              done: R`العدد بيزيد وانت بتكتب، وبعد «كل مرة» بيزيد بالخطوة الجديدة من غير ما يبدأ من الأول.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    const id = setInterval(onTick, ms)
+    return () => clearInterval(id)
+  }, [onTick, ms])
+}`,
+                checks: [
+                  { say: R`بيزيد كل ٦٠٠ms`, run: R`await wait(1500); return text('h3').includes('5')` },
+                  { say: R`والكتابة مش بتوقّفه`, run: R`for (let i = 0; i < 7; i++) { await type('input', 'م'.repeat(i + 1)); await wait(200) } return /[45]/.test(text('h3'))` },
+                  { say: R`الخطوة الجديدة بتشتغل`, run: R`await click('button'); await click('button'); await wait(750); return text('h3').includes('6')` },
+                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const si = window.setInterval, ci = window.clearInterval, open = new Set(); let made = 0; window.setInterval = (f, ms) => { const id = si(f, ms); if (ms === 200) { made++; open.add(id) } return id }; window.clearInterval = id => { open.delete(id); ci(id) }; try { const { useInterval: u } = exports('useInterval'); let n = 0; const T = () => { u(() => { n++ }, 200); return null }; const box = await render(el(T)), first = made; for (let i = 1; i < 5; i++) { await box.set({ i }); await wait(60) } await wait(250); const ok = made === first && open.size === 1 && n > 0; await box.unmount(); return ok && open.size === 0 } finally { window.setInterval = si; window.clearInterval = ci }` }
+                ],
+                bad: [
+                  { why: "شال الدالة من الـ array: بتشوف القديم", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    const id = setInterval(onTick, ms)
+    return () => clearInterval(id)
+  }, [ms])
+}` },
+                  { why: "من غير cleanup", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInterval(onTick, ms) {
+  const tick = useEffectEvent(onTick)
+
+  useEffect(() => {
+    const id = setInterval(() => tick(), ms)
+  }, [ms])
+}` },
+                  { why: "المدة برّه الـ array والدالة لسه جواها", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    const id = setInterval(onTick, ms)
+    return () => clearInterval(id)
+  }, [onTick])
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useRef } from 'react'
+
+export function useInterval(onTick, ms) {
+  const latest = useRef(onTick)
+
+  useEffect(() => {
+    latest.current = onTick
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => latest.current(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}`,
+                  R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInterval(onTick, ms) {
+  const tick = useEffectEvent(() => onTick())
+
+  useEffect(() => {
+    const id = setInterval(() => tick(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInterval(onTick, ms) {
+  const tick = useEffectEvent(onTick)
+
+  useEffect(() => {
+    const id = setInterval(() => tick(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}
+~~~
+
+كل حرف بيرسم [[Desk]]، والرسمة بتعمل دالة جديدة، والـ effect كان بيقفل الـ timer ويبدأ ٦٠٠ms من الأول.
+
+| المحاولة | بيحصل إيه |
+|---|---|
+| تشيل [[onTick]] من الـ array | بيقف عند 4: الدالة الأولى شايفة [[waiting]] بـ 3 دايمًا |
+| [[useCallback]] في [[App.jsx]] | الدالة بتقرا [[waiting]]، فبتتغير برضه. وكل اللي بينادي لازم يفتكرها |
+| [[useEffectEvent]] جوه الـ hook | الـ timer ثابت، والدالة آخر نسخة |` },
+            { lvl: "تحدي", t: R`**بندوس، والسلة 0.** ٣ components بينادوا [[useCart()]]، والخدمة بتتضاف، ومفيش حاجة بتظهر فوق ولا في الإجمالي. اعرف السبب، وصلّحه في [[cart.jsx]] وسطر في [[App]]. الـ components التلاتة زي ما هم. (من قسم ٢)`,
+              done: R`كشف وتنضيف: «السلة: 2» و«الإجمالي 750 جنيه».`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header() {
+  const { items } = useCart()
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services() {
+  const { add } = useCart()
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total() {
+  const { total } = useCart()
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <main><Header /><Services /><Total /></main>
+  )
+}
+//// cart.jsx
+import { useState } from 'react'
+
+export function useCart() {
+  const [items, setItems] = useState([])
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  function add(service) {
+    setItems(old => [...old, service])
+  }
+
+  return { items, total, add }
+}`,
+                checks: [
+                  { say: R`العدد فوق بيزيد`, run: R`await click($$('button')[0]); await click($$('button')[1]); return text('h3').includes('2')` },
+                  { say: R`والإجمالي معاه`, run: R`await click($$('button')[0]); await click($$('button')[1]); return text('p').includes('750')` },
+                  { say: R`نفس الخدمة مرتين بتتحسب مرتين`, run: R`await click($$('button')[0]); await click($$('button')[0]); return text('h3').includes('2') && text('p').includes('600')` },
+                  { say: R`[[Header]] و [[Total]] بياخدوا من [[useCart]]، من غير props`, run: R`return ['Header', 'Services', 'Total'].every(n => made('App').filter(x => x.name === n).every(x => Object.keys(x.props).length === 0)) && typeof exports('cart').useCart === 'function'` },
+                  { say: R`صفحة جديدة بتبدأ بسلة فاضية`, run: R`await click($$('button')[0]); const a = text('h3').includes('1'); await unmount(); const r = await render(el('App')); return a && text(r.querySelector('h3')).includes('0')` }
+                ],
+                bad: [
+                  { why: "props من فوق", code: R`import { useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header({ items }) {
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services({ add }) {
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total({ total }) {
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  const { items, total, add } = useCart()
+  return (
+    <main><Header items={items} /><Services add={add} /><Total total={total} /></main>
+  )
+}
+//// cart.jsx
+import { useState } from 'react'
+
+export function useCart() {
+  const [items, setItems] = useState([])
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  function add(service) {
+    setItems(old => [...old, service])
+  }
+
+  return { items, total, add }
+}` },
+                  { why: "array مشتركة برّه: الشاشة مبتعرفش", code: R`import { useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header() {
+  const { items } = useCart()
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services() {
+  const { add } = useCart()
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total() {
+  const { total } = useCart()
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <main><Header /><Services /><Total /></main>
+  )
+}
+//// cart.jsx
+import { useState } from 'react'
+
+const items = []
+
+export function useCart() {
+  const [, setCount] = useState(0)
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  function add(service) {
+    items.push(service)
+    setCount(items.length)
+  }
+
+  return { items, total, add }
+}` },
+                  { why: "provider حوالين كل واحد", code: R`import { CartProvider, useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header() {
+  const { items } = useCart()
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services() {
+  const { add } = useCart()
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total() {
+  const { total } = useCart()
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <main><Header /><CartProvider><Services /></CartProvider><Total /></main>
+    </CartProvider>
+  )
+}
+//// cart.jsx
+import { createContext, useContext, useState } from 'react'
+
+const Cart = createContext(null)
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState([])
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  function add(service) {
+    setItems(old => [...old, service])
+  }
+
+  return <Cart value={{ items, total, add }}>{children}</Cart>
+}
+
+export function useCart() {
+  const cart = useContext(Cart)
+  if (cart === null) throw new Error('useCart محتاجة CartProvider فوقها')
+  return cart
+}` }
+                ],
+                also: [R`import { CartProvider, useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header() {
+  const { items } = useCart()
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services() {
+  const { add } = useCart()
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total() {
+  const { total } = useCart()
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <main><Header /><Services /><Total /></main>
+    </CartProvider>
+  )
+}
+//// cart.jsx
+import { createContext, useContext, useState } from 'react'
+
+const Cart = createContext(null)
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState([])
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  function add(service) {
+    setItems(old => [...old, service])
+  }
+
+  return <Cart value={{ items, total, add }}>{children}</Cart>
+}
+
+export function useCart() {
+  const cart = useContext(Cart)
+  return cart
+}`,
+                  R`import { CartProvider, useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header() {
+  const { items } = useCart()
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services() {
+  const { add } = useCart()
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total() {
+  const { total } = useCart()
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <main><Header /><Services /><Total /></main>
+    </CartProvider>
+  )
+}
+//// cart.jsx
+import { createContext, useContext, useReducer } from 'react'
+
+const Cart = createContext(null)
+
+export function CartProvider({ children }) {
+  const [items, add] = useReducer((old, service) => [...old, service], [])
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  return <Cart value={{ items, total, add }}>{children}</Cart>
+}
+
+export function useCart() {
+  const cart = useContext(Cart)
+  if (cart === null) throw new Error('useCart محتاجة CartProvider فوقها')
+  return cart
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { CartProvider, useCart } from './cart'
+
+const services = [{ id: 1, name: 'كشف', price: 300 }, { id: 2, name: 'تنضيف', price: 450 }]
+
+function Header() {
+  const { items } = useCart()
+  return <h3>السلة: {items.length}</h3>
+}
+
+function Services() {
+  const { add } = useCart()
+  return services.map(s => <button key={s.id} onClick={() => add(s)}>{s.name}</button>)
+}
+
+function Total() {
+  const { total } = useCart()
+  return <p>الإجمالي {total} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <main><Header /><Services /><Total /></main>
+    </CartProvider>
+  )
+}
+//// cart.jsx
+import { createContext, useContext, useState } from 'react'
+
+const Cart = createContext(null)
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState([])
+  const total = items.reduce((sum, x) => sum + x.price, 0)
+
+  function add(service) {
+    setItems(old => [...old, service])
+  }
+
+  return <Cart value={{ items, total, add }}>{children}</Cart>
+}
+
+export function useCart() {
+  const cart = useContext(Cart)
+  if (cart === null) throw new Error('useCart محتاجة CartProvider فوقها')
+  return cart
+}
+~~~
+
+كان فيه ٣ سلات: كل نداء لـ [[useCart()]] عمل [[useState]] لوحده. [[Services]] كانت بتضيف لسلتها هي، ومحدش بيعرضها.
+
+الـ state اتنقلت للـ provider، و [[useCart]] بقت بتقرا بس. الاسم زي ما هو، فالـ components متغيروش.
+
+**الغلطة الشائعة:** array برّه الـ component. القيمة بقت واحدة فعلًا، بس [[Header]] مبيترسمش لما تتغير. (الدرس بعد الجاي بيوصّل حاجة زي دي صح.)` }
+          ],
+          sol: R`مرة واحدة، بعد ٤٠٠ms من آخر حرف. كل حرف قبلها لغى timer اللي قبله. ومع 2000 وحرف كل ثانية السطر مبيتحركش خالص طول ما بتكتب: مفيش timer بيلحق يخلص. وبعد ما تقف بثانيتين، الاسم كله يظهر.`,
+          ref: [{ t: "React: Reusing Logic with Custom Hooks", url: "https://react.dev/learn/reusing-logic-with-custom-hooks" }, { t: "React: useDebugValue", url: "https://react.dev/reference/react/useDebugValue" }, { t: "React: useCallback (Optimizing a custom Hook)", url: "https://react.dev/reference/react/useCallback#optimizing-a-custom-hook" }, { t: "React: useEffectEvent", url: "https://react.dev/reference/react/useEffectEvent" }]
         },
         {
           cmd: "useLocalStorage",
           title: "state بتفضل بعد ما تقفل الصفحة",
-          desc: R`hook بيشتغل زي [[useState]] بالظبط، بس بيقرا القيمة الأولى من localStorage ويكتب فيه مع كل تغيير. مناسب للثيم، وآخر تاب اتفتح، ومسودة فورم.
+          learn: R`تعمل hook شكله [[useState]] وبيفتكر بعد الـ refresh، وميقعش لو المحفوظ بايظ أو التخزين مليان، ويمشي مع التابات التانية.`,
+          out: R`ملحوظة الاستقبال موجودة بعد الـ refresh، ولو اتغيرت في تاب، التاني يتحدّث لوحده.`,
+          pre: [{ to: "react/custom hook", why: R`هنا بنعمل واحد كامل` }, { to: "react/useEffect", why: R`الكتابة والاشتراك الاتنين effects` }, { to: "js/Web Storage: localStorage و sessionStorage", why: R`التخزين نفسه: نصوص بس، وبيرمي` }],
+          desc: R`الـ state في الذاكرة، وبتروح مع الـ refresh. [[useLocalStorage]] hook بيبدأ من المحفوظ في المتصفح، ويكتب كل تغيير. اللي بينادي بيشوف [[[value, setValue]]] عادي.`,
+          example: R`import { useEffect, useState } from 'react'
 
-تلات حاجات لازم تتعمل صح: القراية الأولى lazy (دالة جوه [[useState]]) عشان متقراش التخزين مع كل render، و [[try/catch]] لأن الـ JSON ممكن يبقى بايظ أو التخزين مقفول، والكتابة في effect بعد ما الـ state تتغير، فالـ updater function تشتغل صح.`,
-          example: R`export function useLocalStorage<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key)
-      return raw !== null ? (JSON.parse(raw) as T) : initial
-    } catch {
-      return initial
-    }
-  })
-  useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* مليان أو مقفول */ }
-  }, [key, value])
-  return [value, setValue] as const
-}
-// const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('theme', 'light')`,
-          try: R`استخدمه لعداد، واضغط كذا مرة واعمل refresh: الرقم باقي. بعدين من DevTools > Application > Local Storage غيّر القيمة لـ [[{bad json]] واعمل refresh: المفروض يرجع للقيمة الأولى من غير ما الصفحة تقع.`,
-          flag: "script",
-          deep: {
-            why: "الـ state بتروح مع الـ refresh. حاجات زي الثيم واللغة لازم تفضل، والمستخدم هيضايق لو كل مرة يرجع يختارها. localStorage أبسط تخزين في المتصفح، والـ hook بيخلي استخدامه زي state عادية.",
-            how: R`[[useState(() => ...)]] بينادي الدالة مرة واحدة بس في أول render. localStorage متزامن وبيقرا من الديسك، فمتقراهوش في كل render.
-
-ليه الكتابة في effect؟ عشان [[setValue]] هنا هي بتاعة React نفسها، فبتقبل updater ([[setCount(c => c + 1)]]) وبتتجمع صح في الطابور. والـ effect بيكتب القيمة النهائية بعد الـ render.
-
-في مشروع حقيقي كان الـ hook بيلف [[setValue]] بدالة بتحسب [[value(storedValue)]] من الـ closure وتكتب في localStorage على طول. المشكلة: لو اتنادت مرتين في نفس الـ event بـ updater، التانية بتحسب من نفس القيمة القديمة، فزيادتين بيبقوا واحدة. نفس bug الـ [[setCount(count + 1)]] مرتين.
-
-حاجات تانية: localStorage بيخزّن نصوص بس (من هنا JSON)، وحده حوالي 5MB، والتاب التاني بيعرف بالتغيير من event اسمه [[storage]] لو عايز تزامن التابات. وفي Next.js مفيش localStorage على السيرفر، فالقراية وقت الرسم هتعمل hydration mismatch: اقراه في effect أو استخدم [[useSyncExternalStore]].
-
-ولو الـ state دي جوه store عام، [[persist]] بتاع Zustand بيعمل ده لوحده (درس جاي).`,
-            when: "تفضيلات المستخدم، ومسودات، وآخر اختيار. مش للبيانات الحساسة.",
-            mistakes: R`توكن الدخول في localStorage: أي XSS يقراه، والأأمن httpOnly cookie (تاب أمان الموقع). و [[JSON.parse]] من غير try فالصفحة تقع لو القيمة بايظة. وتخزين بيانات كبيرة (localStorage بيوقف الـ main thread وهو بيكتب). والـ updater bug اللي فوق.`
-          },
-          teach: R`## الفكرة: [[useState]] بيقرا ويكتب في localStorage
-
-hook شكله من برا زي [[useState]] بالظبط ([[[value, setValue]]])، بس القيمة الأولى جاية من localStorage لو موجودة، وكل تغيير بيتكتب فيه. فالقيمة بتفضل بعد الـ refresh وبعد ما تقفل المتصفح. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والضغط والـ refresh بـ Playwright.
-
----
-
-## ١. التعريف
-
-~~~text useLocalStorage.ts
-export function useLocalStorage<T>(key: string, initial: T) {
-~~~
-
-- [[<T>]]: generic، نوع القيمة بيتحدد من الاستخدام: [[useLocalStorage('count', 0)]] يبقى [[T]] هو [[number]].
-- [[key]]: اسم الخانة في localStorage. [[initial]]: القيمة لو مفيش حاجة متخزنة.
-
-## ٢. القراية الأولى (lazy)
-
-~~~text useLocalStorage.ts
-const [value, setValue] = useState<T>(() => {
+function read(key, initial) {
   try {
-    const raw = localStorage.getItem(key)
-    return raw !== null ? (JSON.parse(raw) as T) : initial
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
   } catch {
     return initial
   }
-})
+}
+
+function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => read(key, initial))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('التخزين مقفول أو مليان')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}
+
+export default function App() {
+  const [people, setPeople] = useLocalStorage('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}`,
+          try: R`زوّد العدد لـ 4، ودوس «شغّل» (في الصندوق ده زي الـ refresh). وبعدها حط في أول الملف [[localStorage.setItem('people', '{بايظ')]] وشغّل: هتشوف كام؟`,
+          flag: "script",
+          deep: {
+            why: R`الثيم، وآخر فرع، ومسودة حجز: محدش عايز يكتبهم تاني كل ما الصفحة تتقفل.`,
+            how: R`[[useState(() => read(…))]] بتقرا مرة واحدة، قبل أول رسمة، فمفيش ومضة بالقيمة القديمة. والكتابة بعد الرسم: [[setValue]] هي بتاعة React نفسها، فـ [[setValue(v => v + 1)]] مرتين بتتحسب صح، والـ effect بيكتب آخر نتيجة.`,
+            when: R`تفضيلات، ومسودات، وآخر اختيار، على الجهاز ده بس.`,
+            mistakes: R`[[JSON.parse]] من غير [[try]]، أو تثق في شكل المحفوظ (قسم ٢). تستنى التاب التاني يعرف لوحده (قسم ٣). توكن دخول في التخزين (قسم ٤).`
+          },
+          teach: R`## المشكلة: الـ refresh بيمسح
+
+اكتب ملحوظة، ودوس «شغّل»، كأنك عملت refresh:
+
+~~~react 80 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('')
+  return <label>ملحوظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+}
 ~~~
 
-- [[useState(() => ...)]]: لما تدّي [[useState]] **دالة** بدل قيمة، React بتناديها مرة واحدة بس في أول render (lazy initializer). لو كتبت [[useState(localStorage.getItem(key))]] كانت القراية هتحصل مع كل render وتترمي.
-- [[localStorage.getItem(key)]]: بيرجّع النص المتخزن، أو [[null]] لو المفتاح مش موجود.
-- [[raw !== null ? ... : initial]]: موجود؟ حوّله. مش موجود؟ القيمة الافتراضية.
-- [[JSON.parse(raw)]]: localStorage بيخزّن **نصوص** بس، فالرقم [[3]] متخزن [["3"]]، والـ object متخزن JSON. [[JSON.parse]] بيرجّعه لأصله.
-- [[as T]]: [[JSON.parse]] بيرجّع [[any]]، والـ [[as]] بيقول لـ TypeScript يعامله كـ [[T]]. (مفيش تحقق حقيقي: لو حد كتب نوع تاني في التخزين، هيعدّي.)
-- [[try { ... } catch { ... }]]: لو [[JSON.parse]] رمى error (النص مش JSON سليم)، أو المتصفح قافل التخزين، نرجع للافتراضي بدل ما الصفحة تقع. [[catch]] من غير [[(e)]] مسموحة لو مش محتاج الـ error.
-
-## ٣. الكتابة في effect
-
-~~~text useLocalStorage.ts
-useEffect(() => {
-  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* مليان أو مقفول */ }
-}, [key, value])
-~~~
-
-- [[JSON.stringify(value)]]: القيمة لنص JSON.
-- [[localStorage.setItem]]: ممكن يرمي لو التخزين مليان (حوالي 5MB لكل موقع)، فبرضه جوه try.
-- [[[key, value]]]: اكتب كل ما القيمة أو المفتاح يتغيروا.
-
-ليه في effect ومش جوه دالة set بتاعتنا؟ عشان [[setValue]] اللي بنرجّعها هي بتاعة React نفسها، فبتقبل updater ([[c => c + 1]]) وبتتجمع صح. والـ effect بيكتب القيمة **النهائية** بعد الـ render.
-
-## ٤. الرجوع
-
-~~~text useLocalStorage.ts
-return [value, setValue] as const
-~~~
-
-[[as const]] بيخلي TypeScript يفهم الـ array دي tuple ثابت: أول عنصر [[T]] وتاني عنصر دالة set. من غيرها النوع هيبقى array كل عنصر فيها «[[T]] أو دالة»، و [[count + 1]] مش هيعدّي.
+راحت. [[useState]] في ذاكرة الصفحة، والصفحة بدأت من جديد.
 
 ---
 
-## ٥. اللي حصل
+## ١. اقرا أول مرة، واكتب مع كل تغيير
 
-[[ClickCounter]] من الـ solCode، وزودنا زرار [[+2]] بينادي [[setCount(c => c + 1)]] مرتين في نفس الضغطة. وكل خطوة بنطبع الزرار وقيمة [[localStorage.count]]:
+~~~react 80 App.jsx
+import { useLocalStorage } from './useLocalStorage'
 
-~~~text الناتج (Chrome)
-fresh                      button=0  localStorage.count="0"
-after 3 clicks             button=3  localStorage.count="3"
-after refresh              button=3  localStorage.count="3"
-after +2                   button=5  localStorage.count="5"
-set to bad json            button=5  localStorage.count="{bad json"
-after refresh              button=0  localStorage.count="0"
+export default function App() {
+  const [note, setNote] = useLocalStorage('note', '')
+  return <label>ملحوظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}
 ~~~
 
-- **fresh**: التخزين فاضي، فالقيمة [[0]]، والـ effect كتب [["0"]] على طول.
-- **after refresh**: الـ lazy initializer قرا [["3"]] و [[JSON.parse]] رجّعه [[3]].
-- **after +2**: الزيادتين اتحسبوا (3 لـ 5)، لأن الـ updaters بتتجمع في طابور React، والـ effect كتب النتيجة النهائية مرة.
-- **bad json**: كتبنا [[{bad json]] بإيدنا. بعد الـ refresh، [[JSON.parse]] رمى:
+اكتب وشغّل: موجودة. اتغير سطر واحد في [[App]].
 
-~~~text Chrome
-SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+- **القراية جوه دالة:** [[useState(() => …)]]. React بتناديها في أول رسمة بس. من غير [[() =>]] هتقرا من التخزين مع كل حرف، وترمي النتيجة.
+- **الكتابة في effect:** التخزين برّه React، فبنظبطه بعد الرسم.
+- **JSON:** التخزين نصوص بس.
+
+---
+
+## ٢. المحفوظ مش مضمون
+
+القيمة دي قعدت على جهاز المستخدم شهور. نسخة قديمة من كودك كتبتها، أو هو عدّلها.
+
+### نص بايظ
+
+[[JSON.parse('{بايظ')]] بترمي وقت الرسم، والصفحة كلها تقع. وكل refresh تقع تاني، لأن القيمة لسه هناك. [[try]] والرجوع لـ [[initial]].
+
+### JSON سليم، بشكل غلط
+
+النسخة القديمة حفظت [[{"a":1}]]، والجديدة مستنية array. [[JSON.parse]] مبتشتكيش، و [[list.map]] هي اللي تقع. اللي بينادي يبعت فحص:
+
+~~~js
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
 ~~~
 
-الـ [[catch]] مسكه ورجّع [[0]]، والـ effect كتب [["0"]] فوق القيمة البايظة، فالتخزين اتصلّح لوحده والصفحة موقعتش.
+~~~jsx
+const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+~~~
+
+### التخزين مليان أو ممنوع
+
+[[setItem]] بترمي [[QuotaExceededError]] بعد حوالي ٥ مليون حرف للموقع كله. ولو المستخدم مانع التخزين، حتى قراية [[localStorage]] بترمي [[SecurityError]]. [[try]] حوالين الكتابة كمان: الصفحة تكمّل، والقيمة بس مبتتحفظش.
+
+---
+
+## ٣. تابين مفتوحين
+
+الاستقبال فاتح تابين. غيّر في الأول، والتاني لسه بالقديم: الـ state بتاعته في ذاكرته هو. المتصفح بيبعت للتابات **التانية** حدث اسمه [[storage]]. اسمعه، واقرا من جديد:
+
+~~~react 130 App.jsx
+import { writeFromOtherTab } from './otherTab'
+import { useLocalStorage } from './useLocalStorage'
+
+export default function App() {
+  const [note, setNote] = useLocalStorage('note', '')
+  return (
+    <main>
+      <label>ملحوظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p><button onClick={() => writeFromOtherTab('note', 'سلمى هتتأخر')}>اكتب من تاب تاني</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش: التخزين مليان أو ممنوع')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}
+//// otherTab.js helper
+// الصندوق صفحة واحدة، فده بيعمل اللي تاب تاني كان هيعمله
+export function writeFromOtherTab(key, value) {
+  localStorage.setItem(key, JSON.stringify(value))
+  window.dispatchEvent(new StorageEvent('storage', { key }))
+}
+~~~
+
+[[event.key]] المفتاح اللي اتغير، و [[null]] معناها [[clear()]]: كله اتمسح. جربناه بتابين حقيقيين في Chrome: التاني اتحدّث، ومفيش كتابة رايحة جاية بينهم، لأن كتابة نفس النص مبتبعتش حدث.
+
+دي النسخة الكاملة. خدها معاك.
+
+---
+
+## ٤. إيه اللي ميتحفظش؟
+
+- **توكن أو باسورد:** أي سكربت في الصفحة يقدر يقرا [[localStorage]].
+- **بيانات السيرفر:** هتبقى نسخة قديمة، ومحدش هيقولك. درس «useQuery».
+- **حاجة بتتحسب:** احفظ [[items]]، مش [[total]].
 
 ---
 
 ## الخلاصة
 
-| الحتة | ليه |
-|---|---|
-| [[useState(() => ...)]] | يقرا التخزين مرة واحدة بس |
-| [[JSON.parse]] / [[JSON.stringify]] | localStorage نصوص بس |
-| [[try/catch]] في الاتنين | JSON بايظ، أو تخزين مليان أو مقفول |
-| الكتابة في [[useEffect]] | الـ updaters تشتغل صح، والقيمة النهائية هي اللي تتكتب |
-| [[as const]] | النوع يبقى tuple زي [[useState]] |
+- اقرا في [[useState(() => …)]]، واكتب في effect.
+- [[try]] في الاتنين، وفحص لشكل القيمة.
+- التابات التانية: حدث [[storage]]، ومعاه cleanup.
+- تفضيلات ومسودات بس.
 
-مش للبيانات الحساسة (توكنات الدخول): أي XSS يقدر يقرا localStorage.`,
+---
+
+## للرجوع: تفاصيل
+
+### المفتاح نفسه بيتغير
+
+[[useLocalStorage('draft-' + patientId, '')]]: المريض اتغير، والـ state لسه فيها مسودة اللي قبله، فالـ effect يكتبها تحت المفتاح الجديد. اعمل component جديد لكل مريض: [[<Draft key={patientId} />]]، والقراية تبدأ من الأول.
+
+### على السيرفر
+
+مفيش [[localStorage]] هناك، والقراية وقت الرسم بتطلّع صفحة مختلفة عن المتصفح. React 19.3 زوّدت [[use(browser())]] من [[react-dom]] للـ components دي: درس «hydration mismatch».
+
+### state واحدة من التخزين نفسه
+
+هنا فيه نسختين: الـ state والتخزين، والـ effects بتظبطهم. الدرس الجاي بيقرا من التخزين على طول، من غير نسخة.`,
           lines: [
-            R`hook عام: [[key]] اسم الخانة في [[localStorage]]، و [[initial]] القيمة لو مفيش حاجة محفوظة. و [[<T>]] بيخلي نوع القيمة اللي راجعة هو نوع [[initial]].`,
-            R`[[useState]] بدالة (lazy initializer): React بتنادي الدالة دي في أول render بس، وبعد كده بتتجاهلها. لو كتبت [[useState(readStorage())]] كانت القراية والـ [[JSON.parse]] هيحصلوا مع كل render على الفاضي.`,
-            R`[[try]] لأن الخطوتين اللي جاية ممكن يرموا error: [[localStorage]] ممكن يبقى مقفول (إعدادات خصوصية) أو مش موجود (على السيرفر في SSR)، والنص المحفوظ ممكن يكون مش JSON صحيح.`,
-            R`بيقرا النص المحفوظ تحت [[key]]. [[getItem]] بترجّع [[null]] لو المفتاح مش موجود، ودايمًا بترجّع نص، حتى لو اللي اتحفظ كان رقم.`,
-            R`لو فيه نص، [[JSON.parse]] بيرجّعه القيمة الأصلية (رقم أو object) و [[as T]] بتقول لـ TypeScript نوعها. لو [[null]] (أول زيارة) بناخد [[initial]]. وبنقارن بـ [[!== null]] مش truthiness عشان النص الفاضي يتعامل صح.`,
-            R`لو أي حاجة جوه [[try]] رمت error (JSON بايظ أو التخزين مقفول):`,
-            R`بنرجع للقيمة الافتراضية، فالصفحة تشتغل عادي بدل ما تقع بسبب بيانات قديمة بايظة.`,
-            R`قفلة الـ [[catch]].`,
-            R`قفلة الدالة اللي اتبعتت لـ [[useState]]، وقوس [[useState]] نفسه.`,
-            R`effect بيكتب القيمة في التخزين. بيشتغل بعد أول رسم (فبيكتب القيمة الأولى حتى لو كانت هي الافتراضية)، وبعدين بعد كل تغيير في [[key]] أو [[value]].`,
-            R`[[JSON.stringify]] بيحوّل القيمة لنص عشان [[localStorage]] مبيشيلش غير نصوص. و [[try/catch]] لأن [[setItem]] بترمي لو التخزين مليان (QuotaExceededError) أو مقفول، ومش عايزين ده يوقع الـ component.`,
-            R`الـ deps: لو [[value]] اتغيرت بـ [[setValue]] بيتحفظ، ولو [[key]] اتغير بيتكتب تحت المفتاح الجديد. ولو شيلت [[value]] من هنا، التغييرات مش هتتحفظ خالص.`,
-            R`بيرجّع نفس شكل [[useState]]: [[[value, setValue]]] فاللي بيستخدمه يكتب [[const [theme, setTheme] = useLocalStorage('theme', 'light')]]. و [[as const]] بتخلي TypeScript يفهمها tuple (أول عنصر قيمة وتاني عنصر دالة) بدل array أي عنصر فيها ممكن يبقى أي حاجة من الاتنين.`,
-            R`قفلة [[useLocalStorage]].`,
+            R`هات الاتنين.`,
+            R`القراية في دالة لوحدها.`,
+            R`أي سطر جوه ممكن يرمي.`,
+            R`النص المحفوظ، أو [[null]].`,
+            R`أول زيارة؟ القيمة الابتدائية. غير كده رجّعها لأصلها.`,
+            R`نص بايظ أو تخزين ممنوع.`,
+            R`ابدأ نضيف بدل ما الصفحة تقع.`,
+            R`قفلة [[catch]].`,
+            R`قفلة [[read]].`,
+            R`نفس شكل [[useState]]، ومعاه اسم المفتاح.`,
+            R`القراية مرة واحدة.`,
+            R`بعد الرسم، ظبّط التخزين.`,
+            R`الكتابة كمان بترمي.`,
+            R`القيمة لنص، تحت المفتاح.`,
+            R`مليان أو ممنوع.`,
+            R`الصفحة بتكمّل عادي.`,
+            R`قفلة [[catch]].`,
+            R`مع كل قيمة جديدة.`,
+            R`زي [[useState]] بالظبط.`,
+            R`قفلة الـ hook.`,
+            R`اللي بيستخدمه.`,
+            R`الفرق كلمة، ومفتاح.`,
+            R`ولا يعرف إن فيه تخزين.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`بعد refresh الرقم فاضل زي ما سبته، وفي Local Storage هتلاقي key [[count]] قيمته الرقم كنص JSON. بعد ما تغيرها لـ [[{bad json]] وتعمل refresh، [[JSON.parse]] بيرمي error، والـ catch بيرجّع القيمة الأولى ([[0]])، والـ effect بيكتب [[0]] فوق القيمة البايظة، فالتخزين اتصلّح لوحده.
+          practice: [
+            { lvl: "سريع", t: R`**يتحفظ في [[localStorage]]، ولا لأ؟** لكل واحدة اختيارك وسبب في جملة. (من قسم ٤)
 
-لو الصفحة وقعت بـ [[SyntaxError: Expected property name or '}' in JSON at position 1]] (رسالة Chrome، وفي متصفحات تانية «Unexpected token»)، الـ try/catch مش حوالين الـ parse. ولو الرقم رجع صفر مع كل refresh من غير ما تبوّظ حاجة، غالبًا بتقرا في effect بعد الرسم بدل الـ lazy initializer، أو الـ key اتغير.`,
-          solCode: R`function ClickCounter() {
-  const [count, setCount] = useLocalStorage('count', 0)
-  return <button onClick={() => setCount(c => c + 1)}>{count}</button>
-}`
+1. الوضع الليلي.
+2. مسودة شكوى طويلة لسه متبعتتش.
+3. توكن الدخول.
+4. قايمة حجوزات النهارده من السيرفر.
+5. إجمالي السلة.
+6. إن المنيو مفتوحة.`,
+              done: R`٦ اختيارات، والخامسة فيها إيه اللي يتحفظ بدالها.`,
+              sol: R`| | | ليه |
+|---|---|---|
+| 1 | آه | تفضيل، وعلى الجهاز ده |
+| 2 | آه | ضياعها بيوجع. وامسحها بعد الإرسال |
+| 3 | لأ | أي سكربت في الصفحة يقراه |
+| 4 | لأ | موظف تاني بيغيّرها، والنسخة عندك تقدم |
+| 5 | لأ | بيتحسب. احفظ الخدمات |
+| 6 | لأ | محدش هيزعل لو قفلت |
+
+**الغلطة الشائعة:** «هيضيع مع الـ refresh» لوحدها مش سبب. السؤال: المستخدم هيضايق؟` },
+            { lvl: "تطبيق", t: R`**[[useLocalStorage]] بيتجاهل الـ [[key]].** خلّيه يفتكر: يقرا أول مرة بس، ويكتب مع كل تغيير، والأرقام ترجع أرقام. [[App.jsx]] زي ما هو. (من قسم ١)`,
+              done: R`اكتب ملحوظة، ودوس «اتنين كمان»، وبعدها «شغّل»: الاتنين موجودين، والعدد 3.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(initial)
+  return [value, setValue]
+}`,
+                checks: [
+                  { say: R`أول زيارة: فاضية، و 1 فرد`, run: R`return $('input').value === '' && text('p').includes('1 فرد')` },
+                  { say: R`الملحوظة موجودة بعد الـ refresh`, run: R`await type('input', 'سلمى'); await remount(); return $('input').value === 'سلمى'` },
+                  { say: R`العدد بيرجع رقم، مش نص`, run: R`await click('button'); await remount(); const a = text('p').includes('3 فرد'); await click('button'); return a && text('p').includes('5 فرد')` },
+                  { say: R`كل قيمة تحت مفتاحها`, run: R`await type('input', 'هبة'); await click('button'); return JSON.parse(localStorage.getItem('note')) === 'هبة' && JSON.parse(localStorage.getItem('people')) === 3` },
+                  { say: R`الكتابة مبتقراش من التخزين تاني`, run: R`const g = localStorage.getItem; let n = 0; localStorage.getItem = k => { n++; return g(k) }; try { await type('input', 'منى'); return $('input').value === 'منى' && JSON.parse(g('note')) === 'منى' && n === 0 } finally { localStorage.getItem = g }` }
+                ],
+                bad: [
+                  { why: "من غير [[JSON]]: العدد بقى نص", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : text
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, value)
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "بيقرا مع كل رسمة", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const text = localStorage.getItem(key)
+  const [value, setValue] = useState(text === null ? initial : JSON.parse(text))
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "بيكتب مرة واحدة بس", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "بيقرا في effect بعد ما كتب الابتدائية", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(initial)
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  useEffect(() => {
+    setValue(JSON.parse(localStorage.getItem(key)))
+  }, [key])
+
+  return [value, setValue]
+}` }
+                ],
+                also: [R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    return JSON.parse(localStorage.getItem(key)) ?? initial
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(readSaved)
+
+  function readSaved() {
+    const text = localStorage.getItem(key)
+    return text ? JSON.parse(text) : initial
+  }
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}
+~~~
+
+- القراية في دالة جوه [[useState]]: قبل أول رسمة، ومرة واحدة.
+- «اتنين كمان» بتبعت updater مرتين وبتزوّد 2، عشان [[setValue]] هي بتاعة React زي ما هي.
+- **الغلطة الشائعة:** القراية في effect. الابتدائية بتتكتب فوق المحفوظ قبل ما تقراه.` },
+            { lvl: "تطبيق", t: R`**الصفحة بتقع عند ناس، وعندك شغالة.** المحفوظ عندهم مرة نص بايظ، ومرة [[{"a":1}]] من نسخة قديمة، وواحد التخزين عنده مليان. صلّح الـ hook، وخلّيه ياخد فحص تالت اختياري، و [[App.jsx]] تبعته. (من قسم ٢)`,
+              done: R`التلات حالات بيبدأوا بـ «0 كشف»، و«ضيف» شغالة. والمحفوظ السليم بيرجع زي ما هو.`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [])
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                checks: [
+                  { say: R`المحفوظ السليم بيرجع`, run: R`localStorage.setItem('visits', '["هبة","منى"]'); await remount(); return text('h3').includes('2') && text('p').includes('منى')` },
+                  { say: R`نص بايظ: بيبدأ فاضي، و«ضيف» شغالة`, run: R`localStorage.setItem('visits', '["هبة"'); await remount(); const a = text('h3').includes('0'); await click('button'); return a && text('h3').includes('1')` },
+                  { say: R`شكل قديم: نفس الكلام`, run: R`localStorage.setItem('visits', '{"a":1}'); await remount(); const a = text('h3').includes('0'); await click('button'); return a && text('p').includes('سلمى')` },
+                  { say: R`التخزين مليان: الصفحة بتكمّل`, run: R`const s = localStorage.setItem; localStorage.setItem = () => { throw new DOMException('full', 'QuotaExceededError') }; try { await click('button'); await click('button'); return text('h3').includes('2') } finally { localStorage.setItem = s }` },
+                  { say: R`التخزين ممنوع من الأول: برضه`, run: R`const g = localStorage.getItem, s = localStorage.setItem, no = () => { throw new DOMException('no', 'SecurityError') }; localStorage.getItem = no; localStorage.setItem = no; try { await remount(); await click('button'); return text('h3').includes('1') } finally { localStorage.getItem = g; localStorage.setItem = s }` }
+                ],
+                bad: [
+                  { why: "[[try]] من غير فحص الشكل", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [])
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "[[try]] في القراية بس", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "بيمسح كل حاجة ويبدأ من جديد", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "الفحص [[typeof]]: الـ object بيعدّي", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], v => typeof v === 'object')
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` }
+                ],
+                also: [R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], v => Array.isArray(v) && v.every(x => typeof x === 'string'))
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // الصفحة تكمّل من غير حفظ
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}`]
+              },
+              sol: R`~~~react 140 الحل App.jsx
+import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}
+~~~
+
+- كل اللي بيلمس التخزين جوه [[try]]: القراية، والتحويل، والكتابة.
+- الفحص عند اللي بينادي، لأنه هو اللي يعرف القيمة شكلها إيه.
+- **الغلطة الشائعة:** [[typeof value === 'object']]. الـ array و [[{}]] و [[null]] التلاتة [['object']].
+- عشان تتأكد بنفسك: DevTools، تاب Application، Local Storage. غيّر القيمة واعمل refresh.` },
+            { lvl: "تطبيق", t: R`**التاب التاني نايم.** الحفظ شغال، بس تغيير من تاب تاني مبيوصلش. زوّد الاشتراك في [[useLocalStorage]]: كل قيمة تسمع لمفتاحها بس، و [[clear()]] ترجّع الابتدائية. افتح الصفحة في تابين عندك لو بتجرب برّه الموقع. (من قسم ٣)`,
+              done: R`تاب تاني غيّر [[branch]]: الفرع بيتغير هنا، والملحوظة اللي بتكتبها زي ما هي.`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                checks: [
+                  { say: R`تغيير من تاب تاني بيبان`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('branch', 'ورد')); return text('h3').includes('ورد')` },
+                  { say: R`والملحوظة هنا متلمستش`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await type('input', 'سلمى'); await go(() => tab('branch', 'خطوة')); return text('h3').includes('خطوة') && $('input').value === 'سلمى'` },
+                  { say: R`مفتاح ميخصناش مبيرسمش حاجة`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('note', 'م')); const a = renders('Desk'); await go(() => tab('theme', 'dark')); return $('input').value === 'م' && renders('Desk') === a` },
+                  { say: R`[[clear()]] بترجّع الابتدائية`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('branch', 'ورد')); const a = text('h3'); await go(() => { localStorage.clear(); window.dispatchEvent(new StorageEvent('storage', { key: null })) }); return a.includes('ورد') && text('h3').includes('النخيل')` },
+                  { say: R`التغيير من هنا لسه بيتحفظ`, run: R`await click('button'); await remount(); return text('h3').includes('ورد')` },
+                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') open.add(f); return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await click('button'); const m = open.size; await unmount(); return n > 0 && m === n && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
+                ],
+                bad: [
+                  { why: "أي مفتاح بياخد القيمة الجديدة", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    setValue(JSON.parse(localStorage.getItem(event.key)) ?? initial)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "نسي [[clear()]]", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key === key) setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "من غير cleanup", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "بيبص كل ثانية بدل ما يسمع", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  useEffect(() => {
+    const id = setInterval(() => setValue(read(key, initial, isValid)), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return [value, setValue]
+}` }
+                ],
+                also: [R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  useEffect(() => {
+    function handle(event) {
+      if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    }
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [key, initial])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key === key || event.key === null) setValue(event.newValue === null ? read(key, initial, isValid) : JSON.parse(event.newValue))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}`]
+              },
+              sol: R`~~~react 140 الحل App.jsx
+import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}
+~~~
+
+- الحدث بيوصل للتابات التانية بس، فالتاب اللي كتب مبيسمعش نفسه.
+- [[event.key]] هو اللي بيخلّي تغيير الفرع ميمسحش ملحوظة بتتكتب دلوقتي.
+- **الغلطة الشائعة:** تبص على التخزين كل ثانية. شغل على الفاضي، والتغيير بيوصل متأخر.` },
+            { lvl: "تحدي", t: R`**ملحوظة سلمى راحت لكريم.** اكتب لسلمى، ودوس «كريم»: نفس الكلام عنده، ومحفوظ تحت اسمه. كل مريض له مسودة، والرجوع ليه يلاقيها. وبعد «احفظ» المسودة تفضى. متغيّرش [[useLocalStorage.js]]. (من للرجوع: المفتاح نفسه بيتغير)`,
+              done: R`سلمى «ضرس»، وكريم فاضي. اكتب لكريم، وارجع لسلمى: «ضرس». وبعد «شغّل» الاتنين موجودين.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [text, setText] = useLocalStorage('draft-' + patientId, '')
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      <Draft patientId={id} onSent={setSent} />
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                checks: [
+                  { say: R`كريم بيبدأ فاضي`, run: R`await type('input', 'ضرس'); await click($$('button')[1]); return $('input').value === ''` },
+                  { say: R`والرجوع لسلمى بيلاقي مسودتها`, run: R`await type('input', 'ضرس'); await click($$('button')[1]); await type('input', 'تنضيف'); await click($$('button')[0]); const a = $('input').value; await click($$('button')[1]); return a === 'ضرس' && $('input').value === 'تنضيف'` },
+                  { say: R`المحفوظ: كل واحدة تحت مفتاحها`, run: R`await type('input', 'ضرس'); await click($$('button')[1]); await type('input', 'تنضيف'); const g = i => JSON.parse(localStorage.getItem('draft-' + i)); return g(1) === 'ضرس' && g(2) === 'تنضيف'` },
+                  { say: R`بعد الـ refresh الاتنين موجودين`, run: R`await type('input', 'ضرس'); await click($$('button')[1]); await type('input', 'تنضيف'); await remount(); const a = $('input').value; await click($$('button')[1]); return a === 'ضرس' && $('input').value === 'تنضيف'` },
+                  { say: R`«احفظ» بيبعت، ويفضّي مسودته بس`, run: R`await type('input', 'ضرس'); await click($$('button')[1]); await type('input', 'تنضيف'); await click($$('button')[2]); const a = $('input').value === '' && text('#sent').includes('تنضيف'); await click($$('button')[0]); return a && $('input').value === 'ضرس'` }
+                ],
+                bad: [
+                  { why: "بيفضّي الخانة مع التبديل: مسودة كريم راحت", code: R`import { useEffect, useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [text, setText] = useLocalStorage('draft-' + patientId, '')
+
+  useEffect(() => {
+    setText('')
+  }, [patientId, setText])
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      <Draft patientId={id} onSent={setSent} />
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "مفتاح واحد للاتنين", code: R`import { useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [text, setText] = useLocalStorage('draft', '')
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      <Draft patientId={id} onSent={setSent} />
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "كتابة المسودة عند كريم بتمسح سلمى", code: R`import { useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [text, setText] = useLocalStorage('draft-' + (patientId > 1 ? 1 : 2), '')
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      <Draft patientId={id} onSent={setSent} />
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [drafts, setDrafts] = useLocalStorage('drafts', {})
+  const text = drafts[patientId] ?? ''
+  const setText = next => {
+    setDrafts({ ...drafts, [patientId]: next })
+    localStorage.setItem('draft-' + patientId, JSON.stringify(next))
+  }
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      <Draft key={id} patientId={id} onSent={setSent} />
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                  R`import { useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [text, setText] = useLocalStorage('draft-' + patientId, '')
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      {patients.map(p => p.id === id && <Draft key={p.id} patientId={p.id} onSent={setSent} />)}
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useState } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Draft({ patientId, onSent }) {
+  const [text, setText] = useLocalStorage('draft-' + patientId, '')
+
+  function handleSend() {
+    onSent(text)
+    setText('')
+  }
+
+  return (
+    <p>
+      <input aria-label="ملحوظة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button disabled={text === ''} onClick={handleSend}>احفظ</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [sent, setSent] = useState('')
+
+  return (
+    <main>
+      {patients.map(p => (
+        <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>
+      ))}
+      <Draft key={id} patientId={id} onSent={setSent} />
+      <p id="sent">{sent && 'اتبعت: ' + sent}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value])
+
+  return [value, setValue]
+}
+~~~
+
+سطر واحد: [[key={id}]]. مريض جديد، component جديد، والـ hook يقرا مفتاحه من الأول.
+
+من غيره: [[patientId]] اتغير، والـ state لسه «ضرس». الـ effect شاف مفتاح جديد، فكتب «ضرس» تحت [[draft-2]]، ومسح اللي كان محفوظ لكريم.
+
+**الغلطة الشائعة:** effect بيفضّي الخانة مع التبديل. المسودة نفسها بتتمسح من التخزين بعدها.` }
+          ],
+          sol: R`بعد «شغّل» لسه 4. ومع [[{بايظ]] هتشوف 1: [[JSON.parse]] رمت، و [[catch]] رجّعت الابتدائية، والـ effect كتب [[1]] مكان البايظ. شيل السطر بعدها، وإلا هيبوّظها مع كل تشغيل.`,
+          ref: [{ t: "React: Reusing Logic with Custom Hooks", url: "https://react.dev/learn/reusing-logic-with-custom-hooks" }, { t: "React: useState (Avoiding recreating the initial state)", url: "https://react.dev/reference/react/useState#avoiding-recreating-the-initial-state" }, { t: "MDN: storage event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event" }, { t: "MDN: Storage quotas", url: "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" }]
         }
       ]
     }
