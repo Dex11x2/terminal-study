@@ -2491,276 +2491,1187 @@ it('«شيل» بيشيل منى', async () => {
         {
           cmd: "textarea بتاكل الـ Enter والمسافات",
           title: R`خانة «سطر لكل عنصر» بتاكل الـ Enter والمسافات، والاختبار بيقول إنها شغالة`,
-          pre: ["react/controlled input", "react/derived state"],
-          learn: R`تعمل خانة قايمة بتتكتب فيها براحتك وتتحفظ نضيفة، وتعرف ليه [[fill]] في الاختبار بيعدّي على خانة محدش يقدر يكتب فيها.`,
-          out: R`نفس الخانة: [[fill]] بيدّي سطرين سليمين، والكيبورد بيدّي [[2eggsmilk]].`,
-          desc: R`فورم وصفات، وخانة المكوّنات: «كل مكوّن في سطر». اختبار Playwright أخضر من أول يوم. أول واحد جرّب يضيف وصفة كتب [[2 eggs]]، وداس Enter، وكتب [[milk]]. اللي ظهر قدامه: [[2eggsmilk]].
-
-مفيش خطأ في الـ Console. الخانة بتمسح المسافة والـ Enter وانت بتدوسهم.`,
+          pre: [{ to: "react/controlled input", why: R`[[value]] و [[onChange]]` }, { to: "react/derived state", why: R`خزّن الأصل واحسب الباقي` }, { to: "react/Vitest + Testing Library", why: R`[[user.type]] و [[fireEvent]]` }],
+          learn: R`تعمل خانة قايمة بتتكتب فيها براحتك وتتحفظ نضيفة، وتعرف ليه المؤشر بينط لآخر الخانة، وتكتب الاختبار اللي بيمسك الاتنين.`,
+          out: R`اختبارين على نفس الخانة: واحد أخضر وبيكدب، وواحد أحمر وبيطبع [[2eggsmilk]]. وبعد التصليح الاتنين خضر.`,
+          desc: R`فورم وصفات فيه خانة المكوّنات: «كل مكوّن في سطر». الاختبار أخضر من أول يوم. وأول واحد جرّب يضيف وصفة كتب [[2 eggs]] وداس Enter وكتب [[milk]]، وطلعله [[2eggsmilk]]. مفيش خطأ في الـ Console. هنا هتعرف ليه الخانة بتمسح اللي بتكتبه، وتصلّحها، وتصلّح الاختبار اللي عدّاها.`,
           example: R`<textarea
-  value={lines.join("\n")}
-  onChange={(e) => onChange(e.target.value.split("\n"))}
-/>`,
-          try: R`في أي فورم عندك فيه [[trim()]] أو [[filter(Boolean)]] أو تنسيق رقم جوه [[onChange]]: اكتب بالكيبورد حرف حرف، وفي النص مسافة وسطر فاضي. اللي كتبته هو اللي ظهر؟`,
+  value={text}
+  onChange={(e) => setText(e.target.value)}
+/>
+<p>عدد المكوّنات: {cleanLines(text).length}</p>`,
+          lines: [
+            R`خانة بكذا سطر. في React النص بييجي في [[value]]، مش بين الوسمين زي HTML.`,
+            R`اللي في الخانة هو اللي في الـ state بالحرف.`,
+            R`خزّن اللي اتكتب زي ما هو. من غير [[trim]] ومن غير تقسيم.`,
+            R`في JSX الـ textarea بتتقفل كده.`,
+            R`القايمة النضيفة بتتحسب من النص مع كل رسمة، ومش متخزنة.`
+          ],
+          try: R`في صندوق المشكلة، خلّي [[onChange]] كده: [[onChange={(e) => setLines(e.target.value.split('\n'))}]]. اكتب المكوّنين. الخانة بقت سليمة؟ دوس «احفظ» وبص على اللي وصل.`,
+          sol: R`الخانة سليمة: [[split]] و [[join]] بيرجّعوا نفس النص بالحرف. بس اللي اتحفظ فيه السطر الفاضي والمسافات، لأن محدش نضّف. فالتنضيف لازم يحصل، بس وقت الحفظ. وده قسم «الحل».`,
           flag: "script",
           deep: {
-            why: R`الـ controlled input قيمته بترجع من الـ state مع كل حرف. فأي تنضيف في [[onChange]] مش بيحصل «بعد» الكتابة، بيحصل **في نصها**.`,
-            how: R`وانت بتكتب، النص بيعدّي على حالات ناقصة: سطر لسه فاضي، ومسافة لسه مجاش بعدها حرف. التنضيف شايفهم زبالة وبيشيلهم، و React بترسم الناتج مكان اللي كتبته.
-
-والحل نفس قاعدة السحب والجذب (تاب js): خزّن **المصدر** زي ما اتكتب، واحسب النضيف لما تحتاجه: وقت الحفظ.`,
-            when: R`قوايم سطر بسطر، تاجات بفاصلة، أرقام تليفون، مبالغ بفواصل، أكواد بحروف كبيرة.`,
-            mistakes: R`تختبر بـ [[fill]] بس. تعمل state تانية للنص وتزامنها مع القايمة بـ [[useEffect]]: مصدرين للحقيقة، وواحد هيسبق. وتنسى تنضّف خالص، فيتحفظ سطر فاضي في الآخر.`
+            why: R`خانة controlled قيمتها بترجع من الـ state مع كل حرف. فأي تنضيف في [[onChange]] مش بيحصل بعد الكتابة، بيحصل **في نصها**.`,
+            how: R`React بعد كل [[onChange]] بتقارن الـ [[value]] الجديدة باللي مكتوب في الخانة. لو زي بعض مبتلمسهاش، والمؤشر بيفضل مكانه. ولو مختلفين بتكتب القيمة من جديد فوق اللي كتبته، والمتصفح بينقل المؤشر لآخرها لأن النص كله اتبدّل.`,
+            when: R`قايمة سطر بسطر، تاجات بفاصلة، رقم تليفون، مبلغ بفواصل، كود بحروف كبيرة. أي خانة [[onChange]] بتاعتها بتعمل حاجة غير التخزين.`,
+            mistakes: R`تختبر بـ [[fireEvent.change]] بس (قسم ١). وتخزّن النص والقايمة الاتنين (قسم «الحل»). وتنسى التنضيف خالص، فيتحفظ سطر فاضي.`
           },
-          teach: R`## الخانتين جنب بعض
+          teach: R`## المشكلة: اكتب مكوّنين
 
-~~~js lines.js
-// تنضيف القايمة: بيتنادى وقت الحفظ بس
-export const cleanLines = (lines) => lines.map((line) => line.trim()).filter(Boolean);
-~~~
+اكتب [[2 eggs]]، ودوس Enter، واكتب [[milk]]:
 
-~~~jsx App.jsx
-import { useState } from "react";
-import { createRoot } from "react-dom/client";
-import { cleanLines } from "./lines.js";
+~~~react 210 اكتب مكوّنين App.tsx
+import IngredientsField from './IngredientsField'
 
-function EatsKeys({ lines, onChange }) {
-  return (
-    <textarea
-      id="bad"
-      rows={4}
-      value={lines.join("\n")}
-      onChange={(e) => onChange(cleanLines(e.target.value.split("\n")))}
-    />
-  );
+export default function App() {
+  return <IngredientsField onSave={(lines) => console.log('اتحفظ', lines)} />
 }
+//// IngredientsField.tsx
+import { useState, type SubmitEvent } from 'react'
+import { cleanLines } from './lines'
 
-function KeepsKeys({ lines, onChange }) {
-  return (
-    <textarea
-      id="good"
-      rows={4}
-      value={lines.join("\n")}
-      onChange={(e) => onChange(e.target.value.split("\n"))}
-    />
-  );
-}
+type IngredientsFieldProps = { onSave: (lines: string[]) => void }
 
-function RecipeForm() {
-  const [bad, setBad] = useState([]);
-  const [good, setGood] = useState([]);
-  const [saved, setSaved] = useState("");
+export default function IngredientsField({ onSave }: IngredientsFieldProps) {
+  const [lines, setLines] = useState<string[]>([])
 
-  function save(event) {
-    event.preventDefault();
-    setSaved(JSON.stringify({ bad, good: cleanLines(good) }));
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(lines)
   }
 
   return (
-    <form onSubmit={save}>
-      <label>بتاكل: <EatsKeys lines={bad} onChange={setBad} /></label>
-      <label>سليمة: <KeepsKeys lines={good} onChange={setGood} /></label>
+    <form onSubmit={handleSubmit}>
+      <label>
+        المكوّنات
+        <textarea rows={4} value={lines.join('\n')} onChange={(e) => setLines(cleanLines(e.target.value))} />
+      </label>
       <button>احفظ</button>
-      <output>{saved}</output>
     </form>
-  );
+  )
 }
-
-createRoot(document.querySelector("#root")).render(<RecipeForm />);
+//// lines.ts
+// نص بسطور ← قايمة نضيفة: من غير مسافات في الأطراف ولا سطور فاضية
+export function cleanLines(text: string) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
 ~~~
 
-الفرق بينهم كلمة واحدة في [[onChange]]: الأولى بتنادي [[cleanLines]] مع كل حرف، والتانية بتقسّم بس.
+طلع [[2eggsmilk]]. المسافة والـ Enter بيتمسحوا وانت بتدوسهم.
 
 ---
 
-## التضييق: الخانة شغالة ولا لأ؟
+## ١. اختبارين، وواحد فيهم بيكدب
 
-الاختبار بيقول أيوه واليوزر بيقول لأ. جرّبت الطريقتين على الخانتين:
+حط الملفين في [[react-lab]]، وجنبهم الاختبار:
 
-~~~text
-                      بتاكل                سليمة
-fill("2 eggs\nmilk")  "2 eggs\nmilk"       "2 eggs\nmilk"
-كتابة بالكيبورد       "2eggsmilk"          "2 eggs\nmilk "
+~~~tsx src/IngredientsField.test.tsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import IngredientsField from './IngredientsField'
+
+it('القيمة كلها مرة واحدة', () => {
+  render(<IngredientsField onSave={() => {}} />)
+  const box = screen.getByLabelText('المكوّنات')
+
+  fireEvent.change(box, { target: { value: '2 eggs\nmilk' } })
+
+  expect(box).toHaveValue('2 eggs\nmilk')
+})
+
+it('حرف حرف', async () => {
+  const user = userEvent.setup()
+  render(<IngredientsField onSave={() => {}} />)
+  const box = screen.getByLabelText('المكوّنات')
+
+  await user.type(box, '2 eggs{Enter}milk')
+
+  expect(box).toHaveValue('2 eggs\nmilk')
+})
 ~~~
 
-[[fill]] بيحط النص كله مرة واحدة، فـ [[onChange]] بيتنادى **مرة** على نص كامل ونضيف. الكيبورد بيناديها ١٢ مرة، وكل مرة النص ناقص:
+~~~text npm test
+ ✓ القيمة كلها مرة واحدة 66ms
+ × حرف حرف 253ms
 
-| دست | الخانة فيها | بعد [[cleanLines]] |
+Expected the element to have value:
+  2 eggs
+  milk
+Received:
+  2eggsmilk
+~~~
+
+الأول أخضر، ومحدش يعرف يكتب في الخانة. [[fireEvent.change]] حط النص كله مرة واحدة، زي اللي بيلزق. و [[user.type]] كتب زي إنسان، و [[{Enter}]] جواها يعني دوسة Enter.
+
+---
+
+## التضييق: إيه اللي بيحصل مع كل حرف؟
+
+[[onChange]] بتشتغل بعد **كل** حرف، والنص ساعتها ناقص:
+
+| دست | [[e.target.value]] | بعد [[cleanLines]]، وده اللي بيرجع للخانة |
 |---|---|---|
 | [[2]] | [[2]] | [[2]] |
-| مسافة | [[2␣]] | [[2]]، المسافة في الآخر راحت |
+| مسافة | [[2␣]] | [[2]]: مسافة في الآخر، فاتشالت |
 | [[e]] | [[2e]] | [[2e]] |
 | … | | |
-| Enter | [[2eggs⏎]] | [[2eggs]]، السطر الفاضي راح |
+| Enter | [[2eggs⏎]] | [[2eggs]]: سطر فاضي، فاتشال |
 
-مفيش طريقة تكتب بيها مسافة: كل مسافة بتبقى آخر حرف لحظة ما بتتكتب.
+كل مسافة بتبقى آخر حرف لحظة ما بتتكتب، وكل سطر جديد بيبدأ فاضي. فالتنضيف بيشيلهم دايمًا، وانت مش شايفه بيحصل.
+
+واللصق بيعدّي لأن النص بيوصل كامل. عشان كده الخطأ ده بيستخبى: اللي بيجرّب بيلزق، واللي بيستخدم بيكتب.
 
 ---
 
 ## الحل
 
-- الـ state فيها السطور **زي ما اتكتبت**: [[e.target.value.split("\n")]]. و [[join("\n")]] بيرجّع نفس النص بالحرف، فالخانة مبتحسّش بحاجة.
-- [[cleanLines(good)]] في [[save]]، مرة واحدة.
+خزّن النص **زي ما اتكتب**، ونضّف وقت ما تحتاج القايمة. غيّر [[IngredientsField.tsx]]:
 
-~~~text بعد «احفظ»
-{"bad":["2eggsmilk"],"good":["2 eggs","milk"]}
+~~~react 230 اكتب واحفظ App.tsx
+import IngredientsField from './IngredientsField'
+
+export default function App() {
+  return <IngredientsField onSave={(lines) => console.log('اتحفظ', lines)} />
+}
+//// IngredientsField.tsx
+import { useState, type SubmitEvent } from 'react'
+import { cleanLines } from './lines'
+
+type IngredientsFieldProps = { onSave: (lines: string[]) => void }
+
+export default function IngredientsField({ onSave }: IngredientsFieldProps) {
+  const [text, setText] = useState('')
+  const lines = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(lines)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المكوّنات
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المكوّنات: {lines.length}</p>
+      <button>احفظ</button>
+    </form>
+  )
+}
+//// lines.ts
+// نص بسطور ← قايمة نضيفة: من غير مسافات في الأطراف ولا سطور فاضية
+export function cleanLines(text: string) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
 ~~~
 
-المسافة اللي بعد [[milk]] راحت في الحفظ، من غير ما تضايق حد وهو بيكتب.
+~~~text npm test
+ ✓ القيمة كلها مرة واحدة
+ ✓ حرف حرف
+~~~
 
-**ولو عايز تعرض العدد وهو بيكتب** («٣ مكوّنات»)، احسبه: [[cleanLines(lines).length]]. متخزّنوش.
+[[lines]] محسوبة من [[text]]، زي درس «derived state»: مصدر واحد، والعدد والحفظ منه.
 
-**اللي اترفض:** [[useState]] للنص و [[useState]] للقايمة و [[useEffect]] بينهم. شغال، بس لو القايمة اتغيّرت من برّه (زرار «امسح الكل»)، هتلاقي نفسك بتزامن في الاتجاهين.
+**حل بيتكتب كتير، وسيبه:** state للنص و state للقايمة، و [[useEffect]] بتزامنهم ([[useEffect]] بتشغّل كود بعد الرسم، ودرسها «useEffect» جاي). مصدرين لنفس الحاجة، وأول زرار «امسح الكل» هيغيّر واحد وينسى التاني.
 
 ---
 
-## المنع
+## المؤشر بينط لآخر الخانة
 
-اختبار بكيبورد حقيقي لأي خانة فيها منطق في [[onChange]]:
+نفس السبب ليه وش تاني. الخانتين دول فيهم [[save10]]. حط المؤشر في **الأول** واكتب [[x]] في كل واحدة، وبص على الـ Console:
 
-~~~js Playwright
-await page.getByLabel("المكوّنات").click();
-await page.keyboard.type("2 eggs");
-await page.keyboard.press("Enter");
-await page.keyboard.type("milk");
-await expect(page.getByLabel("المكوّنات")).toHaveValue("2 eggs\nmilk");
-~~~
+~~~react 190 اكتب في الأول App.tsx
+import { useState, type ChangeEvent } from 'react'
 
-وفي Testing Library نفس الفرق: [[userEvent.type]] بيكتب حرف حرف، و [[fireEvent.change]] زي [[fill]].`,
-          lines: [
-            R`خانة نص بكذا سطر. قيمتها كلها جاية من الـ props، فهي controlled.`,
-            R`القايمة بتتحوّل لنص، كل عنصر في سطر. لازم ترجّع نفس اللي اتكتب بالحرف.`,
-            R`تقسيم بس. من غير [[trim]] ومن غير [[filter]]: السطر الفاضي ده المستخدم لسه هيكتب فيه.`,
-            R`في React الـ textarea بتتقفل كده، والنص بييجي في [[value]] مش بين الوسمين زي HTML.`,
-          ],
-          sol: R`أشهر واحدة هتلاقيها: خانة سعر فيها [[Number(e.target.value)]] جوه [[onChange]]. اكتب [[12.5]]: لحظة النقطة، [[Number("12.")]] بترجّع [[12]]، والنقطة بتختفي، فبتبقى [[125]].
+export default function App() {
+  const [now, setNow] = useState('save10')
+  const [late, setLate] = useState('save10')
 
-(في [[type="number"]] المتصفح بيداري الحالة دي شوية. في [[type="text"]] بتبان على طول.)
+  function log(input: HTMLInputElement) {
+    console.log('المؤشر بعد الحرف', input.selectionStart)
+    setTimeout(() => console.log('وبعد 200ms', input.selectionStart), 200)
+  }
 
-اتشغّل في React 19.3 مبني بـ esbuild، في Chrome.`,
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** خانة كود خصم: [[onChange={(e) => setCode(e.target.value.trim().toUpperCase())}]]. دي بتكسر الكتابة؟ فكّر في [[trim]] لوحدها و [[toUpperCase]] لوحدها.`, done: R`فرّقت بين الاتنين، وقلت كل واحدة بتضايق إمتى.`, sol: R`كود الخصم مفيهوش مسافات أصلًا، فـ [[trim]] هنا **مبتكسرش**، وبتفيد: اللي نسخ [[" SAVE10"]] من رسالة هيتقبل منه.
+  function writeNow(e: ChangeEvent<HTMLInputElement>) {
+    log(e.target)
+    setNow(e.target.value)
+  }
 
-[[toUpperCase]] مبتضيّعش ولا حرف، فاللي بيكتب من الأول للآخر مش هيحس بحاجة. بس ليها مضايقة تانية: النص اللي راجع غير اللي في الخانة، فالمتصفح بيرمي المؤشر **لآخر الخانة**. كتبت [[save10]]، ورجعت لأولها، وكتبت [[xyz]]:
+  function writeLate(e: ChangeEvent<HTMLInputElement>) {
+    const value = e.target.value
+    log(e.target)
+    setTimeout(() => setLate(value.toUpperCase()), 100)
+  }
 
-~~~text
-متوقع: XYZSAVE10
-طلع:   XSAVE10YZ
-~~~
-
-**القاعدة مش «ممنوع تلمس القيمة»:** اسأل «فيه نص ناقص صحيح، التنضيف ده بيمسحه؟». في الكود لأ. في اسم من كلمتين أيوه: المسافة اللي في النص كانت آخر حرف في لحظة ما.
-
-والأنضف: خزّن اللي اتكتب زي ما هو، و [[style={{ textTransform: "uppercase" }}]] للشكل، و [[trim().toUpperCase()]] وقت الإرسال. المؤشر بيفضل مكانه.` },
-            { lvl: 'تطبيق', t: R`**ابني:** خانة تاجات بفاصلة: «سفر، أكل، تصوير». تحتها الشارات بتظهر وانت بتكتب، والحفظ من غير فراغات ولا تكرار. القارئ ممكن يكتب الفاصلة العربي [[،]] أو الإنجليزي.`, done: R`بتكتب «سفر، أكل» بالكيبورد براحتك، والشارات اتنين، والفاصلة في الآخر مبتعملش شارة فاضية.`, sol: R`~~~jsx Tags.jsx
-import { useState } from "react";
-
-const toTags = (text) => [...new Set(text.split(/[,،]/).map((t) => t.trim()).filter(Boolean))];
-
-export function Tags({ onSave }) {
-  const [text, setText] = useState("");
-  const tags = toTags(text);
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSave(tags); }}>
-      <input aria-label="التاجات" value={text} onChange={(e) => setText(e.target.value)} />
-      {tags.map((tag) => <span key={tag}>{tag}</span>)}
+    <main>
+      <label>
+        على طول <input value={now} onChange={writeNow} />
+      </label>
+      <label>
+        بعد 100ms <input value={late} onChange={writeLate} />
+      </label>
+    </main>
+  )
+}
+~~~
+
+الأولى: [[1]] وبعدها [[1]]. التانية: [[1]] وبعدها [[7]]، يعني آخر الخانة. واكتب فيها [[hello]] بسرعة: حروف بتضيع.
+
+React بعد كل حرف بتكتب الـ [[value]] في الخانة لو مختلفة عن اللي فيها. وقيمة جديدة معناها إن المتصفح نسي المؤشر كان فين. وده بيحصل في [[<input>]] وفي [[<textarea>]]، من ٣ أبواب:
+
+| الباب | مثال | الحل |
+|---|---|---|
+| القيمة اتغيّرت وهي راجعة | [[setCode(e.target.value.toUpperCase())]] | خزّن الخام. الشكل بـ [[textTransform: 'uppercase']]، والتحويل وقت الإرسال |
+| القيمة رجعت متأخر | [[setTimeout]]، أو [[await]] قبل الـ [[set]] | [[setText(e.target.value)]] فورًا، والشغل المتأخر بعدها |
+| الخانة نفسها اتشالت واترسمت تاني | [[key={text}]]، أو component متعرّف جوه component | [[key]] ثابت، والتعريف برّه |
+
+الباب التالت أوضح من اللي قبله: بتكتب حرف واحد، والتركيز بيطلع من الخانة خالص.
+
+عنوان المشكلة دي في وثائق React «caret jumps to the beginning»، يعني لأول الخانة. في Chrome شفناه بينط **للآخر** في البابين الأولانيين.
+
+---
+
+## المنع: سطرين في كل خانة فيها منطق
+
+اكتب حرف حرف، واكتب في الأول:
+
+~~~tsx
+await user.type(box, 'milk')
+await user.type(box, '2 ', { initialSelectionStart: 0 })
+expect(box).toHaveValue('2 milk')
+~~~
+
+[[initialSelectionStart: 0]] بتبدأ الكتابة من أول الخانة. السطور دي بتقع على الأبواب التلاتة، من غير متصفح.
+
+---
+
+## الخلاصة
+
+- [[onChange]] بتخزّن [[e.target.value]] زي ما هو، وفورًا.
+- التنضيف والتحويل بيتحسبوا بعدها: للعرض، أو وقت الحفظ.
+- اختبر الخانة بـ [[user.type]]. لو احتجت تلصق: [[user.click(box)]] وبعدها [[user.paste('…')]].
+
+> اتشغّل على React 19.3.1 و Vitest 5.1.2 و user-event 14.6.15، والمؤشر في Chrome بكيبورد حقيقي.`,
+          practice: [
+            { lvl: "سريع", t: R`**بتاكل ولا بتنطّ؟** ٥ خانات [[type="text"]]، وكل واحدة بـ [[onChange]] مختلف. لكل واحدة: فيه حرف بيضيع وانت بتكتب من الأول للآخر؟ والمؤشر بينط لو كتبت في النص؟ (من التضييق وقسم المؤشر)
+
+| | الخانة | [[onChange]] بتخزّن |
+|---|---|---|
+| ١ | كود خصم | [[e.target.value.trim().toUpperCase()]] |
+| ٢ | سعر | [[Number(e.target.value)]] |
+| ٣ | موبايل | [[e.target.value.replace(/\D/g, '')]] |
+| ٤ | ملحوظة | [[e.target.value.slice(0, 20)]] |
+| ٥ | الاسم | [[e.target.value]] |`,
+              done: R`٥ سطور، وكل «بتاكل» جنبها مثال: كتبت كذا، طلع كذا.`,
+              sol: R`| | بتاكل؟ | بتنط؟ |
+|---|---|---|
+| ١ | المسافة بس، والكود مفيهوش مسافات | أيوه: [[save10]] وفي أوله [[xyz]] طلعت [[XSAVE10YZ]] |
+| ٢ | أيوه: [[12.5]] بتبقى [[125]]. لحظة النقطة [[Number('12.')]] هي 12 | الحروف بتقلب الخانة كلها [[NaN]] |
+| ٣ | اللي مش رقم، وده المقصود | لو كتبت حرف في النص: اترفض، والمؤشر راح للآخر |
+| ٤ | اللي بعد ٢٠ | لو الخانة مليانة وكتبت في الأول: آخر حرف اتشال، والمؤشر راح للآخر |
+| ٥ | لأ | لأ |
+
+فالسؤال مش «ممنوع تلمس القيمة؟». السؤال: **فيه نص ناقص وصحيح، والتحويل ده بيمسحه؟** «12.» ناقص وصحيح. «2 » في اسم من كلمتين كذلك. والمسافة في كود خصم لأ.
+
+**الغلطة الشائعة:** تقول رقم ٣ سليمة خالص. اللي بيصلّح رقم في النص وغلط في حرف، بيكمّل كتابة في آخر الرقم من غير ما ياخد باله. لو التنبيه يكفي، خزّن الخام واكتب جنبه «أرقام بس».` },
+            { lvl: "تطبيق", t: R`**خانة متتكسرش:** أسامي المرافقين، اسم في كل سطر. دلوقتي محدش يعرف يكتب «منى علي» ولا ينزل سطر. صلّح [[CompanionsField.tsx]]: الكتابة براحتك، والعدد من الأسامي النضيفة، و [[onSave]] بيوصلها قايمة من غير مسافات في الأطراف ولا سطور فاضية، و«امسح الكل» بيفضّي الخانة والعدد. (من قسم «الحل» وقسم المؤشر)`,
+              done: R`الشروط كلها ✓. وجرّب بإيدك: اكتب اسمين، وارجع لأول سطر وزوّد كلمة في نصه.`,
+              work: { react: true, h: 230, file: "App.tsx",
+                start: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [names, setNames] = useState<string[]>([])
+  const [count, setCount] = useState(0)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea
+          rows={4}
+          value={names.join('\n')}
+          onChange={(e) => {
+            setNames(cleanLines(e.target.value))
+            setCount(cleanLines(e.target.value).length)
+          }}
+        />
+      </label>
+      <p>عدد المرافقين: {count}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setNames([])}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`كتبت «منى علي» ونزلت سطر وكتبت «عمر» حرف حرف: كل اللي اتكتب ظهر`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('textarea'); if (!b) return false; await type1(b, 'منى علي\nعمر'); return $('textarea').value === 'منى علي\nعمر'` },
+                  { say: R`رجعت لأول الخانة وكتبت «د. »: اتكتبت في الأول، والمؤشر فضل مكانه`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; let b = $('textarea'); if (!b) return false; await type1(b, 'منى'); b = $('textarea'); await type1(b, 'د. ', 0); await wait(150); b = $('textarea'); return b.value === 'د. منى' && b.selectionStart === 3` },
+                  { say: R`العدد على الشاشة من الأسامي بس: السطور الفاضية متتعدّش`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const n = () => (text().match(/عدد المرافقين:\s*(\d+)/) || [])[1]; const b = $('textarea'); if (!b) return false; await type1(b, 'منى\n\n  \nعمر\n'); await wait(150); return n() === '2'` },
+                  { say: R`«احفظ» بيوصل [[onSave]] القايمة نضيفة`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const got = []; const d = await render('CompanionsField', { onSave: l => got.push(l) }); const b = d.querySelector('textarea'); if (!b) return false; await type1(b, ' منى علي \n\nعمر \n'); await wait(150); await submit(d.querySelector('form')); return JSON.stringify(got) === JSON.stringify([['منى علي', 'عمر']])` },
+                  { say: R`«امسح الكل»: الخانة فاضية والعدد 0، وتقدر تكتب تاني`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const n = () => (text().match(/عدد المرافقين:\s*(\d+)/) || [])[1]; const b = $('textarea'); const x = $$('button').find(b => b.textContent.includes('امسح')); if (!b || !x) return false; await type1(b, 'منى'); await wait(150); await click(x); await wait(150); const empty = $('textarea').value === '' && n() === '0'; await type1($('textarea'), 'عمر'); await wait(150); return empty && $('textarea').value === 'عمر' && n() === '1'` }
+                ],
+                bad: [
+                  { why: "تنضيف أخف في onChange: trim لوحدها لسه بتاكل المسافة والسطر", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value.trim())} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` },
+                  { why: "تقسيم بس والحفظ من غير تنضيف: السطر الفاضي اتعدّ واتحفظ", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = text.split('\n')
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` },
+                  { why: "العدد state لوحده: «امسح الكل» نسيه", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+  const [count, setCount] = useState(0)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => { setText(e.target.value); setCount(cleanLines(e.target.value).length) }} />
+      </label>
+      <p>عدد المرافقين: {count}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` },
+                  { why: "التنضيف بعد انتظار: الكتابة بترجع نضيفة والمؤشر بينط", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => { const value = e.target.value; setText(value); setTimeout(() => setText(cleanLines(value).join('\n')), 100) }} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` },
+                  { why: "key بتتغير مع كل حرف: الخانة بتتشال وتترسم", code: R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea key={text} rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}` }
+                ],
+                also: [R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [lines, setLines] = useState<string[]>([''])
+  const names = lines.map((line) => line.trim()).filter((line) => line !== '')
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={lines.join('\n')} onChange={(e) => setLines(e.target.value.split('\n'))} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setLines([''])}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}`,
+                  R`import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(cleanLines(text))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => { setText('') }}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل App.tsx
+import CompanionsField from './CompanionsField'
+
+export default function App() {
+  return <CompanionsField onSave={(names) => console.log('اتحفظ', names)} />
+}
+//// CompanionsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+const cleanLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export default function CompanionsField({ onSave }: { onSave: (names: string[]) => void }) {
+  const [text, setText] = useState('')
+  const names = cleanLines(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(names)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        المرافقين
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p>عدد المرافقين: {names.length}</p>
+      <button>احفظ</button>
+      <button type="button" onClick={() => setText('')}>
+        امسح الكل
+      </button>
+    </form>
+  )
+}
+~~~
+
+state واحدة، هي النص اللي اتكتب. و [[names]] بتتحسب منه، والعدد والحفظ من [[names]]. فـ«امسح الكل» سطر واحد، ومفيش حاجة تتنسى.
+
+في البداية كان فيه عيب تاني غير التنضيف: [[count]] state لوحدها، و«امسح الكل» بيفضّي القايمة وينسى العدد.
+
+**الغلطات الشائعة:**
+
+- [[trim()]] لوحدها في [[onChange]]: أخف، وبتاكل نفس الحرفين.
+- تنضّف بـ [[setTimeout]] «لما يخلّص كتابة»: بيقف ثانية يفكّر، فالسطر الجديد بيختفي والمؤشر بينط.
+- عايز الخانة نفسها تبقى نضيفة؟ في [[onBlur]]، لما يخرج منها. التحويل هناك مش بيقطع كتابة حد.` },
+            { lvl: "تطبيق", t: R`**خانة تاجات:** اكتب [[TagsField.tsx]]: خانة اسمها «التاجات»، والفاصلة ممكن تبقى عربي [[،]] أو إنجليزي [[,]]. كل تاج بيظهر تحتها في [[<li>]] وانت بتكتب، من غير فاضي ولا مكرر. و«احفظ» بيبعت القايمة لـ [[onSave]]. (من قسم «الحل»)`,
+              done: R`الشروط كلها ✓. واكتب «سفر، أكل، سفر، »: تاجين بس.`,
+              work: { react: true, h: 200, file: "App.tsx",
+                start: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  return (
+    <form>
+      <label>
+        التاجات <input />
+      </label>
+      <ul></ul>
       <button>احفظ</button>
     </form>
-  );
+  )
+}`,
+                checks: [
+                  { say: R`«سفر، أكل بيت» حرف حرف: الخانة فيها اللي اتكتب بالظبط`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, 'سفر، أكل بيت'); return $('input').value === 'سفر، أكل بيت' && $$('li').length > 0` },
+                  { say: R`كل تاج في [[<li>]]، بالفاصلتين العربي والإنجليزي`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, 'سفر، أكل بيت,تصوير'); return JSON.stringify($$('li').map(l => l.textContent.trim())) === JSON.stringify(['سفر', 'أكل بيت', 'تصوير'])` },
+                  { say: R`مفيش تاج فاضي ولا مكرر`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const b = $('input'); if (!b) return false; await type1(b, 'سفر، ,أكل ,  سفر،، '); return JSON.stringify($$('li').map(l => l.textContent.trim())) === JSON.stringify(['سفر', 'أكل'])` },
+                  { say: R`«احفظ» بيوصل [[onSave]] نفس القايمة، مرة واحدة`, run: R`const type1 = async (b, s, at) => { b.focus(); for (const c of s) { const p = at === undefined ? b.value.length : at; const v = b.value.slice(0, p) + c + b.value.slice(p); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), 'value').set.call(b, v); b.setSelectionRange(p + 1, p + 1); b.dispatchEvent(new InputEvent('input', { bubbles: true, data: c })); await wait(15); if (at !== undefined) at = b.selectionStart } }; const got = []; const d = await render('TagsField', { onSave: l => got.push(l) }); const b = d.querySelector('input'); if (!b) return false; await type1(b, ' سفر ، أكل,سفر,'); await submit(d.querySelector('form')); return JSON.stringify(got) === JSON.stringify([['سفر', 'أكل']])` }
+                ],
+                bad: [
+                  { why: "الـ state هي القايمة، والخانة join: الفاصلة بتتمسح وانت بتكتبها", code: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/).map((part) => part.trim())
+  return [...new Set(parts.filter(Boolean))]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [tags, setTags] = useState<string[]>([])
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={tags.join('، ')} onChange={(e) => setTags(toTags(e.target.value))} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}` },
+                  { why: "الفاصلة الإنجليزي بس", code: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(',').map((part) => part.trim())
+  return [...new Set(parts.filter(Boolean))]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}` },
+                  { why: "من غير Set: تاج مكرر، و React بتشتكي من الـ key", code: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/).map((part) => part.trim())
+  return parts.filter(Boolean)
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}` },
+                  { why: "من غير filter: الفاصلة في الآخر بتعمل تاج فاضي", code: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/).map((part) => part.trim())
+  return [...new Set(parts)]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}` },
+                  { why: "من غير trim: « أكل» غير «أكل»", code: R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/)
+  return [...new Set(parts.filter(Boolean))]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}` }
+                ],
+                also: [R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const tags: string[] = []
+  for (const part of text.replaceAll('،', ',').split(',')) {
+    const tag = part.trim()
+    if (tag && !tags.includes(tag)) tags.push(tag)
+  }
+  return tags
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}`,
+                  R`import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/).map((part) => part.trim())
+  return [...new Set(parts.filter(Boolean))]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}><span>{tag}</span></li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.tsx
+import TagsField from './TagsField'
+
+export default function App() {
+  return <TagsField onSave={(tags) => console.log('اتحفظ', tags)} />
+}
+//// TagsField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function toTags(text: string) {
+  const parts = text.split(/[,،]/).map((part) => part.trim())
+  return [...new Set(parts.filter(Boolean))]
+}
+
+export default function TagsField({ onSave }: { onSave: (tags: string[]) => void }) {
+  const [text, setText] = useState('')
+  const tags = toTags(text)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onSave(tags)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        التاجات <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <ul>
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button>احفظ</button>
+    </form>
+  )
 }
 ~~~
 
-~~~text toTags على حالات صعبة (Node)
-"سفر، أكل" → [ 'سفر', 'أكل' ]
-"سفر، " → [ 'سفر' ]
-"سفر,سفر ، أكل,," → [ 'سفر', 'أكل' ]
-"  " → []
-~~~
+الـ state هي النص، والتاجات بتتحسب منه مع كل رسمة. و [[/[,،]/]] معناها أي واحدة من الفاصلتين، و [[new Set]] بيشيل المكرر، فالـ [[key]] مبتتكررش.
 
-- الـ state هي **النص**، والشارات بتتحسب مع كل render (درس «derived state»).
-- [[[,،]]] في الـ regex: أي واحدة من الفاصلتين.
-- [[new Set]] بيشيل المكرر، ومن غيره الـ [[key]] هيتكرر و React هتشتكي.` },
-            { lvl: 'تحدي', t: R`**لصقة واحدة بدل ٤٠ فورم:** أخصائية عندها استبيان ٤٠ سؤال في ورقة. اكتب [[parseQuestions(text)]]: السطر العادي سؤال، واللي يبدأ بـ [[-]] اختيار للي فوقه، و [[= 3]] في آخره درجته. الترقيم في أول السؤال بيتشال، والأرقام ممكن تبقى عربي. وخد بالك: «أقل من ٥ ساعات» تفضل زي ما هي.`, done: R`السؤالين طلعوا بدرجاتهم، والأخطاء بتقول رقم السطر.`, sol: R`~~~js parse.js
-const NUMBERING = /^[\d٠-٩۰-۹]+\s*[-.)]\s*/;       // "1. " أو "٢- "
-const POINTS = /\s*=\s*([\d٠-٩۰-۹]+)\s*$/;          // "= 3" في آخر السطر
+| اللي اتكتب | التاجات |
+|---|---|
+| [[سفر، أكل]] | سفر، وأكل |
+| [[سفر، ]] | سفر بس |
+| [[سفر,سفر ، أكل,,]] | سفر، وأكل |
 
-const toNumber = (text) => Number(text.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6f0));
+**الغلطة الشائعة:** state للتاجات، و [[value={tags.join('، ')}]]. الفاصلة لحظة ما بتتكتب بعدها فاضي، فبتتشال، ومحدش يوصل للتاج التاني أبدًا.` },
+            { lvl: "تطبيق", t: R`**اكتب الاختبار اللي كان ناقص:** ٣ اختبارات لخانة كود الخصم دي: الكتابة في الأول بتفضل في الأول، والكود بيوصل نضيف وبحروف كبيرة، ومسافات بس مش بتبعت حاجة. (من قسم المنع)
 
-export function parseQuestions(text) {
-  const questions = [];
-  const errors = [];
-  text.split("\n").forEach((raw, i) => {
-    let line = raw.trim();
-    if (!line) return;
-    if (!line.startsWith("-")) {
-      questions.push({ text: line.replace(NUMBERING, ""), options: [] });
-      return;
-    }
-    line = line.slice(1).trim();
-    const question = questions.at(-1);
-    if (!question) return errors.push($__btسطر $__{i + 1}: اختيار من غير سؤال فوقه$__bt);
-    const points = line.match(POINTS);
-    question.options.push({ text: line.replace(POINTS, ""), points: points ? toNumber(points[1]) : 0 });
-  });
-  for (const q of questions) if (q.options.length < 2) errors.push($__bt«$__{q.text}»: محتاج اختيارين على الأقل$__bt);
-  return { questions, errors };
+~~~tsx src/CouponField.tsx
+import { useState, type SubmitEvent } from 'react'
+
+type CouponFieldProps = { onApply: (code: string) => void }
+
+export default function CouponField({ onApply }: CouponFieldProps) {
+  const [text, setText] = useState('')
+
+  function apply(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const code = text.trim().toUpperCase()
+    if (code) onApply(code)
+  }
+
+  return (
+    <form onSubmit={apply}>
+      <label>
+        كود الخصم <input value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <button>طبّق</button>
+    </form>
+  )
 }
 ~~~
 
-~~~js parse-run.mjs
-import { parseQuestions } from "./parse.js";
-const text = $__bt1. بتنام كام ساعة؟
+واكسره بالدور، ورجّعه بعد كل مرة:
+
+| | غيّر | لـ |
+|---|---|---|
+| أ | [[setText(e.target.value)]] | [[setText(e.target.value.toUpperCase())]] |
+| ب | [[text.trim().toUpperCase()]] | [[text.toUpperCase()]] |
+| ج | [[setText(e.target.value)]] | تخزين القيمة في متغير، و [[setTimeout(() => setText(value), 50)]] |
+| د | [[if (code) onApply(code)]] | [[onApply(code)]] |`,
+              done: R`[[Tests  3 passed (3)]] على السليم، وكل كسرة بتوقّع اختبار على الأقل.`,
+              sol: R`~~~tsx src/CouponField.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import CouponField from './CouponField'
+
+it('الكتابة في الأول بتفضل في الأول', async () => {
+  const user = userEvent.setup()
+  render(<CouponField onApply={() => {}} />)
+  const box = screen.getByLabelText('كود الخصم')
+
+  await user.type(box, 'save10')
+  await user.type(box, 'xyz', { initialSelectionStart: 0 })
+
+  expect(box).toHaveValue('xyzsave10')
+})
+
+it('الكود بيوصل من غير مسافات وبحروف كبيرة', async () => {
+  const user = userEvent.setup()
+  const onApply = vi.fn()
+  render(<CouponField onApply={onApply} />)
+
+  await user.type(screen.getByLabelText('كود الخصم'), ' save10 ')
+  await user.click(screen.getByRole('button', { name: 'طبّق' }))
+
+  expect(onApply.mock.calls).toEqual([['SAVE10']])
+})
+
+it('خانة فيها مسافات بس: مفيش كود بيتبعت', async () => {
+  const user = userEvent.setup()
+  const onApply = vi.fn()
+  render(<CouponField onApply={onApply} />)
+
+  await user.type(screen.getByLabelText('كود الخصم'), '   ')
+  await user.click(screen.getByRole('button', { name: 'طبّق' }))
+
+  expect(onApply).not.toHaveBeenCalled()
+})
+~~~
+
+| الكسرة | وقع |
+|---|---|
+| أ | الأول: طلعت [[XSAVE10YZ]] |
+| ب | التاني: وصل [[' SAVE10 ']]. والتالت: المسافات اتبعتت |
+| ج | الأول والتاني: الحروف ضاعت، ووصل [['0']] |
+| د | التالت: [[expected "vi.fn()" to not be called at all]] |
+
+كسرة أ هي المهمة. اللي بيكتب من الأول للآخر مش هيحس بيها، واختبار [[user.type(box, 'save10')]] لوحده بيشوف [[SAVE10]] ويبان إنه مقصود.
+
+**الغلطات الشائعة:**
+
+- [[user.type(box, 'xyz')]] من غير [[initialSelectionStart]]: بيكتب في الآخر، وكسرة أ محدش مسكها.
+- الاختبار التالت من غير دوسة على «طبّق»: أخضر دايمًا، لأن مفيش حاجة حصلت.` },
+            { lvl: "تحدي", t: R`**لصقة واحدة بدل ٤٠ خانة:** استبيان ٤٠ سؤال مكتوب في ورقة. اكتب [[parseQuestions(text)]] في [[src/parse.ts]]: السطر العادي سؤال، واللي بيبدأ بـ [[-]] اختيار للي فوقه، و [[= 3]] في آخره درجته (ومن غيرها 0). ترقيم السؤال بيتشال. والأرقام ممكن تبقى عربي، بس «أقل من ٥ ساعات» تفضل زي ما هي. والاختبار جاهز، ومتغيّرش فيه حاجة:
+
+~~~ts src/parse.test.ts
+import { expect, it } from 'vitest'
+import { parseQuestions } from './parse'
+
+it('سؤالين بدرجاتهم', () => {
+  const text = $__bt1. بتنام كام ساعة؟
 - أقل من ٥ ساعات = 0
 - من 5 لـ 8 = ٣
 
 ٢- بتشرب مية قد إيه؟
 - قليل
-- كتير = 2$__bt;
-console.dir(parseQuestions(text), { depth: null });
-console.log(parseQuestions("- تايه = 1\n٣) سؤال لوحده").errors);
-console.log("٢- بتشرب".replace(/^\d+\s*[-.)]\s*/u, ""), "|", "٢- بتشرب".replace(/^[\d٠-٩۰-۹]+\s*[-.)]\s*/, ""));
-~~~
+- كتير = 2$__bt
 
-~~~text node parse-run.mjs
-{
-  questions: [
-    {
-      text: 'بتنام كام ساعة؟',
-      options: [
-        { text: 'أقل من ٥ ساعات', points: 0 },
-        { text: 'من 5 لـ 8', points: 3 }
-      ]
-    },
-    {
-      text: 'بتشرب مية قد إيه؟',
-      options: [ { text: 'قليل', points: 0 }, { text: 'كتير', points: 2 } ]
+  expect(parseQuestions(text)).toEqual({
+    questions: [
+      {
+        text: 'بتنام كام ساعة؟',
+        options: [
+          { text: 'أقل من ٥ ساعات', points: 0 },
+          { text: 'من 5 لـ 8', points: 3 },
+        ],
+      },
+      {
+        text: 'بتشرب مية قد إيه؟',
+        options: [
+          { text: 'قليل', points: 0 },
+          { text: 'كتير', points: 2 },
+        ],
+      },
+    ],
+    errors: [],
+  })
+})
+
+it('الأخطاء بتقول المكان', () => {
+  expect(parseQuestions('- تايه = 1\n٣) سؤال لوحده').errors).toEqual([
+    'سطر 1: اختيار من غير سؤال فوقه',
+    '«سؤال لوحده»: محتاج اختيارين على الأقل',
+  ])
+})
+~~~`,
+              done: R`[[Tests  2 passed (2)]].`,
+              sol: R`~~~ts src/parse.ts
+export type Option = { text: string; points: number }
+export type Question = { text: string; options: Option[] }
+
+const NUMBERING = /^[\d٠-٩]+\s*[-.)]\s*/ // «1. » أو «٢- »
+const POINTS = /\s*=\s*([\d٠-٩]+)\s*$/ // «= 3» في آخر السطر
+
+const toNumber = (text: string) => Number(text.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d).toString()))
+
+export function parseQuestions(text: string) {
+  const questions: Question[] = []
+  const errors: string[] = []
+
+  text.split('\n').forEach((raw, index) => {
+    const line = raw.trim()
+    if (!line) return
+    if (!line.startsWith('-')) {
+      questions.push({ text: line.replace(NUMBERING, ''), options: [] })
+      return
     }
-  ],
-  errors: []
+
+    const question = questions.at(-1)
+    if (!question) {
+      errors.push('سطر ' + (index + 1) + ': اختيار من غير سؤال فوقه')
+      return
+    }
+    const option = line.slice(1).trim()
+    const points = option.match(POINTS)
+    question.options.push({ text: option.replace(POINTS, ''), points: points ? toNumber(points[1]) : 0 })
+  })
+
+  for (const question of questions) {
+    if (question.options.length < 2) errors.push('«' + question.text + '»: محتاج اختيارين على الأقل')
+  }
+  return { questions, errors }
 }
-[
-  'سطر 1: اختيار من غير سؤال فوقه',
-  '«سؤال لوحده»: محتاج اختيارين على الأقل'
-]
-٢- بتشرب | بتشرب
 ~~~
 
-- **[[\d]] في JavaScript الأرقام الإنجليزي بس**، حتى مع [[u]]. آخر سطر في الناتج بيثبتها: [[٢-]] فضلت مكانها مع [[\d]]، واتشالت مع [[[\d٠-٩۰-۹]]].
-- **التحويل للإنجليزي على الدرجة بس**، بعد ما اتقصّت من السطر. لو حوّلت النص كله الأول، «٥ ساعات» هتبقى «5 ساعات» في السؤال نفسه.
-- الدالة صافية: نص داخل، ونتيجة وأخطاء خارج. فالخانة تفضل بتخزّن النص الخام، والمعاينة تحتها [[parseQuestions(text)]] مع كل render، وزرار الحفظ مقفول طول ما [[errors.length > 0]].
-- وقت الحفظ: ابعت الأسئلة باختياراتها في طلب واحد، والسيرفر يحفظهم في transaction، عشان ميفضلش سؤال من غير اختيارات لو النص التاني وقع.` },
+- [[\d]] في JavaScript الأرقام الإنجليزي بس. فالترقيم [[٢-]] محتاج [[٠-٩]] جنبها جوه الأقواس.
+- التحويل للإنجليزي على الدرجة لوحدها، بعد ما اتقصّت. لو حوّلت النص كله الأول، «٥ ساعات» بتبقى «5 ساعات» في السؤال نفسه، والاختبار الأول بيقع.
+- الدالة صافية: نص داخل، وأسئلة وأخطاء خارج. فالخانة تفضل بتخزّن النص الخام، والمعاينة تحتها [[parseQuestions(text)]]، و«احفظ» مقفول طول ما فيه أخطاء.
+
+**الغلطة الشائعة:** ترمي خطأ عند أول سطر غلط. اللي لزق ٤٠ سؤال عايز يشوف الأخطاء كلها مرة واحدة، وكل واحد برقم سطره.` }
           ],
           ref: [
             { t: "React: <textarea>", url: "https://react.dev/reference/react-dom/components/textarea" },
+            { t: "React: <input>", url: "https://react.dev/reference/react-dom/components/input" },
+            { t: "React: My text area caret jumps to the beginning", url: "https://react.dev/reference/react-dom/components/textarea#my-text-area-caret-jumps-to-the-beginning-on-every-keystroke" },
             { t: "React: Choosing the state structure", url: "https://react.dev/learn/choosing-the-state-structure" },
-            { t: "Playwright: Text input و Type characters", url: "https://playwright.dev/docs/input" },
-            { t: "Testing Library: user-event", url: "https://testing-library.com/docs/user-event/intro" },
+            { t: "user-event: Utility APIs", url: "https://testing-library.com/docs/user-event/utility" }
           ],
           ci: [
             { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const clean = (text) => text.split("\n").map((s) => s.trim()).filter(Boolean).join("\n");
 const type = (onChange) => [..."2 eggs\nmilk"].reduce((shown, key) => onChange(shown + key), "");
 console.log("one go:", JSON.stringify(clean("2 eggs\nmilk")));
 console.log("key by key:", JSON.stringify(type(clean)));
-console.log("raw state:", JSON.stringify(type((text) => text)));`, expect: ["one go: \"2 eggs\\nmilk\"", "key by key: \"2eggsmilk\"", "raw state: \"2 eggs\\nmilk\""] },
-          ],
+console.log("raw state:", JSON.stringify(type((text) => text)));`, expect: ["one go: \"2 eggs\\nmilk\"", "key by key: \"2eggsmilk\"", "raw state: \"2 eggs\\nmilk\""] }
+          ]
         }
       ]
     }
