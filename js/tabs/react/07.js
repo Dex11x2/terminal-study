@@ -4,6 +4,880 @@ MORE("react", [
       t: "refs و effects: لما تتعامل مع حاجة برّه React",
       l: 1,
       n: "هتوصّل React بالمتصفح والشبكة وتقفل اللي فتحته: من غير loops، ولا اشتراكات متسابة، ولا ردود متلخبطة.",
+      pre: [{ to: "js/fetch و AbortController", why: R`[[res.ok]]، والإلغاء بـ [[signal]]` }, { to: "js/event loop", why: R`مين بيشتغل قبل مين` }, { to: "react/derived state", why: R`القيمة المحسوبة مش محتاجة effect` }],
+      goal: [
+        R`تفتكر قيمة من غير رسمة، وتمسك أي عنصر على الصفحة وتقوله يعمل إيه.`,
+        R`تفتح اتصال أو timer أو listener مع الشاشة، وتثبت بالعدّ إنه اتقفل.`,
+        R`تقرا effect وتقول هيشتغل تاني إمتى، وتصلّحه من غير ما تسكّت الـ lint.`,
+        R`تجيب بيانات من سيرفر بطيء، والرد القديم ميكتبش فوق الجديد.`,
+        R`تعرض «بيحمّل» والخطأ و«جرّب تاني»، وكل واحد في وقته.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "break-timer", t: R`تايمر استراحة مبيتأخرش`,
+          what: R`بطاقة لكل دكتور: مدة، و«ابدأ» و«وقّف» و«من الأول»، ورسالة لما تخلص. المطلوب الصعب: لو التاب نام أو الجهاز علّق ٣ ثواني، التايمر ميتأخرش ٣ ثواني. بطاقتين على الصفحة، وكل واحدة لوحدها. من دروس «useRef» و«useEffect» و«dependency array».`,
+          done: R`شغّل البطاقة اللي ١٠ ثواني جنب ساعة موبايلك: بيخلصوا سوا، حتى لو رُحت تاب تاني ورجعت. و«وقّف» ثم «كمّل» بيكمّل من نفس الرقم.`,
+          ext: R`صوت قصير لما تخلص (سببه effect ولا دوسة؟). أو احفظ [[endsAt]] في [[localStorage]]، وخلّي التايمر يكمّل بعد Refresh.`,
+          sol: R`**الشكل النهائي.** شغّل د. سامي، ووقّفه، وكمّل:
+
+~~~react 330 App.tsx
+import BreakTimer from './BreakTimer'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>استراحات الدكاترة</h1>
+      <div className="timers">
+        <BreakTimer name="د. هالة" seconds={900} />
+        <BreakTimer name="د. سامي" seconds={10} />
+      </div>
+    </main>
+  )
+}
+//// BreakTimer.tsx
+import { useEffect, useState } from 'react'
+import { clock } from './clock'
+
+export default function BreakTimer({ name, seconds }: { name: string; seconds: number }) {
+  const full = seconds * 1000
+  const [left, setLeft] = useState(full) // فاضل كام ms في آخر مرة بصّينا
+  const [endsAt, setEndsAt] = useState<number | null>(null) // هتخلص الساعة كام. null: واقف
+
+  useEffect(() => {
+    if (endsAt === null) return
+    const timer = setInterval(() => {
+      const rest = Math.max(0, endsAt - Date.now())
+      setLeft(rest)
+      if (rest === 0) setEndsAt(null)
+    }, 200)
+    return () => clearInterval(timer)
+  }, [endsAt])
+
+  function handlePause() {
+    if (endsAt === null) return
+    setLeft(Math.max(0, endsAt - Date.now()))
+    setEndsAt(null)
+  }
+
+  function handleReset() {
+    setLeft(full)
+    setEndsAt(null)
+  }
+
+  const isRunning = endsAt !== null
+  const isDone = left === 0
+  return (
+    <section className={isDone ? 'timer done' : 'timer'} aria-label={'استراحة ' + name}>
+      <h2>{name}</h2>
+      <p className="left" role="timer">
+        {clock(left)}
+      </p>
+      <p role="status">{isDone ? 'الاستراحة خلصت' : ''}</p>
+      <div className="buttons">
+        <button className="button strong" disabled={isRunning || isDone} onClick={() => setEndsAt(Date.now() + left)}>
+          {left < full && !isDone ? 'كمّل' : 'ابدأ'}
+        </button>
+        <button className="button" disabled={!isRunning} onClick={handlePause}>
+          وقّف
+        </button>
+        <button className="button" disabled={left === full && !isRunning} onClick={handleReset}>
+          من الأول
+        </button>
+      </div>
+    </section>
+  )
+}
+//// clock.ts
+// 61000 → "1:01". بيقرّب لفوق: 0:00 معناها خلصت فعلًا
+export function clock(ms: number) {
+  const seconds = Math.ceil(ms / 1000)
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 620px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; color: #17323a; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.timers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px; }
+.timer { display: grid; gap: 8px; justify-items: center; text-align: center; border: 2px solid #17323a; border-radius: 40px 40px 14px 14px; padding: 20px 14px; }
+.timer h2 { font-size: 18px; margin: 0; }
+.timer p { margin: 0; min-height: 1.6em; }
+.timer .left { font-size: 46px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; direction: ltr; }
+.timer.done { background: #17323a; color: #ffd479; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+~~~
+
+**ليه كده:**
+
+- **بنخزّن هيخلص الساعة كام، مش عدّى كام.** الـ interval بيسأل الساعة كل ٢٠٠ms ويطرح. لو اتأخر، السؤال الجاي بيجيب الرقم الصح. لو كنا بننقّص واحد كل دقّة، كل دقّة ضاعت كانت هتبقى ثانية زيادة.
+- **[[endsAt]] هي السبب الوحيد للـ timer.** رقم: فيه timer. [[null]]: مفيش. فـ «وقّف» و«من الأول» و«خلصت» كلهم سطر واحد، والـ cleanup بيقفل في كل الحالات، وكمان لو البطاقة خرجت.
+- **[[left]] جنبها** عشان وهو واقف مفيش [[endsAt]] نحسب منها.
+- **[[clock]] بتقرّب لفوق:** أول ما تدوس بيفضل 0:10 ثانية كاملة، و 0:00 معناها خلص فعلًا.
+- **الزراير مقفولة بدل ما تختفي:** دوستين على «ابدأ» مبيعملوش حاجة تانية.
+
+**الغلطات اللي هتقابلك:** [[setLeft(left - 1000)]] جوه الـ interval: بيقف عند أول رقم (قسم «الـ timer اللي واقف على ١»). وتحط [[left]] في الـ array: timer جديد كل ٢٠٠ms.
+
+**اتجرّب** في Chrome مع StrictMode: ضغطتين على «ابدأ»، وبعد 2.1 ثانية 0:08. جمّدنا الصفحة ٣ ثواني، ولما فاقت كانت على 0:05 زي الساعة. وقف ثانية ونص على 0:05 متحركش. و«من الأول» وهو شغال رجّعه 0:10 ووقف. والبطاقة التانية متلمستش. وشكله على 320 و 390 و 1000.` },
+        { lvl: "صغير", dir: "first-error", t: R`المؤشر على أول خانة غلط`,
+          what: R`فورم ملف مريض بـ ٥ خانات. لما تبعته ناقص: كل خانة غلط تقول غلطها، وسطر بيقول فاضل كام، والمؤشر ينزل على **أول** واحدة فيهم بترتيب الشاشة. ولما يتبعت: المؤشر يروح لرسالة النجاح، عشان اللي بيسمع الصفحة يعرف. من درسين «useRef» و«DOM refs».`,
+          done: R`املا الفورم كله من الكيبورد: Enter بيوصّلك كل مرة للخانة اللي بعدها محتاجة شغل، من غير ما تلمس الماوس.`,
+          ext: R`فوق الفورم قايمة بالغلطات، وكل واحدة زرار بيوديك لخانتها: الـ [[Map]] موجودة أصلًا. أو خلّي الفورم من صفحتين، والغلط في الأولى وإنت في التانية: المؤشر هيروح إزاي لخانة مش مرسومة؟`,
+          sol: R`**الشكل النهائي.** دوس «افتح الملف» على الفاضي، وبعدها اكتب و Enter:
+
+~~~react 560 App.tsx
+import PatientForm from './PatientForm'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>ملف مريض جديد</h1>
+      <PatientForm />
+    </main>
+  )
+}
+//// PatientForm.tsx
+import { useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { fields, type Values } from './fields'
+import Field from './Field'
+
+const empty: Values = Object.fromEntries(fields.map((f) => [f.name, '']))
+
+export default function PatientForm() {
+  const [values, setValues] = useState(empty)
+  const [hasTried, setHasTried] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
+  const inputsRef = useRef(new Map<string, HTMLInputElement>())
+  const doneRef = useRef<HTMLHeadingElement>(null)
+
+  const wrong = fields.filter((f) => f.check(values[f.name]) !== '')
+
+  function handleSubmit(e: SubmitEvent) {
+    e.preventDefault()
+    if (wrong.length > 0) {
+      setHasTried(true)
+      inputsRef.current.get(wrong[0].name)?.focus()
+      return
+    }
+    flushSync(() => setIsSaved(true))
+    doneRef.current?.focus()
+  }
+
+  function handleNew() {
+    setValues(empty)
+    setHasTried(false)
+    flushSync(() => setIsSaved(false))
+    inputsRef.current.get(fields[0].name)?.focus()
+  }
+
+  if (isSaved) {
+    return (
+      <section className="saved">
+        <h2 ref={doneRef} tabIndex={-1}>
+          الملف اتفتح باسم {values.name.trim()}
+        </h2>
+        <button className="button strong" onClick={handleNew}>
+          ملف جديد
+        </button>
+      </section>
+    )
+  }
+
+  return (
+    <form className="form" onSubmit={handleSubmit} noValidate>
+      {fields.map((f) => (
+        <Field
+          key={f.name}
+          label={f.label}
+          type={f.type}
+          value={values[f.name]}
+          error={hasTried ? f.check(values[f.name]) : ''}
+          onChange={(text) => setValues({ ...values, [f.name]: text })}
+          ref={(node) => {
+            const inputs = inputsRef.current
+            if (node) inputs.set(f.name, node)
+            return () => {
+              inputs.delete(f.name)
+            }
+          }}
+        />
+      ))}
+      <p role="status">{hasTried && wrong.length > 0 ? 'فاضل ' + wrong.length + ' محتاجين يتصلّحوا' : ''}</p>
+      <button className="button strong">افتح الملف</button>
+    </form>
+  )
+}
+//// Field.tsx
+import { useId, type Ref } from 'react'
+
+type Props = {
+  label: string
+  type: string
+  value: string
+  error: string
+  onChange: (text: string) => void
+  ref: Ref<HTMLInputElement>
+}
+
+export default function Field({ label, type, value, error, onChange, ref }: Props) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        ref={ref}
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error !== ''}
+        aria-describedby={error ? id + '-error' : undefined}
+      />
+      {error && (
+        <p className="error" id={id + '-error'}>
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// fields.ts
+export type Values = Record<string, string>
+
+export type Field = { name: string; label: string; type: string; check: (text: string) => string }
+
+const digits = (text: string) => text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+const need = (what: string) => (text: string) => (text.trim() === '' ? 'اكتب ' + what : '')
+
+// الترتيب هنا هو ترتيب الشاشة، وهو اللي بيقول مين «أول» غلطة
+export const fields: Field[] = [
+  { name: 'name', label: 'الاسم', type: 'text', check: need('الاسم') },
+  {
+    name: 'phone',
+    label: 'الموبايل',
+    type: 'tel',
+    check: (text) => (/^01\d{9}$/.test(digits(text.trim())) ? '' : 'رقم من 11 رقم أوله 01'),
+  },
+  {
+    name: 'birth',
+    label: 'سنة الميلاد',
+    type: 'text',
+    check: (text) => (/^(19|20)\d\d$/.test(digits(text.trim())) ? '' : 'سنة من 4 أرقام، زي 1990'),
+  },
+  { name: 'address', label: 'العنوان', type: 'text', check: need('العنوان') },
+  { name: 'doctor', label: 'الدكتور', type: 'text', check: need('اسم الدكتور') },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; color: #17323a; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 700; }
+.field input { width: 100%; border: 1px solid #b9a77f; border-radius: 8px; background: #fff; padding: 9px 12px; }
+.field input[aria-invalid='true'] { border: 2px solid #a3261b; background: #fdf1ee; }
+.error { margin: 0; color: #a3261b; }
+.form > p { margin: 0; min-height: 1.6em; }
+.saved { display: grid; gap: 14px; justify-items: start; border-inline-start: 8px solid #2c6e49; background: #eef6f0; padding: 20px; }
+.saved h2 { margin: 0; font-size: 20px; }
+~~~
+
+**ليه كده:**
+
+- **[[fields]] قايمة واحدة** فيها الترتيب والكلام والفحص. الشاشة بتترسم منها، و«أول غلطة» هي [[wrong[0] ]]. غيّر الترتيب، والمؤشر يمشي معاه.
+- **[[Map]] بالاسم:** ref لكل خانة من غير ٥ [[useRef]]. و [[Field]] بياخد [[ref]] زي أي prop ويحطها على الـ [[<input>]].
+- **مفيش [[flushSync]] مع الغلط:** الخانة كانت موجودة قبل الضغطة. ومع النجاح لازم: العنوان لسه هيتعمل.
+- **[[tabIndex={-1}]]** بتخلّي العنوان يقبل [[focus]] من الكود، ومبتدخّلوش في لفّة الـ Tab.
+- **الغلطات بتتحسب،** و [[hasTried]] بتقول نعرضها إمتى. فأول ما الخانة تتصلّح رسالتها بتختفي لوحدها.
+- **[[digits]]** بتقبل ٠١٠ و 010.
+
+**الغلطات اللي هتقابلك:** [[document.querySelector('[aria-invalid=true]')]] بعد [[setHasTried]]: الصفحة لسه قديمة، فأول مرة مبيلاقيش حد. و cleanup بيرجّع [[inputs.delete(…)]] مباشرة: TypeScript بيرفض لأنها بترجّع boolean، فحطها بين [[{ }]].
+
+**اتجرّب** في Chrome بالكيبورد بس: فاضي راح للاسم، وبعدها الموبايل (بأرقام عربي)، وبعدها السنة ورفض «90»، لحد الدكتور. رجعنا مسحنا الاسم، فالمؤشر رجع له. اسم ٤٠ حرف من غير مسافة على 390 و 320 من غير scroll بالعرض، ودوستين على الزرارين.` },
+        { lvl: "متوسط", dir: "call-log", t: R`كشف نداءات بيجري لوحده`,
+          what: R`نداء جديد كل ثانية ونص. لو إنت واقف عند آخر سطر، الكشف ينزل معاه. لو طالع تقرا حاجة قديمة، ميشدّكش: زرار يقول «3 جديد تحت». و«اتنادى؟» بيوصّلك لآخر نداء على رقم. وفيه «وقّف الكشف»، والصفحة لما تتقفل متسيبش حاجة شغالة. من دروس «DOM refs» و«useEffect».`,
+          done: R`سيبه ١٠ نداءات: إنت دايمًا عند الأخير. اطلع فوق واستنى نداءين: مكانك متحركش والزرار بيقول 2. دوسه: نزلت واختفى.`,
+          ext: R`سيب آخر ٥٠ نداء بس. لما أول سطر يتشال وإنت طالع فوق، اللي بتقراه بينط: هتصلّحه بـ [[scrollTop]] إزاي؟ أو فلتر بالغرفة.`,
+          sol: R`**الشكل النهائي.** استنى ٥ نداءات، واطلع لفوق:
+
+~~~react 480 App.tsx
+import { useState } from 'react'
+import CallLog from './CallLog'
+import './App.css'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
+    <main className="page">
+      <h1>كشف النداءات</h1>
+      {isOpen && <CallLog />}
+      <button className="button" onClick={() => setIsOpen(!isOpen)}>
+        {isOpen ? 'اقفل الصفحة' : 'افتح الصفحة'}
+      </button>
+    </main>
+  )
+}
+//// CallLog.tsx
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { listenToCalls, type Call } from './calls'
+
+const isAtEnd = (list: HTMLElement) => list.scrollHeight - list.scrollTop - list.clientHeight < 8
+
+export default function CallLog() {
+  const [calls, setCalls] = useState<Call[]>([])
+  const [isListening, setIsListening] = useState(true)
+  const [unread, setUnread] = useState(0)
+  const [wanted, setWanted] = useState('')
+  const [note, setNote] = useState('')
+  const [found, setFound] = useState(0)
+  const listRef = useRef<HTMLUListElement>(null)
+  const rowsRef = useRef(new Map<number, HTMLLIElement>())
+
+  useEffect(() => {
+    if (!isListening) return
+    return listenToCalls((call) => {
+      const list = listRef.current
+      const wasAtEnd = list !== null && isAtEnd(list)
+      flushSync(() => {
+        setCalls((old) => [...old, call])
+        if (!wasAtEnd) setUnread((n) => n + 1)
+      })
+      if (wasAtEnd) list.scrollTop = list.scrollHeight
+    })
+  }, [isListening])
+
+  function handleNewest() {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
+    setUnread(0)
+  }
+
+  function handleScroll() {
+    if (unread > 0 && listRef.current && isAtEnd(listRef.current)) setUnread(0)
+  }
+
+  function handleFind(e: SubmitEvent) {
+    e.preventDefault()
+    const call = calls.findLast((c) => c.number === Number(wanted))
+    setFound(call ? call.id : 0)
+    setNote(call ? 'آخر نداء على ' + call.number + ': غرفة ' + call.room + '، ' + call.time : 'الرقم ده لسه متنادش')
+    if (call) rowsRef.current.get(call.id)?.scrollIntoView({ block: 'nearest' })
+  }
+
+  return (
+    <section className="log">
+      <div className="bar">
+        <button className="button" onClick={() => setIsListening(!isListening)}>
+          {isListening ? 'وقّف الكشف' : 'كمّل الكشف'}
+        </button>
+        <form onSubmit={handleFind}>
+          <input
+            aria-label="رقم المريض"
+            inputMode="numeric"
+            value={wanted}
+            onChange={(e) => setWanted(e.target.value)}
+          />
+          <button className="button">اتنادى؟</button>
+        </form>
+      </div>
+      <p role="status">{note}</p>
+      <ul ref={listRef} tabIndex={0} aria-label="النداءات" onScroll={handleScroll}>
+        {calls.map((c) => (
+          <li
+            key={c.id}
+            className={c.id === found ? 'found' : undefined}
+            ref={(node) => {
+              const rows = rowsRef.current
+              if (node) rows.set(c.id, node)
+              return () => {
+                rows.delete(c.id)
+              }
+            }}
+          >
+            <b>{c.number}</b> غرفة {c.room} <small>{c.time}</small>
+          </li>
+        ))}
+      </ul>
+      {unread > 0 && (
+        <button className="button strong newest" onClick={handleNewest}>
+          {unread} جديد تحت
+        </button>
+      )}
+    </section>
+  )
+}
+//// calls.ts
+export type Call = { id: number; number: number; room: number; time: string }
+
+let nextId = 1
+let nextNumber = 21
+
+// بيمثّل الموظفين وهم بينادوا: نداء كل ثانية ونص، ومرة من كل ٤ بينادوا تاني على رقم قديم
+export function listenToCalls(onCall: (call: Call) => void) {
+  const timer = setInterval(() => {
+    const id = nextId++
+    const number = id % 4 === 0 ? nextNumber - 2 : nextNumber++
+    onCall({ id, number, room: (id % 3) + 1, time: new Date().toLocaleTimeString('ar-EG-u-nu-latn') })
+  }, 1500)
+  return () => clearInterval(timer)
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 520px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; color: #17323a; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.log { position: relative; display: grid; gap: 8px; margin-bottom: 14px; }
+.log > p { margin: 0; min-height: 1.6em; }
+.bar, .bar form { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar { justify-content: space-between; }
+.bar input { width: 80px; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 10px; }
+.log ul { list-style: none; margin: 0; padding: 0; height: 230px; overflow-y: auto; border-block: 3px solid #17323a; }
+.log li { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid #e6dcc8; }
+.log li b { font-size: 22px; min-width: 2.5em; }
+.log li small { margin-inline-start: auto; color: #47606a; }
+.log li.found { background: #ffe9b8; }
+.newest { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); box-shadow: 0 3px 10px #17323a55; }
+~~~
+
+[[calls.ts]] بيمثّل السيرفر: بيبعت نداء، وبيرجّع دالة توقف. الدالة دي هي اللي الـ effect بيرجّعها زي ما هي.
+
+**ليه الترتيب ده بالظبط:**
+
+1. **[[wasAtEnd]] قبل الإضافة.** بعد ما السطر يتضاف، محدش واقف عند الآخر.
+2. **[[flushSync]]** بترسم السطر الجديد حالًا.
+3. **[[scrollTop = scrollHeight]]** بعدها، على الارتفاع الجديد.
+
+- **الـ effect بيقرا [[isListening]] بس.** النداء بيتضاف بـ [[old => [...old, call] ]]، والقايمة والصفوف من refs. لو كتبت [[[...calls, call] ]]، [[calls]] تدخل الـ array، وكل نداء يقفل الاشتراك ويفتحه.
+- **الصفوف في [[Map]] بالـ id مش بالرقم:** نفس الرقم بيتنادى مرتين، و [[findLast]] بتجيب آخرهم.
+- **[[tabIndex={0}]] على القايمة:** اللي شغال بالكيبورد يعرف ينزل فيها بالأسهم.
+- **هامش ٨ بكسل في [[isAtEnd]]:** مع تكبير الصفحة، [[scrollTop]] بيبقى رقم بكسور، والمساواة بالظبط بتفشل.
+
+**الغلطات اللي هتقابلك:** تنزل دايمًا مع كل نداء: اللي بيقرا بيتشد كل ثانية ونص. وتحسب [[wasAtEnd]] بعد الإضافة: بيطلع [[false]] على طول، والكشف مبينزلش ولا مرة.
+
+**اتجرّب** في Chrome مع StrictMode: ٨ نداءات والمسافة من الآخر صفر. طلعنا بعجلة الماوس، ونداءين جم، والمكان متحركش والزرار «2 جديد تحت». «وقّف» ثانيتين: ولا سطر. وقفلنا الصفحة وعدّينا الـ timers المفتوحة: رجعت لعددها قبل ما تفتح.` },
+        { lvl: "متوسط", dir: "hall-screen", t: R`شاشة الصالة: خط حي مع سيرفر`,
+          what: R`شاشة بتعرض الدور في فرع، والرقم بيتغير لوحده من سيرفر محلي شغال عندك. حالة الخط باينة («متصل»، «مقطوع»)، وتبديل الفرع بيقفل القديم، وإطفاء الشاشة بيقفل كله. السيرفر جاهز وبيطبع كام شاشة مفتوحة: ده الحكم. من دروس «useEffect» و«race condition».`,
+          done: R`بدّل الفرع ٥ مرات واطفي وشغّل: السيرفر بيقول «مفتوح 1» طول ما الشاشة ظاهرة، و«مفتوح 0» وهي مطفية. واقفل السيرفر نفسه بـ Ctrl+C: بعد ١٠ ثواني الشاشة بتقول «مقطوع» ومعاها «وصّل تاني».`,
+          ext: R`خلّي الشاشة توصّل لوحدها بعد القطع: بعد ثانية، وبعدها ٢، وبعدها ٤. أو لوحة فيها الفرعين جنب بعض: السيرفر المفروض يقول «مفتوح 1» لكل فرع.`,
+          sol: R`**الشكل النهائي.** الصندوق ده مفيهوش سيرفر، فالأرقام من بديل صغير لـ [[hall.ts]]. اللي تحته هو اللي هتشغّله:
+
+~~~react 420 App.tsx
+import { useState } from 'react'
+import HallScreen from './HallScreen'
+import './App.css'
+
+const branches = ['طنطا', 'الزقازيق']
+
+export default function App() {
+  const [branch, setBranch] = useState(branches[0])
+  const [isOn, setIsOn] = useState(true)
+  return (
+    <main className="page">
+      <h1>شاشة الصالة</h1>
+      <div className="bar">
+        <label>
+          الفرع{' '}
+          <select value={branch} onChange={(e) => setBranch(e.target.value)}>
+            {branches.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </label>
+        <button className="button" onClick={() => setIsOn(!isOn)}>
+          {isOn ? 'اطفي الشاشة' : 'شغّل الشاشة'}
+        </button>
+      </div>
+      {isOn && <HallScreen key={branch} branch={branch} />}
+    </main>
+  )
+}
+//// HallScreen.tsx
+import { useEffect, useState } from 'react'
+import { openHall, type LineState, type Turn } from './hall'
+
+export default function HallScreen({ branch }: { branch: string }) {
+  const [turn, setTurn] = useState<Turn | null>(null)
+  const [line, setLine] = useState<LineState>('بيوصّل')
+  const [attempt, setAttempt] = useState(1)
+
+  useEffect(() => {
+    return openHall(branch, setTurn, setLine)
+  }, [branch, attempt])
+
+  function handleRetry() {
+    setLine('بيوصّل')
+    setAttempt(attempt + 1)
+  }
+
+  return (
+    <section className="hall" aria-label={'صالة ' + branch}>
+      <p className={line === 'متصل' ? 'line on' : 'line'} role="status">
+        {line}
+      </p>
+      <h2>{branch}</h2>
+      {turn ? (
+        <p className={line === 'متصل' ? 'turn' : 'turn old'}>
+          <b key={turn.number}>{turn.number}</b> غرفة {turn.room}
+        </p>
+      ) : (
+        <p className="turn">…</p>
+      )}
+      {line === 'مقطوع' && (
+        <button className="button strong" onClick={handleRetry}>
+          وصّل تاني
+        </button>
+      )}
+    </section>
+  )
+}
+//// hall.ts helper
+// بديل hall.ts جوه الصفحة دي بس: مفيش سيرفر، فالأرقام من timer
+export type Turn = { number: number; room: number }
+export type LineState = 'بيوصّل' | 'متصل' | 'بيحاول يرجع' | 'مقطوع'
+
+const start: Record<string, number> = { طنطا: 20, الزقازيق: 70 }
+let open = 0
+
+export function openHall(branch: string, onTurn: (turn: Turn) => void, onState: (state: LineState) => void) {
+  let number = start[branch]
+  console.log('شاشة فتحت:', branch, '| مفتوح', ++open)
+  const say = () => onTurn({ number, room: (number % 3) + 1 })
+  const first = setTimeout(() => {
+    onState('متصل')
+    say()
+  }, 400)
+  const timer = setInterval(() => {
+    number += 1
+    say()
+  }, 3000)
+  return () => {
+    clearTimeout(first)
+    clearInterval(timer)
+    console.log('شاشة قفلت:', branch, '| مفتوح', --open)
+  }
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; color: #17323a; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.bar select { border: 1px solid #b9a77f; border-radius: 10px; background: #fff; padding: 6px 10px; }
+.hall { display: grid; gap: 6px; justify-items: center; text-align: center; background: #10262d; color: #fff8e8; border-radius: 10px; border-top: 12px solid #ffc247; padding: 18px 16px 26px; }
+.hall h2, .hall p { margin: 0; }
+.line { justify-self: end; font-size: 14px; background: #7a2d1b; color: #fff; border-radius: 99px; padding: 2px 12px; }
+.line.on { background: #205c3b; }
+.turn { font-size: 24px; min-height: 5.2em; }
+.turn b { display: block; font-size: 88px; line-height: 1.1; color: #ffc247; animation: call 0.5s; }
+.turn.old { opacity: 0.55; }
+@keyframes call { from { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .turn b { animation: none; } }
+~~~
+
+**الجديد هنا اسمه [[EventSource]]:** اتصال المتصفح بيفتحه مرة، والسيرفر يبعت فيه كل ما يكون عنده جديد. كل رسالة سطر [[data: …]] وبعده سطر فاضي، وبتوصلك في [[onmessage]].
+
+~~~js hall-server.mjs
+// سيرفر صغير للتجربة: node hall-server.mjs
+import http from 'node:http'
+
+const halls = {
+  طنطا: { number: 20, room: 1, screens: new Set() },
+  الزقازيق: { number: 70, room: 1, screens: new Set() },
+}
+
+function say(hall, res) {
+  res.write('data: ' + JSON.stringify({ number: hall.number, room: hall.room }) + '\n\n')
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost')
+  const branch = url.searchParams.get('branch') ?? ''
+  const hall = Object.hasOwn(halls, branch) ? halls[branch] : null
+  if (url.pathname !== '/api/hall' || !hall) {
+    res.writeHead(404).end()
+    return
+  }
+
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
+  hall.screens.add(res)
+  say(hall, res)
+  console.log('شاشة فتحت:', branch, '| مفتوح', hall.screens.size)
+
+  res.on('close', () => {
+    hall.screens.delete(res)
+    console.log('شاشة قفلت:', branch, '| مفتوح', hall.screens.size)
+  })
+})
+
+setInterval(() => {
+  for (const hall of Object.values(halls)) {
+    hall.number += 1
+    hall.room = (hall.room % 3) + 1
+    for (const res of hall.screens) say(hall, res)
+  }
+}, 3000)
+
+server.listen(8787, '127.0.0.1', () => console.log('سيرفر الصالة على http://127.0.0.1:8787'))
+~~~
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
+})
+~~~
+
+[[proxy]] بيقول لـ Vite: أي طلب أوله [[/api]] ابعته للسيرفر ده. فالصفحة بتكلم عنوانها هي، ومفيش مشكلة CORS.
+
+~~~ts src/hall.ts
+export type Turn = { number: number; room: number }
+export type LineState = 'بيوصّل' | 'متصل' | 'بيحاول يرجع' | 'مقطوع'
+
+const QUIET_MS = 10_000 // السيرفر بيبعت كل ٣ ثواني. سكت ١٠؟ الخط مات
+
+export function openHall(branch: string, onTurn: (turn: Turn) => void, onState: (state: LineState) => void) {
+  const line = new EventSource('/api/hall?branch=' + encodeURIComponent(branch))
+  let watch = setTimeout(handleSilence, QUIET_MS)
+
+  function handleSilence() {
+    line.close()
+    onState('مقطوع')
+  }
+
+  line.onopen = () => onState('متصل')
+  line.onmessage = (e) => {
+    clearTimeout(watch)
+    watch = setTimeout(handleSilence, QUIET_MS)
+    onTurn(JSON.parse(e.data))
+  }
+  line.onerror = () => onState(line.readyState === EventSource.CLOSED ? 'مقطوع' : 'بيحاول يرجع')
+
+  return () => {
+    clearTimeout(watch)
+    line.close()
+  }
+}
+~~~
+
+**التشغيل** في نافذتين terminal، والاتنين في فولدر المشروع:
+
+~~~powershell
+node hall-server.mjs
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+~~~text نافذة السيرفر: فتحنا الصفحة، وبدّلنا للزقازيق
+سيرفر الصالة على http://127.0.0.1:8787
+شاشة فتحت: طنطا | مفتوح 1
+شاشة قفلت: طنطا | مفتوح 0
+شاشة فتحت: طنطا | مفتوح 1
+شاشة قفلت: طنطا | مفتوح 0
+شاشة فتحت: الزقازيق | مفتوح 1
+شاشة قفلت: الزقازيق | مفتوح 0
+شاشة فتحت: الزقازيق | مفتوح 1
+~~~
+
+كل فرع بيفتح ويقفل ويفتح: StrictMode. اللي يهم آخر سطر.
+
+**ليه كده:**
+
+- **[[openHall]] بترجّع دالة تقفل،** فالـ effect سطر واحد. وكل كلام الشبكة برّه الـ component: عشان كده البديل اللي في الصندوق اتبدّل من غير ما نلمس الشاشة.
+- **[[key={branch}]]** على الشاشة: فرع جديد، شاشة من الأول. من غيرها رقم طنطا هيفضل تحت اسم الزقازيق لحد أول رسالة.
+- **[[QUIET_MS]]:** قفلنا السيرفر والشاشة فضلت كاتبة «متصل» على رقم قديم، لأن الـ proxy بتاع Vite مبلّغش المتصفح. فبدل ما نستنى حد يقول، بنعدّ السكوت: السيرفر بيبعت كل ٣ ثواني، و ١٠ من غير كلام معناها الخط مات.
+- **الرقم القديم بيبهت** مع القطع: المريض لازم يعرف إن ده آخر رقم وصل، مش الدور دلوقتي.
+
+**الغلطات اللي هتقابلك:** تنسى تشغّل السيرفر: «مقطوع» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتكتب العنوان [[http://127.0.0.1:8787]] في [[EventSource]]: CORS. وتحط [[turn]] في الـ array: خط جديد مع كل رقم، والسيرفر هيفضحك.
+
+**اتجرّب** في Chrome مع StrictMode والسيرفر الحقيقي: تبديل، وإطفاء، ودوستين على زرار التشغيل. قفلنا السيرفر: بعد 11 ثانية «مقطوع»، و«وصّل تاني» والسيرفر لسه واقع رجّعت «مقطوع»، ولما قام وصلت. وقفلنا التاب: «مفتوح 0».` },
+        { lvl: "فكرة", dir: "floor-map", t: R`خريطة من «مكتبة» مش React`,
+          what: R`[[FloorMap]] class بيرسم جوه عنصر بتديهوله، ومبيعرفش React: [[new FloorMap(box, places)]] و [[mark(id)]] و [[onPick]] و [[destroy()]]. لفّه في component: دوسة على الخريطة تعلّم في القايمة، ودوسة في القايمة تعلّم على الخريطة، وتبديل الدور يبدّل الخريطة. بنفس الطريقة هتلف أي مكتبة خرايط أو رسوم بعدين. من درسين «DOM refs» و«useEffect».`,
+          done: R`بدّل الدور ١٠ مرات: على الخريطة غرف الدور الحالي بس، والزراير لسه بتعلّم في الاتجاهين.`,
+          ext: R`زوّد [[zoom]] prop، والكيبورد كمان بيغيّره: مين فيهم صاحب القيمة؟ أو جرّب نفس اللفّة على [[<video>]]: [[play()]] و [[pause()]] أوامر برضه.`,
+          sol: R`**الشكل النهائي.** دوس على غرفة هنا أو هنا، وبدّل الدور:
+
+~~~react 480 App.tsx
+import { useState } from 'react'
+import ClinicMap from './ClinicMap'
+import { first, ground } from './places'
+import './App.css'
+
+export default function App() {
+  const [isFirst, setIsFirst] = useState(false)
+  const [picked, setPicked] = useState('')
+  const places = isFirst ? first : ground
+
+  return (
+    <main className="page">
+      <h1>خريطة المركز</h1>
+      <button className="button strong" onClick={() => setIsFirst(!isFirst)}>
+        {isFirst ? 'انزل للأرضي' : 'اطلع للأول'}
+      </button>
+      <div className="floor">
+        <ClinicMap places={places} picked={picked} onPick={setPicked} />
+        <ul>
+          {places.map((p) => (
+            <li key={p.id}>
+              <button className="button" aria-pressed={p.id === picked} onClick={() => setPicked(p.id)}>
+                {p.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p>+ و - من الكيبورد بيقرّبوا ويبعّدوا.</p>
+    </main>
+  )
+}
+//// ClinicMap.tsx
+import { useEffect, useRef } from 'react'
+import { FloorMap, type Place } from './floor-map'
+
+type Props = { places: Place[]; picked: string; onPick: (id: string) => void }
+
+export default function ClinicMap({ places, picked, onPick }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<FloorMap | null>(null)
+
+  useEffect(() => {
+    if (boxRef.current === null) return
+    const map = new FloorMap(boxRef.current, places)
+    mapRef.current = map
+    return () => {
+      map.destroy()
+      mapRef.current = null
+    }
+  }, [places])
+
+  useEffect(() => {
+    if (mapRef.current) mapRef.current.onPick = onPick
+  }, [places, onPick])
+
+  useEffect(() => {
+    mapRef.current?.mark(picked)
+  }, [places, picked])
+
+  return <div className="map" ref={boxRef} />
+}
+//// floor-map.ts
+// «مكتبة» مش React: class بيرسم جوه عنصر، وبياخد أوامر
+export type Place = { id: string; name: string; x: number; y: number }
+
+export class FloorMap {
+  private box: HTMLElement
+  private spots = new Map<string, HTMLButtonElement>()
+  private zoom = 1
+  onPick: (id: string) => void = () => {}
+
+  constructor(box: HTMLElement, places: Place[]) {
+    this.box = box
+    for (const p of places) {
+      const spot = document.createElement('button')
+      spot.type = 'button'
+      spot.className = 'spot'
+      spot.textContent = p.name
+      spot.style.left = p.x + '%'
+      spot.style.top = p.y + '%'
+      spot.addEventListener('click', () => this.onPick(p.id))
+      this.spots.set(p.id, spot)
+      box.append(spot)
+    }
+    window.addEventListener('keydown', this.handleKey)
+  }
+
+  private handleKey = (e: KeyboardEvent) => {
+    if (e.key === '+') this.setZoom(this.zoom + 0.25)
+    if (e.key === '-') this.setZoom(this.zoom - 0.25)
+  }
+
+  setZoom(zoom: number) {
+    this.zoom = Math.min(2, Math.max(1, zoom))
+    this.box.style.setProperty('--zoom', String(this.zoom))
+  }
+
+  mark(id: string) {
+    for (const [key, spot] of this.spots) spot.classList.toggle('on', key === id)
+  }
+
+  destroy() {
+    window.removeEventListener('keydown', this.handleKey)
+    this.box.replaceChildren()
+  }
+}
+//// places.ts
+import type { Place } from './floor-map'
+
+export const ground: Place[] = [
+  { id: 'desk', name: 'الاستقبال', x: 72, y: 74 },
+  { id: 'lab', name: 'المعمل', x: 22, y: 24 },
+  { id: 'xray', name: 'الأشعة', x: 24, y: 72 },
+  { id: 'room1', name: 'غرفة 1', x: 74, y: 26 },
+]
+
+export const first: Place[] = [
+  { id: 'room2', name: 'غرفة 2', x: 26, y: 30 },
+  { id: 'room3', name: 'غرفة 3', x: 72, y: 30 },
+  { id: 'office', name: 'الحسابات', x: 50, y: 74 },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; color: #17323a; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.floor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; margin: 14px 0; }
+.map { position: relative; height: 260px; overflow: hidden; border: 3px solid #17323a; background: #f3f7f5 linear-gradient(90deg, transparent 49.6%, #b7c9c2 49.6% 50.4%, transparent 50.4%); direction: ltr; }
+.spot { position: absolute; transform: translate(-50%, -50%) scale(var(--zoom, 1)); background: #fff; border: 2px solid #47606a; border-radius: 6px; padding: 4px 10px; cursor: pointer; transition: transform 0.2s; }
+.spot.on { background: #17323a; color: #ffd479; }
+.floor ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.floor .button[aria-pressed='true'] { background: #17323a; color: #ffd479; border-color: #17323a; }
+.page > p { margin: 0; color: #47606a; }
+~~~
+
+**ليه ٣ effects:**
+
+| الـ effect | بيتعاد لما |
+|---|---|
+| اعمل الخريطة، واقفلها | [[places]] تتغير: دور تاني |
+| ركّب [[onPick]] | الدالة أو الخريطة تتغير |
+| علّم المختار | الاختيار أو الخريطة يتغير |
+
+لو كانوا واحد، كل دوسة كانت هتهد الخريطة وتبنيها، والزوم يرجع لأوله. و [[places]] مكتوبة في التلاتة لأن خريطة جديدة محتاجة تركيب وتعليم من جديد، والـ effects بتشتغل بترتيبها في الملف.
+
+- **[[<div ref={boxRef} />]] فاضي:** المكتبة هي اللي بتملاه، و React مبتلمسش اللي جواه.
+- **[[destroy()]] مهمة:** الخريطة بتسمع الكيبورد على [[window]]. من غيرها كل تبديل بيسيب خريطة قديمة بتسمع، وغرفها لسه مرسومة فوق الجديدة.
+- **[[places]] ثابتة برّه الـ component.** لو كتبتها array جوه [[App]]، كل رسمة تهد الخريطة (درس «dependency array»، قسم ٣).
+
+**الغلطات اللي هتقابلك:** تحط بيانات الخريطة في state وترسم الأزرار بـ JSX جوه نفس العنصر: اتنين بيكتبوا في مكان واحد، وأول تبديل بيقع. وتعمل [[new FloorMap]] وقت الرسم: الـ ref لسه [[null]].
+
+**اتجرّب** في Chrome مع StrictMode: التعليم رايح جاي في الاتجاهين، ودوستين على زرار الدور رجّعوه مكانه، و [[+]] مرتين وصّلت الزوم 1.5، والـ listeners على [[window]] بعد كل ده واحد.` }
+      ],
       items: [
         {
           cmd: "useRef",
