@@ -884,171 +884,1961 @@ export const services = [
         {
           cmd: "derived state",
           title: "متخزنش في الـ state حاجة تقدر تحسبها",
-          desc: R`لو قيمة تقدر تحسبها من props أو state موجودة، احسبها وقت الرسم ومتحطهاش في state تانية: [[fullName]] من الاسم الأول والأخير، و [[total]] من عناصر السلة، والـ list المفلترة من الـ list والبحث.
+          learn: R`تبص على أي [[useState]] وتقول: دي أصل، ولا نسخة هتتأخر عنه؟ وتشيل النسخ، وتمنع الحالات المستحيلة، وتسطّح بيانات متداخلة عشان تعديلها يبقى سطر.`,
+          out: R`شاشة حجوزات العدد والتفاصيل فيها عمرهم ما بيتأخروا عن القايمة.`,
+          pre: [{ to: "react/lifting state up", why: R`مصدر واحد لكل قيمة` }, { to: "react/visual states", why: R`[[status]] واحدة بدل كذا true و false` }, { to: "react/إمتى بيعيد الرسم", why: R`جسم الـ component بيشتغل من الأول مع كل رسمة` }],
+          desc: R`الـ derived state قيمة اتحفظت في state مع إنها ممكن تتحسب من حاجة عندك. كل نسخة زي دي محتاجة حد يفتكر يحدّثها. هنا هتشوف ٥ أشكال للمشكلة، وكل واحد بيتصلّح بحذف سطور مش بزيادتها.`,
+          example: R`import { useState } from 'react'
 
-كل state زيادة لازم تفضل متزامنة مع الأصل، ودي من أشهر مصادر الـ bugs: تعدّل الأصل وتنسى النسخة. والحساب وقت الرسم رخيص، ولو تقيل فعلًا فيه [[useMemo]].`,
-          example: R`type Item = { price: number; qty: number }
-function Cart({ items }: { items: Item[] }) {
+const prices = { check: 300, clean: 450, xray: 200 }
+
+export default function Bill() {
+  const [counts, setCounts] = useState({ check: 1, clean: 0, xray: 0 })
   const [coupon, setCoupon] = useState('')
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-  const discount = coupon === 'SAVE10' ? subtotal * 0.1 : 0
-  const total = subtotal - discount
+
+  const subtotal = Object.keys(prices).reduce((sum, id) => sum + prices[id] * counts[id], 0)
+  const discount = coupon.trim() === 'SAVE10' ? subtotal * 0.1 : 0
+
   return (
-    <div>
-      <input value={coupon} onChange={e => setCoupon(e.target.value)} placeholder="Coupon" />
-      <p>Total: {total.toFixed(2)}</p>
-    </div>
+    <main>
+      <button onClick={() => setCounts({ ...counts, clean: counts.clean + 1 })}>زوّد تنضيف: {counts.clean}</button>
+      <p><label>كوبون <input value={coupon} onChange={e => setCoupon(e.target.value)} /></label></p>
+      <p>الإجمالي: {subtotal - discount} جنيه</p>
+    </main>
   )
 }`,
-          try: R`اكتبها بالطريقة الغلط: [[const [total, setTotal] = useState(0)]] و [[useEffect(() => setTotal(...), [items, coupon])]]. حط [[console.log]] في الـ render وشوف إنه بقى بيترسم مرتين، والمرة الأولى بالقيمة القديمة.`,
+          try: R`عندك هنا قيمتين state و ٣ أرقام محسوبة. زوّد «عدد الخدمات» و«الخصم وفّرلك كام». قبل ما تكتب: هتحتاج كام [[useState]] زيادة؟`,
           flag: "script",
           deep: {
-            why: "state زيادة معناها مكانين للحقيقة. أول ما حد يغيّر items وينسى يحدّث total، الشاشة تكدب. لما total محسوب، مستحيل يبقى غلط، لأنه بيتحسب من جديد في كل render.",
-            how: R`الـ component بيتنادى من الأول مع كل render، فأي [[const]] جواه بيتحسب من أحدث props و state. مفيش حاجة تتزامن.
-
-الطريقة الغلط (state و useEffect بيحدّثها) بتعمل كده: render بـ total القديم، والشاشة تترسم بيه، وبعدين الـ effect يشتغل ويعمل setTotal، فـ render تاني بالقيمة الصح. يعني render زيادة، ولحظة المستخدم ممكن يشوف فيها رقم غلط، وكود أكتر.
-
-نفس الفكرة في حاجة بتتكرر كتير: متخزنش العنصر المختار نفسه ([[selectedProduct]]) لو الـ list ممكن تتحدث. خزّن [[selectedId]] واحسب العنصر: [[products.find(p => p.id === selectedId)]]. لو خزّنت الـ object، والـ list اتحدثت من السيرفر، هتفضل ماسك نسخة قديمة.
-
-ولو الحساب تقيل فعلًا (آلاف العناصر مع sort)، [[useMemo]] بيحفظ النتيجة لحد ما المدخلات تتغير. بس ده تحسين أداء، مش سبب تحطها في state.`,
-            when: "أي قيمة معتمدة بالكامل على قيم تانية: مجاميع، وفلاتر، وعدادات، و [[isValid]] للفورم، و [[isEmpty]].",
-            mistakes: R`[[useEffect]] كل شغلته setState لقيمة محسوبة. وتخزين الـ object المختار بدل الـ id. و state اسمها [[isEmpty]] جنب [[items]]. وتنسخ prop في state ([[useState(props.items)]]) فتفضل على القيمة الأولى للأبد.`
+            why: R`نسختين من نفس الحقيقة معناهم إن كل دالة بتغيّر واحدة لازم تفتكر التانية. الباج مبيظهرش يوم ما تكتبها، بيظهر يوم ما حد يزوّد دالة جديدة.`,
+            how: R`الـ component بيتنادى من الأول مع كل رسمة، فأي [[const]] جواه بيتحسب من أحدث props و state. مفيش خطوة «حدّث الإجمالي» تتنسي، لأن مفيش إجمالي محفوظ.`,
+            when: R`مجاميع، وأعداد، وقوايم مفلترة أو مرتبة، و«الفورم كامل؟»، و«العنصر المختار». لو سألت «أحسبها من إيه؟» ولقيت جواب، متحفظهاش.`,
+            mistakes: R`[[useEffect]] كل شغلتها set لقيمة محسوبة (قسم ١). والعنصر المختار نفسه بدل الـ id (قسم ٢). و [[useState(prop)]] وتستنى إنها تمشي مع الأب (قسم ٣). وعكسهم: تشيل حاجة أصلية فعلًا. كلمة البحث والاختيار مبيتحسبوش من حاجة، فمكانهم الـ state.`
           },
-          teach: R`## الفكرة: state واحدة، و ٣ أرقام محسوبة
+          teach: R`## المشكلة: «وصل 1»، والوحيد اللي وصل اتلغى
 
-[[Cart]] بيعرض إجمالي السلة بعد الخصم. فيه قيمة واحدة بس بتتغير من جوه الـ component: الكوبون اللي المستخدم بيكتبه. الباقي (المجموع، والخصم، والإجمالي) كله محسوب. وعشان نقارن، كتبنا كمان النسخة الغلط اللي في «جرّب» وشغّلنا الاتنين بنفس الخطوات في Vite 8.3 + React 19.2 (وضع التطوير) في Chrome headless.
+علّم سلمى «وصلت»، وبعدها الغيها:
+
+~~~react 210 علّم سلمى، وبعدها الغيها App.jsx
+import { useState } from 'react'
+
+const first = [
+  { id: 1, name: 'سلمى', hasArrived: false },
+  { id: 2, name: 'كريم', hasArrived: false },
+  { id: 3, name: 'هبة', hasArrived: false },
+]
+
+export default function App() {
+  const [list, setList] = useState(first)
+  const [arrived, setArrived] = useState(0)
+
+  function handleArrive(booking) {
+    setList(list.map(b => (b.id === booking.id ? { ...b, hasArrived: !b.hasArrived } : b)))
+    setArrived(arrived + (booking.hasArrived ? -1 : 1))
+  }
+
+  return (
+    <main>
+      <h3>وصل {arrived} من {list.length}</h3>
+      {list.map(b => (
+        <p key={b.id}>
+          <label><input type="checkbox" checked={b.hasArrived} onChange={() => handleArrive(b)} /> {b.name}</label>{' '}
+          <button onClick={() => setList(list.filter(x => x.id !== b.id))}>الغي</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+~~~
+
+الشاشة بتقول «وصل 1 من 2»، ومفيش حد واصل. دالة الإلغاء نسيت [[arrived]]. ممكن نزوّد السطر، وبكرة «ابدأ يوم جديد» هتنساه برضه.
 
 ---
 
-## ١. الـ props والـ state
+## ١. احسبها وقت الرسم
 
-~~~text Cart.tsx
-type Item = { price: number; qty: number }
-function Cart({ items }: { items: Item[] }) {
-  const [coupon, setCoupon] = useState('')
+[[list]] فيها الإجابة أصلًا. شيل سطر الـ state وسطر [[setArrived]]، واكتب مكانهم:
+
+~~~jsx
+const arrived = list.filter(b => b.hasArrived).length
 ~~~
 
-- [[items]]: جاية من الأب. كل عنصر سعره ([[price]]) وعدده ([[qty]]، اختصار quantity).
-- [[coupon]]: الـ state الوحيدة، لأنها الحاجة الوحيدة اللي مش ممكن تتحسب من حاجة تانية.
+جرّبها في الصندوق. لاحظ إن [[list.length]] من الأول كانت صح دايمًا: محدش حفظها.
 
-## ٢. الحسابات
+### نسخة بتلحق الأصل
 
-~~~text Cart.tsx
-const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-const discount = coupon === 'SAVE10' ? subtotal * 0.1 : 0
-const total = subtotal - discount
+حل تاني هتلاقيه في كود كتير، وشكله ذكي: «كل ما الأسعار تتغير، حدّث الإجمالي». [[useEffect]] لسه جاية في الكورس، والسطر ده معناه: بعد ما ترسم، لو [[prices]] اتغيرت، شغّل الدالة دي. افتح الصندوق واقرا الـ Console، وبعدها دوس مرة:
+
+~~~react 170 قارن السطرين App.jsx
+import { useEffect, useState } from 'react'
+
+function CopiedTotal({ prices }) {
+  const [total, setTotal] = useState(0)
+  useEffect(() => {
+    setTotal(prices.reduce((sum, price) => sum + price, 0))
+  }, [prices])
+  console.log('نسخة:', total)
+  return <p>نسخة: {total}</p>
+}
+
+function CountedTotal({ prices }) {
+  const total = prices.reduce((sum, price) => sum + price, 0)
+  console.log('محسوبة:', total)
+  return <p>محسوبة: {total}</p>
+}
+
+export default function App() {
+  const [prices, setPrices] = useState([300])
+  return (
+    <main>
+      <button onClick={() => setPrices([...prices, 150])}>ضيف خدمة بـ 150</button>
+      <CopiedTotal prices={prices} />
+      <CountedTotal prices={prices} />
+    </main>
+  )
+}
 ~~~
 
-### [[reduce]]
-
-[[items.reduce(fn, 0)]] بتلف على العناصر وتجمّعهم في قيمة واحدة. [[0]] قيمة البداية، والدالة بتاخد اللي اتجمع لحد دلوقتي ([[sum]]) والعنصر الحالي ([[i]])، وترجّع المجموع الجديد. لسلة فيها عنصر واحد [[{ price: 10, qty: 2 }]]:
-
-| الخطوة | [[sum]] | [[i.price * i.qty]] | الراجع |
-|---|---|---|---|
-| البداية | 0 | | |
-| العنصر الأول | 0 | 10 × 2 = 20 | 20 |
-
-### الخصم والإجمالي
-
-- [[coupon === 'SAVE10' ? subtotal * 0.1 : 0]]: لو الكوبون صح، الخصم ١٠٪ ([[0.1]])، غير كده صفر.
-- [[subtotal - discount]]: الإجمالي.
-
-التلاتة [[const]]: بيتحسبوا من الأول في **كل** render من أحدث [[items]] و [[coupon]]. مفيش حاجة محتاجة «تتحدّث».
-
-## ٣. العرض
-
-~~~text Cart.tsx
-<input value={coupon} onChange={e => setCoupon(e.target.value)} placeholder="Coupon" />
-<p>Total: {total.toFixed(2)}</p>
+~~~text الـ Console
+نسخة: 0
+محسوبة: 300
+نسخة: 300
+        ← الضغطة
+نسخة: 300
+محسوبة: 450
+نسخة: 450
 ~~~
 
-[[toFixed(2)]]: رقمين بعد العلامة العشرية كنص، فـ [[27]] تبقى [[27.00]].
+النسخة اترسمت **مرتين لكل تغيير**، والأولى بالرقم القديم. والرقم القديم ده ممكن يوصل للعين. جرّبنا ٤٠ تغيير ورا بعض وصوّرنا اللي على الشاشة: لما التغيير جه من timer (زي رد السيرفر)، الرقم الغلط ظهر في 20 مرة. ومع الضغطات في 4.
+
+والـ lint بيعترض على [[setTotal]] جوه الـ effect، بقاعدة اسمها [[set-state-in-effect]].
+
+> خايف الحساب يبقى بطيء؟ جمع ألف رقم مبيتحسّش. ولو قست ولقيته تقيل، [[useMemo]] بتحفظ ناتج الحساب من غير ما يبقى state: درس «useMemo و useCallback».
 
 ---
 
-## ٤. اللي حصل: الصح
+## ٢. نفس المعلومة في مكانين
 
-بدأنا بعنصر واحد (20)، ضفنا عنصر بـ 10، وكتبنا [[SAVE10]]. وحطينا [[console.log('render good', total)]] في الـ component:
+دوس «افتح» قدام كريم، وبعدها عدّل اسمه في الخانة:
 
-~~~text الـ Console (الصح)
-render good 20
-render good 20
->> add item
-render good 30
-render good 30
->> coupon SAVE10
-render good 27
-render good 27
+~~~react 210 افتح كريم، وعدّل اسمه App.jsx
+import { useState } from 'react'
+
+const first = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+export default function App() {
+  const [list, setList] = useState(first)
+  const [selected, setSelected] = useState(first[0])
+
+  function handleRename(id, name) {
+    setList(list.map(b => (b.id === id ? { ...b, name } : b)))
+  }
+
+  return (
+    <main>
+      {list.map(b => (
+        <p key={b.id}>
+          <input aria-label={'اسم حجز ' + b.id} value={b.name} onChange={e => handleRename(b.id, e.target.value)} />{' '}
+          <button onClick={() => setSelected(b)}>افتح</button>
+        </p>
+      ))}
+      <h3>التذكرة باسم: {selected.name}</h3>
+    </main>
+  )
+}
 ~~~
 
-كل تغيير = render واحد بالرقم الصح على طول. (كل سطر متكرر مرتين لأن [[<StrictMode>]] في التطوير بينادي الـ component مرتين، درس useState.) و 27 = 30 - 3.
+التذكرة واقفة على الاسم القديم. التعديل عمل object **جديد** في القايمة، و [[selected]] لسه بتشاور على القديم. احفظ أقل حاجة تعرف بيها مين المختار:
 
-## ٥. اللي حصل: الغلط
-
-~~~text CartBad.tsx
-const [total, setTotal] = useState(0)
-useEffect(() => {
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-  setTotal(subtotal - (coupon === 'SAVE10' ? subtotal * 0.1 : 0))
-}, [items, coupon])
+~~~jsx
+const [selectedId, setSelectedId] = useState(1)
+const selected = list.find(b => b.id === selectedId)
 ~~~
 
-[[useEffect]] (درسه في القسم الجاي) بيشغّل الدالة **بعد** ما الشاشة تترسم، كل ما [[items]] أو [[coupon]] يتغيروا.
-
-~~~text الـ Console (الغلط)
-render bad 0
-render bad 0
-render bad 20
-render bad 20
->> add item
-render bad 20
-render bad 20
-render bad 30
-render bad 30
->> coupon SAVE10
-render bad 30
-render bad 30
-render bad 27
-render bad 27
-~~~
-
-كل تغيير بقى render **اتنين**، والأول بالرقم القديم:
-
-1. [[items]] اتغيرت، فـ render. [[total]] لسه 20، والشاشة اترسمت بـ 20.
-2. بعد الرسم الـ effect اشتغل وعمل [[setTotal(30)]].
-3. render تاني بـ 30.
-
-يعني فيه لحظة الشاشة بتقول 20 والسلة فيها 30. والأول خالص بيقول [[0]]. والكود أطول.
+والزرار بقى [[setSelectedId(b.id)]]. ولو الحجز ممكن يتلغي وهو مفتوح، [[find]] هترجّع [[undefined]]، فارسم «اختار حجز» بدل ما [[selected.name]] توقّع الصفحة.
 
 ---
 
-## الخلاصة
+## ٣. prop متحطوطة في state
 
-| | محسوب ([[const]]) | state + effect |
-|---|---|---|
-| renders لكل تغيير | 1 | 2 |
-| الرقم في أول render | صح | قديم |
-| ممكن يبقى مش متزامن | لأ | لو حد نسي dependency |
+~~~jsx
+function PriceTag({ price }) {
+  const [shown] = useState(price)
+~~~
 
-> السؤال قبل أي [[useState]]: «أقدر أحسبها من props أو state موجودة؟» لو أيوه، [[const]].`,
+الأب نزّل السعر لـ 250، والكارت لسه 300. القيمة الابتدائية بتتاخد **أول رسمة بس**، واللي بعد كده بيتساب. استخدم [[price]] نفسها، ولو عايز اسم أقصر: [[const shown = price]].
+
+ساعات ده بالظبط اللي انت عايزه: مسوّدة تبدأ من المحفوظ، وبعدها ملهاش دعوة بيه. ساعتها قولها في اسم الـ prop: [[initialPrice]] أو [[defaultPrice]]. اللي يقراها هيفهم إن أي تغيير بعد كده مش واصل.
+
+---
+
+## ٤. قيمتين بيكدّبوا بعض
+
+دوس، استنى «وصل»، ودوس تاني:
+
+~~~react 170 دوس، استنى، ودوس تاني App.jsx
+import { useState } from 'react'
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+export default function App() {
+  const [isSending, setIsSending] = useState(false)
+  const [isSent, setIsSent] = useState(false)
+
+  async function handleSend() {
+    setIsSending(true)
+    await wait(800)
+    setIsSending(false)
+    setIsSent(true)
+  }
+
+  return (
+    <main>
+      <button onClick={handleSend}>ابعت التذكير</button>
+      <p>{isSending && 'بنبعت…'} {isSent && 'وصل'}</p>
+      <code>isSending: {String(isSending)}, isSent: {String(isSent)}</code>
+    </main>
+  )
+}
+~~~
+
+«بنبعت… وصل»، والاتنين true. حالة ملهاش معنى، ووصلتلها بضغطتين. زي «visual states»، الاتنين يبقوا كلمة واحدة: [[const [status, setStatus] = useState('typing')]]، وبعدها [['sending']] و [['sent']]. دلوقتي مفيش ضغطات توصّلك لـ «بيبعت ووصل»، لأن مفيش مكان تتكتب فيه.
+
+عايز الأسامي القديمة عشان الكود يتقري؟ [[const isSending = status === 'sending']]: سطر محسوب، مش state.
+
+---
+
+## ٥. واحدة، ولا كذا واحدة؟
+
+| الحالة | اكتبها |
+|---|---|
+| بيتغيروا **دايمًا** سوا: [[x]] و [[y]] بتوع نفس النقطة | object واحد: [[{ x, y }]] |
+| عددهم مش معروف: خانات المستخدم بيضيفها | array أو object |
+| كل واحدة ليها وقتها: البحث، والتاب المفتوح | منفصلين |
+
+الـ object الواحد بيمنع إنك تحدّث نصه وتنسى النص. وتمنه [[...position]] مع كل تعديل جزئي.
+
+---
+
+## ٦. شجرة جوه شجرة: سطّحها
+
+أقسام جواها أقسام جواها خدمات. لو كل قسم شايل أولاده جواه، شيل خدمة في المستوى التالت معناه تنسخ كل اللي فوقها. البديل من قواعد البيانات: كل عنصر في صف لوحده، وكل أب شايل **أرقام** أولاده بس:
+
+~~~text متداخل، ومتسطّح
+{ name: 'أسنان',                          1: { name: 'أسنان', childIds: [3, 4] }
+  children: [{ name: 'كشف' }, …] }        3: { name: 'كشف', childIds: [] }
+~~~
+
+~~~react 330 شيل «أسنان»، وبص على العدد App.jsx
+import { useState } from 'react'
+
+const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+
+  function handleRemove(id) {
+    const parent = Object.values(nodes).find(n => n.childIds.includes(id))
+    setNodes({ ...nodes, [parent.id]: { ...parent, childIds: parent.childIds.filter(c => c !== id) } })
+  }
+
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={handleRemove} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+~~~
+
+[[Node]] بيرسم نفسه لكل ابن، لحد ما يوصل لواحد من غير أولاد. والشيل في أي عمق بيلمس مستويين بس: الأب، والـ object الكبير.
+
+### اللي اتشال لسه في الذاكرة
+
+شيلت «أسنان» فاختفى ٣ من الشاشة، و«محفوظ» لسه 6: محدش بيشاور عليهم، وقاعدين. في شاشة صغيرة مش مشكلة. في شاشة مفتوحة طول اليوم، شيلهم بأولادهم. بـ Immer:
+
+~~~jsx
+updateNodes(draft => {
+  const parent = Object.values(draft).find(n => n.childIds.includes(id))
+  parent.childIds = parent.childIds.filter(c => c !== id)
+  function removeAll(nodeId) {
+    draft[nodeId].childIds.forEach(removeAll)
+    delete draft[nodeId]
+  }
+  removeAll(id)
+})
+~~~
+
+---
+
+## الخلاصة: ٥ أسئلة قبل أي useState
+
+| اسأل | لو آه |
+|---|---|
+| أقدر أحسبها من props أو state عندي؟ | [[const]] وقت الرسم |
+| نفس البيانات موجودة في مكان تاني؟ | احفظ الـ id، وهات الباقي بـ [[find]] |
+| ممكن قيمتين يقولوا عكس بعض؟ | [[status]] واحدة |
+| بيتغيروا سوا دايمًا؟ | object واحد |
+| لازم أنسخ ٣ مستويات عشان أغيّر حاجة؟ | سطّحها: object بالـ ids |
+
+الهدف واحد: متقدرش تحدّث نص الحقيقة وتنسى النص.
+
+---
+
+## للرجوع: الـ state بتتغير وقت الرسم
+
+الـ set مكانها الـ events. الحالتين دول نادرين، والتالت غالبًا أبسط: احسب، أو صفّر بـ [[key]].
+
+### القيمة عدّت الحد الجديد
+
+في الوثائق: «I want to sync state to a prop». العميل اختار 5 أفراد، وبعدها غيّر لميعاد فيه 3 أماكن:
+
+| الحل | النتيجة |
+|---|---|
+| الحد في الضغطة: [[setCount(n => Math.min(n + 1, max))]] | تمام طول ما [[max]] ثابت. لو هو اللي نزل، 5 هتفضل على الشاشة |
+| محسوبة: [[const shown = Math.min(count, max)]] | 3، ولو رجع للميعاد الأول 5 بترجع |
+| [[if (count > max) setCount(max)]] في جسم الـ component | 3 برسمة زيادة، والـ 5 ضاعت |
+
+صفحة الـ lint بتقول إن التالتة loop. جربناها على React 19.3.1 ومحصلش: بعد الـ set الشرط بقى false، فوقفت، و [[eslint-plugin-react-hooks]] 7.1.1 سكت عنها. من غير [[if]] فعلًا بتقع بـ [[Too many re-renders]]. ومع ذلك التانية أحسن: أقل كود، واختيار العميل مبيضيعش.
+
+### محتاج القيمة اللي فاتت
+
+«الطابور زاد ولا قل؟» الـ [[count]] لوحدها مبتقولش. دي قيمة مبتتحسبش من اللي عندك، فاحفظ اللي فات:
+
+~~~react 150 زوّد ونقّص App.jsx
+import { useState } from 'react'
+
+function Waiting({ count }) {
+  const [prevCount, setPrevCount] = useState(count)
+  const [trend, setTrend] = useState('')
+  if (count !== prevCount) {
+    setPrevCount(count)
+    setTrend(count > prevCount ? 'بيزيد' : 'بيقل')
+  }
+  return <h3>مستنيين {count} {trend}</h3>
+}
+
+export default function App() {
+  const [count, setCount] = useState(3)
+  return (
+    <main>
+      <button onClick={() => setCount(count + 1)}>وصل واحد</button>{' '}
+      <button onClick={() => setCount(count - 1)}>دخل واحد</button>
+      <Waiting count={count} />
+    </main>
+  )
+}
+~~~
+
+React بترمي الرسمة دي وبتعيدها على طول قبل ما ترسم الأولاد، فمفيش رقم قديم بيوصل للشاشة. شروطها: جوه [[if]]، و [[setPrevCount]] جوه الـ [[if]]، ولنفس الـ component بس.`,
           lines: [
-            R`شكل العنصر في السلة: سعره وكميته.`,
-            R`component السلة: العناصر جاية من الأب كـ prop، فهو مش صاحبها ومش محتاج نسخة منها في state.`,
-            R`الـ state الوحيدة هنا: الكوبون اللي المستخدم بيكتبه. ده الحاجة الوحيدة اللي مينفعش تتحسب من حاجة تانية.`,
-            R`المجموع: [[reduce]] بتلف على العناصر وتجمّع السعر × الكمية، وبتبدأ من [[0]]. محسوب من [[items]] في كل render مش state، فلو الأب غيّر كمية المجموع يتحدّث لوحده.`,
-            R`الخصم 10% لو الكوبون [[SAVE10]] بالظبط، غير كده صفر. محسوب برضه، من [[coupon]] و [[subtotal]].`,
-            R`الإجمالي النهائي من الاتنين. لو كنت حطيته في state وحدّثته بـ effect، كان هيبقى فيه render بيعرض رقم قديم، وممكن تنسى تحدّثه في حالة من الحالات.`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`عنصر بيلم خانة الكوبون والإجمالي.`,
-            R`خانة controlled للكوبون: كل حرف يغيّر [[coupon]]، فـ React تعيد الرسم وكل الحسابات اللي فوق تتعمل من جديد بالقيمة الجديدة.`,
-            R`بيعرض الإجمالي برقمين عشريين ([[toFixed(2)]] بترجع نص زي [[90.00]]). الرقم بيتحسب من جديد مع كل render، فمستحيل يبقى قديم.`,
-            R`قفلة الـ [[div]]: الخانة والإجمالي جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[Cart]].`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`الأسعار ثابتة، فمكانها برّه.`,
+            R`الفاتورة.`,
+            R`أصل: العدد اللي المستخدم اختاره من كل خدمة.`,
+            R`أصل تاني: اللي كتبه في الكوبون.`,
+            R`محسوبة: سعر × عدد لكل خدمة، ومجموعين.`,
+            R`محسوبة من اللي فوقها: 10٪ لو الكوبون مظبوط.`,
+            R`وصف الشاشة.`,
+            R`عنصر واحد بيلم الكل.`,
+            R`الضغطة بتغيّر العدد بس، ومحدش بيقول للإجمالي حاجة.`,
+            R`خانة controlled للكوبون.`,
+            R`آخر حساب مكتوب في مكانه، من غير اسم.`,
+            R`قفلة الـ [[<main>]].`,
+            R`قفلة القوس.`,
+            R`قفلة [[Bill]].`
           ],
-          sol: R`بالطريقة الغلط هتشوف في الـ console حاجة زي [[render 0]] ثم [[render 20]] أول ما الصفحة تفتح، ولما الـ items تتغير [[render 20]] ثم [[render 30]]. يعني كل تغيير = render بالقيمة القديمة، وبعدين effect يعمل set، وبعدين render تاني بالصح. الـ render الأول ده ممكن يبان للمستخدم كـ flash لرقم غلط، وفي Strict Mode العدد بيتضاعف.
+          practice: [
+            { lvl: "سريع", t: R`**خلّي ولا امسح؟** صفحة حجز بدأت كده. قدام كل سطر اكتب: «أصل»، أو «تتحسب من…»، أو «تتلم مع…». (من قسم ١ لـ ٥)
 
-بالحساب وقت الرسم ([[const total = ...]]) كل تغيير = render واحد بالرقم الصح على طول، ومفيش state محتاجة تتزامن. لو الحساب تقيل فعلًا لفّه في [[useMemo]]، بس برضه مش state.`
+~~~jsx
+const [search, setSearch] = useState('')
+const [results, setResults] = useState([])        // الخدمات اللي فيها كلمة البحث
+const [pickedIds, setPickedIds] = useState([])
+const [pickedCount, setPickedCount] = useState(0)
+const [firstName, setFirstName] = useState('')
+const [lastName, setLastName] = useState('')
+const [fullName, setFullName] = useState('')
+const [isSending, setIsSending] = useState(false)
+const [isSent, setIsSent] = useState(false)
+const [openService, setOpenService] = useState(null) // object الخدمة المفتوحة
+~~~`,
+              done: R`١٠ إجابات، وعدد الـ [[useState]] اللي هيفضل.`,
+              sol: R`| السطر | الجواب |
+|---|---|
+| [[search]] | أصل |
+| [[results]] | تتحسب من الخدمات و [[search]] بـ [[filter]] |
+| [[pickedIds]] | أصل |
+| [[pickedCount]] | تتحسب: [[pickedIds.length]] |
+| [[firstName]] و [[lastName]] | أصلين: كل واحدة خانة، وبتتغير لوحدها |
+| [[fullName]] | تتحسب: [[firstName + ' ' + lastName]] |
+| [[isSending]] و [[isSent]] | تتلم في [[status]] واحدة |
+| [[openService]] | نسخة. الأصل هو [[openServiceId]]، والباقي [[find]] |
+
+من ١٠ لـ **٦**: [[search]]، [[pickedIds]]، [[firstName]]، [[lastName]]، [[status]]، [[openServiceId]].
+
+**الغلطة الشائعة:** تلم الاسمين في object «عشان أقل». العدد مش الهدف. كل خانة بتتكتب لوحدها، فاللم هيزوّد [[...name]] من غير ما يمنع أي غلطة.` },
+            { lvl: "سريع", t: R`**العدّاد اللي بينسى:** خلّص مهمة وامسحها: «خلص» لسه بيعدّها. العددين لازم يمشوا مع القايمة مهما حصل فيها، ولما كل المهام تخلص يظهر سطر «ممكن تقفلوا». (من قسم ١)`,
+              done: R`العلامة والمسح ومهمة جديدة في [[tasks.js]]: العددين صح من غير ما أي دالة تلمسهم، وكل تغيير برسمة واحدة.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const [done, setDone] = useState(1)
+  const [total, setTotal] = useState(3)
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+    setDone(done + (task.isDone ? -1 : 1))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+    setTotal(total - 1)
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {total}</h3>
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]`,
+                checks: [
+                  { say: R`العلامة والمسح: تخلّص التانية يبقى «خلص 2 من 3»، وتمسح الأولى يبقى «خلص 1 من 2»`, run: R`const n = () => (text('h3').match(/\d+/g) || []).join(); if (n() !== '1,3') return false; await click($$('input')[1]); if (n() !== '2,3') return false; await click($$('button')[0]); return n() === '1,2'` },
+                  { say: R`«ممكن تقفلوا» بتظهر لما كله يخلص، وبتختفي لو رجّعت واحدة`, run: R`const s = () => text().includes('ممكن تقفلوا'); if (s()) return false; await click($$('input')[1]); if (s()) return false; await click($$('input')[2]); if (!s()) return false; await click($$('button')[0]); if (!s()) return false; await click($$('input')[0]); return !s()` },
+                  { say: R`مهمة جديدة خلصانة في [[tasks.js]]: من أول رسمة «خلص 2 من 4»`, run: R`exports('tasks').tasks.push({ id: 9, title: 'سقّي الزرع', isDone: true }); const c = await render('App'); return (c.querySelector('h3')?.textContent.match(/\d+/g) || []).join() === '2,4'` },
+                  { say: R`تغيير واحد = رسمة واحدة، والحساب بيتعمل مرة (مفيش نسخة بتلحق القايمة)`, run: R`const a = exports('tasks').tasks, v = a[0].isDone; let n = 0; Object.defineProperty(a[0], 'isDone', { get() { n++; return v }, enumerable: true, configurable: true }); const c = await render('App'), first = n, was = renders('App'); n = 0; await click(c.querySelectorAll('input')[1]); return first > 0 && renders('App') - was === 1 && n < first * 2` }
+                ],
+                bad: [
+                  { why: "النسختين لسه موجودين، والمسح بقى بيحدّثهم: ملف المهام اتغيّر والعدد مكانه", code: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const [done, setDone] = useState(1)
+  const [total, setTotal] = useState(3)
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+    setDone(done + (task.isDone ? -1 : 1))
+  }
+
+  function handleRemove(task) {
+    setList(list.filter(t => t.id !== task.id))
+    setTotal(total - 1)
+    if (task.isDone) setDone(done - 1)
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {total}</h3>
+      {done === total && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>
+          <button onClick={() => handleRemove(t)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` },
+                  { why: "نسخة بتتحدث في effect: رسمتين لكل تغيير", code: R`import { useEffect, useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const [done, setDone] = useState(0)
+  useEffect(() => {
+    setDone(list.filter(t => t.isDone).length)
+  }, [list])
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` },
+                  { why: "نسخة بتتصلح في جسم الـ component: الحساب مرتين", code: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const count = list.filter(t => t.isDone).length
+  const [done, setDone] = useState(count)
+  if (done !== count) setDone(count)
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` },
+                  { why: "محسوبة مرة في متغير برّه الـ component، ومبتتحسبش تاني", code: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+let done = null
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  if (done === null) done = list.filter(t => t.isDone).length
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` },
+                  { why: "الاتنين اتحسبوا من ملف المهام مش من القايمة اللي على الشاشة", code: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const done = tasks.filter(t => t.isDone).length
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  let done = 0
+  for (const t of list) if (t.isDone) done += 1
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]`,
+                  R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const done = list.filter(t => t.isDone).length
+
+  function handleToggle(task) {
+    setList(list.map(t => ({ ...t, isDone: t.id === task.id ? !t.isDone : t.isDone })))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {list.every(t => t.isDone) && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]`]
+              },
+              sol: R`~~~react 260 الحل App.jsx
+import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const done = list.filter(t => t.isDone).length
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]
+~~~
+
+راح سطرين state وتلات [[set]]. [[done]] كانت محتاجة سطر في كل دالة، ودلوقتي محدش يقدر ينساها.
+
+**الغلطة الشائعة:** تزوّد [[setDone]] في [[handleRemove]]. الشاشة بتتصلح، والرقم 1 لسه مكتوب بالإيد: زوّد مهمة خلصانة في [[tasks.js]] وهتلاقيه غلط من أول رسمة.` },
+            { lvl: "تطبيق", t: R`**السعر اللي وقف:** اختار «تنضيف»: السعر لسه بتاع الكشف. صلّح [[Total]] من غير ما الكوبون يتشال لما الخدمة تتغير. [[App]] زي ما هي. (من قسم ٣)`,
+              done: R`علّم الكوبون وغيّر الخدمة: 405، والعلامة لسه موجودة.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [shown, setShown] = useState(service.price)
+  const [hasCoupon, setHasCoupon] = useState(false)
+
+  function handleCoupon() {
+    setHasCoupon(!hasCoupon)
+    setShown(hasCoupon ? service.price : service.price * 0.9)
+  }
+
+  return (
+    <section>
+      <label><input type="checkbox" checked={hasCoupon} onChange={handleCoupon} /> معايا كوبون 10%</label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`السعر بيمشي مع الخدمة: 450، ولما ترجع 300`, run: R`const h = () => text('h3').match(/\d+/)?.[0]; if (h() !== '300') return false; await click($$('button')[1]); if (h() !== '450') return false; await click($$('button')[0]); return h() === '300'` },
+                  { say: R`الكوبون بيخصم 10%، وبيفضل متعلّم لما الخدمة تتغير`, run: R`const h = () => text('h3').match(/\d+/)?.[0]; await click('input'); if (h() !== '270') return false; await click($$('button')[1]); if (!$('input').checked || h() !== '405') return false; await click('input'); return h() === '450'` },
+                  { say: R`خدمة بسعر تاني خالص: [[Total]] بيحسبها، ولو سعرها اتغيّر بيمشي معاه`, run: R`const c = await render('Total', { service: { id: 'x', name: 'أشعة', price: 200 } }), h = () => c.querySelector('h3')?.textContent.match(/\d+/)?.[0]; if (h() !== '200') return false; await c.set({ service: { id: 'x', name: 'أشعة', price: 1000 } }); if (h() !== '1000') return false; await click(c.querySelector('input')); return h() === '900'` },
+                  { say: R`تغيير واحد في الخدمة = رسمة واحدة، والسعر بيتقري زي أي رسمة عادية (مفيش نسخة بتلحقه)`, run: R`let n = 0; const S = p => Object.defineProperty({ id: 'x', name: 'أشعة' }, 'price', { get() { n++; return p } }), c = await render('Total', { service: S(200) }); n = 0; await c.set({ service: S(200) }); const usual = n, was = renders('Total'); n = 0; await c.set({ service: S(500) }); return renders('Total') - was === 1 && n <= usual` }
+                ],
+                bad: [
+                  { why: "effect بيلحق السعر: رسمتين لكل تغيير", code: R`import { useEffect, useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const [shown, setShown] = useState(service.price)
+  useEffect(() => {
+    setShown(hasCoupon ? service.price * 0.9 : service.price)
+  }, [service, hasCoupon])
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}` },
+                  { why: "السعر بيتصلح في جسم الـ component: الحساب مرتين", code: R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const now = hasCoupon ? service.price * 0.9 : service.price
+  const [shown, setShown] = useState(now)
+  if (shown !== now) setShown(now)
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}` },
+                  { why: "key بالخدمة: السعر صح، والكوبون اتشال", code: R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const shown = hasCoupon ? service.price * 0.9 : service.price
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total key={id} service={services.find(s => s.id === id)} />
+    </main>
+  )
+}` },
+                  { why: "السعر الأصلي لسه نسخة، والخصم بس هو المحسوب", code: R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const [price] = useState(service.price)
+  const shown = hasCoupon ? price * 0.9 : price
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}` },
+                  { why: "قيمة محفوظة برّه الـ component لكل id: السعر الجديد مش بيوصل", code: R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+const seen = {}
+
+function Total({ service }) {
+  seen[service.id] ??= service.price
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const shown = hasCoupon ? seen[service.id] * 0.9 : seen[service.id]
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {service.price * (hasCoupon ? 0.9 : 1)} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service: { price } }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const shown = price - (hasCoupon ? price / 10 : 0)
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+]
+
+function Total({ service }) {
+  const [hasCoupon, setHasCoupon] = useState(false)
+  const shown = hasCoupon ? service.price * 0.9 : service.price
+
+  return (
+    <section>
+      <label>
+        <input type="checkbox" checked={hasCoupon} onChange={() => setHasCoupon(!hasCoupon)} /> معايا كوبون 10%
+      </label>
+      <h3>تدفع {shown} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [id, setId] = useState('check')
+  return (
+    <main>
+      {services.map(s => <button key={s.id} onClick={() => setId(s.id)}>{s.name}</button>)}
+      <Total service={services.find(s => s.id === id)} />
+    </main>
+  )
+}
+~~~
+
+الكوبون اختيار المستخدم، يبقى أصل. السعر جاي من الأب، والناتج بيتحسب من الاتنين.
+
+**الغلطة الشائعة:** [[<Total key={id} …>]]. السعر بيتصلح لأن الـ component بيبدأ من جديد، والكوبون بيروح معاه. الـ [[key]] لما تكون عايز **كل** اللي جواه يتصفّر.
+
+و effect فيه [[setShown]] بيوصّل للرقم الصح، بعد رسمة بالسعر القديم.` },
+            { lvl: "تطبيق", t: R`**تفاصيل بتمشي مع القايمة:** اختار «تنضيف»، ودوس «زوّد الكل 50»: التفاصيل واقفة على 450. خلّي [[Services]] تعرض آخر سعر. ولو الخدمة المختارة وقفت، يرجع «اختار خدمة». (من قسم ٢)`,
+              done: R`اختار «تنضيف»، ودوس «وقّف أول خدمة»: التفاصيل لسه على تنضيف. دوسها تاني: «اختار خدمة».`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selected, setSelected] = useState(null)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelected(s)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`أول ما تفتح «اختار خدمة»، وبعد الاختيار والزيادة التفاصيل بآخر سعر`, run: R`if (!text('h3').includes('اختار خدمة')) return false; await click($$('section button')[1]); if (!/تنضيف.*450/.test(text('h3'))) return false; await click($$('main > button, main > div > button')[0]); return /تنضيف.*500/.test(text('h3'))` },
+                  { say: R`خدمة قبلها وقفت: المختارة زي ما هي. وقفت هي: «اختار خدمة»`, run: R`const stop = () => $$('button').find(x => x.textContent.includes('وقّف')); await click($$('section button')[1]); await click(stop()); if (!/تنضيف.*450/.test(text('h3'))) return false; await click(stop()); return text('h3').includes('اختار خدمة') && $$('section button').length === 1` },
+                  { say: R`قايمة تانية خالص بأسامي وأسعار تانية: التفاصيل من آخر قايمة وصلت`, run: R`const c = await render('Services', { services: [{ id: 7, name: 'قص', price: 120 }, { id: 8, name: 'صبغة', price: 600 }] }), h = () => c.querySelector('h3')?.textContent || ''; await click(c.querySelectorAll('button')[1]); if (!/صبغة.*600/.test(h())) return false; await c.set({ services: [{ id: 8, name: 'صبغة كاملة', price: 650 }] }); return /صبغة كاملة.*650/.test(h())` },
+                  { say: R`تغيير واحد في القايمة = رسمة واحدة، والسعر بيتقري زي أي رسمة عادية (مفيش نسخة بتلحقه)`, run: R`let n = 0; const S = p => [Object.defineProperty({ id: 7, name: 'قص' }, 'price', { get() { n++; return p } })], c = await render('Services', { services: S(120) }); await click(c.querySelector('button')); n = 0; await c.set({ services: S(120) }); const usual = n, was = renders('Services'); n = 0; await c.set({ services: S(130) }); return renders('Services') - was === 1 && n <= usual` }
+                ],
+                bad: [
+                  { why: "محفوظ مكانها في القايمة مش الـ id: وقفت واحدة قبلها فاتنقل الاختيار", code: R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = services[selectedId]
+  return (
+    <section>
+      {services.map((s, i) => <button key={s.id} onClick={() => setSelectedId(i)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}` },
+                  { why: "المختارة وقفت، و find رجّعت undefined من غير حراسة", code: R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = services.find(s => s.id === selectedId)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selectedId ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}` },
+                  { why: "effect بيدوّر على النسخة الجديدة بعد كل رسمة", code: R`import { useEffect, useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const [selected, setSelected] = useState()
+  useEffect(() => {
+    setSelected(services.find(s => s.id === selectedId))
+  }, [services, selectedId])
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}` },
+                  { why: "key بيتغير مع القايمة: الاختيار بيروح", code: R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = services.find(s => s.id === selectedId)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services key={services.map(s => s.price).join()} services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}` },
+                  { why: "نسخة بتتصلح في جسم الـ component", code: R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const [selected, setSelected] = useState()
+  const fresh = services.find(s => s.id === selectedId)
+  if (selected?.price !== fresh?.price || selected?.id !== fresh?.id) setSelected(fresh)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = services.find(s => s.id === selectedId)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selected === undefined ? 'اختار خدمة' : <>{selected.name}: {selected.price} جنيه</>}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState('')
+  const selected = services.filter(s => s.id === selectedId)[0]
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = services.find(s => s.id === selectedId)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3>{selected ? selected.name + ': ' + selected.price + ' جنيه' : 'اختار خدمة'}</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}
+~~~
+
+الـ state فيها رد على سؤال واحد: «اختار مين؟». «سعرها كام؟» سؤال للقايمة.
+
+**الغلطة الشائعة:** تحفظ رقم مكانها ([[i]]) بدل الـ id. وقفت أول خدمة، فكل واحدة اتقدمت خطوة، والتفاصيل نطت على الأشعة من غير ما حد يختارها.
+
+والتانية [[selectedId ? …]]: الـ id لسه محفوظ بعد ما الخدمة وقفت، والقراية من [[undefined]] بتوقّع الصفحة. اسأل عن [[selected]] نفسها.` },
+            { lvl: "تطبيق", t: R`**6 أفراد في ميعاد فيه 3:** في ميعاد 5:00 وصّل العدد لـ 5، وبعدها اختار 6:00: 5 من 3، وزرار + لسه شغال. المطلوب العدد ميعدّيش المتاح. ولو رجع لـ 5:00 يلاقي اختياره. (من «للرجوع»)`,
+              done: R`5، وبعد 6:00 يبقى 3 و + مقفول. ترجع 5:00 يبقى 5. و − وانت على 3 بتنزّل لـ 2 من أول دوسة.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [count, setCount] = useState(1)
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setCount(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setCount(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`5 أفراد، وبعد 6:00 العدد 3 و + مقفول`, run: R`const b = $$('section button'); for (let i = 0; i < 4; i++) await click(b[1]); if (text('b') !== '5') return false; await click($$('button')[1]); return text('b') === '3' && $$('section button')[1].disabled` },
+                  { say: R`رجع لـ 5:00: اختياره 5 لسه موجود`, run: R`const b = $$('section button'); for (let i = 0; i < 4; i++) await click(b[1]); await click($$('button')[1]); await click($$('button')[0]); return text('b') === '5' && !$$('section button')[1].disabled` },
+                  { say: R`وهو على 3 في 6:00، دوسة − واحدة بتخليها 2`, run: R`const b = $$('section button'); for (let i = 0; i < 4; i++) await click(b[1]); await click($$('button')[1]); await click($$('section button')[0]); if (text('b') !== '2') return false; await click($$('button')[0]); return text('b') === '2'` },
+                  { say: R`أي حد تاني: من 8 لـ 2 لـ 8، والعدد من 1 لحد المتاح`, run: R`const c = await render('Seats', { max: 8 }), b = i => c.querySelectorAll('button')[i], n = () => c.querySelector('b')?.textContent; if (!b(0).disabled) return false; for (let i = 0; i < 9; i++) if (!b(1).disabled) await click(b(1)); if (n() !== '8') return false; await c.set({ max: 2 }); if (n() !== '2' || !b(1).disabled) return false; await c.set({ max: 8 }); return n() === '8'` }
+                ],
+                bad: [
+                  { why: "if (count > max) في الجسم: 3 صح، والـ 5 ضاعت", code: R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [count, setWanted] = useState(1)
+  if (count > max) setWanted(max)
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}` },
+                  { why: "المعروض بس اللي متحسب: − بتنقص من 5 المستخبية", code: R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [wanted, setWanted] = useState(1)
+  const count = Math.min(wanted, max)
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(wanted - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}` },
+                  { why: "الحد في ضغطة + بس", code: R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [count, setWanted] = useState(1)
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(Math.min(count + 1, max))}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}` },
+                  { why: "key بالميعاد: العدد بيرجع 1", code: R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [wanted, setWanted] = useState(1)
+  const count = Math.min(wanted, max)
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats key={slot.time} max={slot.seats} />
+    </main>
+  )
+}` },
+                  { why: "effect بينزّل العدد: نفس ضياع الاختيار، وبعد رسمة غلط", code: R`import { useEffect, useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [count, setWanted] = useState(1)
+  useEffect(() => {
+    if (count > max) setWanted(max)
+  }, [count, max])
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [wanted, setWanted] = useState(1)
+  const count = wanted > max ? max : wanted
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={wanted >= max} onClick={() => setWanted(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [wanted, setWanted] = useState(1)
+  const count = Math.min(wanted, max)
+  return (
+    <section>
+      <button disabled={count <= 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(n => Math.min(n, max) + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+
+const slots = [{ time: '5:00', seats: 6 }, { time: '6:00', seats: 3 }]
+
+function Seats({ max }) {
+  const [wanted, setWanted] = useState(1)
+  const count = Math.min(wanted, max)
+  return (
+    <section>
+      <button disabled={count === 1} onClick={() => setWanted(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button disabled={count === max} onClick={() => setWanted(count + 1)}>+</button>
+      <p>المتاح {max}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(slots[0])
+  return (
+    <main>
+      {slots.map(s => <button key={s.time} onClick={() => setSlot(s)}>{s.time}</button>)}
+      <Seats max={slot.seats} />
+    </main>
+  )
+}
+~~~
+
+[[wanted]] هي اللي طلبه، و [[count]] اللي ينفع دلوقتي. الشاشة والزراير كلها من [[count]].
+
+**الغلطة الشائعة:** تعرض [[count]] وتسيب [[setWanted(wanted - 1)]]. وهو شايف 3 بيدوس −، فالـ 5 المستخبية تبقى 4، والشاشة لسه 3: زرار شكله عطلان.
+
+والتانية [[if (count > max) setCount(max)]]: العدد صح، والـ 5 ضاعت.` },
+            { lvl: "تحدي", t: R`**شيل القسم بكل اللي تحته:** «محفوظ» بيقول 6 بعد ما نشيل «أسنان». كمّل [[removeNode]] في [[tree.js]]: ترجّع object جديد من غير القسم وكل اللي تحته في أي عمق، والأب ميشاورش عليه. الـ object القديم ميتلمسش. (من قسم ٦)`,
+              done: R`«أسنان» تسيب 3 محفوظين. وشجرة من ٤ مستويات بتتشال من نصها صح، واللي دخل للدالة زي ما هو.`,
+              work: { react: true, h: 330, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const parent = Object.values(nodes).find(n => n.childIds.includes(id))
+  return { ...nodes, [parent.id]: { ...parent, childIds: parent.childIds.filter(c => c !== id) } }
+}`,
+                checks: [
+                  { say: R`في الصفحة: شيل «أسنان» يسيب 3 محفوظين، و«صالون» و«قص» مكانهم`, run: R`const b = $$('button'); if (b.length !== 5) return false; await click(b[0]); return /محفوظ: 3\b/.test(text('p')) && text().includes('صالون') && text().includes('قص') && !text().includes('أسنان') && errors().length === 0` },
+                  { say: R`شجرة من ٤ مستويات: الشيل من النص بياخد كل اللي تحته، والباقي كامل`, run: R`const t = { 0: { id: 0, childIds: [10, 20] }, 10: { id: 10, childIds: [11] }, 11: { id: 11, childIds: [12, 13] }, 12: { id: 12, childIds: [14] }, 13: { id: 13, childIds: [] }, 14: { id: 14, childIds: [] }, 20: { id: 20, childIds: [21] }, 21: { id: 21, childIds: [] } }; const r = exports('tree').removeNode(t, 11); return !!r && Object.keys(r).join() === '0,10,20,21' && r[10].childIds.length === 0 && r[0].childIds.join() === '10,20' && r[20].childIds.join() === '21'` },
+                  { say: R`عنصر من غير أولاد: هو بس اللي بيتشال، والأب مش بيشاور عليه`, run: R`const t = { 0: { id: 0, childIds: [1, 2, 3] }, 1: { id: 1, childIds: [] }, 2: { id: 2, childIds: [] }, 3: { id: 3, childIds: [] } }; const r = exports('tree').removeNode(t, 2); return !!r && Object.keys(r).join() === '0,1,3' && r[0].childIds.join() === '1,3'` },
+                  { say: R`الـ object اللي دخل للدالة زي ما هو بعدها، بكل اللي جواه`, run: R`const t = structuredClone(exports('tree').first), was = JSON.stringify(t); const r = exports('tree').removeNode(t, 1); return !!r && r !== t && JSON.stringify(t) === was` }
+                ],
+                bad: [
+                  { why: "الأولاد المباشرين بس: الأحفاد لسه محفوظين", code: R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = { ...nodes }
+
+  function drop(nodeId) {
+    delete next[nodeId]
+  }
+  nodes[id].childIds.forEach(drop)
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  next[parent.id] = { ...parent, childIds: parent.childIds.filter(c => c !== id) }
+  return next
+}` },
+                  { why: "بيمسح من الـ object القديم نفسه", code: R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = nodes
+
+  function drop(nodeId) {
+    next[nodeId].childIds.forEach(drop)
+    delete next[nodeId]
+  }
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  next[parent.id] = { ...parent, childIds: parent.childIds.filter(c => c !== id) }
+  return next
+}` },
+                  { why: "نسخة من برّه بس، و splice في array الأب القديمة", code: R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = { ...nodes }
+
+  function drop(nodeId) {
+    nodes[nodeId].childIds.forEach(drop)
+    delete next[nodeId]
+  }
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  parent.childIds.splice(parent.childIds.indexOf(id), 1)
+  return next
+}` },
+                  { why: "العناصر اتمسحت والأب لسه بيشاور عليها: الصفحة بتقع", code: R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = { ...nodes }
+
+  function drop(nodeId) {
+    nodes[nodeId].childIds.forEach(drop)
+    delete next[nodeId]
+  }
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  return next
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = structuredClone(nodes)
+
+  function drop(nodeId) {
+    nodes[nodeId].childIds.forEach(drop)
+    delete next[nodeId]
+  }
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  next[parent.id] = { ...parent, childIds: parent.childIds.filter(c => c !== id) }
+  return next
+}`,
+                  R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const under = nodeId => [nodeId, ...nodes[nodeId].childIds.flatMap(under)]
+  const gone = under(id)
+  const kept = Object.values(nodes).filter(n => !gone.includes(n.id))
+  return Object.fromEntries(kept.map(n => [n.id, { ...n, childIds: n.childIds.filter(c => c !== id) }]))
+}`]
+              },
+              sol: R`~~~react 330 شيل «أسنان»: محفوظ 3 App.jsx
+import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = { ...nodes }
+
+  function drop(nodeId) {
+    nodes[nodeId].childIds.forEach(drop)
+    delete next[nodeId]
+  }
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  next[parent.id] = { ...parent, childIds: parent.childIds.filter(c => c !== id) }
+  return next
+}
+~~~
+
+[[drop]] بتنزل للأولاد الأول، وبعدها تمسح نفسها من **النسخة**. القراية من [[nodes]]، والمسح من [[next]].
+
+[[{ ...nodes }]] نسخة من برّه بس، وده كفاية: المسح بيلمس الـ object الكبير، والأب بيتعمله object جديد.
+
+**الغلطة الشائعة:** [[parent.childIds.splice(…)]]. الـ object الكبير جديد، والأب جواه هو القديم نفسه، فاتعدّل في النسختين. لو الصفحة فيها «رجوع»، النسخة القديمة هتطلع ناقصة.` }
+          ],
+          sol: R`ولا واحدة. العدد [[Object.values(counts).reduce((sum, n) => sum + n, 0)]]، والتوفير هو [[discount]] نفسها، متكتبة في مكان تاني. اكتب [[SAVE10]] وزوّد تنضيفتين: 1 + 2 = 3 خدمات، و 1200 ناقص 120 يبقى 1080.`,
+          ref: [{ t: "React: Choosing the State Structure", url: "https://react.dev/learn/choosing-the-state-structure" }, { t: "React: useState, Storing information from previous renders", url: "https://react.dev/reference/react/useState#storing-information-from-previous-renders" }, { t: "React: set-state-in-render", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-render" }]
         }
       ]
     }
