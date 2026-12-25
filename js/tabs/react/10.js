@@ -6889,228 +6889,1870 @@ export default function App() {
         {
           cmd: "ErrorBoundary",
           title: "خطأ في جزء ميوقّعش الصفحة كلها",
-          desc: R`لو component رمى error وهو بيترسم، React بتشيل الشجرة كلها وتسيب صفحة بيضا. الـ error boundary بيمسك الأخطاء دي في الجزء اللي تحته بس، ويعرض بديل (fallback) فيه زرار «حاول تاني».
+          learn: R`تحوّط جزء من الشاشة، فلو وقع يظهر مكانه كلام وزرار، والباقي يكمّل. وتعرف أنهي أخطاء بتوصله، وأنهي عليك انت.`,
+          out: R`[[ErrorBoundary]] من ٢٠ سطر بـ «حاول تاني»، وجدول مين بيتمسك اتجرّب سطر سطر.`,
+          pre: [{ to: "react/إمتى بيعيد الرسم", why: R`الخطأ بيحصل وقت الرسم` }, { to: "react/children", why: R`الـ boundary بيلف اللي جواه` }, { to: "js/class", why: R`الـ boundary لازم يبقى class` }],
+          desc: R`لو component رمى خطأ وهو بيترسم، React بتشيل الشاشة كلها. الـ error boundary هو component بيلف جزء، وبيمسك الخطأ اللي طالع من جواه، ويعرض بديل مكانه. الباقي مبيحسش.`,
+          example: R`import { Component } from 'react'
 
-React لسه بتطلب class component للـ boundary، فالعادي تستخدم [[react-error-boundary]]: [[<ErrorBoundary FallbackComponent={...}>]]، و [[onError]] يبعت الخطأ لخدمة logging، و [[resetKeys]] يصفّر الـ boundary لما قيمة تتغير (زي الـ route).`,
-          example: R`import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
+class ErrorBoundary extends Component {
+  state = { hasError: false }
 
-function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
-  const message = error instanceof Error ? error.message : 'Unknown error'
-  return <div role="alert"><p>{message}</p><button onClick={resetErrorBoundary}>Try again</button></div>
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children
+  }
 }
-export function Page() {
-  const { pathname } = useLocation()
+
+function Total({ invoice }) {
+  return <p>الحساب: {invoice.total} جنيه</p>
+}
+
+export default function App() {
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback} onError={(err, info) => logError(err, info.componentStack)} resetKeys={[pathname]}>
-      <Dashboard />
-    </ErrorBoundary>
+    <main>
+      <p>سلمى حسن، دور 12</p>
+      <ErrorBoundary fallback={<p>الحساب مش متاح دلوقتي.</p>}>
+        <Total invoice={null} />
+      </ErrorBoundary>
+    </main>
   )
 }`,
-          try: R`[[npm i react-error-boundary]]، واعمل component بيرمي error لو [[Math.random() > 0.5]]، ولفّه في الـ boundary. دوس Try again كذا مرة. بعدين ارمي الـ error من onClick بدل الرسم وشوف إن الـ boundary مش بيمسكه.`,
+          try: R`انقل سطر [[<p>سلمى حسن، دور 12</p>]] جوه الـ [[<ErrorBoundary>]]. توقّع الأول: هيفضل باين؟ وبعدها رجّعه، وشيل الـ boundary خالص.`,
           flag: "script",
           deep: {
-            why: "من غير boundaries، error واحد في chart صغير في جنب الصفحة بيشيل التطبيق كله والمستخدم يشوف شاشة بيضا. React عملت كده عن قصد: إنها تسيب واجهة مكسورة أخطر من إنها تشيلها. الـ boundary بيحدد انت عايز الكسر يقف فين.",
-            how: R`الـ boundary class فيها [[static getDerivedStateFromError]] (بتحوّل الـ state لـ «فيه خطأ» فالـ render الجاي يعرض الـ fallback) و [[componentDidCatch]] (للـ logging). react-error-boundary بيلفهم في component بـ props سهلة.
-
-بيمسك الأخطاء وقت الرسم، وفي الـ lifecycle، وفي الـ effects، في أي component تحته. ومبيمسكش: أخطاء الـ event handlers (دي try/catch عادي)، والكود الـ async (setTimeout أو promise برا React)، والـ SSR، وأخطاء الـ boundary نفسه.
-
-عشان توصّل خطأ async أو من handler للـ boundary: [[const { showBoundary } = useErrorBoundary()]] وبعدين [[showBoundary(err)]]. ومع TanStack Query [[throwOnError: true]] بيرمي خطأ الـ query للـ boundary.
-
-[[resetKeys]]: لو أي قيمة فيه اتغيرت، الـ boundary بيرجع يحاول يرسم الأولاد. بالـ pathname، لما المستخدم يروح صفحة تانية الخطأ بيختفي بدل ما يفضل عالق.
-
-والتوزيع: واحد فوق خالص كآخر خط دفاع، وواحد حوالين كل route، وواحد حوالين الحاجات الخطرة (widgets، و charts، ومكتبات برا). وفي React 19 تقدر تحط [[onCaughtError]] و [[onUncaughtError]] في [[createRoot]] عشان تبعت كل الأخطاء لـ logging من مكان واحد.
-
-في التطوير React بتطبع الخطأ في الـ console حتى لو الـ boundary مسكه، ده طبيعي. (والـ overlay بتاع Vite بيظهر لأخطاء الـ build بس، مش أخطاء الرسم.)`,
-            when: "حوالي كل route، وأي جزء ممكن يقع لوحده: charts (recharts)، ومحررات، و iframes، وأي بيانات من API ممكن تيجي بشكل غير متوقع.",
-            mistakes: R`تفتكر إنه بيمسك أخطاء onClick. و boundary واحد فوق بس، فأي خطأ بيشيل كل حاجة. ومفيش reset فالمستخدم عالق. وفي مشروع حقيقي كان فيه boundary متعمل بإيده فوق التطبيق كله، بيعرض رسالة الخطأ والـ component stack للمستخدمين في الإنتاج، وزراره الوحيد reload للصفحة: التفاصيل التقنية مكانها الـ logging، مش شاشة العميل.`
+            why: R`React بتختار الصفحة البيضا على شاشة نصها غلط: مبلغ مش مظبوط أخطر من مبلغ مش ظاهر. الـ boundary هو المكان اللي بتقولها فيه: الكسر يقف هنا، واعرض ده.`,
+            how: R`الخطأ بيطلع لأقرب boundary فوق. React بتاخد منه الـ state الجديدة، وترسمه بالبديل، وترمي كل اللي كان جواه. حاجات تانية بتوصله: الـ effects، ودالة [[start]] من [[useTransition]]، و action الفورم. أما [[onClick]] والـ [[setTimeout]] فلأ.`,
+            when: R`حوالين كل صفحة، وحوالين الجزء اللي ممكن يقع لوحده: رسم بياني، ومحرر، وبيانات شكلها مش مضمون. مش حوالين كل زرار.`,
+            mistakes: R`تستنى منه يمسك [[onClick]] (قسم ٣). [[try/catch]] حوالين [[<Child />]] (قسم ٣). boundary واحد فوق بس، فأي خطأ بيشيل كل حاجة (قسم ٢). «حاول تاني» والبيانات لسه غلط (قسم ٤). تعرض [[error.message]] للمستخدم: دي ليك انت.`
           },
-          teach: R`## الفكرة: «لو اللي تحتي وقع، اعرض ده مكانه»
+          teach: R`## المشكلة: فاتورة ناقصة، والشاشة كلها راحت
 
-المثال حاجتين: [[ErrorFallback]] (الشاشة اللي بتظهر مكان الجزء اللي وقع)، و [[Page]] اللي بيلف [[Dashboard]] في [[<ErrorBoundary>]]. اتشغّل في Vite + React 19.3 + react-error-boundary 6.1 + React Router 8.4 في Chrome headless. ولأن [[Dashboard]] و [[logError]] مش جزء من المثال، عملناهم إحنا: [[Dashboard]] بيرمي [[new Error('Chart data is missing')]] طول ما متغير [[broken]] بـ true، وزرار Fix برا الـ boundary بيخليه false، و [[logError]] بيطبع في الـ console.
+~~~react 160 crash App.jsx
+function Invoice({ invoice }) {
+  return <p>الحساب: {invoice.total} جنيه</p>
+}
+
+export default function App() {
+  const patient = { name: 'سلمى حسن', turn: 12, invoice: null }
+
+  return (
+    <main>
+      <h3>{patient.name}، دور {patient.turn}</h3>
+      <Invoice invoice={patient.invoice} />
+    </main>
+  )
+}
+~~~
+
+الاسم والدور سليمين، وراحوا مع الفاتورة. أي خطأ وقت الرسم بيشيل **الشجرة كلها**. في الموقع الحقيقي المستخدم شايف صفحة بيضا.
 
 ---
 
-## ١. الـ import
+## ١. boundary: class فيها تلات حاجات
 
-~~~text Page.tsx
-import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
+مفيش hook بيعمل كده، فده الـ class الوحيد اللي هتكتبه:
+
+~~~react 220 App.jsx
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Invoice({ invoice }) {
+  return <p>الحساب: {invoice.total} جنيه</p>
+}
+
+export default function App() {
+  const patient = { name: 'سلمى حسن', turn: 12, invoice: null }
+
+  return (
+    <main>
+      <h3>{patient.name}، دور {patient.turn}</h3>
+      <ErrorBoundary fallback={<p role="alert">الحساب مش متاح. اسأل الاستقبال.</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error, info) {
+    console.log('للسجل: ' + error.message + info.componentStack)
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
 ~~~
 
-- [[ErrorBoundary]]: الـ component اللي بيمسك الأخطاء. React نفسها مفيهاش hook يعمل كده، لازم class component، والمكتبة دي بتلف الـ class دي في component سهل.
-- [[type FallbackProps]]: كلمة [[type]] قبل الاسم بتقول إن ده type بس، بيتشال خالص بعد الـ build ومش بيدخل في الـ JavaScript.
+[[state]] و [[props]] هما اللي تعرفهم، بس من [[this]].
 
-## ٢. [[ErrorFallback]]
+### [[static getDerivedStateFromError(error)]]
 
-~~~text Page.tsx
-function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
-~~~
+جزء جواه رمى، والخطأ بيوصلك [[error]] لو محتاجه. اللي بترجّعه هنا بيدخل الـ state، والرسمة اللي بعدها بتعرض البديل. دي بتحسب وبس: لا سجل ولا طلبات.
 
-الـ boundary هو اللي بيرسم الـ component ده ويبعتله prop اتنين:
+### [[componentDidCatch(error, info)]]
 
-- [[error]]: اللي اترمى.
-- [[resetErrorBoundary]]: دالة بتقول للـ boundary «امسح الخطأ وحاول ترسم الأولاد تاني».
-
-~~~text Page.tsx
-const message = error instanceof Error ? error.message : 'Unknown error'
-~~~
-
-في JavaScript تقدر ترمي أي حاجة: [[throw 'oops']] أو [[throw 42]]، مش [[Error]] بس. عشان كده نوع [[error]] هو [[unknown]]، و TypeScript مش هيسمحلك تكتب [[error.message]] على طول. [[instanceof Error]] بيسأل «ده Error فعلًا؟»: لو أيوه خد رسالته، لو لأ اكتب نص ثابت.
-
-~~~text Page.tsx
-return <div role="alert"><p>{message}</p><button onClick={resetErrorBoundary}>Try again</button></div>
-~~~
-
-[[role="alert"]] بيخلي قارئ الشاشة يقرا الرسالة أول ما تظهر. والزرار بينادي [[resetErrorBoundary]] مباشرة.
+بعد ما البديل يظهر. هنا بتبعت الخطأ لسجل الأخطاء. و [[info.componentStack]] فيها اسم الـ component اللي وقع، وكل اللي فوقه. اختيارية.
 
 ---
 
-## ٣. [[Page]]
+## ٢. تحطه فين؟
 
-~~~text Page.tsx
-const { pathname } = useLocation()
+اسأل: لو الجزء ده وقع، فيه كلام مفيد أكتبه مكانه؟
+
+- **التطبيق كله**: آخر حماية. «حصلت مشكلة، حدّث الصفحة».
+- **كل صفحة**: القايمة الجانبية تفضل شغالة.
+- **جزء ممكن يقع لوحده**: الفاتورة، والرسم البياني.
+- **صورة جنب اسم؟** لأ. مفيش كلام يتكتب مكانها.
+
+---
+
+## ٣. بيمسك إيه، وعليك إيه؟
+
+جرّب الأربعة. لو الصندوق وقع، دوس تشغيل تاني:
+
+~~~react 250 App.jsx
+import { Component, useState } from 'react'
+
+class ErrorBoundary extends Component {
+  state = { hasError: false }
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.props.broken) throw new Error('البديل نفسه وقع')
+    return <p>الـ boundary مسكه</p>
+  }
+}
+
+function Buttons() {
+  const [bad, setBad] = useState(false)
+  if (bad) throw new Error('من الرسم')
+
+  return (
+    <p>
+      <button onClick={() => setBad(true)}>الرسم</button>{' '}
+      <button onClick={() => { throw new Error('من onClick') }}>onClick</button>{' '}
+      <button onClick={() => setTimeout(() => { throw new Error('من setTimeout') }, 100)}>setTimeout</button>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary><Buttons /></ErrorBoundary>
+      <p>الـ boundary نفسه وقع، دوس «الرسم»:</p>
+      <ErrorBoundary broken><Buttons /></ErrorBoundary>
+    </main>
+  )
+}
 ~~~
 
-[[useLocation]] من React Router بيرجّع المكان الحالي، و [[pathname]] هو المسار ([[/]] أو [[/other]]).
+ده اللي شفناه في React 19.3.1:
 
-~~~text Page.tsx
-<ErrorBoundary FallbackComponent={ErrorFallback} onError={(err, info) => logError(err, info.componentStack)} resetKeys={[pathname]}>
-  <Dashboard />
-</ErrorBoundary>
-~~~
-
-| الـ prop | بيعمل إيه |
+| الخطأ منين؟ | بيتمسك؟ |
 |---|---|
-| [[FallbackComponent={ErrorFallback}]] | الـ component اللي يترسم مكان الأولاد لما يقعوا. بنبعت الدالة نفسها، مش [[<ErrorFallback />]] |
-| [[onError={(err, info) => ...}]] | بيتنادى مرة مع كل خطأ اتمسك، عشان تبعته لخدمة logging |
-| [[info.componentStack]] | نص فيه الـ components اللي الخطأ حصل جواها، من الأعمق للأعلى |
-| [[resetKeys={[pathname]}]] | array قيم: لو أي واحدة اتغيرت والـ boundary في حالة خطأ، بيصفّر لوحده |
+| الرسم، و [[useReducer]]، و [[set(old => …)]] | أيوه |
+| [[useEffect]]، والـ cleanup، و ref دالة | أيوه |
+| [[start]] من [[useTransition]]، عادية أو [[async]] | أيوه |
+| [[action]] على [[<form>]]، و [[useActionState]] | أيوه |
+| [[onClick]] وكل الـ events | لأ |
+| [[setTimeout]]، و promise، و [[fetch]] في effect | لأ |
+| [[startTransition]] المستوردة من [[react]] مباشرة | لأ |
+| الـ boundary نفسه | لأ. اللي فوقه بيمسكه، ولو مفيش: صفحة بيضا |
 
----
+[[start]] و [[action]] الاستثناء: كود بيشتغل بعد دوسة، وبيوصل. هتجربهم في درس «async transitions».
 
-## ٤. اللي حصل في المتصفح
+مع «لأ» الشاشة مبتقعش. الخطأ بيروح للـ Console، والمستخدم مستني. دي عليك: [[try/catch]] جوه الدالة نفسها، و state فيها رسالة.
 
-### أول تحميل ([[Dashboard]] بيرمي)
+### [[try/catch]] حوالين [[<Child />]]
 
-~~~text الشاشة
-Header Fix Other
-Chart data is missing
-Try again
+~~~jsx مبيمسكش
+function Page() {
+  try {
+    return <Invoice invoice={null} />
+  } catch {
+    return <p>الحساب مش متاح.</p>
+  }
+}
 ~~~
 
-~~~text الـ console
-console.error: Error: Chart data is missing
-  The above error occurred in the <Dashboard> component.
-  React will try to recreate this component tree from scratch using the error boundary you provided, ...
-console.log: logError: Chart data is missing | stack starts: at Dashboard (.../App.tsx:11:20)
-~~~
+[[<Invoice />]] بتوصف وبس. React بتناديها بعد ما [[Page]] تخلص، والـ [[try]] خلاص قفل. الـ linter عنده قاعدة [[react-hooks/error-boundaries]]:
 
-الـ header فضل ظاهر لأنه برا الـ boundary، والجزء اللي جوه بس اللي اتبدّل. والـ [[console.error]] ده من React نفسها في وضع التطوير، بيطلع حتى لو الـ boundary مسك الخطأ، وده طبيعي. والسطر التاني هو [[onError]]: أول سطر في [[componentStack]] هو [[Dashboard]] اللي رمى.
-
-### Try again والخطأ لسه موجود
-
-~~~text الشاشة بعد Try again
-Chart data is missing
-Try again
-~~~
-
-[[resetErrorBoundary]] رسم الأولاد تاني، و [[Dashboard]] رمى تاني، فالـ fallback رجع و [[onError]] اتنادى مرة كمان. «حاول تاني» بتفيد بس لو السبب اتغير (شبكة رجعت، بيانات اتحدّثت).
-
-### Fix وبعدين Try again
-
-~~~text الشاشة
-Header Fix Other
-Dashboard OK
-Bomb Save
+~~~text ESLint
+Error: Avoid constructing JSX within try/catch
 ~~~
 
 ---
 
-## ٥. اللي الـ boundary مش بيمسكه
+## ٤. «حاول تاني»
 
-ضيفنا زرار جوه الـ boundary بيرمي من [[onClick]]:
+~~~react 230 دوس حاول تاني، وبعدها صلّح البيانات App.jsx
+import { Component, useState } from 'react'
 
-~~~text الشاشة بعد ما دوسنا Bomb
-Dashboard OK
-Bomb Save
+class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return (
+      <p role="alert">
+        الحساب مش متاح. <button onClick={() => this.setState({ hasError: false })}>حاول تاني</button>
+      </p>
+    )
+  }
+}
+
+function Invoice({ invoice }) {
+  return <p>الحساب: {invoice.total} جنيه</p>
+}
+
+export default function App() {
+  const [invoice, setInvoice] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Invoice invoice={invoice} /></ErrorBoundary>
+      <button onClick={() => setInvoice({ total: 450 })}>البيانات وصلت</button>
+    </main>
+  )
+}
 ~~~
 
-~~~text الـ console
-pageerror: Click failed
+«حاول تاني» والبيانات لسه [[null]]: بيقع تاني. و «البيانات وصلت» لوحدها مبتعملش حاجة: الـ boundary لسه فاكر إن فيه خطأ. محتاج الاتنين.
+
+لو المشكلة تبع مريض معين، خلّيه يبدأ من جديد مع اللي بعده: [[<ErrorBoundary key={patient.id}>]].
+
+---
+
+## ٥. في المشروع: [[react-error-boundary]]
+
+نفس الـ class، بـ props جاهزة. [[npm i react-error-boundary]]، والكود ده في [[react-lab]]:
+
+~~~jsx src/App.jsx
+import { useState } from 'react'
+import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary'
+
+function Fallback({ resetErrorBoundary }) {
+  return <p role="alert">الجزء ده وقع. <button onClick={resetErrorBoundary}>حاول تاني</button></p>
+}
+
+function Report() {
+  const { showBoundary } = useErrorBoundary()
+
+  async function load() {
+    try {
+      const res = await fetch('/api/report-not-here.json')
+      console.log(await res.json())
+    } catch (error) {
+      showBoundary(error)
+    }
+  }
+
+  return <button onClick={load}>حمّل التقرير</button>
+}
+
+export default function App() {
+  const [page, setPage] = useState('report')
+
+  return (
+    <main>
+      <button onClick={() => setPage('report')}>التقرير</button>
+      <button onClick={() => setPage('queue')}>الطابور</button>
+      <ErrorBoundary FallbackComponent={Fallback} onError={e => console.log('للسجل: ' + e.message)} resetKeys={[page]}>
+        {page === 'report' ? <Report /> : <p>12 مريض</p>}
+      </ErrorBoundary>
+    </main>
+  )
+}
 ~~~
 
-الصفحة متغيرتش والـ fallback مظهرش، والخطأ طلع uncaught. السبب: الـ boundary بيمسك الأخطاء اللي بتحصل **وقت الرسم** (وفي الـ effects)، و [[onClick]] بيشتغل بعد الرسم بكتير، لما المستخدم يدوس، فـ React مش في نص رسم ساعتها.
+- [[showBoundary(error)]]: بتودّي خطأ من [[onClick]] أو [[fetch]] للـ boundary بإيدك.
+- [[resetKeys={[page]}]]: الصفحة اتغيّرت؟ ابدأ من جديد. من غيرها رسالة التقرير بتفضل فوق «الطابور».
+- [[onError]]: مكان السجل.
 
-### الـ solCode: [[useErrorBoundary]]
-
-~~~text SaveButton
-const { showBoundary } = useErrorBoundary()
-return <button onClick={() => { try { throw new Error('Click failed') } catch (e) { showBoundary(e) } }}>Save</button>
-~~~
-
-- [[try { ... } catch (e) { ... }]]: لو اللي جوه [[try]] رمى، الكود بيكمّل في [[catch]] والخطأ في [[e]].
-- [[showBoundary(e)]]: بيسلّم الخطأ لأقرب boundary فوقه بإيدك.
-
-جربناه برسالة [[Save failed]]:
-
-~~~text الشاشة بعد Save
-Save failed
-Try again
-~~~
-
-و [[onError]] اتنادى برضه، والـ stack بيبدأ بـ [[SaveButton]].
-
-### [[resetKeys]]: روح صفحة تانية
-
-والـ boundary في حالة خطأ، دوسنا على Link لـ [[/other]]:
-
-~~~text الشاشة بعد التنقل
-Dashboard OK
-Bomb Save
-~~~
-
-[[pathname]] اتغير من [[/]] لـ [[/other]]، فالـ boundary صفّر لوحده من غير ما حد يدوس Try again. من غيرها، المستخدم اللي حصله خطأ في صفحة هيفضل شايف الخطأ في كل صفحة يروحها تحت نفس الـ boundary.
+ولما الصفحات تبقى في الـ URL، [[page]] هتبقى [[pathname]] من [[useLocation]] (درس «React Router»).
 
 ---
 
 ## الخلاصة
 
-| الموقف | بيتمسك؟ | الحل |
-|---|---|---|
-| [[throw]] وقت الرسم أو في effect | أيوه | الـ boundary لوحده |
-| [[throw]] في [[onClick]] | لأ | [[try/catch]] و [[showBoundary(e)]] |
-| خطأ في promise أو [[setTimeout]] | لأ | [[catch]] و [[showBoundary]] |
-| المستخدم راح صفحة تانية | | [[resetKeys={[pathname]}]] |
-| تبعت الخطأ للـ logging | | [[onError]] |
+- خطأ في الرسم من غير boundary: صفحة بيضا.
+- [[getDerivedStateFromError]] للبديل، و [[componentDidCatch]] للسجل.
+- events و [[setTimeout]] والـ promises عليك، إلا [[start]] و [[action]].
+- حطه في المكان اللي عندك كلام تكتبه فيه، ومعاه طريقة يرجع.
 
-> الـ fallback للمستخدم: رسالة بسيطة وزرار. الـ stack والتفاصيل مكانها [[onError]]، مش الشاشة.`,
+---
+
+## للرجوع
+
+### الـ Console لسه أحمر
+
+مع إن الـ boundary مسكه. React بتكتب الخطأ، وبعده:
+
+~~~text الـ Console في التطوير
+The above error occurred in the <Invoice> component.
+
+React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary.
+~~~
+
+ده طبيعي. لو عايز كل الأخطاء تعدّي من مكان واحد: [[createRoot(root, { onCaughtError, onUncaughtError })]].
+
+### ليه [[hasError]] مش [[error]]؟
+
+[[throw null]] ممكنة في JavaScript. لو البديل بيسأل [[if (this.state.error)]]، الـ [[null]] بتعدّي، ويرسم اللي وقع تاني، والصفحة بتبقى بيضا.
+
+### مين حط الجزء ده هنا؟
+
+[[componentStack]] بتقول الجزء اللي وقع جوه مين. و [[captureOwnerStack()]] من [[react]] بتقول مين كتبه في الـ JSX. الأخيرة في التطوير بس.
+
+### على السيرفر
+
+الوثائق بتقول الـ boundary مبيمسكش أخطاء الرسم على السيرفر.`,
           lines: [
-            R`[[ErrorBoundary]] component جاهز من مكتبة [[react-error-boundary]] بدل ما تكتب class component بنفسك (React لسه مفيهاش طريقة تمسك errors الرسم غير class فيه [[getDerivedStateFromError]]). و [[FallbackProps]] هو شكل الـ props اللي الـ fallback هياخدها، وكلمة [[type]] معناها إنه نوع بس وبيتشال وقت الـ build.`,
-            R`الشاشة اللي بتظهر مكان الجزء اللي وقع بدل ما الصفحة كلها تبقى بيضا. بتاخد [[error]] (الحاجة اللي اترمت) و [[resetErrorBoundary]] (دالة بتمسح حالة الخطأ وتجرّب ترسم الأولاد تاني).`,
-            R`في JavaScript ممكن ترمي أي حاجة، string أو object مش [[Error]]، عشان كده المكتبة بتدي [[error]] نوعه [[unknown]]. من غير الشرط TypeScript هيرفض [[error.message]] لأن النوع [[unknown]]، ولو اترمى [[null]] قراية [[message]] نفسها هترمي error جوه الـ fallback. الشرط بيضمن رسالة دايمًا: [[Unknown error]] لو اللي اترمى مش [[Error]].`,
-            R`[[role="alert"]] بيخلي قارئ الشاشة يعلن الرسالة أول ما تظهر. والزرار بياخد [[resetErrorBoundary]] نفسها من غير أقواس، فبتتنادى وقت الضغط بس، والـ boundary يرسم الأولاد من الأول؛ لو المشكلة لسه موجودة هيقع تاني ويرجع الـ fallback.`,
-            R`قفلة [[ErrorFallback]].`,
-            R`صفحة فيها جزء ممكن يقع ([[Dashboard]])، وعايزين لو وقع يتبدل بالـ fallback لوحده والباقي (الـ header والقوايم) يفضل شغال.`,
-            R`[[useLocation]] من react-router بيرجّع المكان الحالي، ومنه بناخد [[pathname]] (زي [[/reports]]). الـ component بيعيد الرسم لما المسار يتغير، وهنستخدمه عشان نصفّر الخطأ لما المستخدم يروح صفحة تانية.`,
-            R`بداية الـ JSX. القوس بيخلي [[return]] تكمّل للسطور اللي بعدها؛ من غيره JavaScript بتعتبر [[return]] لوحدها في آخر السطر وترجّع [[undefined]].`,
-            R`[[FallbackComponent]] بياخد اسم الـ component نفسه (مش [[<ErrorFallback />]])، والمكتبة هي اللي بترسمه وتديله الـ props. [[onError]] بيتنادى مع كل خطأ ومعاه [[info.componentStack]] (أنهي components كان فيها)، فتبعته لخدمة logging. و [[resetKeys]]: لما أي قيمة فيه تتغير والـ boundary في حالة خطأ بيصفّر لوحده، فالخطأ القديم ميفضلش لازق لما المستخدم يروح صفحة تانية.`,
-            R`الجزء المحمي: أي error يترمي وقت الرسم جواه أو في الـ effects بتوعه بيتمسك هنا ويظهر الـ fallback. بس errors الـ event handlers زي [[onClick]] والكود الـ async مش بتوصل للـ boundary لوحدها؛ دي محتاجة [[try/catch]] أو [[showBoundary]] من [[useErrorBoundary]].`,
-            R`قفلة الـ boundary: أي حاجة برّاها مش محمية بيها، ولو وقعت هتوصل لـ boundary أعلى أو تشيل الصفحة كلها.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[Page]].`,
+            R`الـ boundary لازم يورث من [[Component]].`,
+            R`class عادية، بتتستخدم زي أي component.`,
+            R`مفيش خطأ لحد دلوقتي.`,
+            R`React بتناديها لما حاجة جواها ترمي.`,
+            R`دي بتبقى الـ state الجديدة.`,
+            R`قفلة الدالة دي.`,
+            R`الرسم في الـ class اسمه [[render]].`,
+            R`وقع؟ البديل. ماوقعش؟ اللي جواه زي ما هو.`,
+            R`قفلة [[render]].`,
+            R`آخر الـ class.`,
+            R`جزء بيثق في البيانات زيادة.`,
+            R`[[invoice]] بـ [[null]]، فالسطر ده بيرمي.`,
+            R`قفلة [[Total]].`,
+            R`الشاشة كلها.`,
+            R`من هنا شكل الصفحة.`,
+            R`العنصر اللي حوالين الكل.`,
+            R`برّه الـ boundary: بيفضل باين.`,
+            R`البديل بيتبعت prop، فيه كلام يفيد.`,
+            R`الجزء اللي هيقع.`,
+            R`آخر الجزء المتحوّط.`,
+            R`قفلة العنصر الكبير.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة [[App]].`
           ],
-          sol: R`لما الـ component يرمي وقت الرسم هتلاقي الرسالة وزرار Try again مكانه بس، وباقي الصفحة شغالة. Try again بيرسم الـ children تاني، فبنسبة 50% يرجع يشتغل وبنسبة 50% يوقع تاني. في التطوير هتلاقي الـ error برضه في الـ console مع إنه اتمسك، ودا طبيعي.
+          practice: [
+            { lvl: "سريع", t: R`**مين هيتمسك؟** كل سطر جوه component، وفوقه [[<ErrorBoundary>]]. قول «البديل يظهر» أو «الشاشة زي ما هي»: (من قسم ٣)
 
-الـ error اللي في onClick مش بيوصل للـ boundary: الـ fallback مش بيظهر، والـ error بيطلع في الـ console بس كـ uncaught. الـ boundaries بتمسك أخطاء الرسم والـ lifecycle بس، مش الـ event handlers ولا الكود الـ async. عشان توصله للـ boundary، امسكه بـ try/catch وابعته بـ [[showBoundary]].`,
-          solCode: R`import { useErrorBoundary } from 'react-error-boundary'
+1. [[const total = invoice.total]] في جسم الـ component، و [[invoice]] بـ [[null]].
+2. [[onClick={() => { invoice.total }}]]
+3. [[onClick={() => setItems(old => old.missing.length)}]]
+4. [[useEffect(() => { invoice.total }, [])]]
+5. [[useEffect(() => { fetch('/x').then(r => r.missing.length) }, [])]]
+6. [[onClick={() => setInvoice(null)}]]، والرسم بيقرا [[invoice.total]].`,
+              done: R`٦ إجابات. وتلاتة منهم فيهم [[onClick]]، واتنين من التلاتة بيتمسكوا.`,
+              sol: R`| | النتيجة | ليه |
+|---|---|---|
+| 1 | البديل | وقت الرسم |
+| 2 | زي ما هي | الخطأ جوه الـ event نفسه |
+| 3 | البديل | الدالة اللي جوه [[setItems]] بتتنفّذ وقت الرسم |
+| 4 | البديل | الـ effect بتشغّله React |
+| 5 | زي ما هي | الـ [[then]] بيشتغل بعدين، برّه React |
+| 6 | البديل | الـ event عدّى سليم، والرسمة اللي بعده وقعت |
 
-function Flaky() {
-  if (Math.random() > 0.5) throw new Error('Render failed')
-  return <p>Loaded</p>
+**الغلطة الشائعة:** «من [[onClick]] يبقى مش بيتمسك». السؤال مش الدوسة، السؤال: الـ [[throw]] نفسه اتنفّذ فين؟` },
+            { lvl: "تطبيق", t: R`**جزء واحد وقع، والعيادة كلها قفلت.** الدخل موصلش، والطابور والدكاترة سليمين. اكتب [[ErrorBoundary]] بـ prop اسمها [[fallback]]، وحوّط بيها [[App]]: أي جزء يقع لوحده، ومكانه [[role="alert"]]. (من قسم ١ و ٢)`,
+              done: R`اسم العيادة، والطابور، والدكاترة ظاهرين، ورسالة واحدة مكان الدخل.`,
+              work: { react: true, h: 270, file: "App.jsx",
+                start: R`import { Doctors, Income, Queue } from './widgets'
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <Queue names={queue} />
+      <Income income={income} />
+      <Doctors names={doctors} />
+    </main>
+  )
 }
-function SaveButton() {
-  const { showBoundary } = useErrorBoundary()
-  return <button onClick={() => { try { throw new Error('Click failed') } catch (e) { showBoundary(e) } }}>Save</button>
-}`
+//// ErrorBoundary.jsx
+// اكتبه هنا
+export function ErrorBoundary({ children }) {
+  return children
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}`,
+                checks: [
+                  { say: R`الدخل وقع، والباقي ظاهر`, run: R`const al = r => [...r.querySelectorAll('[role=alert]')]; const go = (q, i, d) => render(el('App', { queue: q, income: i, doctors: d })); const r = await go(['سلمى'], null, ['د. منى']); return al(r).length === 1 && al(r)[0].textContent.trim().length > 5 && !!r.querySelector('#queue') && !!r.querySelector('#doctors') && r.textContent.includes('عيادة النخيل')` },
+                  { say: R`الطابور هو اللي وقع؟ نفس الكلام`, run: R`const al = r => [...r.querySelectorAll('[role=alert]')]; const go = (q, i, d) => render(el('App', { queue: q, income: i, doctors: d })); const r = await go(null, { today: 900 }, ['د. منى']); return al(r).length === 1 && r.textContent.includes('900') && !!r.querySelector('#doctors') && !r.querySelector('#queue')` },
+                  { say: R`اتنين وقعوا: رسالتين، والتالت شغال`, run: R`const al = r => [...r.querySelectorAll('[role=alert]')]; const go = (q, i, d) => render(el('App', { queue: q, income: i, doctors: d })); const r = await go(['سلمى'], null, null); return al(r).length === 2 && !!r.querySelector('#queue')` },
+                  { say: R`كله سليم: ولا رسالة`, run: R`const al = r => [...r.querySelectorAll('[role=alert]')]; const go = (q, i, d) => render(el('App', { queue: q, income: i, doctors: d })); const r = await go(['سلمى'], { today: 900 }, ['د. منى']); return al(r).length === 0 && r.querySelectorAll('section').length === 3` },
+                  { say: R`[[fallback]] بيتعرض زي ما اتبعت`, run: R`const Bad = () => { throw new Error('x') }; const r = await render(el('main', {}, el('ErrorBoundary', { fallback: el('b', {}, 'بديل تاني') }, el(Bad)))); return r.querySelector('b')?.textContent === 'بديل تاني'` }
+                ],
+                bad: [
+                  { why: "واحد حوالين الكل: التلاتة بيروحوا مع بعض", code: R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}>
+        <Queue names={queue} />
+        <Income income={income} />
+        <Doctors names={doctors} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}` },
+                  { why: "حوالين الدخل بس: بكرة الطابور يقع", code: R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <Queue names={queue} />
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}` },
+                  { why: "[[try/catch]] مكان الـ boundary", code: R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}><Queue names={queue} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+export function ErrorBoundary({ children, fallback }) {
+  try {
+    return children
+  } catch {
+    return fallback
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}` },
+                  { why: "[[componentDidCatch]] لوحدها، من غير state", code: R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}><Queue names={queue} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  componentDidCatch(error) {
+    console.log(error.message)
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}` },
+                  { why: "الرسالة ثابتة جوه الـ boundary", code: R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}><Queue names={queue} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return <p role="alert">حصلت مشكلة.</p>
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}` }
+                ],
+                also: [R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}><Queue names={queue} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}`,
+                  R`import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}><Queue names={queue} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  componentDidCatch() {
+    this.setState({ hasError: true })
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}`]
+              },
+              sol: R`~~~react 270 الحل App.jsx
+import { ErrorBoundary } from './ErrorBoundary'
+import { Doctors, Income, Queue } from './widgets'
+
+const down = <p role="alert">الجزء ده مش متاح دلوقتي.</p>
+
+export default function App({ queue = ['سلمى', 'كريم'], income = null, doctors = ['د. منى'] }) {
+  return (
+    <main>
+      <h2>عيادة النخيل</h2>
+      <ErrorBoundary fallback={down}><Queue names={queue} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Income income={income} /></ErrorBoundary>
+      <ErrorBoundary fallback={down}><Doctors names={doctors} /></ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+//// widgets.jsx
+export function Queue({ names }) {
+  return <section id="queue"><h3>الطابور</h3>{names.join('، ')}</section>
+}
+
+export function Income({ income }) {
+  return <section id="income"><h3>الدخل</h3>{income.today} جنيه</section>
+}
+
+export function Doctors({ names }) {
+  return <section id="doctors"><h3>الدكاترة</h3>{names.join('، ')}</section>
+}
+~~~
+
+- البديل نفسه متكرر، فاتكتب مرة في [[down]]. لو الدخل عايز كلام تاني، ابعتله [[fallback]] لوحده.
+- [[<h2>]] برّه الكل: اسم العيادة نص ثابت، مش هيقع.
+- **الغلطة الشائعة:** boundary حوالين [[Income]] بس، عشان هو اللي وقع النهارده.` },
+            { lvl: "تطبيق", t: R`**دوس «احجز» والاسم فاضي: مفيش حاجة بتحصل.** فيه [[ErrorBoundary]] حوالين الفورم، ومع كده المستخدم مش فاهم. خلّي الرسالة تظهر في [[role="status"]]، والفورم تفضل مكانها. (من قسم ٣)`,
+              done: R`فاضي: «محصلش حجز. جرّب تاني.» اكتب اسم: «اتحجز». والخطأ بيتكتب في الـ Console.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+
+  function handleClick() {
+    sendBooking(name)
+    setMessage('اتحجز')
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{message}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}`,
+                checks: [
+                  { say: R`فاضي: رسالة، والفورم مكانها`, run: R`const say = () => ($('[role=status]') || { textContent: '؟' }).textContent.trim(), go = () => click('main button'); await go(); return say().length > 8 && !say().includes('اتحجز') && !!$('main input')` },
+                  { say: R`رسالة تتفهم، مش كلام المبرمج`, run: R`const say = () => ($('[role=status]') || { textContent: '؟' }).textContent.trim(), go = () => click('main button'); await go(); return say().length > 0 && !/name is empty|Error/.test($('main').textContent)` },
+                  { say: R`والخطأ اتمسك وراح للسجل`, run: R`const say = () => ($('[role=status]') || { textContent: '؟' }).textContent.trim(), go = () => click('main button'); await go(); return errors().every(e => !/^(Uncaught )?Error: name is empty/.test(e)) && (logs().join() + errors().join()).includes('name is empty')` },
+                  { say: R`باسم: «اتحجز»`, run: R`const say = () => ($('[role=status]') || { textContent: '؟' }).textContent.trim(), go = () => click('main button'); await go(); await type($('main input'), 'سلمى'); await go(); return say() === 'اتحجز'` },
+                  { say: R`وبيرجع يقول الغلط لو الاسم اتمسح`, run: R`const say = () => ($('[role=status]') || { textContent: '؟' }).textContent.trim(), go = () => click('main button'); await type($('main input'), 'سلمى'); await go(); await type($('main input'), ''); await go(); return say() !== 'اتحجز' && say().length > 8` }
+                ],
+                bad: [
+                  { why: "الخطأ اتبلع: ولا رسالة ولا سجل", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+
+  function handleClick() {
+    try {
+      sendBooking(name)
+      setMessage('اتحجز')
+    } catch (error) {
+      void error
+    }
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{message}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` },
+                  { why: "رسالة المبرمج للمستخدم", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+
+  function handleClick() {
+    try {
+      sendBooking(name)
+      setMessage('اتحجز')
+    } catch (error) {
+      console.log('للسجل: ' + error.message)
+      setMessage(error.message)
+    }
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{message}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` },
+                  { why: "بتوصّله للـ boundary: الفورم كلها بتختفي", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+  const [failure, setFailure] = useState(null)
+  if (failure) throw failure
+
+  function handleClick() {
+    try {
+      sendBooking(name)
+      setMessage('اتحجز')
+    } catch (error) {
+      console.log('للسجل: ' + error.message)
+      setFailure(error)
+    }
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{message}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+
+  function handleClick() {
+    try {
+      sendBooking(name)
+    } catch (error) {
+      console.error('booking', error.message)
+      setMessage('الاسم ناقص، والحجز متبعتش')
+      return
+    }
+    setMessage('اتحجز')
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{message}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}`,
+                  R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [status, setStatus] = useState(null)
+
+  function handleClick() {
+    try {
+      sendBooking(name)
+      setStatus('ok')
+    } catch (error) {
+      console.log('للسجل: ' + error.message)
+      setStatus('failed')
+    }
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{status === 'ok' && 'اتحجز'}{status === 'failed' && 'حصلت مشكلة، جرّب تاني'}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { sendBooking } from './api'
+
+function BookingForm() {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
+
+  function handleClick() {
+    try {
+      sendBooking(name)
+      setMessage('اتحجز')
+    } catch (error) {
+      console.log('للسجل: ' + error.message)
+      setMessage('محصلش حجز. جرّب تاني.')
+    }
+  }
+
+  return (
+    <section>
+      <input aria-label="الاسم" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={handleClick}>احجز</button>
+      <p role="status">{message}</p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <ErrorBoundary fallback={<p>الفورم وقعت</p>}><BookingForm /></ErrorBoundary>
+    </main>
+  )
+}
+//// api.js
+export function sendBooking(name) {
+  if (name.trim() === '') throw new Error('name is empty')
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+~~~
+
+- الـ [[throw]] اتنفّذ جوه الـ event، فالـ boundary ملوش علاقة. وده أحسن: الفورم وفيها الكلام اللي اتكتب.
+- المستخدم بياخد «يعمل إيه»، والسجل بياخد [[error.message]].
+- **الغلطة الشائعة:** [[catch]] فاضية. الـ Console نضف، والعطل بقى مش باين لحد.` },
+            { lvl: "تطبيق", t: R`**الخطأ لزق.** افتح «كريم»: فاتورته ناقصة، والرسالة ظهرت. افتح «منى»: فاتورتها سليمة، والرسالة لسه مكانها. (من قسم ٤)`,
+              done: R`كريم رسالة، ومنى 450، وسلمى 300. و «اتدفع» عند سلمى متظهرش عند منى.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}`,
+                checks: [
+                  { say: R`كريم: رسالة، والزراير شغالة`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); return t().includes('مش متاحة') && $$('main button').length === 3` },
+                  { say: R`منى بعد كريم: فاتورتها`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); await go('منى'); return t().includes('450') && !t().includes('مش متاحة')` },
+                  { say: R`وترجع لكريم: الرسالة تاني، وسلمى بعدها سليمة`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); await go('منى'); await go('كريم'); const a = t().includes('مش متاحة'); await go('سلمى'); return a && t().includes('300')` },
+                  { say: R`«اتدفع» بتاعة صاحبها بس`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('ادفع'); const a = t().includes('اتدفع'); await go('منى'); return a && t().includes('450') && !t().includes('اتدفع')` }
+                ],
+                bad: [
+                  { why: "[[key]] من حالة الفاتورة: سلمى ومنى نفس الـ key، و «اتدفع» بتتنقل", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary key={patient.invoice === null} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` },
+                  { why: "الـ [[key]] على الابن: الـ boundary لسه فاكر الخطأ", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice key={patient.id} invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` },
+                  { why: "[[key]] ثابتة: زي ما تكون مش موجودة", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary key={'x'} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary resetKey={patient.id} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice key={patient.id} invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidUpdate(before) {
+    if (this.state.hasError && before.resetKey !== this.props.resetKey) this.setState({ hasError: false })
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}`,
+                  R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary key={patient.name} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <h3>{patient.name}</h3>
+      <ErrorBoundary key={patient.id} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+~~~
+
+- الـ boundary عنده state، و React بتسيبها طول ما هو في نفس المكان. [[key]] جديدة: boundary جديد، من غير خطأ.
+- وبالمرة «اتدفع» بتاعة سلمى مبقتش بتظهر عند منى.
+- **الغلطة الشائعة:** الـ [[key]] على [[<Invoice>]]. اللي لازم ينسى هو الـ boundary، و [[Invoice]] مش مرسومة أصلًا.` },
+            { lvl: "تحدي", t: R`**تلات محاولات وبس.** زوّد في [[ErrorBoundary.jsx]] زرار «حاول تاني» وجنبه الباقي: 3، وبعدها 2، وبعدها 1. وبعد التالتة: «كلّم الدعم» من غير زرار. ولو البيانات وصلت، المحاولة تنجح. (من قسم ٤)`,
+              done: R`تلات دوسات: 2، 1، «كلّم الدعم». ومن الأول: حاول مرة، «البيانات وصلت»، حاول: الرسم ظهر.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">الجزء ده وقع.</p>
+  }
+}`,
+                checks: [
+                  { say: R`أول وقعة: زرار وعليه 3`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; return num() === 3` },
+                  { say: R`كل محاولة بتنقّص واحدة`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; await click(btn()); const a = num(); await click(btn()); return a === 2 && num() === 1` },
+                  { say: R`بعد التالتة: الدعم، من غير زرار`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; for (let i = 0; i < 3 && btn(); i++) await click(btn()); return !btn() && al().includes('الدعم')` },
+                  { say: R`البيانات وصلت: المحاولة بتنجح`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; await click(btn()); await click('#fix'); const a = !!btn(); await click(btn()); return a && $('main').textContent.includes('4 - 7 - 5') && al() === ''` }
+                ],
+                bad: [
+                  { why: "العدّاد في متغير برّه: كل الـ boundaries بيشاركوا فيه", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+  const [also] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <i hidden><ErrorBoundary><Chart points={also} /></ErrorBoundary></i>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+let shared = 0
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, tries: 0 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  retry = () => {
+    this.setState({ hasError: false, tries: ++shared })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+      </p>
+    )
+  }
+}` },
+                  { why: "[[getDerivedStateFromError]] بتصفّر العدّاد", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, tries: 0 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true, tries: 0 }
+  }
+
+  retry = () => {
+    this.setState({ hasError: false, tries: this.state.tries + 1 })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+      </p>
+    )
+  }
+}` },
+                  { why: "بيعدّ، ومبيحاولش", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, tries: 0 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  retry = () => {
+    this.setState({ tries: this.state.tries + 1 })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+      </p>
+    )
+  }
+}` },
+                  { why: "زرار رابع", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, tries: 0 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  retry = () => {
+    this.setState({ hasError: false, tries: this.state.tries + 1 })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.tries > 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+      </p>
+    )
+  }
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, tries: 0 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  retry() {
+    this.setState(old => ({ hasError: false, tries: old.tries + 1 }))
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={() => this.retry()}>حاول تاني ({3 - this.state.tries})</button>
+      </p>
+    )
+  }
+}`,
+                  R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, left: 3 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  retry = () => {
+    this.setState({ hasError: false, left: this.state.left - 1 })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.left === 0) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({this.state.left})</button>
+      </p>
+    )
+  }
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Chart({ points }) {
+  if (points === null) throw new Error('points is null')
+  return <p>الرسم: {points.join(' - ')}</p>
+}
+
+export default function App() {
+  const [points, setPoints] = useState(null)
+
+  return (
+    <main>
+      <ErrorBoundary><Chart points={points} /></ErrorBoundary>
+      <button id="fix" onClick={() => setPoints([4, 7, 5])}>البيانات وصلت</button>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false, tries: 0 }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  retry = () => {
+    this.setState({ hasError: false, tries: this.state.tries + 1 })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
+    return (
+      <p role="alert">
+        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+      </p>
+    )
+  }
+}
+~~~
+
+- [[getDerivedStateFromError]] بترجّع [[hasError]] بس. اللي مرجعتوش بيفضل زي ما هو، فالعدّاد مبيضيعش مع كل وقعة.
+- [[retry = () => …]] دالة سهمية، فـ [[this]] جواها هو الـ boundary. لو كتبتها [[retry() {…}]] وبعتّها كده، [[this]] هتبقى [[undefined]].
+- **الغلطة الشائعة:** محاولات من غير حد. المستخدم بيدوس ٢٠ مرة، وكل مرة بتطلب من السيرفر الواقع.` },
+            { lvl: "تطبيق", t: R`**اختبر الـ boundary.** [[ErrorBoundary.jsx]] بتاع قسم ١ في [[react-lab/src]]. اكتب اختبار بـ component بيرمي: البديل ظهر، واللي برّه لسه موجود. وامنع الـ [[console.error]] يملا الـ terminal. (من قسم ١)`,
+              done: R`أخضر. وشيل [[return { hasError: true }]]: أحمر.`,
+              sol: R`~~~jsx src/ErrorBoundary.test.jsx
+import { render, screen } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
+import { ErrorBoundary } from './ErrorBoundary'
+
+function Broken() {
+  throw new Error('broken on purpose')
+}
+
+it('البديل بيظهر، واللي برّه بيفضل', () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+  render(
+    <main>
+      <h1>عيادة النخيل</h1>
+      <ErrorBoundary fallback={<p role="alert">مش متاح</p>}>
+        <Broken />
+      </ErrorBoundary>
+    </main>,
+  )
+
+  expect(screen.getByRole('alert')).toHaveTextContent('مش متاح')
+  expect(screen.getByRole('heading', { name: 'عيادة النخيل' })).toBeVisible()
+
+  quiet.mockRestore()
+})
+~~~
+
+- من غير الـ boundary، [[render]] نفسها بترمي [[broken on purpose]]، والاختبار بيقع من السطر ده.
+- [[Broken]] component بيرمي دايمًا: أسهل من بيانات غلط، ومبيتأثرش بتعديل في [[Invoice]].
+- **الغلطة الشائعة:** تنسى [[quiet.mockRestore()]]. أي [[console.error]] بعد كده في نفس الملف هيستخبى، والتحذيرات معاه.` }
+          ],
+          sol: R`جوه الـ boundary بيختفي مع الحساب: البديل بيحل محل **كل** اللي جواه، مش الجزء اللي وقع بس. وده ليه الـ boundary يبقى ضيّق حوالين الخطر. ومن غيره خالص الصفحة كلها بتروح.`,
+          ref: [
+            { t: "react.dev: Catching rendering errors with an Error Boundary", url: "https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary" },
+            { t: "react.dev: error-boundaries lint", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/error-boundaries" },
+            { t: "react-error-boundary", url: "https://github.com/bvaughn/react-error-boundary" }
+          ]
         },
         {
           cmd: "dangerouslySetInnerHTML",
