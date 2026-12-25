@@ -464,11 +464,7 @@ body { margin: 0; background: #fff; }
 .total { font-size: 20px; font-weight: 800; }
 ~~~
 
-**الاختبارات.** القواعد دوال، فـ Vitest لوحدها كفاية، من غير [[jsdom]] ولا إعدادات:
-
-~~~powershell
-npm install -D vitest
-~~~
+**الاختبارات.** القواعد دوال، فـ Vitest اللي نزّلتها في «ابدأ إزاي» بتشغّلها على طول، من غير [[jsdom]] ولا أي إعداد في [[vite.config.ts]]:
 
 ~~~ts src/cart.test.ts
 import { expect, test } from 'vitest'
@@ -702,7 +698,7 @@ body { margin: 0; background: #fff; }
 .preview p { margin: 8px 0; }
 ~~~
 
-**الاختبارات.** [[npm install -D vitest]] زي مشروع السلة، وبعدها الملف ده:
+**الاختبارات،** من غير إعداد برضه زي مشروع السلة:
 
 ~~~ts src/settings.test.ts
 import { expect, test } from 'vitest'
