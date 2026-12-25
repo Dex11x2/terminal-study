@@ -239,7 +239,7 @@ body { margin: 0; background: #fff; }
           what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
           done: R`كل دوسة سطر «رسمة» واحد في الـ Console (من غير StrictMode)، ومفيش سطر فيه خدمة جديدة بسعر قديم.`,
           ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
-          sol: R`**البداية.** انسخ الملفين دول، ومعاهم [[data.ts]] و [[App.css]] من الحل زي ما هم. الحل بيبدأ بعد الخط، فاقفل الزرار دلوقتي.
+          sol: R`**البداية.** انسخ الأربع ملفات دول، واقفل الزرار. الحل بعد الخط.
 
 ~~~tsx البداية: App.tsx
 import { useState } from 'react'
@@ -332,6 +332,33 @@ export default function Booking({ onTotal }: { onTotal: (total: number) => void 
     </section>
   )
 }
+~~~
+
+~~~ts البداية: data.ts
+export const services = [
+  { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
+  { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
+]
+
+export const sent: string[] = []
+
+export function sendBooking(text: string) {
+  sent.push(text)
+  console.log('POST', text)
+}
+~~~
+
+~~~css البداية: App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page button { margin-inline-end: 6px; }
+.page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
 ~~~
 
 ---
@@ -467,7 +494,7 @@ body { margin: 0; background: #fff; }
           what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. الكتابة في الملاحظة بتقطّع. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه. من دروس «useMemo و useCallback» و«React.memo». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
           done: R`الرقم الأحمر مع كل حرف في الملاحظة تحت ٥ms. وجدول فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني.`,
           ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
-          sol: R`**البداية.** انسخ ده في [[App.tsx]]، ومعاه [[Meter.tsx]] (بيكتب الرقم الأحمر) و [[bookings.ts]] و [[App.css]] من الحل زي ما هم. الحل بيبدأ بعد الخط، فاقفل الزرار دلوقتي.
+          sol: R`**البداية.** انسخ الأربع ملفات دول، واقفل الزرار. [[Meter.tsx]] هو اللي بيكتب الرقم الأحمر، والحل بعد الخط.
 
 ~~~tsx البداية: App.tsx
 import { useState } from 'react'
@@ -518,6 +545,60 @@ export default function App() {
     </main>
   )
 }
+~~~
+
+~~~tsx البداية: Meter.tsx
+import { Profiler, type ReactNode } from 'react'
+
+// آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
+function show(id: string, phase: string, ms: number) {
+  document.getElementById(id + '-ms')!.textContent = $__bt$__{phase === 'mount' ? 'الظهور' : 'آخر رسمة'}: $__{ms.toFixed(1)}ms$__bt
+}
+
+export default function Meter({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <>
+      <p id={id + '-ms'} className="ms" />
+      <Profiler id={id} onRender={show}>
+        {children}
+      </Profiler>
+    </>
+  )
+}
+~~~
+
+~~~ts البداية: bookings.ts
+export type Booking = { id: number; name: string; branch: string; at: string; price: number }
+
+const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
+const branches = ['النخيل', 'ورد', 'خطوة']
+export const tabs = [...branches, 'الكل']
+
+export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
+  id: i + 1,
+  name: names[(i * 7) % 5],
+  branch: branches[(i * 13) % 3],
+  at: $__bt$__{8 + (i % 12)}:$__{i % 2 ? '30' : '00'}$__bt,
+  price: 200 + ((i * 37) % 9) * 50,
+}))
+~~~
+
+~~~css البداية: App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page h2 { font-size: 18px; margin: 0 0 8px; }
+.page p button { margin-inline-end: 6px; }
+.page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+.ms { margin: 0 0 12px; font-weight: 700; color: #a3261b; min-height: 1.6em; }
+.rows { list-style: none; margin: 0; padding: 0; height: 220px; overflow: auto; border: 1px solid #b9a77f; border-radius: 10px; }
+.rows li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 4px 10px; }
+.rows .picked { background: #fdf0cf; }
 ~~~
 
 ---
@@ -650,14 +731,19 @@ body { margin: 0; background: #fff; }
 2. **قسنا تاني.** الكتابة اتحلّت، وفضل اختيار الصف.
 3. **[[Row]] في [[memo]]**، وبياخد [[isPicked]] مش [[pickedId]]، و [[setPickedId]] ثابتة من React. صفين بس بيترسموا.
 
-**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة، بالـ ms):
+**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة. [[Note]] = الملاحظة نزلت لوحدها):
 
-| | قبل | [[Note]] لوحدها | ومعاها memo |
-|---|---|---|---|
-| حرف في الملاحظة، ٥٠٠ صف | ٢٢ لـ ٢٨ | ١ | ١ |
-| اختيار صف، ٥٠٠ | ٢١ | ٢٦ لـ ٢٧ | ٢١ لـ ٢٣ |
-| حرف في الملاحظة، ١٥٠٠ | ٥١ لـ ٦٣ | ١ | ١ |
-| اختيار صف، ١٥٠٠ | ٥٣ لـ ٦٧ | ٦٢ لـ ٧٣ | ١٤ لـ ١٦ |
+| ١٥٠٠ صف، ms | حرف | اختيار |
+|---|---|---|
+| قبل | ٥١ لـ ٦٣ | ٥٣ لـ ٦٧ |
+| [[Note]] | ١ | ٦٢ لـ ٧٣ |
+| ومعاها memo | ١ | ١٤ لـ ١٦ |
+
+| ٥٠٠ صف، ms | حرف | اختيار |
+|---|---|---|
+| قبل | ٢٢ لـ ٢٨ | ٢١ |
+| [[Note]] | ١ | ٢٦ لـ ٢٧ |
+| ومعاها memo | ١ | ٢١ لـ ٢٣ |
 
 - أكبر مكسب جه من نقل state، ومن غير ولا hook.
 - **على ٥٠٠ صف memo مكسبتش حاجة تتحس.** الصف رخيص، ومقارنة ٥٠٠ مرة ليها تمن. على ١٥٠٠ بقت ٤ مرات أسرع. لو البرنامج مفيهوش «الكل»، كنا هنشيلها.
@@ -1152,10 +1238,18 @@ const [day, setDay] = useState(1)
 const [note, setNote] = useState('')
 const filter = { day }
 
-const a = useMemo(() => count('أ'), [])
-const b = useMemo(() => count('ب'), [day])
-const c = useMemo(() => count('ج'), [filter])
-const d = useMemo(() => count('د'), [filter.day])
+const a = useMemo(() => {
+  return count('أ')
+}, [])
+const b = useMemo(() => {
+  return count('ب')
+}, [day])
+const c = useMemo(() => {
+  return count('ج')
+}, [filter])
+const d = useMemo(() => {
+  return count('د')
+}, [filter.day])
 ~~~`,
               done: R`٤ أرقام، ومعاهم ليه «د» مش زي «ج».`,
               sol: R`~~~react 170 اكتب ٣ حروف، وبعدها دوس App.jsx
@@ -2512,9 +2606,20 @@ export function countAll(branch) {
             { lvl: "تحدي", t: R`**قيس قبل ما تلف:** التلات حسابات دول في صفحة فيها ألف حجز. كل واحد [[timed]] حواليه. اكتب ١٠ حروف في الملاحظة، واكتب رقم كل حساب، وقرر: مين يستاهل [[useMemo]]؟ (من قسم ٢)
 
 ~~~jsx
-const arrived = today.filter(b => b.hasArrived).length // 40 حجز
-const names = bookings.map(b => b.name.trim()).sort() // ألف
-const times = bookings.map(b => b.at.toLocaleTimeString('ar-EG')) // ألف
+// 40 حجز
+const arrived = today
+  .filter(b => b.hasArrived)
+  .length
+
+// ألف حجز
+const names = bookings
+  .map(b => b.name.trim())
+  .sort()
+
+// ألف حجز
+const times = bookings.map(b =>
+  b.at.toLocaleTimeString('ar-EG')
+)
 ~~~`,
               done: R`٣ أرقام من جهازك، وقرار مكتوب قدام كل واحد.`,
               sol: R`~~~react 190 اكتب ١٠ حروف App.jsx
@@ -2932,10 +3037,17 @@ return <main>{input}{table}</main>
             { lvl: "سريع", t: R`**مين هيترسم؟** ٦ كروت ملفوفين في [[memo]]، وكتبت حرف واحد في الملاحظة. اكتب الأسامي قبل ما تشغّل. (من قسم ٢)
 
 ~~~jsx App.jsx
-const today = new Date() // برّه الـ component
+// برّه الـ component
+const today = new Date()
 
-const filter = useMemo(() => ({ note }), [note])
-const handleSave = useCallback(() => {}, [note])
+// جوّاه
+const filter = useMemo(() => {
+  return { note }
+}, [note])
+const handleSave = useCallback(
+  () => {},
+  [note]
+)
 
 <Card name="أ" day={today} />
 <Card name="ب" day={today.getDate()} />
@@ -6216,14 +6328,23 @@ const [count, setCount] = useState(0)
 
 useEffect(() => {
   function handleKey(e) {
-    if (e.key === 'ArrowUp') console.log('الكيبورد شايف', count)
+    if (e.key !== 'ArrowUp') return
+    console.log('الكيبورد شايف', count)
   }
-  window.addEventListener('keydown', handleKey)
-  return () => window.removeEventListener('keydown', handleKey)
+  window.addEventListener(
+    'keydown', handleKey
+  )
+  return () => {
+    window.removeEventListener(
+      'keydown', handleKey
+    )
+  }
 }, [])
 
 function handleLater() {
-  setTimeout(() => console.log('المؤجل شايف', count), 3000)
+  setTimeout(() => {
+    console.log('المؤجل شايف', count)
+  }, 3000)
 }
 ~~~`,
               done: R`٣ أرقام، وقدام كل رقم: الدالة دي اتولدت في أنهي رسمة.`,
@@ -8630,15 +8751,23 @@ const onSave = useEffectEvent(why => {
 })
 
 useEffect(() => {
-  const id = setInterval(() => onSave('لوحده'), 3000) // 1
+  const id = setInterval(() => {
+    onSave('لوحده') // 1
+  }, 3000)
   return () => clearInterval(id)
 }, [onSave]) // 2
 
 return (
   <main>
-    <input aria-label="مسودة" value={text} onChange={e => setText(e.target.value)} />
-    <button onClick={() => onSave('بدوسة')}>احفظ دلوقتي</button> {/* 3 */}
-    <p>{onSave('رسم')}</p> {/* 4 */}
+    {/* وفوق: خانة بتكتب في text */}
+    {/* 3 */}
+    <button
+      onClick={() => onSave('بدوسة')}
+    >
+      احفظ دلوقتي
+    </button>
+    {/* 4 */}
+    <p>{onSave('رسم')}</p>
   </main>
 )
 ~~~`,
@@ -8964,11 +9093,32 @@ React Hook useWhenVisible has a missing dependency: 'n'. Either include it or re
             { lvl: "سريع", t: R`**سؤال لكل قيمة:** ٥ effects، والـ array في كل واحد صادقة وطويلة. قول القيمة اللي تخرج، والسؤال اللي خرّجها، والـ array الجديدة. (من قسم ٢)
 
 ~~~jsx
-useEffect(() => { if (isSent) post(text) }, [isSent, text]) // 1
-useEffect(() => tick(() => setN(n + 1)), [n]) // 2
-useEffect(() => open(url, () => beep(volume)), [url, volume]) // 3
-useEffect(() => { log(page); return open(url) }, [page, url]) // 4
-useEffect(() => open(options), [options]) // 5: const options = { url }
+// 1
+useEffect(() => {
+  if (isSent) post(text)
+}, [isSent, text])
+
+// 2
+useEffect(() => {
+  return tick(() => setN(n + 1))
+}, [n])
+
+// 3
+useEffect(() => {
+  return open(url, () => beep(volume))
+}, [url, volume])
+
+// 4
+useEffect(() => {
+  log(page)
+  return open(url)
+}, [page, url])
+
+// 5
+const options = { url }
+useEffect(() => {
+  return open(options)
+}, [options])
 ~~~`,
               done: R`٥ سطور. وواحد فيهم مالوش array أصلًا.`,
               sol: R`| | السؤال | بعد التغيير |
@@ -10697,7 +10847,9 @@ useLayoutEffect(() => {
 }, [])
 
 console.log('أب: render', width)
-return <main>{width}<Child /></main>
+return (
+  <main>{width}<Child /></main>
+)
 ~~~`,
               done: R`٨ سطور. وعلامة عند السطر اللي الشاشة بتترسم بعده.`,
               sol: R`~~~react 200 App.jsx
