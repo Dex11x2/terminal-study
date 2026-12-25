@@ -5209,186 +5209,630 @@ export default function App() {
         {
           cmd: "immutable updates",
           title: "عدّل object أو array في الـ state من غير ما تبوّظها",
-          desc: R`React بتعرف إن الـ state اتغيرت لما المرجع (reference) يتغير. لو عدّلت نفس الـ array بـ [[push]] أو نفس الـ object بـ [[user.name = 'x']]، المرجع هو هو، فالشاشة ممكن متتحدثش.
+          learn: R`ليه [[booking.name = …]] بيغيّر البيانات ومبيغيّرش الشاشة، وتعدّل خانة واحدة بنسخة جديدة، حتى لو جوه object جوه object، وتعرف إمتى التعديل المباشر عادي.`,
+          out: R`كارت حجز بتعدّل فيه الاسم والعنوان، وزرار تراجع بيرجّعه زي ما كان.`,
+          pre: [{ to: "react/setState", why: R`نفس القيمة = مفيش رسمة` }, { to: "js/object destructuring و spread", why: R`[[{ ...booking, name }]] مبنية عليها` }, { to: "js/reference و copy", why: R`متغيرين بيشاوروا على نفس الـ object` }],
+          desc: R`الـ state للقراية بس. ينفع تحط فيها object أو array، بس متعدّلش اللي جواه: اعمل واحد **جديد** فيه التغيير وابعته لدالة الـ set. ده اسمه immutable update. والسبب إن React مبتفتّش جوه الـ object، بتسأل سؤال واحد: ده هو هو، ولا غيره؟`,
+          example: R`import { useState } from 'react'
 
-القاعدة: اعمل نسخة جديدة. spread [[...]] للـ objects، و [[map]] للتعديل، و [[filter]] للمسح، و array جديدة فيها القديم والجديد للإضافة. ولو الـ state متداخلة أوي، بسّط شكلها أو استخدم immer.`,
-          example: R`// جوه component
-type Todo = { id: number; text: string; done: boolean }
-const [todos, setTodos] = useState<Todo[]>([])
-const add = (text: string) =>
-  setTodos(prev => [...prev, { id: Date.now(), text, done: false }])
-const toggle = (id: number) =>
-  setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)))
-const remove = (id: number) =>
-  setTodos(prev => prev.filter(t => t.id !== id))
-const [user, setUser] = useState({ name: 'Sara', address: { city: 'Cairo' } })
-const moveTo = (city: string) =>
-  setUser(prev => ({ ...prev, address: { ...prev.address, city } }))`,
-          try: R`اكتب [[toggle]] غلط: [[prev.find(t => t.id === id)!.done = true; return prev]]، وشوف الـ checkbox مش بيتحدث. رجّعها بـ map وقارن.`,
+export default function BookingCard() {
+  const [booking, setBooking] = useState({
+    name: 'سلمى',
+    branch: { name: 'عيادة النخيل', city: 'المعادي' },
+  })
+
+  function handleMove() {
+    setBooking({
+      ...booking,
+      branch: { ...booking.branch, city: 'سموحة' },
+    })
+  }
+
+  return <button onClick={handleMove}>{booking.name}، {booking.branch.city}</button>
+}`,
+          try: R`في صندوق المشكلة بدّل سطرين [[handleAdd]] بـ [[setNames([...names, 'كريم'])]] ودوس. وبعدين اطبع [[Object.is(names, [...names])]]: true ولا false؟`,
           flag: "script",
           deep: {
-            why: "React مش بتفتش جوه الـ objects تشوف إيه اتغير، ده هيبقى بطيء جدًا. بتقارن المرجع بس: قديم ولا جديد. فلو غيّرت جوه نفس الـ object، بالنسبة لها مفيش حاجة حصلت.",
-            how: R`[[setTodos(x)]] بتقارن x بالقيمة الحالية بـ [[Object.is]]. نفس المرجع يبقى ممكن تتخطى الـ render. ونفس المقارنة بتستخدمها dependencies الـ effects و [[useMemo]] و [[memo]]، فالتعديل في المكان بيبوّظهم كلهم.
-
-الـ spread بينسخ مستوى واحد بس (shallow copy). في [[user]]، [[{ ...prev }]] بيعمل object جديد بس [[address]] جواه لسه نفس الـ object القديم. عشان كده لما تغيّر city لازم تنسخ address كمان. القاعدة: انسخ كل مستوى في الطريق للحاجة اللي بتغيّرها، وسيب الباقي مشترك.
-
-خد بالك من الدوال اللي بتعدّل في المكان: [[push]] و [[splice]] و [[sort]] و [[reverse]]. بدائلها اللي بترجع نسخة: spread، و [[filter]]، و [[toSorted]] و [[toReversed]] (ES2023)، أو [[slice().sort()]].
-
-ولما الـ state تبقى متداخلة جامد، immer بيخليك تكتب كأنك بتعدّل ([[draft.address.city = city]]) وهو بيطلّع نسخة جديدة صح، و Zustand بيدعمه كـ middleware.`,
-            when: "أي state فيها object أو array. والـ updater [[prev => ...]] أأمن لأنه بيشتغل على آخر قيمة حتى لو فيه تحديثات تانية في الطابور.",
-            mistakes: R`[[todos.push(x); setTodos(todos)]]: نفس المرجع، فمفيش render. و [[setTodos(todos.sort())]]: [[sort]] عدّلت الـ state الأصلية قبل ما React تشوفها. و [[structuredClone]] للـ state كلها مع كل تعديل: شغال بس بيعمل نسخ ملهوش لازمة ويبوّظ memo لأن كل حاجة بقت جديدة.`
+            why: R`الغلطة دي أصعب من error: البيانات صح، والشاشة قديمة، وأول ما أي حاجة تانية ترسم الشاشة تتصلّح لوحدها. فبتبان «ساعات»، وكل ما تدوّر عليها تختفي.`,
+            how: R`دالة الـ set بتقارن القديم بالجديد بـ [[Object.is]]. مع object دي مقارنة **مكان في الذاكرة**، مش محتوى. لو عدّلت جواه وبعتّه، المكان هو هو، فـ React بتتجاهل الطلب. ولو عملت واحد جديد، المكان اتغير حتى لو المحتوى نفسه، فبترسم.`,
+            when: R`كل object أو array طالع من [[useState]] أو جاي في الـ props. الأرقام والنصوص مش محتاجة تفكير: مبتتعدّلش أصلًا.`,
+            mistakes: R`تنسخ المستوى الأول وتعدّل في التاني (قسم ٣). وتنسى [[...booking]] فباقي الخانات تختفي (قسم ٢). وتعتمد على ESLint لوحده: مبيمسكش [[push]] (قسم ٤).`
           },
-          teach: R`## الفكرة: ٤ عمليات، وكلها بترجّع نسخة جديدة
+          teach: R`## المشكلة: الاسم اتضاف، والشاشة مش شايفاه
 
-المثال حتة من component (مش ملف كامل) فيها list مهام ([[todos]]) وبيانات مستخدم ([[user]])، و ٤ دوال: إضافة، وتعديل، ومسح، وتغيير حاجة جوه object جوه object. ولا دالة فيهم بتعدّل القديم: كلهم بيعملوا نسخة. عشان نجرّب، حطيناهم في component فيه زراير و checkboxes، واتشغّل في Vite 8.3 + React 19.2 في Chrome headless.
+دوس «ضيف كريم» مرتين وبص على الاتنين، وبعدها دوس الزرار اللي ملوش علاقة:
+
+~~~react 170 دوس مرتين، وبعدها «زرار تاني» App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى'])
+  const [clicks, setClicks] = useState(0)
+
+  function handleAdd() {
+    const before = names
+    names.push('كريم')
+    setNames(names)
+    console.log(names.join('، '), '| نفس الـ array؟', Object.is(before, names))
+  }
+
+  return (
+    <main>
+      <p>{names.join('، ')}</p>
+      <button onClick={handleAdd}>ضيف كريم</button>{' '}
+      <button onClick={() => setClicks(clicks + 1)}>زرار تاني: {clicks}</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+سلمى، كريم | نفس الـ array؟ true
+سلمى، كريم، كريم | نفس الـ array؟ true
+~~~
+
+الـ Console فيه ٣ أسامي، والشاشة «سلمى» بس. [[setNames]] اتنادت، بس بنفس الـ array، فـ React قالت «مفيش جديد». وبعد «زرار تاني» الأسامي ظهرت فجأة، في لحظة ملهاش علاقة بالإضافة.
 
 ---
 
-## ١. النوع والـ state
+## ١. mutation: تعدّل الحاجة نفسها
 
-~~~text Todos.tsx
-type Todo = { id: number; text: string; done: boolean }
-const [todos, setTodos] = useState<Todo[]>([])
+الرقم 5 عمره ما بيبقى 6. لما تكتب [[setCount(6)]] انت بتحط رقم **تاني** مكانه. الأرقام والنصوص و true و false كلهم كده: **immutable** (مبيتغيروش). الـ object والـ array ممكن تغيّر اللي جواهم وهما هما، وده اسمه **mutation**:
+
+~~~jsx
+booking.name = 'هبة'      // mutation: نفس الـ object، بمحتوى تاني
+names.push('هبة')         // mutation: نفس الـ array
+
+setBooking({ name: 'هبة' })   // object جديد مكان القديم
 ~~~
 
-[[useState<Todo[]>([])]]: [[< >]] بتقول لـ TypeScript نوع الـ state: [[Todo[]]] يعني array من [[Todo]]. لازمة هنا لأن [[[]]] الفاضية لوحدها مش بتقول هتشيل إيه.
+القاعدة: عامل كل object في الـ state **كأنه** رقم. متغيّرش جواه، حط واحد جديد مكانه.
 
 ---
 
-## ٢. الإضافة: spread
+## ٢. تغيّر خانة، وتسيب الباقي
 
-~~~text Todos.tsx
-const add = (text: string) =>
-  setTodos(prev => [...prev, { id: Date.now(), text, done: false }])
+الـ object الجديد لازم فيه كل الخانات، مش اللي اتغيرت بس. [[...booking]] بتفرد القديم، والخانة اللي بعدها بتكسب:
+
+~~~react 210 غيّر الاسم App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [booking, setBooking] = useState({ name: 'سلمى', service: 'كشف', number: 28 })
+
+  return (
+    <main>
+      <input
+        value={booking.name}
+        onChange={e => setBooking({ ...booking, name: e.target.value })}
+      />
+      <p>#{booking.number} {booking.name}، {booking.service}</p>
+      <button onClick={() => setBooking({ service: 'متابعة' })}>خلّيها متابعة</button>
+    </main>
+  )
+}
 ~~~
 
-- [[prev => ...]]: الـ updater (من درس useState): [[prev]] هي آخر قيمة للـ state.
-- [[[...prev, x]]]: array **جديدة**. [[...]] (spread) بيفرد عناصر [[prev]] جواها، وبعدهم العنصر الجديد.
-- [[{ id: Date.now(), text, done: false }]]: [[Date.now()]] الوقت بالميلي ثانية، رقم مختلف كل مرة فينفع id في مثال. و [[text]] لوحدها اختصار لـ [[text: text]].
-
-ليه مش [[prev.push(x)]]؟ [[push]] بتعدّل نفس الـ array وترجّع طولها، فالمرجع (reference) هو هو، و React مش هتشوف تغيير.
-
-## ٣. التعديل: [[map]]
-
-~~~text Todos.tsx
-const toggle = (id: number) =>
-  setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)))
-~~~
-
-[[map]] بتعدّي على كل عنصر وترجّع **array جديدة** باللي الدالة رجّعته:
-
-- لو ده العنصر المقصود ([[t.id === id]]): object جديد [[{ ...t, done: !t.done }]]، يعني انسخ كل خانات [[t]]، وبعدين اكتب [[done]] فوقها بالعكس ([[!]] بتقلب true و false).
-- غير كده: رجّع [[t]] نفسه. العناصر اللي متغيرتش بتفضل نفس الـ objects.
-
-## ٤. المسح: [[filter]]
-
-~~~text Todos.tsx
-const remove = (id: number) =>
-  setTodos(prev => prev.filter(t => t.id !== id))
-~~~
-
-[[filter]] بترجّع array جديدة فيها العناصر اللي الشرط بتاعها [[true]] بس. و [[!==]] «مش بيساوي»، فكله بيفضل ما عدا اللي [[id]] بتاعه ده.
-
-## ٥. object جوه object
-
-~~~text Todos.tsx
-const [user, setUser] = useState({ name: 'Sara', address: { city: 'Cairo' } })
-const moveTo = (city: string) =>
-  setUser(prev => ({ ...prev, address: { ...prev.address, city } }))
-~~~
-
-من جوه لبرة:
-
-1. [[{ ...prev.address, city }]]: نسخة من [[address]] و [[city]] الجديدة فوقها.
-2. [[{ ...prev, address: ... }]]: نسخة من [[user]]، و [[address]] الجديدة فوق القديمة.
-3. [[({ ... })]]: القوسين حوالين الـ object لازمين في arrow function، وإلا JavaScript هيفتكر [[{]] بداية جسم دالة.
-
-ليه نسخنا [[address]] كمان؟ لأن الـ spread بينسخ **مستوى واحد**. جرّبناها في Node:
-
-~~~text الناتج (Node)
-> const shallow = { ...prev }
-> shallow === prev, shallow.address === prev.address
-false true
-> const next = { ...prev, address: { ...prev.address, city: 'Alex' } }
-> next.address === prev.address, prev.address.city, next.address.city
-false Cairo Alex
-~~~
-
-[[shallow]] object جديد، بس [[address]] جواه **نفس** الـ object القديم. لو عدّلت فيه هتعدّل في القديم. بالنسخ في المستويين، القديم فضل [[Cairo]] والجديد [[Alex]].
+الخانة شغالة. دلوقتي دوس «خلّيها متابعة»: الاسم والرقم **اختفوا** (والـ Console بيشتكي إن قيمة الخانة بقت [[undefined]]). دالة الـ set بتستبدل، مبتدمجش. صلّحها: [[{ ...booking, service: 'متابعة' }]]. والترتيب مهم: [[{ service: 'متابعة', ...booking }]] القديم هيغلب ومفيش حاجة هتتغير.
 
 ---
 
-## ٦. اللي حصل في المتصفح
+## ٣. object جوه object
 
-بعد كل خطوة طبعنا حالة الـ checkboxes ونص المستخدم:
-
-~~~text الناتج (النسخة الصح)
-after add x2         [false,false] Sara - Cairo
-toggle first         [true,false]  Sara - Cairo
-other state change   [true,false]  Sara - Cairo
-moveTo Alex          [true,false]  Sara - Alex
-remove last          [true]        Sara - Alex
+~~~jsx
+const booking = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
 ~~~
 
-([[other state change]] زرار بيغيّر state تانية خالص، ملهاش علاقة بالـ todos.)
+[[{ ...booking }]] بتنسخ **مستوى واحد**. **توقّع** الأربع سطور:
 
-### تجربة «جرّب»: [[toggleBad]]
+~~~react 60 الإجابة في الـ Console App.jsx
+const booking = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
 
-~~~text Todos.tsx
-setTodos(prev => { prev.find(t => t.id === id)!.done = true; return prev })
+const copy = { ...booking }
+console.log('object جديد؟', copy !== booking)
+console.log('والـ branch جديد؟', copy.branch !== booking.branch)
+
+copy.branch.city = 'سموحة'
+console.log('مدينة الأصل بقت:', booking.branch.city)
+
+const next = { ...booking, branch: { ...booking.branch, city: 'أسوان' } }
+console.log('الأصل:', booking.branch.city, '| الجديد:', next.branch.city)
+
+export default function App() {
+  return null
+}
 ~~~
 
-[[find]] بترجّع أول عنصر الشرط بتاعه صح، و [[!]] بعدها لـ TypeScript: «متأكد إنه مش [[undefined]]». وبعدين عدّلنا [[done]] في **نفس** الـ object ورجّعنا **نفس** الـ array:
-
-~~~text الناتج (toggleBad)
-after add x2         [false,false]
-toggle first         [false,false]   ← الضغطة ملهاش أثر
-other state change   [true,false]    ← اتعلّم فجأة!
+~~~text الـ Console
+object جديد؟ true
+والـ branch جديد؟ false
+مدينة الأصل بقت: سموحة
+الأصل: سموحة | الجديد: أسوان
 ~~~
 
-React قارنت [[prev]] باللي رجع بـ [[Object.is]]: نفس المرجع، فمعملتش render. بس البيانات اتغيرت فعلًا، فأول ما state تانية عملت render، الـ checkbox اتعلّم في لحظة ملهاش علاقة بالضغطة.
+عدّلت في النسخة، فالأصل اتغير. عشان كده القاعدة: **انسخ كل مستوى في الطريق للحاجة اللي بتغيّرها**، والباقي سيبه زي ما هو.
+
+### الـ object مش «جوه» التاني
+
+الكود شكله علبة جوه علبة. في الذاكرة هما اتنين جنب بعض، و [[booking.branch]] **بتشاور** على التاني. فلو حجزين بيشاوروا على نفس الفرع، تعديل واحد بيغيّر الاتنين. لما تفكر فيها كأسهم مش كعلب، النسخ بيبقى منطقي: بتعمل فرع جديد، وحجز جديد بيشاور عليه.
+
+لو وصلت لـ ٣ أو ٤ مستويات، غالبًا شكل البيانات محتاج يتبسّط. ولو مينفعش، فيه مكتبة بتشيل التكرار، ودرس «immer» في آخر الوحدة.
 
 ---
 
-## الدوال اللي بتعدّل في المكان وبدايلها
+## ٤. مين بينبّهك؟ القاعدة [[immutability]]
 
-| بتعدّل القديم (متستخدمهاش على state) | بترجّع نسخة |
-|---|---|
-| [[push]] | [[[...prev, x]]]: array جديدة فيها القديم و [[x]] في آخرها |
-| [[splice]] | [[filter]] عشان تشيل عنصر، أو [[slice]] عشان تاخد جزء، والاتنين بيرجّعوا array جديدة |
-| [[sort]] | [[toSorted]] (ES2023): نفس الترتيب بس في نسخة جديدة |
-| [[reverse]] | [[toReversed]] (ES2023): نسخة جديدة مقلوبة والأصل زي ما هو |
-| [[obj.x = 1]] | [[{ ...obj, x: 1 }]]: object جديد فيه كل خصايص [[obj]] و [[x]] متغيرة |
+~~~text npm run lint
+  14:5  error  Error: This value cannot be modified
 
-جرّبنا [[[3, 1, 2].toSorted()]] في Node 24: رجّعت [[[1, 2, 3]]] والأصلية فضلت [[[3, 1, 2]]].
+Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
+
+> 14 |     booking.branch.city = 'سموحة'
+     |     ^^^^^^^^^^^^^^ $__btbooking$__bt cannot be modified
+
+  react-hooks/immutability
+~~~
+
+بتمسك الكتابة المباشرة بـ [[=]] على state أو على prop. وصفحة القاعدة بتحط معاها [[items.push(4)]] و [[items.sort()]]. جربنا أمثلة الصفحة نفسها على 7.1.1: مسكت [[user.name = 'Bob']] بس، والاتنين التانيين عدّوا **من غير كلمة**. فـ [[push]] و [[sort]] عليك انت، والدرس الجاي عنهم.
+
+---
+
+## ٥. التعديل المباشر عادي إمتى؟
+
+المشكلة في تعديل حاجة **موجودة في الـ state**. حاجة لسه عاملها في نفس الدالة ومحدش تاني ماسكها، عدّل فيها براحتك:
+
+~~~jsx
+function handleMove(e) {
+  const next = {}            // لسه مولود
+  next.x = e.clientX
+  next.y = e.clientY
+  setPosition(next)
+}
+~~~
+
+ده بالظبط زي [[setPosition({ x: e.clientX, y: e.clientY })]]. اسمه local mutation، وينفع حتى وقت الرسم: array فاضية بتملاها بـ [[push]] جوه نفس الرسمة.
+
+---
+
+## ٦. ليه React مصممة كده؟
+
+- **تراجع وتاريخ:** القديم سليم، فتقدر تحتفظ بيه وترجعله. لو عدّلت جواه، مفيش قديم.
+- **تتبّع:** [[console.log]] لرسمتين بيوريك الفرق بينهم، من غير ما التانية تكتب فوق الأولى.
+- **سرعة:** [[قديم === جديد]] سؤال واحد بيقول «مفيش تغيير»، مهما كان حجم البيانات.
+- **ميزات أحدث** في React بترسم أكتر من نسخة للشاشة، ومحتاجة كل نسخة تفضل ثابتة.
+- **بساطة:** React مش محتاجة تلف بياناتك أو تراقبها، فأي object ينفع يبقى state.
 
 ---
 
 ## الخلاصة
 
-React مش بتفتش جوه الـ object، بتسأل سؤال واحد: «ده نفس المرجع ولا جديد؟». فأي تغيير لازم يطلّع object أو array جديدة، في كل مستوى في الطريق للحاجة اللي اتغيرت، والباقي يفضل زي ما هو.`,
+| عايز | تكتب |
+|---|---|
+| تغيّر خانة | [[setBooking({ ...booking, name: 'هبة' })]] |
+| خانة في المستوى التاني | [[{ ...booking, branch: { ...booking.branch, city } }]] |
+| object لسه عامله | عدّل فيه عادي، وبعدين ابعته |
+| الشاشة واقفة والبيانات اتغيرت | دوّر على [[.x =]] أو [[push]] أو [[sort]] على حاجة من الـ state |`,
           lines: [
-            R`شكل كل مهمة: [[id]] رقم مميز، والنص، و [[done]] اتعملت ولا لأ.`,
-            R`قايمة المهام في state بتبدأ فاضية. الـ [[<Todo[]>]] لازم هنا لأن TypeScript ميعرفش من الـ array الفاضية لوحدها إيه اللي هيتحط جواها.`,
-            R`دالة الإضافة: بتاخد نص المهمة الجديدة، والسطر اللي تحت هو جسمها.`,
-            R`بنعمل array جديدة: [[...prev]] بيفرد كل المهام القديمة جواها، وبعدهم المهمة الجديدة. لو عملت [[todos.push]] على نفس الـ array، React هتقارن القديم بالجديد وتلاقيهم نفس الـ array فمش هترسم. و [[Date.now()]] id سريع للمثال بس، وممكن يتكرر لو اتضاف عنصرين في نفس الـ millisecond.`,
-            R`دالة قلب حالة مهمة واحدة برقمها.`,
-            R`[[map]] بترجع array جديدة بنفس الطول: المهمة اللي الـ id بتاعها هو المطلوب بتتعمل منها نسخة [[{ ...t, done: !t.done }]] بـ done مقلوبة، والباقي يرجع زي ما هو. كده العنصر اللي اتغير بس هو اللي اتعمل object جديد.`,
-            R`دالة المسح برقم المهمة.`,
-            R`[[filter]] بترجع array جديدة فيها كل المهام ما عدا اللي الـ id بتاعها هو ده. بدل [[splice]] اللي بتشيل من نفس الـ array الأصلية فـ React متحسش بالتغيير.`,
-            R`state فيها object جواه object. هنا الغلطة الشائعة: النسخ لازم يوصل لحد المستوى اللي بتغيّره.`,
-            R`دالة تغيير المدينة: بتاخد اسم المدينة الجديدة.`,
-            R`بننسخ [[user]]، وجواه بننسخ [[address]] ونغيّر [[city]] بس. لو كتبت [[{ ...prev, city }]] بس، [[city]] هتتحط جنب [[address]] مش جواه، والمدينة القديمة هتفضل. والقوسين حوالين الـ object عشان الـ arrow function ترجّعه بدل ما تعتبره block.`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`الـ component اللي بيملك الحجز.`,
+            R`state واحدة فيها object كامل.`,
+            R`خانة في المستوى الأول.`,
+            R`object تاني، والحجز بيشاور عليه.`,
+            R`قفلة القيمة الابتدائية: الحجز زي ما بدأ.`,
+            R`نقل الحجز لمدينة تانية.`,
+            R`بنبعت object جديد مكان القديم.`,
+            R`كل خانات الحجز زي ما هي.`,
+            R`ماعدا الفرع: نسخة منه، ومدينتها جديدة.`,
+            R`قفلة الـ object الجديد والـ set.`,
+            R`قفلة الدالة.`,
+            R`الشاشة بتقرا من المستويين.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`بالنسخة الغلط الـ checkbox مش بيتعلّم. انت عدّلت الـ object القديم ورجّعت نفس الـ array، فـ React قارنت بـ [[Object.is]] ولقت نفس المرجع، فمعملتش render خالص. والأسوأ إن البيانات نفسها اتغيرت فعلًا، فأول ما أي state تانية تعمل render الـ checkbox يتعلّم فجأة، وده bug صعب تتبعه.
+          practice: [
+            { lvl: "سريع", t: R`**الفورم الميت:** بتكتب والخانات مش بتتحرك. فيه سببين مختلفين، واحد لكل خانة. صلّحهم. (من «المشكلة» وقسم ٢)`,
+              done: R`الخانتين بيكتبوا، وكل واحدة مبتمسحش التانية، والرقم ثابت.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
 
-بالـ map كل ضغطة بترجع array جديدة فيها object جديد للعنصر اللي اتغير بس، فالـ render بيحصل والباقي زي ما هو بنفس المرجع (وده اللي بيخلي [[memo]] يشتغل صح بعدين).`,
-          solCode: R`// غلط: نفس المرجع، React مش هتعيد الرسم
-const toggleBad = (id: number) =>
-  setTodos(prev => { prev.find(t => t.id === id)!.done = true; return prev })
-// صح: array جديدة و object جديد للعنصر اللي اتغير بس
-const toggle = (id: number) =>
-  setTodos(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)))`
+export default function App() {
+  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+
+  function handleName(e) {
+    booking.name = e.target.value
+    setBooking(booking)
+  }
+
+  function handlePhone(e) {
+    setBooking({ phone: e.target.value, ...booking })
+  }
+
+  return (
+    <main>
+      <input id="name" value={booking.name} onChange={handleName} />{' '}
+      <input id="phone" value={booking.phone} onChange={handlePhone} />
+      <p>#{booking.number} {booking.name} {booking.phone}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`خانة الاسم بتكتب`, run: R`await type('#name', 'هبة'); return $('#name').value === 'هبة' && text('p').includes('هبة')` },
+                  { say: R`وخانة الموبايل بتكتب`, run: R`await type('#phone', '0123'); return $('#phone').value === '0123' && text('p').includes('0123')` },
+                  { say: R`الاتنين ورا بعض: ولا واحدة مسحت التانية، والرقم [[#28]] موجود`, run: R`await type('#name', 'هبة'); await type('#phone', '0123'); await type('#name', 'نور'); return /#28\s*نور\s*0123/.test(text('p'))` }
+                ],
+                bad: [
+                  { why: "من غير ...booking: باقي الخانات بتختفي", code: R`import { useState } from 'react'
+export default function App() {
+  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+  return <main><input id="name" value={booking.name ?? ''} onChange={e => setBooking({ name: e.target.value })} /><input id="phone" value={booking.phone ?? ''} onChange={e => setBooking({ phone: e.target.value })} /><p>#{booking.number} {booking.name} {booking.phone}</p></main>
+}` },
+                  { why: "الاسم لسه mutation، والموبايل اتصلّح", code: R`import { useState } from 'react'
+export default function App() {
+  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+  function handleName(e) { booking.name = e.target.value; setBooking(booking) }
+  return <main><input id="name" value={booking.name} onChange={handleName} /><input id="phone" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /><p>#{booking.number} {booking.name} {booking.phone}</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+  function change(part) {
+    setBooking(old => Object.assign({}, old, part))
+  }
+  return <main><input id="name" value={booking.name} onChange={e => change({ name: e.target.value })} /><input id="phone" value={booking.phone} onChange={e => change({ phone: e.target.value })} /><p>#{booking.number} {booking.name} {booking.phone}</p></main>
+}`] },
+              sol: R`~~~react 180 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+
+  function handleName(e) {
+    setBooking({ ...booking, name: e.target.value })
+  }
+
+  function handlePhone(e) {
+    setBooking({ ...booking, phone: e.target.value })
+  }
+
+  return (
+    <main>
+      <input id="name" value={booking.name} onChange={handleName} />{' '}
+      <input id="phone" value={booking.phone} onChange={handlePhone} />
+      <p>#{booking.number} {booking.name} {booking.phone}</p>
+    </main>
+  )
+}
+~~~
+
+- **الاسم:** تعديل في نفس الـ object، فمفيش رسمة.
+- **الموبايل:** object جديد فعلًا، بس [[...booking]] بعد الخانة، فالقديم كتب فوق الجديد. كان بيرسم نفس القيم.
+- نفس الشكل من برّه (خانة ميتة)، وسببين. اطبع الـ object قبل الـ set تعرف أنهي فيهم.` },
+            { lvl: "تطبيق", t: R`**غيّر المدينة بس:** الحجز فيه فرع، والفرع فيه اسم ومدينة. الزرار المفروض يغيّر المدينة لـ «سموحة»، و«رجّع» يعرض الحجز زي ما كان. [[original]] متلمسهاش. (من قسم ٣)`,
+              done: R`بعد النقل: عيادة النخيل، سموحة. وبعد الرجوع: عيادة النخيل، المعادي.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const original = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
+
+export default function App() {
+  const [booking, setBooking] = useState(original)
+
+  function handleMove() {
+    const next = { ...booking }
+    next.branch.city = 'سموحة'
+    setBooking(next)
+  }
+
+  return (
+    <main>
+      <p>{booking.name}: {booking.branch.name}، {booking.branch.city}</p>
+      <button id="move" onClick={handleMove}>انقله سموحة</button>{' '}
+      <button id="back" onClick={() => setBooking(original)}>رجّع</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`النقل: المدينة اتغيرت، والاسمين زي ما هما`, run: R`await click('#move'); const t = text('p'); return t.includes('سلمى') && t.includes('عيادة النخيل') && t.includes('سموحة')` },
+                  { say: R`«رجّع» بيرجّع «المعادي»`, run: R`await click('#move'); if (!text('p').includes('سموحة')) return false; await click('#back'); return text('p').includes('المعادي') && text('p').includes('عيادة النخيل')` },
+                  { say: R`ونقل بعد الرجوع لسه شغال`, run: R`await click('#move'); await click('#back'); await click('#move'); return text('p').includes('سموحة') && text('p').includes('سلمى')` }
+                ],
+                bad: [
+                  { why: "الفرع اتبدّل بمدينة بس: اسمه ضاع", code: R`import { useState } from 'react'
+const original = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
+export default function App() {
+  const [booking, setBooking] = useState(original)
+  return <main><p>{booking.name}: {booking.branch.name}، {booking.branch.city}</p><button id="move" onClick={() => setBooking({ ...booking, branch: { city: 'سموحة' } })}>انقله سموحة</button><button id="back" onClick={() => setBooking(original)}>رجّع</button></main>
+}` },
+                  { why: "city اتحطت في المستوى الأول", code: R`import { useState } from 'react'
+const original = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
+export default function App() {
+  const [booking, setBooking] = useState(original)
+  return <main><p>{booking.name}: {booking.branch.name}، {booking.branch.city}</p><button id="move" onClick={() => setBooking({ ...booking, city: 'سموحة' })}>انقله سموحة</button><button id="back" onClick={() => setBooking(original)}>رجّع</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const original = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
+export default function App() {
+  const [booking, setBooking] = useState(original)
+  function handleMove() {
+    const branch = { ...booking.branch }
+    branch.city = 'سموحة'
+    setBooking({ ...booking, branch })
+  }
+  return <main><p>{booking.name}: {booking.branch.name}، {booking.branch.city}</p><button id="move" onClick={handleMove}>انقله سموحة</button><button id="back" onClick={() => setBooking(original)}>رجّع</button></main>
+}`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+const original = { name: 'سلمى', branch: { name: 'عيادة النخيل', city: 'المعادي' } }
+
+export default function App() {
+  const [booking, setBooking] = useState(original)
+
+  function handleMove() {
+    setBooking({
+      ...booking,
+      branch: { ...booking.branch, city: 'سموحة' },
+    })
+  }
+
+  return (
+    <main>
+      <p>{booking.name}: {booking.branch.name}، {booking.branch.city}</p>
+      <button id="move" onClick={handleMove}>انقله سموحة</button>{' '}
+      <button id="back" onClick={() => setBooking(original)}>رجّع</button>
+    </main>
+  )
+}
+~~~
+
+- قبل: النقل كان **شكله** شغال، لأن [[next]] object جديد. بس [[next.branch]] هو نفسه [[original.branch]]، فالأصل اتنقل كمان و«رجّع» ملقاش قديم يرجعله.
+- دي أخطر نسخة من الغلطة: الشاشة بتتحدّث، فبتفتكر إنك نسخت.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب ناتج كل سطر، true ولا false. (من قسم ١ و ٣)
+
+~~~js
+const a = { name: 'سلمى', branch: { city: 'المعادي' } }
+const b = a
+const c = { ...a }
+const d = { ...a, branch: { ...a.branch } }
+
+console.log(a === b)                  // ١
+console.log(a === c)                  // ٢
+console.log(a.branch === c.branch)    // ٣
+console.log(a.branch === d.branch)    // ٤
+b.name = 'هبة'
+console.log(a.name === 'هبة')         // ٥
+console.log(c.name === 'هبة')         // ٦
+~~~`,
+              done: R`٦ إجابات، وتقدر ترسم الأسهم.`,
+              sol: R`~~~react 60 App.jsx
+const a = { name: 'سلمى', branch: { city: 'المعادي' } }
+const b = a
+const c = { ...a }
+const d = { ...a, branch: { ...a.branch } }
+
+console.log(1, a === b)
+console.log(2, a === c)
+console.log(3, a.branch === c.branch)
+console.log(4, a.branch === d.branch)
+b.name = 'هبة'
+console.log(5, a.name === 'هبة')
+console.log(6, c.name === 'هبة')
+
+export default function App() {
+  return null
+}
+~~~
+
+~~~text الـ Console
+1 true
+2 false
+3 true
+4 false
+5 true
+6 false
+~~~
+
+- **١ و ٥:** [[const b = a]] مش نسخة، ده اسم تاني لنفس الـ object.
+- **٣:** النسخة السطحية بتشاور على نفس الفرع. لو عدّلت المدينة من [[c]]، [[a]] هتتغير.
+- **٦:** الاسم اتنسخ وقت عمل [[c]]، والنصوص مبتتشاركش.` },
+            { lvl: "تطبيق", t: R`**فرعين وساعة واحدة:** بتأخّر معاد المعادي، فسموحة بيتأخر معاه (دوس وبعدها «ارسم»). الفرعين بيبدأوا من نفس [[defaults]]. خلّي كل فرع يتعدّل لوحده، من غير ما تكتب الساعات مرتين. (من «الـ object مش جوه التاني»)`,
+              done: R`المعادي بيفتح 10، وسموحة لسه 9، ومن أول دوسة.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const defaults = { open: 9, close: 21 }
+
+function Branch({ name }) {
+  const [hours, setHours] = useState(defaults)
+
+  function handleLater() {
+    hours.open += 1
+    setHours(hours)
+  }
+
+  return (
+    <section>
+      <p>{name}: {hours.open} لـ {hours.close}</p>
+      <button onClick={handleLater}>افتح متأخر ساعة</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  return (
+    <main>
+      <Branch name="المعادي" />
+      <Branch name="سموحة" />
+      <button id="draw" onClick={() => setDraws(draws + 1)}>ارسم</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`دوسة واحدة بتبان على طول: [[10 لـ 21]]`, run: R`await click($$('section button')[0]); return /10 لـ 21/.test(text($$('section p')[0]))` },
+                  { say: R`وسموحة فضلت [[9]]، حتى بعد «ارسم»`, run: R`await click($$('section button')[0]); await click('#draw'); return /10 لـ/.test(text($$('section p')[0])) && /: 9 لـ 21/.test(text($$('section p')[1]))` },
+                  { say: R`فرع جديد بيبدأ من [[9]] مهما اتعدّل غيره`, run: R`await click($$('section button')[0]); await click($$('section button')[0]); const b = await render('Branch', { name: 'طنطا' }); return /11 لـ/.test(text($$('section p')[0])) && /: 9 لـ 21/.test(text(b.querySelector('p')))` }
+                ],
+                bad: [
+                  { why: "نسخة، بس بعد التعديل", code: R`import { useState } from 'react'
+const defaults = { open: 9, close: 21 }
+function Branch({ name }) {
+  const [hours, setHours] = useState(defaults)
+  function handleLater() { hours.open += 1; setHours({ ...hours }) }
+  return <section><p>{name}: {hours.open} لـ {hours.close}</p><button onClick={handleLater}>افتح متأخر ساعة</button></section>
+}
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  return <main><Branch name="المعادي" /><Branch name="سموحة" /><button id="draw" onClick={() => setDraws(draws + 1)}>ارسم</button></main>
+}` },
+                  { why: "كل فرع بنسخة، والتعديل لسه mutation: الشاشة واقفة", code: R`import { useState } from 'react'
+const defaults = { open: 9, close: 21 }
+function Branch({ name }) {
+  const [hours, setHours] = useState({ ...defaults })
+  function handleLater() { hours.open += 1; setHours(hours) }
+  return <section><p>{name}: {hours.open} لـ {hours.close}</p><button onClick={handleLater}>افتح متأخر ساعة</button></section>
+}
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  return <main><Branch name="المعادي" /><Branch name="سموحة" /><button id="draw" onClick={() => setDraws(draws + 1)}>ارسم</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const defaults = { open: 9, close: 21 }
+function Branch({ name }) {
+  const [late, setLate] = useState(0)
+  const hours = { ...defaults, open: defaults.open + late }
+  return <section><p>{name}: {hours.open} لـ {hours.close}</p><button onClick={() => setLate(late + 1)}>افتح متأخر ساعة</button></section>
+}
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  return <main><Branch name="المعادي" /><Branch name="سموحة" /><button id="draw" onClick={() => setDraws(draws + 1)}>ارسم</button></main>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+const defaults = { open: 9, close: 21 }
+
+function Branch({ name }) {
+  const [hours, setHours] = useState(defaults)
+
+  function handleLater() {
+    setHours({ ...hours, open: hours.open + 1 })
+  }
+
+  return (
+    <section>
+      <p>{name}: {hours.open} لـ {hours.close}</p>
+      <button onClick={handleLater}>افتح متأخر ساعة</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  return (
+    <main>
+      <Branch name="المعادي" />
+      <Branch name="سموحة" />
+      <button id="draw" onClick={() => setDraws(draws + 1)}>ارسم</button>
+    </main>
+  )
+}
+~~~
+
+- كل نسخة من [[Branch]] ليها خانة لوحدها، بس الخانتين كانوا بيشاوروا على **نفس** [[defaults]].
+- بعد التصليح البداية لسه مشتركة، وده عادي: محدش بيعدّل فيها، فمفيش ضرر.
+- **الغلطة:** [[hours.open += 1; setHours({ ...hours })]]. الشاشة اتصلّحت، و [[defaults]] نفسها اتعدّلت، فأي فرع جديد هيفتح 10.` },
+            { lvl: "تحدي", t: R`**زرار تراجع:** قبل كل تعديل احفظ الحجز القديم، و«تراجع» يرجّعه (خطوة واحدة بتكفي)، وبيبقى مقفول لو مفيش حاجة ترجعلها. (من قسم ٦)`,
+              done: R`تأخير مرتين: 7، وتراجع: 6، وبعدها الزرار مقفول.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [booking, setBooking] = useState({ name: 'سلمى', slot: { hour: 5, room: 2 } })
+
+  return (
+    <main>
+      <p>{booking.name}: الساعة {booking.slot.hour}، أوضة {booking.slot.room}</p>
+      <button id="later">أخّره ساعة</button>{' '}
+      <button id="undo">تراجع</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«تراجع» مقفول في الأول`, run: R`return $('#undo').disabled && /الساعة 5/.test(text('p'))` },
+                  { say: R`التأخير بيزوّد ساعة، والأوضة زي ما هي`, run: R`await click('#later'); return /الساعة 6/.test(text('p')) && /أوضة 2/.test(text('p')) && !$('#undo').disabled` },
+                  { say: R`تأخير مرتين وتراجع: [[6]]`, run: R`await click('#later'); await click('#later'); if (!/الساعة 7/.test(text('p'))) return false; await click('#undo'); return /الساعة 6/.test(text('p')) && /أوضة 2/.test(text('p'))` },
+                  { say: R`وتأخير جديد بعد التراجع بيفتح الزرار تاني`, run: R`await click('#later'); await click('#undo'); if (!/الساعة 5/.test(text('p')) || !$('#undo').disabled) return false; await click('#later'); return /الساعة 6/.test(text('p')) && !$('#undo').disabled` }
+                ],
+                bad: [
+                  { why: "القديم اتحفظ، وبعدها اتعدّل جواه: التراجع مبيرجّعش", code: R`import { useState } from 'react'
+export default function App() {
+  const [booking, setBooking] = useState({ name: 'سلمى', slot: { hour: 5, room: 2 } })
+  const [previous, setPrevious] = useState(null)
+  function handleLater() {
+    setPrevious(booking)
+    const next = { ...booking }
+    next.slot.hour += 1
+    setBooking(next)
+  }
+  function handleUndo() { setBooking(previous); setPrevious(null) }
+  return <main><p>{booking.name}: الساعة {booking.slot.hour}، أوضة {booking.slot.room}</p><button id="later" onClick={handleLater}>أخّره ساعة</button><button id="undo" disabled={!previous} onClick={handleUndo}>تراجع</button></main>
+}` },
+                  { why: "التراجع بينقّص ساعة من غير ما يفتكر، ومبيتقفلش", code: R`import { useState } from 'react'
+export default function App() {
+  const [booking, setBooking] = useState({ name: 'سلمى', slot: { hour: 5, room: 2 } })
+  const move = n => setBooking({ ...booking, slot: { ...booking.slot, hour: booking.slot.hour + n } })
+  return <main><p>{booking.name}: الساعة {booking.slot.hour}، أوضة {booking.slot.room}</p><button id="later" onClick={() => move(1)}>أخّره ساعة</button><button id="undo" onClick={() => move(-1)}>تراجع</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [state, setState] = useState({ now: { name: 'سلمى', slot: { hour: 5, room: 2 } }, before: null })
+  const { now, before } = state
+  function handleLater() {
+    const slot = { ...now.slot, hour: now.slot.hour + 1 }
+    setState({ now: { ...now, slot }, before: now })
+  }
+  return <main><p>{now.name}: الساعة {now.slot.hour}، أوضة {now.slot.room}</p><button id="later" onClick={handleLater}>أخّره ساعة</button><button id="undo" disabled={before === null} onClick={() => setState({ now: before, before: null })}>تراجع</button></main>
+}`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [booking, setBooking] = useState({ name: 'سلمى', slot: { hour: 5, room: 2 } })
+  const [previous, setPrevious] = useState(null)
+
+  function handleLater() {
+    setPrevious(booking)
+    setBooking({
+      ...booking,
+      slot: { ...booking.slot, hour: booking.slot.hour + 1 },
+    })
+  }
+
+  function handleUndo() {
+    setBooking(previous)
+    setPrevious(null)
+  }
+
+  return (
+    <main>
+      <p>{booking.name}: الساعة {booking.slot.hour}، أوضة {booking.slot.room}</p>
+      <button id="later" onClick={handleLater}>أخّره ساعة</button>{' '}
+      <button id="undo" disabled={previous === null} onClick={handleUndo}>تراجع</button>
+    </main>
+  )
+}
+~~~
+
+- [[setPrevious(booking)]] من غير نسخ: القديم محدش هيلمسه، فالاحتفاظ بيه مجاني.
+- **الغلطة اللي بتضيّع ساعة:** تنسخ المستوى الأول وتعدّل [[slot.hour]]. القديم والجديد بيشاوروا على نفس [[slot]]، فالتراجع بيرجّع لنفس الرقم.
+- تاريخ كامل بكذا خطوة؟ نفس الفكرة بـ array من النسخ، وده مشروع الفكرة في آخر الوحدة.` }
+          ],
+          sol: R`الاسم بيظهر من أول دوسة. و [[Object.is(names, [...names])]] بتطلع [[false]]: نفس المحتوى، و array تانية في الذاكرة. ده بالظبط اللي React محتاجة تشوفه.`,
+          ref: [{ t: "React: Updating Objects in State", url: "https://react.dev/learn/updating-objects-in-state" }, { t: "React: react-hooks/immutability", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/immutability" }]
         }
       ]
     }
