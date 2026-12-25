@@ -20,7 +20,7 @@ MORE("react", [
           sol: R`**الشكل النهائي.** دوس في أي حتة فاضية، وجرّب الأسهم و Enter و M:
 
 ~~~react 470 App.tsx
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useState, type MouseEvent } from 'react'
 import { first } from './people'
 import './App.css'
 
@@ -49,9 +49,11 @@ export default function App() {
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
     if (el.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Enter' && e.repeat) return e.preventDefault()
+    if (e.key.startsWith('Arrow')) el.blur()
     if (e.key === 'ArrowDown') move(1)
     else if (e.key === 'ArrowUp') move(-1)
-    else if (e.key === 'Enter' && !e.repeat && !el.closest('button')) call()
+    else if (e.key === 'Enter' && !el.closest('button')) call()
     else if (e.code === 'KeyM' && !e.repeat) setIsMuted(!isMuted)
     else return
     e.preventDefault()
@@ -63,8 +65,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [])
 
+  function release(e: MouseEvent) {
+    if (e.detail > 0) (e.target as HTMLElement).closest('button')?.blur()
+  }
+
   return (
-    <main className="page">
+    <main className="page" onClick={release}>
       <h1>شاشة الاستقبال</h1>
       <p className="keys">
         <kbd>↑</kbd> <kbd>↓</kbd> اختار، <kbd>Enter</kbd> نادي، <kbd>M</kbd> الصوت
@@ -121,15 +127,16 @@ body { margin: 0; background: #fff; }
 
 **ليه كده:**
 
-- **[[onKey]] بـ [[useEffectEvent]]:** بتقرا المختار والقايمة والصوت من آخر رسمة، والـ array فاضية بصدق. من غيرها تكتب [[move]] و [[call]] و [[isMuted]] في الـ array، والـ listener يتبدّل كل رسمة. شغالة برضه، بس تلات دوال محتاجة [[useCallback]] عشان الـ lint يسكت.
+- **[[onKey]] بـ [[useEffectEvent]]:** بتقرا المختار والقايمة والصوت من آخر رسمة، والـ array فاضية بصدق. من غيرها تكتب [[move]] و [[call]] و [[isMuted]] في الـ array، والـ listener يتبدّل كل رسمة. شغالة برضه، بس [[move]] و [[call]] هيحتاجوا [[useCallback]] عشان الـ lint يسكت.
 - **[[move]] و [[call]] دوال عادية:** الزرار بيناديهم، و [[onKey]] بتناديهم. لو كانوا هما الـ Effect Event، الـ lint كان هيرفض الزرار.
 - **[[el.closest('input')]]:** اللي بيكتب ملاحظة مش بينادي حد. و Enter على زرار بتسيب الزرار يشتغل لوحده، وإلا هينادي اتنين.
-- **[[e.repeat]]:** إيد مسنودة على Enter متناديش الصالة كلها. و [[e.detail < 2]] نفس الحكاية للدوستين بالماوس.
+- **[[release]] و [[el.blur()]]:** الزرار اللي عليه المؤشر بياخد Enter قبل أي حد. من غيرهم: دوس على اسم بالماوس، انزل سهمين، و Enter. الاختيار بيرجع للاسم القديم، ومحدش بيتنادى. فدوسة الماوس ([[e.detail]] أكبر من صفر) بتسيب الزرار، والأسهم كمان. واللي ماشي بـ Tab و Enter مؤشره يفضل مكانه.
+- **[[e.repeat]]:** إيد مسنودة على Enter متناديش الصالة كلها، حتى والمؤشر على «نادي»: المتصفح بيعمل دوسة مع كل تكرار، و [[preventDefault]] بيوقفها. و [[e.detail < 2]] نفس الحكاية للدوستين بالماوس.
 - **[[e.code]] مع M:** الكيبورد لو عربي الحرف بيطلع «ة»، والمكان هو هو.
 
 **الغلطات اللي هتقابلك:** [[[]]] والدالة جوه الـ effect: كل Enter بتنادي على سلمى. وتخزّن المختار نفسه مش رقمه: ينادى ويخرج، وتفضل ماسكه.
 
-**اتجرّب** في Chrome مع StrictMode: أسهم، ونداء بصوت ومن غيره، وكتابة «mm» والأسهم و Enter جوه الملاحظة من غير ما حاجة تتحرك، و Enter والمؤشر على الزرار نادت واحد بس. فوق الأول وتحت الأخير الاختيار بيقف. وبعد كل ده listener واحد على [[window]]. وشكله على 320 و 390 و 1000.` },
+**اتجرّب** في Chrome مع StrictMode: أسهم، ونداء بصوت ومن غيره، وكتابة «mm» والأسهم و Enter جوه الملاحظة من غير ما حاجة تتحرك، و Enter والمؤشر على الزرار نادت واحد بس، حتى وهي مسنودة. ودوسة بالماوس على اسم أو على الصوت، وبعدها أسهم و Enter: نادت المختار. فوق الأول وتحت الأخير الاختيار بيقف. وبعد كل ده listener واحد على [[window]]. وشكله على 320 و 390 و 1000.` },
         { lvl: "صغير", dir: "smart-tip", t: R`بطاقة معلومة مبتخرجش برّه الشاشة`,
           what: R`زرار، ولما تدوسه بطاقة صغيرة جنبه. بتبدأ تحته، ولو مفيش مكان تطلع فوقه. ولو هتخرج من الجنب تتزق جوه. ومن أول لحظة في مكانها: من غير نطّة. وتتقفل بـ Escape، أو لما المؤشر يمشي. من درس «useLayoutEffect».`,
           done: R`٤ زراير في ٤ أركان، على شاشة كمبيوتر وعلى عرض 320: كل بطاقة كاملة، وجنب زرارها.`,
@@ -228,7 +235,7 @@ body { margin: 0; background: #fff; }
 - **effectين بسببين:** القياس [[useLayoutEffect]] عشان محدش يشوف المكان المبدئي. و Escape والـ resize اشتراكات عادية، فـ [[useEffect]].
 - **[[position: fixed]]** و [[getBoundingClientRect]] الاتنين بيعدّوا من طرف الشاشة، فالأرقام بتركب على طول.
 - **[[Math.max(GAP, Math.min(…))]]:** الأول متعدّيش اليمين، وبعدها متعدّيش الشمال. الترتيب ده بيخلّي أول الكلام باين على الشاشات الضيقة.
-- **[[&& above > 0]]:** لو مفيش مكان لا فوق ولا تحت، سيبها تحت: تقدر تنزل لها.
+- **[[&& above > 0]]:** لو مفيش مكان لا فوق ولا تحت، سيبها تحت: أولها على الأقل باين. كلام أطول من الشاشة مكانه صفحة أو dialog، مش بطاقة.
 - **الـ scroll بيقفلها:** مكانها محسوب مرة. [[true]] في الآخر عشان نسمع scroll أي صندوق جوه الصفحة.
 - **[[role="tooltip"]] و [[aria-describedby]]:** اللي بيسمع الصفحة بيسمع الكلام مع الزرار.
 
@@ -236,12 +243,10 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب** في Chrome: الأربع أركان على 760 و 390 و 320، يعني ١٢ فتحة. كلهم جوه الشاشة، وفي كل فتحة سجّلنا مكان واحد من أول فريم لآخر فريم. ودوسة على زرار تاني بتقفل الأول، وبعد Escape مفيش listener فاضل.` },
         { lvl: "متوسط", dir: "six-effects", t: R`٦ effects، وواحد بس محتاجينه`,
-          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
-          done: R`كل دوسة سطر «رسمة» واحد في الـ Console (من غير StrictMode)، ومفيش سطر فيه خدمة جديدة بسعر قديم.`,
-          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
-          sol: R`**البداية.** انسخ الأربع ملفات دول، واقفل الزرار. الحل بعد الخط.
+          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect».`,
+          ready: R`الفورم زي ما هو شغال، بالـ ٦ effects:
 
-~~~tsx البداية: App.tsx
+~~~tsx src/App.tsx
 import { useState } from 'react'
 import Booking from './Booking'
 import './App.css'
@@ -258,7 +263,7 @@ export default function App() {
 }
 ~~~
 
-~~~tsx البداية: Booking.tsx
+~~~tsx src/Booking.tsx
 import { useEffect, useState } from 'react'
 import { sendBooking, services } from './data'
 
@@ -334,7 +339,9 @@ export default function Booking({ onTotal }: { onTotal: (total: number) => void 
 }
 ~~~
 
-~~~ts البداية: data.ts
+الخدمات والمواعيد، والشكل. مش هتلمسهم:
+
+~~~ts src/data.ts
 export const services = [
   { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
   { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
@@ -348,7 +355,7 @@ export function sendBooking(text: string) {
 }
 ~~~
 
-~~~css البداية: App.css
+~~~css src/App.css
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -359,11 +366,10 @@ body { margin: 0; background: #fff; }
 .page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
 .page button { margin-inline-end: 6px; }
 .page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
-~~~
-
----
-
-**الشكل النهائي:**
+~~~`,
+          done: R`كل دوسة سطر «رسمة» واحد في الـ Console، ومفيش سطر فيه خدمة جديدة بسعر قديم. وإنت بتعدّ، شيل [[<StrictMode>]] من [[main.tsx]] ورجّعه بعدها، أو احسب كل سطرين بواحد.`,
+          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
+          sol: R`**الشكل النهائي.** اللي اتغير [[App.tsx]] و [[Booking.tsx]] بس:
 
 ~~~react 330 App.tsx
 import { useState } from 'react'
@@ -438,7 +444,7 @@ export default function Booking({ service, people, onAddPerson }: Props) {
     </section>
   )
 }
-//// data.ts
+//// data.ts helper
 export const services = [
   { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
   { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
@@ -450,7 +456,7 @@ export function sendBooking(text: string) {
   sent.push(text)
   console.log('POST', text)
 }
-//// App.css
+//// App.css helper
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -491,12 +497,10 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب:** دوستين على «احجز» طلب واحد. وقفل النت بيقفل الزرار، ورجوعه بيفتحه.` },
         { lvl: "متوسط", dir: "day-report", t: R`تقرير بـ ١٥٠٠ صف: قيس، وبعدها قرر`,
-          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. الكتابة في الملاحظة بتقطّع. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه. من دروس «useMemo و useCallback» و«React.memo». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
-          done: R`الرقم الأحمر مع كل حرف في الملاحظة تحت ٥ms. وجدول فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني.`,
-          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
-          sol: R`**البداية.** انسخ الأربع ملفات دول، واقفل الزرار. [[Meter.tsx]] هو اللي بيكتب الرقم الأحمر، والحل بعد الخط.
+          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. على موبايل ضعيف، الحرف في الملاحظة بيتأخر. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه، والرقم من نسخة الـ build. من دروس «useMemo و useCallback» و«React.memo».`,
+          ready: R`التقرير زي ما هو شغال، بطيء:
 
-~~~tsx البداية: App.tsx
+~~~tsx src/App.tsx
 import { useState } from 'react'
 import { bookings, tabs } from './bookings'
 import Meter from './Meter'
@@ -547,7 +551,9 @@ export default function App() {
 }
 ~~~
 
-~~~tsx البداية: Meter.tsx
+الرقم الأحمر، والحجوزات، والشكل. مش هتلمسهم:
+
+~~~tsx src/Meter.tsx
 import { Profiler, type ReactNode } from 'react'
 
 // آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
@@ -567,7 +573,7 @@ export default function Meter({ id, children }: { id: string; children: ReactNod
 }
 ~~~
 
-~~~ts البداية: bookings.ts
+~~~ts src/bookings.ts
 export type Booking = { id: number; name: string; branch: string; at: string; price: number }
 
 const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
@@ -583,7 +589,7 @@ export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
 }))
 ~~~
 
-~~~css البداية: App.css
+~~~css src/App.css
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -601,9 +607,25 @@ body { margin: 0; background: #fff; }
 .rows .picked { background: #fdf0cf; }
 ~~~
 
----
+وعشان الرقم الأحمر يشتغل في نسخة الـ build. [[Profiler]] واقف هناك، والسطر ده بيبدّل React بنسخة build فيها القياس. شيله لما تخلص:
 
-**الشكل النهائي.** اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم:
+~~~ts vite.config.ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: { alias: { 'react-dom/client': 'react-dom/profiling' } },
+})
+~~~
+
+~~~bash
+npm run build
+npm run preview
+~~~`,
+          done: R`جدول من نسخة الـ build فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني. والحرف في الملاحظة تحت ١ms. وقدام كل [[memo]] جملة: كانت بطيئة من الأول؟`,
+          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
+          sol: R`**الشكل النهائي.** اللي اتغير [[App.tsx]] بس. اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم (ده رقم نسخة التطوير، أكبر من الجدول تحت):
 
 ~~~react 480 App.tsx
 import { memo, useState } from 'react'
@@ -675,7 +697,7 @@ export default function App() {
     </main>
   )
 }
-//// Meter.tsx
+//// Meter.tsx helper
 import { Profiler, type ReactNode } from 'react'
 
 // آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
@@ -693,7 +715,7 @@ export default function Meter({ id, children }: { id: string; children: ReactNod
     </>
   )
 }
-//// bookings.ts
+//// bookings.ts helper
 export type Booking = { id: number; name: string; branch: string; at: string; price: number }
 
 const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
@@ -707,7 +729,7 @@ export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
   at: $__bt$__{8 + (i % 12)}:$__{i % 2 ? '30' : '00'}$__bt,
   price: 200 + ((i * 37) % 9) * 50,
 }))
-//// App.css
+//// App.css helper
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -731,25 +753,28 @@ body { margin: 0; background: #fff; }
 2. **قسنا تاني.** الكتابة اتحلّت، وفضل اختيار الصف.
 3. **[[Row]] في [[memo]]**، وبياخد [[isPicked]] مش [[pickedId]]، و [[setPickedId]] ثابتة من React. صفين بس بيترسموا.
 
-**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة. [[Note]] = الملاحظة نزلت لوحدها):
+**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة. [[Note]] = الملاحظة نزلت لوحدها، والصف بقى component):
 
-| ١٥٠٠ صف، ms | حرف | اختيار |
+| اختيار صف، ms | ٥٠٠ صف | ١٥٠٠ صف |
 |---|---|---|
-| قبل | ٥١ لـ ٦٣ | ٥٣ لـ ٦٧ |
-| [[Note]] | ١ | ٦٢ لـ ٧٣ |
-| ومعاها memo | ١ | ١٤ لـ ١٦ |
+| قبل | ٢ | ٧ |
+| [[Note]] | ٣ | ٩ |
+| ومعاها memo | ٠٫٥ | ١٫٢ |
 
-| ٥٠٠ صف، ms | حرف | اختيار |
+| نفسه، مبطّأ ٤ مرات | ٥٠٠ صف | ١٥٠٠ صف |
 |---|---|---|
-| قبل | ٢٢ لـ ٢٨ | ٢١ |
-| [[Note]] | ١ | ٢٦ لـ ٢٧ |
-| ومعاها memo | ١ | ٢١ لـ ٢٣ |
+| قبل | ١١ | ٢٥ |
+| [[Note]] | ١٩ | ٥٠ |
+| ومعاها memo | ٣ | ٨ |
 
-- أكبر مكسب جه من نقل state، ومن غير ولا hook.
-- **على ٥٠٠ صف memo مكسبتش حاجة تتحس.** الصف رخيص، ومقارنة ٥٠٠ مرة ليها تمن. على ١٥٠٠ بقت ٤ مرات أسرع. لو البرنامج مفيهوش «الكل»، كنا هنشيلها.
+والحرف في الملاحظة، على ١٥٠٠ صف: من ٨ms لـ ٠٫١، ومبطّأ من ٤٠ لـ ٠٫٧.
+
+- **أكبر مكسب جه من نقل state**، ومن غير ولا hook. memo معملتش حاجة للحرف بعدها.
+- **الاختيار بطّأ شوية بعد أول تغيير:** كل صف بقى component لوحده، ولسه بيترسموا كلهم. الـ component ليه تمن، و memo هي اللي بترجّعه.
+- **memo وفّرت ٤ لـ ٧ مرات في الحالتين.** بس السؤال مش «كام مرة أسرع»، السؤال «كان بطيء من الأول؟». اختيار من ٥٠٠ كان ٢ms، ومحدش بيحسها. اختيار من ١٥٠٠ على جهاز مبطّأ كان ٢٥ لـ ٥٠ms، ودي بتبان. لو البرنامج مفيهوش «الكل»، كنا هنسيبه من غيرها.
 - [[useMemo]] على الفلترة والجمع؟ ١٥٠٠ عنصر بأقل من ١ms. مش مكتوبة.
 
-الرقم الأحمر في الصفحة من نسخة التطوير، وبيتضاعف مع StrictMode، فهتلاقيه أكبر من الجدول. و [[Profiler]] مبيقيسش في الـ build؛ هناك استخدم تاب Performance.
+**ومتقررش من نسخة التطوير.** الرقم الأحمر في [[npm run dev]] أكبر كذا مرة، وبيتهز مع StrictMode. نفس الاختيار من ٥٠٠ عندنا: من ٨ لـ ١٤ms قبل، ومن ١٢ لـ ٢٣ms بعد memo. الهزة أكبر من الفرق، والرقم كان هيقولك إن memo بطّأته.
 
 **الغلطات اللي هتقابلك:** تبدأ بـ [[memo(Row)]] وتسيب الملاحظة فوق: الكتابة لسه بتعدّي على كل الصفوف تقارنها. وتبعت [[onPick={() => setPickedId(b.id)}]]: دالة جديدة لكل صف، والـ memo زينة.
 
@@ -803,12 +828,12 @@ export default function App() {
   )
 }
 //// questions.ts
-export type Place = 'handler' | 'render' | 'key' | 'layout' | 'effect'
+export type Place = 'handler' | 'render' | 'key' | 'layout' | 'effect' | 'none'
 
 export const questions: { text: string; hint: string; endsOn: boolean; place: Place }[] = [
   {
     text: 'سببه إن المستخدم عمل حاجة؟',
-    hint: 'دوسة، أو كتابة، أو إرسال فورم.',
+    hint: 'دوسة، أو إرسال فورم. (نتايج بتيجي مع كلمة البحث؟ لأ: سببها الكلمة المعروضة، حتى لو جت من الرابط.)',
     endsOn: true,
     place: 'handler',
   },
@@ -834,7 +859,7 @@ export const questions: { text: string; hint: string; endsOn: boolean; place: Pl
     text: 'فيه حاجة برّه React لازم تمشي مع الشاشة؟',
     hint: 'خط سيرفر، أو timer، أو window، أو مكتبة.',
     endsOn: false,
-    place: 'render',
+    place: 'none',
   },
 ]
 
@@ -844,6 +869,10 @@ export const places: Record<Place, { title: string; text: string }> = {
   key: { title: 'key على الـ component', text: 'component جديد بـ state فاضية، من أول رسمة.' },
   layout: { title: 'useLayoutEffect', text: 'قياس و set، وخلاص. وجرّب CSS قبله.' },
   effect: { title: 'أيوه، useEffect', text: 'cleanup، و array صادقة. وقيمة بتتقرا بس؟ useEffectEvent.' },
+  none: {
+    title: 'غالبًا امسحه',
+    text: 'مفيش حاجة برّه React. effect بيغيّر state ورا state؟ اعمل كل الـ set في الدوسة. مش حالك؟ ارجع للسؤال الأول.',
+  },
 }
 //// App.css
 body { margin: 0; background: #fff; }
@@ -863,7 +892,8 @@ body { margin: 0; background: #fff; }
 **ليه كده:**
 
 - **state واحدة: [[answers]].** السؤال الحالي عددها، والنتيجة أول إجابة بتحسم. الاتنين محسوبين، فـ «رجوع» سطر واحد: شيل آخر إجابة.
-- **[[endsOn]] مع كل سؤال:** الأربعة الأولانيين «أيوه» بتحسمهم. والأخير بالعكس: «لأ» يعني مش محتاج effect، غالبًا حساب.
+- **[[endsOn]] مع كل سؤال:** الأربعة الأولانيين «أيوه» بتحسمهم. والأخير بالعكس: «لأ» يعني مفيش effect، ونتيجته لوحده: «غالبًا امسحه». متبعتوش لـ «وقت الرسم»، هو لسه قايل لأ عليها.
+- **نتايج البحث مكتوبة في أول سؤال:** حد كتب، فتقول «handler»، وده غلط. سببها الكلمة المعروضة، فهي effect بـ cleanup.
 - **الترتيب مقصود:** الدوسة الأول، لأنها أكتر سبب بيتكتب effect بالغلط. و effect في الآخر، لأنه اللي بيفضل لما الباقي ميركبش.
 - **[[role="status"]]** على النتيجة، عشان اللي بيسمع الصفحة يعرف إنها وصلت.
 
