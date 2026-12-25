@@ -461,6 +461,9 @@ function rxFrame(msg){
   const find = s => { const el = typeof s === 'string' ? document.querySelector(s) : s; if (!el) throw new Error('مفيش عنصر '+s+' في الصفحة'); return el; };
   const mouse = (el, t) => el.dispatchEvent(new (/^pointer/.test(t) && window.PointerEvent || MouseEvent)(t, {bubbles: true, cancelable: true, view: window}));
   const setter = el => Object.getOwnPropertyDescriptor((el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement).prototype, 'value').set;
+  // Enter in a field: the browser clicks the form's first submit button (so its onClick runs, and a disabled one stops everything). With no button the form is sent
+  // only when one field can hold text
+  const enter = f => { const b = [...f.elements].find(e => /^(submit|image)$/.test(e.type)); if (b) return b.disabled || b.click(); if ([...f.elements].filter(e => e.tagName === 'INPUT' && !/^(checkbox|radio|file|hidden|range|color|button|reset)$/.test(e.type)).length < 2) f.requestSubmit(); };
   // the learner's component of that name, or one of the packages' (MemoryRouter, Suspense)
   const component = n => known[n] || ['react', 'react-router', '@tanstack/react-query'].filter(p => L.has(p)).map(p => L.get(p)[n]).find(Boolean);
   const el = (t, ...a) => {
@@ -507,14 +510,14 @@ function rxFrame(msg){
       if (el.value) await put('');
       for (const ch of String(v)) await put(el.value+ch, ch);
     }),
-    submit: mine(async s => { const el = find(s), f = el.tagName === 'FORM' ? el : el.form || el.closest('form'); if (!f) throw new Error('مفيش form حوالين '+s); await act(() => f.requestSubmit()); }),
+    submit: mine(async s => { const el = find(s), f = el.tagName === 'FORM' ? el : el.form || el.closest('form'); if (!f) throw new Error('مفيش form حوالين '+s); await act(() => enter(f)); }),
     press: mine(async (s, key) => {
       const el = find(s), ev = t => el.dispatchEvent(new KeyboardEvent(t, {key, code: key === ' ' ? 'Space' : key.length === 1 ? 'Key'+key.toUpperCase() : key, bubbles: true, cancelable: true}));
       await act(() => {
         el.focus();
         const go = ev('keydown');
         // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button
-        if (go && key === 'Enter' && el.tagName === 'INPUT' && el.form) el.form.requestSubmit();
+        if (go && key === 'Enter' && el.tagName === 'INPUT' && el.form && !/^(button|reset|submit|image)$/.test(el.type)) enter(el.form);
         else if (go && (key === 'Enter' || key === ' ') && /^(BUTTON|A|SUMMARY)$/.test(el.tagName)) el.click();
         ev('keyup');
       });
