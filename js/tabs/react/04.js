@@ -1,891 +1,456 @@
 // تكملة تاب react: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/react/01.js (شرح حقول الدرس في أوله)
 MORE("react", [
     {
-      t: "الـ effects والـ refs",
-      l: 2,
-      n: "effect بيزامن الـ component مع حاجة برا React، و ref بيفتكر من غير ما يعيد الرسم",
+      t: "الفورمات: كل خانة وكل حالة",
+      l: 1,
+      n: "هتبني فورم حجز كامل: كل خانة controlled أو uncontrolled عن قصد، و labels مربوطة، وحالات الشاشة مكتوبة قبل الكود.",
       items: [
         {
-          cmd: "useEffect",
-          title: "زامن الـ component مع حاجة برا React",
-          desc: R`[[useEffect]] بيشغّل كود بعد ما الشاشة تترسم، عشان تتعامل مع حاجات برا React: اتصال WebSocket، أو event على الـ window، أو timer، أو مكتبة بتلمس الـ DOM بنفسها.
+          cmd: "controlled input",
+          title: "خلي قيمة الخانة في إيد React",
+          desc: R`الـ controlled input قيمته جاية من state ([[value={email}]]) وكل تغيير بيرجع للـ state ([[onChange]]). كده React هي مصدر الحقيقة: تقدر تتحقق وانت بتكتب، وتعطّل الزرار، وتفضّي الفورم بسطر.
 
-بياخد دالة و dependency array. الدالة ممكن ترجّع cleanup بيتنفذ قبل ما الـ effect يشتغل تاني وقبل ما الـ component يتشال. فكّر فيه كـ «ابدأ المزامنة» و «وقّفها»، مش كـ «اعمل ده أول ما الـ component يظهر».`,
-          example: R`function ChatRoom({ roomId }: { roomId: string }) {
-  const [messages, setMessages] = useState<{ id: string; text: string }[]>([])
-  useEffect(() => {
-    const socket = new WebSocket($__btwss://example.com/rooms/$__{roomId}$__bt)
-    socket.onmessage = e => setMessages(prev => [...prev, { id: crypto.randomUUID(), text: String(e.data) }])
-    console.log('connect', roomId)
-    return () => {
-      socket.close()
-      console.log('disconnect', roomId)
-    }
-  }, [roomId])
-  return <ul>{messages.map(m => <li key={m.id}>{m.text}</li>)}</ul>
+كل نوع input ليه الـ prop بتاعه: [[value]] للنص والـ select والـ textarea، و [[checked]] للـ checkbox والـ radio.`,
+          example: R`function SignupForm() {
+  const [email, setEmail] = useState('')
+  const [agreed, setAgreed] = useState(false)
+  return (
+    <form>
+      <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+      <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
+      <button disabled={!email.includes('@') || !agreed}>Sign up</button>
+      <button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>Reset</button>
+    </form>
+  )
 }`,
-          try: R`اعمل أب فيه زرارين بيغيّروا roomId بين «general» و «sales»، وافتح الـ console: كل تغيير هتشوف disconnect للقديم و connect للجديد. ولاحظ إن أول مرة بتظهر connect و disconnect و connect: ده Strict Mode.`,
+          try: R`غيّر الـ onChange لـ [[setEmail(e.target.value.trim())]] وخلّي الخانة مؤقتًا [[type="text"]] (الـ email input بيشيل المسافات اللي في الأطراف لوحده، فمش هيبان فيه)، وحاول تكتب «a b»: مش هتعرف تكتب المسافة. ده ليه الـ trim مكانه وقت الإرسال.`,
           flag: "script",
           deep: {
-            why: "الـ render لازم يبقى pure: يحسب الشاشة وبس. بس التطبيق محتاج يعمل حاجات جانبية: يفتح اتصال، أو يسمع لـ event، أو يشغّل timer. [[useEffect]] هو المكان اللي React بتقولك فيه «الشاشة اترسمت، اعمل اللي انت عايزه، وقولي أقفله إزاي».",
-            how: R`الترتيب: render، وبعدين commit (تعديل الـ DOM)، والمتصفح يرسم، وبعدها الـ effects تشتغل. عشان كده الـ effect مبيأخرش ظهور الشاشة.
+            why: "لما القيمة في state، أي حتة في الـ component تقدر تقراها وانت بتكتب: تعطّل زرار، أو تعرض عدد الحروف، أو تفلتر list، أو تفضّي الفورم بعد الإرسال. لو القيمة في الـ DOM بس، لازم تروح تقراها منه.",
+            how: R`مع كل حرف: المتصفح بيغيّر الخانة، و onChange بيتنادى، و setEmail بتحدّث الـ state، و React تعمل render وتحط [[value]] الجديدة. ولو الـ onChange رفض التغيير (مثلًا منع الأرقام)، React هترجّع القيمة القديمة للخانة.
 
-الـ dependency array بتحدد إمتى يشتغل تاني: من غيرها بعد كل render، و [[[]]] مرة واحدة بعد أول ظهور، و [[[roomId]]] كل ما roomId يتغير (بمقارنة [[Object.is]]). ولما يشتغل تاني، React بتنادي الـ cleanup بتاع المرة اللي فاتت الأول بالـ roomId القديم، وبعدين الـ effect الجديد بالـ roomId الجديد. كل render ليه effect خاص بيه شايف قيم الـ render ده (closure).
+لو حطيت [[value]] من غير onChange، الخانة بتبقى read-only و React بتحذّرك. ولو [[value]] بدأت [[undefined]] (مثلًا [[user?.name]] قبل ما البيانات توصل) وبعدين بقت نص، React بتحذّرك إن الـ input اتحوّل من uncontrolled لـ controlled. الحل [[value={name ?? ''}]].
 
-في التطوير، [[<StrictMode>]] بيعمل mount وبعدين unmount وبعدين mount تاني لكل component. ده مقصود: لو الـ cleanup ناقص، هتشوف المشكلة (اتصالين مفتوحين، أو listener متسجل مرتين) وانت بتطوّر مش في الإنتاج. في الـ build العادي بيشتغل مرة واحدة.
+لفورم فيه خانات كتير، handler واحد بيكفي: كل input ليه [[name]]، و [[setForm(f => ({ ...f, [e.target.name]: e.target.value }))]]. و [[e.target.value]] دايمًا string حتى في [[type="number"]]، فحوّلها بـ [[Number()]].
 
-ولو اللي بتزامن معاه «store» بيتغير لوحده (زي [[navigator.onLine]] أو [[matchMedia]])، فيه hook مخصوص اسمه [[useSyncExternalStore]]، وهو اللي Zustand مبني عليه.`,
-            when: "اتصالات (WebSocket و EventSource)، و listeners على window أو document، و timers، ومكتبات بتمسك DOM بنفسها (خرائط، أو charts مش React)، و analytics لما صفحة تظهر.",
-            mistakes: R`تنسى الـ cleanup: listeners بتتكرر، واتصالات مفتوحة، و memory leak. و [[useEffect(async () => {...})]]: الدالة الـ async بترجع promise مش cleanup، فاعمل دالة async جوه وناديها. وتقفل تحذير الـ linter بـ [[eslint-disable-next-line react-hooks/exhaustive-deps]] (الدرس الجاي). وفي مشروع حقيقي كان فيه effect في الـ ProtectedRoute كل شغلته [[console.log]] لبيانات المستخدم مع كل تغيير صفحة: effect ملوش لازمة وبيطبع بيانات شخصية في الـ console.`
+وكل حرف معناه render للـ component. ده عادي لفورم صغير. في فورم كبير أو input جوه صفحة تقيلة، react-hook-form (المستوى التاني) بيقلل الـ renders.`,
+            when: "لما تحتاج القيمة وانت بتكتب: validation لحظي، أو زرار يتفعّل ويتقفل، أو search بيفلتر. ولو محتاجها وقت الإرسال بس، uncontrolled أبسط (المستوى التاني).",
+            mistakes: R`[[trim()]] أو تنسيق في الـ onChange بيمنع المستخدم يكتب طبيعي. و [[value]] بتبدأ undefined. و [[value]] على checkbox بدل [[checked]]. والـ validation في المتصفح بس: السيرفر لازم يتحقق تاني، لأن أي حد يقدر يبعت request من غير الفورم.`
           },
-          teach: R`## الفكرة: «افتح اتصال» و «اقفله»
+          teach: R`## الفكرة: خانتين في state، وزرار بيتفعّل منهم
 
-[[ChatRoom]] بيفتح اتصال WebSocket بأوضة شات، ويضيف أي رسالة توصل للـ list. ولما الأوضة تتغير أو الـ component يتشال، لازم يقفل الاتصال القديم. ده كله في [[useEffect]] واحد. استخدمنا الأب اللي في الـ solCode (زرارين general و sales)، واتشغّل في Vite 8.3 + React 19.2 في Chrome headless مرتين: وضع التطوير ([[npm run dev]]) وبعد [[vite build]] ([[vite preview]]).
+[[SignupForm]] فيه خانة إيميل و checkbox موافقة. القيمتين في state، فالزرار يقدر يقرر يتفعّل ولا لأ وانت بتكتب، و Reset يفضّيهم بسطر. اتشغّل في Vite 8.3 + React 19.2 في Chrome headless، والكتابة بـ Playwright حرف حرف زي الكيبورد.
 
 ---
 
 ## ١. الـ state
 
-~~~text ChatRoom.tsx
-const [messages, setMessages] = useState<{ id: string; text: string }[]>([])
+~~~text SignupForm.tsx
+const [email, setEmail] = useState('')
+const [agreed, setAgreed] = useState(false)
 ~~~
 
-array رسايل، كل واحدة ليها [[id]] و [[text]]. النوع مكتوب جوه [[< >]] لأن [[[]]] الفاضية متقولش هتشيل إيه.
-
-## ٢. [[useEffect(دالة, [roomId])]]
-
-[[useEffect]] بياخد حاجتين:
-
-1. **دالة**: بتشتغل **بعد** ما React ترسم الشاشة.
-2. **dependency array** [[[roomId]]]: «شغّل الدالة تاني بس لو [[roomId]] اتغير».
-
-### جوه الدالة
-
-~~~text ChatRoom.tsx
-const socket = new WebSocket($__btwss://example.com/rooms/$__{roomId}$__bt)
-~~~
-
-[[WebSocket]] اتصال مفتوح على طول بين المتصفح والسيرفر، الاتنين يقدروا يبعتوا فيه في أي وقت. و [[wss://]] زي [[https://]] بس لـ WebSocket (الـ s للتشفير). والـ URL template literal فيه [[roomId]]، فكل أوضة ليها عنوان.
-
-~~~text ChatRoom.tsx
-socket.onmessage = e => setMessages(prev => [...prev, { id: crypto.randomUUID(), text: String(e.data) }])
-~~~
-
-- [[onmessage]]: دالة بتتنادى مع كل رسالة توصل، و [[e.data]] محتواها.
-- [[setMessages(prev => ...)]]: updater، لأن الدالة دي بتشتغل بعدين، و [[messages]] اللي شايفاها ممكن تبقى قديمة. [[prev]] دايمًا الأحدث.
-- [[crypto.randomUUID()]]: id عشوائي فريد للـ key، بيتعمل **وقت ما الرسالة توصل** مش وقت الرسم (درس key).
-- [[String(e.data)]]: حوّل المحتوى لنص.
-
-~~~text ChatRoom.tsx
-console.log('connect', roomId)
-~~~
-
-علامة عشان نشوف إمتى الـ effect اشتغل.
-
-### الـ cleanup: الدالة اللي بترجع
-
-~~~text ChatRoom.tsx
-return () => {
-  socket.close()
-  console.log('disconnect', roomId)
-}
-~~~
-
-الدالة اللي الـ effect بيرجّعها React بتحفظها وتناديها:
-
-- **قبل** ما الـ effect يشتغل تاني (الأوضة اتغيرت).
-- لما الـ component يتشال من الشاشة.
-
-وهي شايفة [[socket]] و [[roomId]] بتوع المرة دي (closure)، فبتقفل الاتصال **القديم** بالظبط.
+قيمة لكل خانة: نص فاضي للإيميل، و [[false]] للـ checkbox.
 
 ---
 
-## ٣. اللي حصل في التطوير
+## ٢. خانة الإيميل
 
-ضغطنا sales، وبعدين sales تاني، وبعدين general (الـ WebSocket errors شلناها هنا، تحت):
-
-~~~text الـ Console (npm run dev)
-connect general
-disconnect general
-connect general
->> click sales
-disconnect general
-connect sales
->> click sales again
->> click general
-disconnect sales
-connect general
+~~~text SignupForm.tsx
+<input type="email" value={email} onChange={e => setEmail(e.target.value)} />
 ~~~
 
-- **أول ٣ سطور**: [[<StrictMode>]] في التطوير بيركّب الـ component، ويشيله، ويركّبه تاني. ده اختبار مقصود: لو الـ cleanup ناقص هتشوف اتصالين مفتوحين على طول.
-- **sales**: الـ cleanup القديم الأول ([[disconnect general]])، وبعدين الجديد ([[connect sales]]).
-- **sales تاني**: ولا سطر. [[roomId]] متغيرش ([[Object.is('sales', 'sales')]] = true)، فالـ effect مشتغلش.
+الدايرة اللي بتحصل مع كل حرف:
 
-## ٤. بعد الـ build
+1. انت بتكتب حرف، والمتصفح بيغيّر الخانة.
+2. [[onChange]] بيتنادى، و [[e.target.value]] فيها النص الجديد كله.
+3. [[setEmail(...)]] بتحفظه في الـ state، و React بتعمل render.
+4. [[value={email}]] بيحط القيمة دي في الخانة.
 
-~~~text الـ Console (vite build + vite preview)
-connect general
->> click sales
-disconnect general
-connect sales
->> click sales again
->> click general
-disconnect sales
-connect general
+يعني الخانة بتعرض **اللي في الـ state بس**. ده معنى controlled: React هي اللي ماسكة القيمة، مش المتصفح.
+
+## ٣. الـ checkbox
+
+~~~text SignupForm.tsx
+<input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
 ~~~
 
-نفس الكلام من غير الـ mount التاني بتاع Strict Mode: [[connect general]] مرة واحدة في الأول.
+نفس الدايرة، بس الـ checkbox قيمته [[checked]] (true أو false) مش [[value]]. ولاحظ [[e.target.checked]] مش [[e.target.value]].
 
-## ٥. الـ errors
+---
+
+## ٤. الزرار
+
+~~~text SignupForm.tsx
+<button disabled={!email.includes('@') || !agreed}>Sign up</button>
+~~~
+
+من جوه لبرة:
+
+- [[email.includes('@')]]: النص فيه [[@]]؟ [[true]] أو [[false]].
+- [[!]] قدامها: اقلبها. يعني «مفيهوش @».
+- [[!agreed]]: «مش موافق».
+- [[||]]: «أو». فالزرار [[disabled]] لو الإيميل مفيهوش @ **أو** مش موافق.
+
+وده بيتحسب من جديد مع كل render، يعني مع كل حرف.
+
+## ٥. Reset
+
+~~~text SignupForm.tsx
+<button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>Reset</button>
+~~~
+
+- [[type="button"]]: عشان ميبعتش الفورم (درس events).
+- [[() => { ...; ... }]]: arrow function فيها أكتر من سطر، فبين [[{ }]] و [[;]] بينهم. والاتنين set بيعملوا render واحد (batching).
+
+---
+
+## ٦. اللي حصل
+
+~~~text الناتج (Chrome)
+initial          email=""            checked=false  SignUp disabled=true
+typed sara       email="sara"        checked=false  SignUp disabled=true
+typed @x.com     email="sara@x.com"  checked=false  SignUp disabled=true
+checked          email="sara@x.com"  checked=true   SignUp disabled=false
+reset            email=""            checked=false  SignUp disabled=true
+~~~
+
+الزرار اتفعّل بس لما الشرطين اتحققوا، و Reset رجّع كله في ضغطة.
+
+---
+
+## ٧. تجربة «جرّب»: [[trim()]] في الـ onChange
+
+غيّرنا الخانة لـ [[type="text"]] والـ onChange لـ [[setEmail(e.target.value.trim())]]، وكتبنا [[a b]]:
+
+~~~text الناتج
+value after typing "a b": "ab"
+~~~
+
+بعد [[a]] ومسافة، الـ onChange استلم [[a ]] (بمسافة)، و [[trim]] شالها، فالـ state بقت [[a]]، فالخانة رجعت [[a]]. المسافة اتكتبت واتمسحت في نفس اللحظة. التنضيف مكانه وقت الإرسال (الـ solCode).
+
+---
+
+## ٨. تحذيرين هتشوفهم
 
 ~~~text الـ Console
-WebSocket connection to 'wss://example.com/rooms/general' failed: WebSocket is closed before the connection is established.
-WebSocket connection to 'wss://example.com/rooms/general' failed: Error during WebSocket handshake: Unexpected response code: 404
+You provided a $__btvalue$__bt prop to a form field without an $__btonChange$__bt handler. This will render a read-only field. ...
 ~~~
 
-[[example.com]] مش سيرفر شات، فالاتصال بيفشل بـ [[404]]. والأولى جت من Strict Mode: الـ cleanup قفل الاتصال الأول قبل ما يكمّل. عادي في التجربة.
+ده لما تكتب [[value="..."]] من غير [[onChange]]: الخانة مش هتتكتب فيها خالص.
 
-## ٦. من غير الـ cleanup
-
-شلنا الـ [[return]] كله:
-
-~~~text الـ Console (npm run dev)
-connect general
-connect general
->> click sales
-connect sales
->> click general
-connect general
+~~~text الـ Console
+A component is changing an uncontrolled input to be controlled. This is likely caused by the value changing from undefined to a defined value, ...
 ~~~
 
-ولا [[disconnect]]. يعني ٤ اتصالات مفتوحة، والرسايل كانت هتيجي من كل الأوض اللي فتحتها. ولاحظ إن Strict Mode بيّن المشكلة من أول ثانية: [[connect general]] مرتين ورا بعض.
+ده لما [[value={user?.name}]] تبدأ [[undefined]] (البيانات لسه موصلتش) وبعدين تبقى نص. [[value={undefined}]] بالنسبة لـ React يعني «مش controlled». الحل: [[value={user?.name ?? ''}]]، و [[??]] معناها «لو اللي قبلي [[null]] أو [[undefined]] خد اللي بعدي».
 
 ---
 
 ## الخلاصة
 
-| الـ dependencies | الـ effect بيشتغل إمتى |
-|---|---|
-| مفيش array | بعد كل render |
-| [[[]]] | مرة بعد أول ظهور |
-| [[[roomId]]] | أول ظهور، وكل ما [[roomId]] يتغير |
+| النوع | الـ prop | من الـ event |
+|---|---|---|
+| text و email و textarea و select | [[value]] | [[e.target.value]] |
+| checkbox و radio | [[checked]] | [[e.target.checked]] |
 
-| الترتيب لما [[roomId]] يتغير |
-|---|
-| ١. render جديد والشاشة تترسم |
-| ٢. cleanup القديم (بالـ [[roomId]] القديم) |
-| ٣. الـ effect الجديد (بالـ [[roomId]] الجديد) |
-
-> أي effect بيفتح حاجة (اتصال، listener، timer) لازم يرجّع دالة تقفلها.`,
+> [[value]] + [[onChange]] دايمًا مع بعض، والقيمة الأولى عمرها ما تبقى [[undefined]].`,
           lines: [
-            R`component بيتصل بغرفة شات. [[roomId]] prop من الأب، ولما تتغير لازم نسيب الغرفة القديمة وندخل الجديدة: ده شغل effect.`,
-            R`الرسايل اللي وصلت، array بتبدأ فاضية. كل رسالة object فيه [[id]] (عشان يبقى key) والنص.`,
-            R`[[useEffect]] بيشغّل الدالة دي بعد ما React ترسم الشاشة، مش أثناء الرسم. ده مكان الحاجات اللي بتكلّم حاجة برّه React: اتصال، timer، اشتراك.`,
-            R`بيفتح اتصال بالغرفة الحالية، والعنوان بيتبني من [[roomId]]. الاتصال ده بيفضل مفتوح لحد ما نقفله إحنا، فلازم يبقى ليه cleanup.`,
-            R`كل رسالة توصل تتضاف بـ updater function: بياخد آخر قايمة ([[prev]]) ويرجّع array جديدة فيها الرسالة. لو استخدمنا [[messages]] نفسها، هتبقى القيمة اللي كانت وقت فتح الاتصال (فاضية)، وكل رسالة هتمسح اللي قبلها. و [[crypto.randomUUID()]] بيعمل id فريد لكل رسالة.`,
-            R`علامة في الـ Console إن الاتصال اتفتح. في التطوير مع StrictMode هتشوف أول مرة connect ثم disconnect ثم connect: React بتجرّب الـ cleanup عمدًا عشان تكشفلك لو نسيته.`,
-            R`الـ cleanup: الدالة اللي الـ effect بيرجّعها. React بتناديها قبل ما تشغّل الـ effect تاني (لما [[roomId]] يتغير) وقبل ما الـ component يتشال من الشاشة.`,
-            R`بيقفل الاتصال القديم. من غيره كل تغيير غرفة هيسيب اتصال مفتوح، ورسايل الغرفة القديمة هتفضل تتضاف لقايمة الغرفة الجديدة.`,
-            R`علامة إن الاتصال اتقفل، عشان تتأكد في الـ Console إن كل connect ليه disconnect.`,
-            R`قفلة الـ cleanup.`,
-            R`قفلة الـ effect، والـ dependencies فيها [[roomId]] بس: React بتقارنها بعد كل render، ولو اتغيرت تقفل القديم (cleanup) وتفتح جديد. لو شيلت الـ array خالص هيعيد الاتصال مع كل render (يعني مع كل رسالة)، ولو حطيتها فاضية هيفضل متصل بأول غرفة بس.`,
-            R`بيعرض الرسايل، كل واحدة بـ [[key={m.id}]] ثابت عشان React متلخبطش الصفوف لما رسايل جديدة تتضاف.`,
-            R`قفلة الـ component [[ChatRoom]].`,
+            R`component فورم التسجيل. كل خانة فيه هتبقى controlled: React هي اللي ماسكة قيمتها.`,
+            R`الإيميل في state بيبدأ فاضي. كل حرف بيتكتب بيغيّر الـ state، فـ React بتعيد رسم الفورم.`,
+            R`والموافقة على الشروط [[boolean]] بتبدأ [[false]] (مش متعلّمة).`,
+            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
+            R`بداية الفورم اللي بيلم الخانات والزراير.`,
+            R`[[value={email}]] بيخلي الخانة تعرض الـ state دايمًا، و [[onChange]] بيرجّع كل حرف للـ state. الدورة دي هي معنى controlled: الـ state هي مصدر الحقيقة، فتقدر تمسح أو تغيّر القيمة من الكود في أي وقت.`,
+            R`الـ checkbox مبيستخدمش [[value]]؛ بيستخدم [[checked]]، والقيمة الجديدة في [[e.target.checked]] (true أو false). لو قريت [[e.target.value]] هتاخد النص [[on]] دايمًا.`,
+            R`الزرار مقفول لحد ما الإيميل يبقى فيه [[@]] والشروط متعلّمة. الشرط بيتحسب من الـ state في كل render، فبيتفتح ويتقفل لوحده مع الكتابة. (ده فحص سريع للمستخدم، والسيرفر لازم يفحص تاني.)`,
+            R`بيرجّع الاتنين لأول قيمة، والخانات تتمسح على الشاشة لأنها بتعرض الـ state. ومن غير [[type="button"]] كان هيبقى submit (ده الافتراضي جوه form) ويبعت الفورم.`,
+            R`قفلة الفورم: الخانتين والزرارين جواه.`,
+            R`قفلة قوس الـ JSX.`,
+            R`قفلة الـ component [[SignupForm]].`,
           ],
-          sol: R`أول ما الصفحة تفتح في التطوير: [[connect general]]، [[disconnect general]]، [[connect general]]. ده Strict Mode بيركّب الـ component ويشيله ويركّبه تاني عشان يتأكد إن الـ cleanup سليم. ولما تدوس «sales»: [[disconnect general]] ثم [[connect sales]]، يعني الـ cleanup بتاع الـ effect القديم بيشتغل قبل الجديد. ولو دوست على نفس الأوضة اللي انت فيها مفيش حاجة بتطبع، لأن roomId متغيرش.
+          sol: R`هتكتب «a» وبعدين space فتختفي على طول، وبعدين «b»، فالقيمة [[ab]]. كل ضغطة بتعدّي على trim، والمسافة في آخر النص بتتشال قبل ما تترسم، والخانة بتعرض القيمة اللي في الـ state بس. (لو رجعت بالمؤشر لنص الكلام وكتبت space هتتكتب، لأنها مش في الطرف.)
 
-هتلاقي كمان errors إن الـ WebSocket فشل، لأن [[example.com]] مش سيرفر chat حقيقي، ودا مش مشكلة في التجربة. الغلطة اللي تبان هنا: لو شلت الـ return، هتلاقي connect بس من غير disconnect، يعني كل تغيير أوضة بيسيب اتصال مفتوح والرسايل بتيجي من أوضتين.`,
-          solCode: R`export default function App() {
-  const [roomId, setRoomId] = useState('general')
-  return (
-    <>
-      <button onClick={() => setRoomId('general')}>general</button>
-      <button onClick={() => setRoomId('sales')}>sales</button>
-      <ChatRoom roomId={roomId} />
-    </>
-  )
+ده بيوريك إن الـ controlled input معناه إن الـ state هي الحقيقة الوحيدة: أي تحويل في onChange بيتطبّق على كل حرف. خزّن اللي المستخدم كتبه زي ما هو، ونضّفه وقت الـ submit.`,
+          solCode: R`<input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+// ووقت الإرسال:
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault()
+  signup({ email: email.trim(), agreed })
 }`
         },
         {
-          cmd: "dependency array",
-          title: "إمتى الـ effect يشتغل تاني، وليه بيلف في loop",
-          desc: R`كل قيمة من الـ component بتستخدمها جوه الـ effect (props، و state، ودوال ومتغيرات متعرّفة جوه الـ component) لازم تبقى في الـ dependencies. القاعدة دي الـ linter بيفرضها بـ [[react-hooks/exhaustive-deps]] (في eslint، وفي oxlint اللي قالب Vite بيجي بيه دلوقتي)، وسيبها شغالة.
+          cmd: "uncontrolled و FormData",
+          title: "سيب المتصفح يمسك قيم الفورم واقراها وقت الإرسال",
+          desc: R`الـ uncontrolled input قيمته في الـ DOM نفسه مش في state. بتدّيله [[defaultValue]] كقيمة أولى، ووقت الإرسال بتقرا الفورم كله مرة واحدة بـ [[new FormData(form)]]، ومهم يبقى لكل input [[name]].
 
-المشكلة إن React بتقارن بالمرجع: object أو array أو دالة بتتعمل جديدة في كل render، فالـ effect بيشتغل مع كل render. ولو الـ effect بيعمل setState، عندك loop مبيخلصش.`,
-          example: R`// غلط: options = {} بتتعمل object جديد كل render، فالـ effect بيلف للأبد
-function useFetchBad(url: string, options = {}) {
-  const [data, setData] = useState(null)
-  const load = useCallback(async () => {
-    setData(await (await fetch(url, options)).json())
-  }, [url, options])
-  useEffect(() => { load() }, [load])
-  return data
-}
-// صح: الـ dependencies قيم بسيطة، والطلب جوه الـ effect نفسه
-function useFetchJson(url: string, method = 'GET') {
-  const [data, setData] = useState(null)
-  useEffect(() => {
-    fetch(url, { method }).then(r => r.json()).then(setData)
-  }, [url, method])
-  return data
+أبسط وأخف من controlled لفورم عادي، لأن مفيش render مع كل حرف. واختار controlled لما تحتاج القيمة وانت بتكتب: validation لحظي، أو خانة بتأثر على حاجة تانية في الشاشة.`,
+          example: R`function ContactForm({ onSend }: { onSend: (data: Record<string, string>) => Promise<void> }) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    await onSend(Object.fromEntries(new FormData(form)) as Record<string, string>)
+    form.reset()
+  }
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="email" type="email" required defaultValue="you@example.com" />
+      <textarea name="message" required minLength={10} />
+      <button>Send</button>
+    </form>
+  )
 }`,
-          try: R`استخدم [[useFetchBad('/api/products')]] في component وافتح تاب Network: هتلاقي الطلبات مبتقفش. بدّلها بـ [[useFetchJson]] وشوف طلب واحد (أو اتنين في Strict Mode).`,
+          try: R`امسح سطر [[const form]] واستخدم [[e.currentTarget.reset()]] بعد الـ await: هتلاقي error إن currentTarget بقى null. وبعدين امسح [[name]] من الـ textarea وشوف إن message اختفت من البيانات.`,
           flag: "script",
           deep: {
-            why: "الـ effect بيقرا قيم من الـ render اللي اتعمل فيه. لو قيمة اتغيرت ومش في الـ dependencies، الـ effect هيفضل شايف القديمة (stale closure). ولو حطيت فيها حاجة بتتعمل جديدة كل مرة، هيشتغل كل مرة. الاتنين bugs، والحل تفهم المقارنة.",
-            how: R`React بتحفظ الـ dependencies بتاعة آخر مرة، وبعد كل render تقارن كل واحدة بـ [[Object.is]]. الأرقام والنصوص والـ booleans بتتقارن بالقيمة. الـ objects والـ arrays والدوال بالمرجع: [[{} === {}]] بـ false.
+            why: "مش كل فورم محتاج state لكل خانة. فورم تواصل أو تسجيل دخول محتاج القيم مرة واحدة وقت الإرسال. المتصفح أصلًا بيمسك القيم وبيعمل validation ([[required]] و [[type=\"email\"]] و [[minLength]])، فليه تكرر ده في React؟",
+            how: R`React بتحط [[defaultValue]] مرة واحدة لما العنصر يتعمل، وبعدها بتسيب الخانة للمتصفح. لو غيّرت defaultValue بعدين مش هيحصل حاجة. عشان تعمل reset لقيم جديدة، غيّر [[key]] الفورم أو استخدم [[form.reset()]].
 
-اللي حصل في المثال الغلط: [[options = {}]] default parameter بيعمل object جديد في كل نداء للـ hook، يعني كل render. فـ [[useCallback]] شايف dependency اتغيرت ويرجّع دالة جديدة. فالـ effect شايف [[load]] اتغيرت ويشتغل. فـ fetch ثم setData ثم render ثم options جديدة... للأبد. وفي مشروع حقيقي كان فيه hook اسمه useFetch بالشكل ده بالظبط.
+[[new FormData(form)]] بيلم كل عنصر ليه [[name]]: النصوص كـ string، والملفات كـ File، والـ checkbox بيظهر بس لو متعلّم (وقيمته [[on]] لو ملوش value). ولو فيه أكتر من قيمة بنفس الاسم استخدم [[fd.getAll('tags')]]. و [[Object.fromEntries]] بيحوّله object، بس لو الاسم متكرر بياخد آخر واحد.
 
-الحلول بالترتيب: اعمل الـ object أو الدالة جوه الـ effect نفسه. أو طلّع الثابت برا الـ component خالص. أو خلي الـ dependency قيمة بسيطة ([[options.method]] بدل [[options]]). أو ثبّت المرجع بـ [[useMemo]] و [[useCallback]] لو لازم.
+ليه [[const form = e.currentTarget]] قبل الـ await؟ لأن [[currentTarget]] بيرجع null بعد ما الـ event يخلص. أي كود بعد await بقى برا الـ event، فلازم تحفظ العنصر الأول.
 
-ولو محتاج تقرا أحدث قيمة جوه الـ effect من غير ما تغييرها يعيد تشغيله (زي [[theme]] وانت فاتح اتصال بـ [[roomId]])، React 19.2 فيها [[useEffectEvent]]: دالة بتشوف أحدث props و state ومبتتحطش في الـ dependencies. استخدمها للجزء اللي زي «event» جوه الـ effect بس، مش عشان تسكّت الـ linter.
-
-وفي الـ timers: [[setInterval(() => setCount(count + 1), 1000)]] مع [[[]]] هيفضل يحط 1، لأن count جوه الـ closure دايمًا 0. الحل الـ updater: [[setCount(c => c + 1)]]، ووقتها count مش dependency أصلًا.`,
-            when: "مع كل effect و [[useMemo]] و [[useCallback]]. واعتبر تحذير الـ linter bug لحد ما تثبت العكس.",
-            mistakes: R`[[eslint-disable-next-line react-hooks/exhaustive-deps]] عشان «الـ effect كان بيشتغل كتير»: بتخبّي المشكلة وبتعمل stale closure. وتحط [[props]] كلها أو object من context كـ dependency. ودالة متعرّفة في الـ component ومستخدمة في الـ effect ومش في الـ dependencies.`
+والـ validation بتاع المتصفح بيمنع الإرسال ويعرض رسالته، و [[:invalid]] في CSS بيلوّن الخانة. ولو محتاج رسايل بشكلك، react-hook-form (الدرس الجاي) بيشتغل uncontrolled برضه بس بيدّيك تحكم كامل. وفي React 19 تقدر تدّي [[action]] للفورم مباشرة فتوصلك الـ FormData وبيعمل reset لوحده (درس form actions في المستوى التالت).`,
+            when: "فورم بيتقري مرة واحدة: تسجيل دخول، وتواصل، وإعدادات بتتحفظ بزرار. ورفع ملفات ([[<input type=\"file\">]] دايمًا uncontrolled).",
+            mistakes: R`[[value]] و [[defaultValue]] على نفس الخانة. وتنسى [[name]] فالقيمة متوصلش. واستخدام [[e.currentTarget]] بعد await. والاعتماد على validation المتصفح بس: السيرفر لازم يتحقق تاني.`
           },
-          teach: R`## الفكرة: نفس الـ hook مرتين، واحد بيبعت طلب وواحد بيبعت ١٤٧٢
+          teach: R`## الفكرة: المتصفح يمسك القيم، وانت تقراها مرة واحدة
 
-المثال فيه custom hook (دالة بتبدأ بـ [[use]] وبتستخدم hooks تانية جواها) بيجيب JSON، مكتوب مرتين. الفرق الوحيد هو **إيه اللي في الـ dependencies**. شغّلنا الاتنين ٣ ثواني على [[/products.json]] (ملف في [[public]]) وعدّينا الطلبات، في Vite 8.3 + React 19.2 (وضع التطوير) في Chrome headless.
-
----
-
-## ١. React بتقارن إزاي؟
-
-بعد كل render، React بتقارن كل dependency بقيمتها في المرة اللي فاتت بـ [[Object.is]]:
-
-| النوع | بيتقارن بـ | مثال |
-|---|---|---|
-| نص، رقم، boolean | القيمة | [['GET' === 'GET']] = true |
-| object، array، دالة | المرجع (مكانه في الذاكرة) | [[{} === {}]] = false |
-
-يعني أي [[{}]] أو [[[]]] أو [[() => {}]] بيتكتب **جوه** الـ component هو قيمة **جديدة** في كل render، حتى لو شكلها نفس الشكل.
+في الـ controlled input القيمة في state وكل حرف بيعمل render. هنا العكس: الخانات **uncontrolled**، يعني القيمة عايشة في الـ DOM والمتصفح هو اللي بيمسكها، وانت بتلم الفورم كله مرة واحدة وقت الإرسال بـ [[FormData]]. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والكتابة والضغط بـ Playwright.
 
 ---
 
-## ٢. النسخة الغلط
+## ١. الـ component ونوع [[onSend]]
 
-~~~text useFetchBad.ts
-function useFetchBad(url: string, options = {}) {
-  const [data, setData] = useState(null)
-  const load = useCallback(async () => {
-    setData(await (await fetch(url, options)).json())
-  }, [url, options])
-  useEffect(() => { load() }, [load])
-  return data
+~~~text ContactForm.tsx
+function ContactForm({ onSend }: { onSend: (data: Record<string, string>) => Promise<void> }) {
+~~~
+
+- [[onSend]]: دالة الأب هي اللي بتبعت فعلًا (fetch مثلًا)، والفورم مالوش دعوة.
+- [[Record<string, string>]]: نوع TypeScript لـ object مفاتيحه نصوص وقيمه نصوص، زي [[{ email: '...', message: '...' }]].
+- [[Promise<void>]]: الدالة async، بترجّع promise مفيهاش قيمة. ده اللي بيخلينا نعمل [[await]] ونستنى الإرسال يخلص.
+
+## ٢. الـ handler
+
+~~~text ContactForm.tsx
+async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault()
+  const form = e.currentTarget
+  await onSend(Object.fromEntries(new FormData(form)) as Record<string, string>)
+  form.reset()
 }
 ~~~
 
-### سطر سطر
+### [[e: FormEvent<HTMLFormElement>]]
 
-- [[options = {}]]: default parameter. لو اللي نادى الـ hook مبعتش [[options]]، تبقى [[{}]]. والمهم: الـ [[{}]] دي بتتعمل **جديدة** في كل نداء للـ hook، يعني كل render.
-- [[useCallback(fn, deps)]]: «رجّعلي نفس الدالة طول ما الـ deps متغيرتش». شغلته يثبّت مرجع الدالة.
-- [[await (await fetch(url, options)).json()]]: من جوه لبرة: [[fetch]] بيبعت الطلب، و [[await]] الأولى (الداخلية) بتستنى الرد، و [[.json()]] بتقرا الـ body كـ JSON، و [[await]] التانية بتستنى القراية. والنتيجة بتروح لـ [[setData]].
-- [[useEffect(() => { load() }, [load])]]: شغّل [[load]] كل ما [[load]] تتغير.
+نوع حدث الإرسال في React، و [[<HTMLFormElement>]] بيقول إن العنصر اللي عليه الحدث فورم، فـ [[e.currentTarget]] نوعه [[HTMLFormElement]].
 
-### الدايرة
+### [[e.preventDefault()]]
 
-1. render: [[options]] = [[{}]] جديد.
-2. [[useCallback]] شايف [[options]] اتغير، فبيرجّع [[load]] **جديدة**.
-3. [[useEffect]] شايف [[load]] اتغيرت، فبيشتغل ويبعت طلب.
-4. الرد بيوصل و [[setData]] بـ array جديدة (JSON بيتقرا كل مرة object جديد)، فـ render.
-5. ارجع لـ ١.
+الفورم في المتصفح لما يتبعت بيعمل reload للصفحة (أو يروح لـ [[action]] بتاعه). السطر ده بيمنع ده، عشان احنا اللي هنبعت بـ JavaScript.
 
-~~~text الناتج (Chrome)
-requests in 3s: 1472
+### [[const form = e.currentTarget]]
+
+[[currentTarget]] هو العنصر اللي الـ handler متسجّل عليه (الفورم). بنحفظه في متغير **قبل** الـ [[await]]، لأن [[currentTarget]] بيرجع [[null]] أول ما الجزء المتزامن من الـ handler يخلص. أي كود بعد [[await]] بيشتغل بعدين، برا الحدث.
+
+### [[Object.fromEntries(new FormData(form))]]، من جوه لبرة
+
+1. [[new FormData(form)]]: بيلف على كل خانة في الفورم **ليها [[name]]** وياخد قيمتها الحالية من الـ DOM. النتيجة أزواج [[name, value]]: [[email]] و [[message]].
+2. [[Object.fromEntries(...)]]: بيحوّل الأزواج دي لـ object عادي: [[{ email: '...', message: '...' }]].
+3. [[as Record<string, string>]]: الـ FormData ممكن تحتوي ملفات ([[File]])، فـ TypeScript بيقول القيم [[string | File]]. احنا عارفين إن مفيش ملفات هنا، فبنقوله يعتبرها نصوص.
+
+### [[await onSend(...)]] ثم [[form.reset()]]
+
+استنى الإرسال، وبعدين [[reset()]]: دالة المتصفح بترجّع كل خانة لقيمتها الأولى ([[defaultValue]]).
+
+## ٣. الـ JSX
+
+~~~text ContactForm.tsx
+<form onSubmit={handleSubmit}>
+  <input name="email" type="email" required defaultValue="you@example.com" />
+  <textarea name="message" required minLength={10} />
+  <button>Send</button>
+</form>
 ~~~
 
-١٤٧٢ طلب في ٣ ثواني، ومبيقفش. والشاشة شكلها طبيعي خالص (نفس البيانات)، فمش هتاخد بالك إلا لو فتحت تاب Network.
-
----
-
-## ٣. النسخة الصح
-
-~~~text useFetchJson.ts
-function useFetchJson(url: string, method = 'GET') {
-  const [data, setData] = useState(null)
-  useEffect(() => {
-    fetch(url, { method }).then(r => r.json()).then(setData)
-  }, [url, method])
-  return data
-}
-~~~
-
-- [[method = 'GET']]: بدل object كامل، القيمة البسيطة اللي محتاجينها. النص [['GET']] بيتقارن بالقيمة، فمش بيتغير.
-- [[fetch(url, { method })]]: الـ object اتعمل **جوه** الـ effect، فمش dependency أصلًا. و [[{ method }]] اختصار [[{ method: method }]].
-- [[.then(r => r.json()).then(setData)]]: نفس الخطوات بـ [[then]] بدل [[await]]: لما الرد يوصل اقرا JSON، ولما يتقري ابعته لـ [[setData]]. و [[then(setData)]] بتبعت الدالة نفسها، وهي هتتنادى بالنتيجة.
-- [[[url, method]]]: الاتنين نصوص.
-
-~~~text الناتج (Chrome)
-requests in 3s: 2
-~~~
-
-طلبين: واحد عادي وواحد من الـ mount التاني بتاع Strict Mode في التطوير.
-
----
-
-## ٤. الـ linter بيقولك قبل ما يحصل
-
-قالب Vite بيجي بـ [[oxlint]] ([[npm run lint]])، وفيه نفس قاعدة [[react-hooks/exhaustive-deps]] اللي في eslint. على effect بيستخدم [[url]] ومش حاطه في الـ array:
-
-~~~text npx oxlint
-warning react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'url' help: Either include it or remove the dependency array.
-~~~
-
-## ٥. الـ timer اللي واقف على ١
-
-~~~text Timer.tsx
-useEffect(() => { const t = setInterval(() => setCount(count + 1), 500); return () => clearInterval(t) }, [])
-~~~
-
-[[setInterval(fn, 500)]] بينادي [[fn]] كل نص ثانية، و [[clearInterval]] بيوقفه في الـ cleanup. بعد حوالي ٣ ثواني، قارنّاه بنسخة فيها [[setCount(c => c + 1)]]:
-
-~~~text الناتج (Chrome)
-count + 1:       1
-c => c + 1:      6
-~~~
-
-الـ effect اشتغل مرة واحدة ([[[]]])، فالدالة اللي جواه شايفة [[count]] بتاع أول render للأبد، يعني [[0]]. فكل مرة بتقول «خليها 0 + 1». ده اسمه **stale closure**: دالة ماسكة قيم قديمة. و oxlint كان قال [[missing dependency: 'count']]. الحل مش إنك تضيف [[count]] (كده الـ interval هيتقفل ويتفتح كل نص ثانية)، الحل الـ updater: كده [[count]] مش مستخدمة جوه الـ effect أصلًا.
-
----
-
-## الخلاصة
-
-| المشكلة | الحل |
-|---|---|
-| object أو array أو دالة بتتعمل في الـ render وداخلة الـ deps | اعملها جوه الـ effect |
-| ثابت ملوش علاقة بالـ props | طلّعه برا الـ component |
-| محتاج حتة من object | حط القيمة البسيطة ([[options.method]]) |
-| لازم مرجع ثابت | [[useMemo]] و [[useCallback]] بـ deps صح |
-| setState من القيمة القديمة | [[setX(prev => ...)]] |
-
-> تحذير [[exhaustive-deps]] اعتبره bug لحد ما تثبت العكس، ومتسكّتوش بـ [[eslint-disable]].`,
-          lines: [
-            R`النسخة الغلط: custom hook بياخد [[options]]، ولو محدش بعتها بيستخدم [[{}]]. المشكلة إن [[{}]] دي object جديد في كل نداء، يعني في كل render.`,
-            R`البيانات اللي هتوصل، بتبدأ [[null]]. كل [[setData]] بعد كده بيعمل render للـ component اللي بيستخدم الـ hook.`,
-            R`[[useCallback]] المفروض يرجّع نفس الدالة بين الرسمات طالما الـ dependencies متغيرتش. بس هنا معتمد على [[options]] اللي بتتغير كل render، فالتثبيت مبيعملش حاجة.`,
-            R`بيعمل الطلب، يحوّل الرد لـ JSON، ويحطه في الـ state. و [[setData]] بـ object جديد معناه render جديد.`,
-            R`الـ dependencies: React بتقارن كل واحدة بقيمتها القديمة بـ [[Object.is]]. [[options]] object جديد كل مرة فمبيتساويش أبدًا، فـ [[load]] بتتعمل دالة جديدة كل render.`,
-            R`الـ effect بيشتغل كل ما [[load]] تتغير، وهي بتتغير كل render: render ← effect ← fetch ← [[setData]] ← render... infinite loop بيضرب الـ API من غير ما يقف.`,
-            R`الـ hook بيرجّع البيانات للـ component اللي ناداه.`,
-            R`قفلة [[useFetchBad]].`,
-            R`النسخة الصح: بدل object الـ options بتاخد [[method]] كنص. النصوص بتتقارن بالقيمة، فـ [['GET']] بيساوي [['GET']] في كل render.`,
-            R`نفس الـ state للبيانات، بتبدأ [[null]].`,
-            R`الطلب جوه الـ effect نفسه، فمفيش دالة برّه محتاجة [[useCallback]] ولا محتاجة تتحط في الـ dependencies.`,
-            R`بيطلب ويحط النتيجة في الـ state. [[.then(setData)]] بتدّي [[setData]] نفسها كدالة تتنادى بالـ JSON. (لسه ناقصه إلغاء الطلب القديم والتعامل مع الأخطاء: ده درس race condition.)`,
-            R`الـ dependencies نصين بيتقارنوا بالقيمة، فالـ effect بيشتغل أول مرة وتاني بس لما الـ url أو الـ method يتغيروا فعلًا.`,
-            R`الـ hook بيرجّع البيانات للـ component اللي ناداه.`,
-            R`قفلة [[useFetchJson]].`,
-          ],
-          sol: R`مع [[useFetchBad]] تاب Network بيتملي طلبات ورا بعض ومبيقفش. السلسلة: كل render بيعمل [[options = {}]] جديد، فـ [[load]] بتتعمل من جديد، فالـ effect بيشتغل ويبعت طلب، والرد بيعمل [[setData]] بـ object جديد، فـ render، وهكذا للأبد.
-
-مع [[useFetchJson]] طلب واحد (اتنين في Strict Mode وقت التطوير)، لأن [[url]] و [[method]] strings بتتقارن بالقيمة. لو جربت useFetchBad ولقيت طلب واحد بس، غالبًا [[/api/products]] مش موجود فبيرجع HTML و [[res.json()]] بيرمي error قبل [[setData]]، فالـ loop مبيكملش. خلي الـ endpoint يرجّع JSON حقيقي (أو استخدم ملف JSON في [[public]]) عشان تشوفه.`
-        },
-        {
-          cmd: "You Might Not Need an Effect",
-          title: "أغلب الـ effects اللي بتكتبها ملهاش لازمة",
-          desc: R`لو مفيش نظام برا React في الموضوع، غالبًا مش محتاج effect. تلات حالات بتتكرر: قيمة محسوبة من state (احسبها وقت الرسم)، وحاجة بتحصل بسبب ضغطة المستخدم (حطها في الـ handler)، و state لازم تتصفّر لما prop تتغير (استخدم [[key]]).
-
-الـ effect بيشتغل بعد الرسم، فأي setState جواه معناها render زيادة، ولحظة الشاشة بتظهر فيها بقيمة قديمة. وكل effect زيادة مكان جديد للـ bugs.`,
-          example: R`// غلط: state محسوبة و effect بيزامنها
-const [visible, setVisible] = useState<Todo[]>([])
-useEffect(() => setVisible(todos.filter(t => !t.done)), [todos])
-// صح: احسبها وانت بترسم
-const visibleTodos = todos.filter(t => !t.done)
-
-// غلط: effect مستني state عشان يبعت الطلب
-useEffect(() => { if (submitted) postOrder(cart) }, [submitted, cart])
-// صح: ابعت في الـ handler نفسه، انت عارف السبب هناك
-function handleBuy() { postOrder(cart) }
-
-// غلط: effect يفضّي التعليق لما المستخدم يتغير
-useEffect(() => setComment(''), [userId])
-// صح: key جديد يعني component جديد بـ state فاضية
-<Profile userId={userId} key={userId} />`,
-          try: R`دوّر في أي مشروع عندك على [[useEffect]] جواه [[set]] بس ومفيش fetch ولا subscription. جرّب تشيله وتحسب القيمة وقت الرسم أو تنقله للـ handler.`,
-          flag: "script",
-          deep: {
-            why: "الـ effect أداة للمزامنة مع حاجة برا React. لما تستخدمه كـ «لما X يتغير اعمل Y» جوه React نفسها، بتعمل سلسلة renders صعب تتتبعها، وبتلاقي الشاشة بتومض بقيم قديمة، والـ bug بيبقى «ساعات بيحصل».",
-            how: R`الدورة في النسخة الغلط: render بـ visible القديمة، والشاشة تترسم بيها، وبعدين الـ effect يشتغل ويعمل setVisible، فـ render تاني بالصح. ولو فيه effect تاني معتمد على visible، سلسلة. النسخة الصح render واحد والقيمة صح من أوله.
-
-الأحداث: لما الطلب يتبعت من effect مستني [[submitted]]، الكود بقى مش عارف ليه بيبعت. لو المستخدم رجع للصفحة والـ state لسه true، هيبعت تاني. في الـ handler انت عارف بالظبط إن المستخدم داس «اشتري»، فابعت هناك.
-
-الـ reset بـ key: React بتعتبر [[<Profile key="1">]] و [[<Profile key="2">]] components مختلفين، فلما الـ key يتغير بتشيل القديم بكل الـ state اللي جواه وتعمل جديد. أنضف من effect بيصفّر كل state لوحدها.
-
-وحالة كمان: لو الابن بيبلّغ الأب بتغيير، ناديه في نفس الـ handler اللي غيّر الـ state، مش في effect بيراقبها.
-
-وفي مشروع حقيقي كان فيه hook للـ RTL فيه [[isRTL]] كـ state، و effect بيحدّثها من اللغة، وعداد [[forceUpdate]]، و [[setTimeout]] بـ 50ms «عشان نضمن كل الـ components تعيد الرسم». كل ده بدل سطر واحد محسوب: [[const isRTL = i18n.language === 'ar']]. الجزء الوحيد اللي محتاج effect فعلًا هو تغيير [[dir]] على عنصر [[<html>]]، لأنه برا React.`,
-            when: "قبل ما تكتب أي effect اسأل: فيه نظام برا React؟ (شبكة، أو DOM برا الـ component، أو timer، أو مكتبة). لو لأ، غالبًا مكانه الـ render أو الـ handler.",
-            mistakes: R`effects متسلسلة كل واحد بيعمل setState للي بعده. و «لما الصفحة تفتح» تعمل حاجة المفروض تحصل لما المستخدم يدوس. و [[setTimeout]] عشان «تجبر» render. و effect يزامن prop مع state.`
-          },
-          teach: R`## الفكرة: ٣ أزواج «غلط وصح»
-
-المثال ٣ حالات، كل حالة فيها effect ملوش لازمة والبديل بتاعه. السطور حتت من components مش ملفات كاملة. عشان نشوف الفرق فعلًا، حطينا الحالة الأولى والتالتة في components حقيقية فيها [[console.log]] في الـ render، وشغّلناها في Vite 8.3 + React 19.2 (وضع التطوير، فكل سطر بيتكرر مرتين بسبب Strict Mode) في Chrome headless.
-
-السؤال اللي بيفرز الحالات: **هل فيه حاجة برا React؟** (شبكة، أو DOM برا الـ component، أو timer، أو مكتبة.) لو لأ، غالبًا مش محتاج effect.
-
----
-
-## ١. قيمة محسوبة
-
-~~~text غلط
-const [visible, setVisible] = useState<Todo[]>([])
-useEffect(() => setVisible(todos.filter(t => !t.done)), [todos])
-~~~
-
-~~~text صح
-const visibleTodos = todos.filter(t => !t.done)
-~~~
-
-- [[todos.filter(t => !t.done)]]: المهام اللي [[done]] بتاعها [[false]]. [[!]] بتقلب.
-- في الغلط: state جديدة + effect كل شغلته ينسخ نتيجة الـ filter فيها كل ما [[todos]] يتغير.
-- في الصح: [[const]] بيتحسب في كل render.
-
-شغّلنا الاتنين جنب بعض على مهمتين (واحدة خلصانة)، وبعدين ضفنا مهمة:
-
-~~~text الـ Console
-effect version renders, visible = 0
-derived version renders, visible = 1
-effect version renders, visible = 1
->> add todo
-effect version renders, visible = 1
-derived version renders, visible = 2
-effect version renders, visible = 2
-~~~
-
-(شلنا التكرار بتاع Strict Mode.) نسخة الـ effect اترسمت **مرتين** في كل مرة، والأولى بالرقم الغلط: [[0]] في الأول، و [[1]] بعد الإضافة والصح [[2]]. النسخة المحسوبة مرة واحدة بالرقم الصح.
-
----
-
-## ٢. حاجة بسبب ضغطة
-
-~~~text غلط
-useEffect(() => { if (submitted) postOrder(cart) }, [submitted, cart])
-~~~
-
-~~~text صح
-function handleBuy() { postOrder(cart) }
-~~~
-
-- في الغلط: الضغطة بتعمل [[setSubmitted(true)]]، والـ effect «مستني» يشوف [[submitted]] بقت true عشان يبعت. و [[postOrder]] هنا دالة افتراضية بتبعت الطلب للسيرفر.
-- المشكلة: الـ effect مش عارف **ليه** [[submitted]] true. وهو كمان معتمد على [[cart]]: لو السلة اتغيرت و [[submitted]] لسه true، الطلب هيتبعت **تاني**.
-- في الصح: [[handleBuy]] هو الـ [[onClick]] بتاع زرار «اشتري». بيتنادى مرة لكل ضغطة، وانت عارف السبب بالظبط.
-
-القاعدة: لو الكود بيحصل **لأن المستخدم عمل حاجة**، مكانه الـ handler. لو بيحصل **لأن الـ component ظهر على الشاشة**، ده effect.
-
----
-
-## ٣. تصفير state لما prop تتغير
-
-~~~text غلط
-useEffect(() => setComment(''), [userId])
-~~~
-
-~~~text صح
-<Profile userId={userId} key={userId} />
-~~~
-
-[[Profile]] فيه خانة تعليق ([[comment]] state). لما تفتح بروفايل مستخدم تاني، المفروض الخانة تبقى فاضية.
-
-- في الغلط: effect بيفضّيها كل ما [[userId]] يتغير.
-- في الصح: [[key={userId}]] على الـ component نفسه. [[key]] مش بس للـ lists: React بتعتبر [[<Profile key={1}>]] و [[<Profile key={2}>]] **اتنين مختلفين**. فلما الـ key يتغير بتشيل القديم بكل الـ state اللي جواه وتعمل جديد من الصفر.
-
-كتبنا [[hi]] في الخانة وبعدين بدّلنا لمستخدم 2:
-
-~~~text الـ Console (effect)
->> switch to user 2
-Profile(effect) user 2 comment = "hi"
-Profile(effect) user 2 comment = ""
-~~~
-
-~~~text الـ Console (key)
->> switch to user 2
-Profile(key) user 2 comment = ""
-~~~
-
-(من غير تكرار Strict Mode.) بالـ effect، بروفايل مستخدم 2 اترسم الأول **بتعليق مستخدم 1** ([[hi]])، وبعدين اتصلّح. بالـ key اترسم فاضي من أول مرة. وفي الحالتين الخانة في الآخر فاضية، الفرق في اللحظة اللي في النص وفي الـ render الزيادة.
-
----
-
-## الخلاصة
-
-| لو عايز... | متعملش | اعمل |
-|---|---|---|
-| قيمة من state أو props | state + effect بيعمل set | [[const x = ...]] وقت الرسم |
-| حاجة لما المستخدم يدوس | effect مستني flag | في الـ handler |
-| تصفّر state الـ component لما prop تتغير | effect بيعمل set لكل state | [[key={prop}]] |
-| تتكلم مع حاجة برا React | | effect، ودي شغلته |`,
-          lines: [
-            R`الغلط: state زيادة بنخزن فيها نسخة مفلترة من [[todos]]. أي قيمة تقدر تحسبها من props أو state موجودين مش محتاجة state، لأن كده بقى عندك نسختين لازم يفضلوا متطابقين.`,
-            R`effect كل شغلته ينسخ قيمة محسوبة. React بترسم الأول بالقايمة القديمة، وبعدين الـ effect يشتغل ويعمل [[setVisible]] فيبقى فيه render تاني: الشاشة بتعرض قيمة قديمة للحظة والشغل بيتعمل مرتين.`,
-            R`الصح: [[const]] عادي بيتحسب جوه الـ render نفسه، فهو دايمًا من [[todos]] الحالية ومفيش render زيادة. لو الحساب تقيل فعلًا، لفّه في [[useMemo]].`,
-            R`الغلط: effect بيبعت الطلب لما flag [[submitted]] يبقى true. المشكلة إنه مش عارف ليه اتغير: لو [[cart]] اتغيرت بعد الإرسال والـ flag لسه true، الطلب هيتبعت تاني.`,
-            R`الصح: الإرسال نتيجة ضغطة، فمكانه الـ event handler نفسه. بيحصل مرة واحدة لحظة الضغط، من غير flag ولا effect.`,
-            R`الغلط: بيصفّر التعليق لما [[userId]] يتغير. بس الـ effect بيشتغل بعد الرسم، فالشاشة بتظهر ببروفايل المستخدم الجديد والتعليق القديم للحظة، وبعدين render تاني.`,
-            R`الصح: [[key]] بالـ [[userId]]. لما الـ key يتغير React بتعتبره component تاني خالص: ترمي القديم بكل الـ state بتاعته وتعمل واحد جديد بـ state فاضية، من غير ولا effect.`,
-          ],
-          sol: R`مفيش ناتج واحد هنا لأنه على الكود بتاعك، بس اللي المفروض تلاقيه: effects شكلها [[useEffect(() => setX(f(y)), [y])]]، وده حساب تحوّله لـ [[const x = f(y)]]. أو effect مستني flag زي submitted عشان يعمل حاجة، وده مكانه الـ handler. أو effect بيعمل reset لـ state لما prop تتغير، وده [[key]].
-
-بعد الشيل: عدد الـ renders بيقل (افتح React DevTools > Profiler وقارن)، ومفيش لحظة بتبان فيها قيمة قديمة. اللي يفضل effect: fetch (أو أحسن React Query)، و subscriptions (WebSocket، و [[addEventListener]] على window)، و timers، ومزامنة حاجة برا React زي [[document.title]]. لو الـ effect فيه set بس وملوش cleanup ولا بيكلم حاجة برا، غالبًا ملوش لازمة.`,
-          solCode: R`// قبل
-const [fullName, setFullName] = useState('')
-useEffect(() => setFullName(first + ' ' + last), [first, last])
-// بعد
-const fullName = first + ' ' + last`
-        },
-        {
-          cmd: "race condition",
-          title: "هات بيانات في effect من غير ما الردود تتلخبط",
-          desc: R`لو المستخدم غيّر الـ id بسرعة (1 وبعدين 2)، الطلبين بيطلعوا ومفيش ضمان إن رد 2 يرجع الأخير. لو رد 1 اتأخر، هيكتب فوق رد 2 والشاشة تعرض بيانات غلط.
-
-الحل: الـ cleanup يلغي الطلب القديم بـ [[AbortController]]، أو يعلّمه بـ flag ([[ignore = true]]) فرده يتجاهل. وخلي معاك loading و error، مش data بس.`,
-          example: R`type User = { id: number; name: string }
-function UserCard({ id }: { id: number }) {
-  const [result, setResult] = useState<{ id: number; user?: User; error?: string } | null>(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch($__bt/api/users/$__{id}$__bt, { signal: controller.signal })
-      .then(res => { if (!res.ok) throw new Error($__btHTTP $__{res.status}$__bt); return res.json() })
-      .then((user: User) => setResult({ id, user }))
-      .catch(err => { if (err.name !== 'AbortError') setResult({ id, error: err.message }) })
-    return () => controller.abort()
-  }, [id])
-  if (result?.id !== id) return <p>Loading...</p>
-  if (result.error) return <p role="alert">{result.error}</p>
-  return <h2>{result.user?.name}</h2>
-}`,
-          try: R`افتح DevTools > Network واعمل throttling على Slow 3G، وغيّر الـ id بسرعة: هتلاقي الطلبات القديمة (canceled) والشاشة بتعرض آخر واحد بس. بعدين امسح سطر الـ cleanup وكرّر.`,
-          flag: "script",
-          deep: {
-            why: "الشبكة مش بترجّع الردود بالترتيب. من غير ما تتعامل مع ده، هتلاقي bug نادر وصعب يتكرر: «ساعات بيفتح بروفايل واحد تاني». وده بيحصل أكتر على موبايل وشبكة بطيئة، يعني عند المستخدمين مش عندك.",
-            how: R`اللي بيحصل: id=1 فالـ effect يطلب 1. المستخدم يغيّر لـ 2، فـ React تنادي cleanup الأول ([[controller.abort()]]) وبعدين الـ effect الجديد يطلب 2. الـ abort بيوقف طلب 1 في الشبكة فعلًا، و [[fetch]] بترفض بـ error اسمه [[AbortError]]، واحنا بنتجاهله. فمفيش رد قديم يقدر يكتب فوق الجديد.
-
-بديل أبسط في react.dev: [[let ignore = false]] جوه الـ effect، والـ cleanup يخليها true، وقبل [[setState]] تتأكد إنها false. الفرق إن الطلب القديم بيكمل في الشبكة بس نتيجته بتترمي. الـ abort أحسن لأنه بيوفّر الشبكة.
-
-والـ loading هنا محسوب مش state: النتيجة متخزنة ومعاها الـ id بتاعها. لو الـ id الحالي غير اللي في النتيجة، يبقى لسه بيحمّل. كده مش محتاج تعمل setState في أول الـ effect، ومش هتعرض بيانات المستخدم القديم وانت بتجيب الجديد.
-
-و [[fetch]] مبترفضش على 404 ولا 500، بترفض بس لو الشبكة وقعت. عشان كده [[res.ok]] لازم تتفحص بإيدك.
-
-وفي Strict Mode هتلاقي في Network طلب canceled عند أول ظهور: ده الـ mount التاني بتاع التطوير، والـ abort شغال صح.`,
-            when: "مشروع صغير فيه طلب أو اتنين. لو أكتر من كده، الكود ده (و cache، ومنع التكرار، و retry، وتحديث لما ترجع للتاب) بيتكتب في كل مكان، ووقتها TanStack Query (بعد كام درس) أو loaders بتاعة React Router أو server components في Next.js.",
-            mistakes: R`[[useEffect(async () => ...)]]. ومفيش [[res.ok]] فالـ error page بتتعامل كأنها بيانات. و setState للـ error لما الطلب يتلغي بـ abort. وفي مشروع حقيقي كان فيه CartContext عامل cache بإيده «٥ ثواني» بـ [[lastLoadTime]] و loading و error في state: ده نفس اللي React Query بيعمله أحسن بسطر.`
-          },
-          teach: R`## الفكرة: الطلب القديم ممكن يرجع بعد الجديد
-
-[[UserCard]] بيجيب مستخدم برقمه من [[/api/users/<id>]] ويعرض اسمه. المشكلة اللي بيحلها: لو الـ [[id]] اتغير والطلب القديم لسه مرجعش، مين يكسب؟ عشان نجرّب بجد عملنا API صغير بـ Node فيه تأخير مقصود: [[/api/users/1]] (Ali) بيرد بعد 1.5 ثانية، و [[/api/users/2]] (Mona) بعد 0.2 ثانية، وأي رقم مش موجود بيرجّع 404. ووصّلناه بـ [[server.proxy]] في Vite (درس vite.config)، وضغطنا 1 وبعدها 2 بسرعة، في Vite 8.3 + React 19.2 في Chrome headless.
-
----
-
-## ١. شكل النتيجة
-
-~~~text UserCard.tsx
-const [result, setResult] = useState<{ id: number; user?: User; error?: string } | null>(null)
-~~~
-
-state واحدة فيها: الـ [[id]] اللي النتيجة دي **بتاعته**، والمستخدم لو نجح، أو رسالة خطأ لو فشل. و [[| null]] معناها «أو null»، وهي القيمة في الأول.
-
-ليه نخزّن الـ [[id]] مع النتيجة؟ عشان نعرف بعدين هل النتيجة اللي في إيدنا بتاعة الـ [[id]] الحالي ولا لأ.
-
----
-
-## ٢. الـ effect
-
-### [[new AbortController()]]
-
-أداة بتلغي طلب. فيها حاجتين: [[controller.signal]] (إشارة بتتربط بالطلب)، و [[controller.abort()]] (اضغط زرار الإلغاء).
-
-### [[fetch(..., { signal: controller.signal })]]
-
-الطلب مربوط بالإشارة. لو حد نادى [[abort()]]، المتصفح بيقطع الطلب فعلًا، و [[fetch]] بترمي error اسمه [[AbortError]].
-
-### السلسلة
-
-~~~text UserCard.tsx
-.then(res => { if (!res.ok) throw new Error($__btHTTP $__{res.status}$__bt); return res.json() })
-.then((user: User) => setResult({ id, user }))
-.catch(err => { if (err.name !== 'AbortError') setResult({ id, error: err.message }) })
-~~~
-
-1. [[res.ok]]: [[true]] لو الـ status بين 200 و 299. [[fetch]] **مبترميش** error على 404 ولا 500، بترمي بس لو الشبكة نفسها وقعت. فبنفحص بإيدنا، و [[throw]] بيرمي error بنفسنا ([[HTTP 404]] مثلًا) فيروح للـ [[catch]].
-2. [[setResult({ id, user })]]: خزّن المستخدم **ومعاه الـ id اللي اتطلب عشانه**.
-3. [[.catch(...)]]: أي error في السلسلة. لو هو الإلغاء بتاعنا، تجاهله. غير كده خزّنه.
-
-### الـ cleanup
-
-~~~text UserCard.tsx
-return () => controller.abort()
-}, [id])
-~~~
-
-لما [[id]] يتغير، React بتنادي الـ cleanup بتاع الـ effect **القديم** الأول، فالطلب القديم يتلغي، وبعدين الـ effect الجديد يبعت طلب جديد.
-
----
-
-## ٣. العرض
-
-~~~text UserCard.tsx
-if (result?.id !== id) return <p>Loading...</p>
-if (result.error) return <p role="alert">{result.error}</p>
-return <h2>{result.user?.name}</h2>
-~~~
-
-- [[result?.id]]: [[?.]] (optional chaining) معناها «لو [[result]] مش null هات [[id]]، غير كده [[undefined]]». فالشرط صح لو مفيش نتيجة، **أو** النتيجة بتاعة id تاني. في الحالتين: لسه بيحمّل.
-- الـ loading **محسوب** مش state، فمش محتاج تعمل [[setLoading(true)]] في أول الـ effect.
+- [[onSubmit]] على الفورم مش [[onClick]] على الزرار: كده الإرسال بـ Enter كمان شغال.
+- [[name]]: الاسم اللي هيظهر في البيانات. من غيره الخانة مش هتتبعت.
+- [[type="email"]] و [[required]] و [[minLength={10}]]: validation المتصفح نفسه. لو مش متحقق، المتصفح بيمنع الإرسال ويعرض رسالة، و [[onSubmit]] مبيتناديش أصلًا.
+- [[defaultValue]]: قيمة أولى بس. مفيش [[value]] ولا [[onChange]]، فـ React مبتتحكمش في الخانة بعد كده.
+- [[<button>]] جوه فورم نوعه [[submit]] من غير ما تكتب.
 
 ---
 
 ## ٤. اللي حصل
 
-~~~text الناتج (Chrome)
-start (id=3)                   id=3  <h2>Sara</h2>
-0.4s after clicking 1 then 2   id=2  <h2>Mona</h2>
-1.9s after                     id=2  <h2>Mona</h2>
-id=9 (404)                     id=9  <p role="alert">HTTP 404</p>
+[[onSend]] بتطبع البيانات وتستنى 100ms. طبعنا [[currentTarget]] قبل الـ await وبعده:
+
+~~~text الـ Console (Chrome)
+>> Send empty message
+validity: Please fill out this field.
+>> Send "short"
+validity: Please lengthen this text to 10 characters or more (you are currently using 5 characters).
+>> Send valid
+[log] before await, currentTarget = FORM
+[log] sent {"email":"you@example.com","message":"Hello there, I need help"}
+[log] after await, currentTarget = null
+[log] reset done
+after: email=you@example.com message=""
 ~~~
 
-~~~text الشبكة
-request /api/users/1 failed: net::ERR_ABORTED
-request /api/users/2 finished
+- أول ضغطتين: المتصفح منع الإرسال ([[handleSubmit]] متنادتش، مفيش [[sent]])، و [[validity]] رسالة Chrome نفسها.
+- الإرسال السليم: البيانات وصلت object فيه الخانتين.
+- [[currentTarget]] كان [[FORM]] قبل الـ await، وبقى [[null]] بعده. عشان كده حفظناه.
+- بعد [[reset()]]: الإيميل رجع [[you@example.com]] (الـ defaultValue) مش فاضي، والرسالة فضيت.
+
+### [[e.currentTarget.reset()]] بعد الـ await
+
+~~~text الـ Console
+[pageerror] Cannot read properties of null (reading 'reset')
 ~~~
 
-طلب 1 اتلغى وهو في الطريق ([[ERR_ABORTED]]، وفي DevTools بيتكتب [[(canceled)]])، فرده عمره ما وصل. و 404 طلع رسالة بدل ما يتعامل كبيانات.
+والفورم مفضيش. ده الـ [[TypeError]] اللي في التجربة.
 
-### من غير الـ cleanup (الشرط موجود)
+### من غير [[name]] على الـ textarea
 
-~~~text الناتج
-0.4s after clicking 1 then 2   id=2  <h2>Mona</h2>
-1.9s after                     id=2  <p>Loading...</p>
+~~~text الـ Console
+[log] sent {"email":"you@example.com"}
 ~~~
 
-الطلبين كمّلوا. رد 2 وصل الأول واتعرض، وبعدين رد 1 وصل وعمل [[setResult({ id: 1, ... })]] فوقه. الشرط شاف [[1 !== 2]] فعرض Loading... وهيفضل كده للأبد. الشرط منع البيانات الغلط، بس مش كفاية.
-
-### من غير الاتنين
-
-~~~text الناتج
-0.4s after clicking 1 then 2   id=2  <h2>Mona</h2>
-1.9s after                     id=2  <h2>Ali</h2>
-~~~
-
-ده الـ race condition بعينه: الـ id = 2 والشاشة بتقول Ali، لأن الرد اللي وصل **آخر** هو اللي كسب، مش الطلب اللي اتبعت آخر.
+الرسالة اتكتبت و [[required]] لسه شغال، بس [[FormData]] مبتلمّش غير اللي ليه [[name]].
 
 ---
 
 ## الخلاصة
 
-| الحماية | بتمنع إيه |
+| الحتة | بتعمل إيه |
 |---|---|
-| [[AbortController]] في الـ cleanup | الرد القديم يوصل أصلًا (وبتوفّر الشبكة) |
-| [[id]] متخزّن مع النتيجة | عرض نتيجة id تاني، و loading من غير state |
-| [[res.ok]] | التعامل مع صفحة 404 أو 500 كأنها بيانات |
-| [[err.name !== 'AbortError']] | الإلغاء بتاعك يتعرض كـ error |
-
-> الكود ده بيتكتب في كل component بيجيب بيانات. لما يكتروا، TanStack Query بيعمل ده كله ومعاه cache.`,
+| [[defaultValue]] | قيمة أولى، والمتصفح يمسك الباقي |
+| [[name]] | المفتاح في البيانات، ومن غيره الخانة مش بتتبعت |
+| [[e.preventDefault()]] | يمنع الـ reload |
+| [[const form = e.currentTarget]] | قبل أي [[await]]، لأنه بيبقى [[null]] بعدها |
+| [[Object.fromEntries(new FormData(form))]] | الفورم كله في object واحد |
+| [[form.reset()]] | يرجّع الخانات للـ defaultValue |
+| [[required]] و [[minLength]] و [[type="email"]] | validation المتصفح، والسيرفر لازم يتحقق تاني |`,
           lines: [
-            R`شكل المستخدم اللي الـ API بيرجّعه: رقم واسم.`,
-            R`component بيعرض مستخدم برقمه. [[id]] بيتغير من الأب (مثلًا المستخدم بيقلّب بسرعة)، وده اللي بيعمل السباق: رد طلب قديم ممكن يوصل بعد رد الجديد.`,
-            R`النتيجة في state واحدة ومعاها الـ [[id]] اللي جت عشانه، أو [[null]] قبل أي رد. حفظ الـ id مع البيانات هو اللي بيخلينا نعرف النتيجة دي تخص الـ id الحالي ولا قديمة.`,
-            R`الـ effect اللي بيجيب البيانات بعد الرسم، وبيتعاد مع كل [[id]] جديد.`,
-            R`بيعمل controller نقدر نلغي بيه الطلب ده بالذات. كل تشغيل للـ effect بيعمل واحد جديد خاص بطلبه.`,
-            R`بيطلب المستخدم، و [[signal]] بيربط الطلب بالـ controller: لما نعمل [[abort()]] المتصفح يقطع الطلب و [[fetch]] يرفض بـ [[AbortError]].`,
-            R`[[fetch]] مبترفضش على 404 أو 500؛ بترفض بس لو الشبكة نفسها فشلت. فبنفحص [[res.ok]] بنفسنا ونرمي error برقم الحالة، وإلا هنحاول نقرا صفحة الخطأ كأنها بيانات.`,
-            R`بيخزّن المستخدم ومعاه الـ [[id]] بتاع الـ effect ده (الـ closure فاكر الـ id اللي الطلب اتعمل عشانه).`,
-            R`أي خطأ يتخزّن كرسالة مع الـ id، ما عدا [[AbortError]]: ده إحنا اللي لغينا الطلب عمدًا، فمش خطأ يتعرض للمستخدم.`,
-            R`الـ cleanup: React بتناديه قبل الـ effect الجاي (لما الـ id يتغير) وقبل ما الـ component يتشال. بيلغي الطلب القديم، فرده المتأخر عمره ما يكتب فوق رد الـ id الجديد.`,
-            R`الـ dependencies: الـ effect يشتغل أول مرة وتاني مع كل [[id]] جديد. لو نسيت [[id]] هنا، الكارت هيفضل يعرض أول مستخدم.`,
-            R`حالة التحميل محسوبة مش state: لو مفيش نتيجة لسه ([[null]]) أو النتيجة لـ id قديم، اعرض Loading. و [[?.]] بتمنع الـ error لما [[result]] تبقى [[null]].`,
-            R`لو النتيجة خطأ، اعرض الرسالة. [[role="alert"]] بيخلي قارئ الشاشة يقراها أول ما تظهر.`,
-            R`الحالة الناجحة: اسم المستخدم. [[?.]] هنا لأن [[user]] اختياري في النوع، فـ TypeScript عايزك تتعامل مع إنه ممكن يبقى [[undefined]].`,
-            R`قفلة الـ component [[UserCard]].`,
+            R`component فورم تواصل بياخد من الأب prop اسمه [[onSend]]: دالة async بتستلم البيانات كـ object نصوص وترجّع Promise. الفورم مش عارف البيانات رايحة فين (API ولا غيره)، وده بيخليه سهل تختبره بدالة وهمية.`,
+            R`handler الإرسال، و [[async]] عشان هنستنى [[onSend]] تخلص قبل ما نفضّي الفورم. و [[FormEvent<HTMLFormElement>]] بيقول لـ TypeScript إن [[e.currentTarget]] هو الفورم نفسه.`,
+            R`بيمنع المتصفح من سلوكه الافتراضي: إنه يبعت الفورم ويعمل reload للصفحة كلها. من غيره، الصفحة هتتعمل لها refresh قبل ما الكود اللي بعده يكمّل وأي state هتضيع.`,
+            R`بنحفظ الفورم في متغير **قبل** أي [[await]]. React بتحط [[currentTarget]] على الـ event طول ما الـ handler شغال بشكل متزامن بس، وبعد أول [[await]] بيبقى [[null]]، فـ [[e.currentTarget.reset()]] بعد الـ await كانت هترمي error.`,
+            R`[[new FormData(form)]] بيقرا قيمة كل خانة ليها [[name]] من الـ DOM مباشرة، و [[Object.fromEntries]] بيحوّلها object زي [[{ email: '...', message: '...' }]]. الخانة اللي ملهاش [[name]] مش هتتبعت. و [[await]] بيوقف هنا لحد ما الإرسال يخلص، ولو [[onSend]] رمت error السطر اللي بعده مش هيتنفذ فالكلام مش هيضيع.`,
+            R`بيرجّع كل خانة لقيمتها الأولى ([[defaultValue]]) بعد ما الإرسال نجح. ده method بتاع الفورم في المتصفح نفسه، ومش محتاج أي state.`,
+            R`قفلة [[handleSubmit]].`,
+            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان الـ JSX متقسّم على كذا سطر.`,
+            R`[[onSubmit]] بيتنادى لما الفورم يتبعت بأي طريقة: الضغط على الزرار أو Enter جوه خانة. لاحظ إننا بنعدّي [[handleSubmit]] نفسها مش [[handleSubmit()]]، لأن الأقواس هتشغّلها وقت الرسم مش وقت الإرسال.`,
+            R`خانة uncontrolled: مفيش [[value]] ولا [[onChange]]، و [[defaultValue]] بتحط القيمة الأولى بس والمتصفح يمسك الباقي، فالكتابة مبتعملش re-render. و [[type="email"]] و [[required]] بيخلوا المتصفح يرفض الإرسال ويعرض رسالة لو فاضية أو مش إيميل، و [[name]] هو اسم الخانة في [[FormData]].`,
+            R`نفس الفكرة لخانة الرسالة: [[required]] و [[minLength={10}]] (رقم بين أقواس عشان ده JSX)، فالمتصفح مش هيبعت الفورم لو أقل من ١٠ حروف.`,
+            R`زرار جوه [[form]] من غير [[type]] بيبقى [[type="submit"]] افتراضيًا، فالضغط عليه بيبعت الفورم ويشغّل [[onSubmit]]. لو عايز زرار جوه الفورم ميبعتش، اكتب له [[type="button"]].`,
+            R`قفلة الـ [[form]]: كل الخانات والزراير اللي فوق جواه، فالـ submit بيلمّهم كلهم.`,
+            R`قفلة القوس اللي اتفتح بعد [[return]].`,
+            R`قفلة [[ContactForm]].`,
           ],
-          sol: R`بالـ cleanup هتلاقي الطلبات القديمة في Network مكتوب جنبها [[(canceled)]] بالأحمر، والشاشة بتعرض «Loading...» لحد ما رد آخر id يوصل، وبعدين اسمه هو بس.
+          sol: R`بعد الـ await هتلاقي [[TypeError: Cannot read properties of null (reading 'reset')]]. [[currentTarget]] بيشاور على العنصر اللي الـ handler متسجّل عليه طول ما الـ event شغال بس، وبعد ما الجزء المتزامن يخلص بيبقى null. الـ await كده خرج من الـ event، عشان كده بتخزن [[e.currentTarget]] في متغير قبله.
 
-من غير الـ cleanup كل الطلبات بتكمّل. الشرط [[result?.id !== id]] بيحميك من إنك تعرض user غلط، بس لو رد قديم وصل بعد الرد الجديد، الـ result بتبقى بتاعة id قديم فالشاشة تفضل «Loading...» للأبد. ومن غير الشرط والـ cleanup الاتنين، هتشوف اسم user تاني غير اللي في الـ URL، وده الـ race condition بعينه.
-
-ملحوظة: Slow 3G بيأخّر كل الطلبات بنفس القدر، فغالبًا الردود بتوصل بالترتيب ومش هتشوف اللخبطة. عشان تجبرها خلي الـ API يستنى وقت عشوائي (مثلًا [[setTimeout]] بين 0 و 3 ثواني قبل الرد).`
+من غير [[name]] على الـ textarea البيانات هتبقى [[{ email: 'you@example.com' }]] بس: FormData بتجمع الخانات اللي ليها name بس، مش id ولا label. ولو [[required]] لسه عليها المتصفح هيمنع الإرسال لو فاضية، لكن القيمة مش هتوصلك برضه.`
         },
         {
-          cmd: "useRef",
-          title: "امسك عنصر DOM أو افتكر قيمة من غير ما تعيد الرسم",
-          desc: R`[[useRef]] بيدّيك object فيه [[current]] بيفضل هو هو طول عمر الـ component. استخدامين: تمسك عنصر DOM ([[ref={inputRef}]]) عشان تعمل focus أو scroll أو تقيس، أو تحفظ قيمة زي id بتاع timer من غير ما تغييرها يعيد الرسم.
-
-الفرق عن state: تغيير [[ref.current]] مش بيعمل render. عشان كده متقراهوش ولا تكتبه وقت الرسم، استخدمه في الـ handlers والـ effects بس.`,
-          example: R`function Stopwatch() {
-  const [ms, setMs] = useState(0)
-  const timerRef = useRef<number | null>(null)
-  const noteRef = useRef<HTMLInputElement>(null)
-  function start() {
-    if (timerRef.current !== null) return
-    timerRef.current = window.setInterval(() => setMs(m => m + 100), 100)
-  }
-  function stop() {
-    if (timerRef.current !== null) clearInterval(timerRef.current)
-    timerRef.current = null
-    noteRef.current?.focus()
-  }
-  return <>{(ms / 1000).toFixed(1)}s <button onClick={start}>Start</button> <button onClick={stop}>Stop</button> <input ref={noteRef} placeholder="Lap note" /></>
-}`,
-          try: R`خلي timerRef state عادية بدل ref ([[useState<number | null>(null)]]) وشوف إن كل start بقى بيعمل render زيادة. وبعدين اضغط Start مرتين ورا بعض في النسخة الأصلية: الـ if بيمنع timer تاني.`,
+          cmd: "controlled ولا uncontrolled؟",
+          title: "الفرق بين controlled و uncontrolled components، وتختار إمتى؟",
+          desc: R`Controlled: قيمة الخانة جاية من state ([[value]] مع [[onChange]])، فـ React مصدر الحقيقة، وتقدر تتحقق وانت بتكتب وتغيّر القيمة من الكود. Uncontrolled: الـ DOM بيمسك القيمة ([[defaultValue]])، وبتقراها وقت الإرسال بـ FormData أو ref، وده أخف (مفيش render مع كل حرف). react-hook-form uncontrolled من جوه عشان الأداء، و Actions في React 19 بتشتغل بـ FormData. أختار controlled لما محتاج القيمة لحظيًا (زرار بيتقفل، أو بحث بيفلتر، أو خانة بتأثر على خانة)، و uncontrolled أو RHF للفورمات العادية. ونفس الفكرة في الـ components بتاعتي: أدعم الاتنين بـ [[value]] و [[defaultValue]] (درس controlled ولا uncontrolled API).`,
+          example: R`<input value={email} onChange={e => setEmail(e.target.value)} />
+<input name="email" defaultValue="" />
+<input type="file" name="avatar" />`,
+          try: R`اكتب فورم بخانتين بالطريقتين، وحط [[console.log('render')]] واكتب ١٠ حروف في كل واحد. وبعدين اشرح ليه [[<input type="file">]] دايمًا uncontrolled.`,
           flag: "script",
           deep: {
-            why: "فيه قيم الـ component محتاج يفتكرها بس مش ظاهرة على الشاشة: id بتاع timer، أو آخر قيمة لحاجة، أو عنصر DOM محتاج تعمله focus. لو حطيتها في state، كل تغيير هيعيد الرسم على الفاضي. ولو في متغير عادي، هتضيع مع كل render.",
-            how: R`[[useRef(x)]] بيرجّع نفس الـ object بالظبط في كل render، و [[current]] جواه بيتغير عادي زي أي خاصية. React مش بتراقبه، فتغييره مش بيطلب render.
-
-لما تحط [[ref={noteRef}]] على عنصر، React بتحط العنصر في [[noteRef.current]] بعد ما تعمل الـ DOM (في الـ commit)، وترجّعه [[null]] لما العنصر يتشال. عشان كده وقت أول render القيمة لسه null، واستخدام [[?.]] بيحميك.
-
-ليه متقراهوش وقت الرسم؟ لأن الـ render المفروض يطلع نفس الشاشة لنفس الـ props والـ state. قيمة في ref ممكن تتغير من غير ما React تعرف، فالشاشة تبقى معتمدة على حاجة مش متتبعة. و React Compiler بيفترض إنك ماشي على القاعدة دي.
-
-استخدامات تانية: تحفظ instance من مكتبة (map أو chart)، أو آخر قيمة لـ prop، أو العنصر اللي هيراقبه IntersectionObserver. ولو عايز الأب يوصل لـ input جوه component بتاعك، في React 19 الـ ref بيتبعت كـ prop عادي (درس «ref كـ prop» في المستوى التالت).
-
-ومعلومة: [[useRef<HTMLInputElement>(null)]] نوعه [[RefObject<HTMLInputElement | null>]] في React 19، يعني TypeScript هيفكّرك إن القيمة ممكن تبقى null.`,
-            when: "Focus و scroll ([[scrollIntoView]]) وقياس عنصر، و ids بتاعة timers و animation frames، وأي قيمة لازم تفضل بين الـ renders بس مش بتظهر.",
-            mistakes: R`تستخدم ref لقيمة معروضة على الشاشة وتستغرب إنها مش بتتحدث. و [[useRef(new Something())]]: الـ constructor بيتنادى كل render والنتيجة بتترمي. والـ timer مبيتقفلش لما الـ component يتشال: ضيف effect cleanup يعمل [[clearInterval]]. وتقرا [[ref.current]] في أول render وتلاقيه null.`
+            why: "بيختبر إنك بتختار الأداة حسب الحاجة، وفاهم تمن كل اختيار (renders مقابل تحكم).",
+            how: R`نقط أكتر: التحذير «A component is changing an uncontrolled input to be controlled» بيجي لما [[value]] تبدأ [[undefined]] وبعدين تبقى نص (الحل [[?? '']]). و [[value]] من غير onChange بيعمل الخانة read-only. والـ file input قيمته [[File]] والمتصفح مبيسمحش للكود يحطها لأسباب أمان. و reset للـ uncontrolled بـ [[form.reset()]] أو تغيير الـ key.`,
+            when: R`«ليه react-hook-form أسرع من Formik؟» (uncontrolled وrenders أقل)، و «إزاي تعمل reset لفورم uncontrolled؟»، و «صمم API لـ component بتاعك يدعم الاتنين».`,
+            mistakes: R`«uncontrolled غلط ودايمًا استخدم controlled». و «controlled أبطأ دايمًا» (لفورم صغير الفرق مش محسوس). ونسيان الـ file input.`
           },
-          teach: R`## الفكرة: state للي ظاهر، و ref للي مستخبي
+          teach: R`## الفكرة: مين ماسك القيمة، React ولا المتصفح؟
 
-[[Stopwatch]] ساعة إيقاف فيها ٣ حاجات محتاجة تتفكر بين الـ renders: الوقت ([[ms]]، ظاهر على الشاشة)، ورقم الـ interval ([[timerRef]]، مش ظاهر)، وعنصر خانة الملاحظة ([[noteRef]]، عنصر DOM). الأولى state، والاتنين التانيين refs. اتشغّل في Vite 8.3 + React 19.2 (وضع التطوير) في Chrome headless، والضغط بـ Playwright.
-
----
-
-## ١. التلات hooks
-
-~~~text Stopwatch.tsx
-const [ms, setMs] = useState(0)
-const timerRef = useRef<number | null>(null)
-const noteRef = useRef<HTMLInputElement>(null)
-~~~
-
-| الاسم | النوع | ليه ده بالذات |
-|---|---|---|
-| [[ms]] | state | معروض على الشاشة، فتغييره لازم يعيد الرسم |
-| [[timerRef]] | ref شايل [[number]] أو [[null]] | الـ id بتاع الـ interval. محدش بيشوفه، فتغييره ميستاهلش render |
-| [[noteRef]] | ref شايل عنصر [[<input>]] | عشان نعمل [[focus()]] للخانة |
-
-### [[useRef]] بيرجّع إيه؟
-
-object شكله [[{ current: القيمة_الأولى }]]. نفس الـ object بالظبط في كل render، و [[current]] جواه بتقدر تغيّرها عادي ([[timerRef.current = 5]]). React مش بتراقبها، فتغييرها **مش** بيعمل render.
-
-و [[<number | null>]] نوع TypeScript: «فيها رقم أو null». وفي React 19، [[useRef<HTMLInputElement>(null)]] نوعه [[RefObject<HTMLInputElement | null>]]. جرّبنا [[noteRef.current.focus()]] من غير [[?.]] و [[tsc]] قال:
-
-~~~text tsc
-error TS18047: 'noteRef.current' is possibly 'null'.
-~~~
+المثال ٣ خانات، كل واحدة شكل. جربناهم في Vite + React 19.3 في Chrome headless، ومع [[console.log('render ...')]] في كل component، وكتبنا ١٠ حروف في كل خانة.
 
 ---
 
-## ٢. [[start]]
+## ١. controlled
 
-~~~text Stopwatch.tsx
-function start() {
-  if (timerRef.current !== null) return
-  timerRef.current = window.setInterval(() => setMs(m => m + 100), 100)
-}
+~~~text المثال
+<input value={email} onChange={e => setEmail(e.target.value)} />
 ~~~
 
-- [[if (timerRef.current !== null) return]]: لو فيه timer شغال خلاص، اخرج. ده بيمنع timer تاني.
-- [[window.setInterval(fn, 100)]]: نادي [[fn]] كل 100 ميلي ثانية، وبيرجّع رقم (id) تقدر توقفه بيه بعدين. و [[window.]] قدامها عشان TypeScript يعرف إنها نسخة المتصفح اللي بترجّع [[number]] (نسخة Node بترجّع object).
-- [[setMs(m => m + 100)]]: updater، لأن الدالة دي بتتنادى بعدين كتير، و [[ms]] اللي شايفاها هتبقى قديمة (stale closure، درس dependency array).
-- [[timerRef.current = ...]]: احفظ الـ id. **مفيش render**.
+- [[value={email}]]: القيمة اللي ظاهرة في الخانة **جاية من state**. React هي مصدر الحقيقة.
+- [[onChange]]: مع كل حرف، [[e.target.value]] (النص اللي في الخانة دلوقتي) بيروح لـ [[setEmail]]، فيحصل render، والخانة تتعرض بالقيمة الجديدة.
 
-## ٣. [[stop]]
+لو شلت [[onChange]]، الخانة بتبقى read-only لأن [[value]] ثابتة والكتابة مش بترجع لها. ولو [[email]] بدأت [[undefined]] وبعدين بقت نص، React بتطلع warning «A component is changing an uncontrolled input to be controlled»، والحل [[value={email ?? ''}]].
 
-~~~text Stopwatch.tsx
-function stop() {
-  if (timerRef.current !== null) clearInterval(timerRef.current)
-  timerRef.current = null
-  noteRef.current?.focus()
-}
+## ٢. uncontrolled
+
+~~~text المثال
+<input name="email" defaultValue="" />
 ~~~
 
-- [[clearInterval(id)]]: وقّف الـ interval ده.
-- [[timerRef.current = null]]: علامة إنه واقف، عشان [[start]] تشتغل تاني.
-- [[noteRef.current?.focus()]]: حط المؤشر في خانة الملاحظة. [[?.]] لو [[current]] بـ [[null]] (الخانة مش موجودة) متعملش حاجة بدل ما تقع.
+- [[defaultValue]]: قيمة **أولى** بس. بعدها المتصفح بيمسك القيمة، و React مبتعرفش انت كتبت إيه.
+- [[name="email"]]: الاسم اللي هتقرا بيه القيمة وقت الإرسال:
 
-## ٤. الـ JSX
-
-~~~text Stopwatch.tsx
-<>{(ms / 1000).toFixed(1)}s <button onClick={start}>Start</button> <button onClick={stop}>Stop</button> <input ref={noteRef} placeholder="Lap note" /></>
+~~~text وقت الإرسال
+new FormData(form).get('email')
 ~~~
 
-- [[(ms / 1000).toFixed(1)]]: ميلي ثانية لثواني، برقم عشري واحد.
-- [[ref={noteRef}]]: بيقول لـ React «حط عنصر الـ input ده في [[noteRef.current]]». React بتحطه بعد ما تعمل الـ DOM، وترجّعه [[null]] لو العنصر اتشال. عشان كده في أول render (قبل الـ DOM) القيمة لسه [[null]].
+## ٣. الملف: دايمًا uncontrolled
 
----
+~~~text المثال
+<input type="file" name="avatar" />
+~~~
 
-## ٥. اللي حصل
-
-ضغطنا Start مرتين ورا بعض، واستنينا حوالي ثانية، وبعدين Stop:
+جربنا نحط قيمة فيه من JavaScript:
 
 ~~~text الناتج (Chrome)
-initial                  0.0s  focused=BODY
-~1s after Start, Start   1.2s  focused=BUTTON
-after Stop               1.2s  focused=INPUT
-1s after Stop            1.2s  focused=INPUT
+InvalidStateError: Failed to set the 'value' property on 'HTMLInputElement': This input element accepts a filename, which may only be programmatically set to the empty string.
 ~~~
 
-- Start التانية رجعت من أول سطر، فالوقت بيعدّ بسرعته العادية.
-- بعد Stop الوقت وقف، والمؤشر راح للخانة ([[INPUT]]).
+يعني المسموح بس [['']] (تفضيته). ليه؟ لو موقع يقدر يكتب مسار ملف ويبعت الفورم، يقدر يسرق ملف من جهازك من غير ما تختاره. فمينفعش [[value]] من state، وبتقراه من [[FormData]] أو ref.
 
-### من غير الـ [[if]]
+---
 
-~~~text الناتج
-~1s after Start, Start   2.2s
-after Stop               2.3s
-1s after Stop            3.3s
+## ٤. الناتج: كام render؟
+
+~~~text الناتج (Chrome) بعد ١٠ حروف في كل خانة
+controlled    10 renders
+uncontrolled  0 renders
+submit:       submitted email = abcdefghij
 ~~~
 
-Start التانية عملت interval تاني وكتبت الـ id بتاعه فوق الأول في [[timerRef.current]]. فالوقت بيجري بالضعف، و Stop وقّف التاني بس. الأول id بتاعه ضاع، ومحدش هيقدر يوقفه.
+الـ uncontrolled اترسم مرة واحدة بس لما الصفحة فتحت، والكتابة مكلّفتش أي render، والقيمة وصلت كاملة وقت الإرسال من [[FormData]].
 
-### [[timerRef]] كـ state
+---
 
-بدّلنا الـ ref بـ [[const [timer, setTimer] = useState<number | null>(null)]] وعدّينا الـ renders:
+## ٥. تختار إمتى؟
 
-~~~text الـ Console (state)
->> Start
-render 3
-render 4
->> Stop
-render 9
-render 10
-~~~
+| محتاج | استخدم |
+|---|---|
+| القيمة لحظيًا: زرار بيتقفل، بحث بيفلتر وانت بتكتب، خانة بتأثر على خانة | controlled |
+| فورم عادي بيتقري وقت الإرسال | uncontrolled أو react-hook-form (uncontrolled من جوه، عشان كده renders أقل) |
+| Actions في React 19 | بتاخد [[FormData]]، يعني uncontrolled |
+| ملف | uncontrolled دايمًا |
+| reset لفورم uncontrolled | [[form.reset()]] أو غيّر الـ [[key]] |
 
-~~~text الـ Console (ref)
->> Start
->> Stop
-~~~
-
-(كل render بيتطبع مرتين بسبب Strict Mode، وشلنا renders الـ ticks اللي هي نفسها في الاتنين.) بالـ state، Start و Stop كل واحد عمل render زيادة عشان رقم محدش شايفه. بالـ ref، ولا واحد.
+ولو بتعمل component لغيرك: ادعم الاتنين، [[value]] + [[onChange]] أو [[defaultValue]] (درس controlled ولا uncontrolled API).
 
 ---
 
 ## الخلاصة
 
-| | [[useState]] | [[useRef]] |
-|---|---|---|
-| بيرجّع | قيمة + دالة تغيير | [[{ current }]] |
-| التغيير بيعمل render؟ | أيوه | لأ |
-| تقراه وقت الرسم؟ | أيوه | لأ، في الـ handlers والـ effects بس |
-| بيتستخدم لـ | أي حاجة ظاهرة | timer ids، وعناصر DOM ([[ref={...}]])، وقيم داخلية |`,
+- controlled: [[value]] + [[onChange]]، render مع كل حرف، وتحكم كامل.
+- uncontrolled: [[defaultValue]] + [[name]]، المتصفح ماسك القيمة، وبتقراها وقت الإرسال.
+- الفرق في الأداء مش محسوس في فورم صغير. اختار حسب محتاج القيمة إمتى.`,
           lines: [
-            R`ساعة إيقاف فيها حاجتين لازم يفضلوا بين الرسمات: الوقت (ظاهر) و id الـ timer (مش ظاهر)، وهنشوف ليه واحد state والتاني ref.`,
-            R`الوقت المعروض بالـ milliseconds. state لأنه ظاهر على الشاشة: كل تغيير لازم يعمل render عشان الرقم يتحدّث.`,
-            R`[[useRef]] بيرجّع object [[{ current }]] هو نفسه في كل render. هنا شايل id الـ interval: محتاجينه عشان نوقفه، بس تغييره ميأثرش على الشاشة، فـ ref أنسب من state لأن تغييره مبيعملش render.`,
-            R`ref هيمسك عنصر الـ [[input]] الحقيقي في الـ DOM. بيبدأ [[null]]، و React بتملاه بعد ما ترسم العنصر.`,
-            R`الدالة اللي زرار Start بيناديها.`,
-            R`لو فيه timer شغال خلاص، اخرج. من غير السطر ده، ضغطتين على Start هيعملوا اتنين interval والوقت هيجري بضعف السرعة، والأول هيضيع الـ id بتاعه فمحدش يقدر يوقفه.`,
-            R`بيشغّل دالة كل 100ms تزوّد الوقت 100، ويحفظ الـ id في [[timerRef.current]] من غير render. والـ updater [[m => m + 100]] لازم، لأن الدالة دي اتعملت مرة واحدة، ولو استخدمت [[ms]] هتفضل شايفة 0 (stale closure).`,
-            R`قفلة [[start]].`,
-            R`الدالة اللي زرار Stop بيناديها.`,
-            R`بيوقف الـ interval باستخدام الـ id المحفوظ. الـ ref هو اللي خلّى الـ id ده لسه موجود؛ لو كان متغير عادي جوه الـ component كان هيرجع لقيمته الأولى مع أول render.`,
-            R`بيعلّم إن الساعة واقفة، عشان [[start]] يقدر يشغّلها تاني (الشرط اللي فوق).`,
-            R`بيحط الـ focus على خانة الملاحظة بعد الإيقاف: ده شغل مباشر على الـ DOM، ومكانه الـ ref. و [[?.]] لأن [[current]] ممكن تبقى [[null]] لو العنصر مش مرسوم.`,
-            R`قفلة [[stop]].`,
-            R`بيعرض الوقت بالثواني برقم عشري واحد ([[1500]] تبقى [[1.5s]])، وزرارين بيدّوا الدالتين نفسهم لـ [[onClick]] من غير [[()]]. و [[ref={noteRef}]] بيقول لـ React «حط العنصر ده في [[noteRef.current]]».`,
-            R`قفلة الـ component [[Stopwatch]].`,
+            "controlled: القيمة من state وكل حرف بيرجع لها، يعني render مع كل حرف.",
+            "uncontrolled: قيمة أولى والمتصفح يمسك الباقي، وتتقري بالـ name وقت الإرسال.",
+            "الملفات دايمًا uncontrolled: الكود ميقدرش يحط ملف في الخانة."
           ],
-          sol: R`بنسخة الـ state: كل Start بيعمل render زيادة (وكذلك Stop)، لأن تغيير الـ timer id بقى تغيير state، مع إن الشاشة مش بتعرضه. حط [[console.log('render')]] في الـ component أو استخدم Profiler وهتشوفه. الـ ref بيتغير من غير ما React تعرف، ودا المطلوب لقيمة داخلية زي id الـ interval.
-
-في النسخة الأصلية لو ضغطت Start مرتين، التانية بترجع من أول سطر لأن [[timerRef.current]] مش null، فيفضل timer واحد والوقت بيعدّ بسرعته الطبيعية. لو شلت الـ if هتلاقي الوقت بيجري أسرع بالضعف، وبعد Stop يفضل شغال، لأن الـ ref اتكتب عليه id التاني والأول ضاع ومحدش هيوقفه.`
+          sol: R`الـ controlled بيطبع render مع كل حرف (١٠ مرات)، والـ uncontrolled مرة واحدة بس. الـ file input: المتصفح مش بيسمح لـ JavaScript يحط قيمة فيه (غير إنه يفضّيه)، عشان موقع ميقدرش يختار ملف من جهازك ويرفعه من غير ما تختاره انت، فمينفعش يبقى [[value]] من state.`
         }
       ]
     }
