@@ -1331,8 +1331,8 @@ Slot
                 checks: [
                   { say: R`فيه component اسمه [[EmptyDay]] واترسم ٣ مرات`, run: R`return renders('EmptyDay') === 3` },
                   { say: R`الجملة ظاهرة تحت كل يوم`, run: R`return $$('h3').length === 3 && $$('h3').every(h => h.nextElementSibling && h.nextElementSibling.tagName === 'P' && h.nextElementSibling.textContent.includes('مفيش مواعيد'))` },
-                  { say: R`الجملة جاية من [[EmptyDay]]، مش مكتوبة في [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : [x]); return !all(A({})).some(x => typeof x === 'string' && x.includes('مفيش مواعيد'))` },
-                  { say: R`[[EmptyDay]] متعرّف برّه [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
+                  { say: R`الجملة جاية من [[EmptyDay]]، مش مكتوبة في [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : [x]); return !all(A({})).some(x => typeof x === 'string' && x.includes('مفيش مواعيد'))` },
+                  { say: R`[[EmptyDay]] متعرّف برّه [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
                 ],
                 bad: [
                   { why: "EmptyDay فاضي والجملة منسوخة ٣ مرات في App", code: R`function EmptyDay() { return null; }
@@ -1410,7 +1410,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`زرار «احجز دورك» ظاهر`, run: R`return $$('main button').some(b => b.textContent.trim() === 'احجز دورك')` },
-                  { say: R`والزرار جاي من component اسمه [[BookButton]]، مش مكتوب في [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return renders('BookButton') === 1 && !all(A({})).includes('button')` },
+                  { say: R`والزرار جاي من component اسمه [[BookButton]]، مش مكتوب في [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return renders('BookButton') === 1 && !all(A({})).includes('button')` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('h2') && logs('error').length === 0` }
                 ],
                 bad: [
@@ -1548,8 +1548,8 @@ setInterval(() => { waiting += 1; root.render(<App />); }, 1000);
                 checks: [
                   { say: R`[[PageHeader]] و [[PageFooter]] اترسموا مرة، و [[ClinicCard]] مرتين`, run: R`return renders('PageHeader') === 1 && renders('PageFooter') === 1 && renders('ClinicCard') === 2` },
                   { say: R`الصفحة نفس العناصر ونفس الكلام`, run: R`return [...$('main').children].map(e => e.tagName).join() === 'HEADER,SECTION,SECTION,FOOTER' && text('main').replace(/\s+/g, '') === 'دورك احجز وانت في البيت عيادة النخيل أقرب ميعاد: بكرة عيادة النخيل أقرب ميعاد: بكرة مفتوح من السبت للخميس'.replace(/\s+/g, '')` },
-                  { say: R`[[App]] مبقاش فيها [[<header>]] ولا [[<section>]] ولا [[<footer>]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return !all(A({})).some(t => t === 'header' || t === 'section' || t === 'footer')` },
-                  { say: R`والتعريفات برّه [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
+                  { say: R`[[App]] مبقاش فيها [[<header>]] ولا [[<section>]] ولا [[<footer>]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return !all(A({})).some(t => t === 'header' || t === 'section' || t === 'footer')` },
+                  { say: R`والتعريفات برّه [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
                 ],
                 bad: [
                   { why: "components فاضية والـ HTML القديم لسه في App", code: R`function PageHeader() { return null; }
@@ -1643,13 +1643,13 @@ npm run preview`,
           },
           teach: R`## المشكلة: المتصفح مش فاهم الـ component
 
-خد [[WelcomeBanner]] من الدرس اللي فات، حطه في ملف [[App.jsx]]، ووصّله بصفحة HTML بـ [[<script src="App.jsx">]]. جرّبناها. الصفحة بيضا، والـ Console قال:
+حطينا [[WelcomeBanner]] في ملف [[App.jsx]]، ووصّلناه بصفحة HTML بـ [[<script src="App.jsx">]]. الصفحة بيضا، والـ Console قال:
 
 ~~~text الـ Console (Chrome 159)
 Uncaught SyntaxError: Unexpected token '<'
 ~~~
 
-[[<h1>]] مش JavaScript. محتاج أداة تحوّل الـ JSX قبل ما يوصل للمتصفح، وسيرفر يقدّم الناتج. الأداة هي Vite، وهنعمل بيها المشروع اللي هتجرّب فيه كل دروس الكورس.
+[[<h1>]] مش JavaScript. محتاج أداة تحوّل الـ JSX قبل ما يوصل للمتصفح، وسيرفر يقدّم الناتج. Vite بيعمل الاتنين.
 
 ---
 
@@ -1692,7 +1692,7 @@ npm create vite@latest react-lab -- --template react-ts --eslint
 │  ● Yes / ○ No
 ~~~
 
-ده واقف على **Yes**. دوس السهم اليمين فيبقى No، وبعدها Enter. لو دست Enter على طول هيسطّب ويشغّل السيرفر، والترمنال يفضل مشغول: دوس [[Ctrl+C]] وكمّل من [[cd react-lab]]. (من غير [[--eslint]] بيطلع سؤال زيادة في الأول عن الـ linter.)
+ده واقف على **Yes**. دوس السهم اليمين فيبقى No، وبعدها Enter. لو دست Enter على طول هيسطّب ويشغّل السيرفر، والترمنال يفضل مشغول: دوس [[Ctrl+C]] وكمّل من [[cd react-lab]].
 
 > **الفولدر موجود قبل كده؟** بيسألك تعمل إيه. سيبها على [[Cancel operation]] وغيّر الاسم. الاختيار التاني [[Remove existing files and continue]] **بيمسح كل اللي في الفولدر**.
 
@@ -1706,7 +1706,7 @@ npm install
 npm run dev
 ~~~
 
-[[npm install]] بيقرا [[package.json]] وينزّل اللي مكتوب فيه في [[node_modules]]. عندنا قال [[added 161 packages]]: React و Vite و TypeScript و ESLint واللي محتاجينه.
+[[npm install]] بينزّل المكتوب في [[package.json]] في فولدر [[node_modules]] (عندنا [[added 161 packages]]).
 
 ~~~text npm run dev
   VITE v8.4.6  ready in 423 ms
@@ -1715,7 +1715,7 @@ npm run dev
   ➜  Network: use --host to expose
 ~~~
 
-افتح اللينك. دي صفحة القالب، والترمنال مشغول بيها طول ما هي شغالة، و [[Ctrl+C]] بيقفلها. لو 5173 مشغول Vite بياخد رقم تاني، فاقرا الرقم اللي كتبه. و [[--host]] عشان تفتحها من موبايلك على نفس الشبكة: [[npm run dev -- --host]].
+افتح اللينك. دي صفحة القالب، والترمنال مشغول بيها طول ما هي شغالة، و [[Ctrl+C]] بيقفلها. لو 5173 مشغول Vite بياخد رقم تاني، فاقرا الرقم اللي كتبه.
 
 > **على ويندوز وطلع [[npm.ps1 cannot be loaded because running scripts is disabled]]؟** دي PowerShell قافلة السكربتات على جهازك، مش غلطة في npm. الحل في درس «ExecutionPolicy» في كورس PowerShell.
 
@@ -1765,8 +1765,6 @@ branch-card/     وكل مشروع صغير أو متوسط في فولدر لو
 dork/            تطبيق الكورس. بيتعمل مرة واحدة، في المشروع الكبير آخر الوحدة، وبيكبر معاك
 ~~~
 
-أي درس بيقول «جرّب في [[react-lab]]» يعني هنا. ولو خلّيت ملف بايظ في التجربة، رجّعه قبل ما تقفل.
-
 ---
 
 ## ٤. [[npm run build]] و [[npm run preview]]
@@ -1799,7 +1797,7 @@ dist/assets/index-BJp7vQGc.js   221.01 kB │ gzip: 69.02 kB
 Access to script at 'file:///D:/assets/index-BJp7vQGc.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, ..., http, https, ...
 ~~~
 
-المتصفح بيمنع أي module يتحمّل من [[file://]]. ده **CORS**: قواعد «مين يقدر يجيب ملف من مين». ناس كتير بتقول السبب إن المسار بيبدأ بـ [[/]]. جرّبنا نغيّره لـ [[./assets/...]]، والصفحة لسه بيضا بنفس الرسالة. الحل سيرفر:
+المتصفح بيمنع أي module يتحمّل من [[file://]]. ده **CORS**: قواعد «مين يقدر يجيب ملف من مين». (المسار اللي بيبدأ بـ [[/]] مش السبب: غيّرناه لـ [[./assets/...]] والصفحة فضلت بيضا.) الحل سيرفر:
 
 ~~~bash
 npm run preview
@@ -1866,7 +1864,7 @@ npx vite
 | [[tsconfig*.json]] | تكتب [[.jsx]] ومفيش فحص أنواع |
 | [[eslint.config.js]] | محدش يقولك إنك كسرت قاعدة من قواعد React |
 
-الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة في الكود وحفظنا. من غير الـ plugin رجع [[0]] والصفحة عملت reload، ومعاه فضل [[2]]. ده اسمه **Fast Refresh**، وبيفرق لما تبقى بتظبط آخر خطوة في فورم من ٤ خطوات.
+الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة وحفظنا. من غير الـ plugin رجع [[0]]، ومعاه فضل [[2]]. ده اسمه **Fast Refresh**.
 
 خلّصت التجربة: [[Ctrl+C]]، وارجع بـ [[cd ../react-lab]]، وامسح فولدر [[by-hand]].
 
@@ -1874,14 +1872,12 @@ npx vite
 
 ## ٧. ليه Vite سريع، وليه لسه فيه build
 
-الأدوات الأقدم كانت بتجمّع التطبيق كله في ملف واحد **قبل** ما تشوف أي حاجة. Vite قسّم الشغل نصين:
+الأدوات الأقدم كانت بتجمّع التطبيق كله **قبل** ما تشوف أي حاجة. Vite قسّم الشغل نصين:
 
 - **المكتبات** (React وأخواتها) نادر ما تتغيّر: بتتجهّز مرة وتتخزّن في [[node_modules/.vite/deps]].
 - **كودك** بيتغيّر كل دقيقة: كل ملف بيتحوّل ويتبعت وقت ما المتصفح يطلبه.
 
 شفناها في تاب Network على صفحة القالب: [[npm run dev]] عملت **٢١ طلب**، منهم [[/src/main.tsx]] و [[/src/App.tsx]] لوحدهم. ونفس الصفحة من [[dist]] عملت **٨** بس. وده جواب «ليه نعمل build طالما التطوير شغال؟»: ملفات كتير على جهازك مش مشكلة، بس على موبايل بشبكة ضعيفة كل import جوه import رحلة زيادة للسيرفر.
-
-**اللي جواه، واللي حواليه:** من Vite 8 فيه أداة تجميع واحدة للتطوير والإنتاج اسمها **Rolldown**، ومحوّل اسمه **Oxc** (قبلها كانوا أداتين، وكان بيطلع فروق بينهم). وفوق Vite مبني Nuxt و SvelteKit و Astro و React Router و Vitest. واللي جاي حسب وثائقه: وضع بيجمّع في التطوير كمان للمشاريع الضخمة (full bundle mode) ولسه بيجرّبوه، و Environment API عشان الـ frameworks تشغّل نفس الكود في المتصفح والسيرفر، وده موجود ومرحلته release candidate.
 
 ---
 
@@ -1895,13 +1891,17 @@ npx vite
 | [[npm run build]] | قبل النشر | فحص أنواع، وبعدها [[dist]] |
 | [[npm run preview]] | بعد الـ build | يجرّب [[dist]] على جهازك |
 
-> كله اتشغّل على ويندوز 11 بـ Node 24.22 و Vite 8.4.6 و React 19.3.1 و TypeScript 6.0.3. و Vite 8 محتاج Node من 20.19 أو من 22.12 لفوق.
-
 ---
 
 ## للرجوع: حاجات تنفعك من وثائق Vite
 
-مش محتاجها دلوقتي. منقولة من الوثائق، ومشغّلناش غير [[--help]].
+مش محتاجها دلوقتي. الدرس كله اتشغّل على ويندوز 11 بـ Node 24.22 و Vite 8.4.6 و React 19.3.1 و TypeScript 6.0.3، والجدول ده منقول من الوثائق (مشغّلناش منه غير [[--help]]). و Vite 8 محتاج Node من 20.19 أو من 22.12 لفوق.
+
+### اللي جوه Vite، ورايح فين
+
+من Vite 8 فيه أداة تجميع واحدة للتطوير والإنتاج اسمها **Rolldown**، ومحوّل اسمه **Oxc** (قبلها كانوا أداتين، وكان بيطلع فروق بينهم). وفوقه مبني Nuxt و SvelteKit و Astro و React Router و Vitest. واللي جاي حسب وثائقه: وضع بيجمّع في التطوير كمان للمشاريع الضخمة (full bundle mode) ولسه بيجرّبوه، و Environment API عشان الـ frameworks تشغّل نفس الكود في المتصفح والسيرفر، وده موجود ومرحلته release candidate.
+
+### متفرقات
 
 | الحاجة | التفاصيل |
 |---|---|
@@ -1910,7 +1910,7 @@ npx vite
 | المتصفحات المدعومة | في الإنتاج: اللي طلعت من حوالي نص ٢٠٢٣. وللأقدم plugin رسمي: [[@vitejs/plugin-legacy]] |
 | تجرّب من غير تسطيب | [[vite.new/react-ts]]: نفس المشروع جوه المتصفح |
 | قوالب المجتمع | لستة Awesome Vite على GitHub، وتنزّل منها بـ [[npx tiged user/project my-project]] |
-| سطر الأوامر | [[npx vite --help]]. أهم اتنين: [[--port 3000]] و [[--open]]. و [[npx vite some/folder]] بيغيّر الـ root |
+| سطر الأوامر | [[npx vite --help]]. أهمهم: [[--port 3000]] و [[--open]]، و [[--host]] عشان تفتح الصفحة من موبايلك على نفس الشبكة ([[npm run dev -- --host]]). و [[npx vite some/folder]] بيغيّر الـ root |
 | نسخة لسه منزلتش | [[npm install -D https://pkg.pr.new/vite@SHA]]، لتجربة إصلاح باج مش لشغلك |
 | تسأل فين | [[chat.vite.dev]] و GitHub Discussions |`,
           lines: [
@@ -3276,7 +3276,7 @@ import cn from 'classnames'
           ],
           practice: [
             { lvl: "تطبيق", t: R`**class بشرط و style من البيانات:** دالة [[bar]] بترسم شريط لكل عيادة، وبتتنادى ٣ مرات بأرقام مختلفة. خلّي عرض [[.fill]] = المحجوز من الكل، ولو النسبة ٨٠٪ أو أكتر ياخد كمان class اسمها [[busy]]. (من قسم ٢ و ٣)`,
-              done: R`الشريط الأول والتالت أحمر، والتاني قصير وأخضر، من غير ما تكتب رقم العرض بإيدك.`,
+              done: R`الشريط الأول والتالت أحمر، والتاني أخضر، من غير ما تكتب رقم العرض بإيدك.`,
               work: { react: true, h: 210, file: "App.jsx",
                 start: R`import './App.css';
 
@@ -3293,8 +3293,8 @@ export default function App() {
     <main>
       <p>عيادة النخيل: 17 من 20</p>
       {bar(17, 20)}
-      <p>صالون ورد: 3 من 12</p>
-      {bar(3, 12)}
+      <p>صالون ورد: 9 من 12</p>
+      {bar(9, 12)}
       <p>مركز خطوة: 8 من 10</p>
       {bar(8, 10)}
     </main>
@@ -3305,8 +3305,8 @@ export default function App() {
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }`,
                 checks: [
-                  { say: R`العرض ٨٥٪ و ٢٥٪ و ٨٠٪ من الشريط`, run: R`const w = $$('.track > .fill').map(e => Math.round(e.getBoundingClientRect().width)); return w.join() === '255,75,240'` },
-                  { say: R`الأول أحمر والتاني لأ`, run: R`const c = $$('.track > .fill').map(e => getComputedStyle(e).backgroundColor); return c[0] === 'rgb(192, 57, 43)' && c[1] === 'rgb(11, 122, 111)'` },
+                  { say: R`العرض ٨٥٪ و ٧٥٪ و ٨٠٪ من الشريط`, run: R`const w = $$('.track > .fill').map(e => Math.round(e.getBoundingClientRect().width)); return w.join() === '255,225,240'` },
+                  { say: R`الأول أحمر، والتاني (٧٥٪) لأ`, run: R`const c = $$('.track > .fill').map(e => getComputedStyle(e).backgroundColor); return c[0] === 'rgb(192, 57, 43)' && c[1] === 'rgb(11, 122, 111)'` },
                   { say: R`والتالت أحمر: ٨٠٪ بالظبط محسوبة`, run: R`const f = $$('.track > .fill'); return f.length === 3 && getComputedStyle(f[2]).backgroundColor === 'rgb(192, 57, 43)'` },
                   { say: R`اللون جاي من class اسمها [[busy]]، مش من [[style]]`, run: R`const f = $$('.fill'); return f.length === 3 && f[0].classList.contains('busy') && !f[1].classList.contains('busy') && f.every(e => !e.style.background && !e.style.backgroundColor)` }
                 ],
@@ -3315,7 +3315,7 @@ export default function App() {
 function bar(booked, total) {
   return <div className="track"><div className="fill busy" style={{ width: (booked / total) * 100 + '%' }} /></div>;
 }
-export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
@@ -3325,7 +3325,7 @@ function bar(booked, total) {
   const percent = (booked / total) * 100;
   return <div className="track"><div className={'fill ' + (percent > 80 ? 'busy' : '')} style={{ width: percent + '%' }} /></div>;
 }
-export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
@@ -3335,7 +3335,7 @@ function bar(booked, total) {
   const percent = (booked / total) * 100;
   return <div className="track"><div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent }} /></div>;
 }
-export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
@@ -3350,7 +3350,7 @@ const bar = (booked, total) => {
     </div>
   );
 };
-export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
@@ -3372,8 +3372,8 @@ export default function App() {
     <main>
       <p>عيادة النخيل: 17 من 20</p>
       {bar(17, 20)}
-      <p>صالون ورد: 3 من 12</p>
-      {bar(3, 12)}
+      <p>صالون ورد: 9 من 12</p>
+      {bar(9, 12)}
       <p>مركز خطوة: 8 من 10</p>
       {bar(8, 10)}
     </main>
@@ -3819,7 +3819,7 @@ export default function App() {
                   { say: R`[[DoctorCard]] اترسم ٣ مرات`, run: R`return renders('DoctorCard') === 3` },
                   { say: R`التلات أسامي بالترتيب`, run: R`return $$('article h3').map(h => h.textContent.trim()).join('|') === 'د. سلمى|د. كريم|د. هبة'` },
                   { say: R`التخصص والسنين جنب كل اسم`, run: R`const p = $$('article p').map(x => x.textContent), n = (t, k) => new RegExp('(^|\\D)' + k + '(\\D|$)').test(t); return p.length === 3 && /أسنان/.test(p[0]) && n(p[0], 12) && /طبيعي/.test(p[1]) && n(p[1], 17) && /جلدية/.test(p[2]) && n(p[2], 20)` },
-                  { say: R`السنين وصلت للابن رقم، مش نص`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const y = all(A({})).filter(x => x.type.name === 'DoctorCard').map(x => x.props.years); return y.length === 3 && y.every(v => typeof v === 'number')` }
+                  { say: R`السنين وصلت للابن رقم، مش نص`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const y = all(A({})).filter(x => x.type.name === 'DoctorCard').map(x => x.props.years); return y.length === 3 && y.every(v => typeof v === 'number')` }
                 ],
                 bad: [
                   { why: "من غير الأقواس: الـ object كله في name", code: R`function DoctorCard(name, specialty, years) {
@@ -4009,7 +4009,7 @@ export default function App() {
                   { say: R`الكشف [[300 جنيه]]`, run: R`return $$('p').length === 4 && /300 جنيه/.test($$('p')[0].textContent)` },
                   { say: R`الناقص و [[null]]: «بيتحدد بعد الكشف»، من غير كلمة «جنيه»`, run: R`return $$('p').length === 4 && $$('p').slice(1, 3).every(p => p.textContent.includes('بيتحدد بعد الكشف') && !p.textContent.includes('جنيه'))` },
                   { say: R`الصفر بقى «مجاني»`, run: R`const t = $$('p')[3].textContent; return t.includes('مجاني') && !t.includes('0') && !t.includes('جنيه')` },
-                  { say: R`[[App]] متغيّرتش: لسه بتبعت [[null]] و [[0]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const v = all(A({})).filter(x => x.type.name === 'Service').map(x => x.props.price); return v.length === 4 && v[1] === undefined && v[2] === null && v[3] === 0` }
+                  { say: R`[[App]] متغيّرتش: لسه بتبعت [[null]] و [[0]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const v = all(A({})).filter(x => x.type.name === 'Service').map(x => x.props.price); return v.length === 4 && v[1] === undefined && v[2] === null && v[3] === 0` }
                 ],
                 bad: [
                   { why: "|| بتمسك الصفر كمان", code: R`function Service({ name, price }) {
@@ -4087,19 +4087,17 @@ export default function App() {
                 checks: [
                   { say: R`الأول [[chip green]] والتاني [[chip red]]، والكلام ظاهر`, run: R`return !!$('span#open.chip.green') && !!$('span#busy.chip.red') && text('#open') === 'مفتوح' && text('#busy') === 'زحمة'` },
                   { say: R`[[title]] واصل للاتنين، ومفيش [[tone]] ولا [[text]] على الـ HTML`, run: R`return $('#open').title === 'لحد 10 مساءً' && $('#busy').title === 'قدّامك 9' && !$('span[tone]') && !$('span[text]')` },
-                  { say: R`خاصية جديدة الأب يزوّدها (زي [[lang]]) توصل من غير ما تعدّل [[Chip]]`, run: R`let n = $('#open'), C; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !C; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Chip') C = n.type; if (!C) return false; const el = C({ text: 'x', tone: 'green', isLive: true, lang: 'en', tabIndex: 0 }), all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); return all(el).some(x => x.type === 'span' && x.props.lang === 'en' && x.props.tabIndex === 0)` },
+                  { say: R`خاصية جديدة الأب يزوّدها (زي [[lang]]) توصل من غير ما تعدّل [[Chip]]`, run: R`let n = $('#open'), C; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !C; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Chip') C = n.type; if (!C) return false; const el = C({ text: 'x', tone: 'green', isLive: true, lang: 'en', tabIndex: 0 }), all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); return all(el).some(x => x.type === 'span' && x.props.lang === 'en' && x.props.tabIndex === 0)` },
                   { say: R`الـ Console من غير أحمر`, run: R`return $$('p span').length === 2 && logs('error').length === 0` }
                 ],
                 bad: [
-                  { why: "isLive لسه رايحة للـ span", code: R`import './App.css';
-function Chip({ text, tone, ...rest }) {
+                  { why: "isLive لسه رايحة للـ span", code: R`function Chip({ text, tone, ...rest }) {
   return <span className={'chip ' + tone} {...rest}>{text}</span>;
 }
 export default function App() {
   return <p><Chip text="مفتوح" tone="green" isLive={true} id="open" title="لحد 10 مساءً" /> <Chip text="زحمة" tone="red" isLive={false} id="busy" title="قدّامك 9" /></p>;
 }` },
-                  { why: "id و title مكتوبين بالاسم", code: R`import './App.css';
-function Chip({ text, tone, id, title }) {
+                  { why: "id و title مكتوبين بالاسم", code: R`function Chip({ text, tone, id, title }) {
   return <span className={'chip ' + tone} id={id} title={title}>{text}</span>;
 }
 export default function App() {
@@ -4159,9 +4157,9 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الأول «قدّامك 4»، والتاني «دورك دلوقتي»`, run: R`const p = $$('main p').map(x => x.textContent); return p.length === 2 && /قدّامك 4/.test(p[0]) && p[1].includes('دورك دلوقتي')` },
-                  { say: R`مع 3 يبقى «قدّامك 2»: الرقم محسوب مش مكتوب`, run: R`let n = $('main p'), Q; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !Q; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Queue') Q = n.type; if (!Q) return false; const txt = e => e == null || typeof e === 'boolean' ? '' : Array.isArray(e) ? e.map(txt).join('') : e.props ? txt(e.props.children) : String(e); return /قدّامك 2/.test(txt(Q(Object.freeze({ waiting: 3 }))))` },
+                  { say: R`مع 3 يبقى «قدّامك 2»: الرقم محسوب مش مكتوب`, run: R`let n = $('main p'), Q; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !Q; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Queue') Q = n.type; if (!Q) return false; const txt = e => e == null || typeof e === 'boolean' ? '' : Array.isArray(e) ? e.map(txt).join('') : e.props ? txt(e.props.children) : String(e); return /قدّامك 2/.test(txt(Q(Object.freeze({ waiting: 3 }))))` },
                   { say: R`قيمة [[waiting]] مبتتغيرش جوه الابن: الحساب في متغير جديد`, run: R`const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''); return !/(?<!\b(?:const|let|var)\s+)\bwaiting\s*(=\s*(?![=>{])[^;\n,}]*\bwaiting\b|[-+*]=|--|\+\+)|(--|\+\+)\s*(props\.)?waiting\b/.test(c)` },
-                  { say: R`الأب لسه بيبعت 5 و 1`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); return all(A({})).filter(x => x.type.name === 'Queue').map(x => x.props.waiting).join() === '5,1'` }
+                  { say: R`الأب لسه بيبعت 5 و 1`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); return all(A({})).filter(x => x.type.name === 'Queue').map(x => x.props.waiting).join() === '5,1'` }
                 ],
                 bad: [
                   { why: "waiting بتتنقّص جوه الدالة بعد الـ destructuring", code: R`function Queue({ waiting }) {
@@ -4511,8 +4509,8 @@ export default function App() {
                 checks: [
                   { say: R`إطارين من [[Alert]]: الجملة جوه الأول، والقايمة ببنديها جوه التاني`, run: R`return renders('Alert') === 2 && $$('.alert').length === 2 && $$('.alert')[0].textContent.includes('العيادة قافلة الجمعة') && $$('.alert')[1].querySelectorAll('ul > li').length === 2` },
                   { say: R`كل واحد ليه عنوان مختلف في [[h4]]`, run: R`const h = $$('.alert h4').map(x => x.textContent.trim()); return h.length === 2 && !!h[0] && !!h[1] && h[0] !== h[1]` },
-                  { say: R`المحتوى مكتوب بين [[<Alert>]] و [[</Alert>]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const a = all(A({})).filter(x => x.type.name === 'Alert'); return a.length === 2 && a.every(x => x.props.children != null)` },
-                  { say: R`[[Alert]] بيقبل أي حاجة تانية تحطها جواه`, run: R`let n = $('.alert'), C; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !C; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Alert') C = n.type; const txt = e => e == null || typeof e === 'boolean' ? '' : Array.isArray(e) ? e.map(txt).join('') : e.props ? txt(e.props.children) : String(e); const t = txt(C({ title: 'عنوان', children: 'محتوى للتجربة' })); return t.includes('محتوى للتجربة') && t.includes('عنوان') && !/الجمعة|البطاقة/.test(t)` }
+                  { say: R`المحتوى مكتوب بين [[<Alert>]] و [[</Alert>]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const a = all(A({})).filter(x => x.type.name === 'Alert'); return a.length === 2 && a.every(x => x.props.children != null)` },
+                  { say: R`[[Alert]] بيقبل أي حاجة تانية تحطها جواه`, run: R`let n = $('.alert'), C; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !C; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Alert') C = n.type; const txt = e => e == null || typeof e === 'boolean' ? '' : Array.isArray(e) ? e.map(txt).join('') : e.props ? txt(e.props.children) : String(e); const t = txt(C({ title: 'عنوان', children: 'محتوى للتجربة' })); return t.includes('محتوى للتجربة') && t.includes('عنوان') && !/الجمعة|البطاقة/.test(t)` }
                 ],
                 bad: [
                   { why: "المحتوى اتبعت في prop اسمها body", code: R`function Alert({ title, body, children }) {
@@ -4681,7 +4679,7 @@ export default function App() {
 .panel h4, .panel p { margin: 0; }`,
                 checks: [
                   { say: R`الأول فيه زرارين في الـ [[header]] بعد العنوان، والتاني ولا واحد`, run: R`const p = $$('.panel'); return p.length === 2 && p[0].querySelectorAll('header h4 ~ button, header h4 ~ * button').length === 2 && p[1].querySelectorAll('button').length === 0` },
-                  { say: R`الأزرار جاية من [[App]] في [[actions]]، والتاني مبعتلوش حاجة`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const p = all(A({})).filter(x => x.type.name === 'Panel'); return p.length === 2 && all(p[0].props.actions).length > 0 && p[1].props.actions == null` },
+                  { say: R`الأزرار جاية من [[App]] في [[actions]]، والتاني مبعتلوش حاجة`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const p = all(A({})).filter(x => x.type.name === 'Panel'); return p.length === 2 && all(p[0].props.actions).length > 0 && p[1].props.actions == null` },
                   { say: R`نوع [[actions]] مكتوب: أي حاجة تترسم، ومش إجبارية`, run: R`return /\bactions\s*\?\s*:\s*(React\.)?ReactNode\b/.test(src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''))` },
                   { say: R`الـ Console من غير أحمر (لو طلع عن [[key]] يبقى بعتّ array)`, run: R`return $$('header button').length === 2 && logs('error').length === 0` }
                 ],
@@ -4783,7 +4781,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الصفحة شغالة: قايمة فيها ٣ خطوات، وقايمة فيها واحدة`, run: R`return $$('ol').map(o => o.querySelectorAll(':scope > li').length).join() === '3,1' && $$('ol')[1].textContent.trim() === 'استنى دورك'` },
-                  { say: R`الـ [[<li>]] مكتوبين في [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return all(A({})).filter(t => t === 'li').length === 4` },
+                  { say: R`الـ [[<li>]] مكتوبين في [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return all(A({})).filter(t => t === 'li').length === 4` },
                   { say: R`[[Steps]] مبيقعش حتى لو من غير أولاد خالص`, run: R`let n = $('ol'), S; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !S; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Steps') S = n.type; if (!S) return false; const e = S({}); return e.type === 'ol' && [e.props.children].flat(9).every(x => x == null || x === false)` },
                   { say: R`الـ Console من غير أحمر`, run: R`return $$('ol').length === 2 && logs('error').length === 0` }
                 ],
@@ -4885,7 +4883,7 @@ export default function App() {
           },
           teach: R`## المشكلة: كله في [[App.tsx]]
 
-صفحة الفرع لحد دلوقتي ٦ components في ملف واحد. عايز تعدّل الكارت بتنزل بالماوس، وعايز تستخدمه في صفحة تانية بتنسخه. وأول ما نسخته بقى عندك نسختين، وهتصلّح واحدة وتنسى التانية.
+٦ components في ملف واحد. عايز تعدّل الكارت بتنزل بالماوس، وعايزه في صفحة تانية بتنسخه، فبقى عندك نسختين هتصلّح واحدة وتنسى التانية.
 
 ---
 
@@ -4944,7 +4942,7 @@ export function hourText(hour: number) {
 ~~~
 
 - [['./components/Header']]: [[./]] يعني «من الفولدر اللي أنا فيه». و [['../format']] يعني «اطلع فولدر لفوق». من غير نقطة في الأول، بتبقى بتقول «باكدج من [[node_modules]]».
-- الامتداد: [['./Header']] و [['./Header.tsx']] الاتنين شغالين مع Vite. قالب Vite كاتبه في [[main.tsx]]، وأغلب المشاريع من غيره. اختار واحد وامشي عليه.
+- الامتداد اختياري مع Vite: [['./Header']] و [['./Header.tsx']] الاتنين شغالين.
 - [[OpenBadge]] من غير [[export]]: محدش محتاجه برّه الملف ده، فمحدش هيستخدمه بالغلط.
 - [[format.ts]] دالة عادية من غير JSX، فامتداده [[.ts]]. أي ملف فيه JSX لازم [[.tsx]]. والدالة اتجرّبت على ساعات اليوم كلها: 0 و 24 «12 بالليل»، و 13 «1 الضهر»، و 17 «5 العصر». هتستخدمها في المشاريع.
 
@@ -4979,7 +4977,7 @@ import { BranchCard, OpenBadge } from './components/BranchCard'
 | اسم الاستيراد | انت بتختاره. [[import Banana from './Button']] شغالة | لازم نفس الاسم |
 | لما تغيّر اسم الـ component | الاستيرادات القديمة بتفضل شغالة بالاسم القديم | كل استيراد قديم بيقع لحد ما تغيّره |
 
-**تستخدم أنهي؟** العرف: ملف فيه component واحد [[default]]، وملف بيطلّع كذا حاجة بالاسم. وفرق كتير بتمشي على نوع واحد بس عشان محدش يفكّر. الاتنين صح، المهم تبقى ثابت. وفي الحالتين **سمّي الـ component**: [[export default () => <p />]] شغالة، بس هتظهر في الأدوات من غير اسم.
+**تستخدم أنهي؟** العرف: ملف فيه component واحد [[default]]، وملف بيطلّع كذا حاجة بالاسم. وفرق كتير بتمشي على نوع واحد بس. الاتنين صح، المهم تبقى ثابت.
 
 ### لما تخلطهم
 
@@ -5000,7 +4998,7 @@ error TS2613: Module '".../BranchCard"' has no default export. Did you mean to u
    │             ╰────── Missing export
 ~~~
 
-التلاتة بيقولوا «الملف مفيهوش default»، و TypeScript بس هو اللي كتبلك السطر الصح. والعكس (أقواس على default) نفس الرسايل، بس مكان [['default']] اسم الـ component. الحل دايمًا نفس السؤال: **افتح الملف وشوف [[export]] مكتوبة إزاي**، وغيّر الاستيراد زيها.
+التلاتة بيقولوا «الملف مفيهوش default»، و TypeScript بس هو اللي كتبلك السطر الصح. الحل دايمًا نفس السؤال: **افتح الملف وشوف [[export]] مكتوبة إزاي**، وغيّر الاستيراد زيها.
 
 ### نفس الغلطة بوش تاني: Element type is invalid
 
@@ -5036,7 +5034,7 @@ Check the render method of $__btApp$__bt.
 
 ## ٥. تقسّم إمتى وإزاي
 
-- **ابدأ في ملف واحد.** لما تتعب وانت بتدوّر، أو تحتاج الـ component في مكان تاني، انقله.
+- **ابدأ في ملف واحد**، وانقل لما تتعب وانت بتدوّر أو تحتاج الـ component في مكان تاني.
 - **اسم الملف = اسم الـ component** بنفس الحروف: [[BranchCard.tsx]]. وملف الـ CSS بتاعه جنبه.
 - **component واحد أساسي في الملف**، ومعاه الصغيرين اللي محدش غيره بيستخدمهم.
 - **الداتا والدوال برّه:** [[format.ts]] و [[data.ts]]. تختبرهم وتستخدمهم من غير React.
@@ -5055,7 +5053,7 @@ error TS1261: Already included file name '.../components/branchCard.tsx' differs
 
 ### React شايفة الصفحة شجرة
 
-انت تعرف الأشجار من الـ DOM: عنصر جواه عناصر. React بتعمل نفس الحاجة بالـ components: كل واحد **node**، والسهم من الأب للابن اللي بيرسمه. خد الصفحة دي، وفيها قسم بيلف الكروت بـ [[children]]:
+زي شجرة الـ DOM، بس بالـ components: كل واحد **node**، والسهم من الأب للابن اللي بيرسمه. خد الصفحة دي، وفيها قسم بيلف الكروت بـ [[children]]:
 
 ~~~react 270 عدّ السطور في الـ Console App.tsx
 import Header from './components/Header';
@@ -5132,7 +5130,7 @@ App
 
 ### فين الـ [[<section>]] والـ [[<h2>]]؟
 
-مش في الشجرة دي. شجرة الـ render فيها **components بس**، لأن React نفسها مش مربوطة بالويب: نفس الفكرة بترسم على موبايل بـ React Native، وهناك مفيش [[<section>]] أصلًا. عايز تشوف عناصر HTML؟ دي شجرة الـ DOM، في تاب Elements.
+مش في الشجرة دي. فيها **components بس**، لأن React مش مربوطة بالويب: على موبايل بـ React Native مفيش [[<section>]] أصلًا. عناصر HTML في شجرة الـ DOM، تاب Elements.
 
 ### شجرة الملفات، وبتنفع في إيه
 
@@ -5166,9 +5164,7 @@ main.tsx
 | [[OpenBadge]] | موجود مرتين | مش موجود: مالوش ملف |
 | [[format.ts]] | مش موجود: مش component | موجود |
 
-أهم سطر التالت: [[Section]] بيرسم الكروت من غير ما يعرف عنهم حاجة، لأنهم وصلوله في [[children]]. الـ import في [[App.tsx]].
-
-**بتنفع في إيه؟** دي الشجرة اللي أداة الـ build بتمشي عليها من [[main.tsx]] عشان تجمّع [[dist]]. ملف محدش بيستورده مش بيوصل للزائر، ومكتبة تقيلة مستوردة في ملف واحد جوه السلسلة بتوصل **لكل** زائر حتى لو مش هيشوف الجزء بتاعها. فلما الـ bundle يكبر، بتدوّر هنا.
+**بتنفع في إيه؟** أداة الـ build بتمشي عليها من [[main.tsx]] عشان تجمّع [[dist]]. ملف محدش بيستورده مش بيوصل للزائر، ومكتبة تقيلة مستوردة في ملف واحد بتوصل **لكل** زائر. فلما الـ [[dist]] يكبر، بتدوّر هنا.
 
 ---
 
@@ -5482,9 +5478,9 @@ root.render(
           },
           teach: R`## المشكلة: شاشة بيضا، ومفيش أي كلام
 
-عدّلت حاجة، عملت Refresh، والصفحة فاضية. ده شكل React لما تقع: الـ HTML الأصلي مفيهوش غير [[<div id="root"></div>]]، وكل اللي بتشوفه بييجي من JavaScript. لو الـ JavaScript وقف قبل ما يرسم، بيفضل الـ div الفاضي.
+عدّلت حاجة، عملت Refresh، والصفحة فاضية. الـ HTML الأصلي مفيهوش غير [[<div id="root"></div>]]، فلو الـ JavaScript وقف قبل ما يرسم بيفضل الـ div الفاضي.
 
-الشاشة نفسها شكلها واحد مهما كان السبب. الفرق كله في الـ Console. هنفهم السطور اللي بترسم، وبعدين نكسرها ٤ مرات عن قصد.
+الشاشة شكلها واحد مهما كان السبب، والفرق كله في الـ Console. هنفهم السطور اللي بترسم، وبعدين نكسرها ٤ مرات عن قصد.
 
 ---
 
@@ -5611,7 +5607,7 @@ You passed a second argument to root.render(...) but it only accepts one argumen
 3. تاب **Network** و Refresh: ملف [[main]] رجع [[200]]؟ لو [[404]] يبقى المسار.
 4. **صغّر:** بدّل [[<App />]] بـ [[<h1>شغال</h1>]] في [[main.tsx]]. ظهرت؟ المشكلة جوه [[App]]. رجّعها وامسح نص اللي جواها، وهكذا لحد ما تمسكها.
 
-ليه Console الأول؟ لأنه بيقولك السبب باسمه في ثانية. اللي بيبدأ بتغيير الكود بالتخمين بيزوّد غلطة تانية فوق الأولى.
+الـ Console الأول لأنه بيقول السبب باسمه. اللي بيبدأ بالتخمين بيزوّد غلطة فوق الأولى.
 
 ---
 
@@ -5646,9 +5642,7 @@ setInterval(draw, 1000);
 الـ <p> هي نفس الـ element؟   true     النص جواها بس اللي اتغير
 ~~~
 
-React بنت وصف جديد كامل، وقارنته باللي مرسوم: نفس الشجرة ونفس الأماكن، والفرق نص واحد. فعدّلته وسابت الباقي. **طول ما شكل الشجرة ثابت، اللي المستخدم كتبه بيفضل.**
-
-عمليًا نادر ما تنادي [[render]] أكتر من مرة: من أول الوحدة الجاية الـ components هتغيّر نفسها، والمقارنة هي هي.
+React بنت وصف جديد كامل، وقارنته باللي مرسوم، ولقت الفرق نص واحد. فعدّلته وسابت الباقي. **طول ما شكل الشجرة ثابت، اللي المستخدم كتبه بيفضل.**
 
 ---
 
@@ -5674,7 +5668,7 @@ const root = createRoot(container, {
 })
 ~~~
 
-([[sendToServer]] دالة انت بتكتبها.) لما شغّلناها [[componentStack]] طلع [[at Bad ... at main]]: يعني مين وقع وهو جوه مين. وخد بالك من سطر [[console.error]]: لما تكتب الدالة دي انت بتستبدل التسجيل العادي، ومن غيره الغلطة مبتظهرش في الـ Console خالص.
+([[sendToServer]] دالة انت بتكتبها، و [[componentStack]] بيقول مين وقع وهو جوه مين.) وسطر [[console.error]] مهم: انت بتستبدل التسجيل العادي، ومن غيره الغلطة مبتظهرش في الـ Console خالص.
 
 ### [[root.render(reactNode)]]
 
@@ -5701,7 +5695,7 @@ setTimeout(() => console.log('بعد شوية:', JSON.stringify(box.textContent)
 
 ### [[root.unmount()]]
 
-بتشيل كل اللي مرسوم وتفصل React عن العنصر، والـ components بتنضّف وراها. تطبيق React كامل مش بيحتاجها. بتحتاجها لو كود تاني (صفحة قديمة بـ jQuery مثلًا) هيمسح العنصر: ناديها **قبل** ما يتمسح، وإلا الـ components بتفضل شغالة في الذاكرة. وبعدها الـ root ده خلاص: [[root.render]] عليه بترمي [[Cannot update an unmounted root.]]، ولو عايز ترسم تاني اعمل [[createRoot]] جديد لنفس العنصر.
+بتشيل كل اللي مرسوم وتفصل React عن العنصر. بتحتاجها لو كود تاني (صفحة قديمة بـ jQuery مثلًا) هيمسح العنصر: ناديها **قبل** ما يتمسح، وإلا الـ components بتفضل شغالة في الذاكرة. وبعدها [[root.render]] بترمي [[Cannot update an unmounted root.]]: اعمل [[createRoot]] جديد.
 
 ---
 
@@ -5738,7 +5732,7 @@ const timer = setInterval(() => {
 }, 1500);
 ~~~
 
-React مسكت الـ [[<b>]] الاتنين بس، والعنوان والفقرة محدش لمسهم. ده بيخليك تدخّل React في موقع شغال من غير ما تعيد كتابته. قاعدة واحدة: **العنصر اللي سلّمته لـ React متكتبش جواه من برّه** بـ [[innerHTML]] أو jQuery.
+React مسكت الـ [[<b>]] الاتنين بس. كده تدخّلها في موقع شغال من غير ما تعيد كتابته، بقاعدة واحدة: **العنصر اللي سلّمته لـ React متكتبش جواه من برّه** بـ [[innerHTML]] أو jQuery.
 
 ولو ناديت [[createRoot]] مرتين على نفس العنصر، الـ Console بيقولك [[You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before]]: احتفظ بالـ root في متغير ونادي [[render]] عليه.
 
@@ -5803,7 +5797,7 @@ root.render(App, { onUncaughtError: logError });`,
                 checks: [
                   { say: R`العنوان ظاهر`, run: R`return !!$('#title') && text('#title') === 'لوحة الاستقبال'` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('#title') && logs('error').length === 0` },
-                  { say: R`لما component يقع، [[logError]] هي اللي بتتنادى`, run: R`const c = $('#root'), f = c[Object.keys(c).find(k => k.startsWith('__reactContainer'))]; if (!f) return false; f.stateNode.onUncaughtError(new Error('تجربة'), { componentStack: '' }); return logs().some(l => l.includes('سجّلنا: تجربة'))` }
+                  { say: R`لما component يقع، [[logError]] هي اللي بتتنادى`, run: R`const c = $('#root'), f = c[Object.keys(c).find(k => k.startsWith('__reactContainer'))]; if (!f) return false; f.stateNode.onUncaughtError(new Error('component وقع للتجربة، و logError متنادتش'), { componentStack: '' }); return logs().some(l => l.includes('سجّلنا: component وقع'))` }
                 ],
                 bad: [
                   { why: "الخيارات لسه في render: العنوان ظاهر ومحدش بيسجّل", code: R`import { createRoot } from 'react-dom/client';
@@ -5860,7 +5854,8 @@ function Total({ count }) {
   return <>{count} ميعاد</>;
 }
 
-// كمّل من هنا`,
+const nextRoot = createRoot(document.getElementById('next'));
+// كمّل من هنا: ارسم Next، واعمل نفس الكلام لـ Total`,
                 checks: [
                   { say: R`رقم ٢٧ جوه [[#next]]`, run: R`return !!$('#next mark') && text('#next').trim() === '27'` },
                   { say: R`«41 ميعاد» جوه [[#total]]`, run: R`return text('#total').trim() === '41 ميعاد'` },
@@ -5873,8 +5868,10 @@ document.getElementById('root').innerHTML = $__bt<h2 id="old">عيادة الن�
 function Next({ number }) { return <mark>{number}</mark>; }
 function Total({ count }) { return <>{count} ميعاد</>; }
 createRoot(document.getElementById('root')).render(<><Next number={27} /><Total count={41} /></>);` },
-                  { why: "innerHTML من غير React", code: R`document.getElementById('root').innerHTML = $__bt<h2 id="old">عيادة النخيل</h2><p>الدور دلوقتي على رقم <b id="next"></b></p><p>النهارده اتحجز <b id="total"></b></p>$__bt;
-document.getElementById('next').innerHTML = '<mark>27</mark>';
+                  { why: "الرقم التاني اتكتب بـ textContent من غير Total", code: R`import { createRoot } from 'react-dom/client';
+function Next({ number }) { return <mark>{number}</mark>; }
+document.getElementById('root').innerHTML = $__bt<h2 id="old">عيادة النخيل</h2><p>الدور دلوقتي على رقم <b id="next"></b></p><p>النهارده اتحجز <b id="total"></b></p>$__bt;
+createRoot(document.getElementById('next')).render(<Next number={27} />);
 document.getElementById('total').textContent = '41 ميعاد';` }
                 ],
                 also: [R`import { createRoot } from 'react-dom/client';
@@ -5903,7 +5900,9 @@ function Total({ count }) {
   return <>{count} ميعاد</>;
 }
 
-createRoot(document.getElementById('next')).render(<Next number={27} />);
+const nextRoot = createRoot(document.getElementById('next'));
+nextRoot.render(<Next number={27} />);
+
 createRoot(document.getElementById('total')).render(<Total count={41} />);
 ~~~
 
@@ -6019,7 +6018,7 @@ npm run preview`,
           },
           teach: R`## المشكلة: شغال عندي، وأبيض على اللينك
 
-المشروع ممتاز على جهازك، رفعته على GitHub Pages، وبعت اللينك، والرد «الصفحة فاضية». هنعمل الموقف ده على جهازك من غير ما ننشر حاجة، ونصلّحه، وبعدين خطوات النشر نفسها.
+رفعت المشروع على GitHub Pages، وبعت اللينك، والرد «الصفحة فاضية». هنعمل الموقف ده على جهازك من غير ما ننشر حاجة، ونصلّحه، وبعدين خطوات النشر.
 
 > المسار الفرعي والـ 404 والتصليح اتجرّبوا في [[react-lab]] على Vite 8.4.6 و Chrome 159. اللي على GitHub والاستضافات التانية من وثائق Vite و GitHub، ومنشرناش حاجة فعلًا.
 
@@ -6027,7 +6026,7 @@ npm run preview`,
 
 ## ١. إيه اللي بيتنشر
 
-[[npm run build]]، وفولدر [[dist]] بس. ملفات static: مفيش Node ولا React شغالين على السيرفر، وأي مكان بيقدّم ملفات ينفع. و [[npm run preview]] بيفتحه على جهازك عشان تتأكد، وعلى بورت تاني لو عايز: [[npm run preview -- --port 8080]].
+[[npm run build]]، وفولدر [[dist]] بس. ملفات static: مفيش Node ولا React شغالين على السيرفر، وأي مكان بيقدّم ملفات ينفع.
 
 ---
 
@@ -6098,7 +6097,7 @@ export default function App() {
 }
 ~~~
 
-[[hero]] مش الصورة، دي **نص فيه المسار النهائي**: [[/react-lab/assets/hero-CLDdwZDr.png]] بعد الـ build. [[base]] اتحطت لوحدها، والاسم فيه hash فالمتصفح مياخدش صورة قديمة من الكاش. ولو مسحت الملف الـ build بيقع قدامك، بدل ما الزائر يشوف صورة مكسورة. ونفس الكلام لـ [[url(...)]] جوه ملف CSS. **دي الطريقة الأولى لأي صورة الكود بيذكرها.**
+[[hero]] مش الصورة، دي **نص فيه المسار النهائي**: [[/react-lab/assets/hero-CLDdwZDr.png]] بعد الـ build. [[base]] اتحطت لوحدها، والاسم فيه hash فالمتصفح مياخدش صورة قديمة من الكاش. ولو مسحت الملف الـ build بيقع قدامك. ونفس الكلام لـ [[url(...)]] جوه ملف CSS. **دي الطريقة الأولى لأي صورة الكود بيذكرها.**
 
 ### فولدر [[public]]
 
@@ -6208,15 +6207,13 @@ Uncaught Error: Objects are not valid as a React child (found: object with keys 
 Uncaught Error: Minified React error #31; visit https://react.dev/errors/31?args[]=object%20with%20keys%20%7Bname%2C%20area%7D for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 ~~~
 
-React بتشيل الكلام من نسخة الإنتاج عشان الزائر ميحمّلش رسايل مش ليه. افتح اللينك، والصفحة بتكتب الرسالة كاملة، واللي بعد [[args]] هو التفاصيل. ولو معاك الرقم بس افتح [[react.dev/errors/]] وبعدها الرقم. وبعدين شغّل نفس الحالة في [[npm run dev]]: هناك بس هتلاقي اسم الـ component والسطر.
-
-وتحذيرات زي [[class]] بدل [[className]] **مش بتطلع في الإنتاج أصلًا**، فـ Console نضيف على الموقع مش معناه كود نضيف.
+React بتشيل الكلام من نسخة الإنتاج عشان الزائر ميحمّلش رسايل مش ليه. افتح اللينك، والصفحة بتكتب الرسالة كاملة، واللي بعد [[args]] هو التفاصيل. وبعدين شغّل نفس الحالة في [[npm run dev]]: هناك بس هتلاقي اسم الـ component والسطر. وتحذيرات زي [[class]] بدل [[className]] **مش بتطلع في الإنتاج أصلًا**.
 
 ---
 
 ## ٧. استضافات تانية
 
-كلهم نفس الفكرة: أمر الـ build [[npm run build]]، والفولدر [[dist]]، و [[base]] تفضل [[/]] لأنهم بيدّوك دومين فرعي لوحدك. لو هتختار غير Pages، ابدأ من التلاتة دول:
+كلهم [[npm run build]] وفولدر [[dist]]، و [[base]] تفضل [[/]] لأنهم بيدّوك دومين فرعي لوحدك. لو هتختار غير Pages، ابدأ من التلاتة دول:
 
 | الاستضافة | تختارها لما | الطريقة |
 |---|---|---|
@@ -6236,7 +6233,6 @@ React بتشيل الكلام من نسخة الإنتاج عشان الزائر
 |---|---|
 | إيه اللي بيتنشر؟ | [[dist]] بس |
 | بيضا و 404 على [[/assets]]؟ | [[base: '/اسم-الريبو/']]، بالشرطتين |
-| أختبر المسار الفرعي إزاي من غير نشر؟ | قبل [[base]]: الفولدر الزيادة. بعدها: [[npm run preview]] |
 | صورة في الكود | [[import]] |
 | ملف في [[public]] من JSX | [[import.meta.env.BASE_URL + '...']] |
 | [[Minified React error #31]] | [[react.dev/errors/31]] |
