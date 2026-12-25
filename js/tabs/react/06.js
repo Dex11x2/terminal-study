@@ -4,6 +4,1178 @@ MORE("react", [
       t: "أول نسخة متختبرة",
       l: 1,
       n: "هتكتب لفورم الحجز اختبارات بتستخدمه زي إنسان، ومفيش نشر من غيرها.",
+      pre: [{ to: "js/اختبار JS بـ Vitest", why: R`[[it]] و [[expect]] و [[vi.fn()]]` }, { to: "react/useId", why: R`كل خانة وكلمتها` }, { to: "git/git و GitHub Actions", why: R`الـ workflow في المشروع الكبير` }],
+      goal: [
+        R`تجهّز أي مشروع Vite للاختبارات، وتعرف من الرسالة إيه الناقص.`,
+        R`تكتب اختبار بيستخدم الصفحة زي إنسان، وتشوفه أحمر قبل ما تصدّقه.`,
+        R`تلاقي أي عنصر باسمه، ولو مالوش اسم تصلّح الـ component.`,
+        R`تعرف الاختبار اللي بيكدب: قيمة مرة واحدة، أو رد بييجي فورًا.`,
+        R`تمنع النشر لو اختبار وقع.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "turn-board", t: R`لوحة الدور، وعليها ٤ اختبارات`,
+          what: R`لوحة بتقول الرقم اللي عليه الدور: «نادي اللي بعده»، و«رجّع واحد» لو ناديت بالغلط، وعدد الفاضل. هتبني الـ component، وتكتب له ٤ اختبارات: أول ما تفتح، وكل نداء، وآخر رقم، والرجوع. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من درس «Vitest + Testing Library».`,
+          done: R`[[Tests  4 passed (4)]]. وبعدها ٦ كسرات بالدور، وكل واحدة بتوقّع اختبار: شيل [[disabled]] من أي زرار، خلّي النداء يزوّد 2، خلّي الرجوع يرجع لـ 0، نقّص الفاضل واحد، واقفل زرار النداء بدري بواحد.`,
+          ext: R`زوّد «نادي تاني على نفس الرقم» بعدّاد «اتنادى 3 مرات»، واكتب اختباره الأول. أو اعرض آخر ٣ أرقام اتنادت: لما ترجّع واحد، القايمة المفروض تعمل إيه؟`,
+          sol: R`**الشكل النهائي.** نادي لحد الآخر، ورجّع:
+
+~~~react 330 App.tsx
+import TurnBoard from './TurnBoard'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>عيادة النخيل</h1>
+      <TurnBoard tickets={4} />
+    </main>
+  )
+}
+//// TurnBoard.tsx
+import { useState } from 'react'
+
+export default function TurnBoard({ tickets }: { tickets: number }) {
+  const [called, setCalled] = useState(0) // آخر رقم اتنادى. 0: لسه محدش
+
+  const waiting = tickets - called
+  let now = 'دلوقتي رقم ' + called
+  if (called === 0) now = 'لسه محدش اتنادى'
+
+  return (
+    <section className="board">
+      <p className="now" role="status">
+        {now}
+      </p>
+      <p>{waiting === 0 ? 'ده آخر رقم النهارده' : 'فاضل ' + waiting}</p>
+      <div className="buttons">
+        <button className="button strong" disabled={waiting === 0} onClick={() => setCalled(called + 1)}>
+          نادي اللي بعده
+        </button>
+        <button className="button" disabled={called === 0} onClick={() => setCalled(called - 1)}>
+          رجّع واحد
+        </button>
+      </div>
+    </section>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.board { display: grid; gap: 12px; justify-items: center; text-align: center; background: #17323a; color: #fff8e8; border-radius: 6px 60px 6px 22px; padding: 24px; }
+.board p { margin: 0; }
+.now { font-size: 30px; font-weight: 800; color: #ffc247; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.board .button { color: #17323a; }
+~~~
+
+**التجهيز** (زي قسم ١ من أول درس، ومكرر هنا عشان يبقى قدامك):
+
+~~~powershell
+npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
+~~~
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+  },
+})
+~~~
+
+~~~ts src/test/setup.ts
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+afterEach(cleanup)
+~~~
+
+وفي [[package.json]] جوه [[scripts]]: [["test": "vitest",]]. وامسح [[src/index.css]] وسطرها في [[main.tsx]]: الشكل كله في [[App.css]].
+
+~~~tsx src/TurnBoard.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import TurnBoard from './TurnBoard'
+
+it('في الأول: محدش اتنادى، ومفيش حاجة ترجعها', () => {
+  render(<TurnBoard tickets={3} />)
+
+  expect(screen.getByText('لسه محدش اتنادى')).toBeInTheDocument()
+  expect(screen.getByText('فاضل 3')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'رجّع واحد' })).toBeDisabled()
+})
+
+it('كل نداء رقم واحد، والفاضل بينقص', async () => {
+  const user = userEvent.setup()
+  render(<TurnBoard tickets={3} />)
+
+  await user.click(screen.getByRole('button', { name: 'نادي اللي بعده' }))
+  expect(screen.getByText('دلوقتي رقم 1')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'نادي اللي بعده' }))
+  expect(screen.getByText('دلوقتي رقم 2')).toBeInTheDocument()
+  expect(screen.getByText('فاضل 1')).toBeInTheDocument()
+})
+
+it('آخر رقم: بيقول كده، والنداء بيقف', async () => {
+  const user = userEvent.setup()
+  render(<TurnBoard tickets={2} />)
+  const next = screen.getByRole('button', { name: 'نادي اللي بعده' })
+
+  await user.click(next)
+  expect(next).toBeEnabled()
+  await user.click(next)
+
+  expect(screen.getByText('دلوقتي رقم 2')).toBeInTheDocument()
+  expect(screen.getByText('ده آخر رقم النهارده')).toBeInTheDocument()
+  expect(next).toBeDisabled()
+})
+
+it('«رجّع واحد» بيرجع رقم واحد، مش للأول', async () => {
+  const user = userEvent.setup()
+  render(<TurnBoard tickets={3} />)
+  const next = screen.getByRole('button', { name: 'نادي اللي بعده' })
+
+  await user.click(next)
+  await user.click(next)
+  await user.click(screen.getByRole('button', { name: 'رجّع واحد' }))
+
+  expect(screen.getByText('دلوقتي رقم 1')).toBeInTheDocument()
+  expect(screen.getByText('فاضل 2')).toBeInTheDocument()
+})
+~~~
+
+**ليه كده:**
+
+- **state واحدة:** آخر رقم اتنادى. الفاضل بيتحسب منها، فمستحيل الاتنين يختلفوا.
+- **[[tickets]] صغيرة في كل اختبار.** بـ 2 بتوصل للآخر بدوستين. و prop زي دي هي اللي بتخلّي الـ component سهل يتختبر.
+- **الاختبار التالت بيسأل قبل الآخر كمان:** [[toBeEnabled()]] بعد أول نداء. من غيرها، زرار بيتقفل بدري بواحد محدش بيمسكه.
+- **والرابع بينادي مرتين قبل ما يرجّع.** لو نادى مرة، «رجّع واحد» و«ارجع للأول» شكلهم واحد.
+
+| الكسرة | وقع |
+|---|---|
+| [[disabled]] اتشالت من «نادي» | التالت |
+| النداء بيزوّد 2 | التاني والتالت والرابع |
+| الرجوع لـ 0 | الرابع بس |
+| الفاضل ناقص واحد | الأربعة |
+| [[disabled]] اتشالت من «رجّع» | الأول |
+| القفل بدري بواحد | التالت |
+
+**الغلطات اللي هتقابلك:** [[getByText('فاضل')]] من غير الرقم: النص بيتقارن كله، فمش هتلاقيه. وتستورد الـ [[<App>]] وتختبره: الرقم 4 جواه، ومش بإيدك.
+
+**اتجرّب:** ٤ اختبارات خضر على السليم، والـ ٦ كسرات كل واحدة حمرا. و [[tsc]] و ESLint نضاف.` },
+        { lvl: "صغير", dir: "name-required", t: R`رسالة «الاسم مطلوب»، واللي مش بيشوفها`,
+          what: R`خانة اسم وزرار «زوّد»، وقايمة بتكبر. لو الاسم فاضي أو مسافات: رسالة «الاسم مطلوب»، والمؤشر يرجع للخانة، والرسالة تختفي مع أول حرف. هتكتب ٤ اختبارات، ومنهم اختبار إن الرسالة **مربوطة** بالخانة: اللي بيسمع الصفحة لازم توصله. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من درسين «Vitest + Testing Library» و«queries».`,
+          done: R`[[Tests  4 passed (4)]]. وشيل [[aria-describedby]]: الشاشة زي ما هي بالظبط، والاختبار وقع.`,
+          ext: R`ارفض اسم متكرر برسالة تانية، واكتب اختبارها الأول. أو خلّي الاسم المكتوب يفضل لو [[onAdd]] رجّعت [[false]].`,
+          sol: R`**الشكل النهائي.** دوس «زوّد» على الفاضي، وبعدها اكتب حرف:
+
+~~~react 330 App.tsx
+import { useState } from 'react'
+import NameForm from './NameForm'
+import './App.css'
+
+export default function App() {
+  const [names, setNames] = useState<string[]>([])
+
+  return (
+    <main className="page">
+      <h1>قايمة الانتظار</h1>
+      <NameForm onAdd={(name) => setNames([...names, name])} />
+      <ol>
+        {names.map((name, i) => (
+          <li key={i}>{name}</li>
+        ))}
+      </ol>
+    </main>
+  )
+}
+//// NameForm.tsx
+import { useId, useState, type SubmitEvent } from 'react'
+
+export default function NameForm({ onAdd }: { onAdd: (name: string) => void }) {
+  const id = useId()
+  const [name, setName] = useState('')
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      setHasTried(true)
+      const field = e.currentTarget.elements.namedItem('name')
+      if (field instanceof HTMLElement) field.focus()
+      return
+    }
+    onAdd(cleanName)
+    setName('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="form" onSubmit={handleSubmit}>
+      <label>
+        الاسم
+        <input
+          name="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          aria-invalid={isMissing}
+          aria-describedby={isMissing ? id : undefined}
+        />
+      </label>
+      {isMissing && (
+        <p id={id} className="error">
+          الاسم مطلوب
+        </p>
+      )}
+      <button className="button strong">زوّد</button>
+    </form>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.form { display: grid; gap: 12px; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; }
+.form label { display: grid; gap: 4px; font-weight: 700; }
+.form input { width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.form input[aria-invalid='true'] { border-color: #b3261e; }
+.form .button { justify-self: start; padding-inline: 32px; }
+.error { color: #b3261e; font-weight: 700; margin: 0; }
+~~~
+
+التجهيز نفس المشروع اللي فات: نفس الباكدجات، و [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]].
+
+~~~tsx src/NameForm.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import NameForm from './NameForm'
+
+it('بيبعت الاسم من غير مسافات، ويفضّي الخانة', async () => {
+  const user = userEvent.setup()
+  const onAdd = vi.fn()
+  render(<NameForm onAdd={onAdd} />)
+
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), ' منى علي {Enter}')
+
+  expect(onAdd.mock.calls).toEqual([['منى علي']])
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveValue('')
+  expect(screen.queryByText('الاسم مطلوب')).not.toBeInTheDocument()
+})
+
+it('الرسالة مش بتظهر قبل أول محاولة', async () => {
+  const user = userEvent.setup()
+  render(<NameForm onAdd={() => {}} />)
+
+  await user.click(screen.getByRole('textbox', { name: 'الاسم' }))
+  await user.tab()
+
+  expect(screen.queryByText('الاسم مطلوب')).not.toBeInTheDocument()
+})
+
+it('مسافات بس: رسالة مربوطة بالخانة، والمؤشر رجعلها، ومفيش حاجة اتبعتت', async () => {
+  const user = userEvent.setup()
+  const onAdd = vi.fn()
+  render(<NameForm onAdd={onAdd} />)
+  const box = screen.getByRole('textbox', { name: 'الاسم' })
+
+  await user.type(box, '   ')
+  await user.click(screen.getByRole('button', { name: 'زوّد' }))
+
+  expect(box).toHaveAccessibleDescription('الاسم مطلوب')
+  expect(box).toBeInvalid()
+  expect(box).toHaveFocus()
+  expect(onAdd).not.toHaveBeenCalled()
+})
+
+it('أول حرف بيشيل الرسالة', async () => {
+  const user = userEvent.setup()
+  render(<NameForm onAdd={() => {}} />)
+
+  await user.click(screen.getByRole('button', { name: 'زوّد' }))
+  expect(screen.getByText('الاسم مطلوب')).toBeInTheDocument()
+
+  await user.keyboard('م')
+  expect(screen.queryByText('الاسم مطلوب')).not.toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toBeValid()
+})
+~~~
+
+**ليه كده:**
+
+- **[[toHaveAccessibleDescription('الاسم مطلوب')]]** بتسأل: الرسالة دي بتاعة الخانة دي؟ [[getByText('الاسم مطلوب')]] بيعدّي والرسالة في آخر الصفحة ومحدش سامعها.
+- **[[toBeInvalid()]] و [[toHaveFocus()]]:** الخانة متعلّمة غلط، والمؤشر فيها. ٣ أسئلة على لحظة واحدة، فهما في اختبار واحد.
+- **[[user.keyboard('م')]]** بيكتب في المكان اللي عليه التركيز. لو المؤشر مرجعش للخانة، الحرف بيروح في الهوا والاختبار بيقع.
+- **[['{Enter}']]** في آخر [[user.type]]: الناس بتبعت الفورم من الكيبورد. اختبار بـ Enter واختبار بالزرار.
+- **الرسالة بتتحسب:** [[hasTried && cleanName === '']]. فأول حرف بيشيلها من غير كود زيادة.
+
+| الكسرة | وقع |
+|---|---|
+| من غير [[trim()]] | الأول والتالت |
+| الرسالة من الأول من غير [[hasTried]] | الأول والتاني |
+| من غير [[aria-describedby]] | التالت |
+| المؤشر مرجعش | التالت والرابع |
+| الخانة مفضيتش بعد الإرسال | الأول |
+| الرسالة مبتختفيش | الرابع |
+
+**الغلطات اللي هتقابلك:** [[expect(screen.getByText('الاسم مطلوب')).not.toBeInTheDocument()]]: بيرمي، لأن [[getBy]] ملقاش حاجة. [[queryBy]] هنا. و [[required]] على الخانة: في Chrome المتصفح بيوقف الإرسال برسالته هو، ورسالتك مبتظهرش.
+
+**اتجرّب:** ٤ اختبارات خضر، و ٨ كسرات كلها حمرا. و [[tsc]] و ESLint نضاف.` },
+        { lvl: "متوسط", dir: "visit-form", t: R`فورم حجز كامل، واختبار لكل حالة`,
+          what: R`فورم زيارة: اسم وموبايل وخدمة ويوم و«كشف مستعجل». بيبعت لسيرفر وهمي بيتأخر، وأول محاولة بتفشل. هتختبر الحالات كلها: فاضي، وناقص، وبيتبعت، وفشل، وتم، وحجز تاني. وعشان الاختبار ميستناش السيرفر: الفورم بياخد دالة الإرسال prop اسمها [[send]]. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من دروس الوحدة كلها.`,
+          done: R`[[Tests  6 passed (6)]] في ثواني، ومفيش فيهم انتظار 900ms. وامسح [[disabled]] من الـ [[<fieldset>]]: اختبار «وقت الإرسال» بس اللي وقع.`,
+          ext: R`بعد الفشل، لو عدّلت خانة، الرسالة بتختفي. مفيش اختبار بيمسك ده: اكتبه، واكسر الكود وشوفه أحمر. وامنع يوم فات: هتعرف «النهارده» منين جوه الاختبار؟`,
+          sol: R`**الشكل النهائي.** ابعته فاضي، وبعدها املاه وابعته (أول محاولة بتفشل عن قصد):
+
+~~~react 560 App.tsx
+import { sendVisit } from './server'
+import VisitForm from './VisitForm'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>احجز زيارة</h1>
+      <VisitForm send={sendVisit} />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId, useState, type SubmitEvent } from 'react'
+import TextField from './TextField'
+import { cleanPhone, emptyVisit, findErrors, services, type Visit } from './visit'
+
+type Status = 'typing' | 'sending' | 'failed'
+
+export default function VisitForm({ send }: { send: (visit: Visit) => Promise<number> }) {
+  const serviceId = useId()
+  const [visit, setVisit] = useState(emptyVisit)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [number, setNumber] = useState<number | null>(null)
+
+  const errors = hasTried ? findErrors(visit) : {}
+
+  function change(changes: Partial<Visit>) {
+    setVisit({ ...visit, ...changes })
+    setStatus('typing')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(visit))
+    if (firstWrong) {
+      setHasTried(true)
+      const field = e.currentTarget.elements.namedItem(firstWrong)
+      if (field instanceof HTMLElement) field.focus()
+      return
+    }
+
+    setStatus('sending')
+    try {
+      setNumber(await send({ ...visit, name: visit.name.trim(), phone: cleanPhone(visit.phone) }))
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setVisit(emptyVisit)
+    setHasTried(false)
+    setNumber(null)
+  }
+
+  if (number !== null) {
+    return (
+      <section className="done">
+        <p role="status">حجزك تم يا {visit.name.trim()}، رقمك</p>
+        <strong>{number}</strong>
+        <button className="button" autoFocus onClick={handleAgain}>
+          حجز تاني
+        </button>
+      </section>
+    )
+  }
+
+  return (
+    <form className="form" onSubmit={handleSubmit} noValidate>
+      <fieldset disabled={status === 'sending'}>
+        <TextField
+          label="الاسم"
+          name="name"
+          value={visit.name}
+          error={errors.name}
+          onChange={(name) => change({ name })}
+        />
+        <TextField
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          value={visit.phone}
+          error={errors.phone}
+          onChange={(phone) => change({ phone })}
+        />
+        <div className="field">
+          <label htmlFor={serviceId}>الخدمة</label>
+          <select
+            id={serviceId}
+            name="service"
+            value={visit.service}
+            aria-invalid={errors.service !== undefined}
+            aria-describedby={errors.service ? serviceId + '-error' : undefined}
+            onChange={(e) => change({ service: e.target.value })}
+          >
+            <option value="" disabled>
+              اختار الخدمة
+            </option>
+            {services.map((service) => (
+              <option key={service}>{service}</option>
+            ))}
+          </select>
+          {errors.service && (
+            <p id={serviceId + '-error'} className="error">
+              {errors.service}
+            </p>
+          )}
+        </div>
+        <TextField
+          label="اليوم"
+          name="day"
+          type="date"
+          value={visit.day}
+          error={errors.day}
+          onChange={(day) => change({ day })}
+        />
+        <label>
+          <input type="checkbox" checked={visit.isUrgent} onChange={(e) => change({ isUrgent: e.target.checked })} />{' '}
+          كشف مستعجل
+        </label>
+        {status === 'failed' && (
+          <p className="error" role="alert">
+            النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+          </p>
+        )}
+        <button className="button strong">
+          {status === 'typing' && 'احجز'}
+          {status === 'sending' && 'بنبعت…'}
+          {status === 'failed' && 'ابعت تاني'}
+        </button>
+      </fieldset>
+    </form>
+  )
+}
+//// TextField.tsx
+import { useId } from 'react'
+
+type TextFieldProps = {
+  label: string
+  name: string
+  value: string
+  error?: string
+  type?: 'text' | 'tel' | 'date'
+  onChange: (value: string) => void
+}
+
+export default function TextField({ label, name, value, error, type = 'text', onChange }: TextFieldProps) {
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        aria-invalid={error !== undefined}
+        aria-describedby={error ? id + '-error' : undefined}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {error && (
+        <p id={id + '-error'} className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// visit.ts
+export type Visit = { name: string; phone: string; service: string; day: string; isUrgent: boolean }
+
+export const emptyVisit: Visit = { name: '', phone: '', service: '', day: '', isUrgent: false }
+
+export const services = ['كشف', 'تنضيف', 'متابعة']
+
+export function cleanPhone(text: string) {
+  return text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '')
+}
+
+export function findErrors(visit: Visit) {
+  const errors: { name?: string; phone?: string; service?: string; day?: string } = {}
+  if (visit.name.trim() === '') errors.name = 'الاسم مطلوب'
+  if (!/^01\d{9}$/.test(cleanPhone(visit.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  if (visit.service === '') errors.service = 'اختار الخدمة'
+  if (visit.day === '') errors.day = 'اختار اليوم'
+  return errors
+}
+//// server.ts
+import type { Visit } from './visit'
+
+// سيرفر وهمي: بيرد بعد 900ms، وأول محاولة بتفشل عن قصد
+let tries = 0
+
+export async function sendVisit(visit: Visit) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  console.log('وصل', visit)
+  return 5 + tries
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.form fieldset { border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; background: #fffdf8; margin: 0; padding: 18px; min-width: 0; display: grid; gap: 14px; }
+.form fieldset:disabled { opacity: 0.6; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 700; }
+.field input, .field select { width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.field [aria-invalid='true'] { border-color: #b3261e; }
+.error { color: #b3261e; font-weight: 700; margin: 0; }
+.form .button { justify-self: start; padding-inline: 32px; }
+.done { display: grid; gap: 12px; justify-items: center; text-align: center; background: #17323a; color: #fff8e8; border-radius: 6px 60px 6px 22px; padding: 24px; }
+.done p { margin: 0; }
+.done strong { font-size: 60px; line-height: 1.1; color: #ffc247; }
+.done .button { color: #17323a; }
+~~~
+
+التجهيز نفس مشروع «لوحة الدور»، من غير أي زيادة.
+
+~~~tsx src/VisitForm.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import VisitForm from './VisitForm'
+
+async function fillForm(user: UserEvent) {
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), ' منى علي ')
+  await user.type(screen.getByRole('textbox', { name: 'الموبايل' }), '٠١٠٠ ٠٠٠ ٠٠٠٩')
+  await user.selectOptions(screen.getByRole('combobox', { name: 'الخدمة' }), 'كشف')
+  await user.type(screen.getByLabelText('اليوم'), '2027-03-14')
+  await user.click(screen.getByRole('checkbox', { name: 'كشف مستعجل' }))
+}
+
+it('فورم كامل: الحجز بيوصل نضيف مرة واحدة، والرقم بيظهر', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn().mockResolvedValue(7)
+  render(<VisitForm send={send} />)
+
+  await fillForm(user)
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(await screen.findByText('حجزك تم يا منى علي، رقمك')).toBeInTheDocument()
+  expect(screen.getByText('7')).toBeInTheDocument()
+  expect(send.mock.calls).toEqual([
+    [{ name: 'منى علي', phone: '01000000009', service: 'كشف', day: '2027-03-14', isUrgent: true }],
+  ])
+})
+
+it('فورم فاضي: رسالة عند كل خانة، والمؤشر في الاسم، ومفيش طلب', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn()
+  render(<VisitForm send={send} />)
+
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(screen.getByLabelText('الاسم')).toHaveAccessibleDescription('الاسم مطلوب')
+  expect(screen.getByLabelText('الموبايل')).toHaveAccessibleDescription('اكتب 11 رقم بيبدأوا بـ 01')
+  expect(screen.getByLabelText('الخدمة')).toHaveAccessibleDescription('اختار الخدمة')
+  expect(screen.getByLabelText('اليوم')).toHaveAccessibleDescription('اختار اليوم')
+  expect(screen.getByLabelText('الاسم')).toHaveFocus()
+  expect(send).not.toHaveBeenCalled()
+})
+
+it('موبايل ناقص رقم: هو بس اللي عليه رسالة', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn()
+  render(<VisitForm send={send} />)
+
+  await fillForm(user)
+  await user.type(screen.getByLabelText('الموبايل'), '{Backspace}')
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(screen.getByLabelText('الموبايل')).toBeInvalid()
+  expect(screen.getByLabelText('الموبايل')).toHaveFocus()
+  expect(screen.getByLabelText('الاسم')).toBeValid()
+  expect(send).not.toHaveBeenCalled()
+})
+
+it('وقت الإرسال: الزرار مقفول، ودوستين بطلب واحد', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn(() => new Promise<number>(() => {})) // سيرفر مبيردّش
+  render(<VisitForm send={send} />)
+
+  await fillForm(user)
+  await user.dblClick(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(screen.getByRole('button', { name: 'بنبعت…' })).toBeDisabled()
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('النت قطع: اللي اتكتب بيفضل، و«ابعت تاني» بتبعته', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn().mockRejectedValueOnce(new Error('النت قطع')).mockResolvedValueOnce(8)
+  render(<VisitForm send={send} />)
+
+  await fillForm(user)
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('النت قطع')
+  expect(screen.getByLabelText('اليوم')).toHaveValue('2027-03-14')
+
+  await user.click(screen.getByRole('button', { name: 'ابعت تاني' }))
+  expect(await screen.findByText('8')).toBeInTheDocument()
+  expect(send).toHaveBeenCalledTimes(2)
+})
+
+it('«حجز تاني» بيرجّع فورم فاضي من غير رسايل', async () => {
+  const user = userEvent.setup()
+  render(<VisitForm send={vi.fn().mockResolvedValue(7)} />)
+
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+  await fillForm(user)
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+  await user.click(await screen.findByRole('button', { name: 'حجز تاني' }))
+
+  expect(screen.getByLabelText('الاسم')).toHaveValue('')
+  expect(screen.getByLabelText('الاسم')).toBeValid()
+  expect(screen.getByRole('checkbox', { name: 'كشف مستعجل' })).not.toBeChecked()
+})
+~~~
+
+**الجديد في الاختبار:**
+
+- **[[user.selectOptions(select, 'كشف')]]** بيختار زي الناس، بالكلام الباين أو بالـ [[value]].
+- **التاريخ:** [[user.type(…, '2027-03-14')]]. الشكل ده بس، سنة وشهر ويوم، مهما كان شكله على الشاشة. والخانة ملهاش role، فـ [[getByLabelText]].
+- **[[fillForm(user)]]:** دالة عادية بتملا الفورم، عشان ٥ اختبارات يبدأوا من نفس المكان. ادّيها الـ [[user]] بتاع الاختبار، متعملش واحد جديد جواها.
+- **سيرفر مبيردّش:** [[new Promise<number>(() => {})]]. بيوقّف الفورم على «بنبعت…»، فتقدر تسأله براحتك.
+- **[[mockRejectedValueOnce]] وبعدها [[mockResolvedValueOnce]]:** أول نداء يفشل، والتاني ينجح.
+
+**ليه كده:**
+
+- **[[send]] prop:** الصفحة بتديله السيرفر، والاختبار بيديله [[vi.fn()]]. نفس فكرة [[onBook]] في الدرس.
+- **[[toEqual]] على [[send.mock.calls]]:** بيمسك ٣ حاجات مرة واحدة: اتبعت كام مرة، وكل خانة، والموبايل بعد التنضيف.
+- **[[toHaveBeenCalledTimes(1)]] بعد [[dblClick]]:** أول دوسة بتقفل الـ [[<fieldset>]]، والتانية بتقع على زرار مقفول.
+
+| الكسرة | وقع |
+|---|---|
+| الـ [[<fieldset>]] مبيتقفلش | وقت الإرسال |
+| الفشل بيمسح اللي اتكتب | النت قطع |
+| الموبايل بيتبعت من غير تنضيف | فورم كامل |
+| المؤشر مبيروحش لأول غلط | فاضي، وموبايل ناقص |
+| رسالة الخدمة مش مربوطة بيها | فاضي |
+| فحص الاسم بس | موبايل ناقص |
+| «مستعجل» مبيتخزّنش | فورم كامل |
+| الطلب بيتبعت قبل الفحص | فاضي، وموبايل ناقص |
+| الرسايل بتفضل بعد «حجز تاني» | حجز تاني |
+
+**الغلطات اللي هتقابلك:** تختبر دوستين بـ [[mockResolvedValue]]: الرد بييجي فورًا، فالفورم بيختفي بين الدوستين، والاختبار أخضر حتى من غير [[disabled]]. وتكتب [[getByText('حجزك تم …')]] بعد الدوسة على طول: الرد لسه جاي، فـ [[await findByText]].
+
+**اتجرّب:** ٦ اختبارات خضر، و ٩ كسرات كلها حمرا. و [[tsc]] و ESLint نضاف.` },
+        { lvl: "متوسط", dir: "every-label", t: R`فورم شكله سليم، وأول اختبار عليه بيقع`,
+          what: R`الفورم اللي تحت شغال وشكله سليم، ومحدش اختبره قبل كده. ٥ خانات وزرار، ومرسوم مرتين في الصفحة: للمريض وللمرافق. هتكتب اختبار بيمر على كل خانة باسمها، وتشوف كام واحدة هتقع، وبعدها تصلّح الـ component لحد ما كله يبقى أخضر. من غير ما تلمس الاختبار. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من درس «queries».
+
+~~~tsx src/PersonForm.tsx (قبل)
+export default function PersonForm({ title }: { title: string }) {
+  return (
+    <section className="form" aria-label={title}>
+      <h2>{title}</h2>
+      <p>
+        <label>الاسم</label>
+        <input name="name" />
+      </p>
+      <p>
+        <label htmlFor="phone">الموبايل</label>
+        <input id="phone" name="phone" type="tel" />
+      </p>
+      <p>
+        <input name="idNumber" placeholder="رقم البطاقة" />
+      </p>
+      <p>
+        <label htmlFor="blood">فصيلة الدم</label>
+        <select id="bloodType" name="blood" defaultValue="">
+          <option value="">مش عارف</option>
+          <option>O+</option>
+          <option>A+</option>
+        </select>
+      </p>
+      <div className="row">
+        <input type="checkbox" name="isDiabetic" />
+        <label>عنده سكر</label>
+      </div>
+      <button className="button">✕</button>
+    </section>
+  )
+}
+~~~`,
+          done: R`قبل التصليح: [[Tests  10 failed | 1 passed (11)]]. وبعده: [[Tests  11 passed (11)]]. ودوس بإيدك على كلمة «الموبايل» بتاعة المرافق: المؤشر في خانته.`,
+          ext: R`خد فورم من مشروع عملته قبل كده، وشغّل عليه نفس الجدول. كام خانة وقعت؟ أو طلّع خانة وكلمتها ورسالتها في component واحد، والاختبار لازم يفضل أخضر من غير تعديل.`,
+          sol: R`**الشكل النهائي.** دوس على كل كلمة، وشوف المؤشر راح فين:
+
+~~~react 560 App.tsx
+import PersonForm from './PersonForm'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>ملف العيلة</h1>
+      <PersonForm title="المريض" />
+      <PersonForm title="المرافق" />
+    </main>
+  )
+}
+//// PersonForm.tsx
+import { useId } from 'react'
+
+export default function PersonForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <section className="form" aria-label={title}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label>
+        <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label>
+        <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-number'}>رقم البطاقة</label>
+        <input id={id + '-number'} name="idNumber" />
+      </p>
+      <p>
+        <label htmlFor={id + '-blood'}>فصيلة الدم</label>
+        <select id={id + '-blood'} name="blood" defaultValue="">
+          <option value="">مش عارف</option>
+          <option>O+</option>
+          <option>A+</option>
+        </select>
+      </p>
+      <div className="row">
+        <input id={id + '-diabetic'} type="checkbox" name="isDiabetic" />
+        <label htmlFor={id + '-diabetic'}>عنده سكر</label>
+      </div>
+      <button className="button" aria-label={'امسح ملف ' + title}>
+        ✕
+      </button>
+    </section>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page h2 { font-size: 19px; margin: 0; }
+.form { display: grid; gap: 14px; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; margin: 0 0 18px; }
+.form p { margin: 0; display: grid; gap: 4px; }
+.form label { font-weight: 700; }
+.form p input, .form select { width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.form .row { display: flex; align-items: center; gap: 8px; }
+.form .button { justify-self: start; }
+~~~
+
+التجهيز نفس مشروع «لوحة الدور». **الاختبار الأول**، قبل أي تصليح:
+
+~~~tsx src/PersonForm.test.tsx
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import PersonForm from './PersonForm'
+
+const fields = [
+  ['textbox', 'الاسم'],
+  ['textbox', 'الموبايل'],
+  ['textbox', 'رقم البطاقة'],
+  ['combobox', 'فصيلة الدم'],
+  ['checkbox', 'عنده سكر'],
+  ['button', 'امسح ملف المريض'],
+]
+
+it.each(fields)('%s اسمه «%s»', (role, name) => {
+  render(<PersonForm title="المريض" />)
+
+  expect(screen.getByRole(role, { name })).toBeInTheDocument()
+})
+
+it.each(['الاسم', 'الموبايل', 'رقم البطاقة', 'فصيلة الدم', 'عنده سكر'])(
+  'فورمين في الصفحة: دوسة على «%s» بتاعة المرافق بتروح لخانته',
+  async (name) => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <PersonForm title="المريض" />
+        <PersonForm title="المرافق" />
+      </>,
+    )
+    const second = within(screen.getByRole('region', { name: 'المرافق' }))
+
+    await user.click(second.getByText(name))
+
+    expect(second.getByLabelText(name)).toHaveFocus()
+  },
+)
+~~~
+
+**اللي طلع على القديم:** أول ٦ اختبارات وقع منهم ٥. واحد بس عدّى، «الموبايل».
+
+| الخانة | الرسالة أو العيب |
+|---|---|
+| الاسم، وعنده سكر | [[<label>]] جنب الخانة ومن غير [[htmlFor]] |
+| رقم البطاقة | placeholder بس، ومفيش label |
+| فصيلة الدم | [[htmlFor="blood"]] والـ [[id]] اسمه [[bloodType]] |
+| زرار ✕ | اسمه «✕» |
+
+و«الموبايل» اللي عدّى وقع في الاختبار التاني. [[id="phone"]] مكتوب بالإيد، فالفورمين ليهم نفس الـ [[id]]، وكلمة المرافق بتودّي لخانة المريض. ورسالته محيّرة:
+
+~~~text
+Found a label with the text of: الموبايل, however the element associated with this label (<input />) is non-labellable
+~~~
+
+الـ [[<input>]] ممكن يبقى ليه label عادي. الرسالة بتطلع كده لما الـ label ده مش بتاعه هو: المتصفح ربطه بأول [[id]] في الصفحة. لو شفتها، دوّر على [[id]] متكرر.
+
+**ليه كده:**
+
+- **[[it.each(fields)]]** بيعمل اختبار لكل صف، واسمه فيه اسم الخانة. اختبار واحد فيه ٦ [[expect]] كان هيقف عند أول واحدة، ومش هتعرف الباقي.
+- **الاختبار التاني بيرسم فورمين.** عيب الـ [[id]] المتكرر مبيظهرش بفورم واحد أبدًا.
+- **[[within(region)]]:** نفس الكلمات مرتين في الصفحة، والـ [[<section>]] ليها اسم.
+- **[[useId]] مرة واحدة** وبعدها [[-name]] و [[-phone]]: زي درس «useId».
+
+**الغلطات اللي هتقابلك:** تصلّح بـ [[aria-label]] وتسيب الكلمة لوحدها: أول اختبار أخضر، والتاني أحمر، لأن الدوسة على الكلمة لسه مبتعملش حاجة. وتشيل ✕ وتكتب «امسح»: الاسم اتكرر في الفورمين. و [[title]] على الزرار: اسمه لسه «✕».
+
+**اتجرّب:** على القديم ١٠ حمر، وعلى الجديد ١١ خضر. و ٦ كسرات في الجديد كلها حمرا.` },
+        { lvl: "فكرة", dir: "cancel-first", t: R`إلغاء الحجز: الاختبار الأول، وبعده الكود`,
+          what: R`ميزة جديدة: «الغي الحجز» في صفحة حجزك. بتسأل «متأكد؟»، ولو الإلغاء فشل الحجز يفضل. المرة دي بالعكس: اكتب الاختبار، شوفه أحمر، واكتب أقل كود يخلّيه أخضر، وانقل على اللي بعده. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من دروس الوحدة كلها.`,
+          done: R`٥ اختبارات خضر، و [[git log]] فيه commit لكل خطوة، والاختبار قبل كوده. وكل اختبار شفته أحمر الأول.`,
+          ext: R`ممنوع الإلغاء لو دورك بعده اتنين: اكتب الاختبار الأول. أو زوّد «رجّعه» لمدة ٥ ثواني بعد الإلغاء.`,
+          sol: R`**اللي هتوصله.** الغي، وأكّد (أول محاولة بتفشل عن قصد)، وأكّد تاني:
+
+~~~react 300 App.tsx
+import MyBooking from './MyBooking'
+import { cancelBooking } from './server'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>حجزي</h1>
+      <MyBooking number={27} place="عيادة النخيل" onCancel={cancelBooking} />
+    </main>
+  )
+}
+//// MyBooking.tsx
+import { useState } from 'react'
+
+type MyBookingProps = { number: number; place: string; onCancel: (number: number) => Promise<void> }
+type Status = 'booked' | 'asking' | 'sending' | 'failed' | 'canceled'
+
+export default function MyBooking({ number, place, onCancel }: MyBookingProps) {
+  const [status, setStatus] = useState<Status>('booked')
+
+  async function handleConfirm() {
+    setStatus('sending')
+    try {
+      await onCancel(number)
+      setStatus('canceled')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  if (status === 'canceled') return <p role="status">حجزك رقم {number} اتلغى.</p>
+
+  return (
+    <section className="booking">
+      <p>
+        رقم <b>{number}</b> في {place}
+      </p>
+      {status === 'booked' && (
+        <button className="button" onClick={() => setStatus('asking')}>
+          الغي الحجز
+        </button>
+      )}
+      {status === 'failed' && (
+        <p className="error" role="alert">
+          النت قطع، وحجزك لسه زي ما هو.
+        </p>
+      )}
+      {status !== 'booked' && (
+        <div className="ask" role="group" aria-label="تأكيد الإلغاء">
+          <span>متأكد؟ رقمك هيروح لغيرك.</span>
+          <button className="button strong" disabled={status === 'sending'} onClick={handleConfirm}>
+            {status === 'sending' ? 'بنلغي…' : 'أيوه، الغيه'}
+          </button>
+          <button className="button" disabled={status === 'sending'} onClick={() => setStatus('booked')}>
+            لأ، سيبه
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+//// server.ts
+// سيرفر وهمي: بيرد بعد 700ms، وأول محاولة بتفشل عن قصد
+let tries = 0
+
+export async function cancelBooking(number: number) {
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  console.log('اتلغى رقم', number)
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 16px; }
+.page input, .page select, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.booking { background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.booking p { margin: 0; }
+.booking .button { justify-self: start; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fdf3da; border: 1px solid #ffc247; border-radius: 12px; padding: 8px 14px; }
+.error { color: #b3261e; font-weight: 700; }
+~~~
+
+ابدأ بـ component من غير الميزة، يعرض الحجز بس:
+
+~~~tsx src/MyBooking.tsx (البداية)
+type MyBookingProps = { number: number; place: string; onCancel: (number: number) => Promise<void> }
+
+export default function MyBooking({ number, place }: MyBookingProps) {
+  return (
+    <section className="booking">
+      <p>
+        رقم <b>{number}</b> في {place}
+      </p>
+    </section>
+  )
+}
+~~~
+
+وده ملف الاختبار كامل. انت اكتبه بالراحة، واحد في كل خطوة:
+
+~~~tsx src/MyBooking.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import MyBooking from './MyBooking'
+
+it('«الغي الحجز» بيسأل الأول، ومش بيلغي', async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn()
+  render(<MyBooking number={27} place="عيادة النخيل" onCancel={onCancel} />)
+
+  await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
+
+  expect(screen.getByRole('group', { name: 'تأكيد الإلغاء' })).toBeInTheDocument()
+  expect(onCancel).not.toHaveBeenCalled()
+})
+
+it('«لأ، سيبه» بترجّع كل حاجة زي ما كانت', async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn()
+  render(<MyBooking number={27} place="عيادة النخيل" onCancel={onCancel} />)
+
+  await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
+  await user.click(screen.getByRole('button', { name: 'لأ، سيبه' }))
+
+  expect(screen.queryByRole('group', { name: 'تأكيد الإلغاء' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'الغي الحجز' })).toBeInTheDocument()
+  expect(onCancel).not.toHaveBeenCalled()
+})
+
+it('«أيوه، الغيه» بتلغي رقمك', async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn().mockResolvedValue(undefined)
+  render(<MyBooking number={27} place="عيادة النخيل" onCancel={onCancel} />)
+
+  await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
+  await user.click(screen.getByRole('button', { name: 'أيوه، الغيه' }))
+
+  expect(await screen.findByText('حجزك رقم 27 اتلغى.')).toBeInTheDocument()
+  expect(onCancel.mock.calls).toEqual([[27]])
+})
+
+it('وقت الإلغاء: الزراير مقفولة، ودوستين بطلب واحد', async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn(() => new Promise<void>(() => {})) // سيرفر مبيردّش
+  render(<MyBooking number={27} place="عيادة النخيل" onCancel={onCancel} />)
+
+  await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
+  await user.dblClick(screen.getByRole('button', { name: 'أيوه، الغيه' }))
+
+  expect(onCancel).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole('button', { name: 'بنلغي…' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'لأ، سيبه' })).toBeDisabled()
+})
+
+it('الإلغاء فشل: الحجز لسه موجود، وتقدر تعيد', async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn().mockRejectedValueOnce(new Error('النت قطع')).mockResolvedValueOnce(undefined)
+  render(<MyBooking number={27} place="عيادة النخيل" onCancel={onCancel} />)
+
+  await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
+  await user.click(screen.getByRole('button', { name: 'أيوه، الغيه' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('حجزك لسه زي ما هو')
+  await user.click(screen.getByRole('button', { name: 'أيوه، الغيه' }))
+  expect(await screen.findByText('حجزك رقم 27 اتلغى.')).toBeInTheDocument()
+})
+~~~
+
+## الخطوات
+
+| الخطوة | الأحمر | أقل كود |
+|---|---|---|
+| ١. بيسأل الأول، و«سيبه» | [[Unable to find … role "button" and name "الغي الحجز"]] | [[isAsking]]، والسؤال، و«لأ، سيبه» |
+| ٢. «أيوه» بتلغي | [[… name "أيوه، الغيه"]] | [[status]] بدل [[isAsking]]، و [[await onCancel(number)]] |
+| ٣. دوستين بطلب واحد | [[expected "vi.fn()" to be called 1 times, but got 2 times]] | حالة [[sending]]، و [[disabled]] |
+| ٤. الفشل | [[Unable to find role="alert"]] | [[try]] و [[catch]]، وحالة [[failed]] |
+
+بعد الخطوة الأولى:
+
+~~~tsx src/MyBooking.tsx (بعد الخطوة ١)
+import { useState } from 'react'
+
+type MyBookingProps = { number: number; place: string; onCancel: (number: number) => Promise<void> }
+
+export default function MyBooking({ number, place }: MyBookingProps) {
+  const [isAsking, setIsAsking] = useState(false)
+
+  return (
+    <section className="booking">
+      <p>
+        رقم <b>{number}</b> في {place}
+      </p>
+      {!isAsking && (
+        <button className="button" onClick={() => setIsAsking(true)}>
+          الغي الحجز
+        </button>
+      )}
+      {isAsking && (
+        <div className="ask" role="group" aria-label="تأكيد الإلغاء">
+          <span>متأكد؟ رقمك هيروح لغيرك.</span>
+          <button className="button" onClick={() => setIsAsking(false)}>
+            لأ، سيبه
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+~~~
+
+~~~text npm test
+ ✓ «الغي الحجز» بيسأل الأول، ومش بيلغي
+ ✓ «لأ، سيبه» بترجّع كل حاجة زي ما كانت
+ × «أيوه، الغيه» بتلغي رقمك
+ × وقت الإلغاء: الزراير مقفولة، ودوستين بطلب واحد
+ × الإلغاء فشل: الحجز لسه موجود، وتقدر تعيد
+~~~
+
+وبعد التانية:
+
+~~~tsx src/MyBooking.tsx (بعد الخطوة ٢)
+import { useState } from 'react'
+
+type MyBookingProps = { number: number; place: string; onCancel: (number: number) => Promise<void> }
+type Status = 'booked' | 'asking' | 'canceled'
+
+export default function MyBooking({ number, place, onCancel }: MyBookingProps) {
+  const [status, setStatus] = useState<Status>('booked')
+
+  async function handleConfirm() {
+    await onCancel(number)
+    setStatus('canceled')
+  }
+
+  if (status === 'canceled') return <p role="status">حجزك رقم {number} اتلغى.</p>
+
+  return (
+    <section className="booking">
+      <p>
+        رقم <b>{number}</b> في {place}
+      </p>
+      {status === 'booked' && (
+        <button className="button" onClick={() => setStatus('asking')}>
+          الغي الحجز
+        </button>
+      )}
+      {status === 'asking' && (
+        <div className="ask" role="group" aria-label="تأكيد الإلغاء">
+          <span>متأكد؟ رقمك هيروح لغيرك.</span>
+          <button className="button strong" onClick={handleConfirm}>
+            أيوه، الغيه
+          </button>
+          <button className="button" onClick={() => setStatus('booked')}>
+            لأ، سيبه
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+~~~
+
+والتالتة والرابعة هما [[MyBooking.tsx]] اللي فوق.
+
+**ليه كده:**
+
+- **الأحمر قبل الأخضر بيثبت إن الاختبار بيسأل حاجة.** أول مرة كتبنا فيها اختبار «دوستين»، كان بـ [[mockResolvedValue]]، وطلع أخضر على كود من غير [[disabled]]: الرد جه فورًا، فالزرار اختفى قبل الدوسة التانية. لما بدأنا بالأحمر ومجاش، عرفنا إن الاختبار هو الغلط. بسيرفر مبيردّش بقى أحمر، وقال 2.
+- **كتابة الاختبار الأول بتسألك أسئلة التصميم بدري:** الفشل بيحصل فيه إيه؟ مين بيقفل الزرار؟ الإجابات بقت أسامي الاختبارات.
+- **[[status]] واحدة بـ ٥ قيم** بدل [[isAsking]] و [[isSending]] و [[hasFailed]]: مستحيل تبقى «بتتبعت» و«فشلت» سوا.
+
+**الغلطات اللي هتقابلك:** تكتب الخمس اختبارات مرة واحدة وتضيع بين ٥ رسايل: واحد في كل مرة ([[it.only]] بيشغّله لوحده، وشيلها بعدها). وتكتب كود زيادة عن اللي الاختبار طالبه: محدش بيختبره.
+
+**اتجرّب:** كل خطوة اتشغّلت على الاختبارات الخمسة: ٠ خضر، وبعدها ٢، وبعدها ٣، وبعدها ٥. و ٥ كسرات في الآخر كلها حمرا.` }
+      ],
       items: [
         {
           cmd: "Vitest + Testing Library",
