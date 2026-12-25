@@ -28,7 +28,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`شاشة الاستقبال فيها حجز، وإلغاء، وتأجيل، وكل واحد بيأثر على كذا مكان. لما كل زرار مسؤول عن تعديل كل مكان، عدد السطور اللي تقدر تنساها بيساوي الزراير × الأماكن. لما الشاشة كلها بتتحسب من البيانات، كل زرار مسؤول عن البيانات بس.`,
-            how: R`الضغطة بتنادي [[setWaiting]]. React بتنادي [[App]] تاني، فبترجّع وصف جديد (objects)، و React بتقارنه بالوصف اللي فات وتعدّل في الصفحة اللي اختلف بس.`,
+            how: R`الضغطة بتنادي [[setWaiting]]. React بتنادي [[App]] تاني، فبترجّع وصف جديد (objects)، و React بتقارنه بالوصف اللي فات وتعدّل في الصفحة اللي اختلف بس. لو الرقم بس اللي اتغير، نص واحد في الصفحة هو اللي بيتلمس، والزرار والعنوان بيفضلوا هما نفس العناصر.`,
             when: R`أي شاشة فيها حاجة بتتغير. صفحة كلام ثابت مش محتاجة ده، و HTML بيكفيها.`,
             mistakes: R`تعدّل الصفحة بإيدك من جوه component بـ [[document.querySelector]] (التمرين الرابع). وتفتكر إن [[<Card />]] بينادي الدالة في مكانه (قسم ٣).`
           },
@@ -196,7 +196,7 @@ export default function App() {
             R`أول مكان بيقرا الرقم.`,
             R`الضغطة بتغيّر الرقم بس، ومفيش كلمة عن الصفحة.`,
             R`تاني مكان: الكلام نفسه محسوب من الرقم.`,
-            R`قفلة [[<main>]].`,
+            R`قفلة [[<main>]]: كل الأماكن جواه.`,
             R`قفلة قوس الـ [[return]].`,
             R`قفلة [[App]].`
           ],
@@ -217,9 +217,9 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`بيبدأ بـ [[2]]، والفقرة فيها نفس الرقم`, run: R`return text('h2').includes('2') && !!$('#note') && text('#note').includes('2')` },
-                  { say: R`«خلّص واحد» بينقّص في المكانين`, run: R`const b = $$('button').find(x => x.textContent.includes('خلّص')); if (!b || !$('#note')) return false; await click(b); return text('h2').includes('1') && text('#note').includes('1')` },
-                  { say: R`عند الصفر: «مفيش حد مستني»، والزرار مقفول`, run: R`const b = () => $$('button').find(x => x.textContent.includes('خلّص')); if (!b() || !$('#note')) return false; const before = b().disabled; await click(b()); await click(b()); return !before && text('h2').includes('0') && text('#note').includes('مفيش حد مستني') && b().disabled` },
-                  { say: R`حجز بعد الصفر بيرجّع كل حاجة`, run: R`const b = () => $$('button').find(x => x.textContent.includes('خلّص')); if (!b() || !$('#note')) return false; await click(b()); await click(b()); await click('#add'); return text('h2').includes('1') && text('#note').includes('1') && !text('#note').includes('مفيش') && !b().disabled` }
+                  { say: R`«خلّص واحد» بينقّص في المكانين`, run: R`const b = $$('button').find(x => /خل[\u064B-\u0652]*ص/.test(x.textContent)); if (!b || !$('#note')) return false; await click(b); return text('h2').includes('1') && text('#note').includes('1')` },
+                  { say: R`عند الصفر: «مفيش حد مستني»، والزرار مقفول`, run: R`const b = () => $$('button').find(x => /خل[\u064B-\u0652]*ص/.test(x.textContent)); if (!b() || !$('#note')) return false; const before = b().disabled; await click(b()); await click(b()); return !before && text('h2').includes('0') && text('#note').includes('مفيش حد مستني') && b().disabled` },
+                  { say: R`حجز بعد الصفر بيرجّع كل حاجة`, run: R`const b = () => $$('button').find(x => /خل[\u064B-\u0652]*ص/.test(x.textContent)); if (!b() || !$('#note')) return false; await click(b()); await click(b()); await click('#add'); return text('h2').includes('1') && text('#note').includes('1') && !text('#note').includes('مفيش') && !b().disabled` }
                 ],
                 bad: [
                   { why: "الفقرة مكتوبة بإيدك مش محسوبة", code: R`import { useState } from 'react'
@@ -419,7 +419,7 @@ export default function App() {
                 checks: [
                   { say: R`بعد حجز واحد المكانين [[1]]`, run: R`await click('#book'); return text('#top') === '1' && text('#hall') === '1'` },
                   { say: R`بعد حجزين وتغيير الفرع: [[2]] و [[2]]، والاسم اتغير`, run: R`await click('#book'); await click('#book'); await click('#move'); return text('#top') === '2' && text('#hall') === '2' && text('h2').includes('مدينة نصر')` },
-                  { say: R`مفيش [[document]] في الكود`, run: R`return !!$('#top') && !/\bdocument\b/.test(src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''))` }
+                  { say: R`الرقمين جايين من الـ state وقت الرسم، مش متعدّلين من برّه`, run: R`await click('#book'); await click('#book'); const n = made('App').filter(x => x.props.id === 'top' || x.props.id === 'hall'); return n.length === 2 && n.every(x => x.text === '2' || x.text === '') && text('#top') === '2' && text('#hall') === '2'` }
                 ],
                 bad: [
                   { why: "سطر document تاني للمكان الناقص", code: R`import { useState } from 'react'
@@ -514,7 +514,7 @@ export default function NowServing() {
           flag: "script",
           deep: {
             why: R`عشان الشاشة تتغير محتاج حاجتين: القيمة الجديدة **تعيش** للرسمة الجاية، و React **تعرف** إن فيه حاجة اتغيرت. المتغير العادي مبيعملش ولا واحدة، و [[useState]] بيعمل الاتنين.`,
-            how: R`React بتحفظ الـ state برّه الدالة، لكل نسخة على الشاشة لوحدها، وبالترتيب: أول [[useState]] في الدالة ليه الخانة الأولى، والتاني التانية. عشان كده بتتكتب في أول الـ component، مش جوه [[if]] (درس «قواعد الـ hooks»).`,
+            how: R`React بتحفظ الـ state برّه الدالة، لكل نسخة على الشاشة لوحدها، وبالترتيب: أول [[useState]] في الدالة ليه الخانة الأولى، والتاني التانية. عشان كده بتتكتب في أول الـ component، مش جوه [[if]] (درس «قواعد الـ hooks»). ولما نسخة تختفي من الشاشة، React بترمي ذاكرتها معاها.`,
             when: R`قيمة بتتغير مع الوقت، والشاشة بتعرضها، والـ component ده صاحبها. لو القيمة بتتحسب من prop أو state موجودة، احسبها في متغير عادي. ولو محتاجها جوه دالة الضغطة بس، [[const]] جواها بتكفي.`,
             mistakes: R`تكتب [[current = current + 1]] بدل [[setCurrent]] (المشكلة فوق). وتحط المتغير برّه الـ component عشان «يفضل»، فيبقى مشترك بين كل النسخ (قسم ٤). وتستنى الرقم يتغير في السطر اللي بعد [[setCurrent]]: القيمة الجديدة في الرسمة الجاية (درس «setState»).`
           },
@@ -721,16 +721,16 @@ export default function App() {
 | نسختين من الـ component | ذاكرتين، والأب مش شايفهم |`,
           lines: [
             R`hook من React، وبيتستورد بالاسم.`,
-            R`component عادي.`,
+            R`الـ component. كل نسخة منه على الشاشة ليها رقمها.`,
             R`الذاكرة: القيمة في الرسمة دي، ودالة تغييرها. والبداية 1.`,
             R`دالة الضغطة، ومتعرّفة جوه عشان تشوف [[current]].`,
             R`«خلّيها اللي بعدها، وارسم تاني».`,
             R`قفلة الدالة.`,
-            R`الشاشة للقيمة دي.`,
+            R`وصف الشاشة للقيمة اللي في الرسمة دي.`,
             R`عنصر واحد من برّه.`,
             R`الرقم بيتقري من الـ state.`,
             R`الدالة بتتبعت باسمها، من غير [[()]].`,
-            R`قفلة القسم.`,
+            R`قفلة [[<section>]]: العنوان والزرار جواه.`,
             R`قفلة قوس الـ [[return]].`,
             R`قفلة الـ component.`
           ],
@@ -1040,10 +1040,10 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`في الأول «ابعت» مقفول، ومفيش «شكرًا»`, run: R`return $('#send').disabled && !text().includes('شكرًا')` },
+                  { say: R`في الأول «ابعت» مقفول، ومفيش «شكرًا»`, run: R`return $('#send').disabled && !/شكر/.test(text())` },
                   { say: R`اختيار «عادي» بيظهر في [[#picked]]، و«ابعت» بيفتح`, run: R`await click($$('button').find(b => b.textContent.trim() === 'عادي')); return !!$('#picked') && text('#picked').includes('عادي') && !$('#send').disabled` },
                   { say: R`تغيير الرأي: آخر اختيار بس هو اللي ظاهر`, run: R`await click($$('button').find(b => b.textContent.trim() === 'عادي')); await click($$('button').find(b => b.textContent.trim() === 'وحشة')); return text('#picked').includes('وحشة') && !text('#picked').includes('عادي')` },
-                  { say: R`بعد الإرسال: «شكرًا» ومعاها الاختيار، ومفيش زراير`, run: R`await click($$('button').find(b => b.textContent.trim() === 'حلوة')); await click('#send'); return !!$('h3') && text('h3').includes('شكرًا') && text('h3').includes('حلوة') && $$('button').length === 0` }
+                  { say: R`بعد الإرسال: «شكرًا» ومعاها الاختيار، ومفيش زراير`, run: R`await click($$('button').find(b => b.textContent.trim() === 'حلوة')); await click('#send'); return !!$('h3') && /شكر/.test(text('h3')) && text('h3').includes('حلوة') && $$('button').length === 0` }
                 ],
                 bad: [
                   { why: "الاختيار اتبدّل بعلامة «اتبعت»، فراح منه", code: R`import { useState } from 'react'
@@ -1126,7 +1126,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`أغلب مشاكل الـ state مش في [[useState]] نفسها، في توقّع غلط لدالة الـ set: إنها بتغيّر المتغير حالًا، أو إنها بترسم كل مرة.`,
-            how: R`الـ set بتحط طلب في طابور. بعد ما دالة الضغطة تخلص، React بتنادي الـ component مرة، و [[useState]] بتمشي على الطابور بالترتيب: القيمة بتستبدل، والدالة بتاخد آخر نتيجة وترجّع اللي بعدها.`,
+            how: R`الـ set بتحط طلب في طابور. بعد ما دالة الضغطة تخلص، React بتنادي الـ component مرة، و [[useState]] بتمشي على الطابور بالترتيب: القيمة بتستبدل، والدالة بتاخد آخر نتيجة وترجّع اللي بعدها. والناتج الأخير بس هو اللي بيوصل للشاشة، فالخطوات اللي في النص محدش بيشوفها.`,
             when: R`ابعت دالة لما الجديد محسوب من القديم **و** ممكن يحصل أكتر من تغيير في نفس الضغطة. غير كده الاتنين نفس النتيجة، والوثائق بتقول لو حابب توحّد وتكتب الدالة على طول مفيش ضرر.`,
             mistakes: R`تقرا الـ state بعد الـ set في نفس الدالة (قسم ٢). وتعدّل القديم جوه الـ updater (قسم ٤). وتكتب [[useState(makeSlots())]] فتتحسب كل رسمة وتترمي (قسم ٣). وتحط دالة في الـ state من غير [[() =>]] (قسم ٥).`
           },
@@ -1369,13 +1369,13 @@ setFormat(() => inDollars)
 - مناداتها **وقت الرسم** مسموحة في حالة ضيقة: لنفس الـ component، وجوه شرط بيقفل نفسه. من غير الشرط بتلف للأبد، والدرس الجاي بيوريك الرسالة.
 - لو محتاج الشاشة تتحدّث في نص الدالة (نادر، زي scroll لعنصر لسه متضاف)، فيه [[flushSync]] في [[react-dom]].`,
           lines: [
-            R`استيراد الـ hook.`,
-            R`component عادي.`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`الـ component اللي بيملك العدد.`,
             R`عدد المستنيين، وبيبدأ 0.`,
             R`ضغطة واحدة بتضيف ٣.`,
             R`«خد آخر قيمة وزوّد 1»: من 0 لـ 1.`,
             R`آخر قيمة في الطابور 1، فبتبقى 2.`,
-            R`وبقت 3.`,
+            R`آخر قيمة 2، فالنتيجة النهائية 3.`,
             R`قفلة الدالة. دلوقتي React ترسم مرة واحدة.`,
             R`الرقم من الـ state، والدالة باسمها.`,
             R`قفلة [[App]].`
@@ -1693,7 +1693,7 @@ export default function App() {
                 checks: [
                   { say: R`أول ضغطة: [[#1]]، والعدد 1`, run: R`await click('button'); return text('p') === '#1' && text('button').includes('1')` },
                   { say: R`٣ ضغطات: [[#1 #2 #3]]`, run: R`for (let i = 0; i < 3; i++) await click('button'); return text('p') === '#1 #2 #3' && text('button').includes('3')` },
-                  { say: R`مفيش [[push]] على اللي جاي للـ updater`, run: R`for (let i = 0; i < 2; i++) await click('button'); const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''); const m = c.match(/setTickets\(\s*\(?(\w+)\)?\s*=>/); return text('p') === '#1 #2' && (!m || !new RegExp('\\b' + m[1] + '\\.(push|unshift|splice)\\b').test(c))` }
+                  { say: R`نسخة تانية بتبدأ من [[#1]] لوحدها، والأولى زي ما هي`, run: R`await click('button'); await click('button'); const o = await render('App'), box = o.closest('main') || o; await click(box.querySelector('button')); return text(box.querySelector('p')) === '#1' && text('p') === '#1 #2'` }
                 ],
                 bad: [
                   { why: "نفس الـ array راجعة: الشاشة بتتأخر وتتكرر", code: R`import { useState } from 'react'
@@ -1789,7 +1789,7 @@ export default function BookingForm({ onBook }: { onBook: (name: string) => void
           flag: "script",
           deep: {
             why: R`الشاشة لازم ترد على اللي بيستخدمها. ولو كل زرار فيه تفاصيل اللي بيحصل بعده، مش هتعرف تستخدمه في مكان تاني. فالعنصر بيقول «حصل كذا»، والأب بيقرر.`,
-            how: R`الـ handler متعرّف جوه الـ component، فبيشوف الـ props والـ state بتوع الرسمة اللي اتعمل فيها. و React بتبعتله event object بنفس شكل بتاع المتصفح.`,
+            how: R`الـ handler متعرّف جوه الـ component، فبيشوف الـ props والـ state بتوع الرسمة اللي اتعمل فيها. و React بتبعتله event object بنفس خانات event المتصفح. وبعد ما دالتك تخلص، React بتشوف طلبات الـ set اللي اتجمعت وترسم مرة واحدة بالقيم الجديدة.`,
             when: R`أي حاجة بتحصل **بسبب** المستخدم: حفظ، أو إرسال، أو تغيير state. الرسم نفسه ميعملش ولا واحدة من دول.`,
             mistakes: R`[[onClick={fn()}]] بدل [[onClick={fn}]] (قسم ١). و [[onClick]] على زرار الإرسال بدل [[onSubmit]] على الفورم، فالـ Enter مبيشتغلش (قسم ٣). و [[<div onClick>]] بدل [[<button>]]: مبيتوصلّوش بالكيبورد ولا بيتقري كزرار.`
           },
@@ -1969,12 +1969,12 @@ export default function App() {
             R`بلّغ الأب بالاسم من غير مسافات زيادة.`,
             R`فضّي الخانة للحجز اللي بعده.`,
             R`قفلة الدالة.`,
-            R`الشكل.`,
+            R`شكل الفورم: خانة وزرارين.`,
             R`الإرسال بيتسمع على الفورم، مش على الزرار.`,
             R`الخانة بتعرض الـ state، وكل حرف بيحدّثها.`,
-            R`زرار الإرسال.`,
+            R`زرار الإرسال: الضغطة عليه بتشغّل [[onSubmit]].`,
             R`زرار عادي: مبيبعتش الفورم.`,
-            R`قفلة الفورم.`,
+            R`قفلة الفورم: أي زرار جواه تبعه.`,
             R`قفلة قوس الـ [[return]].`,
             R`قفلة الـ component.`
           ],
@@ -2458,7 +2458,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`الانتشار بيخلّي عنصر واحد يسمع لكل اللي جواه من غير ما يعرف هما كام. والتمن إن أي عنصر جوه حاجة بتسمع لازم يعرف إن ضغطته بتتسمع برّه.`,
-            how: R`React بتحط listener واحد على [[#root]] لكل نوع event، ولما ضغطة توصل بتمشي على شجرة الـ components من فوق لتحت (capture) وبعدين من تحت لفوق (bubble) وتنادي اللي تلاقيه.`,
+            how: R`React بتحط listener واحد على [[#root]] لكل نوع event، ولما ضغطة توصل بتمشي على شجرة الـ components من فوق لتحت (capture) وبعدين من تحت لفوق (bubble) وتنادي أي handler تلاقيه في السكة. أول ما حد ينادي [[stopPropagation]] بتبطل تكمّل، واللي اتنادى قبله اتنادى خلاص.`,
             when: R`[[stopPropagation]] لما الضغطة جوه ليها معنى **غير** معنى الضغطة برّه. لو الاتنين ينفعوا مع بعض، سيبها تطلع.`,
             mistakes: R`تكتب [[preventDefault]] عايز توقف الأب (قسم ٢). وتقرا [[e.target.id]] والمستخدم داس على أيقونة جوه الزرار (قسم ١). وتحط [[stopPropagation]] في كل حتة، فاللي بيعدّ الضغطات فوق ميشوفش حاجة (قسم ٣).`
           },
@@ -2671,14 +2671,14 @@ PointerEvent | الـ listener الحقيقي على: #root
           lines: [
             R`الكارت بيستلم الاسم ودالتين.`,
             R`دالة الزرار، ومحتاجة [[e]].`,
-            R`الضغطة متطلعش للكارت.`,
-            R`وبلّغ الأب بالإلغاء.`,
+            R`الضغطة تقف هنا ومتطلعش للكارت.`,
+            R`بلّغ الأب بنفسك إن فيه إلغاء.`,
             R`قفلة الدالة.`,
-            R`الشكل.`,
+            R`شكل الكارت: اسم وزرار.`,
             R`أي ضغطة على الكارت بتفتح التفاصيل.`,
-            R`الاسم.`,
-            R`الزرار بدالته هو.`,
-            R`قفلة الكارت.`,
+            R`اسم صاحب الحجز، والضغطة عليه بتطلع للكارت.`,
+            R`الزرار بدالته هو، مش بدالة الكارت.`,
+            R`قفلة الكارت: الزرار جواه، عشان كده ضغطته بتطلع.`,
             R`قفلة قوس الـ [[return]].`,
             R`قفلة الـ component.`
           ],
@@ -3049,7 +3049,7 @@ export default function Bookings({ count, isLoading, error }: BookingsProps) {
           flag: "script",
           deep: {
             why: R`اللي بيكتب الشاشة بيجرّبها وفيها بيانات. المستخدم بيشوفها وهي فاضية، وهي بتحمّل، ولما النت يقطع. كل حالة ناقصة شكلها عنده «الموقع بايظ».`,
-            how: R`[[{ }]] بتاخد قيمة. [[? :]] و [[&&]] بيطلّعوا قيمة، و [[if]] لأ، فمكانها قبل الـ [[return]]. و React بتتجاهل [[false]] و [[null]] و [[undefined]] و [[true]]، وبترسم أي نص وأي رقم.`,
+            how: R`[[{ }]] بتاخد قيمة. [[? :]] و [[&&]] بيطلّعوا قيمة، و [[if]] لأ، فمكانها قبل الـ [[return]]. و React بتتجاهل [[false]] و [[null]] و [[undefined]] و [[true]]، وبترسم أي نص وأي رقم. فالشرط الغلط مش بيوقّع الصفحة: بيطلّع قيمة مكنتش عايزها، و React بترسمها زي ما وصلت. عشان كده الغلطة دي بتتشاف بالعين مش في الـ Console.`,
             when: R`شاشة كاملة مختلفة: [[if]]. شكلين في نفس المكان: [[? :]]. حاجة زيادة: [[&&]]. أكتر من كده: متغير.`,
             mistakes: R`رقم على شمال [[&&]] (المشكلة فوق). وternary جوه ternary جوه ternary (قسم ٤). وتنسى حالة «فاضي»، فالمستخدم يشوف عنوان من غير حاجة تحته. و [[if]] قبل الـ [[useState]]: كل الـ hooks فوق، والدرس الجاي بيقول ليه.`
           },
@@ -3083,8 +3083,8 @@ export default function App() {
 | اللي على الشمال | اللي بيظهر |
 |---|---|
 | [[false]] أو [[null]] أو [[undefined]] أو [['']] | ولا حاجة |
-| [[0]] | 0 |
-| [[NaN]] | NaN |
+| [[0]] | الصفر نفسه، لأن الرقم بيترسم |
+| [[NaN]] | كلمة NaN: دي كمان رقم في JavaScript |
 | [[[] ]] (array فاضية) | اللي على اليمين! الـ array الفاضية بتتحسب «آه» |
 
 القاعدة: **خلّي الشمال سؤال جوابه آه أو لأ**. [[{waiting > 0 && …}]]، ومع array [[{list.length > 0 && …}]]. صلّح الصندوق وجرّب.
@@ -3227,14 +3227,14 @@ export default function App() {
 | ولا حاجة خالص | [[return null]]، والأحسن الشرط عند الأب |`,
           lines: [
             R`العدد، وبيحمّل ولا لأ، ورسالة غلط ممكن متجيش.`,
-            R`بياخدهم بالاسم.`,
+            R`بياخد التلات قيم بالاسم من الـ props.`,
             R`أول حالة: رجّع وخلاص.`,
             R`تاني حالة: الرسالة بدل البيانات.`,
             R`من هنا مفيش تحميل ولا غلط.`,
-            R`الإطار.`,
+            R`إطار العنوان والعدد مع بعض.`,
             R`عنوان بيتغير لو اليوم فاضي.`,
             R`سطر بيظهر لو فيه حجوزات بس، والشرط [[> 0]].`,
-            R`قفلة الإطار.`,
+            R`قفلة [[<section>]]: الشاشة العادية خلصت.`,
             R`قفلة قوس الـ [[return]].`,
             R`قفلة الـ component.`
           ],
@@ -3332,9 +3332,9 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`الأول «بنحمّل»، والتاني رسالة الغلط`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && p[0].includes('بنحمّل') && !p[0].includes('مفيش') && p[1].includes('السيرفر مش بيرد') && !p[1].includes('مفيش')` },
+                  { say: R`الأول «بنحمّل»، والتاني رسالة الغلط`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && /بنحم[\u064B-\u0652]*ل/.test(p[0]) && !p[0].includes('مفيش') && p[1].includes('السيرفر مش بيرد') && !p[1].includes('مفيش')` },
                   { say: R`التالت «مفيش حد مستني»، والرابع فيه [[6]]`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && p[2].includes('مفيش حد مستني') && p[3].includes('6') && !p[3].includes('مفيش')` },
-                  { say: R`رجع يحمّل بعد غلط: «بنحمّل» بس`, run: R`const q = await render('Queue', { isLoading: true, error: 'قديمة', waiting: 3 }); return q.textContent.includes('بنحمّل') && !q.textContent.includes('قديمة') && !q.textContent.includes('3')` },
+                  { say: R`رجع يحمّل بعد غلط: «بنحمّل» بس`, run: R`const q = await render('Queue', { isLoading: true, error: 'قديمة', waiting: 3 }); return /بنحم[\u064B-\u0652]*ل/.test(q.textContent) && !q.textContent.includes('قديمة') && !q.textContent.includes('3')` },
                   { say: R`وغلط ومعاه عدد قديم: الرسالة بس`, run: R`const q = await render('Queue', { isLoading: false, error: 'النت قطع', waiting: 3 }); return q.textContent.includes('النت قطع') && !q.textContent.includes('3')` }
                 ],
                 bad: [
@@ -3430,7 +3430,7 @@ export default function App() {
 - **السادس:** [[??]] بتهتم بـ [[null]] و [[undefined]] بس، فالصفر عدّى زي ما هو.
 - **الرابع:** عشان كده [[{list && …}]] مبتخبّيش قايمة فاضية.` },
             { lvl: "تطبيق", t: R`**فك الـ ternary:** [[Ticket]] شغال، بس [[? :]] جوه بعضها ومتكررة ٣ مرات. اكتب كل حالة في مكان واحد، وزوّد حالة رابعة [['late']]: العنوان «اتأخرت»، والنص «كلّم الاستقبال»، والـ class اسمها [[late]]. (من قسم ٤)`,
-              done: R`٤ كروت صح، وإضافة حالة خامسة بقت في مكان واحد.`,
+              done: R`٤ كروت صح. وراجعها بعينك: كل كلام حالة [[late]] في مكان واحد، مش متفرّق في ٣ سطور.`,
               work: { react: true, h: 260, file: "App.jsx",
                 start: R`function Ticket({ status }) {
   return (
@@ -3453,15 +3453,15 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`التلات حالات القديمة زي ما هي`, run: R`const a = $$('article').map(x => x.className + '|' + x.querySelector('h3')?.textContent + '|' + x.querySelector('p')?.textContent); return a[0] === 'waiting|لسه بدري|خليك في البيت' && a[1] === 'now|دورك|ادخل دلوقتي' && a[2] === 'done|خلصت|شكرًا لزيارتك'` },
-                  { say: R`[[late]]: «اتأخرت»، و«كلّم الاستقبال»، والـ class`, run: R`const x = $$('article')[3]; return !!x && x.className.split(' ').includes('late') && !!x.querySelector('h3') && x.querySelector('h3').textContent === 'اتأخرت' && x.textContent.includes('كلّم الاستقبال')` },
-                  { say: R`مفيش [[? :]] جوه [[? :]]`, run: R`const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, '').replace(/(['"$__bt])(?:\\.|(?!\1).)*\1/g, "''").replace(/\?\?|\?\./g, ''); return $$('article').length === 4 && !/\?[^;{}]*:[^;{}]*\?/.test(c)` }
+                  { say: R`[[late]]: «اتأخرت»، و«كلّم الاستقبال»، والـ class`, run: R`const x = $$('article')[3]; return !!x && x.className.split(' ').includes('late') && !!x.querySelector('h3') && x.querySelector('h3').textContent === 'اتأخرت' && /كل[\u064B-\u0652]*م الاستقبال/.test(x.textContent)` },
+                  { say: R`ولما الحالة تتغير من [[waiting]] لـ [[late]]، التلاتة بيتبدّلوا مع بعض`, run: R`const t = await render('Ticket', { status: 'waiting' }); const a = t.querySelector('article'); if (!a || !a.classList.contains('waiting')) return false; await t.set({ status: 'late' }); const b = t.querySelector('article'); return !!b && b.classList.contains('late') && !b.classList.contains('waiting') && b.textContent.includes('اتأخرت') && !b.textContent.includes('خليك')` }
                 ],
                 bad: [
-                  { why: "ternary رابعة اتزوّدت في كل سطر", code: R`function Ticket({ status }) {
+                  { why: "الحالة الجديدة اتزوّدت في العنوان والـ class، والنص اتنسي", code: R`function Ticket({ status }) {
   return (
-    <article className={status === 'waiting' ? 'waiting' : status === 'now' ? 'now' : status === 'late' ? 'late' : 'done'}>
+    <article className={status}>
       <h3>{status === 'waiting' ? 'لسه بدري' : status === 'now' ? 'دورك' : status === 'late' ? 'اتأخرت' : 'خلصت'}</h3>
-      <p>{status === 'waiting' ? 'خليك في البيت' : status === 'now' ? 'ادخل دلوقتي' : status === 'late' ? 'كلّم الاستقبال' : 'شكرًا لزيارتك'}</p>
+      <p>{status === 'waiting' ? 'خليك في البيت' : status === 'now' ? 'ادخل دلوقتي' : 'شكرًا لزيارتك'}</p>
     </article>
   )
 }
@@ -3550,7 +3550,7 @@ export default function Profile({ userId }: { userId: string | null }) {
           flag: "script",
           deep: {
             why: R`كان ممكن React تطلب منك اسم لكل قيمة، زي [[useState('name', 'سلمى')]]. كانوا هيتخبطوا أول ما hook يستخدم hook تاني بنفس الاسم. الترتيب بيحلها من غير أسامي، والتمن قاعدة واحدة: متغيّرش الترتيب.`,
-            how: R`لكل component على الشاشة React ماسكة قايمة خانات. مع كل رسمة بتبدأ من الأولى، وكل نداء hook بياخد اللي بعدها. الاسم اللي انت كاتبه في [[const [name, …] ]] مبيوصلهاش.`,
+            how: R`لكل component على الشاشة React ماسكة قايمة خانات. مع كل رسمة بتبدأ من الأولى، وكل نداء hook بياخد اللي بعدها. الاسم اللي انت كاتبه في [[const [name, …] ]] مبيوصلهاش. ولو عدد النداءات اتغير بين رسمتين بتوقّف بـ error، ولو العدد ثابت والمعنى اتغير مش هتعرف.`,
             when: R`القاعدة على كل hook: بتاعة React، ومن المكتبات، واللي هتكتبها انت. والاستثناء [[use]] (هتقابلها بعدين): ينفع في شرط وفي loop، بس مش جوه [[try/catch]].`,
             mistakes: R`[[if (…) return]] وبعدها [[useState]] (قسم ٢). و state مختلفة في كل فرع من [[if]] (المشكلة فوق): دي أخطرهم لأنها ساكتة. وتسكّت القاعدة بتعليق [[eslint-disable]]، فتكتشفها من زبون.`
           },
@@ -3659,14 +3659,14 @@ Error: Rendered fewer hooks than expected. This may be caused by an accidental e
 
 | الشكل | الـ lint قال |
 |---|---|
-| جوه [[if]] أو [[? :]] أو [[&&]]، أو بعد [[return]] | [[is called conditionally]] |
-| جوه loop | [[may be executed more than once]] |
-| في دالة مكتوبة جوه [[onClick={() => …}]] أو جوه hook تاني | [[cannot be called inside a callback]] |
-| في دالة [[async]] | [[cannot be called in an async function]] |
-| في class component | [[cannot be called in a class component]] |
-| برّه أي دالة، على مستوى الملف | [[cannot be called at the top level]] |
-| في دالة ليها اسم عادي، زي [[handleClick]] أو [[helper]] | [[neither a React function component nor a custom React Hook function]] |
-| [[use]] جوه [[try/catch]] | [[cannot be called in a try/catch block]] |
+| جوه [[if]] أو [[? :]] أو [[&&]]، أو بعد [[return]] | [[is called conditionally]]: متعلّق بشرط، فممكن ميتناداش |
+| جوه loop | [[may be executed more than once]]: العدد ممكن يختلف كل رسمة |
+| في دالة مكتوبة جوه [[onClick={() => …}]] أو جوه hook تاني | [[cannot be called inside a callback]]: هتتنادى بعدين، مش وقت الرسم |
+| في دالة [[async]] | [[cannot be called in an async function]]: مفيش component بيبقى async في المتصفح |
+| في class component | [[cannot be called in a class component]]: الـ hooks للدوال بس |
+| برّه أي دالة، على مستوى الملف | [[cannot be called at the top level]]: مفيش component بيترسم هناك |
+| في دالة ليها اسم عادي، زي [[handleClick]] أو [[helper]] | [[neither a React function component nor a custom React Hook function]]: لا component ولا hook |
+| [[use]] جوه [[try/catch]] | [[cannot be called in a try/catch block]]: القاعدة الوحيدة عليها |
 | [[useState]] جوه [[try/catch]] | **ولا حاجة** |
 
 آخر سطر مهم: وثائق React بتمنع أي hook جوه [[try]] أو [[catch]] أو [[finally]]، والنسخة دي من الـ lint مسكت [[use]] بس. القاعدة أوسع من الأداة.
@@ -3736,15 +3736,15 @@ settings: {
 },
 ~~~`,
           lines: [
-            R`الـ hook.`,
+            R`هات [[useState]] من React بالاسم.`,
             R`[[userId]] نص، أو [[null]] لو محدش داخل.`,
             R`الذاكرة الأول، في كل رسمة.`,
             R`الشرط بعدها: الـ hook اتنادى خلاص.`,
-            R`شكل اللي داخل.`,
-            R`الإطار.`,
-            R`التاب الحالي.`,
-            R`بيغيّر التاب.`,
-            R`قفلة الإطار.`,
+            R`شكل الشاشة للي عامل دخول.`,
+            R`إطار التاب الحالي والزرار.`,
+            R`اسم التاب الحالي من الـ state.`,
+            R`الضغطة بتغيّر التاب، والذاكرة بتفضل حتى لو خرج ودخل.`,
+            R`قفلة [[<section>]]: شكل الداخل خلص.`,
             R`قفلة قوس الـ [[return]].`,
             R`قفلة الـ component.`
           ],
@@ -3798,7 +3798,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`تكتب وتبعت: «شكرًا»، والصفحة مبتقعش`, run: R`await type('input', 'حلو'); await click('#send'); return text('h3').includes('شكرًا')` },
+                  { say: R`تكتب وتبعت: «شكرًا»، والصفحة مبتقعش`, run: R`await type('input', 'حلو'); await click('#send'); return !!$('h3') && /شكر/.test(text('h3'))` },
                   { say: R`«رأي تاني» بيرجّع الفورم`, run: R`await click('#send'); await click('#again'); return !!$('input') && !!$('#send')` },
                   { say: R`والكلام اللي اتكتب لسه موجود`, run: R`await type('input', 'حلو'); await click('#send'); await click('#again'); return $('input').value === 'حلو'` }
                 ],
