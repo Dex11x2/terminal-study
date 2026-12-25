@@ -20,7 +20,7 @@ MORE("react", [
           sol: R`**الشكل النهائي.** دوس في أي حتة فاضية، وجرّب الأسهم و Enter و M:
 
 ~~~react 470 App.tsx
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useState, type MouseEvent } from 'react'
 import { first } from './people'
 import './App.css'
 
@@ -49,9 +49,11 @@ export default function App() {
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
     if (el.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Enter' && e.repeat) return e.preventDefault()
+    if (e.key.startsWith('Arrow')) el.blur()
     if (e.key === 'ArrowDown') move(1)
     else if (e.key === 'ArrowUp') move(-1)
-    else if (e.key === 'Enter' && !e.repeat && !el.closest('button')) call()
+    else if (e.key === 'Enter' && !el.closest('button')) call()
     else if (e.code === 'KeyM' && !e.repeat) setIsMuted(!isMuted)
     else return
     e.preventDefault()
@@ -63,8 +65,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [])
 
+  function release(e: MouseEvent) {
+    if (e.detail > 0) (e.target as HTMLElement).closest('button')?.blur()
+  }
+
   return (
-    <main className="page">
+    <main className="page" onClick={release}>
       <h1>شاشة الاستقبال</h1>
       <p className="keys">
         <kbd>↑</kbd> <kbd>↓</kbd> اختار، <kbd>Enter</kbd> نادي، <kbd>M</kbd> الصوت
@@ -121,15 +127,16 @@ body { margin: 0; background: #fff; }
 
 **ليه كده:**
 
-- **[[onKey]] بـ [[useEffectEvent]]:** بتقرا المختار والقايمة والصوت من آخر رسمة، والـ array فاضية بصدق. من غيرها تكتب [[move]] و [[call]] و [[isMuted]] في الـ array، والـ listener يتبدّل كل رسمة. شغالة برضه، بس تلات دوال محتاجة [[useCallback]] عشان الـ lint يسكت.
+- **[[onKey]] بـ [[useEffectEvent]]:** بتقرا المختار والقايمة والصوت من آخر رسمة، والـ array فاضية بصدق. من غيرها تكتب [[move]] و [[call]] و [[isMuted]] في الـ array، والـ listener يتبدّل كل رسمة. شغالة برضه، بس [[move]] و [[call]] هيحتاجوا [[useCallback]] عشان الـ lint يسكت.
 - **[[move]] و [[call]] دوال عادية:** الزرار بيناديهم، و [[onKey]] بتناديهم. لو كانوا هما الـ Effect Event، الـ lint كان هيرفض الزرار.
 - **[[el.closest('input')]]:** اللي بيكتب ملاحظة مش بينادي حد. و Enter على زرار بتسيب الزرار يشتغل لوحده، وإلا هينادي اتنين.
-- **[[e.repeat]]:** إيد مسنودة على Enter متناديش الصالة كلها. و [[e.detail < 2]] نفس الحكاية للدوستين بالماوس.
+- **[[release]] و [[el.blur()]]:** الزرار اللي عليه المؤشر بياخد Enter قبل أي حد. من غيرهم: دوس على اسم بالماوس، انزل سهمين، و Enter. الاختيار بيرجع للاسم القديم، ومحدش بيتنادى. فدوسة الماوس ([[e.detail]] أكبر من صفر) بتسيب الزرار، والأسهم كمان. واللي ماشي بـ Tab و Enter مؤشره يفضل مكانه.
+- **[[e.repeat]]:** إيد مسنودة على Enter متناديش الصالة كلها، حتى والمؤشر على «نادي»: المتصفح بيعمل دوسة مع كل تكرار، و [[preventDefault]] بيوقفها. و [[e.detail < 2]] نفس الحكاية للدوستين بالماوس.
 - **[[e.code]] مع M:** الكيبورد لو عربي الحرف بيطلع «ة»، والمكان هو هو.
 
 **الغلطات اللي هتقابلك:** [[[]]] والدالة جوه الـ effect: كل Enter بتنادي على سلمى. وتخزّن المختار نفسه مش رقمه: ينادى ويخرج، وتفضل ماسكه.
 
-**اتجرّب** في Chrome مع StrictMode: أسهم، ونداء بصوت ومن غيره، وكتابة «mm» والأسهم و Enter جوه الملاحظة من غير ما حاجة تتحرك، و Enter والمؤشر على الزرار نادت واحد بس. فوق الأول وتحت الأخير الاختيار بيقف. وبعد كل ده listener واحد على [[window]]. وشكله على 320 و 390 و 1000.` },
+**اتجرّب** في Chrome مع StrictMode: أسهم، ونداء بصوت ومن غيره، وكتابة «mm» والأسهم و Enter جوه الملاحظة من غير ما حاجة تتحرك، و Enter والمؤشر على الزرار نادت واحد بس، حتى وهي مسنودة. ودوسة بالماوس على اسم أو على الصوت، وبعدها أسهم و Enter: نادت المختار. فوق الأول وتحت الأخير الاختيار بيقف. وبعد كل ده listener واحد على [[window]]. وشكله على 320 و 390 و 1000.` },
         { lvl: "صغير", dir: "smart-tip", t: R`بطاقة معلومة مبتخرجش برّه الشاشة`,
           what: R`زرار، ولما تدوسه بطاقة صغيرة جنبه. بتبدأ تحته، ولو مفيش مكان تطلع فوقه. ولو هتخرج من الجنب تتزق جوه. ومن أول لحظة في مكانها: من غير نطّة. وتتقفل بـ Escape، أو لما المؤشر يمشي. من درس «useLayoutEffect».`,
           done: R`٤ زراير في ٤ أركان، على شاشة كمبيوتر وعلى عرض 320: كل بطاقة كاملة، وجنب زرارها.`,
@@ -228,7 +235,7 @@ body { margin: 0; background: #fff; }
 - **effectين بسببين:** القياس [[useLayoutEffect]] عشان محدش يشوف المكان المبدئي. و Escape والـ resize اشتراكات عادية، فـ [[useEffect]].
 - **[[position: fixed]]** و [[getBoundingClientRect]] الاتنين بيعدّوا من طرف الشاشة، فالأرقام بتركب على طول.
 - **[[Math.max(GAP, Math.min(…))]]:** الأول متعدّيش اليمين، وبعدها متعدّيش الشمال. الترتيب ده بيخلّي أول الكلام باين على الشاشات الضيقة.
-- **[[&& above > 0]]:** لو مفيش مكان لا فوق ولا تحت، سيبها تحت: تقدر تنزل لها.
+- **[[&& above > 0]]:** لو مفيش مكان لا فوق ولا تحت، سيبها تحت: أولها على الأقل باين. كلام أطول من الشاشة مكانه صفحة أو dialog، مش بطاقة.
 - **الـ scroll بيقفلها:** مكانها محسوب مرة. [[true]] في الآخر عشان نسمع scroll أي صندوق جوه الصفحة.
 - **[[role="tooltip"]] و [[aria-describedby]]:** اللي بيسمع الصفحة بيسمع الكلام مع الزرار.
 
@@ -236,12 +243,10 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب** في Chrome: الأربع أركان على 760 و 390 و 320، يعني ١٢ فتحة. كلهم جوه الشاشة، وفي كل فتحة سجّلنا مكان واحد من أول فريم لآخر فريم. ودوسة على زرار تاني بتقفل الأول، وبعد Escape مفيش listener فاضل.` },
         { lvl: "متوسط", dir: "six-effects", t: R`٦ effects، وواحد بس محتاجينه`,
-          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
-          done: R`كل دوسة سطر «رسمة» واحد في الـ Console (من غير StrictMode)، ومفيش سطر فيه خدمة جديدة بسعر قديم.`,
-          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
-          sol: R`**البداية.** انسخ الأربع ملفات دول، واقفل الزرار. الحل بعد الخط.
+          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect».`,
+          ready: R`الفورم زي ما هو شغال، بالـ ٦ effects:
 
-~~~tsx البداية: App.tsx
+~~~tsx src/App.tsx
 import { useState } from 'react'
 import Booking from './Booking'
 import './App.css'
@@ -258,7 +263,7 @@ export default function App() {
 }
 ~~~
 
-~~~tsx البداية: Booking.tsx
+~~~tsx src/Booking.tsx
 import { useEffect, useState } from 'react'
 import { sendBooking, services } from './data'
 
@@ -334,7 +339,9 @@ export default function Booking({ onTotal }: { onTotal: (total: number) => void 
 }
 ~~~
 
-~~~ts البداية: data.ts
+الخدمات والمواعيد، والشكل. مش هتلمسهم:
+
+~~~ts src/data.ts
 export const services = [
   { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
   { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
@@ -348,7 +355,7 @@ export function sendBooking(text: string) {
 }
 ~~~
 
-~~~css البداية: App.css
+~~~css src/App.css
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -359,11 +366,10 @@ body { margin: 0; background: #fff; }
 .page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
 .page button { margin-inline-end: 6px; }
 .page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
-~~~
-
----
-
-**الشكل النهائي:**
+~~~`,
+          done: R`كل دوسة سطر «رسمة» واحد في الـ Console، ومفيش سطر فيه خدمة جديدة بسعر قديم. وإنت بتعدّ، شيل [[<StrictMode>]] من [[main.tsx]] ورجّعه بعدها، أو احسب كل سطرين بواحد.`,
+          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
+          sol: R`**الشكل النهائي.** اللي اتغير [[App.tsx]] و [[Booking.tsx]] بس:
 
 ~~~react 330 App.tsx
 import { useState } from 'react'
@@ -438,7 +444,7 @@ export default function Booking({ service, people, onAddPerson }: Props) {
     </section>
   )
 }
-//// data.ts
+//// data.ts helper
 export const services = [
   { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
   { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
@@ -450,7 +456,7 @@ export function sendBooking(text: string) {
   sent.push(text)
   console.log('POST', text)
 }
-//// App.css
+//// App.css helper
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -491,12 +497,10 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب:** دوستين على «احجز» طلب واحد. وقفل النت بيقفل الزرار، ورجوعه بيفتحه.` },
         { lvl: "متوسط", dir: "day-report", t: R`تقرير بـ ١٥٠٠ صف: قيس، وبعدها قرر`,
-          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. الكتابة في الملاحظة بتقطّع. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه. من دروس «useMemo و useCallback» و«React.memo». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
-          done: R`الرقم الأحمر مع كل حرف في الملاحظة تحت ٥ms. وجدول فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني.`,
-          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
-          sol: R`**البداية.** انسخ الأربع ملفات دول، واقفل الزرار. [[Meter.tsx]] هو اللي بيكتب الرقم الأحمر، والحل بعد الخط.
+          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. على موبايل ضعيف، الحرف في الملاحظة بيتأخر. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه، والرقم من نسخة الـ build. من دروس «useMemo و useCallback» و«React.memo».`,
+          ready: R`التقرير زي ما هو شغال، بطيء:
 
-~~~tsx البداية: App.tsx
+~~~tsx src/App.tsx
 import { useState } from 'react'
 import { bookings, tabs } from './bookings'
 import Meter from './Meter'
@@ -547,7 +551,9 @@ export default function App() {
 }
 ~~~
 
-~~~tsx البداية: Meter.tsx
+الرقم الأحمر، والحجوزات، والشكل. مش هتلمسهم:
+
+~~~tsx src/Meter.tsx
 import { Profiler, type ReactNode } from 'react'
 
 // آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
@@ -567,7 +573,7 @@ export default function Meter({ id, children }: { id: string; children: ReactNod
 }
 ~~~
 
-~~~ts البداية: bookings.ts
+~~~ts src/bookings.ts
 export type Booking = { id: number; name: string; branch: string; at: string; price: number }
 
 const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
@@ -583,7 +589,7 @@ export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
 }))
 ~~~
 
-~~~css البداية: App.css
+~~~css src/App.css
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -601,9 +607,25 @@ body { margin: 0; background: #fff; }
 .rows .picked { background: #fdf0cf; }
 ~~~
 
----
+وعشان الرقم الأحمر يشتغل في نسخة الـ build. [[Profiler]] واقف هناك، والسطر ده بيبدّل React بنسخة build فيها القياس. شيله لما تخلص:
 
-**الشكل النهائي.** اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم:
+~~~ts vite.config.ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: { alias: { 'react-dom/client': 'react-dom/profiling' } },
+})
+~~~
+
+~~~bash
+npm run build
+npm run preview
+~~~`,
+          done: R`جدول من نسخة الـ build فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني. والحرف في الملاحظة تحت ١ms. وقدام كل [[memo]] جملة: كانت بطيئة من الأول؟`,
+          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
+          sol: R`**الشكل النهائي.** اللي اتغير [[App.tsx]] بس. اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم (ده رقم نسخة التطوير، أكبر من الجدول تحت):
 
 ~~~react 480 App.tsx
 import { memo, useState } from 'react'
@@ -675,7 +697,7 @@ export default function App() {
     </main>
   )
 }
-//// Meter.tsx
+//// Meter.tsx helper
 import { Profiler, type ReactNode } from 'react'
 
 // آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
@@ -693,7 +715,7 @@ export default function Meter({ id, children }: { id: string; children: ReactNod
     </>
   )
 }
-//// bookings.ts
+//// bookings.ts helper
 export type Booking = { id: number; name: string; branch: string; at: string; price: number }
 
 const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
@@ -707,7 +729,7 @@ export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
   at: $__bt$__{8 + (i % 12)}:$__{i % 2 ? '30' : '00'}$__bt,
   price: 200 + ((i * 37) % 9) * 50,
 }))
-//// App.css
+//// App.css helper
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
 .page h1 { font-size: 26px; margin: 0 0 12px; }
@@ -731,25 +753,28 @@ body { margin: 0; background: #fff; }
 2. **قسنا تاني.** الكتابة اتحلّت، وفضل اختيار الصف.
 3. **[[Row]] في [[memo]]**، وبياخد [[isPicked]] مش [[pickedId]]، و [[setPickedId]] ثابتة من React. صفين بس بيترسموا.
 
-**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة. [[Note]] = الملاحظة نزلت لوحدها):
+**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة. [[Note]] = الملاحظة نزلت لوحدها، والصف بقى component):
 
-| ١٥٠٠ صف، ms | حرف | اختيار |
+| اختيار صف، ms | ٥٠٠ صف | ١٥٠٠ صف |
 |---|---|---|
-| قبل | ٥١ لـ ٦٣ | ٥٣ لـ ٦٧ |
-| [[Note]] | ١ | ٦٢ لـ ٧٣ |
-| ومعاها memo | ١ | ١٤ لـ ١٦ |
+| قبل | ٢ | ٧ |
+| [[Note]] | ٣ | ٩ |
+| ومعاها memo | ٠٫٥ | ١٫٢ |
 
-| ٥٠٠ صف، ms | حرف | اختيار |
+| نفسه، مبطّأ ٤ مرات | ٥٠٠ صف | ١٥٠٠ صف |
 |---|---|---|
-| قبل | ٢٢ لـ ٢٨ | ٢١ |
-| [[Note]] | ١ | ٢٦ لـ ٢٧ |
-| ومعاها memo | ١ | ٢١ لـ ٢٣ |
+| قبل | ١١ | ٢٥ |
+| [[Note]] | ١٩ | ٥٠ |
+| ومعاها memo | ٣ | ٨ |
 
-- أكبر مكسب جه من نقل state، ومن غير ولا hook.
-- **على ٥٠٠ صف memo مكسبتش حاجة تتحس.** الصف رخيص، ومقارنة ٥٠٠ مرة ليها تمن. على ١٥٠٠ بقت ٤ مرات أسرع. لو البرنامج مفيهوش «الكل»، كنا هنشيلها.
+والحرف في الملاحظة، على ١٥٠٠ صف: من ٨ms لـ ٠٫١، ومبطّأ من ٤٠ لـ ٠٫٧.
+
+- **أكبر مكسب جه من نقل state**، ومن غير ولا hook. memo معملتش حاجة للحرف بعدها.
+- **الاختيار بطّأ شوية بعد أول تغيير:** كل صف بقى component لوحده، ولسه بيترسموا كلهم. الـ component ليه تمن، و memo هي اللي بترجّعه.
+- **memo وفّرت ٤ لـ ٧ مرات في الحالتين.** بس السؤال مش «كام مرة أسرع»، السؤال «كان بطيء من الأول؟». اختيار من ٥٠٠ كان ٢ms، ومحدش بيحسها. اختيار من ١٥٠٠ على جهاز مبطّأ كان ٢٥ لـ ٥٠ms، ودي بتبان. لو البرنامج مفيهوش «الكل»، كنا هنسيبه من غيرها.
 - [[useMemo]] على الفلترة والجمع؟ ١٥٠٠ عنصر بأقل من ١ms. مش مكتوبة.
 
-الرقم الأحمر في الصفحة من نسخة التطوير، وبيتضاعف مع StrictMode، فهتلاقيه أكبر من الجدول. و [[Profiler]] مبيقيسش في الـ build؛ هناك استخدم تاب Performance.
+**ومتقررش من نسخة التطوير.** الرقم الأحمر في [[npm run dev]] أكبر كذا مرة، وبيتهز مع StrictMode. نفس الاختيار من ٥٠٠ عندنا: من ٨ لـ ١٤ms قبل، ومن ١٢ لـ ٢٣ms بعد memo. الهزة أكبر من الفرق، والرقم كان هيقولك إن memo بطّأته.
 
 **الغلطات اللي هتقابلك:** تبدأ بـ [[memo(Row)]] وتسيب الملاحظة فوق: الكتابة لسه بتعدّي على كل الصفوف تقارنها. وتبعت [[onPick={() => setPickedId(b.id)}]]: دالة جديدة لكل صف، والـ memo زينة.
 
@@ -803,12 +828,12 @@ export default function App() {
   )
 }
 //// questions.ts
-export type Place = 'handler' | 'render' | 'key' | 'layout' | 'effect'
+export type Place = 'handler' | 'render' | 'key' | 'layout' | 'effect' | 'none'
 
 export const questions: { text: string; hint: string; endsOn: boolean; place: Place }[] = [
   {
     text: 'سببه إن المستخدم عمل حاجة؟',
-    hint: 'دوسة، أو كتابة، أو إرسال فورم.',
+    hint: 'دوسة، أو إرسال فورم. (نتايج بتيجي مع كلمة البحث؟ لأ: سببها الكلمة المعروضة، حتى لو جت من الرابط.)',
     endsOn: true,
     place: 'handler',
   },
@@ -834,7 +859,7 @@ export const questions: { text: string; hint: string; endsOn: boolean; place: Pl
     text: 'فيه حاجة برّه React لازم تمشي مع الشاشة؟',
     hint: 'خط سيرفر، أو timer، أو window، أو مكتبة.',
     endsOn: false,
-    place: 'render',
+    place: 'none',
   },
 ]
 
@@ -844,6 +869,10 @@ export const places: Record<Place, { title: string; text: string }> = {
   key: { title: 'key على الـ component', text: 'component جديد بـ state فاضية، من أول رسمة.' },
   layout: { title: 'useLayoutEffect', text: 'قياس و set، وخلاص. وجرّب CSS قبله.' },
   effect: { title: 'أيوه، useEffect', text: 'cleanup، و array صادقة. وقيمة بتتقرا بس؟ useEffectEvent.' },
+  none: {
+    title: 'غالبًا امسحه',
+    text: 'مفيش حاجة برّه React. effect بيغيّر state ورا state؟ اعمل كل الـ set في الدوسة. مش حالك؟ ارجع للسؤال الأول.',
+  },
 }
 //// App.css
 body { margin: 0; background: #fff; }
@@ -863,7 +892,8 @@ body { margin: 0; background: #fff; }
 **ليه كده:**
 
 - **state واحدة: [[answers]].** السؤال الحالي عددها، والنتيجة أول إجابة بتحسم. الاتنين محسوبين، فـ «رجوع» سطر واحد: شيل آخر إجابة.
-- **[[endsOn]] مع كل سؤال:** الأربعة الأولانيين «أيوه» بتحسمهم. والأخير بالعكس: «لأ» يعني مش محتاج effect، غالبًا حساب.
+- **[[endsOn]] مع كل سؤال:** الأربعة الأولانيين «أيوه» بتحسمهم. والأخير بالعكس: «لأ» يعني مفيش effect، ونتيجته لوحده: «غالبًا امسحه». متبعتوش لـ «وقت الرسم»، هو لسه قايل لأ عليها.
+- **نتايج البحث مكتوبة في أول سؤال:** حد كتب، فتقول «handler»، وده غلط. سببها الكلمة المعروضة، فهي effect بـ cleanup.
 - **الترتيب مقصود:** الدوسة الأول، لأنها أكتر سبب بيتكتب effect بالغلط. و effect في الآخر، لأنه اللي بيفضل لما الباقي ميركبش.
 - **[[role="status"]]** على النتيجة، عشان اللي بيسمع الصفحة يعرف إنها وصلت.
 
@@ -898,7 +928,7 @@ export default function Bookings() {
   return (
     <main>
       <input aria-label="دوّر" value={query} onChange={e => setQuery(e.target.value)} />
-      <button onClick={() => handlePick(found[0].id)}>علّم الأول</button>
+      <button disabled={found.length === 0} onClick={() => handlePick(found[0].id)}>علّم الأول</button>
       <p>{found.length} حجز، متعلّم {picked.length}</p>
     </main>
   )
@@ -984,6 +1014,8 @@ const found = useMemo(
 
 زوّد [[useMemo]] في الـ [[import]]، وحطها في الصندوق، واكتب في الملاحظة تاني: الـ Console ساكت. اكتب في «دوّر»: الحساب رجع، لأن [[query]] اتغيرت.
 
+> دي **سرعة، مش وعد**: React ممكن ترمي المحفوظ وتحسب تاني. الكود لازم يطلع صح من غيرها، بس أبطأ. ونفس الكلام على [[useCallback]].
+
 ---
 
 ## ٢. يستاهل ولا لأ؟ قيس
@@ -992,8 +1024,8 @@ const found = useMemo(
 
 | | من غير useMemo | معاها |
 |---|---|---|
-| ٥٠ ألف حجز | ١٩ لـ ٢٢ms | مبيتحسبش |
-| نفسهم، والمعالج مبطّأ ٤ مرات | ٩٠ لـ ١١٠ms | مبيتحسبش |
+| ٥٠ ألف حجز | ١٥ لـ ٢٣ms | مبيتحسبش |
+| نفسهم، والمعالج مبطّأ ٤ مرات | ٨٠ لـ ١١٧ms | مبيتحسبش |
 | ٥٠ حجز | ٠ لـ ٠٫١ms | مكسبتش حاجة |
 
 رقمك هيبقى غير كده. اللي ثابت الفرق بين الصفوف: مع ٥٠، إنت زوّدت سطور على حاجة ببلاش.
@@ -1042,6 +1074,17 @@ The 'options' object makes the dependencies of useMemo Hook (at line 8) change o
 ~~~
 
 الحل الأول أبسط: اعمل الـ object جوه الدالة، والـ array تبقى [[[query]]]. ولو محتاجه برّه كمان، لفّه هو في [[useMemo]] لوحده، والاتنين يفضلوا ماسكين في بعض.
+
+### مين اللي بيتغير؟ قارن رسمتين
+
+الـ lint بيشوف اللي متعمل في نفس الـ component بس. لو القيمة جاية prop من الأب، هيسكت. ساعتها اطبع الـ array: [[console.log([query, options])]]، واعمل رسمة زيادة، وبقى عندك array من كل رسمة. في Console المتصفح كليك يمين على الأولى، [[Store as global variable]]، وبعدها التانية. وقارن خانة بخانة:
+
+~~~js
+Object.is(temp1[0], temp2[0]) // true
+Object.is(temp1[1], temp2[1]) // false
+~~~
+
+التانية [[false]]، يعني [[options]] هي السبب. وده نفس اللي React بتعمله.
 
 ### الحساب بيتعمل مرتين في التطوير
 
@@ -1127,7 +1170,7 @@ export default function App() {
 
 - [[useCallback(fn, deps)]] هي [[useMemo(() => fn, deps)]] مكتوبة أقصر: بتحفظ الدالة، ومبتناديهاش.
 - **دالة بتقرا الـ state عشان تحسب اللي بعدها؟** ابعت updater، والـ state تخرج من الـ array.
-- نسيت الـ array؟ دالة جديدة كل مرة، زي [[plain]].
+- نسيت الـ array؟ دالة جديدة كل مرة، زي [[plain]]. الـ array موجودة ولسه بتتجدد؟ قارن رسمتين، زي قسم ٣.
 
 ---
 
@@ -1159,7 +1202,9 @@ function Report({ branch }) {
   const total = useMemo(() => countAll(branch.days), [branch])
   return <li>{branch.name}: {total}</li>
 }
-// وفي الأب: branches.map(b => <Report key={b.id} branch={b} />)
+
+// الأب
+branches.map(b => <Report key={b.id} branch={b} />)
 ~~~
 
 كل صف بقى ليه المحفوظ بتاعه. ولو لفّيت [[Report]] كله في [[memo]]، مش محتاج [[useMemo]] جواه: الصف كله هيتخطى. ده الدرس الجاي.
@@ -1171,6 +1216,7 @@ function Report({ branch }) {
 - احسب وقت الرسم. تقيل بالقياس؟ [[useMemo]].
 - بيتعاد مع كل رسمة؟ فيه قيمة جديدة في الـ array.
 - [[useCallback]] مالهاش لازمة لو محدش بيقارن الدالة.
+- الاتنين للسرعة بس. شيلهم في خيالك: الكود لسه صح؟ يبقى مكانهم صح.
 
 ---
 
@@ -1178,7 +1224,9 @@ function Report({ branch }) {
 
 ### تحطهم في كل حتة؟
 
-الوثائق: مفيش ضرر كبير، وفيه فرق بتلفّ كل حاجة. التمن كود أصعب في القراية، وقيمة واحدة «جديدة دايمًا» بتضيّع الباقي. وغالبًا هتستغنى عنهم لو:
+مش عارف مين التقيل؟ React DevTools، تاب Profiler: سجّل وإنت بتكتب، واللي خد أطول وقت هو اللي يستاهل.
+
+وفيه فرق بتلفّ كل حاجة، والوثائق شايفة إن مفيش ضرر كبير. التمن كود أصعب في القراية، وقيمة واحدة «جديدة دايمًا» بتضيّع الباقي. وغالبًا هتستغنى عنهم لو:
 
 1. اللي بيلفّ غيره بياخده [[children]].
 2. الـ state قريبة من اللي محتاجها، مش في أول الشجرة.
@@ -1219,7 +1267,7 @@ function Report({ branch }) {
             R`من هنا لآخره اللي هيبان على الشاشة.`,
             R`عنصر واحد حوالين كل اللي جواه.`,
             R`كل حرف هنا بحث جديد.`,
-            R`رسمة من غير بحث.`,
+            R`واقف لو البحث ملقاش حد، والضغطة رسمة من غير بحث.`,
             R`الاتنين من نفس الرسمة.`,
             R`قفلة [[main]]، وهنا بينتهي اللي على الشاشة.`,
             R`قفلة الـ return.`,
@@ -1333,9 +1381,48 @@ export function search({ query, urgent }) {
                   { say: R`٦ حروف في الملاحظة: ولا بحث زيادة`, run: R`const { calls } = exports('bookings'), n = calls.length; await type($$('main input')[0], 'صيام٦'); return n > 0 && calls.length === n && $$('main input')[0].value === 'صيام٦'` },
                   { say: R`«دوّر» بتجيب المطابق`, run: R`await type('main input[type=search]', 'سلمى'); if ($$('main li').length !== 2) return false; await type('main input[type=search]', 'كريم'); return $$('main li').length === 1 && text('main li').includes('كريم')` },
                   { say: R`«مستعجل بس» رايح جاي`, run: R`await click('main input[type=checkbox]'); if ($$('main li').length !== 2) return false; await click('main input[type=checkbox]'); return $$('main li').length === 3` },
-                  { say: R`والناتج محسوب وقت الرسم: رسمة واحدة لكل تغيير`, run: R`const n = renders('App'); await click('main input[type=checkbox]'); return $$('main li').length === 2 && renders('App') === n + 1` }
+                  { say: R`والناتج محسوب وقت الرسم: رسمة واحدة لكل تغيير`, run: R`const n = renders('App'); await click('main input[type=checkbox]'); return $$('main li').length === 2 && renders('App') === n + 1` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
+                  { why: "بيحفظ بإيده في ref، وبيكتب فيه وقت الرسم", code: R`import { useRef, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const saved = useRef({})
+  const key = query + urgent
+  if (saved.current.key !== key) saved.current = { key, list: search({ query, urgent }) }
+  const found = saved.current.list
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}` },
                   { why: "array فاضية: البحث واقف", code: R`import { useMemo, useState } from 'react'
 import { search } from './bookings'
 
@@ -1611,7 +1698,7 @@ export function search({ query, urgent }) {
 - فيه حل تاني من غير ما تلمس الـ memo: الملاحظة في component لوحدها، فـ [[App]] مبتترسمش أصلًا. مقبول هنا.` },
             { lvl: "تطبيق", t: R`**«NaN جنيه»، واشتراك اتبعت من غير ما حد يدوس:** [[useMemo]] مرتين هنا، ومرة بترجّع [[undefined]]، ومرة بتبعت للسيرفر. صلّح الاتنين. (من قسم ٤)`,
               done: R`الصفحة بتفتح على 300 ومن غير ولا إرسال. أول دوسة: 240، وإرسال واحد.`,
-              work: { react: true, h: 160, file: "App.jsx",
+              work: { react: true, h: 160, file: "App.jsx", strict: true,
                 start: R`import { useMemo, useState } from 'react'
 import { saveVip } from './server'
 
@@ -1649,6 +1736,7 @@ export function saveVip(isVip) {
                   { say: R`ومع الاشتراك 240، ورايح جاي`, run: R`await click('main button'); if (!text('main h3').includes('240')) return false; await click('main button'); return text('main h3').includes('300')` },
                   { say: R`سعر تاني: 500 بيبقى 400`, run: R`const p = await render('Price', { price: 500 }); if (!text(p).includes('500')) return false; await click([...$$('button')].at(-1)); return $$('h3').at(-1).textContent.includes('400')` },
                   { say: R`الصفحة فتحت: مفيش إرسال`, run: R`const { saved } = exports('server'); return !!$('main h3') && saved.length === 0` },
+                  { say: R`الإرسال في نفس الدوسة، مش بعد الرسمة`, run: R`const { saved } = exports('server'); saved.length = 0; $('main button').click(); return saved.join() === 'true'` },
                   { say: R`كل دوسة إرسال واحد بالحالة الجديدة`, run: R`const { saved } = exports('server'); saved.length = 0; await click('main button'); if (saved.join() !== 'true') return false; await click('main button'); return saved.join() === 'true,false'` }
                 ],
                 bad: [
@@ -1701,6 +1789,74 @@ export default function Price({ price = 300 }) {
   useEffect(() => {
     saveVip(isVip)
   }, [isVip])
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}` },
+                  { why: "effect بيفوّت أول مرة بـ ref: الإرسال بعد الرسمة", code: R`import { useEffect, useMemo, useRef, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+  }
+
+  const isFirst = useRef(true)
+  useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false
+      return
+    }
+    saveVip(isVip)
+  }, [isVip])
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}` },
+                  { why: "الإرسال جوه الـ updater: مرتين في StrictMode", code: R`import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(old => {
+      saveVip(!old)
+      return !old
+    })
+  }
 
   return (
     <main>
@@ -1867,7 +2023,8 @@ export function saveVip(isVip) {
 
 - [[{ percent: … }]] بعد السهم كانت جسم دالة. [[return { … }]] صريحة بتقفل الباب ده.
 - الإرسال سببه الدوسة، فمكانه [[handleVip]]. و [[!isVip]] لأن [[isVip]] جوه الدالة لسه القديمة.
-- **الغلطة الشائعة:** تنقل الإرسال لـ [[useEffect]]. الصفحة هتبعت «مش مشترك» كل ما حد يفتحها.
+- **الغلطة الشائعة:** تنقل الإرسال لـ [[useEffect]]. الصفحة هتبعت «مش مشترك» كل ما حد يفتحها. ولو فوّت أول مرة بـ ref، الشغل برضه بقى مربوط بالرسمة مش بالدوسة، و [[<StrictMode>]] بيشغّل الـ effect مرتين فالتانية بتبعت.
+- **وغلطة أهدى:** [[saveVip]] جوه الـ updater. هناك حساب بس، و [[<StrictMode>]] بينفّذه مرتين.
 - والحساب هنا رقم صغير: [[const percent = isVip ? 20 : 0]] من غير [[useMemo]] أحسن حل.` },
             { lvl: "تطبيق", t: R`**الخط بيتقفل مع كل نداء:** [[Hall]] بتفتح خط بالدالة اللي [[App]] بيبعتها، والدالة جديدة كل رسمة. ثبّتها، ومتلمسش [[Hall]] ولا [[hall.js]]. (من قسم ٥)`,
               done: R`نداءات وملاحظات، ونفس الخط لسه مفتوح، ومفيش اسم ضاع.`,
@@ -1920,9 +2077,55 @@ export function call(name) {
                 checks: [
                   { say: R`ملاحظة من ٥ حروف: نفس الخط`, run: R`const { lines } = exports('hall'), id = lines[0]?.id; await type('main input', 'صيام8'); return lines.length === 1 && lines[0].id === id` },
                   { say: R`٣ نداءات بينهم رسمة: نفس الخط، والتلات أسامي`, run: R`const { lines, call } = exports('hall'), id = lines[0]?.id; for (const n of ['سلمى', 'كريم', 'هبة']) { call(n); if (!await until(() => text('main').includes(n))) return false } return lines.length === 1 && lines[0].id === id && ['سلمى', 'كريم', 'هبة'].every(n => text('main').includes(n))` },
-                  { say: R`نداءين في نفس اللحظة: الاتنين باينين`, run: R`const { call } = exports('hall'); call('منى'); call('سامي'); return await until(() => text('main').includes('منى') && text('main').includes('سامي'))` }
+                  { say: R`نداءين في نفس اللحظة: الاتنين باينين`, run: R`const { call } = exports('hall'); call('منى'); call('سامي'); return await until(() => text('main').includes('منى') && text('main').includes('سامي'))` },
+                  { say: R`Hall زي ما هي: دالة جديدة يعني خط جديد`, run: R`const { lines } = exports('hall'), f = () => {}, g = () => {}; const h = await render('Hall', { onCall: f }); const id = lines.at(-1).id; await h.set({ onCall: g }); return lines.length === 2 && lines.at(-1).id !== id && lines.at(-1).onCall === g` }
                 ],
                 bad: [
+                  { why: "فضّى الـ array جوه Hall وسكّت الـ lint", code: R`import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = name => {
+    setNames(old => [...old, name])
+  }
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}` },
                   { why: "names في الـ array: كل نداء خط جديد", code: R`import { useCallback, useEffect, useState } from 'react'
 import { openLine } from './hall'
 
@@ -2244,7 +2447,9 @@ export function call(name) {
 - الخطوتين لازم مع بعض: [[useCallback]] بتحفظ، والـ updater بيخلّي الـ array فاضية بصدق.
 - **الغلطة الأولى:** [[useCallback]] ومعاها [[[names]]]. الملاحظة اتحلّت، وكل نداء لسه بيقفل الخط.
 - **الغلطة التانية:** [[[]]] مع [[[...names, name]]]. الخط ثابت، وكل نداء بيمسح اللي قبله، لأن [[names]] فاضية من أول رسمة.
-- [[Hall]] بتقارن الدالة في الـ array بتاعتها. من غيرها [[useCallback]] مكانتش هتفرق.` },
+- **الغلطة التالتة:** تفضّي الـ array جوه [[Hall]] وتسكّت الـ lint. الخط ثابت على أول دالة شافها، وأي دالة جديدة مش هتوصله.
+- [[Hall]] بتقارن الدالة في الـ array بتاعتها. من غيرها [[useCallback]] مكانتش هتفرق.
+- ولو React رمت الدالة المحفوظة؟ الخط هيتقفل ويتفتح مرة، والأسامي سليمة. الكود صح من غيرها، بس أهدى بيها.` },
             { lvl: "تحدي", t: R`**ملاحظة بتعيد كل التقارير:** الجمع هنا سريع عشان التجربة، وفي الحقيقة سنة كاملة لكل فرع. الملاحظة متعيدش ولا تقرير، ويوم جديد لفرع يعيد تقرير الفرع ده بس. [[report.js]] زي ما هو. (من قسم ٧)`,
               done: R`الـ Console ساكت مع الملاحظة، وبيقول اسم فرع واحد مع كل «يوم جديد».`,
               work: { react: true, h: 220, file: "App.jsx",
@@ -2651,13 +2856,13 @@ export function timed(name, work) {
 }
 ~~~
 
-اللي طلع عندنا في كل حرف (نسخة التطوير والـ build زي بعض تقريبًا):
+اللي طلع عندنا في كل حرف (التطوير والـ build قريبين، لأن الحسابات دي JavaScript عادي مش React):
 
 | | أول رسمة | بعدها | القرار |
 |---|---|---|---|
 | وصلوا | ٠٫١ms | ٠ | سيبه |
-| أسامي | ٠٫٢ لـ ٠٫٣ms | ٠٫١ لـ ٠٫٤ms | سيبه |
-| مواعيد | حوالي ٢٢ms | ١٫١ لـ ١٫٩ms | على الحد |
+| أسامي | ٠٫٢ لـ ٠٫٣ms | ٠٫١ لـ ٠٫٣ms | سيبه |
+| مواعيد | ١٨ لـ ٢٥ms | ١٫٢ لـ ١٫٧ms | على الحد |
 
 - التالت مش أطول من التاني، وأبطأ منه بمرات. مش العدد بس: **إيه اللي بيتعمل** لكل عنصر.
 - ولو فيه مشكلة فيه، [[useMemo]] مش أول حل: الشاشة بتعرض ١٠ مواعيد، فاكتب الوقت للي ظاهر بس. وأول رسمة، اللي هي الأتقل، [[useMemo]] مبتلمسهاش.
@@ -2706,7 +2911,7 @@ export default function App() {
           try: R`امسح الـ Console ونادي هبة: كام صف اترسم؟ وبعدها بدّل [[isCurrent={p.id === currentId}]] بـ [[isCurrent={currentId}]]، ونادي حد تاني.`,
           flag: "script",
           deep: {
-            why: R`رسم component واحد رخيص. ألفين صف مع كل حرف مش رخيص، والكتابة بتقطّع مع إن ولا صف اتغير.`,
+            why: R`رسم component واحد رخيص. ألفين صف مع كل حرف مش رخيص: على موبايل ضعيف الحرف بيتأخر، مع إن ولا صف اتغير.`,
             how: R`React بتشيل مع الـ component الـ props بتاعة آخر رسمة والناتج اللي طلع منها. الأب اترسم؟ كل prop جديدة بتتقارن باللي قبلها بـ [[Object.is]]. كلهم زي ما هم: خد الناتج القديم، ومتناديش الدالة، ولا دوال ولاده. واحدة بس اختلفت، حتى لو object بنفس الكلام: ارسم عادي كإن [[memo]] مش موجودة.`,
             when: R`component تقيل بالقياس، وبيترسم كتير، والـ props بتاعته غالبًا زي ما هي. التلاتة مع بعض.`,
             mistakes: R`prop جديدة كل رسمة (قسم ٢). ودالة مقارنة ناسية الـ handler (قسم ٤). و memo على حاجة رخيصة (قسم ٥).`
@@ -2738,7 +2943,7 @@ export default function App() {
 }
 ~~~
 
-ولا صف خد [[note]]، والاتنين بيترسموا مع كل حرف، لأن الأب اترسم. مع صفين مش فارقة. مع ألفين، الكتابة بتقطّع (قسم ٥).
+ولا صف خد [[note]]، والاتنين بيترسموا مع كل حرف، لأن الأب اترسم. مع صفين مش فارقة. مع ألفين على موبايل ضعيف، الحرف بيتأخر (الأرقام في قسم ٥).
 
 ---
 
@@ -2756,6 +2961,8 @@ const Row = memo(function Row({ name, minutes }) {
 بدّل [[Row]] في الصندوق بده، واكتب تاني: الـ Console ساكت.
 
 [[memo]] بتاخد component وترجّع component بيقارن الـ props قبل ما يترسم. كل prop بـ [[Object.is]]: النص والرقم بقيمتهم، والـ object والدالة لازم يكونوا **هما هما**. وسيب للدالة اسم، عشان تلاقيها في React DevTools.
+
+ودي كمان **سرعة، مش وعد**: React ممكن ترسمه برضه، فالكود لازم يشتغل صح من غيرها.
 
 ---
 
@@ -2806,23 +3013,50 @@ export default function App() {
 
 ## ٣. memo بتوقف رسمة الأب بس
 
-لو الـ component نفسه عنده سبب، هيترسم. افتح «تفاصيل» لسلمى، وبعدها دوس «الصوت»:
+لو الـ component نفسه عنده سبب، هيترسم. وفيه سببين memo مبتمنعهمش.
 
-~~~react 190 App.jsx
-import { createContext, memo, useContext, useState } from 'react'
+### الـ state بتاعته
 
-const Sound = createContext(true)
+افتح «تفاصيل» لسلمى:
+
+~~~react 130 App.jsx
+import { memo, useState } from 'react'
 
 const Row = memo(function Row({ name }) {
   const [isOpen, setIsOpen] = useState(false)
-  const hasSound = useContext(Sound)
   console.log('رسم', name)
   return (
     <li>
-      {name} {hasSound ? 'بصوت' : 'ساكت'}{' '}
-      <button onClick={() => setIsOpen(!isOpen)}>تفاصيل</button> {isOpen && 'كشف أول'}
+      {name} <button onClick={() => setIsOpen(!isOpen)}>تفاصيل</button> {isOpen && 'كشف أول'}
     </li>
   )
+})
+
+export default function App() {
+  return (
+    <ul>
+      <Row name="سلمى" />
+      <Row name="كريم" />
+    </ul>
+  )
+}
+~~~
+
+سلمى بس اترسمت: الـ state جواها، و memo ملهاش دعوة بيها. وكريم اتخطّى.
+
+### context بيقراه
+
+الـ context قيمة بيعرضها component فوق، وأي حد تحته يقراها من غير ما تتبعت له prop. ليها درس لوحدها («useContext»)، وهنا يكفيك التلات سطور اللي عليهم تعليق. دوس «الصوت»:
+
+~~~react 160 App.jsx
+import { createContext, memo, useContext, useState } from 'react'
+
+const Sound = createContext(true) // القيمة المشتركة
+
+const Row = memo(function Row({ name }) {
+  const hasSound = useContext(Sound) // بيقراها
+  console.log('رسم', name)
+  return <li>{name} {hasSound ? 'بصوت' : 'ساكت'}</li>
 })
 
 export default function App() {
@@ -2831,7 +3065,7 @@ export default function App() {
   return (
     <main>
       <button onClick={() => setHasSound(!hasSound)}>الصوت</button>
-      <Sound value={hasSound}>
+      <Sound value={hasSound}>{/* بيعرضها للي جواه */}
         <ul>
           <Row name="سلمى" />
           <Row name="كريم" />
@@ -2842,13 +3076,7 @@ export default function App() {
 }
 ~~~
 
-### الـ state بتاعته
-
-«تفاصيل» رسمت سلمى بس: الـ state جواها، و memo ملهاش دعوة بيها. وكريم اتخطّى.
-
-### context بيقراه
-
-«الصوت» رسمت الاتنين مع إن [[name]] متغيرتش. الـ context قيمة بيعرضها حد فوق، واللي تحت يقراها من غير props (درس «useContext» بيشرحها). اللي بيقراها بيترسم لما تتغير، memo أو لأ.
+الاتنين اترسموا مع إن [[name]] متغيرتش. اللي بيقرا الـ context بيترسم لما قيمته تتغير، memo أو لأ.
 
 الـ context شايل حاجات كتير وإنت محتاج واحدة؟ اقراها في component صغير برّه، وابعتها prop لواحد ملفوف:
 
@@ -2964,11 +3192,13 @@ export function Table({ onCall }) {
 
 | | سرعة الجهاز | مبطّأ ٤ مرات |
 |---|---|---|
-| من غير memo | ٥٠ لـ ٢٣٠ms | ثانية لـ ثانيتين |
-| memo | أقل من ١ms | غالبًا تحت ١٥ms |
+| من غير memo | ٧ لـ ٢٥ms | ٢٥ لـ ١٤٥ms |
+| memo | أقل من ١ms | ٠٫٣ لـ ٥ms |
 | memo ودالة جديدة | زي الأول | زي الأول |
 
-رقمك هيبقى غير كده، والترتيب هو هو. الصف التالت دفع تمن المقارنة ورسم برضه. وعلى component بيترسم في أقل من ١ms، حتى memo الشغالة مش هتحس بيها.
+الصندوق نفسه هيقولك رقم أكبر بكتير: عندنا ٦٠ لـ ٢٤٠ms من غير memo. الصندوق و [[npm run dev]] شغالين بنسخة التطوير من React، وهي أبطأ. الترتيب بين التلاتة هو هو، بس **القرار خده من الـ build**.
+
+على جهاز سريع فرق ١٠ms محدش بيحسه. على موبايل ضعيف، ١٠٠ms مع كل حرف بتتحس. والصف التالت دفع تمن المقارنة ورسم برضه. وعلى component بيترسم في أقل من ١ms، حتى memo الشغالة مش هتحس بيها.
 
 ---
 
@@ -2981,7 +3211,7 @@ const table = useMemo(() => <Table onCall={call} />, [])
 return <main>{input}{table}</main>
 ~~~
 
-الـ JSX object. لو React لقت **نفس** الـ object اللي فات، مبترسمش اللي جواه. وده برضه سر [[children]] اللي شفته في «إمتى بيعيد الرسم». الفرق إن memo على الـ component بتشتغل في كل مكان بيتستخدم فيه.
+الـ JSX object. لو React لقت **نفس** الـ object اللي فات، مبترسمش اللي جواه. وده برضه سر [[children]] اللي شفته في «إمتى بيعيد الرسم». بس [[memo]] أريح في حاجتين: بتشتغل في كل مكان الـ component بيتستخدم فيه، وتقدر تعرضه جوه شرط أو [[map]]. إنما [[useMemo]] hook، فمينفعش تتكتب جوه [[if]] ولا بعد [[return]] بدري.
 
 ---
 
@@ -2989,7 +3219,8 @@ return <main>{input}{table}</main>
 
 - memo = كل الـ props هي هي؟ اتخطّاه.
 - واحدة جديدة كل رسمة بتلغيها. و state و context بيعدّوا منها.
-- قيس قبلها وبعدها.
+- قيس قبلها وبعدها، في نسخة الـ build.
+- للسرعة بس. باج بيختفي لما تحطها؟ الباج لسه موجود.
 
 ---
 
@@ -2997,14 +3228,14 @@ return <main>{input}{table}</main>
 
 ### تلفّ كل component؟
 
-زي [[useMemo]]: مفيش ضرر كبير، وتمنها كود أصعب. جرّب قبلها: الـ state تنزل عند اللي محتاجها، أو اللي بيلفّ ياخد [[children]] (الاتنين في «إمتى بيعيد الرسم»). وبعدها، اللي لسه تقيل وبيترسم بنفس الـ props لفّه. و React Compiler بتعمل زي memo لوحدها؛ ليها درس.
+زي [[useMemo]]: مفيش ضرر كبير، وتمنها كود أصعب. جرّب قبلها: الـ state تنزل عند اللي محتاجها، أو اللي بيلفّ ياخد [[children]] (الاتنين في «إمتى بيعيد الرسم»). وبعدها، اللي لسه تقيل وبيترسم بنفس الـ props لفّه. مش عارف مين التقيل؟ React DevTools، تاب Profiler: سجّل وإنت بتكتب، واللي خد أطول وقت ابدأ بيه. و React Compiler بتعمل زي memo لوحدها؛ ليها درس.
 
 ### [[memo(Component, arePropsEqual?)]]
 
 - [[Component]]: أي component. مبيتغيرش، وبيرجعلك واحد جديد.
 - [[arePropsEqual(old, next)]]: اختيارية. [[true]] = زي بعض، متترسمش.
 - نادي [[memo]] برّه أي component. جوّاه هتعمل نوع جديد كل رسمة، والـ state اللي تحت تضيع.
-- دي سرعة، مش ضمان: React ممكن ترسمه برضه، فالكود لازم يبقى صح من غيرها.`,
+- الناتج component تستخدمه مكان الأصلي، بنفس الـ props.`,
           lines: [
             R`هات التلاتة دول من React.`,
             R`الدالة ليها اسم، و memo حواليها.`,
@@ -3037,7 +3268,7 @@ return <main>{input}{table}</main>
             { lvl: "سريع", t: R`**مين هيترسم؟** ٦ كروت ملفوفين في [[memo]]، وكتبت حرف واحد في الملاحظة. اكتب الأسامي قبل ما تشغّل. (من قسم ٢)
 
 ~~~jsx App.jsx
-// برّه الـ component
+// برّه الدالة
 const today = new Date()
 
 // جوّاه
@@ -3093,8 +3324,8 @@ export default function App() {
 - «د» و «هـ» محفوظين، بس على [[note]]، وهي اللي بتتغير. الحفظ شغال، ومش بينفع هنا.
 
 **الغلطة الشائعة:** تشوف [[useMemo]] فتقول «ثابت». بص على الـ array الأول.` },
-            { lvl: "تطبيق", t: R`**القايمة ملفوفة ولسه بتترسم مع كل حرف في الملاحظة.** خلّيها تتخطّى، و«الكل» و«نادي» يفضلوا شغالين. [[names.js]] زي ما هو. (من قسم ٢)`,
-              done: R`الملاحظة مبترسمش [[List]]، و«الكل» بتجيب ٤، وكل اسم اتنادى باين.`,
+            { lvl: "تطبيق", t: R`**القايمة ملفوفة ولسه بتترسم مع كل حرف في الملاحظة، ومع كل «نادي».** خلّيها تتخطّى الاتنين، و«الكل» و«نادي» يفضلوا شغالين. [[names.js]] زي ما هو. (من قسم ٢)`,
+              done: R`ولا الملاحظة ولا «نادي» بيرسموا [[List]]. و«الكل» بتجيب ٤، وكل اسم اتنادى باين.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { memo, useState } from 'react'
 import { firstNames } from './names'
@@ -3140,9 +3371,177 @@ export function firstNames(limit) {
                   { say: R`٥ حروف في الملاحظة: القايمة مبتترسمش`, run: R`const { reads } = exports('names'), n = reads.length; await type('main input', 'صيام8'); return n > 0 && $('main input').value === 'صيام8' && reads.length === n` },
                   { say: R`«الكل» رايح جاي`, run: R`const b = () => $$('main button').find(x => /الكل|أول/.test(x.textContent)); if ($$('main li').length !== 2) return false; await click(b()); if ($$('main li').length !== 4) return false; await click(b()); return $$('main li').length === 2` },
                   { say: R`نادي ٣: كلهم باينين بالترتيب`, run: R`const l = $$('main li button'); await click(l[0]); await click($$('main li button')[1]); await click($$('main li button')[0]); return text('main p').replace(/[^\u0621-\u064a]+/g, ' ').includes('سلمى كريم سلمى')` },
-                  { say: R`والنداء نفسه مبيرسمهاش`, run: R`const { reads } = exports('names'), n = reads.length; await click($$('main li button')[1]); return text('main p').includes('كريم') && reads.length === n` }
+                  { say: R`والنداء نفسه مبيرسمهاش`, run: R`const { reads } = exports('names'), n = reads.length; await click($$('main li button')[1]); return text('main p').includes('كريم') && reads.length === n` },
+                  { say: R`كل اللي رايح لـ List هو هو بعد حرف`, run: R`const p = () => made('App').find(x => x.name === 'List')?.props || {}, a = p(); await type('main input', 'صيام'); const b = p(); return Object.keys(b).every(k => Object.is(a[k], b[k]))` },
+                  { say: R`نسختين من الصفحة: كل واحدة بنداءاتها`, run: R`const c = await render('App'); await click($$('main li button')[0]); await click(c.querySelectorAll('li button')[1]); const t = [...c.querySelectorAll('p')].at(-1).textContent; return t.includes('كريم') && !t.includes('سلمى')` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
+                  { why: "نزّل الملاحظة بس: «نادي» لسه بيرسم القايمة", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+function Note() {
+  const [note, setNote] = useState('')
+  return <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+}
+
+export default function App() {
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = name => setCalled(old => [...old, name])
+
+  return (
+    <main>
+      <Note />{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "المقارنة على limit وبس، ومعاها updater: شغالة دلوقتي وبتكدب", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+}, (a, b) => a.limit === b.limit)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = name => setCalled(old => [...old, name])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "آخر قايمة في ref بيتكتب وقت الرسم", code: R`import { memo, useCallback, useRef, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const latest = useRef(called)
+  latest.current = called
+  const handleCall = useCallback(name => {
+    setCalled([...latest.current, name])
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "النداءات في متغير برّه: النسختين بيشاركوها", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+const all = []
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    all.push(name)
+    setCalled([...all])
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
                   { why: "الدالة اتحلّت والـ object لأ", code: R`import { memo, useCallback, useState } from 'react'
 import { firstNames } from './names'
 
@@ -3474,7 +3873,9 @@ export function firstNames(limit) {
 - [[handleCall]] بـ updater، فالـ array فاضية بصدق، والدالة ثابتة حتى بعد النداء.
 - **الغلطة الأولى:** تحل واحدة وتسيب التانية. الناتج زي ما لو محلّتش حاجة.
 - **الغلطة التانية:** [[[called]]] في [[useCallback]]: الملاحظة اتحلّت، وكل نداء بيرسم القايمة.
-- **الغلطة التالتة:** تسكّتها بدالة مقارنة على [[limit]] بس. الزرار هيفضل شايل [[called]] القديمة.` },
+- **الغلطة التالتة:** تسكّتها بدالة مقارنة على [[limit]] بس. الزرار هيفضل شايل [[called]] القديمة. وحتى مع updater، المقارنة بتقول «مفيش جديد» والدالة جديدة: أول سطر تزوّده في [[handleCall]] هيبوّظها.
+- **الغلطة الرابعة:** [[latest.current = called]] وقت الرسم. الـ ref بيتكتب في effect أو handler (درس «useRef»)، والـ updater مش محتاجه أصلًا.
+- تنزيل الملاحظة في component لوحدها بيحل نصها بس: «نادي» لسه بيرسم [[App]] ومعاها القايمة.` },
             { lvl: "تطبيق", t: R`**اختيار واحد بيرسم الخمس صفوف.** خلّيه يرسم اتنين بس: اللي كان مختار، واللي اتختار. (من قسم ٢)`,
               done: R`أي اختيار: رسمتين بالظبط. والعلامة على المختار بس.`,
               work: { react: true, h: 200, file: "App.jsx",
@@ -3767,9 +4168,41 @@ export default function App() {
                   { say: R`نادي الاتنين: السطرين باينين`, run: R`const r = n => $$('main button').find(b => b.textContent.includes(n)); await click(r('سلمى')); await click(r('كريم')); return $$('main li').length === 2 && text('main ol').includes('سلمى') && text('main ol').includes('كريم')` },
                   { say: R`بدّل العيادة: النداء بالرقم الجديد`, run: R`const r = n => $$('main button').find(b => b.textContent.includes(n)); await click(r('عيادة')); await click(r('كريم')); if (!$$('main li').at(-1).textContent.includes('عيادة 2')) return false; await click(r('عيادة')); await click(r('سلمى')); return $$('main li').at(-1).textContent.includes('عيادة 1') && $$('main li').length === 2` },
                   { say: R`الملاحظة: ولا صف اترسم`, run: R`const n = renders('Row'); await type('main input', 'صيام'); return n > 0 && renders('Row') === n` },
-                  { say: R`بعد نداء كمان: الملاحظة ببلاش`, run: R`await click($$('main button').find(b => b.textContent.includes('سلمى'))); const n = renders('Row'); await type('main input', 'جاف'); return $$('main li').length === 1 && renders('Row') === n` }
+                  { say: R`بعد نداء كمان: الملاحظة ببلاش`, run: R`await click($$('main button').find(b => b.textContent.includes('سلمى'))); const n = renders('Row'); await type('main input', 'جاف'); return $$('main li').length === 1 && renders('Row') === n` },
+                  { say: R`الدالة اللي رايحة للصفين هي هي بعد حرف`, run: R`const p = () => made('App').filter(x => x.name === 'Row').map(x => x.props.onCall), a = p(); await type('main input', 'صيام'); return a.length === 2 && p().every((f, i) => f === a[i])` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
+                  { why: "المقارنة القديمة، والقيم في ref بيتكتب وقت الرسم", code: R`import { memo, useRef, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+}, (old, next) => old.name === next.name)
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const latest = useRef(room)
+  latest.current = room
+
+  function handleCall(name) {
+    setCalled(old => [...old, name + ' لعيادة ' + latest.current])
+  }
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}` },
                   { why: "شال المقارنة وبس: كل حرف بيرسم الصفين", code: R`import { memo, useCallback, useState } from 'react'
 
 const Row = memo(function Row({ name, onCall }) {
@@ -4004,6 +4437,7 @@ export function readDay() {
                   { say: R`«الفترة» بتغيّر العنوان`, run: R`await click($$('main button')[0]); return text('main p').includes('بالليل')` },
                   { say: R`آخر رقم اتغير: بيبان`, run: R`exports('day').day.points = [3, 5, 9]; await click($$('main button')[1]); const ok = $$('main p span').at(-1).textContent.includes('9'); exports('day').day.points = [3, 5, 2]; return ok` },
                   { say: R`نقطة زادت، ونقطة نقصت`, run: R`const { day } = exports('day'); day.points = [3, 5, 2, 1]; await click($$('main button')[1]); const a = $$('main p span').length; day.points = [3]; await click($$('main button')[1]); const b = $$('main p span').length; day.points = [3, 5, 2]; return a === 4 && b === 1` },
+                  { say: R`رقم في النص اتغير: بيبان`, run: R`const { day } = exports('day'); day.points = [3, 9, 2]; await click($$('main button')[1]); const ok = $$('main p span')[1].textContent.includes('9'); day.points = [3, 5, 2]; return ok` },
                   { say: R`ترتيب مختلف: بيبان`, run: R`const { day } = exports('day'); day.points = [5, 3, 2]; await click($$('main button')[1]); const ok = $$('main p span')[0].textContent.includes('5'); day.points = [3, 5, 2]; return ok` }
                 ],
                 bad: [
@@ -4084,6 +4518,43 @@ function samePoints(old, next) {
   return (
     old.title === next.title &&
     old.points.length === next.points.length
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}` },
+                  { why: "الطول وأول وآخر نقطة: النص مبيبانش", code: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.length === next.points.length &&
+    old.points[0] === next.points[0] &&
+    old.points.at(-1) === next.points.at(-1)
   )
 }
 
@@ -4293,6 +4764,7 @@ export function readDay() {
 - [[title]] الأول، وبعدها الطول، وبعدها الأرقام واحد واحد. الأرخص الأول.
 - **ليه الطول؟** [[every]] بتلفّ على القديمة بس. نقطة زادت في الجديدة مش هتتشاف.
 - **الغلطة الشائعة:** الدالة مقلوبة. هنا [[true]] معناها «زي بعض، متترسمش».
+- **وغلطة أهدى:** تقارن الطول وأول وآخر نقطة عشان أسرع. رقم في النص يتغير، والرسم واقف على القديم.
 - متنفعش مع آلاف النقط من غير قياس. ولو [[readDay]] في إيدك، خلّيها ترجّع نفس الـ array لما مفيش جديد، وامسح المقارنة.` },
             { lvl: "تحدي", t: R`**memo على جدول صغير:** في صندوق قسم ٥ غيّر [[length: 2000]] لـ [[length: 20]]، واكتب ١٠ حروف في كل شكل من التلاتة. اكتب الأرقام، وقرر: الجدول ده يستاهل؟ (من قسم ٥)`,
               done: R`٣ أرقام من جهازك، وقرار، وسبب من جملة.`,
@@ -4304,12 +4776,14 @@ const bookings = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: names[
 
 | | سرعة الجهاز | مبطّأ ٤ مرات |
 |---|---|---|
-| من غير memo | حوالي ٣ لـ ٤ms | حوالي ٢٠ms |
-| memo | أقل من ١ms | ١ لـ ١٤ms |
-| memo ودالة جديدة | حوالي ٣ لـ ٤ms | ٥ لـ ٣٥ms |
+| من غير memo | ٠٫٤ لـ ١٫١ms | ١٫٤ لـ ٤٫٤ms |
+| memo | ٠٫١ لـ ٠٫٥ms | ١ لـ ٣ms |
+| memo ودالة جديدة | ٠٫٣ لـ ٠٫٦ms | ٠٫٤ لـ ١٠ms |
 
-- **القرار: سيبه من غير memo.** ٣ms محدش بيحس بيها، والشاشة بترسم فريم كل ١٦ms تقريبًا. لو الصفحة لموبايلات ضعيفة وفيها كذا جدول زيه، الحساب يختلف، وده بالظبط ليه بتقيس.
-- المكسب بيكبر مع عدد الصفوف: ٢٠٠٠ صف كانوا ٥٠ لـ ٢٣٠ms.
+لو قست في الصندوق أو [[npm run dev]]، هتلاقي أرقام أكبر: دي نسخة التطوير.
+
+- **القرار: سيبه من غير memo.** ١ms محدش بيحس بيها، والشاشة بترسم فريم كل ١٦ms تقريبًا. وعلى المبطّأ الفرق بين الصفوف ضاع وسط الهزة.
+- المكسب بيكبر مع عدد الصفوف: ٢٠٠٠ صف كانوا ٧ لـ ٢٥ms، ومبطّأين لحد ١٤٥ms.
 - **الغلطة الشائعة:** تلفّ عشان «memo أسرع». أسرع في حاجة مكانتش بطيئة، ومع أول [[() =>]] في الـ props رجعت لنفس الرقم وفضل الكود الزيادة.` }
           ],
           sol: R`اتنين: سلمى (بقت مش متنادية) وهبة. ومع [[isCurrent={currentId}]] كل الصفوف خدت رقم جديد فالتلاتة اترسموا. وكمان كلهم بقوا بخط تقيل، لأن أي رقم غير صفر truthy.`,
@@ -4423,7 +4897,7 @@ const isDone = index === names.length
 Error: Calling setState synchronously within an effect can trigger cascading renders
 ~~~
 
-بتزعق لأي [[set]] بيتنفّذ **على طول** في الـ effect، حتى [[setLoading(true)]] قبل [[fetch]]. ومبتزعقش لو الـ [[set]] جوه رد السيرفر أو الـ timer، ولا لو القيمة اتقاست من [[ref.current]] (درس «useLayoutEffect»).
+بتزعق لأي [[set]] بيتنفّذ **على طول** في الـ effect، حتى [[setLoading(true)]] قبل [[fetch]]. ومبتزعقش لو الـ [[set]] مكتوب جوه [[.then]] أو [[setTimeout]] في الـ effect نفسه، ولا لو القيمة اتقاست من [[ref.current]] (درس «useLayoutEffect»). دالة [[async]] برّه الـ effect وهو بيناديها؟ هتزعق حتى لو الـ [[set]] بعد [[await]].
 
 ---
 
@@ -4484,6 +4958,8 @@ function handlePay() {
 
 واللي سببه فعلًا إن الصفحة ظهرت، زي تسجيل زيارة، يفضل effect.
 
+ونتايج بتتجاب من السيرفر مع كلمة البحث؟ effect برضه، مع إن حد كتب. الكلمة ممكن تيجي من الرابط أو زرار «رجوع» من غير ولا حرف، والنتايج لازم تطابق **الكلمة المعروضة**، مش الكتابة.
+
 ### زرارين ونفس الشغل
 
 «احجز» و«احجز وادفع» الاتنين بيطلّعوا رسالة «اتحجز». متراقبش [[isBooked]] بـ effect: لو الحجز محفوظ، الرسالة هتطلع مع كل فتحة للصفحة. اكتب دالة والاتنين ينادوها:
@@ -4493,8 +4969,12 @@ function book() {
   setIsBooked(true)
   showToast('اتحجز')
 }
-// احجز: onClick={book}
-// احجز وادفع: onClick={() => { book(); openPayment() }}
+
+// زرار «احجز وادفع»
+function bookAndPay() {
+  book()
+  openPayment()
+}
 ~~~
 
 ---
@@ -4581,9 +5061,31 @@ export default function App() {
 | يصفّر الـ state | [[key]] |
 | ينادي [[onChange]] | الـ handler اللي غيّر |
 | يغيّر [[document.title]] | من React 19: [[<title>]] في الـ JSX، في درس «title و meta» |
-| يقرا store أو حالة برّه React | [[useSyncExternalStore]]، ليها درس باسمها |
-| يجيب بيانات لصفحة ظهرت | effect بـ cleanup («race condition»)، أو مكتبة بيانات |
-| timer، خط سيرفر، listener على [[window]] | effect |`,
+| يتابع قيمة عايشة برّه React | [[useSyncExternalStore]]، تحت |
+| يجيب بيانات للي معروض: صفحة، أو كلمة بحث | effect بـ cleanup («race condition»)، أو مكتبة بيانات |
+| timer، خط سيرفر، listener على [[window]] | effect |
+
+### قيمة عايشة برّه React
+
+الجهاز متصل بالنت ولا لأ؟ المتصفح هو اللي عارف، وبيقول لما تتغير. بدل [[useState]] و effect بيسمع وينسخ:
+
+~~~jsx
+import { useSyncExternalStore } from 'react'
+
+function listen(onChange) {
+  window.addEventListener('online', onChange)
+  window.addEventListener('offline', onChange)
+  return () => {
+    window.removeEventListener('online', onChange)
+    window.removeEventListener('offline', onChange)
+  }
+}
+
+// في الصفحة نفسها
+const isOnline = useSyncExternalStore(listen, () => navigator.onLine)
+~~~
+
+الأولى بتسمع وترجّع cleanup، والتانية بتقرا القيمة دلوقتي. ليها درس باسمها: «useSyncExternalStore».`,
           lines: [
             R`هات [[useState]] بس: مفيش [[useEffect]] هنا.`,
             R`مواعيد، والفاضل في كل واحد.`,
@@ -4636,7 +5138,7 @@ export default function App() {
 **الغلطة الشائعة:** ٢ و ٦ شبه بعض: الاتنين بيبعتوا لسيرفر. اللي بيفرّقهم السبب، مش الشغل نفسه.` },
             { lvl: "تطبيق", t: R`**كارت أختام بـ effectين:** كل ٥ زيارات هدية، وبعد هديتين «عميل مميز». الزيارة الخامسة بترسم ٣ مرات. امسح الـ effects الاتنين. (من قسم ١ و ٢)`,
               done: R`كل زيارة رسمة واحدة، ومفيش لحظة «5 من 5».`,
-              work: { react: true, h: 230, file: "Card.jsx",
+              work: { react: true, h: 230, file: "Card.jsx", strict: true,
                 start: R`import { useEffect, useState } from 'react'
 
 export default function Card({ size = 5 }) {
@@ -4736,6 +5238,30 @@ export default function Card({ size = 5 }) {
     setStamps(0)
     setGifts(gifts + 1)
     if (gifts >= 2) setIsVip(true)
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}` },
+                  { why: "الهدية جوه الـ updater بتاع الأختام: هديتين في StrictMode", code: R`import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    setStamps(old => {
+      if (old + 1 < size) return old + 1
+      setGifts(g => g + 1)
+      return 0
+    })
   }
 
   return (
@@ -4853,6 +5379,7 @@ export default function Card({ size = 5 }) {
 - [[isVip]] بتتحسب من [[gifts]].
 - **الغلطة الأولى:** [[if (stamps < size)]] في الـ handler. [[stamps]] هناك لسه القديمة، فالخامسة اسمها [[stamps + 1]].
 - **الغلطة التانية:** [[isVip]] state وبتتغير في الـ handler بقراية [[gifts]] القديمة: العميل بيستنى هدية زيادة.
+- **الغلطة التالتة:** [[setGifts]] جوه الـ updater بتاع [[setStamps]]. الـ updater حساب بس، و [[<StrictMode>]] بينفّذه مرتين: هديتين لخمس زيارات.
 - وفيه حل أقصر: عدّ الزيارات بس، والأختام والهدايا بيتحسبوا منها.` },
             { lvl: "تطبيق", t: R`**رسالة «اتحجز» مع كل فتحة للصفحة، وحجز بيتبعت من غير دوسة.** الـ effect بيراقب [[isBooked]]. رجّع كل حاجة لمكانها، والزرارين يشتركوا في نفس الشغل. (من قسم ٣)`,
               done: R`الصفحة بتفتح من غير POST ولا رسالة. وتغيير الساعة لوحده مبيبعتش.`,
@@ -4901,6 +5428,7 @@ export function showToast(text) {
                   { say: R`الصفحة فتحت وفيها حجز قديم: ولا POST ولا رسالة`, run: R`const { sent, toasts } = exports('server'); return text('main p').includes('عندك حجز') && sent.length === 0 && toasts.length === 0` },
                   { say: R`«احجز»: طلب واحد ورسالة واحدة`, run: R`const { sent, toasts } = exports('server'); sent.length = toasts.length = 0; await click($$('main button')[0]); return sent.join() === '10:00' && toasts.length === 1` },
                   { say: R`غيّر الساعة: ولا طلب. وبعدها «احجز»: بالساعة الجديدة`, run: R`const { sent, toasts } = exports('server'); await click($$('main button')[0]); sent.length = toasts.length = 0; const s = $('main select'); await type(s, '11:00'); if (sent.length) return false; await click($$('main button')[0]); return sent.join() === '11:00'` },
+                  { say: R`الطلب والرسالة في نفس الدوسة`, run: R`const { sent, toasts } = exports('server'); sent.length = toasts.length = 0; $$('main button')[0].click(); return sent.length === 1 && toasts.length === 1` },
                   { say: R`«احجز وادفع»: طلب ورسالة وصفحة الدفع`, run: R`const { sent, toasts } = exports('server'); sent.length = toasts.length = 0; await click($$('main button')[1]); return sent.length === 1 && toasts.length === 1 && text('main p').includes('الدفع')` }
                 ],
                 bad: [
@@ -4925,6 +5453,58 @@ export default function App() {
 
   function book() {
     setIsBooked(true)
+  }
+
+  function handleBookAndPay() {
+    book()
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}` },
+                  { why: "عدّاد في state، و effect بيراقبه", code: R`import { useEffect, useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  const [presses, setPresses] = useState(0)
+  useEffect(() => {
+    if (presses === 0) return
+    post(hour)
+    showToast('اتحجز ' + hour)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presses])
+
+  function book() {
+    setIsBooked(true)
+    setPresses(presses + 1)
   }
 
   function handleBookAndPay() {
@@ -5239,7 +5819,8 @@ export function showToast(text) {
 
 - الطلب والرسالة سببهم الدوسة، فمكانهم [[book]]. والزرارين بينادوها.
 - **الغلطة الأولى:** [[useRef]] يفوّت أول مرة. في التطوير الـ effect بيشتغل مرتين فالتانية بتبعت، وتغيير الساعة لسه بيبعت حجز.
-- **الغلطة التانية:** تشيل [[hour]] من الـ array. اللي معاه حجز وداس «احجز» مبيحصلش حاجة: [[isBooked]] كانت [[true]] وفضلت [[true]].` },
+- **الغلطة التانية:** تشيل [[hour]] من الـ array. اللي معاه حجز وداس «احجز» مبيحصلش حاجة: [[isBooked]] كانت [[true]] وفضلت [[true]].
+- **الغلطة التالتة:** عدّاد دوسات في state و effect بيراقبه. ده handler متنكر في effect: رسمة زيادة، وسطر بيسكّت الـ lint، والإرسال لسه مربوط بالرسمة مش بالدوسة.` },
             { lvl: "تطبيق", t: R`**النجوم بتبلّغ الأب متأخر:** كل اختيار بيرسم [[Stars]] مرتين، والأب شايف «تقييمك 0» من غير ما حد يختار. (من قسم ٥)`,
               done: R`«لسه مقيّمتش» في الأول، وكل اختيار رسمة واحدة للاتنين.`,
               work: { react: true, h: 150, file: "App.jsx",
@@ -5498,7 +6079,7 @@ export default function App() {
 - **الغلطة التانية:** تنادي [[onChange]] جوه الـ updater. الـ updater حساب بس، وفي [[<StrictMode>]] بيتنفّذ مرتين.
 - **الغلطة التالتة:** تسيب الـ effect وتفوّت أول مرة بـ ref. «0» راحت، والرسمتين زي ما هم.` },
             { lvl: "تطبيق", t: R`**ملاحظة سلمى بتبان عند كريم لحظة.** شيل الـ effect. وحجم الخط يفضل زي ما هو لما تبدّل. (من قسم ٤)`,
-              done: R`كل شخص خانته فاضية من أول رسمة، والتبديل رسمة واحدة.`,
+              done: R`كل تبديل خانته فاضية من أول رسمة، حتى لو رجعت لنفس الشخص. والتبديل رسمة واحدة.`,
               work: { react: true, h: 190, file: "App.jsx",
                 start: R`import { useEffect, useState } from 'react'
 
@@ -5531,6 +6112,7 @@ export default function App() {
                   { say: R`التبديل: خانة فاضية`, run: R`await type('main input', 'صيام'); await click($$('main button')[1]); return text('main h3').includes('كريم') && $('main input').value === ''` },
                   { say: R`والتبديل رسمة واحدة: مفيش لحظة غلط`, run: R`await type('main input', 'صيام'); const n = renders('App'), k = renders('Note'); await click($$('main button')[1]); return renders('App') === n + 1 && renders('Note') <= k + 1 && $('main input').value === ''` },
                   { say: R`الخط الكبير بيفضل`, run: R`await click($$('main button')[2]); const f = $('main').style.fontSize; await click($$('main button')[1]); return f !== '16px' && $('main').style.fontSize === f` },
+                  { say: R`ارجع لسلمى: خانتها فاضية`, run: R`await type('main input', 'صيام'); await click($$('main button')[1]); await click($$('main button')[0]); return text('main h3').includes('سلمى') && $('main input').value === ''` },
                   { say: R`نفس الشخص تاني: كلامه ميضيعش`, run: R`await type('main input', 'صيام'); await click($$('main button')[0]); await click($$('main button')[2]); return $('main input').value === 'صيام'` }
                 ],
                 bad: [
@@ -5604,6 +6186,29 @@ export default function App() {
       <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
       <h3>{patient.name}</h3>
       <Note key={Math.random()} name={patient.name} />
+    </main>
+  )
+}` },
+                  { why: "خريطة ملاحظات: سلمى بترجع بكلامها", code: R`import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name, text, setText }) {
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [texts, setTexts] = useState({})
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note name={patient.name} text={texts[patientId] ?? ''} setText={t => setTexts({ ...texts, [patientId]: t })} />
     </main>
   )
 }` },
@@ -5711,7 +6316,8 @@ export default function App() {
 - الـ state نزلت جوه [[Note]]، و [[key]] خلّتها component جديد لكل شخص.
 - **الغلطة الأولى:** [[key]] على الصفحة كلها. الخانة فضيت، وحجم الخط رجع معاها.
 - **الغلطة التانية:** تنقل الـ effect جوه [[Note]]. نفس اللحظة الغلط، في ملف تاني.
-- **الغلطة التالتة:** [[key={Math.random()}]]: كل حرف بيعمل خانة جديدة.` },
+- **الغلطة التالتة:** [[key={Math.random()}]]: كل حرف بيعمل خانة جديدة.
+- [[texts[patientId]]] بتحل حاجة تانية: بتحفظ كلام كل واحد. ينفع لو ده المطلوب، وهنا المطلوب خانة فاضية.` },
             { lvl: "تحدي", t: R`**علاج واحد لحالتين مختلفتين:** حد حط علامة برّه الـ component لخط الصالة، وساب الإعدادات تتقرا مرتين. بدّل: كل واحدة خدت علاج التانية. (من قسم ٦)`,
               done: R`الإعدادات مرة واحدة مهما قفلت وفتحت. والصالة مقفولة يعني صفر خطوط، ومفتوحة يعني خط.`,
               work: { react: true, h: 150, file: "App.jsx", strict: true,
@@ -6433,9 +7039,149 @@ export function announce(text) {
                   { say: R`٣ دوسات: الشاشة ٣، والسماعة قالت التلاتة`, run: R`const { press, heard } = exports('wall'); for (let i = 0; i < 3; i++) { press(); await wait(20) } return text('main h3').includes('3') && heard.join() === '1 على عيادة 1,2 على عيادة 1,3 على عيادة 1'` },
                   { say: R`عيادة 2: السماعة بتقولها`, run: R`const { press, heard } = exports('wall'); await type('main select', 'عيادة 2'); press(); await wait(20); return heard.length === 1 && heard[0] === '1 على عيادة 2' && text('main h3').includes('1')` },
                   { say: R`تغيير العيادة لوحده: السماعة ساكتة`, run: R`const { press, heard } = exports('wall'); press(); await wait(20); const n = heard.length; await type('main select', 'عيادة 2'); return n > 0 && heard.length === n` },
-                  { say: R`listener واحد مهما دوست`, run: R`const { press, listeners } = exports('wall'); press(); await wait(20); press(); await wait(20); return listeners.length === 1` }
+                  { say: R`listener واحد مهما دوست`, run: R`const { press, listeners } = exports('wall'); press(); await wait(20); press(); await wait(20); return listeners.length === 1` },
+                  { say: R`شاشتين: كل واحدة بتعدّ لوحدها`, run: R`const { press, heard } = exports('wall'); await render('App'); press(); await wait(20); return heard.join() === '1 على عيادة 1,1 على عيادة 1'` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
+                  { say: R`مفيش سطر بيسكّت الـ lint`, run: R`return !/\/[*\/]\s*eslint-disable/.test(src)` }
                 ],
                 bad: [
+                  { why: "الـ array صح، وسطر التسكيت لسه مكانه", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = number + 1
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+    return () => stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [number, room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
+                  { why: "آخر قيم في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+  const latest = useRef(null)
+  latest.current = { number, room }
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = latest.current.number + 1
+      setNumber(next)
+      announce(next + ' على ' + latest.current.room)
+    })
+    return () => stop()
+  }, [])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
+                  { why: "الدور في متغير برّه الـ component: الشاشتين بيشاركوه", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+let turn = 0
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = ++turn
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+    return () => stop()
+  }, [room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
                   { why: "updater بس: الشاشة صح والسماعة واقفة", code: R`import { useEffect, useState } from 'react'
 import { announce, onPress, press } from './wall'
 
@@ -6802,7 +7548,8 @@ export function announce(text) {
 - الدالة بتقرا اتنين، فالاتنين في الـ array. تشيل listener وتحط واحد مع كل دوسة: رخيصة.
 - **الغلطة الأولى:** updater بس. الشاشة مشيت، والسماعة لسه بتقرا [[number]] من أول رسمة. الـ updater بيحل «احسب اللي بعدها»، مش «اقرا القيمة».
 - **الغلطة التانية:** السماعة جوه الـ updater. في [[<StrictMode>]] الـ updater بيتنفّذ مرتين، فالناس هتسمع كل رقم مرتين.
-- **الغلطة التالتة:** effect بيراقب الرقم ويعلن. غيّر العيادة لوحدها: السماعة هتنادي من غير ما حد يدوس.` },
+- **الغلطة التالتة:** effect بيراقب الرقم ويعلن. غيّر العيادة لوحدها: السماعة هتنادي من غير ما حد يدوس.
+- ومشهورة على النت: [[latest.current = number]] في جسم الـ component. الرسم حساب بس، والـ ref بيتكتب في effect أو handler (درس «useRef»).` },
             { lvl: "تطبيق", t: R`**حجزين، والشاشة فيها واحد.** دوس «احجز لسلمى» وبعدها على طول «احجز لكريم»، واستنى: الاتنين اتحفظوا في السيرفر، وواحد بس باين. (من قسم ٢ و ٤)`,
               done: R`الاتنين باينين، أيًا كان مين رد الأول. و«جاهز» لما الاتنين يخلصوا بس.`,
               work: { react: true, h: 190, file: "App.jsx",
@@ -7599,7 +8346,7 @@ useEffect(() => {
 
 ## ٣. القيمة اللي سببت الشغل ابعتها، ومتقراهاش
 
-بنرحّب بعد ثانيتين من الدخول. بدّل بسرعة لـ «ورد»، وبص على الرسالتين:
+بنرحّب بعد ثانيتين من الدخول. استنى أول رسالة، وبعدها دوس «ورد» و«النخيل» ورا بعض على طول:
 
 ~~~react 150 App.jsx
 import { useEffect, useEffectEvent, useState } from 'react'
@@ -7618,7 +8365,8 @@ export default function App() {
 
   return (
     <main>
-      <button onClick={() => setRoom('ورد')}>ادخل ورد</button>{' '}
+      <button onClick={() => setRoom('ورد')}>ورد</button>{' '}
+      <button onClick={() => setRoom('النخيل')}>النخيل</button>{' '}
       <button onClick={() => setStaff(staff + 1)}>موظف جه ({staff})</button>
       <h3>{room}</h3>
     </main>
@@ -7627,11 +8375,12 @@ export default function App() {
 ~~~
 
 ~~~text الـ Console
-دخلت النخيل، وإنت دلوقتي في ورد، وفيه 2 موظف
-دخلت ورد، وإنت دلوقتي في ورد، وفيه 2 موظف
+دخلت النخيل، وإنت دلوقتي في النخيل، وفيه 2 موظف
+دخلت ورد، وإنت دلوقتي في النخيل، وفيه 2 موظف
+دخلت النخيل، وإنت دلوقتي في النخيل، وفيه 2 موظف
 ~~~
 
-[[entered]] هي القيمة اللي الـ effect اشتغل عشانها. و [[room]] جوه الدالة آخر قيمة، ومش هي دايمًا. لو كتبت الأولى بـ [[room]]، كانت هتقول «دخلت ورد» مرتين. (الـ timer من غير cleanup هنا بقصد، عشان تشوف الاتنين.)
+بص على التانية. [[entered]] هي القيمة اللي الـ effect اشتغل عشانها: ورد. و [[room]] جوه الدالة آخر قيمة: النخيل. لو كتبت [[room]] مكان [[entered]]، دخولك لورد كان هيتسجل باسم النخيل. (الـ timer من غير cleanup هنا بقصد، عشان تشوف الاتنين.)
 
 - **سبب الشغل** (الفرع، رابط الصفحة) يفضل في الـ array، ويتبعت parameter.
 - **الباقي** (عدد الموظفين) يتقرا جوه الدالة.
@@ -7665,7 +8414,24 @@ export default function App() {
 
 ### listener مرة واحدة
 
-شات Enter اللي في «stale closure» بنفس الشكل: [[onKey]] بـ [[useEffectEvent]]، والـ listener بيتركّب مرة. هناك [[[room, text]]] كانت كفاية، لأن تبديل listener رخيص. ده بيلزم لما الإعادة بتخسّر: خط، أو timer، أو مكتبة تقيلة.
+شات Enter اللي في «stale closure» كان بيركّب listener جديد مع كل حرف. بالشكل ده بيتركّب مرة، ولسه شايف آخر [[room]] و [[text]]:
+
+~~~jsx
+const onKey = useEffectEvent(e => {
+  if (e.key !== 'Enter') return
+  console.log('راحت ' + room + ': «' + text + '»')
+})
+
+useEffect(() => {
+  const handleKey = e => onKey(e)
+  window.addEventListener('keydown', handleKey)
+  return () => window.removeEventListener('keydown', handleKey)
+}, [])
+~~~
+
+افتح أول صندوق هناك، وحطهم مكان الـ effect، وزوّد [[useEffectEvent]] في الـ [[import]]. وجرّب: ورد، وكلمة، و Enter.
+
+الـ event بيتبعت parameter، زي [[entered]] فوق. وهناك [[[room, text]]] كانت كفاية، لأن تبديل listener رخيص. ده بيلزم لما الإعادة بتخسّر: خط، أو timer، أو مكتبة تقيلة.
 
 ---
 
@@ -7707,7 +8473,7 @@ const onStart = useEffectEvent(() => connect(room, showMessage))
 useEffect(() => {
   const close = onStart()
   return () => close()
-}, []) // ✗ الـ lint ساكت، والخط واقف على النخيل
+}, []) // ✗ الخط واقف على النخيل
 ~~~
 
 الـ lint مبيشتكيش، والشاشة تقول «شات ورد» والرسايل من النخيل. ارجع لسؤال قسم ١: [[room]] بتعيد الشغل، فمكانها الـ effect والـ array.
@@ -7727,7 +8493,7 @@ useEffect(() => {
 ### [[useEffectEvent(callback)]]
 
 - بترجّع دالة بنفس الـ parameters. hook عادي: في أول الـ component.
-- بتتنادى من [[useEffect]] و [[useLayoutEffect]]، ومن timer أو listener اتعملوا جواه، ومن Effect Event تانية.
+- بتتنادى من أي effect ([[useEffect]] و [[useLayoutEffect]] و [[useInsertionEffect]])، ومن timer أو listener اتعملوا جواه، ومن Effect Event تانية.
 - متتبعتش لـ custom hook: الـ lint بيرفض. ابعت دالة عادية، والـ hook يلفّها جواه بـ [[useEffectEvent(fn)]].
 - مستقرة من React 19.2.
 
@@ -7831,9 +8597,114 @@ export function notify(text, sound, size) {
                   { say: R`كتم وتكبير: نفس الخط`, run: R`const { lines } = exports('chat'), id = lines[0].id, b = $$('main button'); await click(b[1]); await click(b[2]); return lines.length === 1 && lines[0].id === id && text('main').includes('شغّل')` },
                   { say: R`الرسالة اللي بعدهم: ساكت وبالحجم الجديد`, run: R`const { say, shown } = exports('chat'), b = $$('main button'); await click(b[1]); await click(b[2]); say('تمام'); const m = shown.at(-1); return !!m && m.sound === 'ساكت' && m.size > 16 && m.text.includes('تمام')` },
                   { say: R`غيّر الفرع: خط واحد، بالفرع الجديد`, run: R`const { lines, say, shown } = exports('chat'); await click($$('main button')[0]); say('أهلًا'); return lines.length === 1 && lines[0].room === 'ورد' && shown.at(-1).text.includes('ورد')` },
-                  { say: R`رسالة واحدة لكل مرة`, run: R`const { say, shown } = exports('chat'); await click($$('main button')[1]); const n = shown.length; say('واحد'); return shown.length === n + 1` }
+                  { say: R`رسالة واحدة لكل مرة`, run: R`const { say, shown } = exports('chat'); await click($$('main button')[1]); const n = shown.length; say('واحد'); return shown.length === n + 1` },
+                  { say: R`شاشتين: كل واحدة بالصوت بتاعها`, run: R`const { say, shown } = exports('chat'); await render('App'); await click($$('main button')[1]); say('أهلًا'); return shown.slice(-2).map(m => m.sound).sort().join() === 'بصوت,ساكت'` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
+                  { why: "آخر قيم في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const latest = useRef(null)
+  latest.current = { isMuted, size }
+
+  useEffect(() => {
+    const close = connect(room, text => {
+      notify(text, latest.current.isMuted ? 'ساكت' : 'بصوت', latest.current.size)
+    })
+    return () => close()
+  }, [room])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}` },
+                  { why: "الصوت في متغير برّه: الشاشتين بيشاركوه", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+const now = { isMuted: false }
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const onMessage = useEffectEvent(text => {
+    notify(text, now.isMuted ? 'ساكت' : 'بصوت', size)
+  })
+
+  useEffect(() => {
+    const close = connect(room, text => onMessage(text))
+    return () => close()
+  }, [room])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => { now.isMuted = !isMuted; setIsMuted(!isMuted) }}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}` },
                   { why: "شال القيمتين من الـ array: الكتم مبيشتغلش", code: R`import { useEffect, useState } from 'react'
 import { connect, notify, say } from './chat'
 
@@ -8194,10 +9065,11 @@ export function notify(text, sound, size) {
 - [[room]] بتقرر الخط مع مين. [[isMuted]] و [[size]] بيقرروا الرسالة شكلها إيه.
 - **الغلطة الأولى:** تشيلهم من الـ array بس. الخط ثابت، والكتم اتقفل على أول قيمة.
 - **الغلطة التانية:** تلفّ [[connect]] نفسها. الفرع اتغير في العنوان، والخط لسه مع القديم، والـ lint ساكت.
-- **الغلطة التالتة:** تكتب [[onMessage]] في الـ array. هي جديدة كل رسمة، فرجعت لنفس الباج بشكل أوحش.` },
+- **الغلطة التالتة:** تكتب [[onMessage]] في الـ array. هي جديدة كل رسمة، فرجعت لنفس الباج بشكل أوحش.
+- **الغلطة الرابعة:** [[latest.current = …]] في جسم الـ component. الرسم مبيكتبش في ref («useRef»). الطريقة القديمة بتكتبه جوه effect، ودي مقبولة هنا.` },
             { lvl: "تطبيق", t: R`**المسودة مبتتحفظش طول ما إنت بتكتب:** كل حرف بيبدأ الـ ٣ ثواني من الأول. خلّيها تحفظ كل ٣ ثواني بالظبط، بآخر كلام. (من قسم ٤)`,
               done: R`اكتب من غير توقف ٩ ثواني: ٣ مرات حفظ، وكل مرة باللي كان مكتوب ساعتها.`,
-              work: { react: true, h: 150, file: "App.jsx",
+              work: { react: true, h: 150, file: "App.jsx", strict: true,
                 start: R`import { useEffect, useState } from 'react'
 import { save } from './server'
 
@@ -8243,9 +9115,68 @@ try { await remount(); const { saved } = exports('server'); saved.length = 0; aw
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
-try { await remount(); const { saved } = exports('server'); await remount(); saved.length = 0; await pass(6100); return saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+try { await remount(); const { saved } = exports('server'); await unmount(); saved.length = 0; await pass(6100); return saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
+                  { why: "آخر كلام في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const latest = useRef(text)
+  latest.current = text
+
+  useEffect(() => {
+    const id = setInterval(() => save(latest.current), 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}` },
+                  { why: "الحفظ جوه الـ updater: مرتين في StrictMode", code: R`import { useEffect, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setText(now => {
+        save(now)
+        return now
+      })
+    }, 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}` },
                   { why: "array فاضية من غير Effect Event: بيحفظ الفاضي", code: R`import { useEffect, useEffectEvent, useState } from 'react'
 import { save } from './server'
 
@@ -8463,7 +9394,8 @@ export function save(text) {
 
 - الـ timer مبيتعلّقش بالكلام، فالـ array فاضية بصدق. و [[onSave]] بتلاقي آخر كلام ساعة ما تتنادى.
 - **الغلطة الأولى:** [[[]]] والـ timer بينادي [[save(text)]] على طول: بيحفظ مسودة فاضية كل ٣ ثواني، وممكن يمسح بيها الحقيقية.
-- **الغلطة التانية:** effect بيحفظ مع كل حرف. الكلام محفوظ، ومعاه طلب لكل حرف.` },
+- **الغلطة التانية:** effect بيحفظ مع كل حرف. الكلام محفوظ، ومعاه طلب لكل حرف.
+- **الغلطة التالتة:** [[setText(now => { save(now); return now })]]. بتوصل لآخر كلام فعلًا، بس الـ updater حساب بس، و [[<StrictMode>]] بيحفظ مرتين.` },
             { lvl: "تطبيق", t: R`**تقرير الزيارات بيكدب:** الزيارة بتتسجل بعد ثانيتين. ضيف للسلة: زيارة زيادة لنفس الصفحة. المطلوب: كل صفحة اتفتحت تتسجل مرة، باسمها هي، ومعاها آخر عدد في السلة. (من قسم ٣)`,
               done: R`بدّل الصفحتين بسرعة: زيارتين، كل واحدة باسمها.`,
               work: { react: true, h: 150, file: "App.jsx",
@@ -8509,9 +9441,40 @@ try { await remount(); const { visits } = exports('server'); await pass(2100); v
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
-try { await remount(); const { visits } = exports('server'); await pass(2100); visits.length = 0; await click($$('main button')[1]); await pass(500); await click($$('main button')[0]); await pass(2100); return visits.map(v => v.split(' ')[0]).join() === 'المواعيد,الخدمات' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+try { await remount(); const { visits } = exports('server'); await pass(2100); visits.length = 0; await click($$('main button')[1]); await pass(500); await click($$('main button')[0]); await pass(2100); return visits.map(v => v.split(' ')[0]).join() === 'المواعيد,الخدمات' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
+                  { why: "السلة في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const latest = useRef(cart)
+  latest.current = cart
+
+  useEffect(() => {
+    setTimeout(() => logVisit(page, latest.current), 2000)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}` },
                   { why: "بتقرا الصفحة جوه الـ Effect Event: مرتين نفس الاسم", code: R`import { useEffect, useEffectEvent, useState } from 'react'
 import { logVisit } from './server'
 
@@ -8945,7 +9908,7 @@ export function openLine(server, onName) {
 | الـ effect بيعمل شغلانتين؟ | effect لكل واحدة |
 | بيقرا الـ state عشان يحسب اللي بعدها؟ | updater |
 | بيقرا القيمة من غير ما يستاهل يتعاد؟ | [[useEffectEvent]] |
-| object أو دالة بيتعملوا كل رسمة؟ | جوه الـ effect، أو برّه الـ component، أو ابعت القيم |
+| object أو دالة بيتعملوا كل رسمة؟ | جوه الـ effect، أو برّه الـ component. جايين من الأب؟ خد القيم منهم (قسم ٣) |
 
 طبّقهم على الصندوق، واحدة واحدة:
 
@@ -8988,7 +9951,7 @@ effect يعمل [[set]]، فرسمة، فدالة جديدة، فـ effect تا�
 4. **الـ effect والزرار محتاجينها؟** [[useCallback]]، وهي في الـ array.
 
 ~~~jsx
-// ✗ load جديدة كل رسمة
+// ✗ دالة جديدة كل رسمة
 const load = () => getHours(branch).then(setHours)
 useEffect(() => { load() }, [load])
 
@@ -9002,9 +9965,24 @@ useEffect(() => {
 }, [branch])
 ~~~
 
-### الدالة جاية من الأب
+### object أو دالة جايين من الأب
 
-[[onCall]] عندنا arrow في [[App]]. ممكن تطلب من الأب [[useCallback]]، بس أول أب ينساها الخط يرجع يقفل. لو الابن بيناديها كرد على حاجة، [[useEffectEvent]] عندك جوه تحلها لأي أب.
+ممكن تطلب من الأب [[useMemo]] و [[useCallback]]، بس أول أب ينساهم الخط يرجع يقفل. حلها عندك، لأي أب:
+
+- **object:** خد القيم منه وقت الرسم، وابني واحد جديد جوه الـ effect:
+
+~~~jsx
+function Hall({ server }) {
+  const { branch, lang } = server
+
+  useEffect(() => {
+    const close = openLine({ branch, lang })
+    return () => close()
+  }, [branch, lang])
+~~~
+
+- **دالة بتحسب بس**، زي [[getServer()]]؟ ناديها وقت الرسم، وخد القيم من ناتجها بنفس الشكل: [[const { branch, lang } = getServer()]].
+- **دالة بترد على حاجة حصلت**، زي [[onCall]]؟ [[useEffectEvent]].
 
 ---
 
@@ -9013,7 +9991,7 @@ useEffect(() => {
 ~~~jsx
 useEffect(() => {
   sendWelcome(userId)
-}, []) // الـ lint: missing dependency 'userId'
+}, []) // ✗ missing dependency: 'userId'
 ~~~
 
 اكتب [[[userId]]]. لو مبيتغيرش، هيشتغل مرة برضه. ولو اتغير، غالبًا المستخدم الجديد محتاج ترحيب.
@@ -9131,7 +10109,7 @@ useEffect(() => {
 
 **الغلطة الشائعة:** تبدأ من الـ array («عايزها [[[]]]»). كل صف فوق بدأ من الكود، والـ array طلعت لوحدها.` },
             { lvl: "تطبيق", t: R`**الصفحة بتطلب المواعيد من غير ما تقف.** [[load]] محتاجها الـ effect وزرار «حدّث» الاتنين. وقّف اللفّة. [[server.js]] زي ما هو. (من قسم ٣)`,
-              done: R`طلب لما الصفحة تفتح، وطلب مع كل فرع جديد، وطلب مع كل «حدّث». والملاحظة: ولا طلب.`,
+              done: R`طلب لما الصفحة تفتح، وطلب مع كل فرع جديد، وطلب مع كل «حدّث». والملاحظة: ولا طلب. ومن غير [[eslint-disable]].`,
               work: { react: true, h: 180, file: "App.jsx",
                 start: R`import { useEffect, useState } from 'react'
 import { getHours } from './server'
@@ -9141,8 +10119,8 @@ export default function App() {
   const [note, setNote] = useState('')
   const [hours, setHours] = useState([])
 
-  const load = async () => {
-    setHours(await getHours(branch))
+  const load = () => {
+    getHours(branch).then(setHours)
   }
 
   useEffect(() => {
@@ -9173,9 +10151,84 @@ export async function getHours(branch) {
                   { say: R`الصفحة فتحت: طلب واحد، والمواعيد باينة`, run: R`const { calls } = exports('server'); await wait(60); return calls.length === 1 && text('main p').includes('10:00')` },
                   { say: R`ورد: طلب واحد كمان، ومواعيدها`, run: R`const { calls } = exports('server'); await wait(30); const n = calls.length; await click($$('main button')[0]); await wait(60); return calls.length === n + 1 && calls.at(-1) === 'ورد' && text('main p').includes('4:00') && !text('main p').includes('10:00')` },
                   { say: R`«حدّث»: طلب واحد بالفرع الحالي`, run: R`const { calls } = exports('server'); await click($$('main button')[0]); await wait(40); const n = calls.length; await click($$('main button')[1]); await wait(60); return calls.length === n + 1 && calls.at(-1) === 'ورد'` },
-                  { say: R`الملاحظة: ولا طلب`, run: R`const { calls } = exports('server'); await wait(30); const n = calls.length; await type('main input', 'جرد'); await wait(30); return calls.length === n` }
+                  { say: R`الملاحظة: ولا طلب`, run: R`const { calls } = exports('server'); await wait(30); const n = calls.length; await type('main input', 'جرد'); await wait(30); return calls.length === n` },
+                  { say: R`مفيش سطر بيسكّت الـ lint`, run: R`return !/\/[*\/]\s*eslint-disable/.test(src)` },
+                  { say: R`الزرار مش بينادي Effect Event`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''), names = [...code.matchAll(/const (\w+) = (?:React\.)?useEffectEvent\b/g)].map(m => m[1]); return !names.some(x => new RegExp('\\bon[A-Z]\\w*=\\{[^}]*\\b' + x + '\\b').test(code))` }
                 ],
                 bad: [
+                  { why: "load عادية، و [branch] بس، والـ lint متسكّت", code: R`import { useCallback, useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = () => {
+    getHours(branch).then(setHours)
+  }
+
+  useEffect(() => {
+    load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}` },
+                  { why: "load بقت Effect Event، والزرار بيناديها", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = useEffectEvent(() => {
+    getHours(branch).then(setHours)
+  })
+
+  useEffect(() => {
+    load()
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}` },
                   { why: "array فاضية: ورد مبتتطلبش", code: R`import { useCallback, useEffect, useState } from 'react'
 import { getHours } from './server'
 
@@ -9184,8 +10237,8 @@ export default function App() {
   const [note, setNote] = useState('')
   const [hours, setHours] = useState([])
 
-  const load = useCallback(async () => {
-    setHours(await getHours(branch))
+  const load = useCallback(() => {
+    getHours(branch).then(setHours)
   }, [branch])
 
   useEffect(() => {
@@ -9220,8 +10273,8 @@ export default function App() {
   const [note, setNote] = useState('')
   const [hours, setHours] = useState([])
 
-  const load = useCallback(async () => {
-    setHours(await getHours(branch))
+  const load = useCallback(() => {
+    getHours(branch).then(setHours)
   }, [])
 
   useEffect(() => {
@@ -9256,8 +10309,8 @@ export default function App() {
   const [note, setNote] = useState('')
   const [hours, setHours] = useState([])
 
-  const load = useCallback(async () => {
-    setHours(await getHours(branch))
+  const load = useCallback(() => {
+    getHours(branch).then(setHours)
   }, [branch, hours])
 
   useEffect(() => {
@@ -9292,8 +10345,8 @@ export default function App() {
   const [note, setNote] = useState('')
   const [hours, setHours] = useState([])
 
-  const load = useCallback(async () => {
-    setHours(await getHours(branch))
+  const load = useCallback(() => {
+    getHours(branch).then(setHours)
   }, [branch])
 
   return (
@@ -9355,6 +10408,41 @@ export async function getHours(branch) {
   console.log('GET', branch)
   return hours[branch]
 }`,
+                  R`import { useEffect, useEffectEvent, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = () => getHours(branch).then(setHours)
+  const onBranch = useEffectEvent(() => load())
+
+  useEffect(() => {
+    onBranch()
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}`,
                   R`import { useEffect, useState } from 'react'
 import { getHours } from './server'
 
@@ -9397,8 +10485,8 @@ export default function App() {
   const [note, setNote] = useState('')
   const [hours, setHours] = useState([])
 
-  const load = useCallback(async () => {
-    setHours(await getHours(branch))
+  const load = useCallback(() => {
+    getHours(branch).then(setHours)
   }, [branch])
 
   useEffect(() => {
@@ -9429,9 +10517,11 @@ export async function getHours(branch) {
 
 - اتنين محتاجين الدالة، فـ [[useCallback]] ليها لازمة: ثابتة طول ما الفرع ثابت.
 - لو الـ effect لوحده اللي محتاجها، انقلها جواه وخلاص.
+- ليه [[.then]] ومش [[async]] و [[await]]؟ الاتنين شغالين. بس دالة [[async]] برّه الـ effect قاعدة [[set-state-in-effect]] بتزعق عليها، لأنها مش بتشوف إن الـ [[set]] بعد [[await]].
 - هنا الرد سريع. في الحقيقة بدّل فرعين بسرعة، والرد القديم ممكن ييجي في الآخر: علاجها [[ignore]] في «race condition».
 - **الغلطة الأولى:** [[[]]] في الـ effect. اللفّة وقفت، وورد مبتجيبش مواعيدها.
-- **الغلطة التانية:** [[hours]] في array الـ [[useCallback]]. كل رد array جديدة، فدالة جديدة، فطلب جديد.` },
+- **الغلطة التانية:** [[hours]] في array الـ [[useCallback]]. كل رد array جديدة، فدالة جديدة، فطلب جديد.
+- **الغلطة التالتة:** [[load]] تبقى [[useEffectEvent]] والزرار يناديها. شغالة قدامك، والـ lint بيرفضها: الـ Effect Event بيتنادى من effect بس.` },
             { lvl: "تطبيق", t: R`**تقرير الزيارات زايد:** تغيير الفرع بيسجّل زيارة تانية لنفس الصفحة، وتغيير الصفحة بيقفل الخط. (من قسم ٢)`,
               done: R`الصفحة: زيارة بس. الفرع: خط بس.`,
               work: { react: true, h: 130, file: "App.jsx", strict: true,
@@ -9828,9 +10918,159 @@ export function call(name) {
                 checks: [
                   { say: R`٣ نداءات: نفس الخط، والعدد ٣، والأسامي كلها`, run: R`const { lines, call } = exports('hall'), id = lines[0].id; for (const n of ['سلمى', 'كريم', 'هبة']) { call(n); await wait(30) } return lines.length === 1 && lines[0].id === id && text('main h3').includes('3') && ['سلمى', 'كريم', 'هبة'].every(n => text('main p').includes(n))` },
                   { say: R`غيّر الفرع: خط جديد بيه`, run: R`const { lines } = exports('hall'), id = lines[0].id; await click('main button'); return lines.length === 1 && lines[0].id !== id && lines[0].branch === 'ورد' && lines[0].lang === 'ar'` },
+                  { say: R`أي أب بيبعت object ودالة جداد: نفس الخط، وآخر دالة`, run: R`const { lines, call } = exports('hall'), got = []; const h = await render('Hall', { server: { branch: 'خطوة', lang: 'ar' }, onCall: n => got.push('قديم ' + n) }); const id = lines.at(-1).id; await h.set({ server: { branch: 'خطوة', lang: 'ar' }, onCall: n => got.push(n) }); call('منى'); await wait(30); return lines.length === 2 && lines.at(-1).id === id && got.join() === 'منى'` },
+                  { say: R`اللغة اتغيرت: خط جديد بيها`, run: R`const { lines } = exports('hall'); const h = await render('Hall', { server: { branch: 'خطوة', lang: 'ar' }, onCall() {} }); await h.set({ server: { branch: 'خطوة', lang: 'en' }, onCall() {} }); return lines.length === 2 && lines.at(-1).lang === 'en'` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
                   { say: R`وبعد التغيير النداء لسه بيوصل`, run: R`const { call } = exports('hall'); await click('main button'); call('منى'); await wait(30); return text('main p').includes('منى') && text('main h3').includes('1')` }
                 ],
                 bad: [
+                  { why: "صلّح الأب، و Hall زي ما هي", code: R`import { useCallback, useEffect, useMemo, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    const close = openLine(server, name => {
+      setCount(c => c + 1)
+      onCall(name)
+    })
+    return () => close()
+  }, [server, onCall])
+
+  return <h3>صالة {server.branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+  const server = useMemo(() => ({ branch, lang: 'ar' }), [branch])
+  const handleCall = useCallback(name => setNames(old => [...old, name]), [])
+
+  return (
+    <main>
+      <Hall server={server} onCall={handleCall} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
+                  { why: "[branch] بس والـ lint متسكّت: اللغة ضاعت", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => onName(name))
+    return () => close()
+  }, [branch]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
+                  { why: "آخر دالة في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const latest = useRef(onCall)
+  latest.current = onCall
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => {
+      setCount(c => c + 1)
+      latest.current(name)
+    })
+    return () => close()
+  }, [branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
                   { why: "array فاضية: الفرع مبيتغيرش", code: R`import { useEffect, useEffectEvent, useState } from 'react'
 import { openLine } from './hall'
 
@@ -10242,10 +11482,11 @@ export function call(name) {
 - [[onCall]] رد على نداء، فـ [[useEffectEvent]].
 - جوه الـ Effect Event [[setCount(count + 1)]] شغالة كمان، لأنها بتقرا آخر رسمة. الـ updater أأمن لو نداءين جم في نفس اللحظة.
 - **الغلطة الأولى:** [[useMemo(() => server, [server])]]. بتحفظ حاجة على حاجة جديدة كل رسمة.
-- **الغلطة التانية:** تطلع [[onCall]] من الـ array وتناديها من الـ effect. أول اسم بس بيفضل.` },
+- **الغلطة التانية:** تطلع [[onCall]] من الـ array وتناديها من الـ effect. أول اسم بس بيفضل.
+- **الغلطة التالتة:** تصلّح [[App]] بـ [[useMemo]] و [[useCallback]]. الشاشة دي اتحلّت، والأربعة التانيين لسه بيقفلوا الخط مع كل نداء.` },
             { lvl: "تحدي", t: R`**٣ سطور [[eslint-disable]]، و ٣ باجات.** العنوان واقف، والدقايق واقفة على ١، والتهنئة بتتكرر لما حد يتحسب غلط ويرجع. امسح التلاتة، ومش بنفس العلاج. (من قسم ١ و ٢)`,
               done: R`العنوان ماشي مع العدد، والدقايق بتزيد، والتهنئة لما حد **يوصل** والعدد يكمل بس. و[[goal]] prop ممكن تتغير.`,
-              work: { react: true, h: 170, file: "App.jsx",
+              work: { react: true, h: 170, file: "App.jsx", strict: true,
                 start: R`import { useEffect, useState } from 'react'
 import { log } from './log'
 
@@ -10299,6 +11540,9 @@ const pass = async ms => { const end = now + ms; for (;;) { const next = [...job
 try { await remount(); await pass(50000); await click($$('main button')[0]); await pass(11000); return text('main p').includes('1') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`التهنئة مرة عند الهدف`, run: R`const { said } = exports('log'); for (let i = 0; i < 4; i++) await click($$('main button')[0]); return said.length === 1` },
                   { say: R`صفحة هدفها صفر: مفيش تهنئة وهي بتفتح. وهدف ١: مع أول واحد`, run: R`const { said } = exports('log'); await render('App', { goal: 0 }); if (said.length) return false; const c = await render('App', { goal: 1 }); await click(c.querySelector('button')); return said.length === 1` },
+                  { say: R`الهدف اتغير: العنوان معاه`, run: R`unmount(); const c = await render('App', { goal: 5 }); await c.set({ goal: 7 }); return document.title.includes('7')` },
+                  { say: R`التهنئة في نفس الدوسة`, run: R`const { said } = exports('log'); await click($$('main button')[0]); await click($$('main button')[0]); $$('main button')[0].click(); return said.length === 1` },
+                  { say: R`مفيش سطر بيسكّت الـ lint`, run: R`return !/\/[*\/]\s*eslint-disable/.test(src)` },
                   { say: R`٤ من ٣، و«غلطة» رجّعتنا ٣: مفيش تهنئة تانية`, run: R`const { said } = exports('log'); for (let i = 0; i < 4; i++) await click($$('main button')[0]); await click($$('main button')[1]); return said.length === 1 && text('main h3').includes('3')` }
                 ],
                 bad: [
@@ -10326,6 +11570,126 @@ export default function App({ goal = 3 }) {
     const next = count + 1
     setCount(next)
   }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` },
+                  { why: "العنوان بـ [count] بس، والـ lint متسكّت: الهدف بيقدم", code: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (next === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` },
+                  { why: "التهنئة جوه الـ updater: مرتين في StrictMode", code: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    setCount(old => {
+      if (old + 1 === goal) log('وصلنا للهدف')
+      return old + 1
+    })
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` },
+                  { why: "التهنئة effect بيقارن بآخر عدد في ref", code: R`import { useEffect, useRef, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    setCount(count + 1)
+  }
+
+  const before = useRef(count)
+  useEffect(() => {
+    if (count === goal && before.current < count) log('وصلنا للهدف')
+    before.current = count
+  }, [count, goal])
 
   return (
     <main>
@@ -10580,7 +11944,9 @@ export function log(text) {
 | التهنئة | سببها دوسة «حد وصل» | الـ handler |
 
 - **الغلطة الأولى:** تكتب [[goal]] في array التهنئة وتقول خلصت. الـ lint سكت، و«غلطة» اللي رجّعتنا من ٤ لـ ٣ بتهنّي تاني: الـ effect شايف الرقم، ومش شايف مين غيّره.
-- **الغلطة التانية:** نفس العلاج للتلاتة. قيمة زيادة في array الدقايق بترجّع الـ ٦٠ ثانية من الأول.` }
+- **الغلطة التانية:** نفس العلاج للتلاتة. قيمة زيادة في array الدقايق بترجّع الـ ٦٠ ثانية من الأول.
+- **الغلطة التالتة:** التهنئة جوه [[setCount(old => …)]]. الـ updater حساب بس، و [[<StrictMode>]] بينفّذه مرتين: تهنئتين.
+- **الغلطة الرابعة:** العنوان بـ [[[count]]] والسطر متسكّت. شغال لحد ما [[goal]] تتغير، والعنوان يفضل على الهدف القديم.` }
           ],
           sol: R`سطر جديد بعد كل نداء: النداء بيرسم الأب، والأب بيبعت دالة جديدة، والدالة في الـ array. في ٦ ثواني: ٤ سطور بدل واحد. والأب معملش حاجة غلط، عشان كده العلاج جوه [[Hall]].`,
           ref: [{ t: "React: Removing Effect Dependencies", url: "https://react.dev/learn/removing-effect-dependencies" }, { t: "ESLint: exhaustive-deps", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/exhaustive-deps" }, { t: "React: Lifecycle of Reactive Effects", url: "https://react.dev/learn/lifecycle-of-reactive-effects" }]
@@ -10710,6 +12076,8 @@ cleanup effect 1
 effect 2
 ~~~
 
+([[insertion]] نوع لمكتبات الـ CSS، في قسم ٥. الاتنين اللي يهموك [[layout]] و [[effect]].)
+
 الـ paint فين؟ دايمًا **بعد** [[layout]]. أما [[effect]] فمالوش وعد: قسنا في درس «useEffect» إنه مع الدوسة اشتغل قبل الـ paint ٦ من ٦. أمال البطاقة نطّت ليه؟ لأن الرسمة اللي بيطلبها [[set]] من جوه [[useEffect]] ممكن تستنى، والمتصفح بيرسم القديمة. اللي بيطلبها [[useLayoutEffect]] بتخلص قبل أي حاجة.
 
 فالقاعدة مش «ده قبل وده بعد». القاعدة: محتاج المستخدم **ميشوفش** اللي قبل؟ [[useLayoutEffect]].
@@ -10722,14 +12090,48 @@ effect 2
 
 ### [[set]] جواه بيخلّص كل الباقي
 
-لو layout effect عمل [[set]]، React بتشغّل كل الـ effects اللي لسه مستنية، حتى [[useEffect]]، وبعدها ترسم تاني، وكل ده قبل الشاشة:
+لو layout effect عمل [[set]]، React بتشغّل كل الـ effects اللي لسه مستنية، حتى [[useEffect]]، وبعدها ترسم تاني، وكل ده قبل الشاشة. دوس «من الأول»:
+
+~~~react 150 App.jsx
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+function Card() {
+  const [width, setWidth] = useState(0)
+  const ref = useRef(null)
+  console.log('render', width)
+
+  useLayoutEffect(() => {
+    console.log('layout')
+    setWidth(ref.current.offsetWidth)
+  }, [])
+
+  useEffect(() => {
+    console.log('effect')
+  }, [])
+
+  return <p ref={ref} style={{ width: 100 }}>العرض: {width}</p>
+}
+
+export default function App() {
+  const [turn, setTurn] = useState(1)
+
+  return (
+    <main>
+      <button onClick={() => setTurn(turn + 1)}>من الأول</button>
+      <Card key={turn} />
+    </main>
+  )
+}
+~~~
 
 ~~~text الـ Console
-render 1
-layout 1
-effect 1
-render 1 (بعد القياس)
+render 0
+layout
+effect
+render 100
 ~~~
+
+[[effect]] اشتغلت **قبل** الرسمة التانية، والمستخدم لسه مشافش حاجة.
 
 فـ [[useLayoutEffect]] واحد فيه [[set]] بيأخّر الرسمة بشغل غيره كمان. خلّيه قياس وسطر [[set]]، وخلاص.
 
@@ -10747,7 +12149,7 @@ flushSync was called from inside a lifecycle method. React cannot flush when Rea
 
 1. مكانه الأصلي الدوسة. انقله هناك.
 2. محتاج قياس؟ [[set]] عادي جوه [[useLayoutEffect]] بيترسم قبل الشاشة، من غير [[flushSync]].
-3. مكتبة مش React محتاجاه؟ [[queueMicrotask(() => flushSync(...))]]: بيستنى React تخلص، وبعدها يشتغل. جربناها وقرا الجديد.
+3. مكتبة مش React محتاجاه؟ [[queueMicrotask(() => flushSync(...))]]: بيستنى React تخلص، وبعدها يشتغل. جربناها وقرا الجديد. بس ده آخر حل: الوثائق بتقول إنها بتبطّأ أكتر من [[flushSync]] العادية، اللي هي بطيئة أصلًا.
 
 ---
 
@@ -10789,7 +12191,15 @@ export default function App() {
 - بدّل [[useInsertionEffect]] بـ [[useLayoutEffect]] في الصندوق: القياس بيقول رقم أصغر، لأنه اتقاس قبل الـ padding.
 - ووقت الرسم المتصفح ممكن يعيد حساب الـ styles مع كل فريم، والرسم أصلًا حساب بس.
 
-مش بتكتب مكتبة CSS؟ مش هتحتاجه. وملف CSS عادي أسرع من الطريقة دي كلها.
+### طيب أكتب الـ CSS إزاي؟
+
+مش بتكتب مكتبة CSS؟ مش هتحتاج الـ hook ده. ونصيحة React لأي مشروع:
+
+- **style ثابت:** ملف CSS عادي، أو مكتبة بتطلّع ملف وقت الـ build.
+- **قيمة بتتغير والصفحة شغالة**، زي عرض شريط: [[style={{ width }}]].
+- **[[<style>]] بتتحط وقت التشغيل:** لأ. بتخلّي المتصفح يعيد حساب الـ styles كتير، وبتتأخر عن ملف CSS.
+
+ومكتبة لازم تعمل كده وبتشتغل على السيرفر، بتجمّع القواعد اللي اتستخدمت وتبعتها مع الـ HTML، لأن الـ effects مبتشتغلش هناك.
 
 ---
 
@@ -10809,8 +12219,9 @@ export default function App() {
 
 ### [[useInsertionEffect(setup, dependencies?)]]
 
+- بيمشي component ورا component: cleanup و setup للأول، وبعدها التاني. الأنواع التانية: كل الـ cleanups، وبعدها كل الـ setups.
 - الـ refs لسه [[null]] أول مرة.
-- [[set]] جواه مرفوض: [[useInsertionEffect must not schedule updates.]]
+- [[set]] جواه ممنوع. في التطوير بتشوف [[useInsertionEffect must not schedule updates.]]، والـ build ساكت، فمتستناش الإنذار من هناك.
 - متعتمدش إن الـ DOM اتعدّل ولا لسه. مبيشتغلش على السيرفر.`,
           lines: [
             R`هات التلات hooks من React.`,
@@ -11488,7 +12899,8 @@ export default function App() {
                   { say: R`رجعت سطر: صغرت`, run: R`await type('main textarea', '1\n2\n3\n4\n5'); await type('main textarea', '1'); return $('main textarea').clientHeight <= 45` },
                   { say: R`«امسح»: سطر واحد`, run: R`await type('main textarea', '1\n2\n3\n4'); await click('main button'); const a = $('main textarea'); return a.value === '' && a.clientHeight <= 45` },
                   { say: R`من أول لحظة: مفيش كلام مقصوص`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; const a = $('main textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(a, '1\n2\n3\n4\n5\n6'); a.dispatchEvent(new Event('input', { bubbles: true })); await now(); return a.clientHeight >= 150` },
-                  { say: R`كلام طويل من غير Enter`, run: R`await type('main textarea', 'عايز أغيّر ميعاد الكشف بتاع بكرة لأي يوم بعد العيد لو فيه مكان فاضي الصبح'); const a = $('main textarea'); return a.clientHeight >= 55 && a.scrollHeight <= a.clientHeight + 1` }
+                  { say: R`كلام طويل من غير Enter`, run: R`const put = async t => { const a = $('main textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(a, t); a.dispatchEvent(new Event('input', { bubbles: true })); await wait(30); return a }; const a = await put('عايز أغيّر ميعاد الكشف بتاع بكرة لأي يوم بعد العيد لو فيه مكان فاضي الصبح'); return a.clientHeight >= 55 && a.scrollHeight <= a.clientHeight + 1` },
+                  { say: R`٦٠ حرف عريض أطول من ٦٠ رفيع`, run: R`const put = async t => { const a = $('main textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(a, t); a.dispatchEvent(new Event('input', { bubbles: true })); await wait(30); return a }; const wide = await put('ص'.repeat(60)), h = wide.clientHeight; if (wide.scrollHeight > h + 1) return false; const thin = await put('ا'.repeat(60)); return thin.scrollHeight <= thin.clientHeight + 1 && thin.clientHeight < h` }
                 ],
                 bad: [
                   { why: "من غير auto: بتكبر ومبتصغرش", code: R`import { useLayoutEffect, useRef, useState } from 'react'
@@ -11533,6 +12945,26 @@ export default function App() {
         ref={areaRef}
         aria-label="شكوى"
         rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}` },
+                  { why: "بيخمّن السطور من عدد الحروف", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={Math.max(text.split('\n').length, Math.ceil(text.length / 30))}
         value={text}
         onChange={e => setText(e.target.value)}
         style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
@@ -11675,7 +13107,7 @@ export default function App() {
 - [[auto]] الأول ترجّعها لسطر، وبعدها [[scrollHeight]] تقول الكلام محتاج كام. الاتنين قبل الـ paint، فمحدش بيشوف الرجوع.
 - من غير state: بنكتب في الـ style على طول، ومفيش رسمة تانية.
 - **الغلطة الأولى:** من غير [[auto]]. [[scrollHeight]] مبتقلّش عن الارتفاع الحالي، فالخانة بتكبر بس.
-- **الغلطة التانية:** تعدّ الـ [[\n]]. الكلام الطويل بينزل سطر من غير Enter.
+- **الغلطة التانية:** تعدّ الـ [[\n]]. الكلام الطويل بينزل سطر من غير Enter. ولو قسمت عدد الحروف على ٣٠؟ «ص» أعرض من «ا» بكتير. القياس بس اللي عارف.
 - Chrome بيعملها بـ CSS لوحده: [[fieldSizing: 'content']] في الـ style. جربناها في 159 ومقبولة هنا. قبل ما تعتمد عليها بص على دعم باقي المتصفحات.` }
           ],
           sol: R`بـ [[useEffect]] الاسم الطويل بيبان كبير ومقصوص، وبيصغر قدامك: سجّلنا من ٣ لـ ١١ مقاس مختلف في الفريمات. بـ [[useLayoutEffect]] مقاس واحد من أول فريم، مع إن الـ component اترسم نفس عدد المرات.`,
