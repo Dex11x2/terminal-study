@@ -9123,7 +9123,7 @@ const [branch, updateBranch] = useImmer(first)        // العادة اسمها
 
 ## ٢. نفس التعديل، ونثبت إن اللي متلمسش هو هو
 
-مكتبات برّه مش متاحة في الصندوق، فالملف التاني نسخة صغيرة كتبناها بنفس الفكرة. **توقّع** قبل ما تدوس: الفرع نفسه جديد؟ والعنوان؟ وأوضة 1؟ وأوضة 2؟
+مكتبات برّه مش متاحة في الصندوق، فالملف المساعد [[use-immer.js]] نسخة صغيرة كتبناها تقف مكان المكتبة، ومش محتاج تقراه. **توقّع** قبل ما تدوس: الفرع نفسه جديد؟ والعنوان؟ وأوضة 1؟ وأوضة 2؟
 
 ~~~react 130 دوس مرة App.jsx
 import { useImmer } from './use-immer'
@@ -9150,7 +9150,7 @@ export default function App() {
 
   return <button onClick={handleLate}>أوضة 2 بتقفل {branch.rooms[1].hours.close}</button>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9195,9 +9195,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9274,7 +9277,7 @@ updateBranch(draft => (draft.name = 'النخيل'))      // السهم بيرج
 Error: [Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.
 ~~~
 
-والصفحة بتقع، و TypeScript معترضش. الحل قوسين جسم الدالة: [[draft => { draft.name = 'النخيل' }]].
+والصفحة بتقع، و TypeScript معترضش. (جرّبها في الصندوق اللي فوق: نسختنا بترمي نفس الرسالة.) الحل قوسين جسم الدالة: [[draft => { draft.name = 'النخيل' }]].
 
 ### Cannot assign to read only property
 
@@ -9311,7 +9314,7 @@ Immer بيقفل اللي بيرجّعه، فالـ mutation اللي كانت �
             R`قفلة الـ component.`
           ],
           practice: [
-            { lvl: "سريع", t: R`**تعديل متداخل:** [[handleOpen]] فاضية، وبالـ spread كانت هتاخد ٣ مستويات. بدّل [[useState]] بـ [[useImmer]] واكتبها على الـ [[draft]] (المكتبة في الملف التاني، متلمسوش). (من قسم ٢)`,
+            { lvl: "سريع", t: R`**تعديل متداخل:** [[handleOpen]] فاضية، وبالـ spread كانت هتاخد ٣ مستويات. بدّل [[useState]] بـ [[useImmer]] واكتبها على الـ [[draft]] (المكتبة في ملف مساعد جاهز، فاكتب هنا بس). (من قسم ٢)`,
               done: R`كل دوسة بتبكّر أوضة 1 ساعة، وأوضة 2 زي ما هي.`,
               work: { react: true, h: 130, file: "App.jsx",
                 start: R`import { useState } from 'react'
@@ -9340,7 +9343,7 @@ export default function App() {
     </main>
   )
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9385,9 +9388,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9415,7 +9421,7 @@ export default function App() {
   }
   return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => updateBranch(first)}>رجّع</button></main>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9460,9 +9466,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9483,7 +9492,7 @@ export default function App() {
   }
   return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => updateBranch(first)}>رجّع</button></main>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9528,9 +9537,81 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` },
+                  { why: "السهم من غير قوسين جسم: بيعدّل ويرجّع قيمة", code: R`import { useImmer } from './use-immer'
+const first = { name: 'عيادة النخيل', rooms: [{ id: 1, hours: { open: 9, close: 14 } }, { id: 2, hours: { open: 15, close: 21 } }] }
+export default function App() {
+  const [branch, updateBranch] = useImmer(first)
+  const handleOpen = () => updateBranch(draft => (draft.rooms[0].hours.open -= 1))
+  return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => updateBranch(first)}>رجّع</button></main>
+}
+//// use-immer.js helper
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9551,7 +9632,7 @@ export default function App() {
   const handleOpen = () => setBranch(produce(branch, draft => { draft.rooms[0].hours.open-- }))
   return <main>{branch.rooms.map(r => <p key={r.id}>أوضة {r.id}: {r.hours.open} لـ {r.hours.close}</p>)}<button id="open" onClick={handleOpen}>افتح 1 بدري</button><button id="reset" onClick={() => setBranch(first)}>رجّع</button></main>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9596,9 +9677,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9639,7 +9723,7 @@ export default function App() {
     </main>
   )
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9684,9 +9768,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9726,7 +9813,7 @@ export default function App() {
     </main>
   )
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9771,9 +9858,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9800,7 +9890,7 @@ export default function App() {
   const handleRemove = () => updateQueue(draft => { draft.shift() })
   return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9845,9 +9935,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9859,7 +9952,7 @@ export function useImmer(first) {
   const [state, setState] = useState(() => freeze(first))
   return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
 }` },
-                  { why: "id من الطول: بيتكرر بعد الشيل", code: R`import { useImmer } from './use-immer'
+                  { why: "id ثابت: «ضيف» مرتين بنفس الـ key", code: R`import { useImmer } from './use-immer'
 export default function App() {
   const [queue, updateQueue] = useImmer([{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }])
   const handleAdd = () => updateQueue(draft => { draft.push({ id: 3, name: 'نور', arrived: false }) })
@@ -9867,7 +9960,7 @@ export default function App() {
   const handleRemove = () => updateQueue(draft => { draft.shift() })
   return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9912,9 +10005,152 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` },
+                  { why: "draft.shift() من غير قوسين: السهم بيرجّع اللي اتشال", code: R`import { useImmer } from './use-immer'
+export default function App() {
+  const [queue, updateQueue] = useImmer([{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }])
+  const handleAdd = () => { const id = crypto.randomUUID(); updateQueue(draft => { draft.push({ id, name: 'نور', arrived: false }) }) }
+  const handleArrive = () => updateQueue(draft => { const b = draft.find(x => !x.arrived); if (b) b.arrived = true })
+  const handleRemove = () => updateQueue(draft => draft.shift())
+  return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
+}
+//// use-immer.js helper
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
+}
+
+function freeze(value) {
+  if (value !== null && typeof value === 'object') Object.values(Object.freeze(value)).forEach(freeze)
+  return value
+}
+
+export function useImmer(first) {
+  const [state, setState] = useState(() => freeze(first))
+  return [state, change => setState(old => (typeof change === 'function' ? produce(old, change) : change))]
+}` },
+                  { why: "draft.push() من غير قوسين: السهم بيرجّع الطول الجديد", code: R`import { useImmer } from './use-immer'
+export default function App() {
+  const [queue, updateQueue] = useImmer([{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }])
+  const handleAdd = () => { const id = crypto.randomUUID(); updateQueue(draft => draft.push({ id, name: 'نور', arrived: false })) }
+  const handleArrive = () => updateQueue(draft => { const b = draft.find(x => !x.arrived); if (b) b.arrived = true })
+  const handleRemove = () => updateQueue(draft => { draft.shift() })
+  return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
+}
+//// use-immer.js helper
+// نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
+import { useState } from 'react'
+
+const done = new WeakMap()
+
+function settle(value) {
+  if (done.has(value)) return done.get(value)()
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value
+  for (const key of Object.keys(value)) value[key] = settle(value[key])
+  return value
+}
+
+function draftOf(base, onChange) {
+  let copy = null
+  const kids = new Map()
+  const now = () => copy ?? base
+  const touch = () => {
+    if (copy) return
+    copy = Array.isArray(base) ? [...base] : { ...base }
+    onChange()
+  }
+  const draft = new Proxy(Array.isArray(base) ? [] : {}, {
+    get(_, key) {
+      const value = now()[key]
+      if (value === null || typeof value !== 'object' || done.has(value)) return value
+      if (!kids.has(value)) kids.set(value, draftOf(value, touch))
+      return kids.get(value)
+    },
+    set(_, key, value) { touch(); copy[key] = value; return true },
+    deleteProperty(_, key) { touch(); return delete copy[key] },
+    has: (_, key) => key in now(),
+    ownKeys: () => Reflect.ownKeys(now()),
+    getOwnPropertyDescriptor: (target, key) =>
+      Reflect.getOwnPropertyDescriptor(target, key) ?? (key in now() ? { value: draft[key], writable: true, enumerable: true, configurable: true } : undefined),
+  })
+  done.set(draft, () => {
+    if (!copy) return base
+    for (const key of Object.keys(copy)) copy[key] = settle(kids.get(copy[key]) ?? copy[key])
+    return Object.freeze(copy)
+  })
+  return draft
+}
+
+export function produce(base, change) {
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -9941,7 +10177,7 @@ export default function App() {
   function handleRemove() { updateQueue(draft => { draft.splice(0, 1) }) }
   return <main><button id="add" onClick={handleAdd}>ضيف</button><button id="arrive" onClick={handleArrive}>وصل</button><button id="remove" onClick={handleRemove}>شيل الأول</button><ol>{queue.map(b => <li key={b.id}>{b.name} {b.arrived ? '✓' : ''}</li>)}</ol></main>
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -9986,9 +10222,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
@@ -10038,7 +10277,7 @@ export default function App() {
     </main>
   )
 }
-//// use-immer.js
+//// use-immer.js helper
 // نسخة صغيرة للصندوق ده. في مشروعك: import { useImmer } from 'use-immer'
 import { useState } from 'react'
 
@@ -10083,9 +10322,12 @@ function draftOf(base, onChange) {
 }
 
 export function produce(base, change) {
-  const draft = draftOf(base, () => {})
-  change(draft)
-  return done.get(draft)()
+  let touched = false
+  const draft = draftOf(base, () => { touched = true })
+  const result = change(draft)
+  if (result === undefined || result === draft) return done.get(draft)()
+  if (touched) throw new Error('[Immer] An immer producer returned a new value *and* modified its draft. Either return a new value *or* modify the draft.')
+  return freeze(settle(result))
 }
 
 function freeze(value) {
