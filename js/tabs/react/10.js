@@ -8755,6 +8755,1305 @@ it('البديل بيظهر، واللي برّه بيفضل', () => {
           ]
         },
         {
+          cmd: "Fragment ref",
+          title: "ref على مجموعة عناصر من غير div زيادة: focus و scroll و observe",
+          learn: R`تمسك كذا عنصر جنب بعض بـ ref واحدة، من غير ما تلفهم في [[<div>]] يكسر الشكل. وتقف على أول خانة فيهم، وتسكرول ليهم، وتعرف امتى ظهروا.`,
+          out: R`فورم بخطوات، كل خطوة بتقف على أول خانة، والـ grid زي ما هي.`,
+          pre: [{ to: "react/DOM refs", why: R`الـ ref على عنصر واحد الأول` }, { to: "react/children", why: R`[[<Fragment>]] من غير أثر في الـ DOM` }, { to: "js/IntersectionObserver", why: R`المراقبة نفسها متغيرتش` }],
+          desc: R`[[<Fragment ref={ref}>]] من React 19.3 بتدّيك object اسمه [[FragmentInstance]]. مش عنصر: ده مجموعة أوامر بتتنفّذ على العناصر اللي جوه الـ Fragment، زي [[focus()]] و [[scrollIntoView()]]. ومفيش عنصر زيادة بيتحط في الصفحة.`,
+          example: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+const steps = [['الاسم', 'السن'], ['الموبايل', 'العنوان'], ['الشكوى', 'من إمتى؟']]
+
+export default function App() {
+  const [step, setStep] = useState(0)
+  const stepRef = useRef(null)
+
+  useEffect(() => {
+    if (step > 0) stepRef.current.focus()
+  }, [step])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <Fragment ref={stepRef} key={step}>
+        {steps[step].map(name => <label key={name}>{name} <input size={8} /></label>)}
+      </Fragment>
+      <button type="button" disabled={step === 2} onClick={() => setStep(step + 1)}>اللي بعده</button>
+    </form>
+  )
+}`,
+          try: R`دوس «اللي بعده» واكتب على طول من غير ماوس. وبعدها غيّر [[focus()]] لـ [[focusLast()]]. وأخيرًا بدّل [[<Fragment …>]] بـ [[<div ref={stepRef} key={step}>]]: إيه حاجتين اتغيّروا؟`,
+          flag: "script",
+          deep: {
+            why: R`قبل كده كان قدامك اتنين: [[<div>]] زيادة تكسر [[grid]] أو [[<table>]] وأي CSS بيقول «الابن المباشر»، أو ref لكل عنصر. وساعات العناصر دي [[children]] جايالك من حد تاني، ومش بتاخد ref أصلًا.`,
+            how: R`React عارفة مين جوه الـ Fragment، فبتنفّذ الأمر عليهم واحد واحد. ولما عنصر يدخل أو يخرج، بتركّبله الـ listeners والـ observers أو تشيلها لوحدها.`,
+            when: R`component بياخد [[children]] ومحتاج يقف عليهم أو يراقبهم، وعناصر لازم تفضل أبناء مباشرين. لو عندك أصلًا [[<form>]] أو [[<section>]] حواليهم، ref عادية عليها أبسط.`,
+            mistakes: R`تعامله كأنه عنصر: مفيش [[style]] ولا [[className]] (قسم ١). تستنى [[addEventListener]] تتركّب على عنصر جوه عنصر (قسم ٢). تقرا [[ref.current]] جوه الـ cleanup (قسم ٣). تبعت options لـ [[scrollIntoView]] (قسم ٥).`
+          },
+          teach: R`## المشكلة: عايز أمسكهم، والـ [[<div>]] كسر الشكل
+
+[[Pair]] بيرجّع خانتين في شبكة عمودين. وعايزين زرار يقف على أول خانة فيهم. الـ ref محتاجة عنصر، فلفّيناهم:
+
+~~~react 200 علّم وشيل App.jsx
+import { useRef, useState } from 'react'
+
+function Pair() {
+  return <><input placeholder="الموبايل" size={8} /><input placeholder="العنوان" size={8} /></>
+}
+
+export default function App() {
+  const ref = useRef(null)
+  const [wrap, setWrap] = useState(true)
+
+  return (
+    <main>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <input placeholder="الاسم" size={8} /><input placeholder="السن" size={8} />
+        {wrap ? <div ref={ref}><Pair /></div> : <Pair />}
+      </div>
+      <label><input type="checkbox" checked={wrap} onChange={e => setWrap(e.target.checked)} /> ملفوفين في div</label>
+    </main>
+  )
+}
+~~~
+
+الـ [[<div>]] بقت خانة واحدة في الشبكة، والاتنين اتزنقوا فيها. وفي [[<table>]] أسوأ: [[<div>]] جوه [[<tbody>]] مش HTML أصلًا.
+
+---
+
+## ١. [[ref]] على [[<Fragment>]]
+
+~~~react 230 App.jsx
+import { Fragment, useRef } from 'react'
+
+function Pair() {
+  return <><label>الموبايل <input size={8} /></label><label>العنوان <input size={8} /></label></>
+}
+
+export default function App() {
+  const pairRef = useRef(null)
+
+  return (
+    <main>
+      <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <label>الاسم <input size={8} /></label><label>السن <input size={8} /></label>
+        <Fragment ref={pairRef}><Pair /></Fragment>
+      </form>
+      <button onClick={() => pairRef.current.focus()}>أول خانة</button>{' '}
+      <button onClick={() => pairRef.current.focusLast()}>آخر خانة</button>{' '}
+      <button onClick={() => pairRef.current.blur()}>سيبهم</button>{' '}
+      <button onClick={() => console.log([...document.querySelector('form').children].map(x => x.tagName))}>مين في الـ form؟</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+["LABEL","LABEL","LABEL","LABEL"]
+~~~
+
+أربعة جنب بعض، ومفيش عنصر زيادة.
+
+- [[focus()]]: أول حاجة ينفع نقف عليها. ولو الخانة جوه [[<label>]] جوه [[<fieldset>]]، بينزل لحد ما يلاقيها.
+- [[focusLast()]]: نفس الكلام، من الآخر.
+- [[blur()]]: بيسيب الخانة لو المؤشر جوه المجموعة. برّه؟ مبيعملش حاجة.
+
+والاختصار [[<>]] مبيقبلش ref. لازم [[<Fragment>]] بالاسم. ومفيش غير [[key]] و [[ref]] و [[children]]:
+
+~~~text الـ Console
+Invalid prop $__btclassName$__bt supplied to $__btReact.Fragment$__bt. React.Fragment can only have $__btkey$__bt, $__btref$__bt, and $__btchildren$__bt props.
+~~~
+
+---
+
+## ٢. مين محسوب من المجموعة؟
+
+~~~react 190 App.jsx
+import { Fragment, useRef } from 'react'
+
+function Wrapper() {
+  return <div>B <span>C <input size={6} /></span></div>
+}
+
+export default function App() {
+  const ref = useRef(null)
+
+  function handleClick() {
+    console.log('مستطيلات: ' + ref.current.getClientRects().length)
+    ref.current.focus()
+  }
+
+  return (
+    <main>
+      <Fragment ref={ref}>
+        <div>A</div>
+        <Wrapper />
+        <div>D</div>
+      </Fragment>
+      <button onClick={handleClick}>عدّ وقف</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+مستطيلات: 3
+~~~
+
+[[<Wrapper>]] component، فـ React بتبص جواه وتلاقي B. و C جوه عنصر تاني، فمش محسوب. يعني A و B و D.
+
+| بيشتغل على أول مستوى بس | بينزل لجوه |
+|---|---|
+| [[addEventListener]]، و [[observeUsing]]، و [[getClientRects]] | [[focus]]، و [[focusLast]]، و [[blur]] |
+
+عشان كده المؤشر راح للخانة اللي في C، والعدد 3. [[getClientRects()]] بترجّع array فيها مكان ومقاس كل واحد.
+
+---
+
+## ٣. listener على كلهم: [[addEventListener]]
+
+[[children]] جايالك من برّه، وعايز تعرف مين اتداس. من غير [[<div onClick>]] ومن غير ما تلمسهم:
+
+~~~react 220 App.jsx
+import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => console.log('اتداس: ' + e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [doctors, setDoctors] = useState(['سلمى', 'كريم'])
+
+  return (
+    <main>
+      <Tracked>{doctors.map(d => <button key={d}>{d}</button>)}</Tracked>
+      <p><button onClick={() => setDoctors([...doctors, 'منى'])} disabled={doctors.length > 2}>زوّد منى</button></p>
+    </main>
+  )
+}
+~~~
+
+زوّد «منى» ودوس عليها: متسجّلة. الـ effect اشتغل مرة واحدة، والزرار الجديد أخد الـ listener لوحده.
+
+[[group]] في متغير لسبب: وقت الـ cleanup بعد ما الـ component يخرج، [[ref.current]] بقت [[null]].
+
+عندك عنصر حواليهم أصلًا؟ [[onClick]] عليه أسهل.
+
+---
+
+## ٤. ظهروا على الشاشة؟ [[observeUsing]]
+
+نفس [[IntersectionObserver]]. الفرق إن [[observeUsing]] بتراقب المجموعة كلها. انزل بالـ scroll:
+
+~~~react 200 انزل جوه المربع App.jsx
+import { Fragment, useEffect, useRef } from 'react'
+
+function SeenOnce({ onSeen, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) onSeen(entry.target.id)
+    })
+    group.observeUsing(observer)
+    return () => group.unobserveUsing(observer)
+  }, [onSeen])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+const report = id => console.log('ظهر: ' + id)
+
+export default function App() {
+  return (
+    <main style={{ height: 120, overflow: 'auto' }}>
+      <p style={{ height: 200 }}>انزل…</p>
+      <SeenOnce onSeen={report}>
+        <h4 id="offer">عرض التحاليل</h4>
+        <div id="card">الكارت <b id="price">450 جنيه</b></div>
+      </SeenOnce>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console بعد النزول
+ظهر: offer
+ظهر: card
+~~~
+
+[[price]] متذكرش: جوه [[card]]، مش أول مستوى. و [[ResizeObserver]] بيتبعت بنفس الطريقة. ولو اللي جوه الـ Fragment كلام بس، مفيش عنصر يتراقب، و React بتحذّر.
+
+---
+
+## ٥. روح للمجموعة: [[scrollIntoView]]
+
+[[ref.current.scrollIntoView()]] بتجيب **أول** واحد لفوق. و [[scrollIntoView(false)]] بتجيب **آخر** واحد لتحت. boolean وبس. لو كتبت [[{ behavior: 'smooth' }]] زي العنصر العادي:
+
+~~~text
+FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions. Use the alignToTop boolean instead.
+~~~
+
+محتاج حركة ناعمة؟ [[scroll-behavior: smooth]] في CSS على الصندوق.
+
+---
+
+## الخلاصة
+
+- [[<Fragment ref>]]: أوامر على مجموعة، ومفيش عنصر زيادة.
+- [[focus]] بينزل لجوه. listeners و observers و rects على أول مستوى بس.
+- خد [[ref.current]] في متغير جوه الـ effect.
+- فيه عنصر حواليهم؟ ref عادية عليه.
+
+---
+
+## للرجوع: باقي [[FragmentInstance]]
+
+### [[dispatchEvent(event)]]
+
+بتبعت event للي مركّبين بـ [[addEventListener]] على الـ Fragment، ولو [[bubbles: true]] بيطلع للعنصر اللي حواليهم. بترجّع [[false]] لو حد نادى [[preventDefault()]].
+
+### [[getRootNode()]]
+
+الـ [[document]] اللي المجموعة فيه، أو الـ [[ShadowRoot]] لو جوه web component.
+
+### [[compareDocumentPosition(node)]]
+
+المجموعة قبل العنصر ده ولا بعده؟ بترجّع رقم زي بتاع المتصفح: [[4]] يعني [[node]] بعدها، و [[2]] يعني قبلها. بس جرّبناها في 19.3.1: بعد رسمة جديدة رجّعت [[32]] لكل العناصر، والرسمة اللي بعدها رجعت صح. متبنيش عليها دلوقتي.
+
+### observer واحد لكذا مجموعة
+
+١٠٠ كارت، وكل واحد بـ [[IntersectionObserver]] لوحده؟ اعمل واحد برّه الـ component، وكل مجموعة تنادي [[observeUsing]] بيه. ولما ييجي [[entry]]، كل عنصر في أول مستوى عليه [[reactFragments]]: ‏[[Set]] فيها المجموعات اللي هو تبعها:
+
+~~~jsx
+const callbacks = new WeakMap()
+
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    for (const group of entry.target.reactFragments) callbacks.get(group)?.(entry)
+  }
+})
+~~~
+
+كل component بيعمل [[callbacks.set(group, onSeen)]] و [[group.observeUsing(observer)]] في الـ effect، وفي الـ cleanup [[unobserveUsing]] و [[delete]].
+
+### حالات خاصة
+
+- [[createPortal]] جوه الـ Fragment: المحتوى محسوب من المجموعة، حتى لو في [[<body>]].
+- [[getClientRects]] عدّت النص المكتوب مباشرة جوه الـ Fragment كمان. الوثائق بتقول العناصر بس (React 19.3.1).
+- جوه [[<Activity>]] متخبية، الـ listeners بتقف وبترجع لما تظهر. درس «Activity».`,
+          lines: [
+            R`[[Fragment]] بالاسم، عشان ياخد ref.`,
+            R`خانتين في كل خطوة.`,
+            R`فورم حجز على تلات خطوات.`,
+            R`رقم الخطوة اللي ظاهرة.`,
+            R`بيمسك مجموعة، مش عنصر.`,
+            R`بعد ما الخطوة الجديدة تترسم.`,
+            R`أول مرة سيب المؤشر مكانه. بعدها، أول خانة.`,
+            R`مع كل خطوة.`,
+            R`من هنا شكل الصفحة.`,
+            R`شبكة عمودين، وأبناءها المباشرين هما الخانات.`,
+            R`[[key]] جديدة: خانات جديدة فاضية لكل خطوة.`,
+            R`خانات الخطوة دي بس.`,
+            R`آخر المجموعة.`,
+            R`بيزوّد الخطوة، وبيقف في الآخر.`,
+            R`قفلة الفورم.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**مين هيتأثر؟** [[group]] هي الـ ref على الـ Fragment ده: (من قسم ٢ و ٣)
+
+~~~jsx
+<Fragment ref={ref}>
+  <h4 id="a">كشف</h4>
+  <Row />            {/* بيرجّع <div id="b"><input id="c" /></div> */}
+  ملحوظة
+  <button id="d">احجز</button>
+</Fragment>
+~~~
+
+1. [[group.focus()]]: المؤشر فين؟
+2. [[group.focusLast()]]؟
+3. listener بـ [[addEventListener('click')]]، ودوسة على [[c]]: بيتنادى؟ و [[currentTarget]] مين؟
+4. [[observeUsing(observer)]]: بيراقب مين؟
+5. [[group.style.color = 'red']]؟`,
+              done: R`٥ إجابات. وواحدة منهم فيها عنصر مش على أول مستوى.`,
+              sol: R`| | النتيجة | ليه |
+|---|---|---|
+| 1 | [[c]] | الـ [[<h4>]] مبيتوقفش عليه، و [[focus]] بتنزل جوه [[b]] |
+| 2 | [[d]] | أول واحد من الآخر |
+| 3 | أيوه، و [[currentTarget]] هو [[b]] | الـ listener على [[b]]، والدوسة طلعت له من [[c]] |
+| 4 | [[a]] و [[b]] و [[d]] | أول مستوى من العناصر. النص والـ [[c]] لأ |
+| 5 | خطأ: [[Cannot set properties of undefined (setting 'color')]] | مش عنصر، ومفيش [[style]] |
+
+**الغلطة الشائعة:** في ٣، «لأ، عشان [[c]] مش أول مستوى». الـ listener مش عليه، بس الـ events بتطلع لفوق زي كل مرة.` },
+            { lvl: "تطبيق", t: R`**زوّد مرافق، واكتب على طول.** كل مرافق خانتين في شبكة. لما تزوّد واحد، المؤشر يقف على اسمه. من غير عنصر زيادة، وأول ما الصفحة تفتح المؤشر ميتحركش. (من قسم ١)`,
+              done: R`دوس «زوّد مرافق» مرتين: المؤشر على «اسم المرافق 3». والشبكة عمودين زي ما هي.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { Fragment, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastId = companions.at(-1).id
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`الصفحة فتحت: المؤشر مكانه`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); return ins().length === 2 && at() === -1` },
+                  { say: R`بعد الزيادة: على اسم الجديد`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); const a = at(); await add(); return a === 2 && at() === 4` },
+                  { say: R`اللي اتكتب في الأول لسه موجود`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await type(ins()[0], 'كريم'); await add(); return ins()[0].value === 'كريم' && at() === 2` },
+                  { say: R`مفيش عنصر زيادة: كله أبناء الفورم مباشرة`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); return [...$('form').children].map(x => x.tagName).join() === 'LABEL,LABEL,LABEL,LABEL,BUTTON'` },
+                  { say: R`والكتابة مبتنقلش المؤشر`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); ins()[1].focus(); await type(ins()[1], '0100'); return at() === 1` }
+                ],
+                bad: [
+                  { why: "ملفوفين في [[<div>]]", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (lastId > 1) lastRef.current.focus()
+  }, [lastId])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <div key={c.id} ref={el => { if (el && c.id === lastId) lastRef.current = { focus: () => el.querySelector('input').focus() } }}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </div>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}` },
+                  { why: "بيقف على آخر خانة", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (lastId > 1) lastRef.current.focusLast()
+  }, [lastId])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}` },
+                  { why: "بيقف من أول ما الصفحة تفتح", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    lastRef.current.focus()
+  }, [lastId])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}` },
+                  { why: "الـ ref على أول مرافق", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (lastId > 1) lastRef.current.focus()
+  }, [lastId])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === 1 ? lastRef : null}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}` },
+                  { why: "بيقف جوه [[onClick]]، والجديد لسه متترسمش", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => { setCompanions([...companions, { id: lastId + 1 }]); lastRef.current.focus() }}>زوّد مرافق</button>
+    </form>
+  )
+}` }
+                ],
+                also: [R`import { Fragment, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  function handleAdd() {
+    flushSync(() => setCompanions([...companions, { id: lastId + 1 }]))
+    lastRef.current.focus()
+  }
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={handleAdd}>زوّد مرافق</button>
+    </form>
+  )
+}`,
+                  R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (companions.length > 1) lastRef.current?.focus()
+  }, [companions.length])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : undefined}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { Fragment, useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (lastId > 1) lastRef.current.focus()
+  }, [lastId])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <label>اسم المرافق {c.id} <input size={8} /></label>
+          <label>الموبايل <input size={8} /></label>
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+    </form>
+  )
+}
+~~~
+
+- [[ref]] على آخر Fragment بس. لما مرافق جديد ييجي، الـ ref بتتنقل له، والـ effect يقف على أول خانة فيه.
+- [[[lastId]]] مش [[[companions]]]: لو بكرة الخانات بقت في الـ state، كل حرف هيعمل array جديدة ويرجّع المؤشر.
+- **الغلطة الشائعة:** [[focus()]] في [[onClick]] بعد الـ [[set]] على طول. الـ ref لسه على المرافق القديم.` },
+            { lvl: "تطبيق", t: R`**دوسة واحدة، واتسجّلت مرتين.** دوس «كريم»، وبعدها «كريم» تاني. [[Tracked]] بيركّب listener مع كل رسمة ومبيشيلش القديم. وكمان دوس على كلمة «قلب»: اتسجّلت «قلب» بدل الدكتور. (من قسم ٣)`,
+              done: R`كل دوسة مرة، باسم الدكتور كامل. و «وقّف» بيوقف التسجيل. و «اخفي» مبيرميش خطأ.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    ref.current.addEventListener('click', e => onPick(e.target.textContent))
+  }, [onPick])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كل دوسة بتتسجّل مرة`, run: R`const docs = () => $$('main .doc'), out = () => $('main output').textContent; await click(docs()[1]); await click(docs()[1]); await click(docs()[1]); return out() === 'كريم، كريم، كريم'` },
+                  { say: R`الدوسة على «قلب» بتاعة سلمى`, run: R`const docs = () => $$('main .doc'), out = () => $('main output').textContent; await click(docs()[0].querySelector('small')); return out() === 'سلمى قلب'` },
+                  { say: R`«وقّف» و «كمّل»`, run: R`const docs = () => $$('main .doc'), out = () => $('main output').textContent; await click(docs()[1]); await click('#pause'); await click(docs()[1]); const a = out(); await click('#pause'); await click(docs()[1]); return a === 'كريم' && out() === 'كريم، كريم'` },
+                  { say: R`«اخفي / اعرض» من غير خطأ، وبعدها شغال`, run: R`const docs = () => $$('main .doc'), out = () => $('main output').textContent; await click('#hide'); const a = docs().length; await click('#hide'); await click(docs()[1]); return a === 0 && errors().length === 0 && out() === 'كريم'` },
+                  { say: R`مفيش عنصر زيادة حوالين الزراير`, run: R`const docs = () => $$('main .doc'), out = () => $('main output').textContent; return docs().every(d => d.parentElement === docs()[0].parentElement && d.parentElement.querySelector('output'))` }
+                ],
+                bad: [
+                  { why: "cleanup بيقرا [[ref.current]] بعد ما بقت [[null]]", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => onPick(e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => ref.current.removeEventListener('click', handleClick)
+  }, [onPick])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}` },
+                  { why: "بيشيل دالة تانية، فالقديمة فاضلة", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => onPick(e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', e => onPick(e.currentTarget.textContent))
+  }, [onPick])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}` },
+                  { why: "مرة واحدة بـ [[[]]]: [[onPick]] القديمة، والقايمة واقفة على اسم واحد", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => onPick(e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}` },
+                  { why: "[[target]] بدل [[currentTarget]]", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => onPick(e.target.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [onPick])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}` },
+                  { why: "[[<div onClick>]] حوالينهم", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => onPick(e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [onPick])
+
+  return <div ref={ref}>{children}</div>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+  const handle = useEffectEvent(e => onPick(e.currentTarget.textContent))
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => handle(e)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}`,
+                  R`import { Fragment, useCallback, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useCallback(group => {
+    const handleClick = e => onPick(e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [onPick])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { Fragment, useEffect, useRef, useState } from 'react'
+
+function Tracked({ onPick, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const group = ref.current
+    const handleClick = e => onPick(e.currentTarget.textContent)
+    group.addEventListener('click', handleClick)
+    return () => group.removeEventListener('click', handleClick)
+  }, [onPick])
+
+  return <Fragment ref={ref}>{children}</Fragment>
+}
+
+export default function App() {
+  const [picks, setPicks] = useState([])
+  const [shown, setShown] = useState(true)
+  const [paused, setPaused] = useState(false)
+
+  function handlePick(name) {
+    if (!paused) setPicks([...picks, name])
+  }
+
+  return (
+    <main>
+      {shown && (
+        <Tracked onPick={handlePick}>
+          <button className="doc">سلمى <small>قلب</small></button>
+          <button className="doc">كريم</button>
+        </Tracked>
+      )}
+      <p>
+        <button id="pause" onClick={() => setPaused(!paused)}>{paused ? 'كمّل' : 'وقّف'}</button>{' '}
+        <button id="hide" onClick={() => setShown(!shown)}>اخفي / اعرض</button>
+      </p>
+      <output>{picks.join('، ')}</output>
+    </main>
+  )
+}
+~~~
+
+- نفس الدالة في الاتنين، ونفس الـ [[group]]. [[handleClick]] بتتعمل جوه الـ effect، فكل دورة بتشيل بتاعتها.
+- [[onPick]] جديدة مع كل رسمة، فالـ effect بيعيد. هنا رخيص. لو مش رخيص: [[useEffectEvent]].
+- **الغلطة الشائعة:** [[ref.current]] جوه الـ cleanup. بتعدّي طول ما المجموعة موجودة، وتقع أول ما تختفي.` },
+            { lvl: "تطبيق", t: R`**روح للفاتورة الناقصة.** كل فاتورة سطرين في [[<table>]]، ومفيش عنصر HTML يلفهم جوه [[<tbody>]] واحدة. خلّي الزرار يجيب أول ناقصة لفوق المربع، ويقف على خانة الملحوظة بتاعتها. (من قسم ١ و ٥)`,
+              done: R`«فاتورة 9» أول سطر باين في المربع، والمؤشر في الملحوظة اللي تحتها.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { Fragment } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  function handleClick() {
+    // روح لأول واحدة ناقصة، واقف على الملحوظة بتاعتها
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment key={b.id}>
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`المؤشر على ملحوظة فاتورة 9`, run: R`const box = () => $('#box'), row = $('#bill-9'), top = () => Math.abs(row.getBoundingClientRect().top - box().getBoundingClientRect().top); await click('#go'); return document.activeElement === row.nextElementSibling.querySelector('input')` },
+                  { say: R`وفاتورة 9 فوق في المربع`, run: R`const box = () => $('#box'), row = $('#bill-9'), top = () => Math.abs(row.getBoundingClientRect().top - box().getBoundingClientRect().top); await click('#go'); await wait(50); return top() < 6 && box().scrollTop > 0` },
+                  { say: R`وبترجع لها من أي مكان`, run: R`const box = () => $('#box'), row = $('#bill-9'), top = () => Math.abs(row.getBoundingClientRect().top - box().getBoundingClientRect().top); await click('#go'); box().scrollTop = 0; await wait(20); await click('#go'); await wait(50); return top() < 6 && document.activeElement === row.nextElementSibling.querySelector('input')` },
+                  { say: R`الجدول زي ما هو: [[<tbody>]] واحدة، وكل السطور جواها`, run: R`const b = $$('tbody'); return b.length === 1 && [...b[0].children].length === 28 && [...b[0].children].every(x => x.tagName === 'TR')` }
+                ],
+                bad: [
+                  { why: "بيروح ومبيقفش", code: R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.scrollIntoView()
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}` },
+                  { why: "بيقف بس: السطر الأول ممكن يفضل متغطي", code: R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}` },
+                  { why: "[[scrollIntoView(false)]]: بتيجي تحت", code: R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.scrollIntoView(false)
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}` },
+                  { why: "options زي العنصر العادي: خطأ", code: R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.scrollIntoView({ block: 'start' })
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}` },
+                  { why: "[[<tbody>]] لكل فاتورة: المطلوب واحدة", code: R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.scrollIntoView()
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <tbody
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </tbody>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const firstRef = useRef(null)
+  const first = bills.find(b => !b.paid)
+
+  function handleClick() {
+    const group = firstRef.current
+    group.scrollIntoView()
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={b === first ? firstRef : null}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}`,
+                  R`import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.focus()
+    group.scrollIntoView(true)
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { Fragment, useRef } from 'react'
+
+const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(bills.find(b => !b.paid).id)
+    group.scrollIntoView()
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}
+~~~
+
+- [[Map]] من درس «DOM refs»، بس اللي جواها مجموعات بدل عناصر.
+- [[preventScroll: true]]: [[focus]] لوحدها بتسكرول هي كمان، وممكن توقف في مكان غير اللي [[scrollIntoView]] اختاره.
+- [[<tbody>]] لكل فاتورة صح في HTML، ولو شكلك يسمح بيها خد ref عادية عليها. هنا الجدول المفروض يفضل زي ما هو.
+- **الغلطة الشائعة:** [[{ behavior: 'smooth' }]] من كود عنصر عادي. الـ Fragment بترمي خطأ.` },
+            { lvl: "سريع", t: R`**ref على إيه؟** لكل واحدة: ref على عنصر موجود، ولا [[<Fragment ref>]]، ولا مش محتاج ref؟ (من الخلاصة)
+
+1. فورم [[<form>]]، والمؤشر يروح لأول خانة فيها.
+2. component مشترك بياخد [[children]] أي حاجة، ويعرف امتى ظهرت على الشاشة.
+3. لون سطر يتغيّر لما الماوس فوقه.
+4. مجموعة أزرار [[<li>]] جوه [[<ul>]] مكتوبة في ملف تاني، وعايز آخر واحد يتوقف عليه.`,
+              done: R`٤ إجابات، واتنين منهم [[<Fragment ref>]].`,
+              sol: R`| | الاختيار | ليه |
+|---|---|---|
+| 1 | ref على الـ [[<form>]] | العنصر موجود: [[formRef.current.elements[0].focus()]] |
+| 2 | [[<Fragment ref>]] | مش عارف جواها إيه، ولا ينفع تزوّد [[<div>]] |
+| 3 | ولا حاجة | [[:hover]] في CSS |
+| 4 | [[<Fragment ref>]] و [[focusLast()]] | أبناء [[<ul>]] لازم يفضلوا [[<li>]] |
+
+**الغلطة الشائعة:** Fragment ref لكل حاجة عشان جديدة. لو فيه عنصر حواليهم، اللي بعدك هيفهم الـ ref العادية أسرع.` }
+          ],
+          sol: R`[[focusLast()]] بتقف على التانية. ومع [[<div>]]: الخانتين اتزنقوا في عمود واحد، والمؤشر مبقاش بيروح: [[focus()]] على [[<div>]] مبتدوّرش جواه، و [[focusLast]] مش موجودة أصلًا فبترمي خطأ.`,
+          ref: [
+            { t: "react.dev: Fragment, FragmentInstance", url: "https://react.dev/reference/react/Fragment#fragmentinstance" },
+            { t: "react.dev: Which children does a Fragment ref target?", url: "https://react.dev/reference/react/Fragment#which-children-does-a-fragment-ref-target" },
+            { t: "MDN: IntersectionObserver", url: "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API" }
+          ]
+        },
+        {
           cmd: "dangerouslySetInnerHTML",
           title: "اعرض HTML جاي من CMS أو محرر نصوص من غير ما تفتح ثغرة XSS",
           desc: R`React بتعمل escape لأي نص، فـ [[{article.body}]] لو فيه [[<h2>]] هيظهر كنص حرفيًا. لو المحتوى HTML فعلًا (من CMS، أو محرر زي TipTap، أو Markdown اتحوّل)، [[dangerouslySetInnerHTML={{ __html: html }}]] بيحطه في الـ DOM كما هو. والاسم مقصود: أي [[<script>]] أو [[onerror]] أو [[javascript:]] جوه الـ HTML ده هيشتغل على موقعك.
