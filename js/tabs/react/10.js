@@ -3,7 +3,946 @@ MORE("react", [
     {
       t: "مكونات تتعاد في أي مشروع",
       l: 1,
-      n: "هتصمّم component غيرك يستخدمه: modal وتابات وقوايم، بـ API واضح، ومبيوقّعش الصفحة لو وقع.",
+      n: "هتعمل components غيرك يستخدمها من غير ما يفتح ملفها: تابات، و modal، وحقول. شغالة بالكيبورد، ولو جزء وقع الباقي يكمّل.",
+      pre: [{ to: "react/useContext", why: R`الأجزاء بتعرف الأب منه` }, { to: "react/useRef", why: R`تمسك عنصر في الصفحة` }, { to: "react/Vitest + Testing Library", why: R`هتختبر الكيبورد بـ role` }],
+      goal: [
+        R`تعمل component بأجزاء يترتبوا على مزاج اللي بيستخدمه، من غير props لكل حاجة.`,
+        R`تخلي نفس الـ component يشتغل لوحده، أو تحت إيد الأب.`,
+        R`تفتح modal المؤشر بيفضل جواه، وبيرجع لمكانه لما يقفل.`,
+        R`تحصر الغلط في جزء صغير من الشاشة، وتدي المستخدم «حاول تاني».`,
+        R`تعرض HTML جاي من برّه من غير ما يشتغل فيه كود.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "faq-accordion", t: R`Accordion بيتحط في أي صفحة`,
+          what: R`صفحة «قبل ما تيجي»: ٤ أسئلة، سؤال واحد بس مفتوح. وتحتها تفاصيل الفرع، ودي ينفع كلها تتفتح سوا. الاتنين من نفس [[Accordion]] و [[AccordionItem]]، والفرق كلمة [[single]]. ابنيهم على [[<details name>]]، من غير [[useState]] ولا كيبورد من عندك. المطلوب الصعب: فوق عدّاد «قريت 1 من 4»، فالـ component لازم يبلّغ إن سؤال اتفتح. من درس «compound components».`,
+          done: R`افتح سؤالين ورا بعض: الأول قفل لوحده، والعدّاد 2. والمواعيد فضلت مفتوحة. وبالكيبورد: Tab و Enter.`,
+          ext: R`زرار «اقفل الكل». الفتح والقفل دلوقتي عند المتصفح، فالزرار هيوصلهم إزاي: ref، ولا الـ state تطلع للأب؟ جرّب الاتنين وقارن.`,
+          ready: R`الأسئلة:
+
+~~~ts src/questions.ts
+export const questions = [
+  { id: 1, title: 'أقدر ألغي الحجز؟', answer: 'أيوه، لحد ساعتين قبل الميعاد.' },
+  { id: 2, title: 'أجيب معايا إيه؟', answer: 'البطاقة، وآخر أشعة لو عندك.' },
+  { id: 3, title: 'فيه جراج؟', answer: 'قدام الباب الخلفي، ومجاني أول ساعة.' },
+  { id: 4, title: 'الدفع كاش بس؟', answer: 'كاش أو كارت.' },
+]
+~~~`,
+          sol: R`**الشكل النهائي.** افتح كذا سؤال، وبص على العدّاد:
+
+~~~react 560 App.tsx
+import { useState } from 'react'
+import { Accordion, AccordionItem } from './Accordion'
+import { questions } from './questions'
+import './App.css'
+
+export default function App() {
+  const [read, setRead] = useState<number[]>([])
+
+  function handleOpen(id: number) {
+    if (!read.includes(id)) setRead([...read, id])
+  }
+
+  return (
+    <main className="page">
+      <h1>قبل ما تيجي</h1>
+      <p role="status">
+        قريت {read.length} من {questions.length}
+      </p>
+      <Accordion single>
+        {questions.map((q) => (
+          <AccordionItem key={q.id} title={q.title} onOpen={() => handleOpen(q.id)}>
+            <p>{q.answer}</p>
+          </AccordionItem>
+        ))}
+      </Accordion>
+
+      <h2>تفاصيل الفرع</h2>
+      <Accordion>
+        <AccordionItem title="المواعيد" defaultOpen>
+          <p>من السبت للخميس، 10 الصبح لـ 9 بالليل.</p>
+        </AccordionItem>
+        <AccordionItem title="العنوان">
+          <p>14 شارع النخيل، الدور التاني.</p>
+        </AccordionItem>
+      </Accordion>
+    </main>
+  )
+}
+//// Accordion.tsx
+import { createContext, useContext, useId, type ReactNode } from 'react'
+
+const NameContext = createContext<string | undefined>(undefined)
+
+export function Accordion({ single = false, children }: { single?: boolean; children: ReactNode }) {
+  const id = useId()
+  return (
+    <NameContext value={single ? id : undefined}>
+      <div className="accordion">{children}</div>
+    </NameContext>
+  )
+}
+
+type ItemProps = { title: string; defaultOpen?: boolean; onOpen?: () => void; children: ReactNode }
+
+export function AccordionItem({ title, defaultOpen = false, onOpen, children }: ItemProps) {
+  const name = useContext(NameContext)
+
+  return (
+    <details
+      name={name}
+      open={defaultOpen}
+      onToggle={(e) => {
+        if (e.target === e.currentTarget && e.currentTarget.open) onOpen?.()
+      }}
+    >
+      <summary>{title}</summary>
+      <div className="answer">{children}</div>
+    </details>
+  )
+}
+//// questions.ts helper
+export const questions = [
+  { id: 1, title: 'أقدر ألغي الحجز؟', answer: 'أيوه، لحد ساعتين قبل الميعاد.' },
+  { id: 2, title: 'أجيب معايا إيه؟', answer: 'البطاقة، وآخر أشعة لو عندك.' },
+  { id: 3, title: 'فيه جراج؟', answer: 'قدام الباب الخلفي، ومجاني أول ساعة.' },
+  { id: 4, title: 'الدفع كاش بس؟', answer: 'كاش أو كارت.' },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page h2 { margin: 24px 0 10px; }
+.accordion { display: grid; gap: 8px; }
+.accordion details { border: 1px solid #e2d6b8; border-radius: 12px; background: #faf6ec; }
+.accordion summary { display: flex; gap: 10px; align-items: center; padding: 12px 16px; font-weight: 700; cursor: pointer; border-radius: 12px; }
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after { content: '+'; margin-inline-start: auto; font-size: 22px; line-height: 1; }
+.accordion [open] > summary::after { content: '−'; }
+.answer { padding: 0 16px 12px; }
+.answer p { margin: 0; }
+~~~
+
+**ليه كده:**
+
+- **[[name]] واحد = مجموعة واحدة.** المتصفح بيقفل القديم لما تفتح جديد من نفس الاسم. و [[undefined]] يعني من غير attribute، فكل واحد لوحده.
+- **الاسم من [[useId]]:** حط اتنين [[<Accordion single>]] في نفس الصفحة، وكل واحد هيقفل بتوعه هو بس.
+- **الاسم بيوصل بـ context،** فاللي بيستخدمه مبيكتبوش مع كل سؤال.
+- **[[e.currentTarget.open]]:** [[onToggle]] بيشتغل في الفتح والقفل. إحنا عايزين الفتح.
+- **[[e.target === e.currentTarget]]:** في React الحدث ده بيطلع للأب. لو حد حط Accordion جوه إجابة، فتحه ميتحسبش على السؤال اللي برّه.
+- **[[read]] فيها ids، مش رقم:** فتحت نفس السؤال ٣ مرات؟ اتحسب مرة.
+
+**الغلطات اللي هتقابلك:** [[name="faq"]] ثابتة جوه الـ component: أول ما يتكرر، المجموعتين بيقفلوا بعض. و [[setRead(read + 1)]]: العدّاد بيعدّي الـ 4.
+
+**اتجرّب** في Chrome مع StrictMode: سؤال واحد مفتوح دايمًا، والمواعيد مقفلتش، و Enter فتح من الكيبورد، ودوبل كليك فتح وقفل من غير ما يزوّد العدّاد. وعلى 320 من غير scroll بالعرض.` },
+        { lvl: "صغير", dir: "form-field", t: R`حقل فورم: عنوان وغلط وتلميح`,
+          what: R`فورم حجز فيه ٣ خانات، وكل خانة محتاجة نفس الحاجات: عنوان مربوط بيها، وتلميح، ورسالة غلط بلون. اعمل [[Field]] واحد بياخد [[label]] و [[hint]] و [[error]]، وأي prop تاني يروح للـ [[<input>]]. المطلوب الصعب: لو الفورم فيها غلط، المؤشر يروح لأول خانة غلط، يبقى الـ ref لازم تعدّي من [[Field]]. من درس «ref كـ prop».`,
+          done: R`دوس «احجز» والخانات فاضية: رسالتين، والمؤشر في الاسم. اكتب الاسم: رسالته راحت. واكتب الموبايل بأرقام عربي: يتقبل.`,
+          ext: R`[[SelectField]] لاختيار الفرع بنفس الشكل. الـ label والغلط هيتكرروا: إيه اللي تطلّعه في component، وإيه اللي يفضل؟`,
+          ready: R`الفحص، دالة عادية من غير React:
+
+~~~ts src/check.ts
+export type Errors = { name?: string; phone?: string }
+
+const toLatin = (text: string) => text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+
+export function check(name: string, phone: string): Errors {
+  const errors: Errors = {}
+  const digits = toLatin(phone).replace(/[\s-]/g, '')
+
+  if (name.trim() === '') errors.name = 'اكتب الاسم'
+  if (digits === '') errors.phone = 'اكتب الموبايل'
+  else if (!/^01\d{9}$/.test(digits)) errors.phone = 'لازم 11 رقم ويبدأ بـ 01'
+
+  return errors
+}
+~~~`,
+          sol: R`**الشكل النهائي.** دوس «احجز» الأول، وبعدها املا:
+
+~~~react 480 App.tsx
+import { useRef, useState, type SubmitEvent } from 'react'
+import { check, type Errors } from './check'
+import Field from './Field'
+import './App.css'
+
+export default function App() {
+  const [errors, setErrors] = useState<Errors>({})
+  const [done, setDone] = useState('')
+  const nameRef = useRef<HTMLInputElement>(null)
+  const phoneRef = useRef<HTMLInputElement>(null)
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const name = String(data.get('name'))
+    const found = check(name, String(data.get('phone')))
+
+    setErrors(found)
+    setDone(found.name || found.phone ? '' : 'اتحجز لـ ' + name.trim())
+    if (found.name) nameRef.current?.focus()
+    else if (found.phone) phoneRef.current?.focus()
+  }
+
+  return (
+    <main className="page">
+      <h1>حجز جديد</h1>
+      <form noValidate onSubmit={handleSubmit}>
+        <Field
+          label="الاسم"
+          name="name"
+          autoComplete="name"
+          error={errors.name}
+          onChange={() => setErrors({ ...errors, name: undefined })}
+          ref={nameRef}
+        />
+        <Field
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          hint="11 رقم، بيبدأ بـ 01"
+          error={errors.phone}
+          onChange={() => setErrors({ ...errors, phone: undefined })}
+          ref={phoneRef}
+        />
+        <Field label="كود الخصم" name="code" hint="لو مش معاك سيبه" />
+        <button className="strong">احجز</button>
+      </form>
+      <p role="status">{done}</p>
+    </main>
+  )
+}
+//// Field.tsx
+import { useId, type ComponentProps } from 'react'
+
+type FieldProps = ComponentProps<'input'> & { label: string; hint?: string; error?: string }
+
+export default function Field({ label, hint, error, ...props }: FieldProps) {
+  const id = useId()
+  const note = error ?? hint
+
+  return (
+    <p className={error ? 'field wrong' : 'field'}>
+      <label htmlFor={id}>{label}</label>
+      <input
+        {...props}
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={note ? id + '-note' : undefined}
+      />
+      {note && <span id={id + '-note'}>{note}</span>}
+    </p>
+  )
+}
+//// check.ts helper
+export type Errors = { name?: string; phone?: string }
+
+const toLatin = (text: string) => text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+
+export function check(name: string, phone: string): Errors {
+  const errors: Errors = {}
+  const digits = toLatin(phone).replace(/[\s-]/g, '')
+
+  if (name.trim() === '') errors.name = 'اكتب الاسم'
+  if (digits === '') errors.phone = 'اكتب الموبايل'
+  else if (!/^01\d{9}$/.test(digits)) errors.phone = 'لازم 11 رقم ويبدأ بـ 01'
+
+  return errors
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page form { display: grid; gap: 14px; }
+.page form button { justify-self: start; }
+.field { display: grid; gap: 4px; margin: 0; }
+.field label { font-weight: 700; }
+.field input { width: 100%; }
+.field span { font-size: 15px; color: #55676e; }
+.wrong input { border: 2px solid #b3261e; }
+.wrong span { color: #b3261e; font-weight: 700; }
+~~~
+
+**ليه كده:**
+
+- **[[ComponentProps<'input'>]]:** كل props الـ input، والـ [[ref]] معاهم. فـ [[type]] و [[autoComplete]] و [[onChange]] شغالين من غير ما تكتبهم واحد واحد.
+- **[[{...props}]] الأول، وبعدها [[id]] و [[aria-…]]:** اللي بعد بيكسب، فمحدش يكسر الربط بالغلط.
+- **[[aria-describedby]]:** قارئ الشاشة بيقول الغلط لما المؤشر يدخل الخانة. و [[aria-invalid]] بيقول إنها غلط، مش اللون بس.
+- **الغلط بيمسح التلميح:** سطر واحد في نفس المكان، ونفس الـ id.
+- **الخانات uncontrolled:** القيم بتتقرا مرة، وقت الإرسال، بـ [[FormData]]. الـ state للغلطات بس.
+- **[[noValidate]]:** من غيرها، لو حطيت [[required]]، رسالة المتصفح هتسبق رسالتك.
+
+**الغلطات اللي هتقابلك:** [[id={label}]]: خانتين «الاسم» في صفحة واحدة، والدوسة على التاني بتروح للأول. و [[{...props}]] في الآخر مع [[aria-describedby]] من برّه: الغلط بيختفي من قارئ الشاشة.
+
+**اتجرّب** في Chrome: Enter وصّل لأول خانة غلط، والرسالة راحت مع أول حرف، و [[٠١٠٠ ١٢٣ ٤٥٦٧]] اتقبلت، واسم من ٤٠ حرف على 320 من غير scroll.` },
+        { lvl: "متوسط", dir: "confirm-dialog", t: R`«متأكد؟» قبل ما الحجز يتلغي`,
+          what: R`قايمة حجوزات، وكل واحد له «الغي». الدوسة بتفتح [[<dialog>]] مكتوب فيه اسم صاحب الحجز وميعاده، وزرارين. اعمل [[Dialog]] عام ([[open]] و [[onClose]] و [[title]] و [[children]])، والتأكيد فوقيه. المطلوب الصعب: المؤشر. قفلت من غير إلغاء؟ يرجع للزرار اللي فتحت منه. لغيت؟ الزرار ده اختفى، فيروح فين؟ من درس «createPortal».`,
+          done: R`بالكيبورد بس: افتح، و Esc، والمؤشر رجع. افتح تاني، ولغي: الرسالة ظهرت، والمؤشر على العنوان. و ٤ اختبارات خضرا.`,
+          ext: R`الإلغاء بيروح لسيرفر وممكن يفشل. الـ dialog يفضل مفتوح ويقول السبب، والزرار يتقفل وهو بيبعت. مين اللي هيمسك [[isPending]]: [[Dialog]] ولا [[App]]؟`,
+          ready: R`الحجوزات:
+
+~~~ts src/bookings.ts
+export const firstBookings = [
+  { id: 1, name: 'سلمى حسن', time: '4:00' },
+  { id: 2, name: 'كريم علي', time: '4:30' },
+  { id: 3, name: 'منى فؤاد', time: '5:15' },
+]
+~~~`,
+          sol: R`**الشكل النهائي.** الغي حجز، وجرّب Esc:
+
+~~~react 420 App.tsx
+import { useRef, useState } from 'react'
+import { firstBookings } from './bookings'
+import Dialog from './Dialog'
+import './App.css'
+
+export default function App() {
+  const [bookings, setBookings] = useState(firstBookings)
+  const [asked, setAsked] = useState(firstBookings[0])
+  const [isAsking, setIsAsking] = useState(false)
+  const [message, setMessage] = useState('')
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  function handleConfirm() {
+    setBookings((list) => list.filter((b) => b.id !== asked.id))
+    setMessage('اتلغى حجز ' + asked.name)
+    setIsAsking(false)
+  }
+
+  function handleClose() {
+    setIsAsking(false)
+    if (!bookings.includes(asked)) titleRef.current?.focus()
+  }
+
+  return (
+    <main className="page">
+      <h1 ref={titleRef} tabIndex={-1}>
+        حجوزات بكرة ({bookings.length})
+      </h1>
+      <p role="status">{message}</p>
+      <ul className="list">
+        {bookings.map((b) => (
+          <li key={b.id}>
+            <strong>{b.name}</strong> <span>{b.time}</span>
+            <button
+              aria-label={'الغي حجز ' + b.name}
+              onClick={() => {
+                setAsked(b)
+                setIsAsking(true)
+              }}
+            >
+              الغي
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <Dialog open={isAsking} onClose={handleClose} title={'نلغي حجز ' + asked.name + '؟'}>
+        <p>ميعاد {asked.time} هيبقى متاح لحد تاني، ومش هترجّعه.</p>
+        <div className="tools">
+          <button onClick={() => setIsAsking(false)}>سيبه</button>
+          <button className="danger" onClick={handleConfirm}>
+            الغي الحجز
+          </button>
+        </div>
+      </Dialog>
+    </main>
+  )
+}
+//// Dialog.tsx
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from 'react'
+
+type DialogProps = { open: boolean; onClose: () => void; title: string; children: ReactNode }
+
+export default function Dialog({ open, onClose, title, children }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    if (open) ref.current?.showModal()
+    else ref.current?.close()
+  }, [open])
+
+  function handleClose(e: SyntheticEvent<HTMLDialogElement>) {
+    if (e.target === e.currentTarget) onClose()
+  }
+
+  return (
+    <dialog ref={ref} className="dialog" aria-label={title} onClose={handleClose}>
+      <h2>{title}</h2>
+      {children}
+    </dialog>
+  )
+}
+//// bookings.ts helper
+export const firstBookings = [
+  { id: 1, name: 'سلمى حسن', time: '4:00' },
+  { id: 2, name: 'كريم علي', time: '4:30' },
+  { id: 3, name: 'منى فؤاد', time: '5:15' },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page h1:focus { outline: none; }
+.page [role='status'] { min-height: 26px; margin: 0 0 10px; color: #2f6b3a; font-weight: 700; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 10px 14px; background: #faf6ec; }
+.list button { margin-inline-start: auto; }
+.dialog { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); border: 0; border-radius: 16px; padding: 20px; color: inherit; background: #fff; box-shadow: 0 20px 60px rgb(0 0 0 / 0.35); }
+.dialog::backdrop { background: rgb(23 50 58 / 0.55); }
+.dialog .tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+.page .danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+~~~
+
+**الاختبارات.** سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». و [[src/test/setup.ts]] زوّد عليه الـ dialog:
+
+~~~ts src/test/setup.ts
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+afterEach(cleanup)
+
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+
+HTMLDialogElement.prototype.close = function () {
+  if (!this.open) return
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+~~~
+
+~~~tsx src/App.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import App from './App'
+
+async function ask(name: string) {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'الغي حجز ' + name }))
+  expect(screen.getByRole('dialog', { name: 'نلغي حجز ' + name + '؟' })).toBeVisible()
+  return user
+}
+
+it('بيسأل باسم صاحب الحجز وميعاده', async () => {
+  await ask('كريم علي')
+
+  expect(screen.getByRole('dialog')).toHaveTextContent('4:30')
+})
+
+it('«سيبه» بيقفل، والحجز مكانه', async () => {
+  const user = await ask('كريم علي')
+
+  await user.click(screen.getByRole('button', { name: 'سيبه' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByText('كريم علي')).toBeVisible()
+})
+
+it('التأكيد بيلغي الحجز ده بس، حتى بدوستين', async () => {
+  const user = await ask('كريم علي')
+
+  await user.dblClick(screen.getByRole('button', { name: 'الغي الحجز' }))
+
+  expect(screen.queryByText('كريم علي')).not.toBeInTheDocument()
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  expect(screen.getByRole('status')).toHaveTextContent('اتلغى حجز كريم علي')
+})
+
+it('بعد الإلغاء المؤشر على العنوان', async () => {
+  const user = await ask('سلمى حسن')
+
+  await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
+
+  expect(screen.getByRole('heading', { name: 'حجوزات بكرة (2)' })).toHaveFocus()
+})
+~~~
+
+~~~powershell
+npm test -- --run
+~~~
+
+لازم تشوف [[4 passed]].
+
+**ليه كده:**
+
+- **[[<Dialog>]] مرسوم دايمًا، و [[open]] بتفتحه:** لو كتبت [[{isAsking && <Dialog />}]]، العنصر بيتشال قبل ما المتصفح يرجّع المؤشر.
+- **[[asked]] لوحدها، و [[isAsking]] لوحدها:** بعد القفل [[asked]] لسه فيها الحجز، فالكلام مبيختفيش من الـ dialog وهو بيقفل. وبتقولنا هو اتلغى ولا لأ.
+- **[[if (!bookings.includes(asked))]]:** الحجز راح، وزراره راح معاه. من غير السطر ده المؤشر بيضيع، واللي على الكيبورد يبدأ الصفحة من أولها. و [[tabIndex={-1}]] بتخلي العنوان ياخد المؤشر بالكود بس.
+- **«سيبه» الأول:** [[showModal]] بيحط المؤشر على أول زرار، فـ Enter بالغلط مبيلغيش.
+- **[[filter]] بالـ id:** دوبل كليك بيشيل نفس الحجز، مش اللي بعده.
+
+**الغلطات اللي هتقابلك:** من غير [[onClose]]: تقفل بـ Esc، و [[isAsking]] لسه [[true]]، فالدوسة الجاية مبتفتحش. و [[confirm('متأكد؟')]]: بيوقّف الصفحة كلها، وشكله مش في إيدك.
+
+**اتجرّب.** الاختبارات ٤ من ٤، وكل واحد وقع لما كسرنا اللي بيحرسه. و Tab و Esc ورجوع المؤشر في Chrome بالكيبورد، لأن [[jsdom]] مبيعملهمش. ومن 320 لـ 1000 من غير scroll بالعرض.` },
+        { lvl: "متوسط", dir: "branch-tabs", t: R`تابات الفروع، وفرع بياناته ناقصة`,
+          what: R`طابور كل فرع في تاب. الرد وصل من السيرفر، وفرع الواحة من غير دكتور. اعمل [[Tabs]] بأجزاءها، controlled: [[value]] و [[onValueChange]]، عشان زرار «أزحم فرع» اللي برّه يفتح تاب. المطلوب الصعب: الكيبورد في صفحة عربي، والفرع البايظ ميوقّعش الباقي. من دروس «compound components» و«controlled ولا uncontrolled API» و«ErrorBoundary».`,
+          done: R`بالسهم الشمال: النخيل، الواحة، الورد، وترجع للنخيل. والواحة فيها رسالة، والباقي شغال. ونادي مريض، وروح لفرع تاني وارجع: العدد زي ما سبته. و ٣ اختبارات خضرا.`,
+          ext: R`الفرع المفتوح يتكتب في الـ URL: [[?branch=ward]]. [[Tabs]] هتتغير فيها إيه؟ لو الإجابة «ولا حاجة»، فالـ API بتاعك صح.`,
+          ready: R`رد السيرفر، زي ما وصل:
+
+~~~ts src/branches.ts
+export type Branch = { id: string; name: string; doctor: { name: string }; queue: string[] }
+
+const reply = $__bt[
+  { "id": "nakheel", "name": "النخيل", "doctor": { "name": "د. سلمى" }, "queue": ["كريم", "منى"] },
+  { "id": "waha", "name": "الواحة", "doctor": null, "queue": ["هالة"] },
+  { "id": "ward", "name": "الورد", "doctor": { "name": "د. عمر" }, "queue": ["ليلى", "يوسف", "نور", "آدم"] }
+]$__bt
+
+export const branches: Branch[] = JSON.parse(reply)
+~~~`,
+          sol: R`**الشكل النهائي.** دوس على تاب، وكمّل بالأسهم، وافتح الواحة:
+
+~~~react 430 App.tsx
+import { useState } from 'react'
+import BranchPanel from './BranchPanel'
+import { branches } from './branches'
+import ErrorBoundary from './ErrorBoundary'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+import './App.css'
+
+const busiest = branches.reduce((a, b) => (b.queue.length > a.queue.length ? b : a))
+
+export default function App() {
+  const [branchId, setBranchId] = useState(branches[0].id)
+
+  return (
+    <main className="page">
+      <h1>طابور الفروع</h1>
+      <p>
+        <button onClick={() => setBranchId(busiest.id)}>أزحم فرع: {busiest.name}</button>
+      </p>
+      <Tabs value={branchId} onValueChange={setBranchId}>
+        <TabList label="الفروع">
+          {branches.map((b) => (
+            <Tab key={b.id} value={b.id}>
+              {b.name}
+            </Tab>
+          ))}
+        </TabList>
+        {branches.map((b) => (
+          <TabPanel key={b.id} value={b.id}>
+            <ErrorBoundary fallback={<p>بيانات {b.name} مش كاملة. الباقي شغال.</p>}>
+              <BranchPanel branch={b} />
+            </ErrorBoundary>
+          </TabPanel>
+        ))}
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.tsx
+import { createContext, useContext, useId, type KeyboardEvent, type ReactNode } from 'react'
+
+type TabsValue = { value: string; onValueChange: (value: string) => void; id: string }
+
+const TabsContext = createContext<TabsValue | null>(null)
+
+function useTabs(part: string) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+type TabsProps = { value: string; onValueChange: (value: string) => void; children: ReactNode }
+
+export function Tabs({ value, onValueChange, children }: TabsProps) {
+  const id = useId()
+  return <TabsContext value={{ value, onValueChange, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }: { label: string; children: ReactNode }) {
+  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const tabs = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')]
+    const i = tabs.findIndex((tab) => tab === e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const moves: Record<string, number> = { ArrowRight: i + step, ArrowLeft: i - step, Home: 0, End: -1 }
+    const next = moves[e.key]
+    if (i === -1 || next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab?.focus()
+    tab?.click()
+  }
+
+  return (
+    <div role="tablist" className="tabs" aria-label={label} onKeyDown={handleKeyDown}>
+      {children}
+    </div>
+  )
+}
+
+export function Tab({ value, children }: { value: string; children: ReactNode }) {
+  const tabs = useTabs('Tab')
+  const isActive = tabs.value === value
+
+  return (
+    <button
+      role="tab"
+      id={tabs.id + '-tab-' + value}
+      aria-selected={isActive}
+      aria-controls={tabs.id + '-panel-' + value}
+      tabIndex={isActive ? 0 : -1}
+      onClick={() => tabs.onValueChange(value)}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }: { value: string; children: ReactNode }) {
+  const tabs = useTabs('TabPanel')
+
+  return (
+    <div
+      role="tabpanel"
+      className="panel"
+      id={tabs.id + '-panel-' + value}
+      aria-labelledby={tabs.id + '-tab-' + value}
+      tabIndex={0}
+      hidden={tabs.value !== value}
+    >
+      {children}
+    </div>
+  )
+}
+//// BranchPanel.tsx
+import { useState } from 'react'
+import type { Branch } from './branches'
+
+export default function BranchPanel({ branch }: { branch: Branch }) {
+  const [called, setCalled] = useState(0)
+  const waiting = branch.queue.slice(called)
+
+  return (
+    <>
+      <p>
+        المستنيين: {waiting.length}. الدكتور: {branch.doctor.name}
+      </p>
+      <button className="strong" disabled={waiting.length === 0} onClick={() => setCalled(called + 1)}>
+        نادي اللي بعده
+      </button>
+      <ol>
+        {waiting.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ol>
+    </>
+  )
+}
+//// ErrorBoundary.tsx
+import { Component, type ReactNode } from 'react'
+
+type Props = { fallback: ReactNode; children: ReactNode }
+
+export default class ErrorBoundary extends Component<Props, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children
+  }
+}
+//// branches.ts helper
+export type Branch = { id: string; name: string; doctor: { name: string }; queue: string[] }
+
+const reply = $__bt[
+  { "id": "nakheel", "name": "النخيل", "doctor": { "name": "د. سلمى" }, "queue": ["كريم", "منى"] },
+  { "id": "waha", "name": "الواحة", "doctor": null, "queue": ["هالة"] },
+  { "id": "ward", "name": "الورد", "doctor": { "name": "د. عمر" }, "queue": ["ليلى", "يوسف", "نور", "آدم"] }
+]$__bt
+
+export const branches: Branch[] = JSON.parse(reply)
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.page [aria-selected='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+.panel { margin-top: 12px; border: 1px solid #e2d6b8; border-radius: 12px; padding: 14px 18px; background: #faf6ec; }
+.panel p { margin: 0 0 10px; }
+.panel ol { margin: 12px 0 0; padding-inline-start: 22px; }
+~~~
+
+**الاختبارات،** بإعداد درس «Vitest + Testing Library» زي ما هو:
+
+~~~tsx src/App.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, it, vi } from 'vitest'
+import App from './App'
+
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  document.documentElement.dir = 'rtl'
+})
+
+const panel = (name: string) => screen.getByRole('tabpanel', { name })
+
+it('الأسهم بتلف في اتجاه الصفحة، و Home و End', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('tab', { name: 'النخيل' }))
+  await user.keyboard('{ArrowRight}')
+  expect(screen.getByRole('tab', { name: 'الورد' })).toHaveFocus()
+
+  await user.keyboard('{ArrowLeft}')
+  expect(panel('النخيل')).toHaveTextContent('د. سلمى')
+
+  await user.keyboard('{End}')
+  expect(panel('الورد')).toHaveTextContent('المستنيين: 4')
+
+  await user.keyboard('{Home}')
+  expect(panel('النخيل')).toBeVisible()
+})
+
+it('فرع بياناته ناقصة مبيوقّعش الباقي', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('tab', { name: 'الواحة' }))
+  expect(panel('الواحة')).toHaveTextContent('بيانات الواحة مش كاملة')
+
+  await user.click(screen.getByRole('tab', { name: 'الورد' }))
+  expect(panel('الورد')).toHaveTextContent('د. عمر')
+})
+
+it('الزرار اللي برّه بيفتح التاب، والنداء بيفضل محفوظ', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('button', { name: 'نادي اللي بعده' }))
+  await user.click(screen.getByRole('button', { name: 'أزحم فرع: الورد' }))
+  expect(panel('الورد')).toBeVisible()
+
+  await user.click(screen.getByRole('tab', { name: 'النخيل' }))
+  expect(panel('النخيل')).toHaveTextContent('المستنيين: 1')
+})
+~~~
+
+شغّلها بـ [[npm test -- --run]]. لازم تشوف [[3 passed]].
+
+**ليه كده:**
+
+- **controlled بس:** [[App]] محتاجة تفتح تاب من برّه، فالـ state عندها. مفيش [[defaultValue]] محدش هيستخدمه.
+- **كل الـ panels مرسومين، والمقفول [[hidden]]:** عشان كده النداء محفوظ لما تسيب الفرع وترجع.
+- **boundary لكل فرع:** الواحة وقعت لوحدها. لو boundary واحد حوالين [[Tabs]]، التابات كلها كانت راحت.
+- **الـ boundary جوه [[TabPanel]]،** مش حواليه. الـ panel نفسه لازم يفضل، لأن [[aria-controls]] بيشاور عليه.
+- **[[getComputedStyle(…).direction]]:** «الشمال» يعني «اللي بعده» في العربي، والعكس في الإنجليزي. نفس الـ component شغال في الاتنين.
+- **TypeScript مقالش حاجة:** النوع بيقول الدكتور موجود، بس [[JSON.parse]] بترجّع [[any]]، فمحدش فحص الرد. الـ boundary هو اللي لحقك.
+- **زرار «نادي» فوق القايمة:** تحتها، كان بيطلع سطر مع كل نداء، والدوسة التانية تروح في الهوا.
+
+**الغلطات اللي هتقابلك:** [[ArrowRight]] يعني [[i + 1]] من غير ما تبص على الاتجاه: بيمشي عكس العين. و [[{value === tab && children}]]: كل زيارة بتبدأ العدد من الأول.
+
+**اتجرّب.** الاختبارات ٣ من ٣، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: الأسهم و Home و End، و Tab من التاب للـ panel للزرار. ومن 320 لـ 1000 من غير scroll بالعرض.` },
+        { lvl: "فكرة", dir: "doctor-combobox", t: R`Combobox: اكتب، واختار بالأسهم`,
+          what: R`خانة «الدكتور»: تكتب «احمد» وتلاقي «أحمد»، وتنزل بالأسهم، و Enter بيختار، و Esc بيرجّع اللي كان. والماوس شغال برضه. الفرق عن التابات: المؤشر بيفضل في الخانة، والاختيار الحالي بيتقال بـ [[aria-activedescendant]]. ابدأ من صفحة Combobox في APG، وقرّر: إيه controlled، وإيه جوه؟`,
+          done: R`من غير ماوس: اكتب «سلم»، و Enter، وشوف «هنحجزلك مع د. سلمى حسن». افتح تاني، واكتب أي كلام، و Tab: الاسم رجع.`,
+          ext: R`الدكاترة من السيرفر، والبحث هناك. الرد ممكن يتأخر أو يوصل متلخبط. أو اختيار أكتر من دكتور. وبعدها قارن بمكتبة جاهزة زي React Aria: إيه اللي نسيته؟`,
+          sol: R`**الشكل النهائي.** اكتب «احمد»، أو دوس وانزل بالأسهم:
+
+~~~react 480 App.tsx
+import { useState } from 'react'
+import Combobox from './Combobox'
+import { doctors } from './doctors'
+import './App.css'
+
+export default function App() {
+  const [doctor, setDoctor] = useState<{ id: string; name: string } | null>(null)
+
+  return (
+    <main className="page">
+      <h1>حجز كشف</h1>
+      <Combobox label="الدكتور" options={doctors} value={doctor} onValueChange={setDoctor} />
+      <p>{doctor ? 'هنحجزلك مع ' + doctor.name : 'اختار الدكتور الأول'}</p>
+    </main>
+  )
+}
+//// Combobox.tsx
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { matches } from './search'
+
+type Option = { id: string; name: string }
+type ComboboxProps = { label: string; options: Option[]; value: Option | null; onValueChange: (value: Option) => void }
+
+export default function Combobox({ label, options, value, onValueChange }: ComboboxProps) {
+  const id = useId()
+  const [typed, setTyped] = useState<string | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  const text = typed ?? value?.name ?? ''
+  const shown = typed === null ? options : options.filter((o) => matches(o.name, typed))
+  const isListed = isOpen && shown.length > 0
+
+  useEffect(() => {
+    if (isListed) listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' })
+  }, [isListed, active])
+
+  function close() {
+    setIsOpen(false)
+    setTyped(null)
+  }
+
+  function pick(option: Option) {
+    onValueChange(option)
+    close()
+  }
+
+  function open() {
+    setIsOpen(true)
+    setActive(0)
+  }
+
+  function handleKeyDown(e: KeyboardEvent) {
+    const isArrow = e.key === 'ArrowDown' || e.key === 'ArrowUp'
+    if (isArrow) e.preventDefault()
+
+    if (!isListed) {
+      if (isArrow) open()
+      else if (e.key === 'Escape') close()
+      return
+    }
+    if (isArrow) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length)
+    if (e.key === 'Escape') close()
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      pick(shown[active])
+    }
+  }
+
+  return (
+    <div className="combobox">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        role="combobox"
+        autoComplete="off"
+        aria-expanded={isListed}
+        aria-controls={id + '-list'}
+        aria-autocomplete="list"
+        aria-activedescendant={isListed ? id + '-' + shown[active].id : undefined}
+        value={text}
+        onChange={(e) => {
+          setTyped(e.target.value)
+          open()
+        }}
+        onClick={open}
+        onKeyDown={handleKeyDown}
+        onBlur={close}
+      />
+      <ul ref={listRef} id={id + '-list'} role="listbox" aria-label={label} hidden={!isListed}>
+        {shown.map((o, i) => (
+          <li
+            key={o.id}
+            id={id + '-' + o.id}
+            role="option"
+            aria-selected={i === active}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pick(o)}
+          >
+            {o.name}
+          </li>
+        ))}
+      </ul>
+      <p role="status">{isOpen && typed !== null && shown.length === 0 ? 'مفيش دكتور بالاسم ده' : ''}</p>
+    </div>
+  )
+}
+//// search.ts
+const simple = (text: string) =>
+  text
+    .replace(/[\u064B-\u0652]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+
+export const matches = (name: string, typed: string) => simple(name).includes(simple(typed))
+//// doctors.ts helper
+const names = [
+  'د. سلمى حسن',
+  'د. كريم علي',
+  'د. منى فؤاد',
+  'د. أحمد رؤوف',
+  'د. هالة سمير',
+  'د. يوسف عادل',
+  'د. ليلى نبيل',
+  'د. آدم شريف',
+  'د. نور وائل',
+  'د. سلوى أنور',
+]
+
+export const doctors = names.map((name, i) => ({ id: 'd' + (i + 1), name }))
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page { min-height: 420px; }
+.combobox { position: relative; display: grid; gap: 4px; }
+.combobox label { font-weight: 700; }
+.combobox ul { position: absolute; inset: 72px 0 auto; z-index: 1; box-sizing: border-box; max-height: 190px; overflow: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid #b9a77f; border-radius: 10px; background: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / 0.15); }
+.combobox ul[hidden] { display: none; }
+.combobox li { padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.combobox [aria-selected='true'] { background: #17323a; color: #fff; }
+.combobox [role='status'] { margin: 0; min-height: 26px; color: #b3261e; }
+~~~
+
+**ليه كده:**
+
+- **[[value]] controlled، والباقي جوه:** [[App]] يهمها الدكتور اللي اتختار. المكتوب والمفتوح والسطر الحالي شغل الخانة.
+- **[[typed]] بـ [[null]] يعني «محدش بيكتب»:** الخانة بتعرض الاسم المختار. و [[close]] بترجّعها [[null]]، فأي كلام نص نص بيختفي مع Esc و Tab.
+- **[[aria-activedescendant]]:** المؤشر في الخانة عشان تكمّل كتابة، وقارئ الشاشة بيقول السطر اللي وصلتله.
+- **[[onMouseDown]] مع [[preventDefault]]:** الدوسة على سطر كانت هتسحب المؤشر، فـ [[onBlur]] يقفل القايمة قبل ما الـ click يوصل.
+- **[[scrollIntoView]] في effect:** السطر الحالي ممكن يكون تحت، والقايمة ليها scroll.
+- **[[simple]]:** بتوحّد أ إ آ، و ى ي، و ة ه، وتشيل التشكيل. من الناحيتين: الاسم والمكتوب.
+
+**امتى متستخدموش:** ٥ اختيارات؟ [[<select>]] أسرع، وشغال على الموبايل بشكل النظام.
+
+**الغلطات اللي هتقابلك:** Enter من غير [[preventDefault]]: جوه فورم، بيختار ويبعت الفورم سوا. و تنسى ترجّع [[active]] لـ 0 مع الكتابة: القايمة قصرت، و [[shown[active]]] بقت [[undefined]]، والصفحة بتقع.
+
+**اتجرّب** في Chrome بالكيبورد وبالماوس: السهم لفّ من الأول للآخر والسطر باين، و Esc و Tab رجّعوا الاسم، والدوسة بالماوس سابت المؤشر في الخانة. و «زز» قالت «مفيش دكتور بالاسم ده». وعلى 320 من غير scroll بالعرض.` }
+      ],
       items: [
         {
           cmd: "compound components",
