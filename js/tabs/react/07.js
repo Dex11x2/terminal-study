@@ -1035,7 +1035,7 @@ export default function App() {
 
 ## ٣. متلمسش [[current]] وقت الرسم
 
-سطر [[{calledRef.current}]] اللي فوق كان غلط عن قصد. الشاشة بقت معتمدة على قيمة React مش عارفة إنها اتغيرت، فطلعت قديمة. القاعدة: اقرا واكتب [[current]] في دوال الأحداث وفي الـ effects بس. الـ lint بيمسكها:
+سطر [[{calledRef.current}]] اللي فوق كان غلط عن قصد. الشاشة بقت معتمدة على قيمة React مش عارفة إنها اتغيرت، فطلعت قديمة. القاعدة: اقرا واكتب [[current]] في دوال الأحداث وفي الـ effects بس. ولو حطيت في [[current]] object جاي من الـ state، متعدّلش جواه: هو نفسه اللي الشاشة بتترسم منه. الـ lint بيمسك القراية:
 
 ~~~text ESLint، قاعدة react-hooks/refs
 Error: Cannot access refs during render
@@ -1090,6 +1090,8 @@ export class Bell {
 
 «أ» اتعمل ٤ مرات، و«ب» مرة. الاتنين شغالين، لأن React بتاخد القيمة الأولى مرة وبتتجاهل الباقي. بس [[new Bell('أ')]] مكتوبة كـ argument، و JavaScript بتحسبه **قبل** ما تنادي [[useRef]].
 
+الأرقام دي من غير StrictMode. في مشروعك كل رسمة بتتنادى مرتين: «أ» ٨ مرات، و«ب» لسه مرة.
+
 شرط [[=== null]] بيكتب في الـ ref وقت الرسم، وده مسموح هنا بس: بيحصل مرة، ونتيجته واحدة دايمًا. واكتبها [[=== null]] بالظبط: مع [[if (!onceRef.current)]] الـ lint اعترض.
 
 ---
@@ -1116,6 +1118,8 @@ export default function App() {
   )
 }
 ~~~
+
+سطر [[وقت الرسم]] غلط عن قصد، عشان تشوف إنه [[null]]. امسحه من شغلك.
 
 [[ref={noteRef}]] معناها «لما تعملي الخانة دي، حطيها في [[noteRef.current]]». أول رسمة بتطبع [[null]]: الخانة لسه متعملتش. وقت الضغطة العنصر الحقيقي موجود، بكل اللي تعرفه عنه: [[focus]] و [[value]] و [[scrollIntoView]]. ولو العنصر اتشال من الصفحة، بترجع [[null]].
 
@@ -1145,6 +1149,8 @@ function useMyRef(first) {
 ~~~
 
 object واحد في الـ state، ومحدش بينادي الـ set بتاعته. حطيناها مكان [[useRef]] في التايمر وفي مثال الخانة، والاتنين اشتغلوا.
+
+الوثائق بتقول إن StrictMode بيعمل كل ref مرتين ويرمي واحد. في React 19.3.1 الندائين خدوا نفس الـ object. وفي الحالتين كودك مش هيحس: إنت مبتكتبش في [[current]] وقت الرسم.
 
 ### الـ lint بيعرف الـ ref منين
 
@@ -1532,7 +1538,7 @@ export default function Search() {
                 checks: [
                   { say: R`«امسح»: الخانة فضيت، والمؤشر فيها، والقايمة رجعت كاملة`, run: R`await type('main input', 'سل'); if ($$('main li').length !== 2) return false; await click('main button'); const f = $('main input'); return f.value === '' && document.activeElement === f && $$('main li').length === 4` },
                   { say: R`الصفحة فتحت والمؤشر مش مسحوب للخانة`, run: R`return !!$('main input') && document.activeElement !== $('main input')` },
-                  { say: R`نسختين على الصفحة: كل زرار بيرجّع المؤشر لخانته هو`, run: R`const b = await render('Search'), f = b.querySelector('input'); await type(f, 'هبة'); await click(b.querySelector('button')); if (document.activeElement !== f || f.value !== '') return false; await click($('main button')); return document.activeElement === $('main input')` }
+                  { say: R`نسختين على الصفحة: كل زرار بيرجّع المؤشر لخانته هو`, run: R`const b = await render('Search'), f = () => b.querySelector('input'); await type(f(), 'هبة'); await click(b.querySelector('button')); if (document.activeElement !== f() || f().value !== '') return false; await click($('main button')); return document.activeElement === $('main input')` }
                 ],
                 bad: [
                   { why: "بيدوّر على أول خانة في الصفحة كلها", code: R`import { useState } from 'react'
@@ -1731,7 +1737,7 @@ export class Bell {
                 checks: [
                   { say: R`٥ نداءات: جرس واحد معمول، ورن ٥ مرات، والدور على 28`, run: R`const { Bell } = exports('bell'); for (let i = 0; i < 5; i++) await click('main button'); return Bell.all.length === 1 && Bell.all[0].rings === 5 && text('main h3').includes('28')` },
                   { say: R`شاشتين: جرسين، وكل نداء بيرن جرس شاشته بس`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await click(b.querySelector('button')); await click(b.querySelector('button')); await click('main button'); const r = Bell.all.map(x => x.rings).sort().join(); return r === '1,2'` },
-                  { say: R`والرسمة اللي مفيهاش نداء مبتعملش جرس ولا بترن`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await click('main button'); await click(b.querySelector('button')); const n = Bell.all.length, rings = Bell.all.map(x => x.rings).join(); for (let i = 0; i < 3; i++) await b.set({}); return n === 2 && Bell.all.length === 2 && Bell.all.map(x => x.rings).join() === rings` }
+                  { say: R`والرسمة اللي مفيهاش نداء مبتعملش جرس ولا بترن`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await b.set({}); await click('main button'); await click(b.querySelector('button')); const n = Bell.all.length, rings = Bell.all.map(x => x.rings).join(); for (let i = 0; i < 3; i++) await b.set({}); return n === 2 && Bell.all.length === 2 && Bell.all.map(x => x.rings).join() === rings` }
                 ],
                 bad: [
                   { why: "جرس واحد على مستوى الملف: الشاشتين بيرنوا نفس الجرس", code: R`import { useRef, useState } from 'react'
@@ -1807,6 +1813,40 @@ export default function Desk() {
   function handleCall() {
     setNumber(number + 1)
     bell.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}` },
+                  { why: "الشرط على الرقم مش على الـ ref: أي رسمة قبل أول نداء بتعمل جرس تاني", code: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(null)
+  if (number === 23) {
+    bellRef.current = new Bell()
+  }
+
+  function handleCall() {
+    setNumber(number + 1)
+    bellRef.current.ring()
   }
 
   return (
@@ -1970,7 +2010,7 @@ export class Bell {
 - [[useState(() => new Bell())]] إجابة سليمة برضه، وهتعرفها من درس «setState». الـ [[() =>]] هي اللي بتفرق: من غيرها بترجع لنفس المشكلة.
 - **الغلطة الشائعة:** [[const bell = new Bell()]] برّه الـ component. رقم «أجراس معمولة» بيبقى 1 وشكلها اتحلّت، لحد ما الاستقبال يفتح شاشتين والاتنين يرنوا نفس الجرس.` },
             { lvl: "تحدي", t: R`**احفظ لما يسكت:** ملاحظة المريض بتتحفظ لوحدها بـ [[save(text)]] من [[notes.js]]، لما الكتابة تقف 800ms ([[QUIET_MS]]). زرار «احفظ دلوقتي» بيحفظ حالًا، ومبيتحفظش مرة تانية بعدها. (من قسم ١ و ٢)`,
-              done: R`كتبت «ضغط عالي» بسرعة: حفظة واحدة بالجملة كاملة. وكتبت حرف ودوست «احفظ دلوقتي»: حفظة واحدة بس.`,
+              done: R`كتبت «ضغط عالي» بسرعة: حفظة واحدة بالجملة كاملة. وكتبت حرف ودوست «احفظ دلوقتي»: حفظة واحدة بس. وفتحت الصفحة ومكتبتش: ولا حفظة.`,
               work: { react: true, h: 200, file: "App.jsx",
                 start: R`import { useState } from 'react'
 import { save, QUIET_MS } from './notes'
@@ -2018,6 +2058,11 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { const { saved } = exports('notes'); await type('main input', 'صيام'); await click('main button'); await type('main input', 'صايم'); await pass(900); return saved.join('|') === 'صيام|صايم' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`فتحت الصفحة ومكتبتش: مفيش حفظ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { saved } = exports('notes'); await pass(3000); return !!$('main input') && saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`ملاحظتين على الشاشة: كل واحدة بتتحفظ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -2105,6 +2150,45 @@ export default function Note() {
   }
 
   function handleSaveNow() {
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}` },
+                  { why: "effect بيراقب text: بيحفظ ملاحظة فاضية أول ما الصفحة تفتح", code: R`import { useEffect, useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const lastRef = useRef(null)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (lastRef.current === text) return
+      lastRef.current = text
+      save(text)
+    }, QUIET_MS)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+  }
+
+  function handleSaveNow() {
+    lastRef.current = text
     save(text)
   }
 
@@ -2264,6 +2348,7 @@ export function save(text) {
 - كل حرف بيلغي العدّ اللي قبله ويبدأ واحد. الأخير بس اللي بيوصل لآخره. ده اسمه debounce، وخدته في كورس JavaScript.
 - **[[next]] مش [[text]]:** [[text]] في الدالة دي بتاعة الرسمة اللي فاتت، فالحفظة كانت هتبقى ناقصة آخر حرف.
 - **«احفظ دلوقتي» بتلغي قبل ما تحفظ.** من غيرها نفس الكلام بيتحفظ تاني بعد 800ms.
+- **ليه مش effect بيراقب [[text]]؟** الـ effect بيشتغل مع فتح الصفحة كمان، فبيحفظ ملاحظة فاضية محدش كتبها. السبب هنا حرف اتكتب، فمكانه دالة الحدث.
 - فاضل ثغرة: لو المستخدم خرج من الصفحة قبل الـ 800ms، الـ timer بيفضل شغال وبيحفظ بعد ما الشاشة راحت. هنا ده في صالحك. في حاجات تانية (زي setState على شاشة اتشالت، أو نداء للصالة) لازم تقفله، وده درس «useEffect».` }
           ],
           sol: R`لأ. كل «ابدأ» عملت timer، والتاني كتب رقمه فوق رقم الأول. «وقّف» وقّفت التاني بس. وهتلاحظ إن العدّ كان بضعف السرعة: اتنين بيزوّدوا. السطر اللي شلته بيوقّف القديم قبل ما رقمه يضيع.`,
@@ -2531,6 +2616,13 @@ React راحت تشيل عنصر إنت شلته قبلها، فالشاشة ك�
 
 الدالة المكتوبة جوه الـ JSX دالة جديدة كل رسمة، فـ React بتفك القديمة وتركّب الجديدة مع كل رسمة. مع [[Map]] ده مبيأثرش.
 
+في TypeScript، نوع الـ [[ref]] اللي component بياخده prop هو [[Ref]]، وبيقبل الـ object والدالة:
+
+~~~tsx
+import type { Ref } from 'react'
+function Field({ label, ref }: { label: string; ref: Ref<HTMLInputElement> }) {
+~~~
+
 ### حدود [[flushSync]]
 
 - ممكن تنفّذ معاها أي [[set]] مستني من نفس الضغطة، و effects كانت لسه مستنية.
@@ -2682,9 +2774,9 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`٣ أرقام جداد: بعد كل واحد، آخر سطر هو الجديد وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); for (const n of [26, 27, 28]) { await click('main button'); if (!last(u).includes(n) || !end(u)) return false } return $$('main li').length === 8` },
-                  { say: R`«نادي تاني على 21»: اتنقل للآخر من غير تكرار، وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); await click($$('main button')[1]); return last(u).includes('21') && $$('main li').length === 5 && end(u)` },
-                  { say: R`كشفين على الصفحة: كل زرار بينزّل كشفه بس`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const b = await render('App'), v = b.querySelector('ul'), u = $('main ul'); await click(b.querySelector('button')); if (!end(v) || u.scrollTop !== 0) return false; await click('main button'); return end(u) && last(u).includes('26')` },
+                  { say: R`٣ أرقام جداد: بعد كل واحد، آخر سطر هو الجديد وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); for (const n of [26, 27, 28]) { await click('main button'); if (!last(u).includes(n) || !await until(() => end(u), 900)) return false } return $$('main li').length === 8` },
+                  { say: R`«نادي تاني على 21»: اتنقل للآخر من غير تكرار، وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); await click($$('main button')[1]); return last(u).includes('21') && $$('main li').length === 5 && await until(() => end(u), 900)` },
+                  { say: R`كشفين على الصفحة: كل زرار بينزّل كشفه بس`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const b = await render('App'), v = b.querySelector('ul'), u = $('main ul'); await click(b.querySelector('button')); if (!await until(() => end(v), 900) || u.scrollTop !== 0) return false; await click('main button'); return await until(() => end(u), 900) && last(u).includes('26')` },
                   { say: R`الـ Console من غير أخطاء`, run: R`await click('main button'); return errors().length === 0` }
                 ],
                 bad: [
@@ -2786,6 +2878,30 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    listRef.current.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 export default function App() {
@@ -3412,7 +3528,7 @@ export default function App() {
                   { say: R`اقفل الإعلان: اختفى. إعلان جديد: ظهر التاني`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; if (!said().includes('ربع ساعة')) return false; await click(B[0]); if (said()) return false; await click(B[1]); return said().includes('المعمل')` },
                   { say: R`اقفل الإعلان، وبعدها اقفل العيادة وافتحها: مفيش وقوع، والإعلان لسه مقفول`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; await click(B[0]); await click(B[2]); if (!text('main h3').includes('قافلة') || said()) return false; await click(B[2]); return !$('main h3') && !said()` },
                   { say: R`من غير ما تقفل الإعلان: العيادة بتقفل وبتفتح، والإعلان بيرجع`, run: R`const B = $$('main button'); await click(B[1]); await click(B[1]); await click(B[2]); if ($('main [role=status]')) return false; await click(B[2]); return text('main [role=status]').includes('الجراج')` },
-                  { say: R`«اقفل الإعلان» مرتين ورا بعض مبتوقّعش`, run: R`const B = $$('main button'); await click(B[0]); await click(B[0]); await click(B[1]); return text('main [role=status]').includes('المعمل') && errors().length === 0` }
+                  { say: R`«اقفل الإعلان» مرتين ورا بعض: لسه مقفول، ومفيش وقوع`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; await click(B[0]); await click(B[0]); if (said()) return false; await click(B[1]); return said().includes('المعمل') && errors().length === 0` }
                 ],
                 bad: [
                   { why: "display none بالـ ref: React مش عارفة، فالإعلان الجديد مخفي", code: R`import { useRef, useState } from 'react'
@@ -3454,6 +3570,30 @@ export default function App() {
   return (
     <main>
       <button onClick={() => setHidden(true)}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && !hidden && <p role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}` },
+                  { why: "!hidden بدل true: الدوسة التانية على «اقفل» بتفتحه", code: R`import { useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+    setHidden(false)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setHidden(!hidden)}>اقفل الإعلان</button>{' '}
       <button onClick={handleNext}>إعلان جديد</button>{' '}
       <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
       {closed && <h3>العيادة قافلة</h3>}
@@ -3564,7 +3704,7 @@ export default function App() {
 - **ليه مكانش بيرجع؟** بعد [[remove()]]، React كملت تكتب النص الجديد في عنصر مبقاش في الصفحة. مفيش خطأ، ومفيش إعلان.
 - **وليه وقع؟** «اقفل العيادة» خلّتها تشيل العنصر ده من مكانه، وهو مش هناك.
 - **الغلطة الشائعة:** [[noteRef.current?.remove()]]. الـ [[?.]] بتحمي من [[null]]، والعنصر هنا مش [[null]].
-- ولو نسيت [[setHidden(false)]] في «إعلان جديد»، رجعت لنص المشكلة: متقفل مرة، متقفل على طول.` }
+- ولو نسيت [[setHidden(false)]] في «إعلان جديد»، رجعت لنص المشكلة: متقفل مرة، متقفل على طول. ولو كتبت [[setHidden(!hidden)]] على زرار اسمه «اقفل»، الدوسة التانية بترجّعه.` }
           ],
           sol: R`لأ. أول سطر موجود في الصفحة من قبل الضغطة، ومفيش [[set]] أصلًا:
 
@@ -3804,6 +3944,8 @@ export function openLine(branch) {
 
 فمع الضغطة ممكن يسبق، ومع غيرها ممكن ده أو ده. متكتبش كود محتاج واحد فيهم. ولو [[set]] جوه effect، المستخدم ممكن يشوف القديم لحظة: في الست ضغطات اللي قسناهم اترسم القديم الأول. لو الرمشة دي مضايقاك، علاجها في درس «useLayoutEffect».
 
+والعكس: كود لازم يستنى الـ paint، زي [[alert()]] بيوقّف الصفحة قبل ما الجديد يظهر؟ حطه جوه الـ effect في [[setTimeout(…, 0)]]. قسناها بعد ٢٠ ضغطة: الـ paint سبق في العشرين.
+
 ---
 
 ## ٥. مكتبة مش React ليها أوامر
@@ -3863,7 +4005,11 @@ export class MiniMap {
 | يسجّل زيارة | سيبها: التكرار في التطوير بس |
 | يحجز أو يدفع | مش effect أصلًا. مكانه الضغطة |
 
+الـ [[<dialog>]] بيبعت حدث [[close]] **متأخر**: في StrictMode بيوصل بعد ما النافذة اتفتحت تاني، فـ [[onClose={onClose}]] بتقفلها عليك. اسأل العنصر الأول: [[if (!e.currentTarget.open) onClose()]].
+
 تايمر الاستراحة اللي سبناه في درس «useRef» بيتقفل بنفس الطريقة: [[useEffect(() => () => clearInterval(timerRef.current), [])]].
+
+الوثائق بتحذّر من cleanup من غير فتح قصاده، لأنه غالبًا بيقفل حاجة effect تاني فتحها. هنا الفتح موجود، بس في دوسة «ابدأ». ولو الفتح ينفع يبقى من state، شكل [[running]] اللي في حل التمرين ٣ أنضف.
 
 ---
 
@@ -3884,6 +4030,7 @@ export class MiniMap {
 ### [[useEffect(setup, deps)]]
 
 - مبترجّعش حاجة. و [[setup]] بترجّع دالة أو مترجّعش حاجة.
+- عايزه بشرط؟ حط الشرط جوه الدالة، أو طلّعه هو والـ state بتاعته في component لوحده يظهر ويختفي.
 - hook: في أول الـ component، مش جوه [[if]].
 - من غير array خالص: بتشتغل بعد كل رسمة. و [[[]]]: مرة لكل ظهور.
 - مبتشتغلش على السيرفر. في موقع بيترسم هناك الأول، الـ effect مستني المتصفح.
@@ -4275,7 +4422,7 @@ export default function App() {
 }
 ~~~
 
-- effect مبيفتحش حاجة، بيقفل بس: الفتح سببه دوسة «ابدأ»، والقفل سببه إن الشاشة خرجت.
+- effect مبيفتحش حاجة، بيقفل بس: الفتح سببه دوسة «ابدأ»، والقفل سببه إن الشاشة خرجت. الوثائق بتحذّر من cleanup من غير فتح، وده الاستثناء: الفتح موجود في الدوسة (قسم ٦).
 - **الغلطة الأولى:** [[clearInterval]] من غير [[return () =>]]. بتتنفّذ وقت الظهور، قبل ما يبقى فيه timer.
 - **الغلطة التانية:** تنسى [[[]]]. كل عُشر ثانية فيه رسمة، فالـ cleanup بيقفل الـ timer بعد أول عُشر.
 - فيه شكل تاني سليم: state اسمها [[running]]، و effect بيفتح لما تبقى [[true]]. لو الزرار نفسه لازم يبان «شغال»، ده أحسن.` },
@@ -4296,11 +4443,36 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`Esc بيقفل، وبعدها بتفتح تاني وتقفل بيه`, run: R`const on = () => !!$('main section'); await click('main button'); if (!on()) return false; await press('main button', 'Escape'); if (on()) return false; await click('main button'); if (!on()) return false; await press('main button', 'Escape'); return !on()` },
+                  { say: R`Esc بيقفل والمؤشر برّه الزرار، ولو نسختين مفتوحين بيقفل الاتنين`, run: R`const on = () => !!$('main section'), send = key => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { key, code: key, bubbles: true, cancelable: true })) }; await click('main button'); send('a'); await wait(30); if (!on()) return false; send('Escape'); if (!await until(() => !on(), 500)) return false; const b = await render('App'); await click('main button'); await click(b.querySelector('button')); if (!on() || !b.querySelector('section')) return false; send('Escape'); return await until(() => !on() && !b.querySelector('section'), 500)` },
                   { say: R`زرار تاني مبيقفلش، و Esc بعده لسه شغال`, run: R`const on = () => !!$('main section'); await click('main button'); await press('main button', 'a'); await press('main button', 'ArrowDown'); if (!on()) return false; await press('main button', 'Escape'); return !on()` },
                   { say: R`٥ مرات فتح وقفل: listener واحد بالكتير على الصفحة`, run: R`const live = new Set(), W = window, D = document, P = EventTarget.prototype, was = [W.addEventListener, D.addEventListener, P.removeEventListener], note = (t, f, o) => { if (/^key/.test(t)) { live.add(f); if (o && o.signal) o.signal.addEventListener('abort', () => live.delete(f)) } }; W.addEventListener = function (t, f, o) { note(t, f, o); return was[0].call(W, t, f, o) }; D.addEventListener = function (t, f, o) { note(t, f, o); return was[1].call(D, t, f, o) }; P.removeEventListener = function (t, f, o) { if (/^key/.test(t)) live.delete(f); return was[2].call(this, t, f, o) }; try { for (let i = 0; i < 5; i++) { await click('main button'); if (live.size > 1) return false; await press('main button', 'Escape'); if ($('main section')) return false } return live.size <= 1 } finally { W.addEventListener = was[0]; D.addEventListener = was[1]; P.removeEventListener = was[2] }` },
                   { say: R`نسخة خرجت من الصفحة: مسابتش listener وراها`, run: R`const live = new Set(), W = window, D = document, P = EventTarget.prototype, was = [W.addEventListener, D.addEventListener, P.removeEventListener], note = (t, f, o) => { if (/^key/.test(t)) { live.add(f); if (o && o.signal) o.signal.addEventListener('abort', () => live.delete(f)) } }; W.addEventListener = function (t, f, o) { note(t, f, o); return was[0].call(W, t, f, o) }; D.addEventListener = function (t, f, o) { note(t, f, o); return was[1].call(D, t, f, o) }; P.removeEventListener = function (t, f, o) { if (/^key/.test(t)) live.delete(f); return was[2].call(this, t, f, o) }; try { await click('main button'); await press('main button', 'Escape'); await click('main button'); const mine = [...live]; await remount(); return !$('main section') && mine.every(f => !live.has(f)) && live.size <= 1 } finally { W.addEventListener = was[0]; D.addEventListener = was[1]; P.removeEventListener = was[2] }` }
                 ],
                 bad: [
+                  { why: "onKeyDown على main: دوسة على حتة فاضية، و Esc مبيوصلش", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}>
+      <button onClick={() => setOpen(true)}>تفاصيل الحجز</button>
+      {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
+    </main>
+  )
+}` },
+                  { why: "onKeyDown على الزرار: بيشتغل بس والمؤشر عليه", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }} onClick={() => setOpen(true)}>تفاصيل الحجز</button>
+      {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
+    </main>
+  )
+}` },
                   { why: "من غير cleanup: كل فتحة بتسيب listener", code: R`import { useEffect, useState } from 'react'
 
 export default function App() {
@@ -4357,6 +4529,27 @@ export default function App() {
   return (
     <main>
       <button onClick={handleOpen}>تفاصيل الحجز</button>
+      {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
+    </main>
+  )
+}` },
+                  { why: "window.onkeydown: مكان واحد للصفحة كلها، فآخر نسخة بتمسح اللي قبلها", code: R`import { useEffect, useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    function handleKey(e) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.onkeydown = handleKey
+    return () => { window.onkeydown = null }
+  }, [open])
+
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>تفاصيل الحجز</button>
       {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
     </main>
   )
@@ -4448,12 +4641,13 @@ export default function App() {
 }
 ~~~
 
+- الـ listener على [[window]] مش [[onKeyDown]] على [[<main>]]: زرار الكيبورد بيروح للعنصر اللي عليه المؤشر. دوسة على حتة فاضية، و [[<main>]] مش بيسمع حاجة.
 - [[handleKey]] جوه الـ effect، عشان [[add]] و [[remove]] ياخدوا **نفس الدالة**. [[removeEventListener]] بدالة جديدة مبيشيلش حاجة، ومبيقولش.
 - [[if (!open) return]]: وهي مقفولة، مفيش حاجة تتسمع.
 - **الغلطة الشائعة:** من غير cleanup كل حاجة شكلها شغالة. الـ listener القديم كمان بيعمل [[setOpen(false)]]، ومحدش بيلاحظ. الفرق بيبان في العدّ: ٥ فتحات، ٥ listeners.
 - ممكن تقفل بـ [[signal]] من [[AbortController]] بدل [[remove]]. الدرس الأخير في الوحدة بيستخدمه مع [[fetch]].` },
             { lvl: "تطبيق", t: R`**نافذة بتسيب اللي وراها شغال:** [[<dialog open>]] بيظهر، بس الصفحة وراه لسه بتتداس. النافذة الحقيقية بتتفتح بـ [[showModal()]]، وده أمر مش prop. وصّل [[open]] بيه. (من قسم ٥ و ٦)`,
-              done: R`بتتفتح فوق الصفحة، و«رجوع» و Esc بيقفلوها، وتفتح تاني بعد أي واحد فيهم.`,
+              done: R`بتتفتح فوق الصفحة، و«رجوع» و Esc بيقفلوها، وتفتح تاني بعد أي واحد فيهم. ولو [[Confirm]] ظهرت أول مرة و [[open]] بـ [[true]]، بتفضل مفتوحة.`,
               work: { react: true, h: 230, file: "App.jsx", strict: true,
                 start: R`import { useState } from 'react'
 
@@ -4479,6 +4673,7 @@ export default function App() {
                   { say: R`بتتفتح modal: فوق الصفحة واللي وراها مقفول`, run: R`const d = $('main dialog'); if (d.open) return false; await click('main > button, main button'); return d.open && d.matches(':modal') && d.textContent.includes('متأكد')` },
                   { say: R`«رجوع» بتقفل، وتفتح تاني، ٣ مرات`, run: R`const d = $('main dialog'); for (let i = 0; i < 3; i++) { await click('main button'); if (!d.matches(':modal')) return false; await click('main dialog button'); if (d.open) return false; await wait(30) } return errors().length === 0` },
                   { say: R`Esc (المتصفح بيقفلها بنفسه): بعدها الزرار لسه بيفتحها`, run: R`const d = $('main dialog'); await click('main button'); d.close(); await wait(60); if (d.open) return false; await click('main button'); return d.open && d.matches(':modal')` },
+                  { say: R`Confirm ظهرت و open بـ true: بتفضل مفتوحة، ومحدش قالها اقفلي`, run: R`let told = 0; const b = await render(el('StrictMode', null, el('Confirm', { open: true, onClose: () => { told++ } }, 'تجربة'))), d = b.querySelector('dialog'); await wait(80); if (!d.open || !d.matches(':modal') || told) return false; d.close(); return await until(() => told === 1, 500)` },
                   { say: R`وأول ما الصفحة تفتح هي مقفولة، ومن غير أخطاء`, run: R`return !$('main dialog').open && errors().length === 0` }
                 ],
                 bad: [
@@ -4490,7 +4685,7 @@ function Confirm({ open, onClose, children }) {
   if (open) dialogRef.current.showModal()
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4518,7 +4713,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4547,7 +4742,36 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} open={open} onClose={onClose}>
+    <dialog ref={dialogRef} open={open} onClose={e => { if (!e.currentTarget.open) onClose() }}>
+      <p>{children}</p>
+      <button onClick={onClose}>رجوع</button>
+    </dialog>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>إلغاء الحجز</button>
+      <Confirm open={open} onClose={() => setOpen(false)}>متأكد إنك عايز تلغي؟</Confirm>
+    </main>
+  )
+}` },
+                  { why: "onClose بتتنادى من غير سؤال: لو ظهرت مفتوحة، StrictMode بيقفلها", code: R`import { useEffect, useRef, useState } from 'react'
+
+function Confirm({ open, onClose, children }) {
+  const dialogRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    const dialog = dialogRef.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [open])
+
+  return (
+    <dialog ref={dialogRef} onClose={onClose}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4576,7 +4800,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4604,7 +4828,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4633,7 +4857,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={() => dialogRef.current.close()}>رجوع</button>
     </dialog>
@@ -4664,7 +4888,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4684,6 +4908,7 @@ export default function App() {
 
 - الـ state هي اللي بتقرر، والـ effect بيترجم القرار لأمر: [[showModal]] للفتح، و [[close]] في الـ cleanup.
 - [[onClose]] كانت موجودة لسبب: Esc بيقفل النافذة من المتصفح، و React مش عارفة. من غيرها [[open]] بتفضل [[true]]، والزرار ميفتحش تاني.
+- [[if (!e.currentTarget.open)]]: حدث [[close]] بيوصل متأخر. لو النافذة ظهرت مفتوحة من الأول، StrictMode بيفتح ويقفل ويفتح، والحدث القديم بيوصل وهي مفتوحة. من غير السؤال ده كانت هتتقفل لوحدها.
 - **الغلطة الشائعة:** تسيب [[open={open}]] مع [[showModal]]. النافذة بتبقى مفتوحة خلاص بالطريقة العادية، والمتصفح بيرفض:
 
 ~~~text
@@ -5175,7 +5400,7 @@ export function openLine(branch) {
 - **الغلطة الشائعة:** تضيف cleanup وتسيب الحارس. StrictMode بتقفل الخط الأول، والحارس بيمنع التاني: شاشة شغالة من غير ولا خط. وفي الـ build شكلها سليمة، فبتوصل للناس.
 - **وغلطة أذكى:** تقفل القديم أول ما تفتح الجديد. الفروع بتتبدل صح، بس آخر خط محدش بيقفله لما الشاشة تخرج.` }
           ],
-          sol: R`٣ في الثانية: الأصلية، واتنين من المرتين. كل إخفاء ساب timer شغال، وكل عرض فتح واحد جديد. الساعة شكلها سليم لأن [[setNow]] على component خرج مبتعملش حاجة، والظاهرة بتتحدّث عادي. عشان كده بنعدّ، مش بنبص.`,
+          sol: R`٣ في الثانية من غير StrictMode: الأصلية، واتنين من المرتين. و٦ في مشروعك معاه: كل ظهور بيفتح اتنين ومفيش حد بيقفل. كل إخفاء ساب timer شغال، وكل عرض فتح واحد جديد. الساعة شكلها سليم لأن [[setNow]] على component خرج مبتعملش حاجة، والظاهرة بتتحدّث عادي. عشان كده بنعدّ، مش بنبص.`,
           ref: [{ t: "React: Synchronizing with Effects", url: "https://react.dev/learn/synchronizing-with-effects" }, { t: "React: useEffect", url: "https://react.dev/reference/react/useEffect" }, { t: "React: StrictMode", url: "https://react.dev/reference/react/StrictMode" }]
         },
         {
@@ -5216,7 +5441,7 @@ export default function Turns() {
             when: R`الـ array بتكتبها دايمًا، وبتطلع من الكود نفسه. عايز تغيّرها؟ غيّر الكود اللي جوه الـ effect.`,
             mistakes: R`[[[]]] عشان «عايزه مرة» والـ effect بيقرا prop (قسم ٢). و object معمول وقت الرسم في الـ array (قسم ٣). و [[set]] بقيمة هي نفسها في الـ array (قسم ٤).`
           },
-          teach: R`## المشكلة: العنوان اتغير، والخط لأ
+          teach: R`## المشكلة: الفرع اتغير، و effect واحد ماعرفش
 
 ٣ شاشات بتقرا نفس الفرع، والفرق في الـ array بس. دوس «ارسم» ٥ مرات، وبعدها «الزقازيق»، وبعدها «العدد»:
 
@@ -5259,6 +5484,8 @@ export default function App() {
 
 الأول شغال زيادة، والتاني واقف على فرع محدش بيبصله. التالت هو المطلوب.
 
+الأرقام دي من غير StrictMode. في مشروعك هتلاقي كل واحد زايد 1: التشغيلة التجريبية في الأول.
+
 ---
 
 ## ١. التلات أشكال
@@ -5270,6 +5497,8 @@ export default function App() {
 | [[[branch, sound]]] | مع الظهور، ولما أي واحدة فيهم تتغير |
 
 ومع كل «تاني»، الـ cleanup القديم بيشتغل الأول.
+
+اكتبها في مكانها بين القوسين، وبعدد **ثابت**. array معمولة في متغير، الـ lint مبيعرفش يراجعها. وعدد بيتغير من رسمة لرسمة، React بتقول [[changed size between renders]]: المقارنة واحد قصاد واحد.
 
 ---
 
@@ -5417,7 +5646,7 @@ export default function App() {
 
 ## ٦. لكل شغلانة effect
 
-الـ component له ظهور وخروج. الـ effect دورته تانية: **يبدأ ويقف**، وممكن يعمل ده عشر مرات والـ component مكانه. فكّر في كل effect لوحده، كأنه مش جوه component.
+الـ component له ٣ لحظات، وهتقابل أساميهم في كل حتة: **mount** ظهر، و **update** اترسم تاني بقيمة جديدة، و **unmount** خرج. الـ effect دورته تانية: **يبدأ ويقف**. الـ update هو اللي ممكن يقف فيه ويبدأ من جديد، عشر مرات والـ component مكانه. فكّر في كل effect لوحده، كأنه مش جوه component.
 
 ~~~jsx
 // شغلانتين في effect واحد: كل رقم جديد بيقفل الخط ويفتحه
@@ -5515,7 +5744,7 @@ function Hall({ branch, onCall }) {
 | ٧ | [[[branch]]] | [[text]] معمولة جوه الـ effect |
 
 **الغلطة الشائعة:** [[[number]]] بس في ٥. لو الأب بعت دالة بتحفظ لفرع تاني، الـ effect هينادي القديمة.` },
-            { lvl: "سريع", t: R`**كام مرة؟** الصفحة فتحت، ودوست «حد جه» ٦ مرات. اكتب كل السطور بالترتيب قبل ما تشغّل. (من قسم ١)
+            { lvl: "سريع", t: R`**كام مرة؟** من غير StrictMode: الصفحة فتحت، ودوست «حد جه» ٦ مرات. اكتب كل السطور بالترتيب قبل ما تشغّل. (من قسم ١)
 
 ~~~jsx App.jsx
 import { useEffect, useState } from 'react'
@@ -5555,6 +5784,7 @@ export default function App() {
 الصالة زحمة
 ~~~
 
+- ده من غير StrictMode. في مشروعك هتلاقي سطرين زيادة في الأول: «مسح» و«الصالة فاضية».
 - أول سطر مع فتح الصفحة، والاتنين التانيين مع الضغطة **الرابعة**.
 - ٦ رسمات، والمقارنة كل مرة على [[crowded]]: [[false]] مع [[false]] زي بعض، فمفيش تشغيل.
 
@@ -5604,7 +5834,8 @@ export function openLine(options) {
                   { say: R`أول ما تفتح: خط واحد، طنطا وبالصوت`, run: R`const only = (b, s) => { const { lines } = exports('hall'); return lines.length === 1 && lines[0].branch === b && lines[0].sound === s }; return only('طنطا', true)` },
                   { say: R`غيّرت الفرع: القديم اتقفل، والمفتوح للزقازيق`, run: R`const only = (b, s) => { const { lines } = exports('hall'); return lines.length === 1 && lines[0].branch === b && lines[0].sound === s }; const s = $('main select'); await type(s, 'الزقازيق'); if (!only('الزقازيق', true)) return false; await type(s, 'طنطا'); return only('طنطا', true)` },
                   { say: R`قفلت الصوت: الخط المفتوح عرف`, run: R`const only = (b, s) => { const { lines } = exports('hall'); return lines.length === 1 && lines[0].branch === b && lines[0].sound === s }; await click('main input[type=checkbox]'); return only('طنطا', false) && text('main h3').includes('مقفول')` },
-                  { say: R`وقيمة متغيرتش: الخط متلمسش`, run: R`const { lines } = exports('hall'), b = await render('Hall', { branch: 'بنها', sound: true }), id = lines.at(-1)?.id; await b.set({ branch: 'بنها', sound: true }); await b.set({ branch: 'بنها', sound: true }); return lines.length === 2 && lines.at(-1).id === id && lines.at(-1).branch === 'بنها'` }
+                  { say: R`Hall لوحده: قيمة متغيرتش، الخط متلمسش. واتغيرت، عرف`, run: R`const { lines } = exports('hall'), b = await render('Hall', { branch: 'بنها', sound: true }), id = lines.at(-1)?.id; await b.set({ branch: 'بنها', sound: true }); await b.set({ branch: 'بنها', sound: true }); if (lines.length !== 2 || lines.at(-1).id !== id || lines.at(-1).branch !== 'بنها') return false; await b.set({ branch: 'بنها', sound: false }); return lines.length === 2 && lines.at(-1).sound === false` },
+                  { say: R`مفيش سطر بيسكّت الـ lint`, run: R`return !!$('main h3') && !/eslint-disable/.test(src)` }
                 ],
                 bad: [
                   { why: "من غير array: كل رسمة خط جديد", code: R`import { useEffect, useState } from 'react'
@@ -5701,6 +5932,81 @@ export default function App() {
       <label>الفرع <select value={branch} onChange={e => setBranch(e.target.value)}><option>طنطا</option><option>الزقازيق</option></select></label>{' '}
       <label><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> صوت</label>
       <Hall branch={branch} sound={sound} />
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(options) {
+  const line = { id: next++, ...options }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, '| مفتوح', lines.length)
+  return function close() {
+    const at = lines.indexOf(line)
+    if (at !== -1) lines.splice(at, 1)
+    console.log('قفل', line.id, '| مفتوح', lines.length)
+  }
+}` },
+                  { why: "الـ array اتصلّحت وسطر التسكيت لسه: أي قيمة تتزوّد بعدين محدش هيقولك", code: R`import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ branch, sound }) {
+  useEffect(() => {
+    const close = openLine({ branch, sound })
+    return () => close()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branch, sound])
+
+  return <h3>صالة {branch}، الصوت {sound ? 'شغال' : 'مقفول'}</h3>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  const [sound, setSound] = useState(true)
+  return (
+    <main>
+      <label>الفرع <select value={branch} onChange={e => setBranch(e.target.value)}><option>طنطا</option><option>الزقازيق</option></select></label>{' '}
+      <label><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> صوت</label>
+      <Hall branch={branch} sound={sound} />
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(options) {
+  const line = { id: next++, ...options }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, '| مفتوح', lines.length)
+  return function close() {
+    const at = lines.indexOf(line)
+    if (at !== -1) lines.splice(at, 1)
+    console.log('قفل', line.id, '| مفتوح', lines.length)
+  }
+}` },
+                  { why: "key على Hall والـ array لسه فاضية: كل اللي بيستخدم Hall لازم يفتكر الـ key", code: R`import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ branch, sound }) {
+  useEffect(() => {
+    const close = openLine({ branch, sound })
+    return () => close()
+  }, [])
+
+  return <h3>صالة {branch}، الصوت {sound ? 'شغال' : 'مقفول'}</h3>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  const [sound, setSound] = useState(true)
+  return (
+    <main>
+      <label>الفرع <select value={branch} onChange={e => setBranch(e.target.value)}><option>طنطا</option><option>الزقازيق</option></select></label>{' '}
+      <label><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> صوت</label>
+      <Hall key={branch + sound} branch={branch} sound={sound} />
     </main>
   )
 }
@@ -5839,7 +6145,8 @@ export function openLine(options) {
 
 - الـ effect بيقرا قيمتين، فالـ array فيها قيمتين. مفيش قرار تاخده.
 - «عايزه يتفتح مرة» كان معناها «مش عايزه يتفتح من غير داعي»، وده حاصل: رسمة بنفس القيم مبتلمسوش.
-- **الغلطة الشائعة:** تمسح سطر [[eslint-disable]] وتسيب [[[]]]. التحذير يرجع، والعطل زي ما هو. السطر ده كان مخبّي العطل، مش هو العطل.` },
+- **الغلطة الشائعة:** تمسح سطر [[eslint-disable]] وتسيب [[[]]]. التحذير يرجع، والعطل زي ما هو. السطر ده كان مخبّي العطل، مش هو العطل.
+- **والعكس:** تصلّح الـ array وتسيب سطر التسكيت. كله شغال النهارده، وأول ما الـ effect يقرا قيمة جديدة، محدش هيقولك.` },
             { lvl: "تطبيق", t: R`**الملاحظة بتقفل الخط:** [[App]] بيبعت [[options]] جديدة مع كل رسمة، فكل حرف في الملاحظة بيقفل الخط ويفتحه. صلّح [[Hall]]، ومتلمسش [[App]]: فيه ٥ شاشات بيبعتوا بنفس الشكل. (من قسم ٣)`,
               done: R`تكتب سطر كامل والخط مبيتحركش. وتبديل الفرع والكتم لسه بيوصلوا.`,
               work: { react: true, h: 210, file: "App.jsx", strict: true,
@@ -6585,7 +6892,7 @@ export function getWaiting({ urgent, limit }) {
 }`,
                 checks: [
                   { say: R`القايمة وصلت، والطلبات وقفت`, run: R`const { asked } = exports('api'); if (!await until(() => $$('main li').length === 3)) return false; await wait(500); return asked.length >= 1 && asked.length <= 2` },
-                  { say: R`«مستعجل بس»: طلب واحد زيادة، والقايمة هبة بس`, run: R`const { asked } = exports('api'); await until(() => $$('main li').length === 3); await wait(150); const n = asked.length; await click('main input'); if (!await until(() => $$('main li').length === 1 && text('main li').includes('هبة'))) return false; await wait(400); return asked.length === n + 1 && asked.at(-1).urgent === true` },
+                  { say: R`«مستعجل بس»: طلب واحد زيادة، والقايمة هبة بس`, run: R`const { asked } = exports('api'); if (!await until(() => $$('main li').length === 3)) return false; await click('main input'); if (!await until(() => $$('main li').length === 1 && text('main li').includes('هبة'))) return false; await wait(250); return asked.filter(a => a.urgent).length === 1 && asked.at(-1).urgent === true` },
                   { say: R`ورجعت: الكل تاني، بطلب واحد`, run: R`const { asked } = exports('api'); await until(() => $$('main li').length === 3); await click('main input'); if (!await until(() => $$('main li').length === 1)) return false; const n = asked.length; await click('main input'); if (!await until(() => $$('main li').length === 3)) return false; await wait(300); return asked.length === n + 1 && asked.at(-1).limit === 20` }
                 ],
                 bad: [
@@ -7432,7 +7739,7 @@ export function getSlots(branch) {
 - **الغلطة التانية:** تقفل الزراير لحد ما الرد يوصل. اللخبطة راحت، ومعاها المستخدم اللي داس غلط بقى مستني القاهرة غصب عنه.
 - الرد القديم لسه بينزل. لو السيرفر بيقبل إلغاء، الدرس وراك شكله إيه.` },
             { lvl: "تطبيق", t: R`**رسالة خطأ محدش يستاهلها:** حد ضاف [[AbortController]]، ومن ساعتها كل تبديل فرع بيطلّع «signal is aborted without reason». صلّحها، من غير ما تخبّي خطأ أسوان الحقيقي. (من قسم ٢ و ٣)`,
-              done: R`بنها ثم القاهرة ثم طنطا: «بيحمّل…» وبعدها المواعيد، من غير رسالة. أسوان: «السيرفر رد بـ 500». ومن أسوان لطنطا بسرعة: مفيش رسالة بتظهر.`,
+              done: R`بنها ثم القاهرة ثم طنطا: «بيحمّل…» وبعدها المواعيد، من غير رسالة. أسوان: «السيرفر رد بـ 500». ومن أسوان لطنطا بسرعة: مفيش رسالة بتظهر، ولا أول ما الصفحة تفتح. وأي خطأ تاني من السيرفر بيظهر بنصه.`,
               work: { react: true, h: 220, file: "App.jsx", strict: true,
                 start: R`import { useEffect, useState } from 'react'
 import { getSlots } from './api'
@@ -7501,6 +7808,16 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); await pass(200); await click($$('main button')[2]); await pass(300); await click($$('main button')[1]); for (let i = 0; i < 12; i++) { if (alert()) return false; await pass(100) } return body().includes('7:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الإلغاء مبيظهرش من أول لحظة، حتى لو المتصفح كتبه بنص تاني`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); const P = AbortController.prototype, abort = P.abort; P.abort = function () { return abort.call(this, new DOMException('The operation was cancelled', 'AbortError')) }; try { await remount(); if (alert()) return false; for (const i of [1, 0, 1]) { await click($$('main button')[i]); if (alert()) return false; await pass(50); if (alert()) return false } await pass(500); return !alert() && body().includes('7:00') } finally { P.abort = abort } } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`خطأ تاني من السيرفر، زي 503: بيظهر بنصه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); exports('api').getSlots = () => Promise.reject(new Error('السيرفر رد بـ 503')); await click($$('main button')[2]); await pass(10); return alert().includes('503') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الطلبات القديمة اتلغت: طلب واحد بس شغال`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -7520,6 +7837,210 @@ export default function App() {
     getSlots(branch, { signal: controller.signal })
       .then(slots => setResult({ branch, slots }))
       .catch(() => {})
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "مفيش سؤال عن الاسم خالص: المقارنة بالفرع خبّت الرسالة، إلا أول ما الصفحة تفتح في StrictMode", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيقارن برسالة Chrome بالحرف: متصفح تاني، نص تاني", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.message !== 'signal is aborted without reason') setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيدوّر على aborted في الرسالة", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (!error.message.includes('aborted')) setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيعرض 500 بس: 503 بقت «بيحمّل…» للأبد", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.message.includes('500')) setResult({ branch, error: error.message })
+      })
     return () => controller.abort()
   }, [branch])
 
@@ -7874,9 +8395,9 @@ export function getSlots(branch, { signal } = {}) {
 - الإلغاء بيوصل للـ [[catch]] زي أي فشل. اسمه [[AbortError]]، وده اللي بيفرّقه.
 - المقارنة بالاسم مش بالرسالة: الرسالة نص بيتغير من متصفح لمتصفح.
 - **الغلطة الشائعة:** [[.catch(() => {})]]. الرسالة اختفت، ومعاها خطأ أسوان: الشاشة «بيحمّل…» للأبد، والمستخدم مستني حاجة مش جاية.
-- وشرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» بين كل فرع وفرع.` },
+- وشرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» بين كل فرع وفرع. ولوحده مش كفاية: StrictMode بيلغي أول طلب لبنها، والرسالة بتظهر على بنها نفسها لحد ما الرد التاني يوصل.` },
             { lvl: "تطبيق", t: R`**السيرفر وقع أول مرة:** الشاشة واقفة على «بيحمّل…» للأبد. اعرض الخطأ في عنصر [[role="alert"]]، وجنبه زرار «جرّب تاني» بيبعت طلب جديد. (من قسم ٣)`,
-              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، مبيظهرش على بكرة.`,
+              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، أو بعد «جرّب تاني» على طول، مفيش حاجة من النهارده بتظهر على بكرة.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { useEffect, useState } from 'react'
 import { getWaiting } from './api'
@@ -7934,6 +8455,11 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); const tomorrow = () => !$('main [role=alert]') && $$('main li').map(l => l.textContent).join() === 'منى'; await pass(300); await click('main button'); await pass(300); if ($('main [role=alert]')) return false; await pass(250); if (!tomorrow()) return false; await pass(500); return tomorrow() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`جرّب تاني وبعدها بكرة على طول: رد النهارده المتأخر مبيمسحش منى`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(1000); const waiting = {}; exports('api').getWaiting = day => new Promise(done => { waiting[day] = done }); await click($$('main button').find(b => b.textContent.includes('جرّب'))); await click('main button'); if (!waiting['بكرة'] || !waiting['النهارده']) return false; waiting['بكرة'](['منى']); await pass(10); waiting['النهارده'](['سلمى']); await pass(10); return $$('main li').map(l => l.textContent).join() === 'منى' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`بعد الخطأ بدّلت لبكرة ورجعت: مفيش خطأ قديم معروض`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -7966,6 +8492,56 @@ export default function App() {
   function handleRetry() {
     setResult(null)
     setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` },
+                  { why: "الزرار بيطلب بنفسه من غير ignore: السباق رجع من باب تاني", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day])
+
+  function handleRetry() {
+    setResult(null)
+    getWaiting(day).then(names => setResult({ day, names })).catch(error => setResult({ day, error: error.message }))
   }
 
   const mine = result?.day === day ? result : null
@@ -8303,7 +8879,7 @@ export function getWaiting(day) {
 }
 ~~~
 
-- الزرار مبيبعتش طلب بإيده: بيغيّر [[attempt]]، والـ effect هو اللي يبعت. كده مفيش غير مكان واحد بيطلب، ومعاه cleanup واحد.
+- الزرار مبيبعتش طلب بإيده: بيغيّر [[attempt]]، والـ effect هو اللي يبعت. كده مفيش غير مكان واحد بيطلب، ومعاه cleanup واحد. لو الزرار نادى [[getWaiting]] بنفسه، مفيش [[ignore]] بتوقّف رده: تدوس بكرة، ورد النهارده يمسحها.
 - [[setResult(null)]] في الضغطة: المستخدم لازم يشوف إن حاجة حصلت.
 - **الغلطة الشائعة:** [[error]] في state لوحدها. خطأ النهارده بيفضل معروض وإنت في بكرة. لما الخطأ جوه النتيجة ومعاها يومها، بيختفي لوحده.
 - والـ [[catch]] محتاج [[ignore]] زي الـ [[then]] بالظبط: الفشل برضه ممكن يوصل متأخر.` },
