@@ -1732,7 +1732,7 @@ npm install
 npm run dev
 ~~~
 
-[[npm install]] بينزّل المكتوب في [[package.json]] في فولدر [[node_modules]] (عندنا [[added 161 packages]]).
+[[npm install]] بينزّل المكتوب في [[package.json]] في فولدر [[node_modules]].
 
 ~~~text npm run dev
   VITE v8.4.6  ready in 423 ms
@@ -1741,7 +1741,7 @@ npm run dev
   ➜  Network: use --host to expose
 ~~~
 
-افتح اللينك. دي صفحة القالب، والترمنال مشغول بيها طول ما هي شغالة، و [[Ctrl+C]] بيقفلها. لو 5173 مشغول Vite بياخد رقم تاني، فاقرا الرقم اللي كتبه.
+افتح اللينك (الرقم بيتغيّر لو 5173 مشغول). دي صفحة القالب، والترمنال مشغول بيها لحد [[Ctrl+C]].
 
 **جرّبها وهي لسه زي ما جت:** دوس زرار العدّاد ٣ مرات، وبعدين غيّر [[Get started]] في [[src/App.tsx]] واحفظ. الكلمة اتغيرت من غير reload، والعدّاد **فضل ٣**. ده اسمه **Fast Refresh**: بيبدّل كود الـ component ويحافظ على اللي المستخدم عمله.
 
@@ -1803,7 +1803,7 @@ dork/            تطبيق الكورس. بيتعمل مرة واحدة، في 
 npm run build
 ~~~
 
-الأمر ده مكتوب في [[package.json]] كده: [[tsc -b && vite build]]. [[tsc]] بيفحص الأنواع، ولو لقى غلطة بيقف. وبعده Vite بيبني:
+الأمر ده في [[package.json]] معناه [[tsc -b && vite build]]: [[tsc]] بيفحص الأنواع ويقف عند أي غلطة، وبعده Vite بيبني:
 
 ~~~text الناتج (على صفحة القالب)
 ✓ 20 modules transformed.
@@ -1814,7 +1814,7 @@ dist/assets/index-BJp7vQGc.js   221.01 kB │ gzip: 69.02 kB
 ✓ built in 263ms
 ~~~
 
-- كل الـ JavaScript بقى في ملف واحد، ومعظمه React نفسها. [[gzip]] هو الحجم اللي الزائر بينزّله فعلًا.
+- الـ JavaScript كله في ملف واحد، ومعظمه React. [[gzip]] هو الحجم اللي الزائر بينزّله فعلًا.
 - [[BJp7vQGc]] اسمه **hash**: بصمة من محتوى الملف. المحتوى اتغيّر؟ الاسم يتغيّر، فالمتصفح مياخدش نسخة قديمة من الكاش.
 
 ### الصفحة البيضا اللي كل الناس بتقع فيها
@@ -1837,7 +1837,7 @@ npm run preview
 
 ## ٥. نضّف القالب
 
-شفت القالب شغال، ودلوقتي شيل اللي مش محتاجه، وإلا هيلخبط شكل صفحتك (كلام متوسّط، وخلفية غامقة لو جهازك على dark). ٣ خطوات، **في أول كل مشروع في الكورس**:
+شيل اللي مش محتاجه، وإلا هيلخبط شكل صفحتك (كلام متوسّط، وخلفية غامقة لو جهازك على dark). ٣ خطوات، **في أول كل مشروع في الكورس**:
 
 1. [[src/App.tsx]]: امسح كل اللي فيه واكتب component بتاعك.
 2. [[src/App.css]] و [[src/index.css]]: فضّيهم، وسيب الملفات نفسها لأن الكود بيستوردهم.
@@ -1892,7 +1892,7 @@ npx vite
 | [[tsconfig*.json]] | تكتب [[.jsx]] ومفيش فحص أنواع |
 | [[eslint.config.js]] | محدش يقولك إنك كسرت قاعدة من قواعد React |
 
-الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة وحفظنا. من غير الـ plugin رجع [[0]]، ومعاه فضل [[2]]. الـ plugin هو اللي بيعمل Fast Refresh.
+الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة وحفظنا. من غير الـ plugin رجع [[0]]، ومعاه فضل [[2]].
 
 خلّصت التجربة: [[Ctrl+C]]، وارجع بـ [[cd ../react-lab]]، وامسح فولدر [[by-hand]].
 
@@ -2403,7 +2403,7 @@ setInterval(() => { seconds += 1; root.render(<App />); }, 1000);`,
                   { say: R`فيه رقم من ٣ خانات في التذكرة، ومبيتغيرش بعد رسمتين`, run: R`const a = text('#ticket'); await wait(2300); return /(^|\D)\d{3}(\D|$)/.test(a) && text('#ticket') === a` },
                   { say: R`العدّاد لسه بيزيد`, run: R`const a = text('#wait'); await wait(1300); return text('#wait') !== a` },
                   { say: R`كل ما الصفحة تتفتح من الأول بييجي رقم جديد`, run: R`const seen = new Set(); for (let i = 0; i < 6; i++) { seen.add(text('#ticket')); await remount(); } return seen.size > 1` },
-                  { say: R`[[Math.random]] بتتنادى والملف بيتحمّل، مش و component بيترسم`, run: R`const real = Math.random, calls = []; Math.random = () => { calls.push(new Error().stack); return real(); }; try { await remount(); await wait(1200); } finally { Math.random = real; } const mine = calls.filter(s => /App|Ticket|main|jsx|eval/.test(s)); if (!mine.length) throw new Error('الرقم مش جاي من Math.random'); return !mine.some(s => /renderWithHooks|react_stack_bottom_frame|beginWork/.test(s))` }
+                  { say: R`[[Math.random]] مبتتناداش و component بيترسم، اللي ESLint زعلان منه`, run: R`const real = Math.random, calls = []; Math.random = () => { calls.push(new Error().stack); return real(); }; try { await remount(); await wait(1200); } finally { Math.random = real; } return !calls.some(s => /renderWithHooks|react_stack_bottom_frame|beginWork/.test(s))` }
                 ],
                 bad: [
                   { why: "رقم ثابت مكتوب بالإيد", code: R`import { createRoot } from 'react-dom/client';
@@ -2886,14 +2886,10 @@ export default function App() {
 
 - بالترتيب اللي الرسايل بتطلع بيه: [[<>]] حوالين الكل، ثم قفل [[<input />]] و [[<hr />]]، ثم [[className]] و [[htmlFor]] و [[readOnly]]، ثم [[style]] كـ object.
 - **الغلطة الشائعة:** [[style={ color: 'teal' }]] بقوس واحد: خطأ كتابة، لأن القوس الواحد مستني قيمة.` },
-            { lvl: "تطبيق", t: R`**ابني:** كارت خدمة من الـ object ده: الاسم في [[h3]]، والمدة ومعاها «دقيقة»، والسعر بعد الخصم من دالة [[finalPrice]] بتناديها جوه الأقواس. كل كلمة ورقم ييجوا من [[service]]. وسيب كلمة [[export]] مكانها: بيها الشروط بتجرّب دالتك والكارت بأرقام تانية. (من قسم ٢)`,
+            { lvl: "تطبيق", t: R`**ابني:** كارت خدمة من الـ object ده: الاسم في [[h3]]، والمدة ومعاها «دقيقة»، والسعر بعد الخصم من دالة [[finalPrice]] بتناديها جوه الأقواس. كل كلمة ورقم ييجوا من [[service]]. البيانات والدالة في ملف لوحدهم، [[service.js]]: سطر [[////]] في المربع بيبدأ ملف جديد. (من قسم ٢)`,
               done: R`الشروط ✓، ولما تغيّر أي رقم في [[service]] الكارت بيتغير لوحده.`,
               work: { react: true, h: 190, file: "App.jsx",
-                start: R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-
-export function finalPrice(price, discount) {
-  // رجّع السعر بعد ما تشيل منه discount في المية
-}
+                start: R`import { service, finalPrice } from './service';
 
 export default function App() {
   return (
@@ -2903,59 +2899,89 @@ export default function App() {
       <p id="price"></p>
     </article>
   );
-}`,
-                checks: [
-                  { say: R`الاسم والمدة ومعاها «دقيقة» من [[service]]`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); const s = exports().service; if (!s) throw new Error('رجّع كلمة export قبل service'); return ar(text('h3')) === ar(s.name) && new RegExp('(^|\\D)' + s.minutes + '(\\D|$)').test(text('#time')) && ar(text('#time')).includes('دقيقه')` },
-                  { say: R`السعر المكتوب هو السعر بعد الخصم`, run: R`const s = exports().service; return new RegExp('(^|\\D)' + s.price * (100 - s.discount) / 100 + '(\\D|$)').test(text('#price'))` },
-                  { say: R`[[finalPrice]] صح مع أرقام تانية: 200 ناقص 10% يبقى 180، و 80 ناقص 50% يبقى 40`, run: R`const f = exports().finalPrice; if (typeof f !== 'function') throw new Error('رجّع كلمة export قبل finalPrice'); const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 0.01; return near(f(200, 10), 180) && near(f(80, 50), 40) && near(f(99, 0), 99)` },
-                  { say: R`لو غيّرنا كل خانة في [[service]]، الكارت كله بيتغيّر معاها`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); const s = exports().service, was = { ...s }; Object.assign(s, { name: 'خدمة للتجربة', minutes: 7, price: 300, discount: 50 }); const c = await render('App'), t = ar(c.textContent); Object.assign(s, was); return t.includes(ar('خدمة للتجربة')) && /(^|\D)7(\D|$)/.test(t) && /(^|\D)150(\D|$)/.test(t) && !/(^|\D)(40|400|240)(\D|$)/.test(t)` },
-                  { say: R`الحساب بيحصل جوه [[finalPrice]]، والكارت بينادي عليها`, run: R`const s = exports().service, was = s.price; let by = ''; s.price = { valueOf() { by += new Error().stack; return 300; } }; try { await render('App'); } catch {} s.price = was; errors('crash'); return by.includes('finalPrice')` }
-                ],
-                bad: [
-                  { why: "الكلام والأرقام مكتوبين بالإيد", code: R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-export function finalPrice(price, discount) { return price - (price * discount) / 100; }
-export default function App() {
-  return <article><h3>تنضيف أسنان</h3><p id="time">40 دقيقة</p><p id="price">{finalPrice(500, 20)} جنيه</p></article>;
-}` },
-                  { why: "بتشيل 100 جنيه مش نسبة", code: R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-export function finalPrice(price, discount) { return price - 100; }
-export default function App() {
-  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
-}` },
-                  { why: "الدالة ناقصها return", code: R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-export function finalPrice(price, discount) { price - (price * discount) / 100; }
-export default function App() {
-  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
-}` },
-                  { why: "الخصم مكتوب 20 بإيدك", code: R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-export function finalPrice(price, discount) { return price - price * discount / 100; }
-export default function App() {
-  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, 20)} جنيه</p></article>;
-}` },
-                  { why: "الحساب في الـ JSX و finalPrice محدش بينادي عليها", code: R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-export function finalPrice(price, discount) { return price - price * discount / 100; }
-export default function App() {
-  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{service.price - service.price * service.discount / 100} جنيه</p></article>;
-}` }
-                ],
-                also: [R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-const whitening = { name: 'تبييض', minutes: 40, price: 900, discount: 10 };
-export function finalPrice(price, discount) { return price - price * discount / 100; }
-export default function App() {
-  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
-}`, R`export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-// 500 ناقص 20% يعني 400
-export const finalPrice = (price, discount) => price * (1 - discount / 100);
-export default function App() {
-  const { name, minutes, price, discount } = service;
-  return <article><h3>{name}</h3><p id="time">{$__bt$__{minutes} دقيقة$__bt}</p><p id="price">{$__bt$__{finalPrice(price, discount)} جنيه$__bt}</p></article>;
-}`] },
-              sol: R`~~~react 190 App.jsx
+}
+//// service.js
 export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
 
 export function finalPrice(price, discount) {
-  return price - (price * discount) / 100;
+  // رجّع السعر بعد ما تشيل منه discount في المية
+}`,
+                checks: [
+                  { say: R`الاسم والمدة ومعاها «دقيقة» من [[service]]`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); const s = exports('service').service; return ar(text('h3')) === ar(s.name) && new RegExp('(^|\\D)' + s.minutes + '(\\D|$)').test(text('#time')) && ar(text('#time')).includes('دقيقه')` },
+                  { say: R`السعر المكتوب هو السعر بعد الخصم`, run: R`const s = exports('service').service; return new RegExp('(^|\\D)' + s.price * (100 - s.discount) / 100 + '(\\D|$)').test(text('#price'))` },
+                  { say: R`[[finalPrice]] صح مع أرقام تانية: 200 ناقص 10% يبقى 180، و 80 ناقص 50% يبقى 40`, run: R`const f = exports('service').finalPrice; const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 0.01; return near(f(200, 10), 180) && near(f(80, 50), 40) && near(f(99, 0), 99)` },
+                  { say: R`لو غيّرنا كل خانة في [[service]]، الكارت كله بيتغيّر معاها`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); const s = exports('service').service, was = { ...s }; Object.assign(s, { name: 'خدمة للتجربة', minutes: 7, price: 300, discount: 50 }); const c = await render('App'), t = ar(c.textContent); Object.assign(s, was); return t.includes(ar('خدمة للتجربة')) && /(^|\D)7(\D|$)/.test(t) && /(^|\D)150(\D|$)/.test(t) && !/(^|\D)(40|400|240)(\D|$)/.test(t)` },
+                  { say: R`الكارت بينادي على [[finalPrice]] وبيكتب اللي بترجّعه`, run: R`const m = exports('service'), was = m.finalPrice; let calls = 0; m.finalPrice = () => { calls++; return 1234; }; const c = await render('App'); m.finalPrice = was; return calls > 0 && /1234/.test(text(c))` }
+                ],
+                bad: [
+                  { why: "الكلام والأرقام مكتوبين بالإيد", code: R`import { service, finalPrice } from './service';
+
+export default function App() {
+  return <article><h3>تنضيف أسنان</h3><p id="time">40 دقيقة</p><p id="price">{finalPrice(500, 20)} جنيه</p></article>;
 }
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) { return price - (price * discount) / 100; }` },
+                  { why: "بتشيل 100 جنيه مش نسبة", code: R`import { service, finalPrice } from './service';
+
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) { return price - 100; }` },
+                  { why: "الدالة ناقصها return", code: R`import { service, finalPrice } from './service';
+
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) { price - (price * discount) / 100; }` },
+                  { why: "الخصم مكتوب 20 بإيدك", code: R`import { service, finalPrice } from './service';
+
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, 20)} جنيه</p></article>;
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) { return price - price * discount / 100; }` },
+                  { why: "الحساب في الـ JSX و finalPrice محدش بينادي عليها", code: R`import { service, finalPrice } from './service';
+
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{service.price - service.price * service.discount / 100} جنيه</p></article>;
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) { return price - price * discount / 100; }` }
+                ],
+                also: [R`import { service, finalPrice } from './service';
+
+const whitening = { name: 'تبييض', minutes: 40, price: 900, discount: 10 };
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) { return price - price * discount / 100; }`, R`import { service, finalPrice } from './service';
+
+// 500 ناقص 20% يعني 400
+export default function App() {
+  const { name, minutes, price, discount } = service;
+  return <article><h3>{name}</h3><p id="time">{$__bt$__{minutes} دقيقة$__bt}</p><p id="price">{$__bt$__{finalPrice(price, discount)} جنيه$__bt}</p></article>;
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export const finalPrice = (price, discount) => price * (1 - discount / 100);`] },
+              sol: R`~~~react 190 App.jsx
+import { service, finalPrice } from './service';
 
 export default function App() {
   return (
@@ -2965,6 +2991,12 @@ export default function App() {
       <p id="price">{finalPrice(service.price, service.discount)} جنيه بدل {service.price}</p>
     </article>
   );
+}
+//// service.js
+export const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+export function finalPrice(price, discount) {
+  return price - (price * discount) / 100;
 }
 ~~~
 
@@ -3007,13 +3039,10 @@ export default function App() {
 | ٤ | [[123]] | عناصر الـ array ورا بعض |
 | ٥ | [[{n}]] | جوه علامات تنصيص، فده نص. كده بتكتب أقواس حقيقية في الصفحة |
 | ٦ | [[1 + 1]] | [[n + 1]] اتحسبت، والباقي نص |` },
-            { lvl: "تطبيق", t: R`**٣ غلطات، وكل واحدة بصوت:** واحدة وقّعت الصفحة، وواحدة في الـ Console بس، وواحدة ساكتة خالص. صلّحهم. ([[export]] موجودة عشان الشروط تجرّب الكارت باسم تاني، سيبها.) (من قسم ٢ و ٤)`,
+            { lvl: "تطبيق", t: R`**٣ غلطات، وكل واحدة بصوت:** واحدة وقّعت الصفحة، وواحدة في الـ Console بس، وواحدة ساكتة خالص. صلّحهم في [[App.jsx]]، وملف [[branch.js]] سليم. (من قسم ٢ و ٤)`,
               done: R`الاسم واليوم والصورة ظاهرين، والـ Console فاضي.`,
               work: { react: true, h: 190, file: "App.jsx",
-                start: R`export const branch = {
-  name: 'صالون ورد',
-  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
-};
+                start: R`import { branch } from './branch';
 
 function openDay() {
   return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' });
@@ -3027,29 +3056,38 @@ export default function App() {
       <p>بيفتح يوم {openDay}</p>
     </article>
   );
-}`,
+}
+//// branch.js
+export const branch = {
+  name: 'صالون ورد',
+  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
+};`,
                 checks: [
                   { say: R`اسم الصالون ظاهر`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); return !!$('h3') && ar(text('h3')) === 'صالون ورد'` },
                   { say: R`اليوم ظاهر`, run: R`return !!$('p') && /السبت/.test(text('p'))` },
                   { say: R`الصورة وصلت للمتصفح`, run: R`return !!$('img') && await until(() => $('img').complete && $('img').naturalWidth > 0, 1000)` },
-                  { say: R`الاسم جاي من [[branch]] واليوم من [[openDay]]، مش مكتوبين بإيدك`, run: R`const b = exports().branch; if (!b) throw new Error('رجّع كلمة export قبل branch'); const was = b.name, day = Date.prototype.toLocaleDateString; b.name = 'اسم تاني'; Date.prototype.toLocaleDateString = () => 'يوم تاني'; try { const c = await render('App'); return c.textContent.includes('اسم تاني') && c.textContent.includes('يوم تاني'); } finally { b.name = was; Date.prototype.toLocaleDateString = day; }` },
+                  { say: R`الاسم جاي من [[branch]] واليوم من [[openDay]]، مش مكتوبين بإيدك`, run: R`const b = exports('branch').branch; const was = b.name, day = Date.prototype.toLocaleDateString; b.name = 'اسم تاني'; Date.prototype.toLocaleDateString = () => 'يوم تاني'; try { const c = await render('App'); return c.textContent.includes('اسم تاني') && c.textContent.includes('يوم تاني'); } finally { b.name = was; Date.prototype.toLocaleDateString = day; }` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('h3') && logs('error').length === 0` }
                 ],
                 bad: [
-                  { why: "الصورة الساكتة محدش خد باله منها", code: R`export const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };
+                  { why: "الصورة الساكتة محدش خد باله منها", code: R`import { branch } from './branch';
+
 function openDay() { return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' }); }
 export default function App() {
   return <article><img src="{branch.photo}" alt="لوجو الصالون" width={40} /><h3>{branch.name}</h3><p>بيفتح يوم {openDay()}</p></article>;
-}` },
-                  { why: "الدالة لسه من غير أقواس", code: R`export const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };
+}
+//// branch.js
+export const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };` },
+                  { why: "الدالة لسه من غير أقواس", code: R`import { branch } from './branch';
+
 function openDay() { return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' }); }
 export default function App() {
   return <article><img src={branch.photo} alt="لوجو الصالون" width={40} /><h3>{branch.name}</h3><p>بيفتح يوم {openDay}</p></article>;
-}` },
-                  { why: "الاسم واليوم مكتوبين بإيدك", code: R`export const branch = {
-  name: 'صالون ورد',
-  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
-};
+}
+//// branch.js
+export const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };` },
+                  { why: "الاسم واليوم مكتوبين بإيدك", code: R`import { branch } from './branch';
+
 function openDay() {
   return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' });
 }
@@ -3061,19 +3099,24 @@ export default function App() {
       <p>بيفتح يوم السبت</p>
     </article>
   );
-}` }
+}
+//// branch.js
+export const branch = {
+  name: 'صالون ورد',
+  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
+};` }
                 ],
-                also: [R`export const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };
+                also: [R`import { branch } from './branch';
+
 function openDay() { return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' }); }
 export default function App() {
   const { name, photo } = branch, day = openDay();
   return <article><img src={photo} alt="" width="40" /><h3>{name}</h3><p>{'بيفتح يوم ' + day}</p></article>;
-}`] },
+}
+//// branch.js
+export const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };`] },
               sol: R`~~~react 190 App.jsx
-export const branch = {
-  name: 'صالون ورد',
-  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
-};
+import { branch } from './branch';
 
 function openDay() {
   return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' });
@@ -3088,6 +3131,11 @@ export default function App() {
     </article>
   );
 }
+//// branch.js
+export const branch = {
+  name: 'صالون ورد',
+  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
+};
 ~~~
 
 - **اللي وقّعت:** [[{branch}]] وهو object. الرسالة كاتبة خاناته، فاخترت [[name]].
@@ -3357,18 +3405,11 @@ import cn from 'classnames'
             R`قفلة [[App]].`
           ],
           practice: [
-            { lvl: "تطبيق", t: R`**class بشرط و style من البيانات:** دالة [[bar]] بترسم شريط لكل عيادة، وبتتنادى ٣ مرات بأرقام مختلفة. خلّي عرض [[.fill]] = المحجوز من الكل، ولو النسبة ٨٠٪ أو أكتر ياخد كمان class اسمها [[busy]]. وسيب [[export]] مكانها: الشروط بتجرّب [[bar]] بعيادات تانية. (من قسم ٢ و ٣)`,
+            { lvl: "تطبيق", t: R`**class بشرط و style من البيانات:** دالة [[bar]] في ملف [[bar.jsx]] بترسم شريط لكل عيادة، وبتتنادى ٣ مرات بأرقام مختلفة. خلّي عرض [[.fill]] = المحجوز من الكل، ولو النسبة ٨٠٪ أو أكتر ياخد كمان class اسمها [[busy]]. والشروط بتجرّبها بعيادات تانية كمان. (من قسم ٢ و ٣)`,
               done: R`الشريط الأول والتالت أحمر، والتاني أخضر، من غير ما تكتب رقم العرض بإيدك.`,
               work: { react: true, h: 210, file: "App.jsx",
                 start: R`import './App.css';
-
-export function bar(booked, total) {
-  return (
-    <div className="track">
-      <div className="fill" />
-    </div>
-  );
-}
+import { bar } from './bar';
 
 export default function App() {
   return (
@@ -3380,6 +3421,14 @@ export default function App() {
       <p>مركز خطوة: 8 من 10</p>
       {bar(8, 10)}
     </main>
+  );
+}
+//// bar.jsx
+export function bar(booked, total) {
+  return (
+    <div className="track">
+      <div className="fill" />
+    </div>
   );
 }
 //// App.css
@@ -3389,44 +3438,51 @@ export default function App() {
                 checks: [
                   { say: R`العرض ٨٥٪ و ٧٥٪ و ٨٠٪ من الشريط`, run: R`const w = $$('.track > .fill').map(e => Math.round(e.getBoundingClientRect().width)); return w.join() === '255,225,240'` },
                   { say: R`الأول والتالت أحمر، والتاني (٧٥٪) لأ`, run: R`const c = $$('.track > .fill').map(e => getComputedStyle(e).backgroundColor); return c.join('|') === 'rgb(192, 57, 43)|rgb(11, 122, 111)|rgb(192, 57, 43)'` },
-                  { say: R`وصح مع أي عيادة تانية: 12 من 20 أخضر، و 4 من 5 أحمر، و 1 من 100 رفيع`, run: R`const f = exports().bar; if (typeof f !== 'function') throw new Error('رجّع كلمة export قبل bar'); for (const [b, t, busy] of [[12, 20, 0], [4, 5, 1], [1, 100, 0], [79, 100, 0], [160, 200, 1], [12, 12, 1]]) { const box = await render(el('div', null, f(b, t))), e = box.querySelector('.fill'); if (!e || Math.abs(e.getBoundingClientRect().width - 300 * b / t) > 1 || (getComputedStyle(e).backgroundColor === 'rgb(192, 57, 43)') !== !!busy) throw new Error('مع ' + b + ' من ' + t + ' الشريط مش مظبوط'); } return true` },
+                  { say: R`وصح مع أي عيادة تانية: 12 من 20 أخضر، و 4 من 5 أحمر، و 1 من 100 رفيع`, run: R`const f = exports('bar').bar; for (const [b, t, busy] of [[12, 20, 0], [4, 5, 1], [1, 100, 0], [79, 100, 0], [160, 200, 1], [12, 12, 1]]) { const box = await render(el('div', null, f(b, t))), e = box.querySelector('.fill'); if (!e || Math.abs(e.getBoundingClientRect().width - 300 * b / t) > 1 || (getComputedStyle(e).backgroundColor === 'rgb(192, 57, 43)') !== !!busy) throw new Error('مع ' + b + ' من ' + t + ' الشريط مش مظبوط'); } return true` },
                   { say: R`اللون جاي من class اسمها [[busy]]، مش من [[style]]`, run: R`const f = $$('.fill'); return f.length === 3 && f[0].classList.contains('busy') && !f[1].classList.contains('busy') && f.every(e => !e.style.background && !e.style.backgroundColor)` }
                 ],
                 bad: [
                   { why: "busy مكتوبة على طول من غير شرط", code: R`import './App.css';
+import { bar } from './bar';
+
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
+//// bar.jsx
 export function bar(booked, total) {
   return <div className="track"><div className="fill busy" style={{ width: (booked / total) * 100 + '%' }} /></div>;
 }
-export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }` },
                   { why: "أكبر من 80 بدل أكبر من أو يساوي", code: R`import './App.css';
+import { bar } from './bar';
+
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
+//// bar.jsx
 export function bar(booked, total) {
   const percent = (booked / total) * 100;
   return <div className="track"><div className={'fill ' + (percent > 80 ? 'busy' : '')} style={{ width: percent + '%' }} /></div>;
 }
-export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }` },
                   { why: "العرض رقم، فطلع px مش نسبة", code: R`import './App.css';
+import { bar } from './bar';
+
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
+//// bar.jsx
 export function bar(booked, total) {
   const percent = (booked / total) * 100;
   return <div className="track"><div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent }} /></div>;
 }
-export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }` },
                   { why: "بيقارن العدد المحجوز بـ 8، ومظبوط مع التلات عيادات دول بس", code: R`import './App.css';
-export function bar(booked, total) {
-  const percent = (booked / total) * 100;
-  return <div className="track"><div className={'fill ' + (total !== 12 ? 'busy' : '')} style={{ width: percent + '%' }} /></div>;
-}
+import { bar } from './bar';
+
 export default function App() {
   return (
     <main>
@@ -3439,12 +3495,21 @@ export default function App() {
     </main>
   );
 }
+//// bar.jsx
+export function bar(booked, total) {
+  const percent = (booked / total) * 100;
+  return <div className="track"><div className={'fill ' + (total !== 12 ? 'busy' : '')} style={{ width: percent + '%' }} /></div>;
+}
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }` }
                 ],
                 also: [R`import './App.css';
+import { bar } from './bar';
+
+export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
+//// bar.jsx
 export const bar = (booked, total) => {
   const isBusy = booked >= total * 0.8;
   return (
@@ -3453,22 +3518,13 @@ export const bar = (booked, total) => {
     </div>
   );
 };
-export default function App() { return <main>{bar(17, 20)}{bar(9, 12)}{bar(8, 10)}</main>; }
 //// App.css
 .track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }`] },
               sol: R`~~~react 210 App.jsx
 import './App.css';
-
-export function bar(booked, total) {
-  const percent = (booked / total) * 100;
-  return (
-    <div className="track">
-      <div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent + '%' }} />
-    </div>
-  );
-}
+import { bar } from './bar';
 
 export default function App() {
   return (
@@ -3480,6 +3536,15 @@ export default function App() {
       <p>مركز خطوة: 8 من 10</p>
       {bar(8, 10)}
     </main>
+  );
+}
+//// bar.jsx
+export function bar(booked, total) {
+  const percent = (booked / total) * 100;
+  return (
+    <div className="track">
+      <div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent + '%' }} />
+    </div>
   );
 }
 //// App.css
@@ -5227,7 +5292,7 @@ export function hourText(hour: number) {
 - [['./components/Header']]: [[./]] يعني «من الفولدر اللي أنا فيه». و [['../format']] يعني «اطلع فولدر لفوق». من غير نقطة في الأول، بتبقى بتقول «باكدج من [[node_modules]]».
 - الامتداد اختياري مع Vite: [['./Header']] و [['./Header.tsx']] الاتنين شغالين.
 - [[OpenBadge]] من غير [[export]]: محدش محتاجه برّه الملف ده، فمحدش هيستخدمه بالغلط.
-- [[format.ts]] دالة عادية من غير JSX، فامتداده [[.ts]]. أي ملف فيه JSX لازم [[.tsx]]. والدالة اتجرّبت على ساعات اليوم كلها: 0 و 24 «12 بالليل»، و 13 «1 الضهر»، و 17 «5 العصر». هتستخدمها في المشاريع.
+- [[format.ts]] دالة عادية من غير JSX، فامتداده [[.ts]]. أي ملف فيه JSX لازم [[.tsx]]. وهتستخدمها في المشاريع.
 
 ---
 
@@ -5287,10 +5352,10 @@ error TS2613: Module '".../BranchCard"' has no default export. Did you mean to u
 
 ## ٥. تقسّم إمتى وإزاي
 
-- **ابدأ في ملف واحد**، وانقل لما تتعب وانت بتدوّر أو تحتاج الـ component في مكان تاني.
+- **ابدأ في ملف واحد**، وانقل لما الملف يتقل أو تحتاج الـ component في مكان تاني.
 - **اسم الملف = اسم الـ component** بنفس الحروف: [[BranchCard.tsx]]. وملف الـ CSS بتاعه جنبه.
 - **component واحد أساسي في الملف**، ومعاه الصغيرين اللي محدش غيره بيستخدمهم.
-- **الداتا والدوال برّه:** [[format.ts]] و [[data.ts]]. تختبرهم وتستخدمهم من غير React.
+- **الداتا والدوال برّه:** [[format.ts]] و [[data.ts]].
 
 وفخ واحد بيبان يوم النشر بس: حرف صغير بدل كبير في اسم الملف. التمرين الأخير عليه، وتفصيله في «للرجوع».
 
@@ -6244,7 +6309,7 @@ createRoot(document.getElementById('total')).render(<Total count={41} />);
 
 - مكان لكل root. لو كتبت [[createRoot(document.getElementById('root'))]] ورسمت الاتنين هناك، أول رسمة هتمسح الصفحة القديمة كلها، والشرط التالت هيقع.
 - [[createRoot(...).render(...)]] في سطر واحد كفاية لما مش هتحدّث تاني. لو هتحدّث الرقم، احتفظ بالـ root في متغير.` },
-            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب ترتيب السطور اللي هتتطبع، وإيه اللي هيبقى في الصفحة في الآخر. (من قسم ٥)
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب ترتيب السطور اللي هتتطبع، وإيه اللي هيبقى في الصفحة في الآخر. (من قسم ٥، و [[unmount]] في «للرجوع»)
 
 ~~~jsx
 const box = document.getElementById('root');
@@ -6714,13 +6779,10 @@ import map from './assets/map.png'
 
 - السطر ٢ شغال في [[npm run dev]] من غير [[base]]، وده اللي بيخلي الغلطة تعدّي لحد يوم النشر.
 - قاعدة تريّح: أي صورة الكود بيذكرها، [[import]]. ساعتها [[base]] والـ hash والملف الناقص كلهم على Vite.` },
-            { lvl: "تطبيق", t: R`**الشرطة الناقصة:** [[BASE_URL + 'logo.svg']] بيطلع [[/dorklogo.svg]] لو حد نسي الشرطة الأخيرة، ومن غير تحذير. اكتب [[publicUrl]] اللي بتستحمل الغلطة: بتاخد الـ base واسم الملف، وترجّع مسار فيه شرطة واحدة بينهم، سواء الشرطة موجودة في آخر الـ base، أو في أول الاسم، أو ناقصة من الاتنين. وسيب [[export]] مكانها. (من قسم ٤)`,
+            { lvl: "تطبيق", t: R`**الشرطة الناقصة:** [[BASE_URL + 'logo.svg']] بيطلع [[/dorklogo.svg]] لو حد نسي الشرطة الأخيرة، ومن غير تحذير. اكتب [[publicUrl]] اللي بتستحمل الغلطة: بتاخد الـ base واسم الملف، وترجّع مسار فيه شرطة واحدة بينهم، سواء الشرطة موجودة في آخر الـ base، أو في أول الاسم، أو ناقصة من الاتنين. اكتبها في [[publicUrl.js]]. (من قسم ٤)`,
               done: R`التلات سطور: [[/dork/logo.svg]] مرتين، و [[/logo.svg]].`,
               work: { react: true, h: 140, file: "App.jsx",
-                start: R`// بتلزق base الموقع باسم ملف من فولدر public
-export function publicUrl(base, file) {
-  return base + file;
-}
+                start: R`import { publicUrl } from './publicUrl';
 
 export default function App() {
   return (
@@ -6730,16 +6792,35 @@ export default function App() {
       <li>{publicUrl('/', '/logo.svg')}</li>
     </ul>
   );
+}
+//// publicUrl.js
+// بتلزق base الموقع باسم ملف من فولدر public
+export function publicUrl(base, file) {
+  return base + file;
 }`,
                 checks: [
                   { say: R`التلات مسارات اللي في الصفحة صح`, run: R`return $$('li').map(x => x.textContent).join() === '/dork/logo.svg,/dork/logo.svg,/logo.svg'` },
-                  { say: R`وصح مع أسامي تانية: ريبو تاني، وملف جوه فولدر، و base نسبية`, run: R`const f = exports().publicUrl; if (typeof f !== 'function') throw new Error('رجّع كلمة export قبل publicUrl'); for (const [b, n, want] of [['/salon-ward', 'map.png', '/salon-ward/map.png'], ['/dork/', '/icons/a.svg', '/dork/icons/a.svg'], ['./', 'a.svg', './a.svg'], ['/', 'robots.txt', '/robots.txt']]) if (f(b, n) !== want) throw new Error('مع ' + b + ' و ' + n + ' رجّعت ' + f(b, n)); return true` },
+                  { say: R`وصح مع أسامي تانية: ريبو تاني، وملف جوه فولدر، و base نسبية`, run: R`const f = exports('publicUrl').publicUrl; for (const [b, n, want] of [['/salon-ward', 'map.png', '/salon-ward/map.png'], ['/dork/', '/icons/a.svg', '/dork/icons/a.svg'], ['./', 'a.svg', './a.svg'], ['/', 'robots.txt', '/robots.txt']]) if (f(b, n) !== want) throw new Error('مع ' + b + ' و ' + n + ' رجّعت ' + f(b, n)); return true` },
                   { say: R`الـ Console من غير أحمر`, run: R`return $$('li').length === 3 && logs('error').length === 0` }
                 ],
                 bad: [
-                  { why: "شرطة زيادة على طول، فبتتكرر", code: R`export function publicUrl(base, file) {
+                  { why: "شرطة زيادة على طول، فبتتكرر", code: R`import { publicUrl } from './publicUrl';
+
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}
+//// publicUrl.js
+export function publicUrl(base, file) {
   return base + '/' + file;
-}
+}` },
+                  { why: "بتصلّح الـ base بس، والاسم اللي أوله شرطة بيتكرر", code: R`import { publicUrl } from './publicUrl';
+
 export default function App() {
   return (
     <ul>
@@ -6748,22 +6829,13 @@ export default function App() {
       <li>{publicUrl('/', '/logo.svg')}</li>
     </ul>
   );
-}` },
-                  { why: "بتصلّح الـ base بس، والاسم اللي أوله شرطة بيتكرر", code: R`export function publicUrl(base, file) {
+}
+//// publicUrl.js
+export function publicUrl(base, file) {
   return (base.endsWith('/') ? base : base + '/') + file;
-}
-export default function App() {
-  return (
-    <ul>
-      <li>{publicUrl('/dork/', 'logo.svg')}</li>
-      <li>{publicUrl('/dork', 'logo.svg')}</li>
-      <li>{publicUrl('/', '/logo.svg')}</li>
-    </ul>
-  );
 }` },
-                  { why: "مكتوبة لـ dork بس", code: R`export function publicUrl(base, file) {
-  return base === '/' ? '/logo.svg' : '/dork/logo.svg';
-}
+                  { why: "مكتوبة لـ dork بس", code: R`import { publicUrl } from './publicUrl';
+
 export default function App() {
   return (
     <ul>
@@ -6772,9 +6844,14 @@ export default function App() {
       <li>{publicUrl('/', '/logo.svg')}</li>
     </ul>
   );
+}
+//// publicUrl.js
+export function publicUrl(base, file) {
+  return base === '/' ? '/logo.svg' : '/dork/logo.svg';
 }` }
                 ],
-                also: [R`export const publicUrl = (base, file) => (base + '/' + file).split('/').filter((part, i) => part || i === 0).join('/');
+                also: [R`import { publicUrl } from './publicUrl';
+
 export default function App() {
   return (
     <ul>
@@ -6783,11 +6860,28 @@ export default function App() {
       <li>{publicUrl('/', '/logo.svg')}</li>
     </ul>
   );
-}`, R`export function publicUrl(base, file) {
+}
+//// publicUrl.js
+export const publicUrl = (base, file) => (base + '/' + file).split('/').filter((part, i) => part || i === 0).join('/');`, R`import { publicUrl } from './publicUrl';
+
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}
+//// publicUrl.js
+export function publicUrl(base, file) {
   if (!base.endsWith('/')) base += '/';
   if (file.startsWith('/')) return base + file.slice(1);
   return $__bt$__{base}$__{file}$__bt;
-}
+}`] },
+              sol: R`~~~react 140 App.jsx
+import { publicUrl } from './publicUrl';
+
 export default function App() {
   return (
     <ul>
@@ -6796,23 +6890,13 @@ export default function App() {
       <li>{publicUrl('/', '/logo.svg')}</li>
     </ul>
   );
-}`] },
-              sol: R`~~~react 140 App.jsx
+}
+//// publicUrl.js
 // بتلزق base الموقع باسم ملف من فولدر public
 export function publicUrl(base, file) {
   const start = base.endsWith('/') ? base : base + '/';
   const name = file.startsWith('/') ? file.slice(1) : file;
   return start + name;
-}
-
-export default function App() {
-  return (
-    <ul>
-      <li>{publicUrl('/dork/', 'logo.svg')}</li>
-      <li>{publicUrl('/dork', 'logo.svg')}</li>
-      <li>{publicUrl('/', '/logo.svg')}</li>
-    </ul>
-  );
 }
 ~~~
 
@@ -7061,7 +7145,7 @@ root.render(<p>بنحمّل…</p>);
 loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));`,
                 checks: [
                   { say: R`خلصت في حوالي ٨٠٠ مللي ثانية: لا أكتر من ٩٥٠، ولا أقل من ٧٨٠`, run: R`await until(() => !!$('#ms'), 2000); return !!$('#ms') && +text('#ms') < 950 && +text('#ms') >= 780` },
-                  { say: R`الاسم والحجوزات والعروض ظاهرين صح`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); await until(() => !!$('#ms'), 2000); return ar(text('h3')) === 'مني' && ar(text('#bookings')) === '3 حجوزات' && ar(text('#offers')) === ar('خصم 10% على الكشف')` },
+                  { say: R`الاسم والحجوزات والعروض ظاهرين صح، وكلهم وصلوا [[Page]] جاهزين`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); await until(() => !!$('#ms'), 2000); if (made('Page').some(x => [x.props.children].flat(9).some(c => c && typeof c.then === 'function'))) throw new Error('فيه حاجة وصلت Page وهي لسه promise: ناقصها await'); return ar(text('h3')) === 'مني' && ar(text('#bookings')) === '3 حجوزات' && ar(text('#offers')) === ar('خصم 10% على الكشف')` },
                   { say: R`الحجوزات اتطلبت بعد ما المستخدم وصل، والتلات طلبات كل واحد مرة`, run: R`await until(() => !!$('#ms'), 1500); const real = window.setTimeout, t0 = performance.now(), at = {}; window.setTimeout = (f, ms, ...a) => { if ([200, 300, 500].includes(ms)) (at[ms] = at[ms] || []).push(performance.now() - t0); return real(f, ms, ...a); }; try { await remount(); await until(() => !!$('#ms'), 1800); } finally { window.setTimeout = real; } return [200, 300, 500].every(ms => at[ms] && at[ms].length === 1) && at[500][0] - at[300][0] >= 290` }
                 ],
                 bad: [
@@ -7133,6 +7217,33 @@ async function loadPage() {
 }
 function Page({ data, ms }) { return <main><h3>{data.user.name}</h3><p id="bookings">{data.bookings}</p><p id="offers">{data.offers}</p><b id="ms">{ms}</b></main>; }
 const root = createRoot(document.getElementById('root')), start = performance.now();
+root.render(<p>بنحمّل…</p>);
+loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));` },
+                  { why: "العروض من غير await: وصلت Page وهي promise", code: R`import { createRoot } from 'react-dom/client';
+
+const after = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));
+const getUser = () => after(300, { id: 7, name: 'منى' });
+const getBookings = userId => after(500, userId === 7 ? '3 حجوزات' : 'مستخدم مش معروف');
+const getOffers = () => after(200, 'خصم 10% على الكشف');
+async function loadPage() {
+  const user = await getUser();
+  const bookings = await getBookings(user.id);
+  const offers = getOffers();
+  return { user, bookings, offers };
+}
+function Page({ data, ms }) {
+  return (
+    <main>
+      <h3>{data.user.name}</h3>
+      <p id="bookings">{data.bookings}</p>
+      <p id="offers">{data.offers}</p>
+      <p>خلصت في <b id="ms">{ms}</b> ms</p>
+    </main>
+  );
+}
+
+const root = createRoot(document.getElementById('root'));
+const start = performance.now();
 root.render(<p>بنحمّل…</p>);
 loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));` }
                 ],
