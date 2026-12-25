@@ -116,6 +116,13 @@ function rxFrame(msg){
   };
   console.group = console.groupCollapsed = (...a) => { if (a.length) line('log', '▾ '+text(a)); indent++; };
   console.groupEnd = () => { indent = Math.max(0, indent - 1); };
+  // the clocks and the counters print like Chrome's: «name: 1.23 ms», «name: 2»
+  const clocks = {}, tally = {}, ms = n => n+': '+(+(performance.now() - clocks[n]).toFixed(3))+' ms';
+  console.time = (n = 'default') => { if (n in clocks) return console.warn("Timer '"+n+"' already exists"); clocks[n] = performance.now(); };
+  console.timeLog = (n = 'default', ...a) => { if (!(n in clocks)) return console.warn("Timer '"+n+"' does not exist"); console.log(ms(n), ...a); };
+  console.timeEnd = (n = 'default') => { if (!(n in clocks)) return console.warn("Timer '"+n+"' does not exist"); console.log(ms(n)); delete clocks[n]; };
+  console.count = (n = 'default') => console.log(n+': '+(tally[n] = (tally[n] || 0) + 1));
+  console.countReset = (n = 'default') => { tally[n] = 0; };
   console.clear = () => { queue = []; lost = 0; lines = []; send({clear: 1}); };
   if (msg.say) line('info', msg.say);
 
@@ -218,10 +225,16 @@ function rxFrame(msg){
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount(){}, onPostCommitFiberRoot(){}, onScheduleFiberRoot(){}, onCommitFiberRoot(_, root){ walk(root.current); }};
   }
   const counts = {}, nameOf = t => !t ? '' : typeof t === 'function' ? t.displayName || t.name : typeof t === 'object' ? t.displayName || nameOf(t.type || t.render) : '';
+  // every name the learner can call it by: its function's own, and the const that holds it (memo(() => …) has no name of its own). memo with a comparator is
+  // two fibers, the memo (tag 14) and the function under it: only the function is counted, under both names
+  const namesOf = f => {
+    const same = [f.type, f.elementType, f.return && f.return.tag === 14 ? f.return.elementType : 0];
+    return new Set([nameOf(f.type), ...Object.keys(known).filter(n => known[n] && same.includes(known[n]))]);
+  };
   // the way React DevTools decides that a component rendered in this commit: it is new, or its fiber was replaced and is marked PerformedWork (1)
   function walk(f){
     const old = f.alternate;
-    if ([0, 1, 11, 14, 15].includes(f.tag) && (!old || f.flags & 1)){ const n = nameOf(f.type); counts[n] = (counts[n] || 0) + 1; }
+    if ([0, 1, 11, 15].includes(f.tag) && (!old || f.flags & 1))namesOf(f).forEach(n => { counts[n] = (counts[n] || 0) + 1; });
     for (let c = f.child, o = old && old.child; c; c = c.sibling){ if (!old || c !== o && !same(old, c)) walk(c); if (o) o = o.sibling; }
   }
   const same = (old, c) => { for (let o = old.child; o; o = o.sibling) if (o === c) return true; return false; };
@@ -452,6 +465,7 @@ function rxFrame(msg){
     libs();
     styles.forEach(s => s.remove()); styles = []; mods = {};
     open();
+    for (const k in clocks) delete clocks[k]; for (const k in tally) delete tally[k];
     played = null; crash = null; errs = []; known = {}; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
@@ -477,6 +491,7 @@ function rxFrame(msg){
     render: mine(async (t, props, ...kids) => {
       const node = R.isValidElement(t) ? t : el(t, props, ...kids), box = document.body.appendChild(document.createElement('div')), root = wrapped.createRoot(box);
       box.set = mine(async p => { await act(() => root.render(R.cloneElement(node, p))); return box; });
+      box.unmount = mine(async () => { await act(() => root.unmount()); box.remove(); });
       await act(() => root.render(node));
       return box;
     }),
@@ -516,15 +531,17 @@ function rxFrame(msg){
       await act(() => {
         el.focus();
         const go = ev('keydown');
-        // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button
+        // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button, Enter alone a link, Space alone a checkbox
         if (go && key === 'Enter' && el.tagName === 'INPUT' && el.form && !/^(button|reset|submit|image)$/.test(el.type)) enter(el.form);
-        else if (go && (key === 'Enter' || key === ' ') && /^(BUTTON|A|SUMMARY)$/.test(el.tagName)) el.click();
+        else if (go && (key === 'Enter' || key === ' ') && (/^(BUTTON|SUMMARY)$/.test(el.tagName) || el.tagName === 'INPUT' && /^(button|reset|submit|image)$/.test(el.type) || key === 'Enter' && el.matches('a[href]') || key === ' ' && /^(checkbox|radio)$/.test(el.type))) el.click();
         ev('keyup');
       });
     }),
     wait: mine(async ms => { await new Promise(r => later(r, ms)); await tick(); }),
     // text('#m') throws while #m isn't there yet: that is «not yet» here, and an error only when the time is over
     until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ try{ if (await f()) return true; if (now() > end) return false; }catch(e){ if (now() > end) throw e; } await new Promise(r => later(r, 20)); } }),
+    // the app leaves the page: every cleanup runs, and what still works after it (a timer, a listener) is a leak the condition can see
+    unmount: mine(async () => { unmountAll(); await tick(); }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
     logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.src === undefined ? msg.code : msg.src
   });
