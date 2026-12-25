@@ -8,285 +8,705 @@ MORE("react", [
         {
           cmd: "UI = f(state)",
           title: "React بتحل مشكلة إيه أصلًا",
-          desc: R`React مكتبة بتخليك توصف الشاشة كدالة في البيانات: تقول «لو الـ state كده، الشاشة شكلها كده»، وهي اللي تعدّل الـ DOM لما البيانات تتغير.
+          learn: R`الفرق بين إنك تأمر الشاشة خطوة خطوة (imperative) وإنك توصفها (declarative)، وليه الشاشة في React نتيجة حساب من البيانات، وإيه اللي بيرجع فعلًا من [[<Card />]].`,
+          out: R`شاشة انتظار فيها رقم في مكانين وشارة «زحمة»، والتلاتة بيتحركوا مع بعض من غير ولا سطر بيلمس الصفحة.`,
+          pre: [{ to: "react/مقدمة React والـ Components", why: R`أول مقارنة بين DOM و React، وتحويل JSX لـ JavaScript` }, { to: "react/props", why: R`الدالة اللي بتتبعت في [[onClick]]` }],
+          desc: R`في React انت مبتعدّلش الشاشة. بتغيّر **البيانات** (اسمها state)، وبتكتب دالة بتوصف الشاشة شكلها إيه مع أي بيانات، و React بتعمل الباقي. ده معنى [[UI = f(state)]]: الشاشة ناتج دالة في الـ state. هنا هتشوف الغلطة اللي الطريقة دي بتمنعها، وتعرف إيه اللي الدالة بترجّعه.`,
+          example: R`import { useState } from 'react'
 
-من غيرها بتكتب كود بيدوّر على العناصر ويعدّلها بإيدك: [[querySelector]] و [[textContent]] و [[classList.add]]. ومع كل feature جديدة الحالات بتكتر، لحد ما الشاشة تبقى مش متطابقة مع البيانات. في React انت بتغيّر البيانات بس، والشاشة بتتحسب من جديد.`,
-          example: R`// من غير React: انت اللي بتعدّل الـ DOM
-button.addEventListener('click', () => {
-  count++
-  label.textContent = String(count)
-})
-// بـ React: بتوصف الشاشة، وهي بتعدّل الـ DOM
-function Counter() {
-  const [count, setCount] = useState(0)
-  return <button onClick={() => setCount(count + 1)}>{count}</button>
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+  return (
+    <main>
+      <h2>مستنيين: {waiting}</h2>
+      <button onClick={() => setWaiting(waiting + 1)}>حجز جديد</button>
+      <p>{waiting >= 3 ? 'زحمة' : 'الدنيا رايقة'}</p>
+    </main>
+  )
 }`,
-          try: R`في مشروع الـ lab امسح اللي في [[src/App.tsx]] وحط الـ Counter ده ([[import { useState } from 'react']] فوق، و [[export default]] قبل function). اضغط الزرار، وافتح React DevTools وشوف الـ state بتتغير مع كل ضغطة.`,
+          try: R`حط المثال في [[src/App.tsx]] في [[react-lab]]، ودوس ٣ مرات. بعدين زوّد مكان تالت فيه الرقم: [[<title>{'دورك: ' + waiting}</title>]] جوه [[<main>]]، وبص على اسم التاب وانت بتدوس. كام سطر زوّدت؟`,
           flag: "script",
           deep: {
-            why: "الشاشة في أي تطبيق حقيقي بتعتمد على بيانات كتير: المستخدم داخل ولا لأ، والسلة فيها كام حاجة، والطلب لسه بيحمّل ولا خلص. لو بتعدّل الـ DOM بإيدك، لازم تفتكر كل مكان بيتأثر بكل تغيير، وأي نسيان يبقى bug. React بتقلب المعادلة: انت بتقول الشاشة شكلها إيه في كل حالة، وهي اللي تتكفّل بالتعديل.",
-            how: R`الـ component دالة JavaScript عادية بترجع وصف للشاشة (JSX). لما الـ state تتغير، React بتنادي الدالة تاني، ودي اسمها render، فترجع وصف جديد.
-
-الوصف ده مش DOM. هو objects عادية شكلها [[{ type: 'button', props: {...} }]]، واللي الناس بتسميه virtual DOM. React بتقارن الوصف الجديد بالقديم، وتطبّق الفرق بس على الـ DOM الحقيقي. لو الرقم بس اللي اتغير، هي بتغيّر النص ده بس، مش الزرار كله.
-
-عشان كده جملة «UI = f(state)» حقيقية: نفس الـ props ونفس الـ state لازم يطلعوا نفس الشاشة. والـ component لازم يبقى pure: وهو بيترسم ميعدّلش حاجة برا نفسه (ميبعتش request، ميغيّرش متغير global). الحاجات دي مكانها الـ events والـ effects، وده هتشوفه في المستوى التاني.
-
-والملف اللي بيشغّل كل ده [[src/main.tsx]]: [[createRoot(document.getElementById('root')).render(<App />)]]، يعني «امسك الـ div اللي في index.html وارسم App جواه».`,
-            when: "أي واجهة فيها تفاعل وبيانات بتتغير: dashboards، ومتاجر، وفورمات كتير، ولوحات أدمن. لصفحة ثابتة (landing فيها نص وصور) React ممكن تبقى زيادة، و HTML و CSS كفاية، أو Next.js بيطلّعها static.",
-            mistakes: R`تفتكر إن React framework كامل: هي مكتبة للواجهة بس. الراوتنج، وجلب البيانات، والـ state العام مكتبات تانية (React Router و TanStack Query و Zustand) أو framework زي Next.js. وتعدّل الـ DOM بإيدك جوه component ([[document.getElementById('x').style.color = 'red']]): React مش هتعرف، وأول render ممكن يمسح تعديلك. ولو محتاج تلمس الـ DOM فعلًا، فيه [[useRef]] في المستوى التاني.`
+            why: R`شاشة الاستقبال فيها حجز، وإلغاء، وتأجيل، وكل واحد بيأثر على كذا مكان. لما كل زرار مسؤول عن تعديل كل مكان، عدد السطور اللي تقدر تنساها بيساوي الزراير × الأماكن. لما الشاشة كلها بتتحسب من البيانات، كل زرار مسؤول عن البيانات بس.`,
+            how: R`الضغطة بتنادي [[setWaiting]]. React بتنادي [[App]] تاني، فبترجّع وصف جديد (objects)، و React بتقارنه بالوصف اللي فات وتعدّل في الصفحة اللي اختلف بس.`,
+            when: R`أي شاشة فيها حاجة بتتغير. صفحة كلام ثابت مش محتاجة ده، و HTML بيكفيها.`,
+            mistakes: R`تعدّل الصفحة بإيدك من جوه component بـ [[document.querySelector]] (التمرين الرابع). وتفتكر إن [[<Card />]] بينادي الدالة في مكانه (قسم ٣).`
           },
-          teach: R`## الفكرة: نفس العداد بطريقتين
+          teach: R`## المشكلة: رقمين على نفس الشاشة، ومش زي بعض
 
-المثال بيعمل نفس الحاجة مرتين: زرار عليه رقم، وكل ضغطة تزوّده واحد. المرة الأولى JavaScript عادي بيلمس الـ DOM بإيده، والتانية React. الفرق بينهم هو الدرس كله. جزء JavaScript العادي اتشغّل في Node 24 بـ jsdom (مكتبة بتعمل DOM وهمي)، وجزء React في مشروع Vite 8.3 + React 19.2 في Chrome headless.
+شاشة استقبال من غير React. عدد المستنيين ظاهر في العنوان وتحت الزراير، وفيه شارة «زحمة» من أول ٣. دوس «حجز جديد» ٣ مرات، وبعدها «خلّص واحد» مرتين:
+
+~~~live 190 بـ JavaScript عادي
+<style>
+  body { font-family: system-ui, sans-serif; }
+  button { font: inherit; border: 1px solid #0b7a6f; background: #e7f2f0; border-radius: 8px; padding: 6px 12px; }
+  b { background: #b85a12; color: #fff; border-radius: 99px; padding: 2px 12px; }
+</style>
+<h2>مستنيين: <span id="top">0</span></h2>
+<button id="add">حجز جديد</button> <button id="done">خلّص واحد</button>
+<p>في الصالة دلوقتي <span id="hall">0</span> <b id="busy" hidden>زحمة</b></p>
+<script>
+  const $ = id => document.getElementById(id);
+  let waiting = 0;
+  $('add').onclick = () => {
+    waiting++;
+    $('top').textContent = waiting;
+    $('hall').textContent = waiting;
+    if (waiting >= 3) $('busy').hidden = false;
+  };
+  $('done').onclick = () => {
+    waiting--;
+    $('top').textContent = waiting;
+  };
+</script>
+~~~
+
+فوق مكتوب 1، وتحت 3 و«زحمة». مفيش error، والمتغير [[waiting]] نفسه صح. الغلطة في [[done]]: ناقصه سطرين. واللي كتبه مش مهمل، هو بس لازم يفتكر كل مكان في الشاشة عند كل زرار: زرارين × ٣ أماكن = ٦ سطور، ولو نسيت واحد الشاشة تكذب. ولسه «خلّص واحد» بينزل تحت الصفر، ودي سطور تانية.
 
 ---
 
-## ١. من غير React
+## ١. تأمر ولا توصف؟
 
-~~~text vanilla.js
-button.addEventListener('click', () => {
-  count++
-  label.textContent = String(count)
-})
+نفس الشاشة بـ React، بكل الحالات:
+
+~~~react 190 بـ React App.jsx
+import { useState } from 'react'
+import './App.css'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+  return (
+    <main>
+      <h2>مستنيين: {waiting}</h2>
+      <button onClick={() => setWaiting(waiting + 1)}>حجز جديد</button>{' '}
+      <button disabled={waiting === 0} onClick={() => setWaiting(waiting - 1)}>خلّص واحد</button>
+      <p>في الصالة دلوقتي {waiting} {waiting >= 3 ? <b className="busy">زحمة</b> : null}</p>
+    </main>
+  )
+}
+//// App.css
+.busy { background: #b85a12; color: #fff; border-radius: 99px; padding: 2px 12px; }
 ~~~
 
-المثال مفترض إن [[button]] و [[label]] عناصر جبتهم قبل كده بـ [[document.querySelector]]، و [[count]] متغير [[let]] بيبدأ بصفر.
+دوس نفس الضغطات: 1 و 1، ومن غير شارة. كل زرار فيه سطر واحد بيغيّر **الرقم**، والأماكن بتقرا منه.
 
-- [[addEventListener('click', ...)]]: «لما حد يضغط على الزرار، نفّذ الدالة دي».
-- [[() => { ... }]]: arrow function، دالة من غير اسم بتتبعت كـ قيمة.
-- [[count++]]: زوّد المتغير واحد. ده بيغيّر **البيانات** بس، الشاشة لسه زي ما هي.
-- [[label.textContent = String(count)]]: انت بنفسك بتروح للعنصر وتكتب فيه الرقم الجديد. [[textContent]] هو النص اللي جوه العنصر، و [[String()]] بيحوّل الرقم لنص.
+الطريقتين ليهم اسمين هتقابلهم كتير:
 
-بعد ضغطتين:
+| | imperative (تأمر) | declarative (توصف) |
+|---|---|---|
+| بتكتب | خطوات: «هات العنصر، غيّر نصه، اظهر الشارة» | الشكل: «الشارة موجودة لو الرقم ٣ أو أكتر» |
+| بتفكر في | كل **تغيير** من شكل لشكل | كل **شكل** لوحده |
+| اللي بيلمس الصفحة | انت | React |
 
-~~~text الناتج (jsdom)
-<button id="b">+</button><span id="label">2</span>
-~~~
-
-شغال. بس لاحظ إن فيه **خطوتين**: تغيّر البيانات، وتفتكر تغيّر الشاشة. لو الرقم ده ظاهر في ٣ أماكن (العنوان، والسلة، والـ badge)، لازم تفتكر الـ ٣. ولو نسيت واحد، الشاشة بتعرض رقم غلط.
+زي ما تركب تاكسي: يا تقول للسواق «يمين، وبعدين تاني شمال» وتبقى مسؤول لو توّهته، يا تقوله العنوان وهو يتصرف. في React بتقول العنوان.
 
 ---
 
-## ٢. بـ React
+## ٢. الشاشة ناتج دالة
 
-~~~text Counter.tsx
-function Counter() {
-  const [count, setCount] = useState(0)
-  return <button onClick={() => setCount(count + 1)}>{count}</button>
+الـ component دالة، وبياناته مدخلاتها. البيانات اللي **بتتغير مع الوقت والـ component فاكرها** اسمها **state**. فالجملة دي حرفية: [[UI = f(state)]].
+
+والسطر الجديد عليك:
+
+~~~jsx
+const [waiting, setWaiting] = useState(0)
+~~~
+
+[[waiting]] الرقم دلوقتي، وبيبدأ 0. و [[setWaiting(5)]] معناها «خلّي الرقم 5، ونادي الدالة تاني». الدرس الجاي كله عنه. اللي يهمنا هنا إن الدالة بتتنادى **من أولها** كل مرة:
+
+~~~react 130 دوس مرتين وبص على الـ Console App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+  console.log('App اتنادت و waiting =', waiting)
+  return <button onClick={() => setWaiting(waiting + 1)}>مستنيين: {waiting}</button>
 }
 ~~~
 
-### [[const [count, setCount] = useState(0)]]
-
-[[useState]] دالة من React (لازم [[import { useState } from 'react']] فوق) بترجّع array فيها حاجتين، و [[const [a, b] = ...]] ده array destructuring: بياخد أول عنصر في [[count]] والتاني في [[setCount]].
-
-| الاسم | هو إيه |
-|---|---|
-| [[count]] | القيمة الحالية. أول مرة [[0]] لأننا بعتنا [[0]] |
-| [[setCount]] | الدالة اللي بتغيّر القيمة وبتقول لـ React «ارسم تاني» |
-
-(تفاصيل [[useState]] كلها في درسها في القسم الجاي.)
-
-### [[return <button onClick={...}>{count}</button>]]
-
-- [[onClick={() => setCount(count + 1)}]]: لما الزرار يتضغط، اطلب إن [[count]] تبقى القيمة + 1. مفيش ولا كلمة عن الـ DOM.
-- [[{count}]]: اعرض القيمة جوه الزرار.
-
-### الـ JSX ده بيبقى إيه؟
-
-الـ component بيرجّع object بيوصف الشاشة، مش عنصر DOM. ده اللي طبعناه بـ [[console.log]] لنفس الزرار في Node:
-
-~~~text الناتج (Node)
-{
-  '$$typeof': Symbol(react.transitional.element),
-  type: 'button',
-  key: null,
-  ref: null,
-  props: { onClick: [Function: onClick], children: 0 }
-}
+~~~text الـ Console بعد دوستين
+App اتنادت و waiting = 0
+App اتنادت و waiting = 1
+App اتنادت و waiting = 2
 ~~~
 
-[[type]] اسم العنصر، و [[props]] فيها الـ [[onClick]] والمحتوى ([[children: 0]]). و [[$$typeof]] علامة React بتستخدمها عشان تتأكد إن الـ object ده عنصر React فعلًا. الـ objects دي هي اللي الناس بتسميها **virtual DOM**.
+كل نداء اسمه **render** (رسمة). (في [[react-lab]] هتلاقي كل سطر مرتين. ده بسبب [[<StrictMode>]] اللي في [[main.tsx]]، وفي التطوير بس. احسبهم واحد.)
 
 ---
 
-## ٣. اللي بيحصل مع كل ضغطة
+## ٣. الدالة بترجّع وصف، مش شاشة
 
-1. الضغطة بتنادي [[setCount(1)]].
-2. React بتحفظ القيمة الجديدة وتنادي [[Counter()]] **من الأول**. ده اسمه render.
-3. المرة دي [[useState]] بترجّع [[1]]، فالـ JSX بقى [[<button>1</button>]].
-4. React بتقارن الوصف الجديد بالقديم: نفس الزرار، النص بس اللي اتغير. فبتغيّر النص ده بس في الـ DOM.
+لو بتتنادى من أولها كل ضغطة، يبقى بتبني الصفحة كلها من جديد؟ لأ. **توقّع:** [[Card]] هنا بيطبع سطر لما يتنادى. هيطبعه كام مرة؟
 
-والناتج الحقيقي في الصفحة بعد كل ضغطة:
+~~~react 110 الإجابة في الـ Console App.jsx
+function Card({ price }) {
+  console.log('Card اتنادت')
+  return <p>كشف: {price} جنيه</p>
+}
 
-~~~text الناتج (Chrome)
-initial        <button>0</button>
-after click 1  <button>1</button>
-after click 2  <button>2</button>
-after click 3  <button>3</button>
+export default function App() {
+  const card = <Card price={300} />
+  console.log('النوع:', typeof card, '| type هي Card؟', card.type === Card, '| السعر:', card.props.price)
+  return <p>مفيش كارت في الصفحة</p>
+}
 ~~~
 
-انت مكتبتش ولا سطر بيلمس الـ DOM. ولو الرقم ظاهر في ٣ أماكن، كلهم بيقروا من نفس [[count]]، فمستحيل يختلفوا. ده معنى [[UI = f(state)]]: الشاشة ([[UI]]) نتيجة دالة ([[f]]) في البيانات ([[state]]).
+~~~text الـ Console
+النوع: object | type هي Card؟ true | السعر: 300
+~~~
+
+**ولا مرة.** [[<Card price={300} />]] مش نداء. ده object صغير اسمه **React element**، وفيه [[type]] (مين) و [[props]] (بإيه)، ومعاهم [[key]] و [[ref]]. ورقة طلب مكتوب فيها «عايز Card بسعر 300» ومحدش نفّذها: لا الدالة اتنادت، ولا عنصر اتعمل في الصفحة.
+
+بدّل السطر الأخير بـ [[return <main>{card}{card}</main>]]. دلوقتي «Card اتنادت» ظهرت مرتين، لأن الورقة وصلت لـ React جوه اللي [[App]] رجّعته، وهي اللي نادت.
+
+### ليه ده مش بطيء؟
+
+الورق رخيص. عملنا 100 ألف element في المتصفح، بنسخة التطوير (الأبطأ):
+
+~~~react 90 اتقاس عندك دلوقتي App.jsx
+const start = performance.now()
+let last
+for (let i = 0; i < 100000; i++) last = <p title="كشف">{i}</p>
+const ms = Math.round(performance.now() - start)
+
+export default function App() {
+  return <p>100 ألف element في {ms} ملّي ثانية. آخر واحد: {last.props.children}</p>
+}
+~~~
+
+الغالي هو تعديل الصفحة نفسها، و React بتوفّره: بتقارن الوصف الجديد بالقديم وتلمس الفرق بس. فمتحاولش «توفّر» في الـ elements.
 
 ---
 
 ## الخلاصة
 
-| | من غير React | بـ React |
-|---|---|---|
-| لما البيانات تتغير | بتغيّرها، وتعدّل الـ DOM بإيدك | بتغيّرها بـ [[setCount]] بس |
-| مين بيعدّل الـ DOM | انت | React، بعد ما تقارن القديم بالجديد |
-| لو الرقم في كذا مكان | لازم تفتكرهم كلهم | كلهم بيتحسبوا من نفس الـ state |
-| الـ component | | دالة بتتنادى من الأول مع كل تغيير |`,
+| الجملة | معناها |
+|---|---|
+| imperative | تكتب خطوات تعديل الصفحة، وتفتكرها كلها |
+| declarative | تكتب شكل الصفحة لكل بيانات |
+| [[UI = f(state)]] | غيّر الـ state، والشاشة تتحسب منها |
+| render | نداء واحد للـ component من أوله |
+| React element | object بيوصف: [[type]] و [[props]]. مش عنصر في الصفحة، ومش نداء |`,
           lines: [
-            R`الطريقة القديمة (JavaScript من غير React): بتقول للمتصفح «لما الزرار ده يتداس، نادي الدالة دي». انت اللي ماسك الزرار، وانت المسؤول عن كل اللي يحصل بعدها.`,
-            R`بتزوّد المتغير. بس ده رقم في الذاكرة: الشاشة مش عارفة إنه اتغير، وهتفضل تعرض الرقم القديم لحد ما تحدّثها بإيدك.`,
-            R`وبعدين لازم تحدّث النص في الـ DOM بنفسك. لو الرقم ظاهر في 3 أماكن ونسيت واحد، الشاشة بقت بتعرض أرقام مختلفة، وده بالظبط اللي React جت تحله.`,
-            R`قفلة الدالة وقفلة [[addEventListener]].`,
-            R`نفس الفكرة بـ React: component، دالة اسمها بحرف كبير بترجّع شكل الشاشة. React بتناديها تاني لوحدها كل ما الـ state بتاعتها تتغير.`,
-            R`[[useState(0)]] بتدّي الـ component ذاكرة بتفضل بين الرسمات: [[count]] القيمة الحالية (أول مرة 0)، و [[setCount]] الدالة اللي بتغيّرها. لما تناديها React بتعيد تنادي [[Counter]] بالقيمة الجديدة وترسم.`,
-            R`الزرار بيعرض [[count]]، والضغطة بتنادي [[setCount(count + 1)]] بس، ومفيش ولا سطر بيلمس الـ DOM: React بتحسب الشكل الجديد وتغيّر الرقم لوحدها. والـ [[() =>]] لازمة: [[onClick={setCount(count + 1)}]] هتتنادى وقت الرسم نفسه مش وقت الضغط، فتعمل render ورا render لحد ما React توقفك بـ error.`,
-            R`قفلة الـ component.`,
+            R`[[useState]] دالة جاهزة من React، وبتتستورد بالاسم.`,
+            R`الـ component: دالة هتتنادى مع كل تغيير.`,
+            R`الرقم دلوقتي، والدالة اللي بتطلب رقم غيره. وبيبدأ 0.`,
+            R`وصف الشاشة للرقم ده.`,
+            R`عنصر واحد من برّه.`,
+            R`أول مكان بيقرا الرقم.`,
+            R`الضغطة بتغيّر الرقم بس، ومفيش كلمة عن الصفحة.`,
+            R`تاني مكان: الكلام نفسه محسوب من الرقم.`,
+            R`قفلة [[<main>]].`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة [[App]].`
           ],
-          sol: R`الزرار يبدأ بـ [[0]] وكل ضغطة يزيد واحد. في React DevTools افتح تاب Components واختار [[Counter]]: تحت hooks هتلاقي [[State: 3]] مثلًا، والرقم بيتغير مع كل ضغطة في نفس اللحظة اللي الزرار بيتغير فيها. انت مكتبتش ولا سطر بيلمس الـ DOM: غيّرت الـ state بس، و React حسبت الشاشة من جديد.
+          practice: [
+            { lvl: "سريع", t: R`**ابني:** الشاشة دي بتعرض العدد بس. زوّد زرار «خلّص واحد» بينقّص، وبيبقى [[disabled]] عند الصفر، وفقرة [[id="note"]] مكتوب فيها «مفيش حد مستني» لو العدد صفر، وغير كده «في الصالة» وجنبها العدد. (من قسم ١)`,
+              done: R`الشروط ✓، ومفيش [[document]] في الكود.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
 
-لو الصفحة بيضا والـ console فيه [[useState is not defined]]، نسيت الـ import. ولو فيه «does not provide an export named 'default'»، نسيت [[export default]]، لأن [[main.tsx]] بيعمل [[import App from './App']].`,
-          solCode: R`import { useState } from 'react'
+export default function App() {
+  const [waiting, setWaiting] = useState(2)
+  return (
+    <main>
+      <h2>مستنيين: {waiting}</h2>
+      <button id="add" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بيبدأ بـ [[2]]، والفقرة فيها نفس الرقم`, run: R`return text('h2').includes('2') && !!$('#note') && text('#note').includes('2')` },
+                  { say: R`«خلّص واحد» بينقّص في المكانين`, run: R`const b = $$('button').find(x => x.textContent.includes('خلّص')); if (!b || !$('#note')) return false; await click(b); return text('h2').includes('1') && text('#note').includes('1')` },
+                  { say: R`عند الصفر: «مفيش حد مستني»، والزرار مقفول`, run: R`const b = () => $$('button').find(x => x.textContent.includes('خلّص')); if (!b() || !$('#note')) return false; const before = b().disabled; await click(b()); await click(b()); return !before && text('h2').includes('0') && text('#note').includes('مفيش حد مستني') && b().disabled` },
+                  { say: R`حجز بعد الصفر بيرجّع كل حاجة`, run: R`const b = () => $$('button').find(x => x.textContent.includes('خلّص')); if (!b() || !$('#note')) return false; await click(b()); await click(b()); await click('#add'); return text('h2').includes('1') && text('#note').includes('1') && !text('#note').includes('مفيش') && !b().disabled` }
+                ],
+                bad: [
+                  { why: "الفقرة مكتوبة بإيدك مش محسوبة", code: R`import { useState } from 'react'
+export default function App() {
+  const [waiting, setWaiting] = useState(2)
+  return <main><h2>مستنيين: {waiting}</h2><button id="add" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button><button disabled={waiting === 0} onClick={() => setWaiting(waiting - 1)}>خلّص واحد</button><p id="note">في الصالة 2</p></main>
+}` },
+                  { why: "الزرار مش بيتقفل، فالعدد بيبقى تحت الصفر", code: R`import { useState } from 'react'
+export default function App() {
+  const [waiting, setWaiting] = useState(2)
+  return <main><h2>مستنيين: {waiting}</h2><button id="add" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button><button onClick={() => setWaiting(waiting - 1)}>خلّص واحد</button><p id="note">{waiting === 0 ? 'مفيش حد مستني' : 'في الصالة ' + waiting}</p></main>
+}` },
+                  { why: "الفقرة بتتعدّل من زرار واحد بـ document، فالحجز بعد الصفر مبيرجّعهاش", code: R`import { useState } from 'react'
+export default function App() {
+  const [waiting, setWaiting] = useState(2)
+  function done() {
+    setWaiting(waiting - 1)
+    document.querySelector('#note').textContent = waiting - 1 === 0 ? 'مفيش حد مستني' : 'في الصالة ' + (waiting - 1)
+  }
+  return <main><h2>مستنيين: {waiting}</h2><button id="add" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button><button disabled={waiting === 0} onClick={done}>خلّص واحد</button><p id="note">في الصالة 2</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const App = () => {
+  const [waiting, setWaiting] = useState(2)
+  const empty = waiting < 1
+  let note = $__btفي الصالة $__{waiting}$__bt
+  if (empty) note = 'مفيش حد مستني'
+  return (
+    <>
+      <h2>مستنيين: {waiting}</h2>
+      <p id="note">{note}</p>
+      <button onClick={() => setWaiting(waiting - 1)} disabled={empty}>خلّص واحد</button>
+      <button id="add" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button>
+    </>
+  )
+}
+export default App`] },
+              sol: R`~~~react 190 App.jsx
+import { useState } from 'react'
 
-export default function Counter() {
-  const [count, setCount] = useState(0)
-  return <button onClick={() => setCount(count + 1)}>{count}</button>
-}`
+export default function App() {
+  const [waiting, setWaiting] = useState(2)
+  return (
+    <main>
+      <h2>مستنيين: {waiting}</h2>
+      <button id="add" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button>{' '}
+      <button disabled={waiting === 0} onClick={() => setWaiting(waiting - 1)}>خلّص واحد</button>
+      <p id="note">{waiting === 0 ? 'مفيش حد مستني' : 'في الصالة ' + waiting}</p>
+    </main>
+  )
+}
+~~~
+
+- قفل الزرار **وصف**: «مقفول لو العدد صفر». متفكرش فيه «لما يوصل صفر اقفله، ولما يزيد افتحه»: دول خطوتين، وهتنسى التانية.
+- **الغلطة الشائعة:** تكتب جملة الفقرة جوه الـ [[onClick]]. هتشتغل من زرار، وتقف مع التاني.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** من غير ما تشغّل، اكتب سطور الـ Console بالترتيب. الأب بيعمل ٣ elements وبيستخدم اتنين. (من قسم ٣)
+
+~~~jsx App.jsx
+function Row({ name }) {
+  console.log('Row', name)
+  return <li>{name}</li>
+}
+
+export default function App() {
+  const first = <Row name="كشف" />
+  const second = <Row name="متابعة" />
+  const third = <Row name="أشعة" />
+  console.log('App خلّصت التجهيز')
+  return <ul>{third}{first}</ul>
+}
+~~~`,
+              done: R`٣ سطور بالترتيب، وتقدر تقول مين مطلعش وليه.`,
+              sol: R`~~~react 110 App.jsx
+function Row({ name }) {
+  console.log('Row', name)
+  return <li>{name}</li>
+}
+
+export default function App() {
+  const first = <Row name="كشف" />
+  const second = <Row name="متابعة" />
+  const third = <Row name="أشعة" />
+  console.log('App خلّصت التجهيز')
+  return <ul>{third}{first}</ul>
+}
+~~~
+
+~~~text الـ Console
+App خلّصت التجهيز
+Row أشعة
+Row كشف
+~~~
+
+- التلات elements اتعملوا الأول، ومحدش نادى [[Row]]. React بتناديها بعد ما [[App]] ترجّع.
+- «أشعة» قبل «كشف» لأن الترتيب من اللي **رجع**، مش من ترتيب المتغيرات.
+- «متابعة» object اتعمل واترمى. ولو كتبتها في [[react-lab]]، ESLint هيقولك [['second' is assigned a value but never used]].` },
+            { lvl: "تطبيق", t: R`**حوّل من أوامر لوصف:** ده كود صفحة قديمة. الزرار بيقفل الفرع ويفتحه، وفيه ٣ حاجات بتتغير. اكتبها في [[App]]. (من قسم ١)
+
+~~~js الكود القديم
+let isOpen = true
+btn.onclick = () => {
+  isOpen = !isOpen
+  title.textContent = isOpen ? 'مفتوح' : 'قافل'
+  btn.textContent = isOpen ? 'اقفل الفرع' : 'افتح الفرع'
+  note.hidden = isOpen
+}
+~~~`,
+              done: R`التلات حاجات بيتغيروا مع كل دوسة، ومفيش [[textContent]] ولا [[hidden =]] في كودك.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  return (
+    <main>
+      <h2>مفتوح</h2>
+      <button>اقفل الفرع</button>
+      <p id="note" hidden>الحجز واقف لحد ما الفرع يفتح</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`في الأول: «مفتوح»، و«اقفل الفرع»، والملحوظة مش باينة`, run: R`const n = $('#note'); return text('h2') === 'مفتوح' && text('button') === 'اقفل الفرع' && (!n || getComputedStyle(n).display === 'none')` },
+                  { say: R`بعد دوسة: «قافل»، و«افتح الفرع»، والملحوظة باينة`, run: R`await click('button'); const n = $('#note'); return text('h2') === 'قافل' && text('button') === 'افتح الفرع' && !!n && getComputedStyle(n).display !== 'none' && n.textContent.includes('الحجز واقف')` },
+                  { say: R`ودوسة تانية بترجّع التلاتة`, run: R`await click('button'); if (text('h2') !== 'قافل') return false; await click('button'); const n = $('#note'); return text('h2') === 'مفتوح' && text('button') === 'اقفل الفرع' && (!n || getComputedStyle(n).display === 'none')` }
+                ],
+                bad: [
+                  { why: "الملحوظة متنسيّة: باينة على طول", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  return <main><h2>{isOpen ? 'مفتوح' : 'قافل'}</h2><button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل الفرع' : 'افتح الفرع'}</button><p id="note">الحجز واقف لحد ما الفرع يفتح</p></main>
+}` },
+                  { why: "الزرار بيقفل بس: set بـ false كل مرة", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  return <main><h2>{isOpen ? 'مفتوح' : 'قافل'}</h2><button onClick={() => setIsOpen(false)}>{isOpen ? 'اقفل الفرع' : 'افتح الفرع'}</button><p id="note" hidden={isOpen}>الحجز واقف لحد ما الفرع يفتح</p></main>
+}` },
+                  { why: "متغير عادي بدل state", code: R`export default function App() {
+  let isOpen = true
+  return <main><h2>{isOpen ? 'مفتوح' : 'قافل'}</h2><button onClick={() => { isOpen = !isOpen }}>{isOpen ? 'اقفل الفرع' : 'افتح الفرع'}</button><p id="note" hidden={isOpen}>الحجز واقف لحد ما الفرع يفتح</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [status, setStatus] = useState('مفتوح')
+  const closed = status === 'قافل'
+  return (
+    <main>
+      <h2>{status}</h2>
+      {closed ? <p id="note">الحجز واقف لحد ما الفرع يفتح</p> : null}
+      <button onClick={() => setStatus(closed ? 'مفتوح' : 'قافل')}>{closed ? 'افتح الفرع' : 'اقفل الفرع'}</button>
+    </main>
+  )
+}`] },
+              sol: R`~~~react 190 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
+    <main>
+      <h2>{isOpen ? 'مفتوح' : 'قافل'}</h2>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل الفرع' : 'افتح الفرع'}</button>
+      <p id="note" hidden={isOpen}>الحجز واقف لحد ما الفرع يفتح</p>
+    </main>
+  )
+}
+~~~
+
+- السطور التلاتة اللي كانت **جوه** الـ [[onclick]] بقت كل واحدة في مكانها في الشكل. والـ [[onClick]] فضل فيه سطر البيانات بس.
+- [[!isOpen]] بتقلب: true تبقى false والعكس.
+- **لاحظ:** الكود القديم مكانش بيظبط الشكل قبل أول دوسة، والـ HTML كان لازم يبدأ صح لوحده. هنا أول رسمة وكل رسمة من نفس الوصف.` },
+            { lvl: "تطبيق", t: R`**صلّح:** زميلك بيعدّل الصفحة بإيده من جوه React. دوس «حجز جديد» مرتين، وبعدين «غيّر الفرع»، وشوف الرقمين. صلّحها: الرقمين زي بعض بعد كل دوسة، ومن غير [[document]]. (من قسم ١)`,
+              done: R`حجزين وبعدهم تغيير الفرع: 2 و 2، واسم الفرع اتغير.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+let waiting = 0
+
+export default function App() {
+  const [branch, setBranch] = useState('المعادي')
+
+  function book() {
+    waiting += 1
+    document.querySelector('#top').textContent = waiting
+  }
+
+  return (
+    <main>
+      <h2>فرع {branch}: <span id="top">0</span></h2>
+      <p>في الصالة <span id="hall">{waiting}</span></p>
+      <button id="book" onClick={book}>حجز جديد</button>{' '}
+      <button id="move" onClick={() => setBranch('مدينة نصر')}>غيّر الفرع</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بعد حجز واحد المكانين [[1]]`, run: R`await click('#book'); return text('#top') === '1' && text('#hall') === '1'` },
+                  { say: R`بعد حجزين وتغيير الفرع: [[2]] و [[2]]، والاسم اتغير`, run: R`await click('#book'); await click('#book'); await click('#move'); return text('#top') === '2' && text('#hall') === '2' && text('h2').includes('مدينة نصر')` },
+                  { say: R`مفيش [[document]] في الكود`, run: R`return !!$('#top') && !/\bdocument\b/.test(src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''))` }
+                ],
+                bad: [
+                  { why: "سطر document تاني للمكان الناقص", code: R`import { useState } from 'react'
+let waiting = 0
+export default function App() {
+  const [branch, setBranch] = useState('المعادي')
+  function book() {
+    waiting += 1
+    document.querySelector('#top').textContent = waiting
+    document.querySelector('#hall').textContent = waiting
+  }
+  return <main><h2>فرع {branch}: <span id="top">0</span></h2><p>في الصالة <span id="hall">0</span></p><button id="book" onClick={book}>حجز جديد</button><button id="move" onClick={() => setBranch('مدينة نصر')}>غيّر الفرع</button></main>
+}` },
+                  { why: "المتغير لسه برّه: الشاشة مستنية رسمة من سبب تاني", code: R`import { useState } from 'react'
+let waiting = 0
+export default function App() {
+  const [branch, setBranch] = useState('المعادي')
+  return <main><h2>فرع {branch}: <span id="top">{waiting}</span></h2><p>في الصالة <span id="hall">{waiting}</span></p><button id="book" onClick={() => { waiting += 1 }}>حجز جديد</button><button id="move" onClick={() => setBranch('مدينة نصر')}>غيّر الفرع</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [branch, setBranch] = useState('المعادي')
+  const [people, setPeople] = useState(0)
+  const count = <b>{people}</b>
+  function book() {
+    setPeople(people + 1)
+  }
+  return <main><h2>فرع {branch}: <span id="top">{count}</span></h2><p>في الصالة <span id="hall">{count}</span></p><button id="book" onClick={book}>حجز جديد</button><button id="move" onClick={() => setBranch('مدينة نصر')}>غيّر الفرع</button></main>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [branch, setBranch] = useState('المعادي')
+  const [waiting, setWaiting] = useState(0)
+
+  return (
+    <main>
+      <h2>فرع {branch}: <span id="top">{waiting}</span></h2>
+      <p>في الصالة <span id="hall">{waiting}</span></p>
+      <button id="book" onClick={() => setWaiting(waiting + 1)}>حجز جديد</button>{' '}
+      <button id="move" onClick={() => setBranch('مدينة نصر')}>غيّر الفرع</button>
+    </main>
+  )
+}
+~~~
+
+- قبل التصليح: بعد حجزين فوق 2 وتحت 0، وبعد تغيير الفرع تحت بقى 2. React رسمت تاني لسبب ملوش علاقة، فالرقم اللي برّه ظهر بالصدفة.
+- **الحل اللي بيخبّي المشكلة:** تزوّد [[document]] تاني لـ [[#hall]]. شغال لحد ما حد يزوّد مكان تالت، وانت رجعت للطريقة القديمة جوه React.` },
+            { lvl: "تحدي", t: R`**احسبها:** شاشة فيها ٤ زراير (حجز، وتأجيل، وإلغاء، وبداية يوم) و ٥ أماكن بتعرض بيانات (العدد، واللي دوره دلوقتي، والشارة، وقفل زرار، ورسالة «مفيش حجوزات»). كل زرار بيأثر على كل الأماكن. اكتب: كام سطر محتاج في كل طريقة؟ ولما تزوّد زرار خامس؟ ولما تزوّد بعده مكان سادس؟ (من «المشكلة» وقسم ١)`,
+              done: R`٦ أرقام، وجملة بتقول مين بيكبر أسرع وليه.`,
+              sol: R`~~~text
+                    أوامر            وصف
+في الأول            4 × 5 = 20       4 + 5 = 9
+زرار خامس           5 × 5 = 25       5 + 5 = 10
+ومكان سادس          5 × 6 = 30       5 + 6 = 11
+~~~
+
+- الأوامر **بتتضرب**: كل زرار جديد لازم يعرف كل الأماكن، وكل مكان جديد لازم تزوره من كل الزراير.
+- الوصف **بيتجمع**: سطر لكل زرار بيغيّر البيانات، وسطر لكل مكان بيقراها، ومحدش فيهم عارف التاني.
+- والأهم من العدد: السطر الناقص في الأوامر **مبيطلّعش error**. في الوصف السطر الناقص يعني مكان مش موجود أصلًا، وبتشوفه من أول رسمة.
+- دي أسوأ حالة، وفي الحقيقة بعض الزراير مش بتأثر على كل الأماكن. بس لازم تفتكر مين مش بيأثر، ودي مشكلة كمان.` }
+          ],
+          sol: R`سطر واحد. اسم التاب بيبقى [[دورك: 1]] وبعدها [[دورك: 2]] مع كل دوسة، وانت ملمستش زرار ولا كتبت [[document.title]]: زوّدت **مكان** بيوصف نفسه من نفس الرقم. (React بتنقل [[<title>]] للـ [[<head>]] لوحدها، وده من React 19.)`,
+          ref: [{ t: "React: How declarative UI compares to imperative", url: "https://react.dev/learn/reacting-to-input-with-state#how-declarative-ui-compares-to-imperative" }, { t: "React: What is a React element, exactly?", url: "https://react.dev/reference/react/createElement#what-is-a-react-element-exactly" }]
         },
         {
           cmd: "useState",
           title: "خلي الـ component يفتكر قيمة ويعيد الرسم لما تتغير",
-          desc: R`[[useState]] بيدّيك قيمة ودالة تغيّرها. لما تنادي الدالة، React بتحفظ القيمة الجديدة وتعيد رسم الـ component بيها.
-
-متغير عادي ([[let count = 0]]) مش هينفع: بيرجع صفر مع كل render، وتغييره مش بيقول لـ React ترسم. والقيمة جوه الـ render الواحد ثابتة (snapshot)، فلو هتحسب من القيمة القديمة استخدم الـ updater: [[setCount(c => c + 1)]].`,
+          learn: R`ليه المتغير العادي مبيغيّرش الشاشة، وإزاي [[useState]] بتحل المشكلتين، وتستخدم كذا state في component واحد، وليه كل نسخة على الشاشة ليها ذاكرتها.`,
+          out: R`شاشة «الدور عند كام» بتتحرك بزرار، ومعروضة لفرعين وكل فرع ماشي برقمه.`,
+          pre: [{ to: "react/UI = f(state)", why: R`الشاشة بتتحسب من الـ state مع كل render` }, { to: "js/closure", why: R`الدالة اللي جوه الـ component بتشوف قيم النداء اللي اتعملت فيه` }, { to: "js/array destructuring و spread", why: R`[[const [a, b] = …]]` }],
+          desc: R`الـ component دالة بتتنادى من أولها كل رسمة، فأي متغير جواها بيتولد من جديد. [[useState]] بيدّيه ذاكرة برّه الدالة: قيمة بتفضل بين الرسمات، ودالة تغيّرها وتطلب رسمة جديدة. دي أكتر دالة هتكتبها من React.`,
           example: R`import { useState } from 'react'
 
-export default function Counter() {
-  const [count, setCount] = useState(0)
-  function addFour() {
-    setCount(count + 1)
-    setCount(count + 1)
-    setCount(c => c + 1)
-    setCount(c => c + 1)
+export default function NowServing() {
+  const [current, setCurrent] = useState(1)
+
+  function handleNext() {
+    setCurrent(current + 1)
   }
-  console.log('render', count)
-  return <button onClick={addFour}>{count}</button>
-}
-// أول ضغطة: 3 مش 4، والـ console بيطبع render مرة واحدة بس (في Strict Mode وقت التطوير هتشوفه مرتين بنفس الرقم: ده نفس الـ render بيتنادى مرتين، مش أربعة)`,
-          try: R`خمّن الرقم قبل ما تضغط. بعدين حط [[alert(count)]] بعد الـ setCount وشوف إنه بيطبع القيمة القديمة.`,
+
+  return (
+    <section>
+      <h2>الدور عند رقم {current}</h2>
+      <button onClick={handleNext}>التالي</button>
+    </section>
+  )
+}`,
+          try: R`حط المثال في [[src/App.tsx]] في [[react-lab]] ودوس مرتين. وبعدين، من غير Refresh: غيّر كلمة «الدور» لـ «رقم الدور» واحفظ. العداد فضل ولا رجع؟ وبعدها غيّر [[useState(1)]] لـ [[useState(50)]] واحفظ. ودلوقتي؟`,
           flag: "script",
           deep: {
-            why: "الـ component دالة بتتنادي من الأول مع كل render، فأي متغير جواها بيتولد من جديد. محتاج مكان برا الدالة يفضل فيه الرقم بين الـ renders، وطريقة تقول بيها لـ React «حاجة اتغيرت، ارسم تاني». [[useState]] بيدّيك الاتنين.",
-            how: R`الـ state مش محفوظة جوه الدالة. React بتحفظها في الـ component instance بتاعها (fiber)، في list بالترتيب. أول [[useState]] في الدالة ليه الخانة الأولى، والتاني التانية، وهكذا. عشان كده الـ hooks لازم تتنادى بنفس الترتيب كل مرة.
-
-[[setCount(x)]] مش بتغيّر [[count]] حالًا. بتحط التحديث في طابور وتطلب render. وكل الـ setState اللي حصلت في نفس الـ event بتتجمع في render واحد (batching). عشان كده الـ console طبع render واحد بس (أو نفس السطر مرتين في Strict Mode وقت التطوير، مش أربعة).
-
-في المثال: [[count]] جوه الدالة دي صفر طول الوقت. أول سطرين بيقولوا «خليها 0 + 1» مرتين، يعني 1. والـ updater [[c => c + 1]] بياخد آخر قيمة في الطابور، فبتبقى 2 وبعدين 3.
-
-ولو القيمة الجديدة زي القديمة بالظبط ([[Object.is]])، React ممكن تتخطى الـ render. والقيمة الأولى لو حسابها تقيل ابعتها دالة: [[useState(() => loadInitial())]] عشان تتحسب مرة واحدة مش مع كل render.`,
-            when: "أي قيمة بتتغير مع الوقت وبتأثر على اللي ظاهر، والـ component ده صاحبها: نص input، أو modal مفتوح ولا لأ، أو التاب المختار.",
-            mistakes: R`تستنى [[count]] يتغير على السطر اللي بعد [[setCount]]. وتعدّل object أو array في مكانه ([[items.push]]) بدل ما تعمل نسخة جديدة (الدرس الجاي). وتكتب [[useState(expensive())]] فالحساب يحصل كل render ويترمي. وتخزّن في state حاجة تقدر تحسبها من state تانية (درس derived state).`
+            why: R`عشان الشاشة تتغير محتاج حاجتين: القيمة الجديدة **تعيش** للرسمة الجاية، و React **تعرف** إن فيه حاجة اتغيرت. المتغير العادي مبيعملش ولا واحدة، و [[useState]] بيعمل الاتنين.`,
+            how: R`React بتحفظ الـ state برّه الدالة، لكل نسخة على الشاشة لوحدها، وبالترتيب: أول [[useState]] في الدالة ليه الخانة الأولى، والتاني التانية. عشان كده بتتكتب في أول الـ component، مش جوه [[if]] (درس «قواعد الـ hooks»).`,
+            when: R`قيمة بتتغير مع الوقت، والشاشة بتعرضها، والـ component ده صاحبها. لو القيمة بتتحسب من prop أو state موجودة، احسبها في متغير عادي. ولو محتاجها جوه دالة الضغطة بس، [[const]] جواها بتكفي.`,
+            mistakes: R`تكتب [[current = current + 1]] بدل [[setCurrent]] (المشكلة فوق). وتحط المتغير برّه الـ component عشان «يفضل»، فيبقى مشترك بين كل النسخ (قسم ٤). وتستنى الرقم يتغير في السطر اللي بعد [[setCurrent]]: القيمة الجديدة في الرسمة الجاية (درس «setState»).`
           },
-          teach: R`## الفكرة: ٤ مرات «زوّد واحد»، والنتيجة ٣
+          teach: R`## المشكلة: الرقم بيزيد، والشاشة واقفة
 
-المثال زرار، وكل ضغطة بتنادي [[setCount]] ٤ مرات. لو فاكر إن الرقم هيزيد ٤، الدرس ده هيوريك ليه لأ. اتشغّل في Vite 8.3 + React 19.2 في وضع التطوير (جوه [[<StrictMode>]] زي القالب) في Chrome headless.
+شاشة في الصالة بتقول الدور عند كام. دوس «التالي» ٣ مرات وبص على الاتنين: الصفحة، والـ Console تحتها.
 
----
+~~~react 150 بمتغير عادي App.jsx
+export default function App() {
+  let current = 1
 
-## ١. [[import { useState } from 'react']]
+  function handleNext() {
+    current = current + 1
+    console.log('current =', current)
+  }
 
-[[useState]] دالة من React. والأقواس [[{ }]] في الـ import معناها «هات الحاجة اللي اسمها كده بالظبط» (named import)، عكس [[export default]] اللي بيتستورد من غير أقواس.
-
-والدوال اللي بتبدأ بـ [[use]] اسمها **hooks**: دوال React بتديك قدرات جوه الـ component، وليها قاعدة: تتنادى في أول الـ component، مش جوه [[if]] ولا loop (ليه؟ تحت في رقم ٥).
-
----
-
-## ٢. [[const [count, setCount] = useState(0)]]
-
-| الحتة | معناها |
-|---|---|
-| [[useState(0)]] | «اعمل خانة ذاكرة، وأول قيمة فيها 0» |
-| بيرجّع | array فيها عنصرين: القيمة الحالية، ودالة تغيّرها |
-| [[[count, setCount]]] | array destructuring: الأول في [[count]] والتاني في [[setCount]]. الأسماء انت بتختارها، والعادة [[x]] و [[setX]] |
-| [[const]] | المتغير مش هيتغير **في الـ render ده**. القيمة الجديدة بتيجي في render جديد |
-
----
-
-## ٣. [[addFour]] سطر سطر
-
-~~~text Counter.tsx
-function addFour() {
-  setCount(count + 1)
-  setCount(count + 1)
-  setCount(c => c + 1)
-  setCount(c => c + 1)
+  return (
+    <main>
+      <h2>الدور عند رقم {current}</h2>
+      <button onClick={handleNext}>التالي</button>
+    </main>
+  )
 }
 ~~~
 
-أهم معلومة: [[setCount]] **مبتغيّرش** [[count]]. بتحط طلب في طابور، و React بتنفّذ الطابور بعد ما الـ handler يخلص. و [[count]] في الضغطة الأولى قيمته [[0]] طول ما الدالة شغالة.
+~~~text الـ Console بعد ٣ دوسات
+current = 2
+current = 3
+current = 4
+~~~
 
-فيه نوعين من الطلبات:
+المتغير وصل 4، والشاشة لسه 1. React نادت [[App]] مرة واحدة ورسمت 1، ومحدش قالها تناديها تاني.
 
-- **قيمة**: [[setCount(count + 1)]] هي [[setCount(1)]]، يعني «خليها 1»، مهما كان اللي قبلها.
-- **دالة** (updater): [[setCount(c => c + 1)]] يعني «خد آخر قيمة في الطابور وزوّد عليها». و [[c => c + 1]] arrow function بتاخد [[c]] وترجّع [[c + 1]].
+**طب لو حاجة تانية خلّتها ترسم؟** الصندوق ده فيه زرار تاني بيعمل كده. دوس «التالي» مرتين، وبعدها «ارسم تاني»، وبعدها «التالي»:
 
-React بتمشي على الطابور بالترتيب:
+~~~react 160 App.jsx
+import { useState } from 'react'
 
-| الطلب | قبله | بعده |
-|---|---|---|
-| [[setCount(0 + 1)]] | 0 | 1 |
-| [[setCount(0 + 1)]] | 1 | 1 (تاني «خليها 1») |
-| [[setCount(c => c + 1)]] | 1 | 2 |
-| [[setCount(c => c + 1)]] | 2 | 3 |
+export default function App() {
+  const [, redraw] = useState(0)
+  let current = 1
+  console.log('App اتنادت، و current بدأ من', current)
 
----
+  function handleNext() {
+    current = current + 1
+    console.log('current =', current)
+  }
 
-## ٤. اللي حصل فعلًا
-
-~~~text الناتج (Chrome، وضع التطوير)
-initial         <button>0</button>
-after click 1   <button>3</button>
-after click 2   <button>6</button>
+  return (
+    <main>
+      <h2>الدور عند رقم {current}</h2>
+      <button onClick={handleNext}>التالي</button>{' '}
+      <button onClick={() => redraw(Math.random())}>ارسم تاني</button>
+    </main>
+  )
+}
 ~~~
 
 ~~~text الـ Console
-render 0
-render 0
->> click 1
-render 3
-render 3
->> click 2
-render 6
-render 6
+App اتنادت، و current بدأ من 1
+current = 2
+current = 3
+App اتنادت، و current بدأ من 1
+current = 2
 ~~~
 
-([[>> click]] علامة احنا حطيناها في الـ log عشان تعرف فين الضغطة.)
+الـ 3 ضاعت. الدالة اتنادت من أولها، وسطر [[let current = 1]] اتنفّذ من جديد. يعني المتغير العادي فيه **مشكلتين**:
 
-- **الرقم**: 3 مش 4، زي الجدول. والضغطة التانية بدأت من 3 فوصلت 6.
-- **عدد الـ renders**: الـ ٤ طلبات عملوا render **واحد** بقيمة 3، مش ٤ renders. ده اسمه **batching**: React بتجمّع كل الـ setState اللي في نفس الـ event.
-- **السطر المتكرر**: [[render 3]] ظهر مرتين لأن [[<StrictMode>]] في التطوير بينادي الـ component مرتين بنفس القيمة عشان يكشف الـ components اللي مش pure. ده render واحد اتنادى مرتين، مش اتنين. وفي الـ build العادي بيظهر مرة.
+1. تغييره **مبيطلبش رسمة**.
+2. ولو حصلت رسمة، **مبيفضلش** ليها.
 
-### تجربة [[alert(count)]]
-
-حطينا [[alert(count)]] بعد آخر [[setCount]]:
-
-~~~text الناتج
->> click 1   alert: 0
->> click 2   alert: 3
-~~~
-
-في الضغطة الأولى، بعد ٤ مرات set، [[count]] لسه 0. ده معنى «الـ state snapshot»: كل render ليه نسخته الثابتة من القيم.
+و ESLint بيمسكها قبل ما تشغّل: [[Cannot reassign variable after render completes]]، وبعدها [[Consider using state instead]].
 
 ---
 
-## ٥. الـ state محفوظة فين؟
+## ١. [[useState]] بيحل الاتنين
 
-[[Counter]] دالة بتتنادى من الأول في كل render، فأي [[let]] جواها بيرجع لقيمته الأولى. [[useState]] مش بيحفظ جوه الدالة، React بتحفظ القيمة برا، في لستة خاصة بالـ component ده، بالترتيب: أول [[useState]] ليه الخانة الأولى، والتاني التانية. عشان كده لازم الـ hooks تتنادى بنفس الترتيب في كل render: لو واحد جوه [[if]] واتخطّى مرة، الخانات هتتلخبط.
+~~~react 150 دوس «التالي» App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [current, setCurrent] = useState(1)
+
+  function handleNext() {
+    setCurrent(current + 1)
+  }
+
+  return (
+    <main>
+      <h2>الدور عند رقم {current}</h2>
+      <button onClick={handleNext}>التالي</button>
+    </main>
+  )
+}
+~~~
+
+التغيير سطرين. فك الأول:
+
+| الحتة | معناها |
+|---|---|
+| [[useState(1)]] | «افتكرلي قيمة، وابدأ بـ 1» |
+| بيرجّع | array فيها حاجتين بالظبط، فبنفكّها بـ [[const [ , ] ]] |
+| [[current]] | القيمة في الرسمة دي |
+| [[setCurrent]] | دالة: «خلّيها كذا، وارسم تاني». دي اللي بتحل المشكلة الأولى |
+
+والاسمين من عندك، والعادة [[x]] و [[setX]]. و [[useState]] من عيلة اسمها **hooks**: دوال React بتبدأ بـ [[use]]، وبتتنادى في أول الـ component بس، مش جوه [[if]] ولا جوه دالة الضغطة.
+
+---
+
+## ٢. دوسة واحدة، خطوة خطوة
+
+1. أول رسمة: [[useState(1)]] رجّعت [[[1, setCurrent] ]]. والشاشة فيها 1.
+2. الضغطة نادت [[setCurrent(1 + 1)]]. React حفظت 2 وطلبت رسمة.
+3. React نادت [[App]] من أولها. السطر لسه مكتوب فيه [[useState(1)]]، بس المرة دي رجّع [[[2, setCurrent] ]]: **القيمة الابتدائية بتتقري أول رسمة بس**.
+
+عشان كده [[const]] مش غريبة: [[current]] مبيتغيرش جوه الرسمة، كل رسمة ليها [[current]] بتاعها.
+
+---
+
+## ٣. كذا قيمة في component واحد
+
+كل قيمة ملهاش علاقة بالتانية [[useState]] لوحدها، وأي نوع ينفع: رقم، أو نص، أو true و false.
+
+~~~react 190 App.jsx
+import { useState } from 'react'
+
+const services = [
+  { name: 'كشف', about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { name: 'تنضيف', about: 'جير وتلميع في جلسة واحدة.' },
+  { name: 'تقويم', about: 'بعد الأشعة، والخطة على سنة أو أكتر.' },
+]
+
+export default function App() {
+  const [index, setIndex] = useState(0)
+  const [showMore, setShowMore] = useState(false)
+  const service = services[index]
+
+  return (
+    <main>
+      <h3>{service.name} ({index + 1} من {services.length})</h3>
+      <button onClick={() => setIndex(index + 1)}>الخدمة الجاية</button>{' '}
+      <button onClick={() => setShowMore(!showMore)}>{showMore ? 'اخفي' : 'اعرض'} التفاصيل</button>
+      {showMore ? <p>{service.about}</p> : null}
+    </main>
+  )
+}
+~~~
+
+افتح التفاصيل وقلّب الخدمات: [[showMore]] مبتتأثرش بـ [[index]]. و [[service]] متغير عادي، لأنه **بيتحسب** من [[index]] مع كل رسمة، فمحتاجش ذاكرة. (بعد آخر خدمة الصفحة بتقع: مفيش [[services[3] ]]. ده التمرين التاني.)
+
+ولو لقيت نفسك بتغيّر اتنين مع بعض في كل مرة، ده معناه إنهم حاجة واحدة، وغالبًا مكانهم object واحد.
+
+---
+
+## ٤. كل نسخة ليها ذاكرتها
+
+**توقّع:** نفس الـ component مرتين. لو دوست «التالي» في الأول، التاني هيتحرك؟
+
+~~~react 210 فرعين App.jsx
+import { useState } from 'react'
+
+function NowServing({ branch }) {
+  const [current, setCurrent] = useState(1)
+  return (
+    <section>
+      <h3>{branch}: الدور عند {current}</h3>
+      <button onClick={() => setCurrent(current + 1)}>التالي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NowServing branch="المعادي" />
+      <NowServing branch="مدينة نصر" />
+    </main>
+  )
+}
+~~~
+
+لأ. الـ state مش متعلّقة بالدالة ولا بالسطر، متعلّقة **بالمكان على الشاشة**: نسختين، فذاكرتين. جرّب تنقل السطر لمتغير برّه الدالة ([[let current = 1]] فوق خالص) وهتلاقي الفرعين بياخدوا من نفس الرقم.
+
+ولنفس السبب اسمها **local**: [[App]] مش شايف [[current]] ولا يعرف يغيّرها، ولا يعرف هي موجودة أصلًا. قارنها بالـ props:
+
+| | props | state |
+|---|---|---|
+| مين بيحددها | الأب | الـ component نفسه |
+| مين بيغيّرها | الأب، برسمة جديدة | دالة الـ set بتاعتها |
+| الأب شايفها؟ | آه، هو اللي كاتبها | لأ |
+
+الميزة إنك تزوّد state لأي component أو تشيلها من غير ما حد حواليه يتأثر. ولو عايز اتنين يشتركوا في رقم واحد، الـ state بتطلع للأب وتنزل props. ليها درس في وحدة «تصميم الـ state».
 
 ---
 
@@ -294,29 +714,1050 @@ render 6
 
 | الحاجة | معناها |
 |---|---|
-| [[useState(0)]] | خانة ذاكرة، أولها 0 |
-| [[setCount(x)]] | طلب: «خليها x» في الـ render الجاي |
-| [[setCount(c => c + 1)]] | طلب: «زوّد على آخر قيمة»، استخدمه لما الجديد معتمد على القديم |
-| batching | كل الـ set في نفس الـ event = render واحد |
-| [[count]] بعد [[setCount]] | لسه القديمة لحد الـ render الجاي |
-| log مرتين في التطوير | [[StrictMode]]، مش bug |`,
+| [[let]] جوه الـ component | بيرجع لأوله كل رسمة، وتغييره مبيرسمش |
+| [[const [x, setX] = useState(0)]] | ذاكرة بتبدأ بـ 0، ودالة تغيّرها وترسم |
+| القيمة الابتدائية | لأول رسمة بس |
+| كذا [[useState]] | كل قيمة لوحدها |
+| نسختين من الـ component | ذاكرتين، والأب مش شايفهم |`,
           lines: [
-            R`[[useState]] hook بيدّي الـ component ذاكرة بتفضل بين الرسمات. المتغير العادي بيرجع لقيمته الأولى كل مرة React تنادي الدالة، لكن الـ state React بتحفظها برّه الدالة.`,
-            R`component عادي. React هتناديه أول مرة، وتاني كل ما الـ state بتاعته تتغير.`,
-            R`[[useState]] بترجّع array فيه حاجتين بنفكّهم: [[count]] القيمة في الـ render ده، و [[setCount]] اللي بتطلب قيمة جديدة و render جديد. الـ [[0]] بتتستخدم في أول render بس، وبعد كده React بتتجاهلها وترجّع القيمة المحفوظة.`,
-            R`الدالة اللي هتتنادى مع الضغطة. اسمها «زوّد 4»، بس هنشوف إنها بتزوّد 3 بس.`,
-            R`[[count]] هنا رقم ثابت جاي من الـ render ده وقيمته 0، فده معناه «خلّي القيمة 1». ومبيغيّرش [[count]] على طول: React بتحط الطلب في طابور وترسم بعد ما الدالة تخلص.`,
-            R`برضه «خلّيها 1»، لأن [[count]] لسه 0 جوه الـ render ده. فالسطرين دول مع بعض زوّدوا 1 بس، مش 2.`,
-            R`updater function: بدل رقم بتبعت دالة، و React بتديها آخر قيمة في الطابور ([[1]]) فترجع [[2]]. استخدمها كل ما القيمة الجديدة معتمدة على القديمة.`,
-            R`ونفس الكلام من [[2]] لـ [[3]]. فالنتيجة بعد ضغطة واحدة 3 مش 4.`,
-            R`قفلة [[addFour]].`,
-            R`بيطبع مع كل render. بعد الضغطة هتشوف سطر واحد بس [[render 3]]: React جمّعت الأربع طلبات في render واحد (batching) بدل أربعة.`,
-            R`الزرار بيعرض القيمة الحالية. [[onClick={addFour}]] بيدّي الدالة نفسها عشان تتنادى وقت الضغط؛ لو كتبت [[onClick={addFour()}]] هتتنادى وقت الرسم وتعمل render ورا render لحد ما React توقف بـ error.`,
-            R`قفلة الـ component.`,
+            R`hook من React، وبيتستورد بالاسم.`,
+            R`component عادي.`,
+            R`الذاكرة: القيمة في الرسمة دي، ودالة تغييرها. والبداية 1.`,
+            R`دالة الضغطة، ومتعرّفة جوه عشان تشوف [[current]].`,
+            R`«خلّيها اللي بعدها، وارسم تاني».`,
+            R`قفلة الدالة.`,
+            R`الشاشة للقيمة دي.`,
+            R`عنصر واحد من برّه.`,
+            R`الرقم بيتقري من الـ state.`,
+            R`الدالة بتتبعت باسمها، من غير [[()]].`,
+            R`قفلة القسم.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
           ],
-          sol: R`التخمين الصح [[3]]، وأول ضغطة الزرار بيبقى 3 والـ console بيطبع [[render 3]] مرة واحدة (أو مرتين بنفس الرقم في Strict Mode). أول سطرين الاتنين بيقولوا «خليها [[0 + 1]]» لأن [[count]] في الـ render ده صفر، فالنتيجة 1. وبعدين الـ updater functions بتاخد آخر قيمة في الطابور: 2 ثم 3. والضغطة التانية توصّل لـ 6.
+          practice: [
+            { lvl: "سريع", t: R`**صلّح:** زرار «احجز» بيزوّد [[booked]]، والشاشة واقفة على 14. خلّيها تتحرك، والزرار يتقفل لما اليوم يتملي. (من «المشكلة» وقسم ١)`,
+              done: R`كل دوسة بتزوّد واحد، وعند 16 الزرار بيتقفل.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`const slots = 16
 
-الـ [[alert(count)]] بيطلع [[0]] في أول ضغطة (والقيمة القديمة في أي ضغطة بعدها)، لأن setCount مبتغيرش المتغير اللي في إيدك، هي بتطلب render جديد فيه count جديد. اللي بيخمّن 4 فاكر إن [[setCount(count + 1)]] بيقرا آخر قيمة، واللي متوقع 4 renders فاكر إن كل set بيرسم لوحده، والحقيقة إن React بتجمعهم (batching) في render واحد.`
+export default function App() {
+  let booked = 14
+
+  function handleBook() {
+    booked = booked + 1
+  }
+
+  return (
+    <main>
+      <h3>اتحجز {booked} من {slots}</h3>
+      <button onClick={handleBook}>احجز</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بيبدأ بـ «اتحجز 14 من 16»`, run: R`return /14\s*من\s*16/.test(text('h3'))` },
+                  { say: R`دوسة واحدة: 15`, run: R`await click('button'); return /15\s*من\s*16/.test(text('h3'))` },
+                  { say: R`عند 16 الزرار مقفول، وقبلها لأ`, run: R`await click('button'); if ($('button').disabled) return false; await click('button'); return /16\s*من\s*16/.test(text('h3')) && $('button').disabled` },
+                  { say: R`القيمة جوه الـ component: نسخة جديدة بتبدأ من 14`, run: R`await click('button'); const other = await render('App'); return /14\s*من/.test(text(other.querySelector ? (other.querySelector('h3') || other) : other))` }
+                ],
+                bad: [
+                  { why: "المتغير طلع برّه الـ component", code: R`const slots = 16
+let booked = 14
+export default function App() {
+  function handleBook() {
+    booked = booked + 1
+  }
+  return <main><h3>اتحجز {booked} من {slots}</h3><button onClick={handleBook}>احجز</button></main>
+}` },
+                  { why: "useState موجودة، والتغيير لسه بـ =", code: R`import { useState } from 'react'
+const slots = 16
+export default function App() {
+  let [booked, setBooked] = useState(14)
+  return <main><h3>اتحجز {booked} من {slots}</h3><button disabled={booked === slots} onClick={() => { booked = booked + 1 }}>احجز</button></main>
+}` },
+                  { why: "من غير حد: بيعدّي 16", code: R`import { useState } from 'react'
+const slots = 16
+export default function App() {
+  const [booked, setBooked] = useState(14)
+  return <main><h3>اتحجز {booked} من {slots}</h3><button onClick={() => setBooked(booked + 1)}>احجز</button></main>
+}` }
+                ],
+                also: [R`import * as React from 'react'
+const slots = 16
+const App = () => {
+  const [free, setFree] = React.useState(2)
+  return <main><h3>اتحجز {slots - free} من {slots}</h3><button disabled={!free} onClick={() => setFree(n => n - 1)}>احجز</button></main>
+}
+export default App`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+const slots = 16
+
+export default function App() {
+  const [booked, setBooked] = useState(14)
+
+  function handleBook() {
+    setBooked(booked + 1)
+  }
+
+  return (
+    <main>
+      <h3>اتحجز {booked} من {slots}</h3>
+      <button disabled={booked === slots} onClick={handleBook}>احجز</button>
+    </main>
+  )
+}
+~~~
+
+- [[slots]] مبتتغيرش، ففضلت [[const]] عادية برّه. مش كل رقم محتاج state.
+- **الغلطة الشائعة:** تنقل [[let booked]] برّه الدالة. الرقم بيزيد ومحدش بيرسم، زي الأول بالظبط.
+- وغلطة تانية: تكتب [[useState]] وتسيب [[booked = booked + 1]]. اللي بيطلب الرسمة هو [[setBooked]] بس.` },
+            { lvl: "تطبيق", t: R`**ابني:** قلّاب الخدمات من قسم ٣ بيقع بعد آخر خدمة. زوّد زرار «اللي فاتت»، وخلّي كل زرار يتقفل لما ميبقاش قدّامه حاجة. (من قسم ٣)`,
+              done: R`بتمشي من أول لآخر خدمة وترجع، والصفحة مبتقعش.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const services = [{ name: 'كشف' }, { name: 'تنضيف' }, { name: 'تقويم' }]
+
+export default function App() {
+  const [index, setIndex] = useState(0)
+  return (
+    <main>
+      <h3>{services[index].name}</h3>
+      <button id="next" onClick={() => setIndex(index + 1)}>الجاية</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`في الأول: «كشف»، و«اللي فاتت» مقفول، و«الجاية» مفتوح`, run: R`const p = $$('button').find(b => b.textContent.includes('فاتت')); return !!p && text('h3').includes('كشف') && p.disabled && !$('#next').disabled` },
+                  { say: R`«الجاية» لحد «تقويم»، وهناك بيتقفل`, run: R`await click('#next'); if (!text('h3').includes('تنضيف') || $('#next').disabled) return false; await click('#next'); return text('h3').includes('تقويم') && $('#next').disabled` },
+                  { say: R`«اللي فاتت» بيرجّع خطوة خطوة`, run: R`const p = () => $$('button').find(b => b.textContent.includes('فاتت')); if (!p()) return false; await click('#next'); await click('#next'); await click(p()); if (!text('h3').includes('تنضيف')) return false; await click(p()); return text('h3').includes('كشف') && p().disabled` }
+                ],
+                bad: [
+                  { why: "حد من ناحية واحدة: الرجوع من الأول بيوقّع الصفحة", code: R`import { useState } from 'react'
+const services = [{ name: 'كشف' }, { name: 'تنضيف' }, { name: 'تقويم' }]
+export default function App() {
+  const [index, setIndex] = useState(0)
+  return <main><h3>{services[index].name}</h3><button onClick={() => setIndex(index - 1)}>اللي فاتت</button><button id="next" disabled={index === 2} onClick={() => setIndex(index + 1)}>الجاية</button></main>
+}` },
+                  { why: "الشرط متأخر واحد: index === length", code: R`import { useState } from 'react'
+const services = [{ name: 'كشف' }, { name: 'تنضيف' }, { name: 'تقويم' }]
+export default function App() {
+  const [index, setIndex] = useState(0)
+  return <main><h3>{services[index].name}</h3><button disabled={index === 0} onClick={() => setIndex(index - 1)}>اللي فاتت</button><button id="next" disabled={index === services.length} onClick={() => setIndex(index + 1)}>الجاية</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const services = [{ name: 'كشف' }, { name: 'تنضيف' }, { name: 'تقويم' }]
+export default function App() {
+  const [index, setIndex] = useState(0)
+  const hasPrev = index > 0
+  const hasNext = index < services.length - 1
+  function handleNext() {
+    if (hasNext) setIndex(index + 1)
+  }
+  function handlePrev() {
+    if (hasPrev) setIndex(index - 1)
+  }
+  return <main><button id="next" onClick={handleNext} disabled={!hasNext}>الجاية</button><button onClick={handlePrev} disabled={!hasPrev}>اللي فاتت</button><h3>{services[index].name}</h3></main>
+}`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+const services = [{ name: 'كشف' }, { name: 'تنضيف' }, { name: 'تقويم' }]
+
+export default function App() {
+  const [index, setIndex] = useState(0)
+  const hasPrev = index > 0
+  const hasNext = index < services.length - 1
+
+  return (
+    <main>
+      <h3>{services[index].name}</h3>
+      <button disabled={!hasPrev} onClick={() => setIndex(index - 1)}>اللي فاتت</button>{' '}
+      <button id="next" disabled={!hasNext} onClick={() => setIndex(index + 1)}>الجاية</button>
+    </main>
+  )
+}
+~~~
+
+- state واحدة بس. [[hasPrev]] و [[hasNext]] بيتحسبوا منها كل رسمة، فمستحيل يختلفوا معاها.
+- آخر مكان [[length - 1]] لأن العد من صفر. اللي بيكتب [[index === services.length]] الزرار بيتقفل **بعد** ما الصفحة تقع.` },
+            { lvl: "تطبيق", t: R`**كل فرع برقمه:** المبرمج حط العداد برّه عشان «يفضل»، فالفرعين بياخدوا أرقام من نفس العداد، والشاشة مش بتتحدّث لوحدها. خلّي [[Branch]] يفتكر عدد حجوزاته بنفسه. (من قسم ٤)`,
+              done: R`حجزين في المعادي وواحد في سموحة: 2 و 1.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`let booked = 0
+
+function Branch({ name }) {
+  return (
+    <section>
+      <h3>{name}: {booked}</h3>
+      <button onClick={() => { booked += 1 }}>احجز</button>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" />
+      <Branch name="سموحة" />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`حجزين في الأول: 2، والتاني لسه 0`, run: R`await click($$('section button')[0]); await click($$('section button')[0]); return /2/.test(text($$('section h3')[0])) && /0/.test(text($$('section h3')[1]))` },
+                  { say: R`وحجز في التاني: 1، والأول زي ما هو`, run: R`await click($$('section button')[0]); await click($$('section button')[0]); await click($$('section button')[1]); return /2/.test(text($$('section h3')[0])) && /1/.test(text($$('section h3')[1]))` },
+                  { say: R`فرع جديد ([[<Branch name="طنطا" />]]) بيشتغل لوحده من غير ما الأب يبعتله حاجة تانية`, run: R`await click($$('section button')[0]); const b = await render('Branch', { name: 'طنطا' }); if (!/طنطا.*0/.test(text(b))) return false; await click(b.querySelector('button')); return /طنطا.*1/.test(text(b)) && /0/.test(text($$('section h3')[1]))` }
+                ],
+                bad: [
+                  { why: "state واحدة في App للاتنين", code: R`import { useState } from 'react'
+function Branch({ name, booked, onBook }) {
+  return <section><h3>{name}: {booked}</h3><button onClick={onBook}>احجز</button></section>
+}
+export default function App() {
+  const [booked, setBooked] = useState(0)
+  return <main><Branch name="المعادي" booked={booked} onBook={() => setBooked(booked + 1)} /><Branch name="سموحة" booked={booked} onBook={() => setBooked(booked + 1)} /></main>
+}` },
+                  { why: "العداد لسه برّه، والـ state بس بترسم", code: R`import { useState } from 'react'
+let booked = 0
+function Branch({ name }) {
+  const [, draw] = useState(0)
+  return <section><h3>{name}: {booked}</h3><button onClick={() => { booked += 1; draw(booked) }}>احجز</button></section>
+}
+export default function App() {
+  return <main><Branch name="المعادي" /><Branch name="سموحة" /></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const Branch = props => {
+  const state = useState(0)
+  const booked = state[0]
+  const setBooked = state[1]
+  return <section><button onClick={() => setBooked(b => b + 1)}>احجز</button><h3>{props.name}: <b>{booked}</b></h3></section>
+}
+export default function App() {
+  return <main><Branch name="المعادي" /><Branch name="سموحة" /></main>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+function Branch({ name }) {
+  const [booked, setBooked] = useState(0)
+  return (
+    <section>
+      <h3>{name}: {booked}</h3>
+      <button onClick={() => setBooked(booked + 1)}>احجز</button>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" />
+      <Branch name="سموحة" />
+    </main>
+  )
+}
+~~~
+
+- السطر واحد في الكود، بس React بتدّي كل [[<Branch />]] على الشاشة ذاكرة لوحدها.
+- **الحل اللي شكله شغال:** تسيب العداد برّه وتزوّد state عشان ترسم. فرع المعادي هيقول 2، وأول حجز في سموحة هيبقى 3.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** دوس «احجز» مرتين، وبعدها «غيّر اللون»، وبعدها «احجز» مرة. اكتب آخر سطر هيطلع في الـ Console، والمكتوب على الشاشة. (من «المشكلة» وقسم ١)
+
+~~~jsx App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [color, setColor] = useState('teal')
+  const [booked, setBooked] = useState(0)
+  let clicks = 0
+
+  function handleBook() {
+    clicks = clicks + 1
+    setBooked(booked + 1)
+    console.log('clicks =', clicks)
+  }
+
+  return (
+    <main style={{ color }}>
+      <p>حجوزات: {booked}، ودوسات: {clicks}</p>
+      <button onClick={handleBook}>احجز</button>
+      <button onClick={() => setColor('crimson')}>غيّر اللون</button>
+    </main>
+  )
+}
+~~~`,
+              done: R`سطر وجملة، وليه [[clicks]] عمرها ما بتعدّي 1.`,
+              sol: R`~~~react 140 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [color, setColor] = useState('teal')
+  const [booked, setBooked] = useState(0)
+  let clicks = 0
+
+  function handleBook() {
+    clicks = clicks + 1
+    setBooked(booked + 1)
+    console.log('clicks =', clicks)
+  }
+
+  return (
+    <main style={{ color }}>
+      <p>حجوزات: {booked}، ودوسات: {clicks}</p>
+      <button onClick={handleBook}>احجز</button>{' '}
+      <button onClick={() => setColor('crimson')}>غيّر اللون</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الناتج
+الـ Console، آخر سطر:   clicks = 1
+الشاشة:                 حجوزات: 3، ودوسات: 0
+~~~
+
+- كل حجز بيعمل رسمة، وكل رسمة فيها [[let clicks = 0]] من جديد. فكل دوسة بتبدأ من صفر وتوصل 1.
+- الشاشة بتقول 0 لأن الرسم بيحصل **قبل** أي دوسة على النسخة دي.
+- [[color]] و [[booked]] كل واحدة في خانة، فتغيير اللون ملمسش الحجوزات.` },
+            { lvl: "تحدي", t: R`**ابني من الصفر:** سؤال بعد الزيارة. ٣ زراير: «حلوة» و«عادي» و«وحشة». لما تختار يظهر «اخترت: …» في [[id="picked"]]. زرار [[id="send"]] مقفول لحد ما تختار. وبعد الإرسال كل ده يختفي ويفضل [[<h3>]] فيها «شكرًا» والاختيار. (من قسم ٣)`,
+              done: R`مفيش إرسال من غير اختيار، وتقدر تغيّر رأيك قبل ما تبعت.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  return (
+    <main>
+      <p>الزيارة كانت إيه؟</p>
+      <button>حلوة</button>
+      <button>عادي</button>
+      <button>وحشة</button>
+      <button id="send">ابعت</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`في الأول «ابعت» مقفول، ومفيش «شكرًا»`, run: R`return $('#send').disabled && !text().includes('شكرًا')` },
+                  { say: R`اختيار «عادي» بيظهر في [[#picked]]، و«ابعت» بيفتح`, run: R`await click($$('button').find(b => b.textContent.trim() === 'عادي')); return !!$('#picked') && text('#picked').includes('عادي') && !$('#send').disabled` },
+                  { say: R`تغيير الرأي: آخر اختيار بس هو اللي ظاهر`, run: R`await click($$('button').find(b => b.textContent.trim() === 'عادي')); await click($$('button').find(b => b.textContent.trim() === 'وحشة')); return text('#picked').includes('وحشة') && !text('#picked').includes('عادي')` },
+                  { say: R`بعد الإرسال: «شكرًا» ومعاها الاختيار، ومفيش زراير`, run: R`await click($$('button').find(b => b.textContent.trim() === 'حلوة')); await click('#send'); return !!$('h3') && text('h3').includes('شكرًا') && text('h3').includes('حلوة') && $$('button').length === 0` }
+                ],
+                bad: [
+                  { why: "الاختيار اتبدّل بعلامة «اتبعت»، فراح منه", code: R`import { useState } from 'react'
+export default function App() {
+  const [answer, setAnswer] = useState('')
+  if (answer === 'sent') return <h3>شكرًا على رأيك</h3>
+  return <main><button onClick={() => setAnswer('حلوة')}>حلوة</button><button onClick={() => setAnswer('عادي')}>عادي</button><button onClick={() => setAnswer('وحشة')}>وحشة</button>{answer ? <p id="picked">اخترت: {answer}</p> : null}<button id="send" disabled={!answer} onClick={() => setAnswer('sent')}>ابعت</button></main>
+}` },
+                  { why: "«ابعت» مفتوح من الأول", code: R`import { useState } from 'react'
+export default function App() {
+  const [answer, setAnswer] = useState('')
+  const [sent, setSent] = useState(false)
+  if (sent) return <h3>شكرًا، رأيك: {answer}</h3>
+  return <main><button onClick={() => setAnswer('حلوة')}>حلوة</button><button onClick={() => setAnswer('عادي')}>عادي</button><button onClick={() => setAnswer('وحشة')}>وحشة</button><p id="picked">اخترت: {answer}</p><button id="send" onClick={() => setSent(true)}>ابعت</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Choice({ label, onPick }) {
+  return <button onClick={() => onPick(label)}>{label}</button>
+}
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+  const [sent, setSent] = useState(false)
+  return sent
+    ? <h3>شكرًا ({answer})</h3>
+    : <main><Choice label="حلوة" onPick={setAnswer} /><Choice label="عادي" onPick={setAnswer} /><Choice label="وحشة" onPick={setAnswer} /><p id="picked">اخترت: {answer ?? 'لسه'}</p><button id="send" disabled={answer === null} onClick={() => setSent(true)}>ابعت</button></main>
+}`] },
+              sol: R`~~~react 180 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [answer, setAnswer] = useState('')
+  const [isSent, setIsSent] = useState(false)
+
+  if (isSent) return <h3>شكرًا، رأيك وصل: {answer}</h3>
+
+  return (
+    <main>
+      <p>الزيارة كانت إيه؟</p>
+      <button onClick={() => setAnswer('حلوة')}>حلوة</button>{' '}
+      <button onClick={() => setAnswer('عادي')}>عادي</button>{' '}
+      <button onClick={() => setAnswer('وحشة')}>وحشة</button>
+      <p id="picked">اخترت: {answer || 'لسه'}</p>
+      <button id="send" disabled={answer === ''} onClick={() => setIsSent(true)}>ابعت</button>
+    </main>
+  )
+}
+~~~
+
+- سؤالين مختلفين، فـ state لكل واحد: «اختار إيه؟» و«بعت ولا لسه؟». اللي بيحشرهم في واحدة بيضيّع الاختيار لحظة الإرسال.
+- «ابعت مفتوح ولا لأ» **مش** state تالتة: بيتحسب من [[answer]].
+- الـ [[if]] بعد الاتنين [[useState]]، مش قبلهم. ليه الترتيب ده مهم؟ درس «قواعد الـ hooks».` }
+          ],
+          sol: R`بعد دوستين الرقم 3. غيّرت الكلام وحفظت: الكلام اتغير والرقم **فضل 3**. ده Fast Refresh: Vite بيبدّل كود الـ component ويسيب الـ state. وغيّرت البداية لـ 50: الرقم بقى **50** على طول، لأن Fast Refresh بيعتبر تغيير سطر الـ [[useState]] ذاكرة جديدة فبيبدأ من الأول.
+
+دي ميزة للتطوير بس. في الموقع المنشور القيمة الابتدائية بتتقري مرة، في أول رسمة.`,
+          ref: [{ t: "React: State: A Component's Memory", url: "https://react.dev/learn/state-a-components-memory" }, { t: "React: useState", url: "https://react.dev/reference/react/useState" }]
+        },
+        {
+          cmd: "setState",
+          title: "قواعد دالة الـ set: قيمة ولا دالة، وإمتى بترسم وإمتى لأ",
+          learn: R`إمتى تبعت لدالة الـ set قيمة وإمتى تبعتلها دالة، وليه نفس القيمة مبترسمش، وليه React بتنادي كودك مرتين في التطوير، وإزاي تحط دالة في الـ state من غير ما تتنادى.`,
+          out: R`زرار «حجز عيلة» بيزوّد ٣ فعلًا، وقايمة أسامي مبتتكررش.`,
+          pre: [{ to: "react/useState", why: R`[[setCurrent]] والرسمة اللي بعدها` }, { to: "js/array destructuring و spread", why: R`[[ [...list, item] ]] بيعمل array جديدة` }],
+          desc: R`دالة الـ set (زي [[setCount]]) بتاخد حاجة من اتنين: القيمة الجديدة، أو دالة بتحسبها من آخر قيمة. اسمها في الوثائق setState مهما سميتها. هنا هتشوف الفرق بينهم، والقواعد اللي بتفسّر أغلب «ليه الشاشة متغيرتش؟» و«ليه اتكررت مرتين؟».`,
+          example: R`import { useState } from 'react'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+
+  function handleFamily() {
+    setWaiting(n => n + 1)
+    setWaiting(n => n + 1)
+    setWaiting(n => n + 1)
+  }
+
+  return <button onClick={handleFamily}>حجز عيلة: {waiting}</button>
+}`,
+          try: R`في [[react-lab]]، حط [[console.log('رسمة', waiting)]] قبل الـ [[return]] ودوس مرة. كام رسمة حصلت للتلات نداءات؟ (السطر بيطلع مرتين ورا بعض بسبب [[<StrictMode>]]، احسبهم رسمة واحدة.) وبعدين بدّل التلاتة بـ [[setWaiting(waiting + 1)]] ودوس.`,
+          flag: "script",
+          deep: {
+            why: R`أغلب مشاكل الـ state مش في [[useState]] نفسها، في توقّع غلط لدالة الـ set: إنها بتغيّر المتغير حالًا، أو إنها بترسم كل مرة.`,
+            how: R`الـ set بتحط طلب في طابور. بعد ما دالة الضغطة تخلص، React بتنادي الـ component مرة، و [[useState]] بتمشي على الطابور بالترتيب: القيمة بتستبدل، والدالة بتاخد آخر نتيجة وترجّع اللي بعدها.`,
+            when: R`ابعت دالة لما الجديد محسوب من القديم **و** ممكن يحصل أكتر من تغيير في نفس الضغطة. غير كده الاتنين نفس النتيجة، والوثائق بتقول لو حابب توحّد وتكتب الدالة على طول مفيش ضرر.`,
+            mistakes: R`تقرا الـ state بعد الـ set في نفس الدالة (قسم ٢). وتعدّل القديم جوه الـ updater (قسم ٤). وتكتب [[useState(makeSlots())]] فتتحسب كل رسمة وتترمي (قسم ٣). وتحط دالة في الـ state من غير [[() =>]] (قسم ٥).`
+          },
+          teach: R`## المشكلة: زوّد ٣، فزاد ١
+
+عيلة من ٣ أفراد جت مع بعض. المبرمج نادى [[setWaiting]] تلات مرات. **توقّع** قبل ما تدوس: الرقم هيبقى كام؟
+
+~~~react 100 دوس مرة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+
+  function handleFamily() {
+    setWaiting(waiting + 1)
+    setWaiting(waiting + 1)
+    setWaiting(waiting + 1)
+    console.log('بعد التلاتة، waiting =', waiting)
+  }
+
+  return <button onClick={handleFamily}>حجز عيلة: {waiting}</button>
+}
+~~~
+
+~~~text الـ Console
+بعد التلاتة، waiting = 0
+~~~
+
+الشاشة 1، والمتغير لسه 0. [[waiting]] ثابت طول الرسمة دي، فالتلات سطور كلهم [[setWaiting(0 + 1)]]: «خلّيها 1»، «خلّيها 1»، «خلّيها 1».
+
+---
+
+## ١. قيمة، ولا دالة بتحسبها
+
+ابعت **دالة**، و React هتناديها بآخر قيمة في الطابور. اسمها **updater**:
+
+~~~react 100 دوس مرة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+
+  function handleFamily() {
+    setWaiting(n => n + 1)
+    setWaiting(n => n + 1)
+    setWaiting(n => n + 1)
+  }
+
+  return <button onClick={handleFamily}>حجز عيلة: {waiting}</button>
+}
+~~~
+
+| الطلب | آخر قيمة | بعده |
+|---|---|---|
+| [[n => n + 1]] | 0 | 1 |
+| [[n => n + 1]] | 1 | 2 |
+| [[n => n + 1]] | 2 | 3 |
+
+[[n]] اسم من عندك. ومش لازم تكتبها كده كل مرة: بين دوسة ودوسة React بترسم، فـ [[setWaiting(waiting + 1)]] لوحدها سليمة. الفرق بيبان لما يحصل كذا تغيير في نفس الدالة. (وهنا [[setWaiting(waiting + 3)]] أبسط من الاتنين.)
+
+---
+
+## ٢. أربع قواعد بيفسّروا أغلب المفاجآت
+
+**١) القيمة الجديدة للرسمة الجاية.** لو محتاجها دلوقتي، حطها في متغير الأول:
+
+~~~jsx
+const next = number + 1
+setNumber(next)
+setMessage('رقمك ' + next)
+~~~
+
+**٢) الشاشة بتتحدّث بعد ما دالتك تخلص.** كذا set في نفس الضغطة = رسمة واحدة، فالمستخدم مش بيشوف نص تغيير.
+
+**٣) نفس القيمة = مفيش رسمة.** دوس «كشف»، وبعدها «تنضيف» ٣ مرات:
+
+~~~react 130 بص على الـ Console App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [service, setService] = useState('كشف')
+  console.log('رسمة:', service)
+
+  function choose(name) {
+    console.log('دوسة على', name)
+    setService(name)
+  }
+
+  return (
+    <main>
+      <p>اخترت: {service}</p>
+      <button onClick={() => choose('كشف')}>كشف</button>{' '}
+      <button onClick={() => choose('تنضيف')}>تنضيف</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+رسمة: كشف
+دوسة على كشف
+دوسة على تنضيف
+رسمة: تنضيف
+دوسة على تنضيف
+رسمة: تنضيف
+دوسة على تنضيف
+~~~
+
+دوسة «كشف» مرسمتش، لأنه مختار أصلًا. React بتقارن القديم بالجديد بـ [[Object.is]] (زي [[===]] تقريبًا)، ولو هما هما بتتجاهل الطلب. وفيه نداء زيادة بعد التانية: الوثائق بتقول إن React ساعات تنادي الـ component مرة تتأكد وترمي الناتج، من غير ما توصل لأولاده. المهم إن الصفحة متلمستش.
+
+احفظ القاعدة دي: هي السبب في إن [[push]] على array في الـ state مبيغيّرش الشاشة. درس «immutable updates» مبني عليها.
+
+**٤) الدالة نفسها ثابتة.** [[setService]] في كل الرسمات نفس الدالة بالظبط، فتقدر تبعتها لأي حد من غير قلق.
+
+---
+
+## ٣. القيمة الابتدائية التقيلة
+
+جدول مواعيد بيتحسب مرة في الأول. الاتنين دول شكلهم واحد. دوس على كل زرار مرتين:
+
+~~~react 110 بص على الـ Console App.jsx
+import { useState } from 'react'
+
+function makeSlots(label) {
+  console.log('بنحسب المواعيد:', label)
+  return ['9:00', '9:20', '9:40']
+}
+
+function Called() {
+  const [slots] = useState(makeSlots('بالقوسين'))
+  const [clicks, setClicks] = useState(0)
+  return <button onClick={() => setClicks(clicks + 1)}>{slots.length} مواعيد، {clicks}</button>
+}
+
+function Passed() {
+  const [slots] = useState(() => makeSlots('دالة'))
+  const [clicks, setClicks] = useState(0)
+  return <button onClick={() => setClicks(clicks + 1)}>{slots.length} مواعيد، {clicks}</button>
+}
+
+export default function App() {
+  return <main><Called /> <Passed /></main>
+}
+~~~
+
+[[useState(makeSlots(...))]] بتنادي الدالة **كل رسمة**، و React بترمي الناتج بعد أول مرة. و [[useState(() => makeSlots(...))]] بتبعت الدالة نفسها (اسمها **initializer**)، و React بتناديها في البداية بس. لو مش محتاجة arguments ابعتها باسمها: [[useState(makeSlots)]].
+
+---
+
+## ٤. My initializer or updater function runs twice
+
+في [[react-lab]] كل ده بيحصل مرتين: الـ component، والـ initializer، والـ updater. السبب [[<StrictMode>]]، وده **مقصود**: دالة سليمة بتدّي نفس الناتج مهما اتنادت، والدالة اللي بتعدّل في حاجة برّاها بتتكشف. دوس ٣ مرات:
+
+~~~react 100 strict كام «كريم»؟ App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى'])
+
+  function handleAdd() {
+    setNames(list => {
+      list.push('كريم')          // غلط: بيعدّل الـ array القديمة
+      return [...list]
+    })
+  }
+
+  return <button onClick={handleAdd}>{names.join('، ')}</button>
+}
+~~~
+
+~~~text على الزرار بعد كل دوسة
+سلمى، كريم
+سلمى، كريم، كريم، كريم
+سلمى، كريم، كريم، كريم، كريم، كريم
+~~~
+
+أول دوسة شكلها سليم، ومن التانية بيزيد اتنين. النداء الأول زوّد «كريم» في الـ array القديمة، والتاني لقاه فيها وزوّد واحد كمان. التصليح إن الـ updater **يحسب ويرجّع** من غير ما يلمس اللي جاله:
+
+~~~jsx
+setNames(list => [...list, 'كريم'])
+~~~
+
+شيل [[strict]]؟ لأ: في الإنتاج النداء مرة واحدة فعلًا، بس الغلطة فاضلة ومستنية. ودالة الضغطة نفسها بتتنادى مرة واحدة في الحالتين، فالحاجات اللي بتأثر برّه (إرسال، أو رقم جديد) مكانها هناك، مش جوه الـ updater.
+
+---
+
+## ٥. I'm trying to set state to a function, but it gets called
+
+عايز تحفظ **دالة** في الـ state: طريقة عرض السعر. **توقّع** اللي هيحصل:
+
+~~~react 170 crash App.jsx
+import { useState } from 'react'
+
+const inPounds = price => price + ' جنيه'
+
+export default function App() {
+  const [format, setFormat] = useState(inPounds)
+  return <p>{format(300)}</p>
+}
+~~~
+
+~~~text الـ Console
+TypeError: format is not a function
+~~~
+
+أي دالة تبعتها لـ [[useState]] بتتحسب initializer، فـ React نادت [[inPounds()]] وحفظت **الناتج**: النص [["undefined جنيه"]]. ونفس الحاجة مع [[setFormat(inDollars)]]: هتتحسب updater. لفّها في دالة بترجّعها:
+
+~~~jsx
+const [format, setFormat] = useState(() => inPounds)
+setFormat(() => inDollars)
+~~~
+
+ده نادر. الأغلب تحفظ اسم ([['pounds']]) وتختار الدالة وقت الرسم.
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| قيمة جديدة | [[setX(5)]] |
+| محسوبة من القديم، وكذا مرة في نفس الدالة | [[setX(n => n + 1)]] |
+| القيمة الجديدة دلوقتي | [[const next = …]] وبعدها [[setX(next)]] |
+| بداية حسابها تقيل | [[useState(() => makeSlots())]] |
+| دالة جوه الـ state | [[useState(() => fn)]] و [[setX(() => fn)]] |
+
+---
+
+## للرجوع: واجهة [[useState]] كاملة
+
+### [[useState(initialState)]]
+
+- **بتاخد** أي قيمة، أو دالة من غير arguments بترجّع القيمة (initializer). وبتتجاهلها بعد أول رسمة.
+- **بترجّع** array من اتنين بالظبط: القيمة الحالية، ودالة الـ set.
+- مكانها أول الـ component أو أول hook من عندك.
+
+### دوال الـ set
+
+- **بتاخد** القيمة الجديدة، أو updater بياخد آخر قيمة ويرجّع اللي بعدها. **ومبترجّعش** حاجة.
+- مناداتها **وقت الرسم** مسموحة في حالة ضيقة: لنفس الـ component، وجوه شرط بيقفل نفسه. من غير الشرط بتلف للأبد، والدرس الجاي بيوريك الرسالة.
+- لو محتاج الشاشة تتحدّث في نص الدالة (نادر، زي scroll لعنصر لسه متضاف)، فيه [[flushSync]] في [[react-dom]].`,
+          lines: [
+            R`استيراد الـ hook.`,
+            R`component عادي.`,
+            R`عدد المستنيين، وبيبدأ 0.`,
+            R`ضغطة واحدة بتضيف ٣.`,
+            R`«خد آخر قيمة وزوّد 1»: من 0 لـ 1.`,
+            R`آخر قيمة في الطابور 1، فبتبقى 2.`,
+            R`وبقت 3.`,
+            R`قفلة الدالة. دلوقتي React ترسم مرة واحدة.`,
+            R`الرقم من الـ state، والدالة باسمها.`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** [[number]] بيبدأ 0. ٣ دوال، كل واحدة بتتداس لوحدها من الأول. اكتب الرقم بعد كل واحدة، واللي [[c]] هتطبعه. (من قسم ١ و ٢)
+
+~~~jsx
+function a() { setNumber(number + 5); setNumber(n => n + 1) }
+function b() { setNumber(n => n + 1); setNumber(number + 5) }
+function c() { setNumber(42); setNumber(n => n * 2); console.log(number) }
+~~~`,
+              done: R`٣ أرقام وسطر، ولكل واحد جدول طابور صغير.`,
+              sol: R`~~~react 120 جرّب كل واحدة (والتصفير بينهم) App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+
+  function a() { setNumber(number + 5); setNumber(n => n + 1) }
+  function b() { setNumber(n => n + 1); setNumber(number + 5) }
+  function c() { setNumber(42); setNumber(n => n * 2); console.log(number) }
+
+  return (
+    <main>
+      <h3>{number}</h3>
+      <button onClick={a}>a</button> <button onClick={b}>b</button> <button onClick={c}>c</button>{' '}
+      <button onClick={() => setNumber(0)}>صفّر</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الناتج
+a: 6     «خلّيها 5»، وبعدها 5 + 1
+b: 5     0 + 1 = 1، وبعدها «خلّيها 5» مسحت اللي قبلها
+c: 84    «خلّيها 42»، وبعدها 42 × 2. والـ Console: 0
+~~~
+
+- القيمة **بتستبدل**، والدالة **بتبني على اللي قبلها**. الترتيب هو الفرق بين a و b.
+- [[c]] طبعت 0: المتغير بتاع الرسمة دي، والـ 84 للرسمة الجاية.` },
+            { lvl: "تطبيق", t: R`**صلّح:** زرار «حجز عيلة» المفروض يضيف عدد الأفراد اللي في [[size]]، وبيضيف 1 بس. خلّيه يناديها جوه الـ loop زي ما هي ويطلع صح. (من قسم ١)`,
+              done: R`دوستين: 8. وزرار «حجز فردي» لسه بيزوّد واحد.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const size = 4
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+
+  function handleOne() {
+    setWaiting(waiting + 1)
+  }
+
+  function handleFamily() {
+    for (let i = 0; i < size; i++) {
+      handleOne()
+    }
+  }
+
+  return (
+    <main>
+      <h3>{waiting}</h3>
+      <button id="one" onClick={handleOne}>حجز فردي</button>{' '}
+      <button id="family" onClick={handleFamily}>حجز عيلة</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`حجز فردي: [[1]]`, run: R`await click('#one'); return text('h3') === '1'` },
+                  { say: R`حجز عيلة: [[4]]، ومرة تانية [[8]]`, run: R`await click('#family'); if (text('h3') !== '4') return false; await click('#family'); return text('h3') === '8'` },
+                  { say: R`فردي بعد العيلة: [[5]]`, run: R`await click('#family'); await click('#one'); return text('h3') === '5'` }
+                ],
+                bad: [
+                  { why: "الـ loop اتشال ومعاه الرقم اتكتب مكان الزيادة", code: R`import { useState } from 'react'
+const size = 4
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+  return <main><h3>{waiting}</h3><button id="one" onClick={() => setWaiting(waiting + 1)}>حجز فردي</button><button id="family" onClick={() => setWaiting(size)}>حجز عيلة</button></main>
+}` },
+                  { why: "الـ updater مكتوب بس بيقرا المتغير بتاع الرسمة", code: R`import { useState } from 'react'
+const size = 4
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+  function handleOne() { setWaiting(() => waiting + 1) }
+  function handleFamily() { for (let i = 0; i < size; i++) handleOne() }
+  return <main><h3>{waiting}</h3><button id="one" onClick={handleOne}>حجز فردي</button><button id="family" onClick={handleFamily}>حجز عيلة</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const size = 4
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+  function add(count) { setWaiting(waiting + count) }
+  return <main><h3>{waiting}</h3><button id="one" onClick={() => add(1)}>حجز فردي</button><button id="family" onClick={() => add(size)}>حجز عيلة</button></main>
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+const size = 4
+
+export default function App() {
+  const [waiting, setWaiting] = useState(0)
+
+  function handleOne() {
+    setWaiting(n => n + 1)
+  }
+
+  function handleFamily() {
+    for (let i = 0; i < size; i++) {
+      handleOne()
+    }
+  }
+
+  return (
+    <main>
+      <h3>{waiting}</h3>
+      <button id="one" onClick={handleOne}>حجز فردي</button>{' '}
+      <button id="family" onClick={handleFamily}>حجز عيلة</button>
+    </main>
+  )
+}
+~~~
+
+- تغيير كلمة واحدة. [[handleOne]] بقت سليمة مهما اتنادت كام مرة في نفس الضغطة.
+- حل تاني سليم: [[setWaiting(waiting + size)]] مرة واحدة، من غير loop.
+- **الغلطة اللي شكلها صح:** [[setWaiting(() => waiting + 1)]]. دي دالة، بس مبتاخدش [[n]] وبتقرا [[waiting]] القديم، فلسه بتزوّد 1.` },
+            { lvl: "تطبيق", t: R`**صلّح الرسالة:** لما تحجز، الرقم بيزيد بس الرسالة بتقول الرقم القديم. (من قاعدة ١ في قسم ٢)`,
+              done: R`أول حجز: آخر رقم 28، والرسالة «رقمك 28».`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [last, setLast] = useState(27)
+  const [message, setMessage] = useState('')
+
+  function handleBook() {
+    setLast(last + 1)
+    setMessage('اتحجز. رقمك ' + last)
+  }
+
+  return (
+    <main>
+      <h3>آخر رقم: {last}</h3>
+      <button onClick={handleBook}>احجز</button>
+      <p>{message}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`قبل أي حجز: 27، ومفيش رسالة`, run: R`return text('h3').includes('27') && !text().includes('رقمك')` },
+                  { say: R`أول حجز: [[28]] في المكانين`, run: R`await click('button'); return text('h3').includes('28') && /رقمك\s*28/.test(text())` },
+                  { say: R`تاني حجز: [[29]] في المكانين`, run: R`await click('button'); await click('button'); return text('h3').includes('29') && /رقمك\s*29/.test(text())` }
+                ],
+                bad: [
+                  { why: "سطرين الـ set اتبدّلوا مكان بعض", code: R`import { useState } from 'react'
+export default function App() {
+  const [last, setLast] = useState(27)
+  const [message, setMessage] = useState('')
+  function handleBook() {
+    setMessage('اتحجز. رقمك ' + last)
+    setLast(last + 1)
+  }
+  return <main><h3>آخر رقم: {last}</h3><button onClick={handleBook}>احجز</button><p>{message}</p></main>
+}` },
+                  { why: "الرسالة بقت ظاهرة قبل أي حجز", code: R`import { useState } from 'react'
+export default function App() {
+  const [last, setLast] = useState(27)
+  return <main><h3>آخر رقم: {last}</h3><button onClick={() => setLast(last + 1)}>احجز</button><p>اتحجز. رقمك {last}</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [booked, setBooked] = useState(null)
+  return <main><h3>آخر رقم: {booked ?? 27}</h3><button onClick={() => setBooked((booked ?? 27) + 1)}>احجز</button>{booked === null ? null : <p>اتحجز. رقمك {booked}</p>}</main>
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [last, setLast] = useState(27)
+  const [message, setMessage] = useState('')
+
+  function handleBook() {
+    const next = last + 1
+    setLast(next)
+    setMessage('اتحجز. رقمك ' + next)
+  }
+
+  return (
+    <main>
+      <h3>آخر رقم: {last}</h3>
+      <button onClick={handleBook}>احجز</button>
+      <p>{message}</p>
+    </main>
+  )
+}
+~~~
+
+- [[next]] متغير عادي جوه الدالة. محتاجه في الضغطة دي بس، فمش state.
+- **الغلطة الشائعة:** تبدّل السطرين. الترتيب مش السبب: [[last]] ثابت طول الرسمة، قبل الـ set وبعدها.` },
+            { lvl: "تطبيق", t: R`**وفّر الحساب:** كل ضغطة بتعيد حساب جدول اليوم وترميه. اقرا الـ Console، وخلّيه يتحسب مرة واحدة. (من قسم ٣)`,
+              done: R`بعد ٣ ضغطات: سطر «بنبني اليوم» واحد بس، والمواعيد 24.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function buildDay() {
+  console.log('بنبني اليوم')
+  const slots = []
+  for (let i = 0; i < 24; i++) slots.push(9 * 60 + i * 20)
+  return slots
+}
+
+export default function App() {
+  const [slots, setSlots] = useState(buildDay())
+  return (
+    <main>
+      <p>مواعيد فاضية: {slots.length}</p>
+      <button onClick={() => setSlots(slots.slice(1))}>احجز أول ميعاد</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بيبدأ بـ 24 ميعاد`, run: R`return /24/.test(text('p'))` },
+                  { say: R`بعد ٣ ضغطات: 21`, run: R`for (let i = 0; i < 3; i++) await click('button'); return /21/.test(text('p'))` },
+                  { say: R`و«بنبني اليوم» اتطبعت مرة واحدة`, run: R`for (let i = 0; i < 3; i++) await click('button'); return /21/.test(text('p')) && logs().filter(l => l.includes('بنبني اليوم')).length === 1` }
+                ],
+                bad: [
+                  { why: "دالة بترجّع الدالة: اللي اتحفظ buildDay نفسها مش الجدول", code: R`import { useState } from 'react'
+function buildDay() {
+  console.log('بنبني اليوم')
+  const slots = []
+  for (let i = 0; i < 24; i++) slots.push(9 * 60 + i * 20)
+  return slots
+}
+export default function App() {
+  const [slots, setSlots] = useState(() => buildDay)
+  return <main><p>مواعيد فاضية: {slots.length}</p><button onClick={() => setSlots(slots.slice(1))}>احجز أول ميعاد</button></main>
+}` },
+                  { why: "الحساب اتنقل لمتغير، ولسه بيحصل كل رسمة", code: R`import { useState } from 'react'
+function buildDay() {
+  console.log('بنبني اليوم')
+  const slots = []
+  for (let i = 0; i < 24; i++) slots.push(9 * 60 + i * 20)
+  return slots
+}
+export default function App() {
+  const day = buildDay()
+  const [slots, setSlots] = useState(day)
+  return <main><p>مواعيد فاضية: {slots.length}</p><button onClick={() => setSlots(slots.slice(1))}>احجز أول ميعاد</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function buildDay() {
+  console.log('بنبني اليوم')
+  const slots = []
+  for (let i = 0; i < 24; i++) slots.push(9 * 60 + i * 20)
+  return slots
+}
+export default function App() {
+  const [slots, setSlots] = useState(() => {
+    return buildDay()
+  })
+  return <main><p>مواعيد فاضية: {slots.length}</p><button onClick={() => setSlots(list => list.slice(1))}>احجز أول ميعاد</button></main>
+}`] },
+              sol: R`~~~react 130 App.jsx
+import { useState } from 'react'
+
+function buildDay() {
+  console.log('بنبني اليوم')
+  const slots = []
+  for (let i = 0; i < 24; i++) slots.push(9 * 60 + i * 20)
+  return slots
+}
+
+export default function App() {
+  const [slots, setSlots] = useState(buildDay)
+  return (
+    <main>
+      <p>مواعيد فاضية: {slots.length}</p>
+      <button onClick={() => setSlots(slots.slice(1))}>احجز أول ميعاد</button>
+    </main>
+  )
+}
+~~~
+
+- الفرق قوسين: [[buildDay()]] ناتج، و [[buildDay]] الدالة.
+- **الغلطة العكسية:** [[useState(() => buildDay)]]. دي بتحفظ الدالة نفسها في الـ state، و [[slots.length]] بتطلع 0 (عدد الـ parameters بتاعتها).
+- لو جربتها في [[react-lab]] هتلاقي السطر مرتين في الأول، وده [[StrictMode]] (قسم ٤). الاختبار الحقيقي إنه **مبيتكررش** مع الضغطات.` },
+            { lvl: "تحدي", t: R`**نضّف الـ updater:** الصندوق ده شغال بـ StrictMode. كل ضغطة المفروض تزوّد اسم ورقم جديد، والأسامي بتتكرر والأرقام بتنط. صلّحه من غير ما تشيل الـ updater. (من قسم ٤)`,
+              done: R`٣ ضغطات: «#1 #2 #3»، ومفيش تكرار ولا رقم ناقص.`,
+              work: { react: true, strict: true, h: 120, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [tickets, setTickets] = useState([])
+  const [last, setLast] = useState(0)
+
+  function handleAdd() {
+    setTickets(list => {
+      list.push('#' + (list.length + 1))
+      return [...list]
+    })
+    setLast(last + 1)
+  }
+
+  return (
+    <main>
+      <p>{tickets.join(' ')}</p>
+      <button onClick={handleAdd}>تذكرة جديدة ({last})</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`أول ضغطة: [[#1]]، والعدد 1`, run: R`await click('button'); return text('p') === '#1' && text('button').includes('1')` },
+                  { say: R`٣ ضغطات: [[#1 #2 #3]]`, run: R`for (let i = 0; i < 3; i++) await click('button'); return text('p') === '#1 #2 #3' && text('button').includes('3')` },
+                  { say: R`مفيش [[push]] على اللي جاي للـ updater`, run: R`for (let i = 0; i < 2; i++) await click('button'); const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''); const m = c.match(/setTickets\(\s*\(?(\w+)\)?\s*=>/); return text('p') === '#1 #2' && (!m || !new RegExp('\\b' + m[1] + '\\.(push|unshift|splice)\\b').test(c))` }
+                ],
+                bad: [
+                  { why: "نفس الـ array راجعة: الشاشة بتتأخر وتتكرر", code: R`import { useState } from 'react'
+export default function App() {
+  const [tickets, setTickets] = useState([])
+  const [last, setLast] = useState(0)
+  function handleAdd() {
+    setTickets(list => { list.push('#' + (list.length + 1)); return list })
+    setLast(last + 1)
+  }
+  return <main><p>{tickets.join(' ')}</p><button onClick={handleAdd}>تذكرة جديدة ({last})</button></main>
+}` },
+                  { why: "عداد برّه بيزيد جوه الـ updater، فبينط", code: R`import { useState } from 'react'
+let id = 0
+export default function App() {
+  const [tickets, setTickets] = useState([])
+  const [last, setLast] = useState(0)
+  function handleAdd() {
+    setTickets(list => { id += 1; return [...list, '#' + id] })
+    setLast(last + 1)
+  }
+  return <main><p>{tickets.join(' ')}</p><button onClick={handleAdd}>تذكرة جديدة ({last})</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [tickets, setTickets] = useState([])
+  function handleAdd() {
+    const next = '#' + (tickets.length + 1)
+    setTickets(list => {
+      const copy = list.slice()
+      copy.push(next)
+      return copy
+    })
+  }
+  return <main><p>{tickets.join(' ')}</p><button onClick={handleAdd}>تذكرة جديدة ({tickets.length})</button></main>
+}`] },
+              sol: R`~~~react 120 strict App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [tickets, setTickets] = useState([])
+  const [last, setLast] = useState(0)
+
+  function handleAdd() {
+    setTickets(list => [...list, '#' + (list.length + 1)])
+    setLast(last + 1)
+  }
+
+  return (
+    <main>
+      <p>{tickets.join(' ')}</p>
+      <button onClick={handleAdd}>تذكرة جديدة ({last})</button>
+    </main>
+  )
+}
+~~~
+
+- الـ updater دلوقتي بيقرا [[list]] ويرجّع array جديدة. نادّيه مرة أو عشرة، نفس الناتج.
+- [[push]] مش ممنوعة في الدنيا كلها: على نسخة **انت لسه عاملها** ([[const copy = [...list] ]]) سليمة.
+- **الغلطة التانية:** عداد برّه الـ component بيزيد جوه الـ updater. في التطوير الأرقام بتنط (طلعت [[#1 #4 #6]]). لو محتاج رقم فريد، اعمله في دالة الضغطة نفسها: دي بتتنادى مرة واحدة.` }
+          ],
+          sol: R`رسمة واحدة بـ [[waiting = 3]]، مش تلاتة: React استنت الدالة تخلص، ومشيت على الطابور، ورسمت. وبعد التبديل دوسة واحدة بتزوّد 1 بس، وبرضه رسمة واحدة.`,
+          ref: [{ t: "React: useState", url: "https://react.dev/reference/react/useState" }, { t: "React: StrictMode", url: "https://react.dev/reference/react/StrictMode" }]
         },
         {
           cmd: "events",
