@@ -1382,7 +1382,7 @@ export function search({ query, urgent }) {
                   { say: R`«دوّر» بتجيب المطابق`, run: R`await type('main input[type=search]', 'سلمى'); if ($$('main li').length !== 2) return false; await type('main input[type=search]', 'كريم'); return $$('main li').length === 1 && text('main li').includes('كريم')` },
                   { say: R`«مستعجل بس» رايح جاي`, run: R`await click('main input[type=checkbox]'); if ($$('main li').length !== 2) return false; await click('main input[type=checkbox]'); return $$('main li').length === 3` },
                   { say: R`والناتج محسوب وقت الرسم: رسمة واحدة لكل تغيير`, run: R`const n = renders('App'); await click('main input[type=checkbox]'); return $$('main li').length === 2 && renders('App') === n + 1` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "بيحفظ بإيده في ref، وبيكتب فيه وقت الرسم", code: R`import { useRef, useState } from 'react'
@@ -3374,7 +3374,7 @@ export function firstNames(limit) {
                   { say: R`والنداء نفسه مبيرسمهاش`, run: R`const { reads } = exports('names'), n = reads.length; await click($$('main li button')[1]); return text('main p').includes('كريم') && reads.length === n` },
                   { say: R`كل اللي رايح لـ List هو هو بعد حرف`, run: R`const p = () => made('App').find(x => x.name === 'List')?.props || {}, a = p(); await type('main input', 'صيام'); const b = p(); return Object.keys(b).every(k => Object.is(a[k], b[k]))` },
                   { say: R`نسختين من الصفحة: كل واحدة بنداءاتها`, run: R`const c = await render('App'); await click($$('main li button')[0]); await click(c.querySelectorAll('li button')[1]); const t = [...c.querySelectorAll('p')].at(-1).textContent; return t.includes('كريم') && !t.includes('سلمى')` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "نزّل الملاحظة بس: «نادي» لسه بيرسم القايمة", code: R`import { memo, useCallback, useState } from 'react'
@@ -4170,7 +4170,7 @@ export default function App() {
                   { say: R`الملاحظة: ولا صف اترسم`, run: R`const n = renders('Row'); await type('main input', 'صيام'); return n > 0 && renders('Row') === n` },
                   { say: R`بعد نداء كمان: الملاحظة ببلاش`, run: R`await click($$('main button').find(b => b.textContent.includes('سلمى'))); const n = renders('Row'); await type('main input', 'جاف'); return $$('main li').length === 1 && renders('Row') === n` },
                   { say: R`الدالة اللي رايحة للصفين هي هي بعد حرف`, run: R`const p = () => made('App').filter(x => x.name === 'Row').map(x => x.props.onCall), a = p(); await type('main input', 'صيام'); return a.length === 2 && p().every((f, i) => f === a[i])` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "المقارنة القديمة، والقيم في ref بيتكتب وقت الرسم", code: R`import { memo, useRef, useState } from 'react'
@@ -7041,7 +7041,7 @@ export function announce(text) {
                   { say: R`تغيير العيادة لوحده: السماعة ساكتة`, run: R`const { press, heard } = exports('wall'); press(); await wait(20); const n = heard.length; await type('main select', 'عيادة 2'); return n > 0 && heard.length === n` },
                   { say: R`listener واحد مهما دوست`, run: R`const { press, listeners } = exports('wall'); press(); await wait(20); press(); await wait(20); return listeners.length === 1` },
                   { say: R`شاشتين: كل واحدة بتعدّ لوحدها`, run: R`const { press, heard } = exports('wall'); await render('App'); press(); await wait(20); return heard.join() === '1 على عيادة 1,1 على عيادة 1'` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
                   { say: R`مفيش سطر بيسكّت الـ lint`, run: R`return !/\/[*\/]\s*eslint-disable/.test(src)` }
                 ],
                 bad: [
@@ -8599,7 +8599,7 @@ export function notify(text, sound, size) {
                   { say: R`غيّر الفرع: خط واحد، بالفرع الجديد`, run: R`const { lines, say, shown } = exports('chat'); await click($$('main button')[0]); say('أهلًا'); return lines.length === 1 && lines[0].room === 'ورد' && shown.at(-1).text.includes('ورد')` },
                   { say: R`رسالة واحدة لكل مرة`, run: R`const { say, shown } = exports('chat'); await click($$('main button')[1]); const n = shown.length; say('واحد'); return shown.length === n + 1` },
                   { say: R`شاشتين: كل واحدة بالصوت بتاعها`, run: R`const { say, shown } = exports('chat'); await render('App'); await click($$('main button')[1]); say('أهلًا'); return shown.slice(-2).map(m => m.sound).sort().join() === 'بصوت,ساكت'` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "آخر قيم في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
@@ -9116,7 +9116,7 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); const { saved } = exports('server'); await unmount(); saved.length = 0; await pass(6100); return saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "آخر كلام في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
@@ -9442,7 +9442,7 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); const { visits } = exports('server'); await pass(2100); visits.length = 0; await click($$('main button')[1]); await pass(500); await click($$('main button')[0]); await pass(2100); return visits.map(v => v.split(' ')[0]).join() === 'المواعيد,الخدمات' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "السلة في ref بيتكتب وقت الرسم", code: R`import { useEffect, useRef, useState } from 'react'
@@ -10920,7 +10920,7 @@ export function call(name) {
                   { say: R`غيّر الفرع: خط جديد بيه`, run: R`const { lines } = exports('hall'), id = lines[0].id; await click('main button'); return lines.length === 1 && lines[0].id !== id && lines[0].branch === 'ورد' && lines[0].lang === 'ar'` },
                   { say: R`أي أب بيبعت object ودالة جداد: نفس الخط، وآخر دالة`, run: R`const { lines, call } = exports('hall'), got = []; const h = await render('Hall', { server: { branch: 'خطوة', lang: 'ar' }, onCall: n => got.push('قديم ' + n) }); const id = lines.at(-1).id; await h.set({ server: { branch: 'خطوة', lang: 'ar' }, onCall: n => got.push(n) }); call('منى'); await wait(30); return lines.length === 2 && lines.at(-1).id === id && got.join() === 'منى'` },
                   { say: R`اللغة اتغيرت: خط جديد بيها`, run: R`const { lines } = exports('hall'); const h = await render('Hall', { server: { branch: 'خطوة', lang: 'ar' }, onCall() {} }); await h.set({ server: { branch: 'خطوة', lang: 'en' }, onCall() {} }); return lines.length === 2 && lines.at(-1).lang === 'en'` },
-                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current ===? (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
                   { say: R`وبعد التغيير النداء لسه بيوصل`, run: R`const { call } = exports('hall'); await click('main button'); call('منى'); await wait(30); return text('main p').includes('منى') && text('main h3').includes('1')` }
                 ],
                 bad: [
@@ -12086,7 +12086,7 @@ effect 2
 
 ## ٣. التمن: الشاشة واقفة
 
-حطينا شغل ٣٠٠ms في [[useLayoutEffect]]: الشاشة فضلت على القديم ٣٠٢ لـ ٣٠٥ms في كل مرة. ومش أسرع من التاني: شغل تقيل في [[useEffect]] بعد دوسة طلع نفس الرقم. فالشغل التقيل يتقسّم أو يتنقل، ومينفعش تهرب بيه من واحد للتاني.
+حطينا شغل ٣٠٠ms في [[useLayoutEffect]]: الشاشة فضلت على القديم ٣٠١ لـ ٣٠٥ms في كل مرة. ومش أسرع من التاني: شغل تقيل في [[useEffect]] بعد دوسة طلع نفس الرقم. فالشغل التقيل يتقسّم أو يتنقل، ومينفعش تهرب بيه من واحد للتاني.
 
 ### [[set]] جواه بيخلّص كل الباقي
 
@@ -12301,6 +12301,7 @@ export default function App() {
 - الرسم من فوق لتحت، والـ effects من تحت لفوق: الابن الأول. فالأب لما يقيس يلاقي ولاده جاهزين.
 - الـ [[set]] في الـ layout خلّى الـ effects تخلص **قبل** الرسمة التانية (قسم ٣).
 - الشاشة بتترسم بعد آخر سطر. الصفر محدش شافه.
+- الـ lint هيزعق على [[setWidth(100)]]: رقم ثابت مكانه [[useState(100)]]. حطيناه للتجربة بس. في القياس الحقيقي الرقم جاي من [[ref.current]]، والـ lint ساكت.
 
 **الغلطة الشائعة:** تحط [[effect]] في الآخر «لأنه بعد الـ paint». هنا اشتغل قبله، وده مسموح.` },
             { lvl: "سريع", t: R`**أنهي واحد؟** لكل شغل: [[useEffect]]، ولا [[useLayoutEffect]]، ولا [[useInsertionEffect]]، ولا ولا واحد. (من قسم ١ و ٣ و ٥)
