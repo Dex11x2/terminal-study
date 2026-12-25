@@ -3029,272 +3029,931 @@ export default function App() {
         {
           cmd: "conditional rendering",
           title: "اعرض حاجة أو خبّيها حسب الحالة",
-          desc: R`مفيش [[if]] جوه JSX، فبتستخدم تلات أشكال: early return قبل الـ JSX لحالات زي loading و error، و ternary [[? :]] لما يبقى فيه اختيارين، و [[&&]] لما يبقى حاجة أو لا شيء.
+          learn: R`تختار بين ٤ أشكال للشرط ([[if]] قبل الـ [[return]]، و [[? :]]، و [[&&]]، ومتغير)، وتعرض كل حالات الشاشة، ومتطلّعش صفر لوحده في نص الصفحة.`,
+          out: R`قايمة حجوزات بتقول «بنحمّل»، أو رسالة الغلط، أو «مفيش حجوزات»، أو العدد.`,
+          pre: [{ to: "react/JSX", why: R`إيه اللي بيظهر من جوه الأقواس وإيه لأ` }, { to: "react/useState", why: R`القيمة اللي الشرط بيتبني عليها` }],
+          desc: R`JSX مفيهوش أمر خاص للشروط: بتستخدم JavaScript نفسها. [[if]] لما الشاشة كلها تتغير، و [[? :]] لما فيه شكلين، و [[&&]] لما فيه حاجة أو ولا حاجة. والأربع حالات اللي أغلب الشاشات بتنساهم: بيحمّل، وغلط، وفاضي، وفيه بيانات.`,
+          example: R`type BookingsProps = { count: number; isLoading: boolean; error?: string }
 
-واحذر من [[&&]] مع الأرقام: [[{count && <Badge />}]] لو count صفر هتطبع 0 على الشاشة. خليها [[{count > 0 && <Badge />}]].`,
-          example: R`type Order = { id: string; total: number }
-function Orders({ orders, isLoading, error }: { orders: Order[]; isLoading: boolean; error?: string }) {
-  if (isLoading) return <p>Loading...</p>
+export default function Bookings({ count, isLoading, error }: BookingsProps) {
+  if (isLoading) return <p>بنحمّل الحجوزات…</p>
   if (error) return <p role="alert">{error}</p>
   return (
     <section>
-      {orders.length === 0 ? <p>No orders yet</p> : <OrderTable rows={orders} />}
-      {orders.length > 0 && <p>{orders.length} orders</p>}
+      <h3>{count === 0 ? 'مفيش حجوزات النهارده' : 'حجوزات النهارده'}</h3>
+      {count > 0 && <p>العدد: {count}</p>}
     </section>
   )
 }`,
-          try: R`غيّر السطر الأخير لـ [[{orders.length && <p>...</p>}]] وابعت array فاضية: هتلاقي 0 ظاهر على الشاشة.`,
+          try: R`في صندوق قسم ٢ زوّد حالة خامسة: لو الفرع قافل، [[<p>الفرع قافل النهارده</p>]] وخلاص، حتى لو فيه غلط أو بيحمّل. السطر هيتكتب فين بالظبط، وليه؟`,
           flag: "script",
           deep: {
-            why: "نفس الـ component بيعرض حاجات مختلفة حسب الحالة: بيحمّل، أو فيه خطأ، أو فاضي، أو فيه بيانات. لو نسيت حالة منهم، المستخدم يشوف صفحة فاضية أو تقع.",
-            how: R`جوه [[{ }]] بتحط expression. [[false]] و [[null]] و [[undefined]] و [[true]] مبيترسموش، بس الأرقام بتترسم حتى الصفر، والنص الفاضي مش بيبان.
-
-[[a && b]] في JavaScript بترجع a لو كانت falsy. فـ [[0 && <Badge />]] بترجع 0، و React بترسمه. عشان كده خلي الشرط boolean صريح.
-
-الـ early return ([[if (isLoading) return ...]]) بيخلي الـ JSX الرئيسي نضيف. بس لازم يكون بعد كل الـ hooks: لو فيه [[useState]] بعد الـ return، هيتنادى أحيانًا ومش هيتنادى أحيانًا، و React هتقع بـ «Rendered fewer hooks than expected».
-
-والفرق بين تخبية وشيل: الشرط في JSX بيشيل الـ component من الشجرة، فالـ state اللي جواه بتروح. لو عايزه يفضل فاكر (زي تاب فيه فورم متكتب نصه)، خبّيه بـ CSS ([[hidden]])، أو استخدم [[<Activity mode="hidden">]] اللي نزل في React 19.2 وبيخبّي ويحافظ على الـ state.`,
-            when: "Loading و error و empty states في كل صفحة بتجيب بيانات، وأجزاء بتظهر حسب صلاحيات المستخدم.",
-            mistakes: R`الـ [[0 &&]]. و hooks بعد early return. و ternary جوه ternary جوه ternary: اطلع بيها لمتغير قبل الـ return أو component صغير. وتنسى الـ empty state، فالمستخدم يشوف جدول فاضي ومش عارف هل لسه بيحمّل ولا مفيش بيانات.`
+            why: R`اللي بيكتب الشاشة بيجرّبها وفيها بيانات. المستخدم بيشوفها وهي فاضية، وهي بتحمّل، ولما النت يقطع. كل حالة ناقصة شكلها عنده «الموقع بايظ».`,
+            how: R`[[{ }]] بتاخد قيمة. [[? :]] و [[&&]] بيطلّعوا قيمة، و [[if]] لأ، فمكانها قبل الـ [[return]]. و React بتتجاهل [[false]] و [[null]] و [[undefined]] و [[true]]، وبترسم أي نص وأي رقم.`,
+            when: R`شاشة كاملة مختلفة: [[if]]. شكلين في نفس المكان: [[? :]]. حاجة زيادة: [[&&]]. أكتر من كده: متغير.`,
+            mistakes: R`رقم على شمال [[&&]] (المشكلة فوق). وternary جوه ternary جوه ternary (قسم ٤). وتنسى حالة «فاضي»، فالمستخدم يشوف عنوان من غير حاجة تحته. و [[if]] قبل الـ [[useState]]: كل الـ hooks فوق، والدرس الجاي بيقول ليه.`
           },
-          teach: R`## الفكرة: ٤ حالات، و ٣ أدوات
+          teach: R`## المشكلة: صفر لوحده في نص الصفحة
 
-[[Orders]] بيعرض طلبات، والطلبات ليها ٤ حالات: بتحمّل، أو فيه خطأ، أو مفيش طلبات، أو فيه. المثال بيستخدم early return لأول اتنين، و ternary و [[&&]] للباقي. [[OrderTable]] مش متعرّف في المثال، فعملنا واحد بسيط بيرسم جدول. وعرضنا [[Orders]] بالـ ٤ حالات جنب بعض في Vite 8.3 + React 19.2 في Chrome headless.
+الشارة المفروض تظهر لو فيه مستنيين، وتختفي لو مفيش. دوس لحد الصفر:
+
+~~~react 150 دوس مرتين App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(2)
+  return (
+    <main>
+      <h3>عيادة النخيل</h3>
+      {waiting && <p>قدّامك {waiting}</p>}
+      <p><button onClick={() => setWaiting(waiting - 1)}>خلّص واحد</button></p>
+    </main>
+  )
+}
+~~~
+
+الفقرة اختفت، وطلع مكانها **0** من غير أي كلام. مفيش error ولا تحذير. السبب في [[&&]] نفسها، مش في React.
 
 ---
 
-## ١. الـ props
+## ١. [[&&]]: حاجة أو ولا حاجة
 
-~~~text Orders.tsx
-function Orders({ orders, isLoading, error }: { orders: Order[]; isLoading: boolean; error?: string }) {
-~~~
+[[أ && ب]] في JavaScript: لو [[أ]] «آه» الناتج [[ب]]، ولو «لأ» الناتج **[[أ]] نفسها**. و [[0]] «لأ»، فالناتج [[0]]، و React بترسم أي رقم.
 
-[[orders]] لستة الطلبات، و [[isLoading]] بتحمّل ولا لأ، و [[error?]] رسالة خطأ اختيارية (لو مفيش خطأ بتبقى [[undefined]]).
+| اللي على الشمال | اللي بيظهر |
+|---|---|
+| [[false]] أو [[null]] أو [[undefined]] أو [['']] | ولا حاجة |
+| [[0]] | 0 |
+| [[NaN]] | NaN |
+| [[[] ]] (array فاضية) | اللي على اليمين! الـ array الفاضية بتتحسب «آه» |
 
----
-
-## ٢. الـ early return
-
-~~~text Orders.tsx
-if (isLoading) return <p>Loading...</p>
-if (error) return <p role="alert">{error}</p>
-~~~
-
-[[if]] عادي، **قبل** الـ JSX الأساسي. لو الشرط صح، الـ component يرجّع حاجة صغيرة ويخلص، والباقي مبيتنفذش. ده بيخلي الـ JSX الأساسي نضيف ومش محتاج يفكر في الحالات دي.
-
-- [[if (error)]]: نص فاضي و [[undefined]] الاتنين falsy، فالشرط صح بس لو فيه رسالة فعلًا.
-- [[role="alert"]]: بيقول لقارئ الشاشة (برنامج المكفوفين) «اقرا ده على طول».
-
-## ٣. الـ ternary
-
-~~~text Orders.tsx
-{orders.length === 0 ? <p>No orders yet</p> : <OrderTable rows={orders} />}
-~~~
-
-[[شرط ? أ : ب]]: لو الشرط صح [[أ]]، غير كده [[ب]]. مناسب لما يبقى فيه اختيارين، وده expression فينفع جوه [[{ }]].
-
-## ٤. الـ [[&&]]
-
-~~~text Orders.tsx
-{orders.length > 0 && <p>{orders.length} orders</p>}
-~~~
-
-[[a && b]] في JavaScript: لو [[a]] falsy، النتيجة [[a]] نفسها. لو truthy، النتيجة [[b]]. يعني:
-
-- [[orders.length > 0]] = [[false]]: النتيجة [[false]]، و React مبترسمش [[false]].
-- = [[true]]: النتيجة الـ [[<p>]].
-
-مناسب لـ «حاجة أو ولا حاجة».
+القاعدة: **خلّي الشمال سؤال جوابه آه أو لأ**. [[{waiting > 0 && …}]]، ومع array [[{list.length > 0 && …}]]. صلّح الصندوق وجرّب.
 
 ---
 
-## ٥. الناتج للـ ٤ حالات
+## ٢. [[if]] قبل الـ [[return]]: لما الشاشة كلها تتغير
 
-~~~text الناتج (Chrome)
-loading    <p>Loading...</p>
-error      <p role="alert">Network error</p>
-empty      <section><p>No orders yet</p></section>
-data       <section><table><tbody><tr><td>A1</td><td>250</td></tr><tr><td>A2</td><td>90</td></tr></tbody></table><p>2 orders</p></section>
+الـ component دالة، فممكن ترجّع حاجة وتخلص بدري. دوس على الحالات:
+
+~~~react 210 الأربع حالات App.tsx
+import { useState } from 'react'
+
+type BookingsProps = { count: number; isLoading: boolean; error?: string }
+
+function Bookings({ count, isLoading, error }: BookingsProps) {
+  if (isLoading) return <p>بنحمّل الحجوزات…</p>
+  if (error) return <p role="alert">{error}</p>
+  return (
+    <section>
+      <h3>{count === 0 ? 'مفيش حجوزات النهارده' : 'حجوزات النهارده'}</h3>
+      {count > 0 && <p>العدد: {count}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [view, setView] = useState('loading')
+  return (
+    <main>
+      <button onClick={() => setView('loading')}>بيحمّل</button>{' '}
+      <button onClick={() => setView('error')}>غلط</button>{' '}
+      <button onClick={() => setView('empty')}>فاضي</button>{' '}
+      <button onClick={() => setView('data')}>فيه</button>
+      <Bookings
+        count={view === 'data' ? 7 : 0}
+        isLoading={view === 'loading'}
+        error={view === 'error' ? 'النت قطع. جرّب تاني' : undefined}
+      />
+    </main>
+  )
+}
 ~~~
 
-- [[loading]] و [[error]]: مفيش [[<section>]] أصلًا، الـ early return رجّع قبلها.
-- [[empty]]: الـ ternary اختار [[No orders yet]]، والـ [[&&]] رجّع [[false]] فمفيش حاجة.
-- [[data]]: الجدول، و [[2 orders]].
+كل [[if]] بتشيل حالة من السكة، فلما توصل للـ [[return]] الأخير تبقى متأكد إن فيه بيانات سليمة. والترتيب قرار: اللي فوق بيكسب. و [[role="alert"]] بيخلّي قارئ الشاشة يقول الرسالة أول ما تظهر.
+
+### ترجّع [[null]]: ولا حاجة
+
+~~~jsx
+function OffBadge({ percent }) {
+  if (percent === 0) return null
+  return <span className="off">خصم {percent}٪</span>
+}
+~~~
+
+[[null]] معناها «مترسمش حاجة». سليمة، بس اللي بيقرا [[<OffBadge percent={0} />]] في الأب هيستغرب هي فين. الأوضح إن الشرط يبقى عند الأب: [[{percent > 0 && <OffBadge percent={percent} />}]].
 
 ---
 
-## ٦. تجربة «جرّب»: [[orders.length &&]]
+## ٣. [[? :]]: شكلين في نفس المكان
 
-شلنا [[> 0]] وبعتنا array فاضية:
-
-~~~text الناتج
-bad-empty  <section><p>No orders yet</p>0</section>
+~~~jsx
+<button disabled={isFull}>{isFull ? 'اتملى' : 'احجز'}</button>
 ~~~
 
-[[0]] ظهر على الشاشة! لأن [[orders.length]] = [[0]]، و [[0]] falsy، فـ [[0 && ...]] رجّعت [[0]] نفسه، و React بترسم الأرقام. اللي مبيترسمش: [[false]] و [[null]] و [[undefined]] و [[true]] بس. الحل شرط boolean صريح ([[> 0]]) زي المثال الأصلي.
+«لو [[isFull]] اكتب الأولى، غير كده التانية». بينفع في النص، وفي قيمة الـ attribute، ومع JSX كامل في الناحيتين.
+
+### نفس الحاجة لو كررت الـ [[<li>]]؟
+
+الشكلين دول، هل فيه فرق بينهم عند React؟
+
+~~~jsx
+if (isUrgent) return <li className="urgent">{name}: <input /></li>
+return <li>{name}: <input /></li>
+
+return <li className={isUrgent ? 'urgent' : undefined}>{name}: <input /></li>
+~~~
+
+الأول شكله بيعمل [[<li>]] ويرمي التاني، فاللي مكتوب في الخانة المفروض يضيع. **توقّع**، واكتب حاجة ودوس:
+
+~~~react 150 اكتب ملحوظة وبعدين دوس App.jsx
+import { useState } from 'react'
+import './App.css'
+
+function Booking({ name, isUrgent }) {
+  if (isUrgent) return <li className="urgent">{name}: <input /></li>
+  return <li>{name}: <input /></li>
+}
+
+export default function App() {
+  const [isUrgent, setIsUrgent] = useState(false)
+  return (
+    <main>
+      <ul><Booking name="سلمى" isUrgent={isUrgent} /></ul>
+      <button onClick={() => setIsUrgent(!isUrgent)}>مستعجل؟</button>
+    </main>
+  )
+}
+//// App.css
+.urgent { color: #b3261e; font-weight: bold; }
+~~~
+
+الكلام **فضل**. فحصنا الخانة قبل وبعد: نفس العنصر في الصفحة. الـ [[<li>]] في الكود ورقة وصف مش عنصر، والورقتين بيوصفوا نفس الحاجة في نفس المكان، فـ React بتعدّل الـ class بس. الشكلين متكافئين، فاختار الأوضح: التاني بيكتب الحاجات المشتركة مرة واحدة. (لو واحد منهم ملفوف في [[<div>]] زيادة، الوصف اختلف والكلام بيضيع.)
 
 ---
 
-## ٧. hooks بعد الـ early return
+## ٤. متغير: لما الشروط تكتر
 
-جرّبنا component فيه [[useState]] قبل الـ [[if]] و [[useState]] تاني بعده. أول render ([[isLoading]] = false) نادى الاتنين، ولما بقت true:
+[[? :]] جوه [[? :]] بتتقري بالعافية. اطلع بيها فوق، بـ [[if]] عادية ومتغير، والـ JSX يفضل نضيف:
 
-~~~text الـ Console
-Rendered fewer hooks than expected. This may be caused by an accidental early return statement.
+~~~react 130 غيّر الرقم في الكود App.jsx
+function Status({ ahead }) {
+  let message = <p>قدّامك {ahead}. خليك في البيت</p>
+  if (ahead <= 3) {
+    message = <p>قدّامك {ahead}. انزل دلوقتي</p>
+  }
+  if (ahead === 0) {
+    message = <h3>دورك!</h3>
+  }
+  return <section>{message}</section>
+}
+
+export default function App() {
+  return <Status ahead={2} />
+}
 ~~~
 
-والصفحة كلها اختفت. React بتعدّ الـ hooks بالترتيب (درس useState)، والـ render ده نادى واحد بدل اتنين. القاعدة: كل الـ hooks فوق، والـ early returns بعدهم.
+أطول شكل، وأسهل واحد تزوّد عليه حالة. ولو كل حالة كبيرة، اعملها component.
 
 ---
 
 ## الخلاصة
 
-| الأداة | إمتى | مثال |
-|---|---|---|
-| early return | حالة بتغيّر الشاشة كلها | [[if (isLoading) return <Spinner />]] |
-| ternary [[? :]] | اختيارين | فاضي ولا جدول |
-| [[&&]] | حاجة أو ولا حاجة | [[count > 0 && <Badge />]] |
-
-> [[&&]] مع رقم = خطر. خلي الشرط boolean.`,
+| الحالة | تكتب |
+|---|---|
+| الشاشة كلها مختلفة (بيحمّل، غلط) | [[if (isLoading) return …]] |
+| شكلين في نفس المكان | [[{isFull ? 'اتملى' : 'احجز'}]] |
+| حاجة أو ولا حاجة | [[{count > 0 && …}]]، والشمال آه أو لأ |
+| ٣ حالات أو أكتر | متغير بـ [[let]] و [[if]] |
+| ولا حاجة خالص | [[return null]]، والأحسن الشرط عند الأب |`,
           lines: [
-            R`شكل الطلب: id نصي وإجمالي رقم.`,
-            R`component بياخد 3 props: الطلبات، و [[isLoading]] لسه بيحمّل ولا لأ، و [[error]] اختياري ([[?]]) فيه رسالة الخطأ لو حصل. الأب هو اللي بيجيب البيانات ويبعتهم.`,
-            R`early return: لو لسه بيحمّل، الـ component يرجّع الفقرة دي ويقف، فباقي الكود ميشتغلش على بيانات لسه موصلتش. والـ [[if]] مسموح هنا لأنه قبل الـ JSX، في JavaScript عادي.`,
-            R`لو فيه خطأ اعرضه بدل البيانات. [[role="alert"]] بيخلي قارئ الشاشة يقرا الرسالة أول ما تظهر، من غير ما المستخدم يدوّر عليها.`,
-            R`الحالة العادية: لا تحميل ولا خطأ، فنعرض البيانات.`,
-            R`العنصر اللي بيلم محتوى الطلبات.`,
-            R`[[? :]] لما عندك شكلين: لو مفيش طلبات اعرض رسالة، غير كده اعرض الجدول وابعتله الطلبات في [[rows]]. من غيرها المستخدم هيشوف جدول فاضي ومش هيفهم.`,
-            R`[[&&]] لما عندك حاجة تظهر أو متظهرش. الشرط [[orders.length > 0]] true أو false صريح، لأن لو كتبت [[orders.length &&]] والقايمة فاضية، React هترسم الرقم [[0]] على الشاشة (الصفر رقم، و React بترسم الأرقام).`,
-            R`قفلة الـ [[section]]: كده الرسالة والجدول جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[Orders]].`,
+            R`العدد، وبيحمّل ولا لأ، ورسالة غلط ممكن متجيش.`,
+            R`بياخدهم بالاسم.`,
+            R`أول حالة: رجّع وخلاص.`,
+            R`تاني حالة: الرسالة بدل البيانات.`,
+            R`من هنا مفيش تحميل ولا غلط.`,
+            R`الإطار.`,
+            R`عنوان بيتغير لو اليوم فاضي.`,
+            R`سطر بيظهر لو فيه حجوزات بس، والشرط [[> 0]].`,
+            R`قفلة الإطار.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
           ],
-          sol: R`بـ array فاضية الـ section بيبقى فيه «No orders yet» وجنبها [[0]]. [[0 && <p/>]] نتيجتها [[0]] مش false، و React بترسم الأرقام (بتتجاهل false و null و undefined بس). في React Native ده مش مجرد صفر على الشاشة، ده crash لأن النص لازم يبقى جوه [[<Text>]].
+          practice: [
+            { lvl: "سريع", t: R`**صلّح:** كارت بيعرض «تعليقات» و«متوسط التقييم» لو موجودين. فرع جديد من غير تعليقات بيعرض 0 و NaN. (من قسم ١)`,
+              done: R`الفرع الجديد: الاسم بس. والقديم: 4 تعليقات ومتوسط 4.5.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`function Branch({ name, reviews, stars }) {
+  const average = stars / reviews
+  return (
+    <article>
+      <h3>{name}</h3>
+      {reviews && <p className="n">{reviews} تعليقات</p>}
+      {average && <p className="avg">المتوسط {average}</p>}
+    </article>
+  )
+}
 
-الحل: خلي الشرط boolean صريح، [[orders.length > 0 && ...]] زي المثال الأصلي، أو ternary. ولو شفت [[NaN]] على الشاشة فهو نفس المشكلة مع رقم تاني.`
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" reviews={4} stars={18} />
+      <Branch name="فرع جديد" reviews={0} stars={0} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`المعادي: 4 تعليقات، والمتوسط 4.5`, run: R`const a = $$('article')[0]; return !!a && a.textContent.includes('4 تعليقات') && a.textContent.includes('4.5')` },
+                  { say: R`الفرع الجديد: الاسم بس، من غير [[0]] ولا [[NaN]]`, run: R`const a = $$('article')[1]; return !!a && a.textContent.trim() === 'فرع جديد'` },
+                  { say: R`وفرع بتعليق واحد: المتوسط بيظهر`, run: R`const b = await render('Branch', { name: 'طنطا', reviews: 1, stars: 5 }); return /1 تعليقات/.test(b.textContent) && /5/.test(b.textContent.replace('طنطا', ''))` }
+                ],
+                bad: [
+                  { why: "الشرط الأول بس اتصلّح، والـ NaN فاضلة", code: R`function Branch({ name, reviews, stars }) {
+  const average = stars / reviews
+  return <article><h3>{name}</h3>{reviews > 0 && <p>{reviews} تعليقات</p>}{average && <p>المتوسط {average}</p>}</article>
+}
+export default function App() {
+  return <main><Branch name="المعادي" reviews={4} stars={18} /><Branch name="فرع جديد" reviews={0} stars={0} /></main>
+}` },
+                  { why: "الصفر اتبدّل بـ null في الأب بدل الشرط", code: R`function Branch({ name, reviews, stars }) {
+  const average = stars / reviews
+  return <article><h3>{name}</h3>{reviews && <p>{reviews} تعليقات</p>}{average && <p>المتوسط {average}</p>}</article>
+}
+export default function App() {
+  return <main><Branch name="المعادي" reviews={4} stars={18} /><Branch name="فرع جديد" reviews={null} stars={null} /></main>
+}` }
+                ],
+                also: [R`function Branch({ name, reviews, stars }) {
+  if (reviews === 0) return <article><h3>{name}</h3></article>
+  return <article><h3>{name}</h3><p>{reviews} تعليقات</p><p>المتوسط {stars / reviews}</p></article>
+}
+export default function App() {
+  return <main><Branch name="المعادي" reviews={4} stars={18} /><Branch name="فرع جديد" reviews={0} stars={0} /></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+function Branch({ name, reviews, stars }) {
+  const hasReviews = reviews > 0
+  return (
+    <article>
+      <h3>{name}</h3>
+      {hasReviews && <p className="n">{reviews} تعليقات</p>}
+      {hasReviews && <p className="avg">المتوسط {stars / reviews}</p>}
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" reviews={4} stars={18} />
+      <Branch name="فرع جديد" reviews={0} stars={0} />
+    </main>
+  )
+}
+~~~
+
+- سؤال واحد باسم ([[hasReviews]])، والاتنين معتمدين عليه.
+- [[0 / 0]] بتطلع [[NaN]]، و [[NaN]] «لأ» بس بتترسم.
+- **نص التصليح:** [[!!average && …]] تخفي الـ NaN، وتخفي كمان متوسط صفر حقيقي لو حصل. اسأل عن السبب (فيه تعليقات؟) مش عن الناتج.` },
+            { lvl: "تطبيق", t: R`**اكتب كل الحالات:** [[Queue]] بياخد [[isLoading]] و [[error]] و [[waiting]]. المطلوب بالترتيب ده: «بنحمّل…» لو بيحمّل، ورسالة [[error]] لو موجودة، و«مفيش حد مستني» لو صفر، وغير كده «مستنيين» والعدد. (من قسم ٢)`,
+              done: R`كل كارت فيه جملة واحدة بالظبط.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`function Queue({ isLoading, error, waiting }) {
+  return <p>مستنيين {waiting}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Queue isLoading={true} waiting={0} />
+      <Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} />
+      <Queue isLoading={false} waiting={0} />
+      <Queue isLoading={false} waiting={6} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الأول «بنحمّل»، والتاني رسالة الغلط`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && p[0].includes('بنحمّل') && !p[0].includes('مفيش') && p[1].includes('السيرفر مش بيرد') && !p[1].includes('مفيش')` },
+                  { say: R`التالت «مفيش حد مستني»، والرابع فيه [[6]]`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && p[2].includes('مفيش حد مستني') && p[3].includes('6') && !p[3].includes('مفيش')` },
+                  { say: R`رجع يحمّل بعد غلط: «بنحمّل» بس`, run: R`const q = await render('Queue', { isLoading: true, error: 'قديمة', waiting: 3 }); return q.textContent.includes('بنحمّل') && !q.textContent.includes('قديمة') && !q.textContent.includes('3')` },
+                  { say: R`وغلط ومعاه عدد قديم: الرسالة بس`, run: R`const q = await render('Queue', { isLoading: false, error: 'النت قطع', waiting: 3 }); return q.textContent.includes('النت قطع') && !q.textContent.includes('3')` }
+                ],
+                bad: [
+                  { why: "الفاضي متفحوص الأول، فبيغلب التحميل والغلط", code: R`function Queue({ isLoading, error, waiting }) {
+  if (waiting === 0) return <p>مفيش حد مستني</p>
+  if (isLoading) return <p>بنحمّل…</p>
+  if (error) return <p>{error}</p>
+  return <p>مستنيين {waiting}</p>
+}
+export default function App() {
+  return <main><Queue isLoading={true} waiting={0} /><Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} /><Queue isLoading={false} waiting={0} /><Queue isLoading={false} waiting={6} /></main>
+}` },
+                  { why: "كل حالة بـ && لوحدها، فبيظهروا مع بعض", code: R`function Queue({ isLoading, error, waiting }) {
+  return <div>{isLoading && <p>بنحمّل…</p>}{error && <p>{error}</p>}{waiting === 0 ? <p>مفيش حد مستني</p> : <p>مستنيين {waiting}</p>}</div>
+}
+export default function App() {
+  return <main><Queue isLoading={true} waiting={0} /><Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} /><Queue isLoading={false} waiting={0} /><Queue isLoading={false} waiting={6} /></main>
+}` },
+                  { why: "الغلط قبل التحميل: رسالة قديمة بتفضل وانت بتحاول تاني", code: R`function Queue({ isLoading, error, waiting }) {
+  if (error) return <p>{error}</p>
+  if (isLoading) return <p>بنحمّل…</p>
+  if (waiting === 0) return <p>مفيش حد مستني</p>
+  return <p>مستنيين {waiting}</p>
+}
+export default function App() {
+  return <main><Queue isLoading={true} waiting={0} /><Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} /><Queue isLoading={false} waiting={0} /><Queue isLoading={false} waiting={6} /></main>
+}` }
+                ],
+                also: [R`function Queue(props) {
+  let message = 'مستنيين ' + props.waiting
+  if (props.waiting === 0) message = 'مفيش حد مستني'
+  if (props.error) message = props.error
+  if (props.isLoading) message = 'بنحمّل…'
+  return <section><p>{message}</p></section>
+}
+export default function App() {
+  return <main><Queue isLoading={true} waiting={0} /><Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} /><Queue isLoading={false} waiting={0} /><Queue isLoading={false} waiting={6} /></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+function Queue({ isLoading, error, waiting }) {
+  if (isLoading) return <p>بنحمّل…</p>
+  if (error) return <p role="alert">{error}</p>
+  if (waiting === 0) return <p>مفيش حد مستني</p>
+  return <p>مستنيين {waiting}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Queue isLoading={true} waiting={0} />
+      <Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} />
+      <Queue isLoading={false} waiting={0} />
+      <Queue isLoading={false} waiting={6} />
+    </main>
+  )
+}
+~~~
+
+- الترتيب هو الحل كله. وهو بيحمّل العدد صفر لأنه **لسه موصلش**، فلو سألت عن الصفر الأول هتقول «مفيش حد» وانت مش عارف.
+- **الغلطة الشائعة:** [[&&]] لكل حالة. مش بيمنعوا بعض، فبتظهر جملتين. لما الحالات واحدة بس تنفع، [[if]] و [[return]].` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب اللي هيظهر جوه كل [[<li>]]، من غير ما تشغّل. (من قسم ١)
+
+~~~jsx
+<li>{0 && 'أ'}</li>
+<li>{'' && 'أ'}</li>
+<li>{'0' && 'أ'}</li>
+<li>{[] && 'أ'}</li>
+<li>{null || 'أ'}</li>
+<li>{0 ?? 'أ'}</li>
+~~~`,
+              done: R`٦ إجابات، ومعاهم السبب للتالت والسادس.`,
+              sol: R`~~~react 210 App.jsx
+export default function App() {
+  return (
+    <ol>
+      <li>{0 && 'أ'}</li>
+      <li>{'' && 'أ'}</li>
+      <li>{'0' && 'أ'}</li>
+      <li>{[] && 'أ'}</li>
+      <li>{null || 'أ'}</li>
+      <li>{0 ?? 'أ'}</li>
+    </ol>
+  )
+}
+~~~
+
+~~~text الناتج
+1: 0      2: فاضي    3: أ
+4: أ      5: أ       6: 0
+~~~
+
+- **التالت:** [['0']] نص فيه حرف، والنص اللي مش فاضي «آه». بيقابلك لما الرقم ييجي من خانة أو من سيرفر كنص.
+- **السادس:** [[??]] بتهتم بـ [[null]] و [[undefined]] بس، فالصفر عدّى زي ما هو.
+- **الرابع:** عشان كده [[{list && …}]] مبتخبّيش قايمة فاضية.` },
+            { lvl: "تطبيق", t: R`**فك الـ ternary:** [[Ticket]] شغال، بس [[? :]] جوه بعضها ومتكررة ٣ مرات. اكتب كل حالة في مكان واحد، وزوّد حالة رابعة [['late']]: العنوان «اتأخرت»، والنص «كلّم الاستقبال»، والـ class اسمها [[late]]. (من قسم ٤)`,
+              done: R`٤ كروت صح، وإضافة حالة خامسة بقت في مكان واحد.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`function Ticket({ status }) {
+  return (
+    <article className={status === 'waiting' ? 'waiting' : status === 'now' ? 'now' : 'done'}>
+      <h3>{status === 'waiting' ? 'لسه بدري' : status === 'now' ? 'دورك' : 'خلصت'}</h3>
+      <p>{status === 'waiting' ? 'خليك في البيت' : status === 'now' ? 'ادخل دلوقتي' : 'شكرًا لزيارتك'}</p>
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Ticket status="waiting" />
+      <Ticket status="now" />
+      <Ticket status="done" />
+      <Ticket status="late" />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`التلات حالات القديمة زي ما هي`, run: R`const a = $$('article').map(x => x.className + '|' + x.querySelector('h3')?.textContent + '|' + x.querySelector('p')?.textContent); return a[0] === 'waiting|لسه بدري|خليك في البيت' && a[1] === 'now|دورك|ادخل دلوقتي' && a[2] === 'done|خلصت|شكرًا لزيارتك'` },
+                  { say: R`[[late]]: «اتأخرت»، و«كلّم الاستقبال»، والـ class`, run: R`const x = $$('article')[3]; return !!x && x.className.split(' ').includes('late') && !!x.querySelector('h3') && x.querySelector('h3').textContent === 'اتأخرت' && x.textContent.includes('كلّم الاستقبال')` },
+                  { say: R`مفيش [[? :]] جوه [[? :]]`, run: R`const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, '').replace(/(['"$__bt])(?:\\.|(?!\1).)*\1/g, "''").replace(/\?\?|\?\./g, ''); return $$('article').length === 4 && !/\?[^;{}]*:[^;{}]*\?/.test(c)` }
+                ],
+                bad: [
+                  { why: "ternary رابعة اتزوّدت في كل سطر", code: R`function Ticket({ status }) {
+  return (
+    <article className={status === 'waiting' ? 'waiting' : status === 'now' ? 'now' : status === 'late' ? 'late' : 'done'}>
+      <h3>{status === 'waiting' ? 'لسه بدري' : status === 'now' ? 'دورك' : status === 'late' ? 'اتأخرت' : 'خلصت'}</h3>
+      <p>{status === 'waiting' ? 'خليك في البيت' : status === 'now' ? 'ادخل دلوقتي' : status === 'late' ? 'كلّم الاستقبال' : 'شكرًا لزيارتك'}</p>
+    </article>
+  )
+}
+export default function App() {
+  return <main><Ticket status="waiting" /><Ticket status="now" /><Ticket status="done" /><Ticket status="late" /></main>
+}` },
+                  { why: "الـ class اتنسي في الحالة الجديدة", code: R`function Ticket({ status }) {
+  let title = 'خلصت'
+  let text = 'شكرًا لزيارتك'
+  let name = 'done'
+  if (status === 'waiting') { title = 'لسه بدري'; text = 'خليك في البيت'; name = 'waiting' }
+  if (status === 'now') { title = 'دورك'; text = 'ادخل دلوقتي'; name = 'now' }
+  if (status === 'late') { title = 'اتأخرت'; text = 'كلّم الاستقبال' }
+  return <article className={name}><h3>{title}</h3><p>{text}</p></article>
+}
+export default function App() {
+  return <main><Ticket status="waiting" /><Ticket status="now" /><Ticket status="done" /><Ticket status="late" /></main>
+}` }
+                ],
+                also: [R`function Ticket({ status }) {
+  if (status === 'waiting') return <article className="waiting"><h3>لسه بدري</h3><p>خليك في البيت</p></article>
+  if (status === 'now') return <article className="now"><h3>دورك</h3><p>ادخل دلوقتي</p></article>
+  if (status === 'late') return <article className="late"><h3>اتأخرت</h3><p>كلّم الاستقبال</p></article>
+  return <article className="done"><h3>خلصت</h3><p>شكرًا لزيارتك</p></article>
+}
+export default function App() {
+  return <main><Ticket status="waiting" /><Ticket status="now" /><Ticket status="done" /><Ticket status="late" /></main>
+}`] },
+              sol: R`~~~react 260 App.jsx
+const messages = {
+  waiting: { title: 'لسه بدري', text: 'خليك في البيت' },
+  now: { title: 'دورك', text: 'ادخل دلوقتي' },
+  done: { title: 'خلصت', text: 'شكرًا لزيارتك' },
+  late: { title: 'اتأخرت', text: 'كلّم الاستقبال' },
+}
+
+function Ticket({ status }) {
+  const { title, text } = messages[status]
+  return (
+    <article className={status}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Ticket status="waiting" />
+      <Ticket status="now" />
+      <Ticket status="done" />
+      <Ticket status="late" />
+    </main>
+  )
+}
+~~~
+
+- الشروط اختفت خالص: الحالة بقت **مفتاح** في object. ده أنضف حل لما كل حالة ليها نفس الخانات.
+- [[if]] و [[return]] لكل حالة سليم برضه، وأحسن لو الشكل نفسه بيختلف.
+- [[messages[status] ]] مع حالة مش موجودة بيطلع [[undefined]] والصفحة تقع. ده عيبها: قايمة الحالات لازم تبقى كاملة.` }
+          ],
+          sol: R`في أول سطر، قبل [[if (isLoading)]]: [[if (isClosed) return <p>الفرع قافل النهارده</p>]]، و [[isClosed]] تتزوّد في الـ props. الترتيب هو الأولوية: لو حطيتها بعد [[isLoading]]، الزائر هيستنى التحميل عشان يعرف إن الفرع قافل.`,
+          ref: [{ t: "React: Conditional Rendering", url: "https://react.dev/learn/conditional-rendering" }, { t: "React: Are these two examples fully equivalent?", url: "https://react.dev/learn/conditional-rendering#are-these-two-examples-fully-equivalent" }]
         },
         {
           cmd: "قواعد الـ hooks",
           title: "ليه الـ hooks مينفعش تتنادى جوه if أو loop؟",
-          desc: R`لأن React مبتعرفش الـ hook بالاسم، بتعرفه بترتيبه. أول [[useState]] في الـ component ليه الخانة الأولى في list محفوظة للـ component ده، والتاني التانية، وهكذا. لو hook اتنادى جوه [[if]] ومرة اتنادى ومرة لأ، الترتيب يتزحلق: التاني ياخد خانة الأول، والـ state تتلخبط أو تتمسح، و React ساعات بترمي «Rendered fewer hooks than expected» وساعات لأ (لو مفيش ولا hook قبل الشرط، الـ state بتتمسح من غير أي error). القاعدتين: hooks في أعلى مستوى من الـ component أو custom hook بس (مش جوه if أو loop أو بعد early return أو في دالة عادية)، ومن components أو custom hooks بس. الاستثناء الوحيد [[use()]] في React 19، ينفع جوه if. والـ linter [[react-hooks/rules-of-hooks]] بيمسك ده.`,
-          example: R`function Profile({ userId }: { userId?: string }) {
-  if (!userId) return <p>Sign in</p>
-  const [tab, setTab] = useState('info')
-  return <Tabs value={tab} onChange={setTab} />
-}
-function ProfileFixed({ userId }: { userId?: string }) {
-  const [tab, setTab] = useState('info')
-  if (!userId) return <p>Sign in</p>
-  return <Tabs value={tab} onChange={setTab} />
+          learn: R`React بتعرف كل [[useState]] بترتيبه مش باسمه، وده السبب ورا القاعدتين. وتعرف الرسايل الأربعة اللي بتطلع لما تكسرهم، وتصلّح «Invalid hook call» حتى لو كودك سليم.`,
+          out: R`شاشة بتبدّل بين حالتين من غير ما state تروح للمكان الغلط، والـ lint ساكت.`,
+          pre: [{ to: "react/useState", why: R`كل نسخة ليها ذاكرة برّه الدالة` }, { to: "react/conditional rendering", why: R`الـ [[if]] قبل الـ [[return]]` }],
+          desc: R`Hook يعني دالة من React اسمها بيبدأ بـ [[use]]، زي [[useState]]. وليها قاعدتين: تتنادى في **أول الـ component** (مش جوه [[if]] ولا loop ولا بعد [[return]])، ومن **component أو hook** بس. مش ذوق: React بتحفظ القيم بالترتيب، ولو الترتيب اتغير القيم بتتلخبط. هنا هتشوف اللخبطة بعينك.`,
+          example: R`import { useState } from 'react'
+
+export default function Profile({ userId }: { userId: string | null }) {
+  const [tab, setTab] = useState('حجوزاتي')
+  if (!userId) return <p>ادخل الأول</p>
+  return (
+    <section>
+      <h3>{tab}</h3>
+      <button onClick={() => setTab('فواتيري')}>فواتيري</button>
+    </section>
+  )
 }`,
-          try: R`ارسم [[Profile]] بـ userId ودوس الـ tab، وبعدين غيّر userId لـ undefined، وبعدين رجّعه (بزرار في الأب): الـ tab فضل زي ما هو؟ بعدين زوّد [[useState]] تاني فوق الـ [[if]] وكرر، واقرا الـ error. بعدين اكتب نفس المثال بـ [[useQuery]] جوه [[ids.map]] واعرف ليه [[useQueries]] موجودة.`,
+          try: R`في صندوق قسم ٢، انقل سطر [[useState]] التاني لفوق الـ [[if]]، وبعدين اعمل نفس الخطوات. الاسم والملحوظة فضلوا؟`,
           flag: "script",
           deep: {
-            why: "بيختبر إنك فاهم إزاي الـ hooks شغالة من جوه، مش حافظ القاعدة وخلاص.",
-            how: R`React بتحفظ لكل component (fiber) linked list من الـ hooks. في كل render بتمشي عليها بالترتيب مع كل نداء. عشان كده الاسم مش مهم والترتيب هو كل حاجة. الـ custom hooks مجرد دوال بتنادي hooks، فالنداءات جواها بتتحسب في ترتيب الـ component اللي ناداها. و [[use(promise)]] و [[use(Context)]] مختلفين لأنهم مش بيحفظوا state في الخانات دي. و React Compiler بيعتمد على القواعد دي عشان يعرف يحلل الكود.`,
-            when: R`«ليه hooks ليها قواعد؟»، و «إزاي React بتعرف أنهي state لأنهي useState؟»، و «ينفع hook جوه loop لو عدد اللفات ثابت؟» (تقنيًا بيشتغل، بس القاعدة ممنوع والـ linter هيرفض، واستخدم useQueries أو component لكل عنصر)، و «اكتب useDebounce» (درس custom hook).`,
-            mistakes: R`«عشان React قالت كده». و hook بعد early return. و [[use]] في أول اسم دالة مفيهاش hooks، أو العكس دالة فيها hooks من غير use فالـ linter ميفحصهاش.`
+            why: R`كان ممكن React تطلب منك اسم لكل قيمة، زي [[useState('name', 'سلمى')]]. كانوا هيتخبطوا أول ما hook يستخدم hook تاني بنفس الاسم. الترتيب بيحلها من غير أسامي، والتمن قاعدة واحدة: متغيّرش الترتيب.`,
+            how: R`لكل component على الشاشة React ماسكة قايمة خانات. مع كل رسمة بتبدأ من الأولى، وكل نداء hook بياخد اللي بعدها. الاسم اللي انت كاتبه في [[const [name, …] ]] مبيوصلهاش.`,
+            when: R`القاعدة على كل hook: بتاعة React، ومن المكتبات، واللي هتكتبها انت. والاستثناء [[use]] (هتقابلها بعدين): ينفع في شرط وفي loop، بس مش جوه [[try/catch]].`,
+            mistakes: R`[[if (…) return]] وبعدها [[useState]] (قسم ٢). و state مختلفة في كل فرع من [[if]] (المشكلة فوق): دي أخطرهم لأنها ساكتة. وتسكّت القاعدة بتعليق [[eslint-disable]]، فتكتشفها من زبون.`
           },
-          teach: R`## الفكرة: React بتعرف الـ hooks بترتيبهم
+          teach: R`## المشكلة: لون الصبغة «ألم في الضرس»
 
-المثال component-ين بيعملوا نفس الحاجة: لو مفيش [[userId]] اكتب «Sign in»، وإلا اعرض tabs. الأول فيه [[useState]] **بعد** [[return]] بدري، والتاني قبله. جربناهم في Vite + React 19.3 في Chrome headless، بزرار في الأب بيقلب [[userId]] بين [[u1]] و [[undefined]]، والـ lint بـ oxlint 1.87.
+فورم بيسأل سؤال مختلف حسب المكان. كل فرع من الـ [[if]] فيه [[useState]] بتاعه. **توقّع:** لما تدوس «عيادة / صالون»، خانة اللون هيبقى فيها إيه؟
 
----
+~~~react 130 دوس الزرار App.jsx
+import { useState } from 'react'
 
-## ١. React بتحفظ الـ state فين؟
+function Question({ kind }) {
+  if (kind === 'clinic') {
+    const [symptom, setSymptom] = useState('ألم في الضرس')
+    return <p>الشكوى: <input value={symptom} onChange={e => setSymptom(e.target.value)} /></p>
+  } else {
+    const [color, setColor] = useState('بني')
+    return <p>لون الصبغة: <input value={color} onChange={e => setColor(e.target.value)} /></p>
+  }
+}
 
-كل component على الشاشة ليه list من الخانات (في الـ fiber بتاعه). أول hook يتنادى ياخد الخانة ١، التاني الخانة ٢، وهكذا. React **مبتعرفش الاسم** ([[tab]] ولا [[theme]])، بتعرف الترتيب بس. فلازم نفس الـ hooks تتنادى بنفس الترتيب في كل render.
-
----
-
-## ٢. الأول: الغلط
-
-~~~text المثال
-function Profile({ userId }: { userId?: string }) {
-  if (!userId) return <p>Sign in</p>
-  const [tab, setTab] = useState('info')
-  return <Tabs value={tab} onChange={setTab} />
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  return (
+    <main>
+      <Question kind={kind} />
+      <button onClick={() => setKind(kind === 'clinic' ? 'salon' : 'clinic')}>عيادة / صالون</button>
+    </main>
+  )
 }
 ~~~
 
-- [[userId?: string]]: الـ [[?]] معناها اختياري، ممكن تبقى [[undefined]].
-- [[if (!userId) return ...]]: early return. لو مفيش user الدالة بتخلص هنا، و [[useState]] **مبيتناداش**. يعني مرة hook واحد ومرة صفر.
-
-الـ linter مسكها قبل التشغيل:
-
-~~~text الناتج (oxlint)
-error react-hooks(rules-of-hooks): React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. help: Move the Hook call before the condition, or call it unconditionally and branch inside the Hook/effect instead.
-~~~
-
-وفي المتصفح: دوسنا الـ tab فبقى [[orders]]، وبعدين قلبنا [[userId]] لـ [[undefined]] ورجعناه:
-
-~~~text الناتج (Chrome)
-info  ->  orders  ->  Sign in  ->  info
-~~~
-
-مفيش error، بس الـ tab رجع [[info]]: الـ state اتمسحت من غير ما حد يقولك. ليه مفيش error هنا؟ لأن الـ render اللي فيه «Sign in» منادش ولا hook، فـ React اعتبرت إن الـ component ملوش state، ولما رجع عمل الـ [[useState]] كأنه أول مرة.
-
-### ولو فيه hook قبل الـ return؟
-
-زوّدنا [[const [theme] = useState('light')]] في أول الـ component (قبل الـ [[if]]):
-
-~~~text الناتج (Chrome)
-من u1 لـ undefined:   Rendered fewer hooks than expected. This may be caused by an accidental early return statement.
-من undefined لـ u1:   Rendered more hooks than during the previous render.
-~~~
-
-هنا React لاحظت إن عدد الـ hooks اتغير ورمت error (الصفحة وقعت لولا الـ ErrorBoundary). يعني الكسر ساعات بيعمل crash وساعات بيمسح state بهدوء، والاتنين bug.
-
-## ٣. التاني: الصح
-
-~~~text المثال
-function ProfileFixed({ userId }: { userId?: string }) {
-  const [tab, setTab] = useState('info')
-  if (!userId) return <p>Sign in</p>
-  return <Tabs value={tab} onChange={setTab} />
-}
-~~~
-
-الـ [[useState]] فوق قبل أي شرط، فبيتنادى كل render. الشرط بيأثر على اللي بيترسم بس.
-
-~~~text الناتج (Chrome)
-info  ->  orders  ->  Sign in  ->  orders
-~~~
-
-الـ tab فضل [[orders]] بعد ما الـ user راح ورجع، لأن الخانة ١ فضلت موجودة طول الوقت.
+[[color]] قيمتها «ألم في الضرس». متغير تاني، وسطر تاني، وقيمة ابتدائية تانية، ومفيش أي رسالة في الـ Console.
 
 ---
 
-## ٤. القاعدتين
+## ١. React بتعرف القيمة بترتيبها
 
-| القاعدة | يعني |
+لكل component على الشاشة React ماسكة **صف خانات**. أول hook بيتنادى بياخد الأولى، والتاني التانية:
+
+| | الخانة الأولى |
 |---|---|
-| الـ hooks في أعلى مستوى بس | مش جوه [[if]] أو loop أو بعد [[return]] أو جوه دالة عادية جوه الـ component |
-| من components أو custom hooks بس | مش من دالة JavaScript عادية. والـ custom hook اسمه بيبدأ بـ [[use]] عشان الـ linter يفحصه |
+| أول رسمة (عيادة) | [[useState('ألم في الضرس')]]: الخانة فاضية، فاتحفظت |
+| بعد الضغطة (صالون) | [[useState('بني')]]: الخانة مليانة، فرجّعت اللي فيها |
 
-والاستثناء الوحيد [[use()]] في React 19 (لـ promise أو Context)، ينفع جوه [[if]] لأنه مش بيحجز خانة state. وعدد متغير من الـ queries؟ [[ids.map(id => useQuery(...))]] بيكسر نفس القاعدة لما عدد الـ ids يتغير، و [[useQueries]] hook واحد بياخد array، فعدد الـ hooks ثابت.
+[[color]] و [[symptom]] أسامي عندك انت. اللي React شايفاه «أول hook في الـ component»، فادّته أول خانة. عشان كده لازم **نفس الـ hooks، بنفس الترتيب، في كل رسمة**.
+
+### I need different state for different scenarios
+
+عايز قيمة مختلفة لكل حالة؟ الشرط يدخل **جوه** القوسين، والـ hook نفسه يفضل ثابت:
+
+~~~jsx
+const [answer, setAnswer] = useState(kind === 'clinic' ? 'ألم في الضرس' : 'بني')
+~~~
+
+ده حل وثائق React، وبيكفي لو [[kind]] ثابت طول عمر الـ component: القيمة الابتدائية بتتقري مرة. لو بيتغير زي عندنا، اكتب الاتنين [[useState]] فوق، أو الأنضف: [[ClinicQuestion]] و [[SalonQuestion]]، كل واحد بـ state بتاعه، والأب يختار.
+
+---
+
+## ٢. لما العدد نفسه يتغير
+
+هنا الـ hook التاني بعد [[return]] بدري. اكتب في الخانتين، ودوس:
+
+~~~react 170 دوس «اخرج» App.jsx
+import { useState } from 'react'
+
+function Booking({ isOut }) {
+  const [name, setName] = useState('سلمى')
+  if (isOut) return <p>خرجت. اسمك كان {name}</p>
+  const [note, setNote] = useState('')
+  return (
+    <p>
+      <input value={name} onChange={e => setName(e.target.value)} />{' '}
+      <input value={note} onChange={e => setNote(e.target.value)} placeholder="ملحوظة" />
+    </p>
+  )
+}
+
+export default function App() {
+  const [isOut, setIsOut] = useState(false)
+  return (
+    <main>
+      <Booking isOut={isOut} />
+      <button onClick={() => setIsOut(!isOut)}>اخرج / ادخل</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+Error: Rendered fewer hooks than expected. This may be caused by an accidental early return statement.
+~~~
+
+كانوا اتنين وبقوا واحد، فـ React وقفت بدل ما تلخبط. وفي العكس (يبدأ خارج وبعدين يدخل) الرسالة [[Rendered more hooks than during the previous render.]]
+
+**وفيه حالة أسوأ:** لو مفيش **ولا** hook قبل الـ [[return]]، مفيش رسالة خالص. جربناها: التاب كان «فواتيري»، وبعد خروج ودخول رجع «حجوزاتي». الذاكرة اتمسحت في صمت.
+
+التصليح واحد: كل الـ hooks فوق، وبعدهم الشروط.
+
+---
+
+## ٣. القاعدتين، وكل اللي بيكسرهم
+
+### [[rules-of-hooks]]: اللي بيمسكها قبلك
+
+شغّلنا القاعدة دي من [[eslint-plugin-react-hooks]] 7.1.1 على كل شكل:
+
+| الشكل | الـ lint قال |
+|---|---|
+| جوه [[if]] أو [[? :]] أو [[&&]]، أو بعد [[return]] | [[is called conditionally]] |
+| جوه loop | [[may be executed more than once]] |
+| في دالة مكتوبة جوه [[onClick={() => …}]] أو جوه hook تاني | [[cannot be called inside a callback]] |
+| في دالة [[async]] | [[cannot be called in an async function]] |
+| في class component | [[cannot be called in a class component]] |
+| برّه أي دالة، على مستوى الملف | [[cannot be called at the top level]] |
+| في دالة ليها اسم عادي، زي [[handleClick]] أو [[helper]] | [[neither a React function component nor a custom React Hook function]] |
+| [[use]] جوه [[try/catch]] | [[cannot be called in a try/catch block]] |
+| [[useState]] جوه [[try/catch]] | **ولا حاجة** |
+
+آخر سطر مهم: وثائق React بتمنع أي hook جوه [[try]] أو [[catch]] أو [[finally]]، والنسخة دي من الـ lint مسكت [[use]] بس. القاعدة أوسع من الأداة.
+
+والسطر بتاع الدالة اللي ليها اسم بيشرح الأسامي: الـ lint بيعرف الـ component من **أول حرف كبير**، والـ hook من **[[use]] في الأول**. اسم غلط يعني فحص غلط.
+
+---
+
+## ٤. Invalid hook call
+
+~~~text الـ Console
+Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+1. You might have mismatching versions of React and the renderer (such as React DOM)
+2. You might be breaking the Rules of Hooks
+3. You might have more than one copy of React in the same app
+~~~
+
+وغالبًا تحتها [[Cannot read properties of null (reading 'useState')]]. معناها: hook اتنادى و React مش بترسم component دلوقتي. الرسالة نفسها فيها التلات أسباب، ابدأ بالتاني لأنه الأشهر:
+
+- **كسرت القاعدة:** hook في دالة ضغطة أو على مستوى الملف. الـ lint بيقولك السطر.
+- **[[react]] و [[react-dom]] مش نفس النسخة:** [[npm ls react react-dom]]. من React 19 دي ليها رسالة لوحدها: [[Incompatible React versions]]، وتحتها الرقمين.
+- **نسختين React في المشروع:** كودك سليم والرسالة طالعة. دي اللي بتجنن.
+
+### جرّبناها: مكتبة جايبة React معاها
+
+عملنا باكدج صغيرة [[queue-badge]] كاتبة [[react]] في [[dependencies]] بنسخة تانية، وسطّبناها في مشروع Vite. الصفحة فضيت بالرسالة دي، والدليل:
+
+~~~text npm ls react
++-- queue-badge@1.0.0
+| $__bt-- react@19.2.0
++-- react-dom@19.3.1
+| $__bt-- react@19.3.1 deduped
+$__bt-- react@19.3.1
+~~~
+
+سطرين [[react]] من غير [[deduped]] = نسختين. [[react-dom]] بترسم بنسخة، والمكتبة بتنادي [[useState]] من التانية اللي مش بترسم حاجة. الحل عند صاحب المكتبة: ينقل [[react]] لـ [[peerDependencies]] («استخدم اللي عند المشروع»). ولحد ما يعملها، السطر ده في [[vite.config.ts]] رجّع الصفحة عندنا:
+
+~~~ts vite.config.ts
+resolve: { dedupe: ['react'] },
+~~~
+
+(وثائق React بتذكر كمان Yarn resolutions، وربط النسختين بـ [[npm link]] لو المكتبة عندك على الجهاز. دول مجربناهمش.)
 
 ---
 
 ## الخلاصة
 
-- React بتربط كل hook بخانة حسب ترتيب النداء، مش الاسم.
-- hook بعد early return = الترتيب بيتغير: يا إما error «Rendered fewer/more hooks»، يا إما الـ state بتتمسح من غير صوت.
-- كل الـ hooks فوق، والشروط بعدها.
-- [[react-hooks/rules-of-hooks]] بيمسكها قبل ما تشغّل.`,
+| القاعدة | يعني |
+|---|---|
+| أول الـ component بس | قبل أي [[if]] فيها [[return]]، ومش جوه شرط ولا loop ولا دالة ولا [[try]] |
+| من component أو hook بس | مش من دالة عادية ولا class ولا مستوى الملف |
+| شرط على القيمة | جوه القوسين: [[useState(a ? 1 : 2)]] |
+| [[Rendered fewer / more hooks]] | فيه [[return]] أو شرط قبل hook |
+| [[Invalid hook call]] | القاعدة اتكسرت، أو [[npm ls react]] فيها نسختين |
+
+---
+
+## للرجوع: إعدادات القاعدة
+
+### [[additionalEffectHooks]]
+
+لما توصل لوحدة الـ effects وتكتب hook بيلف [[useEffect]]، تقدر تقول للقاعدة تعامله زيه. من وثائق القاعدة (متاح من 6.1.1)، وبيتكتب مرة ويمشي على [[rules-of-hooks]] و [[exhaustive-deps]]:
+
+~~~js eslint.config.js
+settings: {
+  'react-hooks': { additionalEffectHooks: '(useMyEffect|useCustomEffect)' },
+},
+~~~`,
           lines: [
-            R`component فيه early return (بيرجع بدري قبل آخره)، وده مثال على الغلطة اللي بتكسر قواعد الـ hooks.`,
-            R`لو مفيش [[userId]] الـ component بيرجّع رسالة ويخلص هنا، فأي سطر تحته مش بيتنفّذ في الـ render ده.`,
-            R`الـ [[useState]] ده بيتنادى في الـ renders اللي فيها [[userId]] بس. React بيفتكر الـ hooks بترتيب ندائها (أول hook، تاني hook...) مش بأسمائها، فلو العدد اتغير بين render والتاني بيلخبط الـ state أو يرمي «Rendered more hooks than during the previous render». والـ linter ([[react-hooks/rules-of-hooks]]) بيمسكها.`,
-            R`بيرسم التابات بالـ state. السطر نفسه سليم؛ المشكلة إنه بيعتمد على [[useState]] اللي مش بيتنادى كل مرة.`,
-            R`قفلة [[Profile]].`,
-            R`النسخة الصح: نفس الـ component بنفس السلوك للمستخدم، بس الـ hooks بتتنادى كل مرة.`,
-            R`الـ [[useState]] في أول الـ component قبل أي [[return]] أو [[if]]، فبيتنادى في كل render بنفس الترتيب. حتى في الـ render اللي هيرجع فيه بدري، الـ hook اتنادى ومحدش اتضرر.`,
-            R`الشرط بييجي بعد كل الـ hooks: الـ early return هنا آمن لأن مفيش hooks بعده.`,
-            R`بيرسم التابات بالـ state زي الأول؛ [[value]] التاب الحالي و [[onChange={setTab}]] بنبعت الدالة نفسها (من غير ما ننادي عليها) فالتابات تغيّر الـ state لما المستخدم يدوس.`,
-            R`قفلة [[ProfileFixed]].`,
+            R`الـ hook.`,
+            R`[[userId]] نص، أو [[null]] لو محدش داخل.`,
+            R`الذاكرة الأول، في كل رسمة.`,
+            R`الشرط بعدها: الـ hook اتنادى خلاص.`,
+            R`شكل اللي داخل.`,
+            R`الإطار.`,
+            R`التاب الحالي.`,
+            R`بيغيّر التاب.`,
+            R`قفلة الإطار.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
           ],
-          sol: R`في المثال زي ما هو: غيّر الـ tab لـ orders، وخلّي userId undefined (يظهر «Sign in»)، ورجّعه: مفيش error، بس الـ tab رجع info. الـ render اللي فيه «Sign in» منادش ولا hook، فـ React اعتبرت الـ component ملوش state وعملت الـ useState من الأول. ولو فيه hook تاني قبل الـ if (زي [[const [theme] = useState('light')]])، React بترمي «Rendered fewer hooks than expected. This may be caused by an accidental early return statement.» وهو بيختفي، و «Rendered more hooks than during the previous render.» وهو بيرجع (متجرّب في Chrome بـ React 19.3). و ProfileFixed بيحتفظ بـ orders. و [[ids.map(id => useQuery(...))]] بيكسر نفس القاعدة لما عدد الـ ids يتغير، و [[useQueries]] hook واحد بياخد array، فالعدد بتاع الـ hooks ثابت مهما كان عدد الـ queries.`
+          practice: [
+            { lvl: "سريع", t: R`**صنّف:** أنهي سليم وأنهي لأ؟ وللغلط قول الـ lint هيقول إيه. (من قسم ٣)
+
+~~~jsx
+// ١
+function A({ list }) { const [open, setOpen] = useState(list.length > 0); return <p>{open}</p> }
+// ٢
+function B({ list }) { if (list.length === 0) return null; const [open] = useState(true); return <p>{open}</p> }
+// ٣
+function C() { const label = getLabel(); const [n] = useState(0); return <p>{label}{n}</p> }
+// ٤
+function getLabel() { const [lang] = useState('ar'); return lang }
+// ٥
+function D() { function handle() { const [x] = useState(0) } return <button onClick={handle}>x</button> }
+~~~`,
+              done: R`٥ أحكام، والغلط منهم ٣.`,
+              sol: R`~~~text
+١ سليم      الشرط جوه القوسين، والـ hook ثابت
+٢ غلط       is called conditionally ... after an early return?
+٣ سليم      نداء دالة عادية قبله مش مشكلة، المهم مفيش return ولا شرط
+٤ غلط       is called in function "getLabel" that is neither a React function component nor a custom React Hook function
+٥ غلط       is called in function "handle" that is neither a React function component nor a custom React Hook function
+~~~
+
+- **٣ و ٤ مع بعض:** [[C]] شكلها سليم، بس بتنادي [[getLabel]] اللي جواها hook. التصليح إن اسمها يبقى [[useLabel]]: دلوقتي هي hook، والـ lint بيفحصها وبيفحص اللي بيناديها.
+- **الخطأ الشائع في ٢:** «بس القايمة عمرها ما بتبقى فاضية». لحد أول فرع جديد.` },
+            { lvl: "تطبيق", t: R`**صلّح:** فورم رأي. أول ما تبعت الصفحة بتقع بـ [[Rendered fewer hooks than expected]]. (من قسم ٢)`,
+              done: R`بعد الإرسال «شكرًا»، و«رأي تاني» بيرجّع الفورم والكلام القديم لسه فيه.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [isSent, setIsSent] = useState(false)
+  if (isSent) {
+    return (
+      <main>
+        <h3>شكرًا</h3>
+        <button id="again" onClick={() => setIsSent(false)}>رأي تاني</button>
+      </main>
+    )
+  }
+  const [message, setMessage] = useState('')
+  return (
+    <main>
+      <input value={message} onChange={e => setMessage(e.target.value)} />{' '}
+      <button id="send" onClick={() => setIsSent(true)}>ابعت</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`تكتب وتبعت: «شكرًا»، والصفحة مبتقعش`, run: R`await type('input', 'حلو'); await click('#send'); return text('h3').includes('شكرًا')` },
+                  { say: R`«رأي تاني» بيرجّع الفورم`, run: R`await click('#send'); await click('#again'); return !!$('input') && !!$('#send')` },
+                  { say: R`والكلام اللي اتكتب لسه موجود`, run: R`await type('input', 'حلو'); await click('#send'); await click('#again'); return $('input').value === 'حلو'` }
+                ],
+                bad: [
+                  { why: "state واحدة للكلام وللإرسال: الكلام بيضيع", code: R`import { useState } from 'react'
+export default function App() {
+  const [message, setMessage] = useState('')
+  if (message === 'sent') return <main><h3>شكرًا</h3><button id="again" onClick={() => setMessage('')}>رأي تاني</button></main>
+  return <main><input value={message} onChange={e => setMessage(e.target.value)} /><button id="send" onClick={() => setMessage('sent')}>ابعت</button></main>
+}` },
+                  { why: "الفورم اتنقل لـ component لوحده بالـ state بتاعته: الكلام بيروح معاه", code: R`import { useState } from 'react'
+function Form({ onSend }) {
+  const [message, setMessage] = useState('')
+  return <main><input value={message} onChange={e => setMessage(e.target.value)} /><button id="send" onClick={onSend}>ابعت</button></main>
+}
+export default function App() {
+  const [isSent, setIsSent] = useState(false)
+  if (isSent) return <main><h3>شكرًا</h3><button id="again" onClick={() => setIsSent(false)}>رأي تاني</button></main>
+  return <Form onSend={() => setIsSent(true)} />
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [isSent, setIsSent] = useState(false)
+  return <main>{isSent ? <><h3>شكرًا</h3><button id="again" onClick={() => setIsSent(false)}>رأي تاني</button></> : <><input value={message} onChange={e => setMessage(e.target.value)} /><button id="send" onClick={() => setIsSent(true)}>ابعت</button></>}</main>
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [isSent, setIsSent] = useState(false)
+  const [message, setMessage] = useState('')
+
+  if (isSent) {
+    return (
+      <main>
+        <h3>شكرًا</h3>
+        <button id="again" onClick={() => setIsSent(false)}>رأي تاني</button>
+      </main>
+    )
+  }
+  return (
+    <main>
+      <input value={message} onChange={e => setMessage(e.target.value)} />{' '}
+      <button id="send" onClick={() => setIsSent(true)}>ابعت</button>
+    </main>
+  )
+}
+~~~
+
+- سطر واحد اتنقل. [[message]] بيتنادى حتى في شاشة الشكر، وده اللي بيخلّي الكلام يفضل.
+- لو نقلت الفورم لـ component لوحده، الرسالة بتختفي بس الكلام كمان: الـ component بيتشال من الشاشة وذاكرته معاه. ده سليم لو **عايز** الفورم يفضى.` },
+            { lvl: "تطبيق", t: R`**سؤال لكل مكان:** نفس مشكلة أول الدرس، والمطلوب المرة دي إن كل مكان يفتكر إجابته: تكتب شكوى، وتروح الصالون، وترجع تلاقيها. (من قسم ١)`,
+              done: R`خانة الصالون بتبدأ «بني»، والشكوى اللي كتبتها مستنياك.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  let field
+  if (kind === 'clinic') {
+    const [symptom, setSymptom] = useState('صداع')
+    field = <input value={symptom} onChange={e => setSymptom(e.target.value)} />
+  } else {
+    const [color, setColor] = useState('بني')
+    field = <input value={color} onChange={e => setColor(e.target.value)} />
+  }
+  return (
+    <main>
+      <p>{kind === 'clinic' ? 'الشكوى' : 'لون الصبغة'}: {field}</p>
+      <button onClick={() => setKind(kind === 'clinic' ? 'salon' : 'clinic')}>بدّل</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`العيادة بتبدأ «صداع»، والصالون «بني»`, run: R`if ($('input').value !== 'صداع') return false; await click('button'); return $('input').value === 'بني'` },
+                  { say: R`الشكوى بتفضل بعد ما تروح وترجع`, run: R`await type('input', 'ألم'); await click('button'); await click('button'); return $('input').value === 'ألم'` },
+                  { say: R`واللون كمان، ومن غير ما يدخلوا في بعض`, run: R`await type('input', 'ألم'); await click('button'); await type('input', 'أحمر'); await click('button'); if ($('input').value !== 'ألم') return false; await click('button'); return $('input').value === 'أحمر'` }
+                ],
+                bad: [
+                  { why: "شرط جوه القوسين: القيمة الابتدائية بتتقري مرة", code: R`import { useState } from 'react'
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  const [answer, setAnswer] = useState(kind === 'clinic' ? 'صداع' : 'بني')
+  return <main><p><input value={answer} onChange={e => setAnswer(e.target.value)} /></p><button onClick={() => setKind(kind === 'clinic' ? 'salon' : 'clinic')}>بدّل</button></main>
+}` },
+                  { why: "الإجابة بترجع لأولها مع كل تبديل", code: R`import { useState } from 'react'
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  const [answer, setAnswer] = useState('صداع')
+  function handleSwitch() {
+    const next = kind === 'clinic' ? 'salon' : 'clinic'
+    setKind(next)
+    setAnswer(next === 'clinic' ? 'صداع' : 'بني')
+  }
+  return <main><p><input value={answer} onChange={e => setAnswer(e.target.value)} /></p><button onClick={handleSwitch}>بدّل</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  const clinic = useState('صداع')
+  const salon = useState('بني')
+  const [value, setValue] = kind === 'clinic' ? clinic : salon
+  return <main><p><input value={value} onChange={e => setValue(e.target.value)} /></p><button onClick={() => setKind(kind === 'clinic' ? 'salon' : 'clinic')}>بدّل</button></main>
+}`] },
+              sol: R`~~~react 130 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  const [symptom, setSymptom] = useState('صداع')
+  const [color, setColor] = useState('بني')
+  const isClinic = kind === 'clinic'
+
+  return (
+    <main>
+      {isClinic
+        ? <p>الشكوى: <input value={symptom} onChange={e => setSymptom(e.target.value)} /></p>
+        : <p>لون الصبغة: <input value={color} onChange={e => setColor(e.target.value)} /></p>}
+      <button onClick={() => setKind(isClinic ? 'salon' : 'clinic')}>بدّل</button>
+    </main>
+  )
+}
+~~~
+
+- ٣ خانات ثابتة في كل رسمة، والشرط بيختار **اللي يتعرض** بس.
+- [[useState(kind === 'clinic' ? … : …)]] مش بيحلها هنا: بتتقري أول رسمة، و [[kind]] بيتغير بعدها.` },
+            { lvl: "تطبيق", t: R`**مين الجاني؟** صفحة بتقع بـ [[Invalid hook call]]، والـ lint نضيف، وده ناتج [[npm ls react]]. مين السبب؟ وإيه الدليل؟ وتعمل إيه النهارده، وإيه الحل الصح؟ (من قسم ٤)
+
+~~~text npm ls react
+clinic-app@0.0.0
++-- react-dom@19.3.1
+| $__bt-- react@19.3.1 deduped
++-- react@19.3.1
++-- pretty-dates@2.1.0
+| $__bt-- react@19.3.1 deduped
+$__bt-- star-rating@0.4.0
+  $__bt-- react@19.1.0
+~~~`,
+              done: R`اسم الباكدج، والسطر الدليل، وخطوتين.`,
+              sol: R`~~~text
+الجاني:     star-rating
+الدليل:     react@19.1.0 تحتها، ومن غير deduped: نسخة تانية في node_modules/star-rating/node_modules/react
+النهارده:   resolve: { dedupe: ['react'] } في vite.config.ts، وتجرّب النجوم تاني
+الصح:       نسخة أحدث من star-rating، أو issue لصاحبها ينقل react من dependencies لـ peerDependencies
+~~~
+
+- [[deduped]] معناها «نفس النسخة اللي فوق»، فـ [[pretty-dates]] بريئة رغم إن اسم [[react]] مكتوب تحتها.
+- [[dedupe]] بيجبر المكتبة تستخدم نسختك. لو كانت محتاجة نسخة مختلفة فعلًا ممكن تقع في حتة تانية، فجرّبها كلها.
+- الـ lint بيفحص **كودك**، والمشكلة هنا في الباكدجات، فطبيعي إنه ساكت.` }
+          ],
+          sol: R`آه، الاتنين بيفضلوا: تكتب ملحوظة وتخرج وتدخل فتلاقيها، والرسالة مبتطلعش. عدد الـ hooks بقى اتنين في كل رسمة، والـ [[if]] بقت بتقرر اللي **يترسم** بس.`,
+          ref: [{ t: "React: Rules of Hooks", url: "https://react.dev/reference/rules/rules-of-hooks" }, { t: "React: react-hooks/rules-of-hooks", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/rules-of-hooks" }, { t: "React: Invalid hook call warning", url: "https://react.dev/warnings/invalid-hook-call-warning" }]
         },
         {
           cmd: "key",
