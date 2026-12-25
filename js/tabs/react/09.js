@@ -464,7 +464,11 @@ body { margin: 0; background: #fff; }
 .total { font-size: 20px; font-weight: 800; }
 ~~~
 
-**الاختبارات** (محتاجة Vitest بس، زي درس «Vitest + Testing Library»):
+**الاختبارات.** القواعد دوال، فـ Vitest لوحدها كفاية، من غير [[jsdom]] ولا إعدادات:
+
+~~~powershell
+npm install -D vitest
+~~~
 
 ~~~ts src/cart.test.ts
 import { expect, test } from 'vitest'
@@ -525,8 +529,15 @@ test('إضافة بعد المسح بتلغي التراجع', () => {
 })
 ~~~
 
+~~~powershell
+npx vitest run
+~~~
+
+لازم تشوف [[6 passed]].
+
 **ليه كده:**
 
+- **الأنواع في [[contexts.ts]]:** [[createContext<Cart | null>(null)]] يعني «سلة، أو مفيش provider فوقي»، و [[useCart]] بترمي في التانية. و [[Dispatch<Action>]] نوع دالة بتاخد [[Action]] ومبترجّعش حاجة، زي اللي [[useReducer]] بترجّعها.
 - **[[actions.reduce(cartReducer, emptyCart)]]:** الـ reducer دالة، فالاختبار بيبعت أحداث ويبص على النتيجة. من غير صفحة ولا دوسات.
 - **[[removed]] و [[message]] جوه الـ state:** بيتغيروا مع الأحداث، ولازم يتفضّوا مع اللي بعدها. لو كل واحدة [[useState]] لوحدها، واحد من الأزرار هينسى.
 - **[[minutesOf]] و [[totalOf]] بيتحسبوا.** الـ reducer بيستخدم نفس [[minutesOf]] اللي الشاشة بتعرضها، فمستحيل يختلفوا.
@@ -691,7 +702,7 @@ body { margin: 0; background: #fff; }
 .preview p { margin: 8px 0; }
 ~~~
 
-**الاختبارات** (محتاجة Vitest، زي مشروع السلة):
+**الاختبارات.** [[npm install -D vitest]] زي مشروع السلة، وبعدها الملف ده:
 
 ~~~ts src/settings.test.ts
 import { expect, test } from 'vitest'
@@ -714,6 +725,8 @@ test.each([
 })
 ~~~
 
+شغّلها بـ [[npx vitest run]]. لازم تشوف [[8 passed]].
+
 **ليه كده:**
 
 - **object واحد، ومفتاح واحد:** الأربع خانات بيتحفظوا ويتفحصوا سوا. و [[change({ size: 20 })]] بتغيّر اللي اتبعت بس.
@@ -727,7 +740,7 @@ test.each([
 **اتجرّب** في Chrome بتابين حقيقيين: الفرع والوضع والصوت والخط وصلوا للتاني، و [[clear()]] في واحد رجّع الأصلي في التاني. ٥ قيم بايظة ولا واحدة وقّعت الصفحة. و [[setItem]] بترمي: «مش هتتحفظ»، والصفحة شغالة. وخط 28 على عرض 320 من غير scroll.` },
         { lvl: "فكرة", dir: "mini-store", t: R`store صغير بتاعك`,
           what: R`[[createStore(first)]] بترجّع [[get]] و [[set]] و [[subscribe]]، و [[useStore(store, pick)]] بتاخد حتة من الـ state. ٣٠ سطر، من غير مكتبة ولا provider. وبعدها طابور عليه: العدد، وآخر نداء، وملحوظة. كل component يترسم لما **حتته** تتغير بس. من درس «useSyncExternalStore».`,
-          done: R`اكتب في الملحوظة وبص على الـ Console: ولا «رسمة» للعدد ولا لآخر نداء.`,
+          done: R`اكتب في الملحوظة وبص على الـ Console: ولا «رسمة» للعدد ولا لآخر نداء. (في مشروعك كل «رسمة» بتتكتب مرتين: StrictMode.)`,
           ext: R`زوّد [[reset()]]. أو جرّب [[useStore(queue, (q) => ({ last: q.last }))]]: هتقابل رسالة الدرس. مكتبة Zustand بتحلها بـ [[useShallow]]، وليها درس.`,
           sol: R`**الشكل النهائي.** اكتب في الملحوظة، ونادي، وتابع الـ Console:
 
@@ -1231,18 +1244,29 @@ case 'picked_service':
 const first = { waiting: 1, last: 20 }
 
 function hallReducer(hall, action) {
+  const { waiting, last } = hall
   switch (action.type) {
     case 'called':
-      return hall.waiting === 0 ? hall : { waiting: hall.waiting - 1, last: hall.last + 1 }
+      if (waiting === 0) return hall
+      return {
+        waiting: waiting - 1,
+        last: last + 1,
+      }
     case 'joined':
-      return { ...hall, waiting: hall.waiting + 1 }
+      return {
+        ...hall,
+        waiting: waiting + 1,
+      }
     case 'closed':
       return { ...hall, waiting: 0 }
   }
-  throw new Error('حدث مش معروف: ' + action.type)
+  throw new Error('حدث غلط: ' + action.type)
 }
 
-const events = ['called', 'called', 'joined', 'closed', 'joined']
+const events = [
+  'called', 'called', 'joined',
+  'closed', 'joined',
+]
 ~~~`,
               done: R`٥ سطور، وعلامة على واحد.`,
               sol: R`الصق ده تحت الكود، وشغّله بـ [[node]] أو في الـ Console:
@@ -5668,6 +5692,47 @@ export default function Checkout() {
     </main>
   )
 }` },
+                  { why: "شريط بـ [[setInterval]] بيقف عند ٩٠%", code: R`import { useEffect, useState } from 'react'
+
+const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
+
+function FakeBar() {
+  const [pct, setPct] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => setPct(p => Math.min(p + 10, 90)), 30)
+    return () => clearInterval(id)
+  }, [])
+
+  return <progress aria-label="تقدم الحجز" value={pct} max={100} />
+}
+
+export default function Checkout() {
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState('filling')
+
+  function handleSend() {
+    setStatus('sending')
+    setTimeout(() => setStatus('done'), 300)
+  }
+
+  if (status === 'done') return <p>اتحجز</p>
+
+  return (
+    <main>
+      <h3>{steps[step - 1]}</h3>
+      {status === 'sending'
+        ? <FakeBar />
+        : <progress aria-label="تقدم الحجز" value={step} max={steps.length} />}
+      <p>
+        <button disabled={step === 1 || status === 'sending'} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+        {step < steps.length
+          ? <button onClick={() => setStep(step + 1)}>التالي</button>
+          : <button disabled={status === 'sending'} onClick={handleSend}>احجز</button>}
+      </p>
+    </main>
+  )
+}` },
                   { why: "النسبة مئوية من غير [[max]]", code: R`import { useState } from 'react'
 
 const steps = ['الخدمة', 'الميعاد', 'الاسم', 'المراجعة']
@@ -7337,7 +7402,7 @@ useDebugValue(date, d => d.toLocaleTimeString())
 
 ### طلب البيانات في hook؟
 
-[[useData(url)]] فيه [[fetch]] و loading و error أحسن من نسخها، ولما تجيب مكتبة تبدّلها من مكان واحد. React نفسها ماشية ناحية قراية الـ promise وقت الرسم: درس «use(Promise)».`,
+[[useData(url)]] فيه [[fetch]] و loading و error أحسن من نسخها، ولما تجيب مكتبة تبدّلها من مكان واحد. الكاش وإعادة الطلب شغل المكتبة: درس «useQuery». و React نفسها بتقرا الـ promise وقت الرسم: درس «use(Promise)».`,
           lines: [
             R`هات الـ hooks الاتنين من React.`,
             R`الـ hook: القيمة اللي بتتغير بسرعة، والمدة.`,
@@ -7929,7 +7994,8 @@ export function useInterval(onTick, ms) {
                   { say: R`بيزيد كل ٦٠٠ms`, run: R`await wait(1500); return text('h3').includes('5')` },
                   { say: R`والكتابة مش بتوقّفه`, run: R`for (let i = 0; i < 7; i++) { await type('input', 'م'.repeat(i + 1)); await wait(200) } return /[45]/.test(text('h3'))` },
                   { say: R`الخطوة الجديدة بتشتغل`, run: R`await click('button'); await click('button'); await wait(750); return text('h3').includes('6')` },
-                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const si = window.setInterval, ci = window.clearInterval, open = new Set(); let made = 0; window.setInterval = (f, ms) => { const id = si(f, ms); if (ms === 200) { made++; open.add(id) } return id }; window.clearInterval = id => { open.delete(id); ci(id) }; try { const { useInterval: u } = exports('useInterval'); let n = 0; const T = () => { u(() => { n++ }, 200); return null }; const box = await render(el(T)), first = made; for (let i = 1; i < 5; i++) { await box.set({ i }); await wait(60) } await wait(250); const ok = made === first && open.size === 1 && n > 0; await box.unmount(); return ok && open.size === 0 } finally { window.setInterval = si; window.clearInterval = ci }` }
+                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const si = window.setInterval, ci = window.clearInterval, open = new Set(); let made = 0; window.setInterval = (f, ms) => { const id = si(f, ms); if (ms === 200) { made++; open.add(id) } return id }; window.clearInterval = id => { open.delete(id); ci(id) }; try { const { useInterval: u } = exports('useInterval'); let n = 0; const T = () => { u(() => { n++ }, 200); return null }; const box = await render(el(T)), first = made; for (let i = 1; i < 5; i++) { await box.set({ i }); await wait(60) } await wait(250); const ok = made === first && open.size === 1 && n > 0; await box.unmount(); return ok && open.size === 0 } finally { window.setInterval = si; window.clearInterval = ci }` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
                   { why: "شال الدالة من الـ array: بتشوف القديم", code: R`import { useState } from 'react'
@@ -7985,6 +8051,63 @@ export function useInterval(onTick, ms) {
 
   useEffect(() => {
     const id = setInterval(() => tick(), ms)
+  }, [ms])
+}` },
+                  { why: "[[useCallback]] في [[App.jsx]]، والـ hook زي ما هو", code: R`import { useCallback, useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(useCallback(() => setWaiting(waiting + step), [waiting, step]), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    const id = setInterval(onTick, ms)
+    return () => clearInterval(id)
+  }, [onTick, ms])
+}` },
+                  { why: "ref بيتكتب وقت الرسم", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useRef } from 'react'
+
+export function useInterval(onTick, ms) {
+  const latest = useRef(onTick)
+  latest.current = onTick
+
+  useEffect(() => {
+    const id = setInterval(() => latest.current(), ms)
+    return () => clearInterval(id)
   }, [ms])
 }` },
                   { why: "المدة برّه الـ array والدالة لسه جواها", code: R`import { useState } from 'react'
@@ -8115,7 +8238,8 @@ export function useInterval(onTick, ms) {
 | المحاولة | بيحصل إيه |
 |---|---|
 | تشيل [[onTick]] من الـ array | بيقف عند 4: الدالة الأولى شايفة [[waiting]] بـ 3 دايمًا |
-| [[useCallback]] في [[App.jsx]] | الدالة بتقرا [[waiting]]، فبتتغير برضه. وكل اللي بينادي لازم يفتكرها |
+| [[useCallback]] في [[App.jsx]] | الكتابة مبقتش بتوقّفه، بس «كل مرة» لسه بيبدأ الـ ٦٠٠ms من الأول. وكل اللي بينادي لازم يفتكرها |
+| [[latest.current = onTick]] وسط الـ hook | شغال، بس كتابة في ref وقت الرسم، والـ lint بيرفضها. اكتبها في effect |
 | [[useEffectEvent]] جوه الـ hook | الـ timer ثابت، والدالة آخر نسخة |` },
             { lvl: "تحدي", t: R`**بندوس، والسلة 0.** ٣ components بينادوا [[useCart()]]، والخدمة بتتضاف، ومفيش حاجة بتظهر فوق ولا في الإجمالي. اعرف السبب، وصلّحه في [[cart.jsx]] وسطر في [[App]]. الـ components التلاتة زي ما هم. (من قسم ٢)`,
               done: R`كشف وتنضيف: «السلة: 2» و«الإجمالي 750 جنيه».`,
@@ -8561,7 +8685,7 @@ const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
 
 ### التخزين مليان أو ممنوع
 
-[[setItem]] بترمي [[QuotaExceededError]] بعد حوالي ٥ مليون حرف للموقع كله. ولو المستخدم مانع التخزين، حتى قراية [[localStorage]] بترمي [[SecurityError]]. [[try]] حوالين الكتابة كمان: الصفحة تكمّل، والقيمة بس مبتتحفظش.
+[[setItem]] بترمي [[QuotaExceededError]] بعد حوالي ٥ مليون حرف للموقع كله. ولو التخزين ممنوع، حتى قراية [[localStorage]] بترمي [[SecurityError]]. (جربناها في [[<iframe sandbox>]]. والمستخدم اللي قافل التخزين من الإعدادات زيها، من الـ docs.) [[try]] حوالين الكتابة كمان: الصفحة تكمّل، والقيمة بس مبتتحفظش.
 
 ---
 
@@ -10932,6 +11056,41 @@ export function subscribe(listener) {
 import { finish, getVisits, subscribe } from './visits'
 
 export default function Desk() {
+  const visits = JSON.parse(useSyncExternalStore(subscribe, () => JSON.stringify(getVisits())))
+  const open = visits.filter(v => !v.isDone)
+
+  return (
+    <main>
+      <h3>فاضل {open.length} من {visits.length}</h3>
+      <ul>
+        {open.map(v => <li key={v.id}>{v.name} <button onClick={() => finish(v.id)}>خلص</button></li>)}
+      </ul>
+    </main>
+  )
+}
+//// visits.js
+let visits = [
+  { id: 1, name: 'سلمى', isDone: false },
+  { id: 2, name: 'كريم', isDone: true },
+  { id: 3, name: 'منى', isDone: false },
+]
+const listeners = new Set()
+
+export const getVisits = () => visits
+
+export function finish(id) {
+  visits = visits.map(v => (v.id === id ? { ...v, isDone: true } : v))
+  listeners.forEach(listener => listener())
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}`,
+                  R`import { useSyncExternalStore } from 'react'
+import { finish, getVisits, subscribe } from './visits'
+
+export default function Desk() {
   useSyncExternalStore(subscribe, () => getVisits().filter(v => v.isDone).length)
   const visits = getVisits()
   const open = visits.filter(v => !v.isDone)
@@ -11012,7 +11171,9 @@ export function subscribe(listener) {
 
 القاعدة: قيمة جديدة **لما** حاجة تتغير، ونفس القيمة **طول ما** مفيش.
 
-**الغلطة الشائعة:** تفك الـ loop بـ [[JSON.stringify]] في [[getSnapshot]]. بتشتغل، وبتحوّل كل القايمة لنص مع كل رسمة.` },
+**حل بيعدّي، بس غالي:** [[JSON.stringify]] في [[getSnapshot]]. نصّين زي بعض متساويين، فالـ loop بيقف. بس القايمة كلها بتتحوّل لنص مع كل رسمة وكل تبليغ.
+
+**الغلطة الشائعة:** تصلّح القراية وتسيب [[finish]] بتعدّل في القديم. الصفحة هتفتح، والزرار مش هيعمل حاجة.` },
             { lvl: "تطبيق", t: R`**الخط بيقفل ويفتح مع كل حرف.** [[useWaiting(branch)]] بيشترك في فرع. الكتابة في الملحوظة ملهاش علاقة بالفرع، وبص على الـ Console. صلّح [[useWaiting.js]] بس. (من قسم ٣)`,
               done: R`الكتابة: ولا سطر. «غيّر الفرع»: قفل القديم وفتح الجديد، والعدد 9.`,
               work: { react: true, h: 150, file: "App.jsx",
