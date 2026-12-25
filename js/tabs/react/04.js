@@ -1637,101 +1637,615 @@ export default function App() {
         {
           cmd: "controlled ولا uncontrolled؟",
           title: "الفرق بين controlled و uncontrolled components، وتختار إمتى؟",
-          desc: R`Controlled: قيمة الخانة جاية من state ([[value]] مع [[onChange]])، فـ React مصدر الحقيقة، وتقدر تتحقق وانت بتكتب وتغيّر القيمة من الكود. Uncontrolled: الـ DOM بيمسك القيمة ([[defaultValue]])، وبتقراها وقت الإرسال بـ FormData أو ref، وده أخف (مفيش render مع كل حرف). react-hook-form uncontrolled من جوه عشان الأداء، و Actions في React 19 بتشتغل بـ FormData. أختار controlled لما محتاج القيمة لحظيًا (زرار بيتقفل، أو بحث بيفلتر، أو خانة بتأثر على خانة)، و uncontrolled أو RHF للفورمات العادية. ونفس الفكرة في الـ components بتاعتي: أدعم الاتنين بـ [[value]] و [[defaultValue]] (درس controlled ولا uncontrolled API).`,
-          example: R`<input value={email} onChange={e => setEmail(e.target.value)} />
-<input name="email" defaultValue="" />
-<input type="file" name="avatar" />`,
-          try: R`اكتب فورم بخانتين بالطريقتين، وحط [[console.log('render')]] واكتب ١٠ حروف في كل واحد. وبعدين اشرح ليه [[<input type="file">]] دايمًا uncontrolled.`,
+          learn: R`تسأل سؤال واحد قدام كل خانة: الشاشة محتاجة القيمة إمتى؟ وتخلط الطريقتين في فورم واحد عن قصد، وتصفّر كل نوع بطريقته، وتتعامل مع خانة الملف.`,
+          out: R`فورم فيه خانة بتعدّ حروفها، والباقي من غير ولا رسمة، وبيفضى كله بزرار واحد.`,
+          pre: [{ to: "react/controlled input", why: R`الطريقة الأولى` }, { to: "react/uncontrolled و FormData", why: R`الطريقة التانية` }, { to: "react/reconciliation", why: R`[[key]] جديدة بتعمل عنصر جديد` }],
+          desc: R`Controlled يعني قيمة الخانة في الـ state، و React بتكتبها. Uncontrolled يعني المتصفح ماسكها، وانت بتقراها لما تحتاجها. الاتنين صح، والاختيار لكل خانة لوحدها. الدرس ده بيقارنهم على نفس الشغلانة: التصفير، وعدد الرسمات، والملفات. وده كمان سؤال مقابلات ثابت.`,
+          example: R`<input name="phone" defaultValue={saved.phone} />
+<textarea name="note" value={note} onChange={e => setNote(e.target.value)} />
+<input name="photo" type="file" />`,
+          try: R`في صندوق قسم ٣ امسح [[setNote('')]] من [[handleSubmit]]، واكتب ملحوظة واحجز: إيه اللي فضي وإيه اللي فضل؟`,
           flag: "script",
           deep: {
-            why: "بيختبر إنك بتختار الأداة حسب الحاجة، وفاهم تمن كل اختيار (renders مقابل تحكم).",
-            how: R`نقط أكتر: التحذير «A component is changing an uncontrolled input to be controlled» بيجي لما [[value]] تبدأ [[undefined]] وبعدين تبقى نص (الحل [[?? '']]). و [[value]] من غير onChange بيعمل الخانة read-only. والـ file input قيمته [[File]] والمتصفح مبيسمحش للكود يحطها لأسباب أمان. و reset للـ uncontrolled بـ [[form.reset()]] أو تغيير الـ key.`,
-            when: R`«ليه react-hook-form أسرع من Formik؟» (uncontrolled وrenders أقل)، و «إزاي تعمل reset لفورم uncontrolled؟»، و «صمم API لـ component بتاعك يدعم الاتنين».`,
-            mistakes: R`«uncontrolled غلط ودايمًا استخدم controlled». و «controlled أبطأ دايمًا» (لفورم صغير الفرق مش محسوس). ونسيان الـ file input.`
+            why: R`السؤال بيبان إنه عن الأداء، وهو عن مكان الحقيقة: لو القيمة في مكانين، حد فيهم هيبقى قديم.`,
+            how: R`خانة ليها [[value]]: React بتكتب الـ state جواها مع كل رسمة. وخانة من غيرها: React بتحط [[defaultValue]] مرة لما تعملها، وتسيبها.`,
+            when: R`في المقابلة ابدأ بالسؤال «الشاشة محتاجة القيمة إمتى؟»، وبعده مثال لكل ناحية، وبعده خانة الملف. لو سألوك «ليه react-hook-form رسماتها أقل؟»: لأن خاناتها uncontrolled في الأصل.`,
+            mistakes: R`«uncontrolled غلط» أو «controlled بطيء دايمًا»: الجملتين غلط (قسم ١ و ٢). ونسخة من [[defaultValue]] مستني تتحرك لوحدها (المشكلة). وخانة ملف بـ [[value]] من الـ state (قسم ٤).`
           },
-          teach: R`## الفكرة: مين ماسك القيمة، React ولا المتصفح؟
+          teach: R`## المشكلة: زرار «صفّر» سمّع في خانة، وساب التانية
 
-المثال ٣ خانات، كل واحدة شكل. جربناهم في Vite + React 19.3 في Chrome headless، ومع [[console.log('render ...')]] في كل component، وكتبنا ١٠ حروف في كل خانة.
+الأب عنده زرار بيفضّي كل حاجة. اكتب أي اسم في التلات خانات، ودوس «صفّر»:
+
+~~~react 220 اكتب في التلاتة وصفّر App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('سلمى')
+  const [first, setFirst] = useState('سلمى')
+  const [round, setRound] = useState(0)
+
+  function reset() {
+    setName('')
+    setFirst('')
+    setRound(round + 1)
+  }
+
+  return (
+    <main>
+      <p><label>controlled <input value={name} onChange={e => setName(e.target.value)} /></label></p>
+      <p><label>uncontrolled <input defaultValue={first} /></label></p>
+      <p><label>uncontrolled و key <input key={round} defaultValue={first} /></label></p>
+      <button onClick={reset}>صفّر</button>
+    </main>
+  )
+}
+~~~
+
+الأولى فضيت، والتالتة فضيت، والتانية **لسه فيها كلامك**. الـ state الأولانية هي الخانة نفسها. أما [[defaultValue]] فقيمة أولى، والخانة التانية عدّت المرحلة دي. التالتة اتصفّرت لأن [[key]] جديدة يعني خانة جديدة، والجديدة بتبدأ من [[defaultValue]].
 
 ---
 
-## ١. controlled
+## ١. السؤال: الشاشة محتاجة القيمة إمتى؟
 
-~~~text المثال
-<input value={email} onChange={e => setEmail(e.target.value)} />
-~~~
+| الشاشة محتاجاها | مثال | اختار |
+|---|---|---|
+| **مع كل حرف** | عدّاد حروف، بحث بيفلتر، زرار بيفتح لما تكمّل | controlled |
+| **وخانة بتغيّر خانة** | الفرع بيحدد الدكاترة | controlled للي بيأثر |
+| **وقت الإرسال بس** | تواصل، دخول، إعدادات | uncontrolled |
+| **ملف** | صورة الأشعة | uncontrolled، وملوش غيره |
 
-- [[value={email}]]: القيمة اللي ظاهرة في الخانة **جاية من state**. React هي مصدر الحقيقة.
-- [[onChange]]: مع كل حرف، [[e.target.value]] (النص اللي في الخانة دلوقتي) بيروح لـ [[setEmail]]، فيحصل render، والخانة تتعرض بالقيمة الجديدة.
-
-لو شلت [[onChange]]، الخانة بتبقى read-only لأن [[value]] ثابتة والكتابة مش بترجع لها. ولو [[email]] بدأت [[undefined]] وبعدين بقت نص، React بتطلع warning «A component is changing an uncontrolled input to be controlled»، والحل [[value={email ?? ''}]].
-
-## ٢. uncontrolled
-
-~~~text المثال
-<input name="email" defaultValue="" />
-~~~
-
-- [[defaultValue]]: قيمة **أولى** بس. بعدها المتصفح بيمسك القيمة، و React مبتعرفش انت كتبت إيه.
-- [[name="email"]]: الاسم اللي هتقرا بيه القيمة وقت الإرسال:
-
-~~~text وقت الإرسال
-new FormData(form).get('email')
-~~~
-
-## ٣. الملف: دايمًا uncontrolled
-
-~~~text المثال
-<input type="file" name="avatar" />
-~~~
-
-جربنا نحط قيمة فيه من JavaScript:
-
-~~~text الناتج (Chrome)
-InvalidStateError: Failed to set the 'value' property on 'HTMLInputElement': This input element accepts a filename, which may only be programmatically set to the empty string.
-~~~
-
-يعني المسموح بس [['']] (تفضيته). ليه؟ لو موقع يقدر يكتب مسار ملف ويبعت الفورم، يقدر يسرق ملف من جهازك من غير ما تختاره. فمينفعش [[value]] من state، وبتقراه من [[FormData]] أو ref.
+الطريقة صفة **للخانة**، مش للفورم. اسأل عن كل خانة لوحدها.
 
 ---
 
-## ٤. الناتج: كام render؟
+## ٢. التمن: ١٠ حروف بكام رسمة؟
 
-~~~text الناتج (Chrome) بعد ١٠ حروف في كل خانة
-controlled    10 renders
-uncontrolled  0 renders
-submit:       submitted email = abcdefghij
+تحت فيه طريقة تالتة: خانة controlled، بس الـ state بتاعتها في component صغير لوحدها. اكتب ١٠ حروف في كل واحدة وراقب مين بيترسم:
+
+~~~react 210 ١٠ حروف في كل خانة App.jsx
+import { useState } from 'react'
+
+const names = Array.from({ length: 200 }, (_, i) => 'حجز ' + (i + 1))
+
+function NoteField() {
+  const [note, setNote] = useState('')
+  console.log('رسمة: NoteField بس')
+  return <input placeholder="في component لوحدها" value={note} onChange={e => setNote(e.target.value)} />
+}
+
+export default function App() {
+  const [note, setNote] = useState('')
+  console.log('رسمة: App والـ 200 سطر')
+  return (
+    <main>
+      <p><input placeholder="controlled في App" value={note} onChange={e => setNote(e.target.value)} /></p>
+      <p><NoteField /></p>
+      <p><input placeholder="uncontrolled" name="note" /></p>
+      <details><summary>الحجوزات</summary>{names.map(n => <p key={n}>{n}</p>)}</details>
+    </main>
+  )
+}
 ~~~
 
-الـ uncontrolled اترسم مرة واحدة بس لما الصفحة فتحت، والكتابة مكلّفتش أي render، والقيمة وصلت كاملة وقت الإرسال من [[FormData]].
+| الخانة | رسمات لـ ١٠ حروف | اللي بيترسم |
+|---|---|---|
+| controlled في [[App]] | 10 | الشاشة كلها |
+| controlled في component صغير | 10 | الخانة بس |
+| uncontrolled | 0 | ولا حاجة |
+
+في فورم عادي، العشر رسمات دول محدش بيحس بيهم. التمن بيبان لما الـ state تكون فوق شاشة تقيلة، وساعتها **انقل الـ state لتحت** قبل ما تغيّر الطريقة.
 
 ---
 
-## ٥. تختار إمتى؟
+## ٣. الاتنين في نفس الفورم
 
-| محتاج | استخدم |
-|---|---|
-| القيمة لحظيًا: زرار بيتقفل، بحث بيفلتر وانت بتكتب، خانة بتأثر على خانة | controlled |
-| فورم عادي بيتقري وقت الإرسال | uncontrolled أو react-hook-form (uncontrolled من جوه، عشان كده renders أقل) |
-| Actions في React 19 | بتاخد [[FormData]]، يعني uncontrolled |
-| ملف | uncontrolled دايمًا |
-| reset لفورم uncontrolled | [[form.reset()]] أو غيّر الـ [[key]] |
+الملحوظة ليها عدّاد، فهي controlled. الاسم والموبايل محدش محتاجهم قبل الإرسال، فسيبهم للمتصفح:
 
-ولو بتعمل component لغيرك: ادعم الاتنين، [[value]] + [[onChange]] أو [[defaultValue]] (درس controlled ولا uncontrolled API).
+~~~react 270 املا واحجز App.jsx
+import { useState } from 'react'
+
+const MAX = 40
+
+export default function App() {
+  const [note, setNote] = useState('')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    console.log(JSON.stringify(Object.fromEntries(new FormData(form))))
+    form.reset()
+    setNote('')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" required /></label></p>
+      <p><label>الموبايل <input name="phone" type="tel" /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>{note.length} من {MAX}</p>
+      <button disabled={note.length > MAX}>احجز</button>
+    </form>
+  )
+}
+~~~
+
+~~~text الـ Console
+{"name":"كريم","phone":"0100","note":"تليفون الصبح"}
+~~~
+
+- الخانة الـ controlled اللي ليها [[name]] بتوصل في [[FormData]] زي أخواتها: القيمة في الـ DOM برضه.
+- **التصفير نصين:** [[form.reset()]] للي عند المتصفح، و [[setNote('')]] للي عندك. انسى واحد، ونص الفورم هيفضل مليان.
+- اللي ممنوع هو الخلط على **نفس الخانة**: [[value]] و [[defaultValue]] سوا، أو تبدأ من غير قيمة وبعدين تاخد واحدة.
+
+---
+
+## ٤. الملف: uncontrolled وبس
+
+اختار أي صورة، وبعدها دوس «شيله»:
+
+~~~react 200 اختار ملف وشيله App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [file, setFile] = useState(null)
+  return (
+    <form onReset={() => setFile(null)}>
+      <p><label>الأشعة <input type="file" name="photo" onChange={e => {
+        console.log(e.target.value)
+        setFile(e.target.files[0] ?? null)
+      }} /></label></p>
+      <p>{file ? file.name + '، ' + Math.ceil(file.size / 1024) + 'KB' : 'مفيش ملف'}</p>
+      <button type="reset">شيله</button>
+    </form>
+  )
+}
+~~~
+
+~~~text الـ Console
+C:\fakepath\xray.png
+~~~
+
+[[e.target.value]] مسار مزيّف: المتصفح مش هيقول للموقع الملف فين على جهازك. الملف نفسه في [[e.target.files]]. ومحدش يقدر يحط فيها قيمة من الكود، لأن موقع يكتب المسار ويبعت الفورم هيسرق ملفات. لو كتبت [[value={file.name}]]:
+
+~~~text الـ Console
+Failed to set the 'value' property on 'HTMLInputElement':
+This input element accepts a filename, which may only be
+programmatically set to the empty string.
+~~~
+
+الـ state هنا **نسخة للعرض**، والخانة هي الأصل. عشان كده [[onReset]] بتفضّي النسخة كمان.
 
 ---
 
 ## الخلاصة
 
-- controlled: [[value]] + [[onChange]]، render مع كل حرف، وتحكم كامل.
-- uncontrolled: [[defaultValue]] + [[name]]، المتصفح ماسك القيمة، وبتقراها وقت الإرسال.
-- الفرق في الأداء مش محسوس في فورم صغير. اختار حسب محتاج القيمة إمتى.`,
+| | controlled | uncontrolled |
+|---|---|---|
+| **القيمة عند** | الـ state | المتصفح |
+| **القيمة الأولى** | [[useState('سلمى')]] | [[defaultValue]] |
+| **القراية** | المتغير، في أي وقت | [[FormData]] وقت الإرسال |
+| **التصفير** | [[setName('')]] | [[form.reset()]] أو [[key]] جديدة |
+| **١٠ حروف** | ١٠ رسمات | صفر |
+
+القراية من خانة uncontrolled قبل الإرسال ليها أداة اسمها ref، ودرسها «useRef».`,
           lines: [
-            "controlled: القيمة من state وكل حرف بيرجع لها، يعني render مع كل حرف.",
-            "uncontrolled: قيمة أولى والمتصفح يمسك الباقي، وتتقري بالـ name وقت الإرسال.",
-            "الملفات دايمًا uncontrolled: الكود ميقدرش يحط ملف في الخانة."
+            R`uncontrolled: بتبدأ بالمحفوظ، وبتتقري وقت الإرسال.`,
+            R`controlled عشان الشاشة بتعدّ حروفها، و [[name]] بيوصّلها مع الباقي.`,
+            R`الملف: المتصفح بس اللي يحط فيه قيمة.`
           ],
-          sol: R`الـ controlled بيطبع render مع كل حرف (١٠ مرات)، والـ uncontrolled مرة واحدة بس. الـ file input: المتصفح مش بيسمح لـ JavaScript يحط قيمة فيه (غير إنه يفضّيه)، عشان موقع ميقدرش يختار ملف من جهازك ويرفعه من غير ما تختاره انت، فمينفعش يبقى [[value]] من state.`
+          practice: [
+            { lvl: "سريع", t: R`**اختار وقول ليه:** ٧ خانات. جنب كل واحدة اكتب controlled أو uncontrolled، وجملة سبب. (من قسم ١ و ٤)
+
+1. إيميل وباسورد في صفحة دخول.
+2. خانة بحث فوق جدول الحجوزات، والجدول بيتفلتر وانت بتكتب.
+3. باسورد جديد، وتحته شريط «ضعيف، متوسط، قوي».
+4. صورة البطاقة.
+5. ٩ خانات بيانات العيادة، وزرار «احفظ».
+6. كود خصم، وزرار «طبّق» مقفول لحد ما يبقى ٦ حروف.
+7. «سبب الإلغاء»، والسبب بيتبعت مع زرار «الغي الحجز».`,
+              done: R`كل خانة جنبها سبب بيقول الشاشة محتاجة القيمة إمتى.`,
+              sol: R`| الخانة | الاختيار | الشاشة محتاجاها إمتى |
+|---|---|---|
+| 1 | uncontrolled | وقت الإرسال بس |
+| 2 | controlled | مع كل حرف: الجدول بيتغير |
+| 3 | controlled | مع كل حرف: الشريط |
+| 4 | uncontrolled | ملف، وملوش غيره |
+| 5 | uncontrolled | وقت «احفظ»، والقيم الأولى بـ [[defaultValue]] |
+| 6 | controlled | مع كل حرف: الزرار |
+| 7 | uncontrolled | وقت الضغطة |
+
+- في 1 الـ controlled شغال برضه، ومش غلط. بس هتكتب state و [[onChange]] لقيم محدش بيبص عليها.
+- في 6 ممكن تستغنى عن الـ state بـ [[minLength={6}]]، والمتصفح يمنع الإرسال. الفرق إن الزرار هيفضل مفتوح.
+- **الغلطة:** تختار للفورم كله. في 5 لو خانة واحدة بقى ليها عدّاد، هي لوحدها اللي بتبقى controlled.` },
+            { lvl: "تطبيق", t: R`**خانة واحدة بس تستاهل state:** الفورم ده كله controlled، وكل حرف في أي خانة بيرسم [[App]]. الشاشة محتاجة عدد حروف الملحوظة بس. خلّي الباقي عند المتصفح، والإرسال يفضّي **الأربعة**. (من قسم ٣)`,
+              done: R`الكتابة في الاسم والموبايل والفرع من غير رسمات، والعدّاد شغال، وبعد «احجز» الأربعة رجعوا لأولهم والعدّاد 0.`,
+              work: { react: true, h: 300, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [form, setForm] = useState({ name: '', phone: '', branch: 'النخيل', note: '' })
+  const [last, setLast] = useState(null)
+
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setLast(form)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" value={form.name} onChange={handleChange} /></label></p>
+      <p><label>الموبايل <input name="phone" value={form.phone} onChange={handleChange} /></label></p>
+      <p><label>الفرع <input name="branch" value={form.branch} onChange={handleChange} /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={form.note} onChange={handleChange} /></label></p>
+      <p id="count">{form.note.length} حرف</p>
+      <button>احجز</button>
+      {last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`الكتابة في الاسم والموبايل والفرع من غير ولا رسمة لـ [[App]]`, run: R`const all = ['name', 'phone', 'branch'].map(n => $('[name=' + n + ']')); if (all.some(x => !x)) return false; const before = renders('App'); for (const x of all) await type(x, 'سلمى'); return renders('App') === before && all.every(x => x.value === 'سلمى')` },
+                  { say: R`العدّاد بيمشي مع الملحوظة`, run: R`if (!$('[name=note]') || !$('#count')) return false; const first = text('#count').includes('0'); await type('[name=note]', 'بعد 5'); return first && text('#count').includes('5 حرف') && $('[name=note]').value === 'بعد 5'` },
+                  { say: R`«احجز» بيوصّل الأربعة`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); const t = $('#last') ? text('#last') : ''; return ['منى', '0100', 'الميدان', 'الصبح'].every(x => t.includes(x))` },
+                  { say: R`وبعده الأربعة رجعوا لأولهم: الفرع «النخيل»، والباقي فاضي، والعدّاد 0`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); return !!$('#last') && $('[name=name]').value === '' && $('[name=phone]').value === '' && $('[name=branch]').value === 'النخيل' && $('[name=note]').value === '' && text('#count').startsWith('0 ')` }
+                ],
+                bad: [
+                  { why: "form.reset من غير setNote: الملحوظة فضلت", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('')
+  const [last, setLast] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); setLast(Object.fromEntries(new FormData(e.currentTarget))); e.currentTarget.reset() }
+  return <form onSubmit={handleSubmit}><input name="name" /><input name="phone" /><input name="branch" defaultValue="النخيل" /><textarea name="note" value={note} onChange={e => setNote(e.target.value)} /><p id="count">{note.length} حرف</p><button>احجز</button>{last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}</form>
+}` },
+                  { why: "setNote من غير form.reset: الباقي فضل", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('')
+  const [last, setLast] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); setLast(Object.fromEntries(new FormData(e.currentTarget))); setNote('') }
+  return <form onSubmit={handleSubmit}><input name="name" /><input name="phone" /><input name="branch" defaultValue="النخيل" /><textarea name="note" value={note} onChange={e => setNote(e.target.value)} /><p id="count">{note.length} حرف</p><button>احجز</button>{last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}</form>
+}` },
+                  { why: "الملحوظة من غير name: مبتوصلش", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('')
+  const [last, setLast] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); setLast(Object.fromEntries(new FormData(e.currentTarget))); e.currentTarget.reset(); setNote('') }
+  return <form onSubmit={handleSubmit}><input name="name" /><input name="phone" /><input name="branch" defaultValue="النخيل" /><textarea value={note} onChange={e => setNote(e.target.value)} /><p id="count">{note.length} حرف</p><button>احجز</button>{last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}</form>
+}` },
+                  { why: "الفرع بـ value ثابتة: متجمد", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('')
+  const [last, setLast] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); setLast(Object.fromEntries(new FormData(e.currentTarget))); e.currentTarget.reset(); setNote('') }
+  return <form onSubmit={handleSubmit}><input name="name" /><input name="phone" /><input name="branch" value="النخيل" onChange={() => {}} /><textarea name="note" value={note} onChange={e => setNote(e.target.value)} /><p id="count">{note.length} حرف</p><button>احجز</button>{last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}</form>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Note() {
+  const [note, setNote] = useState('')
+  return <><textarea name="note" value={note} onChange={e => setNote(e.target.value)} /><p id="count">{note.length} حرف</p></>
+}
+export default function App() {
+  const [last, setLast] = useState(null)
+  const [round, setRound] = useState(0)
+  function handleSubmit(e) { e.preventDefault(); setLast(Object.fromEntries(new FormData(e.currentTarget))); setRound(r => r + 1) }
+  return <main><form key={round} onSubmit={handleSubmit}><input name="name" /><input name="phone" /><input name="branch" defaultValue="النخيل" /><Note /><button>احجز</button></form>{last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}</main>
+}`] },
+              sol: R`~~~react 300 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [last, setLast] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    setLast(Object.fromEntries(new FormData(form)))
+    form.reset()
+    setNote('')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" /></label></p>
+      <p><label>الموبايل <input name="phone" /></label></p>
+      <p><label>الفرع <input name="branch" defaultValue="النخيل" /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p id="count">{note.length} حرف</p>
+      <button>احجز</button>
+      {last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}
+    </form>
+  )
+}
+~~~
+
+- الـ state بقت سؤال واحد: «الملحوظة فيها كام حرف؟». و [[handleChange]] راحت خالص.
+- [[form.reset()]] بترجّع الفرع لـ «النخيل» لوحدها، لأنه [[defaultValue]].
+- **الغلطتين:** تنسى [[setNote('')]] فالملحوظة تفضل، أو تنسى [[form.reset()]] فالتلاتة يفضلوا. فورم مخلوط يعني تصفير مخلوط.
+- فيه حل تاني: [[key]] للفورم كله تزيد مع كل حجز، فكله يتعمل من جديد بالـ state اللي جواه.` },
+            { lvl: "تطبيق", t: R`**ملف عميل بيوري بيانات غيره:** الموظف بيدوس على اسم العميل، والفورم المفروض يتملي ببياناته. دوس على كريم: الخانات لسه بتاعة سلمى، ولو حفظ هيكتب بياناتها فوقه. صلّحها **من غير** [[value]] ومن غير state زيادة. (من المشكلة)`,
+              done: R`كل عميل بيفتح ببياناته، وكلام مكتوب من غير حفظ مبيروحش لعميل تاني، والمحفوظ بيرجع لما ترجعله.`,
+              work: { react: true, h: 250, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { firstClients } from './clients'
+
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  const client = clients.find(c => c.id === id)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setClients(clients.map(c => (c.id === id ? { ...c, ...data } : c)))
+  }
+
+  return (
+    <main>
+      {clients.map(c => (
+        <button key={c.id} className="client" aria-pressed={c.id === id} onClick={() => setId(c.id)}>
+          {c.name}
+        </button>
+      ))}
+      <form onSubmit={handleSubmit}>
+        <p><label>الموبايل <input name="phone" defaultValue={client.phone} /></label></p>
+        <p><label>ملحوظة <input name="note" defaultValue={client.note} /></label></p>
+        <button id="save">احفظ</button>
+      </form>
+    </main>
+  )
+}
+//// clients.js
+export const firstClients = [
+  { id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' },
+  { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' },
+  { id: 12, name: 'منى', phone: '0111', note: '' }
+]`,
+                checks: [
+                  { say: R`دوست على كريم: موبايله وملحوظته ظهروا، وبعده منى`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('[name=phone]')) return false; await click(b()[1]); const a = $('[name=phone]').value === '0111' && $('[name=note]').value === 'حساسية بنج'; await click(b()[2]); return a && $('[name=phone]').value === '0111' && $('[name=note]').value === ''` },
+                  { say: R`كتبت لسلمى من غير حفظ ورحت لكريم: كلامها مراحش معاك`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('[name=note]')) return false; await type('[name=note]', 'كلام سلمى'); await click(b()[1]); return $('[name=note]').value === 'حساسية بنج'` },
+                  { say: R`حفظت لكريم ورجعتله: المحفوظ موجود، وسلمى زي ما هي`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('#save')) return false; await click(b()[1]); await type('[name=phone]', '0155'); await click('#save'); await wait(20); await click(b()[0]); const s = $('[name=phone]').value === '0100'; await click(b()[1]); return s && $('[name=phone]').value === '0155'` },
+                  { say: R`الكتابة من غير ولا رسمة، والخانة مبتتعملش من جديد وانت بتكتب`, run: R`const el = $('[name=phone]'); if (!el || $$('.client').length < 3) return false; await click($$('.client')[1]); const now = $('[name=phone]'), before = renders('App'); await type(now, '01'); return renders('App') === before && $('[name=phone]') === now && now.value === '01'` }
+                ],
+                bad: [
+                  { why: "key على خانة واحدة: التانية لسه بتاعة سلمى", code: R`import { useState } from 'react'
+import { firstClients } from './clients'
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  const client = clients.find(c => c.id === id)
+  function handleSubmit(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); setClients(clients.map(c => (c.id === id ? { ...c, ...data } : c))) }
+  return <main>{clients.map(c => <button key={c.id} className="client" onClick={() => setId(c.id)}>{c.name}</button>)}<form onSubmit={handleSubmit}><input key={id} name="phone" defaultValue={client.phone} /><input name="note" defaultValue={client.note} /><button id="save">احفظ</button></form></main>
+}
+//// clients.js
+export const firstClients = [{ id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' }, { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' }, { id: 12, name: 'منى', phone: '0111', note: '' }]` },
+                  { why: "نسخة state للخانات: شغالة، وبترسم مع كل حرف", code: R`import { useState } from 'react'
+import { firstClients } from './clients'
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  const [form, setForm] = useState(clients[0])
+  function pick(c) { setId(c.id); setForm(c) }
+  return <main>{clients.map(c => <button key={c.id} className="client" onClick={() => pick(c)}>{c.name}</button>)}<form onSubmit={e => { e.preventDefault(); setClients(clients.map(c => (c.id === id ? form : c))) }}><input name="phone" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /><input name="note" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /><button id="save">احفظ</button></form></main>
+}
+//// clients.js
+export const firstClients = [{ id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' }, { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' }, { id: 12, name: 'منى', phone: '0111', note: '' }]` },
+                  { why: "الـ key هي الموبايل: كريم ومنى نفس الرقم، فالفورم متغيرش", code: R`import { useState } from 'react'
+import { firstClients } from './clients'
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  const client = clients.find(c => c.id === id)
+  function handleSubmit(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); setClients(clients.map(c => (c.id === id ? { ...c, ...data } : c))) }
+  return <main>{clients.map(c => <button key={c.id} className="client" onClick={() => setId(c.id)}>{c.name}</button>)}<form key={client.phone} onSubmit={handleSubmit}><input name="phone" defaultValue={client.phone} /><input name="note" defaultValue={client.note} /><button id="save">احفظ</button></form></main>
+}
+//// clients.js
+export const firstClients = [{ id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' }, { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' }, { id: 12, name: 'منى', phone: '0111', note: '' }]` },
+                  { why: "value من client من غير onChange: الخانة متجمدة", code: R`import { useState } from 'react'
+import { firstClients } from './clients'
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  const client = clients.find(c => c.id === id)
+  return <main>{clients.map(c => <button key={c.id} className="client" onClick={() => setId(c.id)}>{c.name}</button>)}<form onSubmit={e => { e.preventDefault(); setClients(clients) }}><input name="phone" value={client.phone} /><input name="note" value={client.note} /><button id="save">احفظ</button></form></main>
+}
+//// clients.js
+export const firstClients = [{ id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' }, { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' }, { id: 12, name: 'منى', phone: '0111', note: '' }]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { firstClients } from './clients'
+function ClientForm({ client, onSave }) {
+  return <form onSubmit={e => { e.preventDefault(); onSave(Object.fromEntries(new FormData(e.target))) }}><input name="phone" defaultValue={client.phone} /><input name="note" defaultValue={client.note} /><button id="save">احفظ</button></form>
+}
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  return <main>{clients.map(c => <button key={c.id} className="client" onClick={() => setId(c.id)}>{c.name}</button>)}<ClientForm key={'c' + id} client={clients.find(c => c.id === id)} onSave={data => setClients(old => old.map(c => (c.id === id ? { ...c, ...data } : c)))} /></main>
+}
+//// clients.js
+export const firstClients = [{ id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' }, { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' }, { id: 12, name: 'منى', phone: '0111', note: '' }]`] },
+              sol: R`~~~react 250 App.jsx
+import { useState } from 'react'
+import { firstClients } from './clients'
+
+export default function App() {
+  const [clients, setClients] = useState(firstClients)
+  const [id, setId] = useState(clients[0].id)
+  const client = clients.find(c => c.id === id)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setClients(clients.map(c => (c.id === id ? { ...c, ...data } : c)))
+  }
+
+  return (
+    <main>
+      {clients.map(c => (
+        <button key={c.id} className="client" aria-pressed={c.id === id} onClick={() => setId(c.id)}>
+          {c.name}
+        </button>
+      ))}
+      <form key={id} onSubmit={handleSubmit}>
+        <p><label>الموبايل <input name="phone" defaultValue={client.phone} /></label></p>
+        <p><label>ملحوظة <input name="note" defaultValue={client.note} /></label></p>
+        <button id="save">احفظ</button>
+      </form>
+    </main>
+  )
+}
+//// clients.js
+export const firstClients = [
+  { id: 7, name: 'سلمى', phone: '0100', note: 'الصبح بس' },
+  { id: 9, name: 'كريم', phone: '0111', note: 'حساسية بنج' },
+  { id: 12, name: 'منى', phone: '0111', note: '' }
+]
+~~~
+
+- التصليح كلمة واحدة: [[key={id}]] على الفورم. عميل جديد يعني فورم جديد، وكل خانة بتبدأ من [[defaultValue]] بتاعته.
+- الـ [[key]] هنا هوية: «الفورم ده بتاع مين؟». [[id]] مبيتغيرش بالحفظ، فالخانات مبتتعملش من جديد وانت شغال.
+- **الغلطة:** [[key={client.phone}]]. كريم ومنى أخوات بنفس الرقم، فالفورم مش هيتغير بينهم، وملحوظة كريم هتفضل لمنى.
+- التمن: الكلام اللي متحفظش بيضيع لما تبدّل. لو ده يضايق، اسأل قبل ما تبدّل.` },
+            { lvl: "تحدي", t: R`**«شيله» مبيشيلش:** خانة ملف بتوري اسمه. «شيله» بيمسح الاسم من الشاشة، والملف لسه في الخانة وبيتبعت. وملف فوق 100KB المفروض يترفض برسالة فيها «كبير» ومن غير ما يفضل في الخانة. صلّح الاتنين. (من قسم ٤)
+
+الشرط بيحط في الخانة ملف متجهز. انت جرّب بصورة من عندك.`,
+              done: R`شيلت الملف وبعت: «مفيش ملف». وملف كبير بيطلع رسالته، والخانة فاضية. وبعده ملف صغير بيتقبل والرسالة بتروح.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [file, setFile] = useState(null)
+  const [sent, setSent] = useState('')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const photo = new FormData(e.currentTarget).get('photo')
+    setSent(photo.size > 0 ? 'اتبعت: ' + photo.name : 'مفيش ملف')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الأشعة <input type="file" name="photo" onChange={e => setFile(e.target.files[0])} /></label></p>
+      {file && (
+        <p id="picked">
+          {file.name} <button type="button" id="remove" onClick={() => setFile(null)}>شيله</button>
+        </p>
+      )}
+      <p role="alert"></p>
+      <button id="send">ابعت</button>
+      <p id="sent">{sent}</p>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`ملف صغير: اسمه بيظهر، وبيتبعت`, run: R`const put = async (n, s) => { const f = $('input[type=file]'), d = new DataTransfer(); d.items.add(new File(['x'.repeat(s)], n)); f.files = d.files; f.dispatchEvent(new Event('change', { bubbles: true })); await wait(30) }; if (!$('input[type=file]') || !$('#send')) return false; await put('xray.png', 2000); const a = $('#picked') && text('#picked').includes('xray.png'); await click('#send'); await wait(30); return !!a && text('#sent').includes('xray.png')` },
+                  { say: R`«شيله»: الاسم راح، والخانة نفسها فضيت، والإرسال بيقول «مفيش ملف»`, run: R`const put = async (n, s) => { const f = $('input[type=file]'), d = new DataTransfer(); d.items.add(new File(['x'.repeat(s)], n)); f.files = d.files; f.dispatchEvent(new Event('change', { bubbles: true })); await wait(30) }; if (!$('input[type=file]') || !$('#send')) return false; await put('xray.png', 2000); if (!$('#remove')) return false; await click('#remove'); await wait(30); const gone = !document.body.textContent.includes('xray.png') && $('input[type=file]').files.length === 0; await click('#send'); await wait(30); return gone && text('#sent').includes('مفيش ملف')` },
+                  { say: R`ملف 101KB: رسالة فيها «كبير»، ومفيش اسم، والخانة فاضية. و 100KB بالظبط بيعدّي`, run: R`const put = async (n, s) => { const f = $('input[type=file]'), d = new DataTransfer(); d.items.add(new File(['x'.repeat(s)], n)); f.files = d.files; f.dispatchEvent(new Event('change', { bubbles: true })); await wait(30) }; if (!$('input[type=file]')) return false; await put('big.png', 101 * 1024); const no = !!$('[role=alert]') && text('[role=alert]').includes('كبير') && !$('#picked') && $('input[type=file]').files.length === 0; await put('edge.png', 100 * 1024); return no && !!$('#picked') && text('#picked').includes('edge.png')` },
+                  { say: R`بعد الرفض اخترت ملف صغير: اتقبل، والرسالة راحت`, run: R`const put = async (n, s) => { const f = $('input[type=file]'), d = new DataTransfer(); d.items.add(new File(['x'.repeat(s)], n)); f.files = d.files; f.dispatchEvent(new Event('change', { bubbles: true })); await wait(30) }; if (!$('input[type=file]')) return false; await put('big.png', 300 * 1024); await put('ok.png', 500); return !!$('#picked') && text('#picked').includes('ok.png') && !document.body.textContent.includes('كبير') && $('input[type=file]').files.length === 1` }
+                ],
+                bad: [
+                  { why: "الرسالة طلعت والملف لسه في الخانة", code: R`import { useState } from 'react'
+export default function App() {
+  const [file, setFile] = useState(null), [sent, setSent] = useState(''), [error, setError] = useState(''), [round, setRound] = useState(0)
+  function pick(e) { const f = e.target.files[0]; if (f.size > 100 * 1024) { setError('الملف كبير'); setFile(null); return } setError(''); setFile(f) }
+  function handleSubmit(e) { e.preventDefault(); const photo = new FormData(e.currentTarget).get('photo'); setSent(photo.size > 0 ? 'اتبعت: ' + photo.name : 'مفيش ملف') }
+  return <form onSubmit={handleSubmit}><input key={round} type="file" name="photo" onChange={pick} />{file && <p id="picked">{file.name} <button type="button" id="remove" onClick={() => { setFile(null); setRound(round + 1) }}>شيله</button></p>}<p role="alert">{error}</p><button id="send">ابعت</button><p id="sent">{sent}</p></form>
+}` },
+                  { why: "الإرسال بيبص على الـ state: الرسالة صح، والخانة لسه فيها الملف", code: R`import { useState } from 'react'
+export default function App() {
+  const [file, setFile] = useState(null), [sent, setSent] = useState(''), [error, setError] = useState('')
+  function pick(e) { const f = e.target.files[0]; if (f.size > 100 * 1024) { setError('الملف كبير'); setFile(null); e.target.value = ''; return } setError(''); setFile(f) }
+  return <form onSubmit={e => { e.preventDefault(); setSent(file ? 'اتبعت: ' + file.name : 'مفيش ملف') }}><input type="file" name="photo" onChange={pick} />{file && <p id="picked">{file.name} <button type="button" id="remove" onClick={() => setFile(null)}>شيله</button></p>}<p role="alert">{error}</p><button id="send">ابعت</button><p id="sent">{sent}</p></form>
+}` },
+                  { why: "الرسالة مبتروحش بعد ملف سليم", code: R`import { useState } from 'react'
+export default function App() {
+  const [file, setFile] = useState(null), [sent, setSent] = useState(''), [error, setError] = useState(''), [round, setRound] = useState(0)
+  function clear() { setFile(null); setRound(r => r + 1) }
+  function pick(e) { const f = e.target.files[0]; if (f.size > 100 * 1024) { setError('الملف كبير'); clear(); return } setFile(f) }
+  function handleSubmit(e) { e.preventDefault(); const photo = new FormData(e.currentTarget).get('photo'); setSent(photo.size > 0 ? 'اتبعت: ' + photo.name : 'مفيش ملف') }
+  return <form onSubmit={handleSubmit}><input key={round} type="file" name="photo" onChange={pick} />{file && <p id="picked">{file.name} <button type="button" id="remove" onClick={clear}>شيله</button></p>}<p role="alert">{error}</p><button id="send">ابعت</button><p id="sent">{sent}</p></form>
+}` },
+                  { why: "الحد بـ 1000 مش 1024: ملف 100KB اترفض", code: R`import { useState } from 'react'
+export default function App() {
+  const [file, setFile] = useState(null), [sent, setSent] = useState(''), [error, setError] = useState(''), [round, setRound] = useState(0)
+  function clear() { setFile(null); setRound(r => r + 1) }
+  function pick(e) { const f = e.target.files[0]; if (f.size > 100000) { setError('الملف كبير'); clear(); return } setError(''); setFile(f) }
+  function handleSubmit(e) { e.preventDefault(); const photo = new FormData(e.currentTarget).get('photo'); setSent(photo.size > 0 ? 'اتبعت: ' + photo.name : 'مفيش ملف') }
+  return <form onSubmit={handleSubmit}><input key={round} type="file" name="photo" onChange={pick} />{file && <p id="picked">{file.name} <button type="button" id="remove" onClick={clear}>شيله</button></p>}<p role="alert">{error}</p><button id="send">ابعت</button><p id="sent">{sent}</p></form>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [file, setFile] = useState(null), [sent, setSent] = useState(''), [error, setError] = useState('')
+  function pick(e) {
+    const f = e.target.files[0]
+    setError('')
+    if (f && f.size > 100 * 1024) { setError('الملف كبير'); e.target.value = ''; setFile(null) } else setFile(f)
+  }
+  return <form onReset={() => setFile(null)} onSubmit={e => { e.preventDefault(); const photo = new FormData(e.currentTarget).get('photo'); setSent(photo.size > 0 ? 'اتبعت: ' + photo.name : 'مفيش ملف') }}><input type="file" name="photo" onChange={pick} />{file && <p id="picked">{file.name} <button type="reset" id="remove">شيله</button></p>}{error && <p role="alert">{error}</p>}<button id="send">ابعت</button><p id="sent">{sent}</p></form>
+}`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+
+const MAX = 100 * 1024
+
+export default function App() {
+  const [file, setFile] = useState(null)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState('')
+  const [round, setRound] = useState(0)
+
+  function clear() {
+    setFile(null)
+    setRound(round + 1)
+  }
+
+  function handlePick(e) {
+    const picked = e.target.files[0]
+    if (picked && picked.size > MAX) {
+      setError('الملف كبير: آخره 100KB')
+      clear()
+      return
+    }
+    setError('')
+    setFile(picked ?? null)
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const photo = new FormData(e.currentTarget).get('photo')
+    setSent(photo.size > 0 ? 'اتبعت: ' + photo.name : 'مفيش ملف')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الأشعة <input key={round} type="file" name="photo" onChange={handlePick} /></label></p>
+      {file && (
+        <p id="picked">
+          {file.name} <button type="button" id="remove" onClick={clear}>شيله</button>
+        </p>
+      )}
+      <p role="alert">{error}</p>
+      <button id="send">ابعت</button>
+      <p id="sent">{sent}</p>
+    </form>
+  )
+}
+~~~
+
+- الخانة هي الأصل، والـ [[file]] نسخة للعرض. «شيله» كان بيمسح النسخة بس.
+- [[key={round}]] بتجيب خانة ملف جديدة فاضية، من غير ما تلمس باقي الفورم. [[form.reset()]] كانت هتفضّي الاسم والموبايل معاها.
+- [[e.target.value = '']] جوه الـ handler حل سليم برضه: الفاضي هو القيمة الوحيدة المسموح بيها.
+- [[picked ?? null]]: لو فتح نافذة الاختيار وقفلها، ممكن [[files]] تبقى فاضية.
+- فورم من غير ملف بيوصّل ملف حجمه 0، مش [[null]]. عشان كده السؤال عن [[size]].
+- الفحص ده راحة للمستخدم. السيرفر لازم يفحص الحجم تاني.` }
+          ],
+          sol: R`الاسم والموبايل فضيوا، والملحوظة فضلت: [[form.reset()]] مسحت اللي عند المتصفح، والـ state لسه فيها الكلام، وهي اللي بتقول الخانة دي فيها إيه.`,
+          ref: [{ t: "React: <input>, controlling an input with a state variable", url: "https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable" }, { t: "React: Sharing state, controlled and uncontrolled components", url: "https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components" }, { t: "React: Resetting state with a key", url: "https://react.dev/learn/preserving-and-resetting-state#resetting-a-form-with-a-key" }, { t: "MDN: <input type=\"file\">", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file" }]
         }
       ]
     }
