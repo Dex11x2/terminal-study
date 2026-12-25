@@ -35,7 +35,7 @@ it('الطابور فاضي: مفيش حد يتنادى', () => {
           flag: "script",
           deep: {
             why: R`كل تعديل في component ممكن يكسر حاجة في آخر الصفحة. والاختبار بيدوس على كل الزراير تاني في ثواني، من غير ما تفتح المتصفح.`,
-            how: R`[[jsdom]] بيدّي Node الـ [[document]] والـ events، من غير رسم: كل عنصر مقاسه صفر، ومفيش أماكن ولا scroll. [[render]] بتعمل [[<div>]] في [[document.body]] وترسم جواه بـ React نفسها. و Testing Library بتستنى React تخلّص كل تحديث قبل السطر اللي بعده.`,
+            how: R`[[jsdom]] بيدّي Node الـ [[document]] والـ events، من غير رسم: كل عنصر مقاسه صفر، ومفيش أماكن ولا scroll ولا ألوان من ملف CSS. [[render]] بتعمل [[<div>]] في [[document.body]] وترسم جواه بـ React نفسها. و Testing Library بتستنى React تخلّص كل تحديث قبل السطر اللي بعده.`,
             when: R`أي component فيه منطق: شرط عرض، أو فورم، أو حساب. اللي بيعرض الـ props وخلاص ممكن ميستاهلش. وابدأ باللي لو وقع يوجع: الحجز، والدفع، والدخول.`,
             mistakes: R`اختبار مشفتوش أحمر ولا مرة (قسم ٣). والبحث بـ class (قسم ٤). و [[await]] ناقصة قبل [[user]] (قسم ٥). وتستنى من jsdom حاجة محتاجة رسم: مكان عنصر، أو scroll، أو إخفاء من ملف CSS. دي في متصفح حقيقي.`
           },
@@ -1368,6 +1368,1124 @@ export NO_COLOR=1
 npx vitest run && npm run build && echo "BUILD OK"
 sed 's/disabled={waiting === 0} //' src/QueueCounter.tsx > broken.txt && cp broken.txt src/QueueCounter.tsx
 npx vitest run || echo "RED AS IT SHOULD"`, expect: ['2 passed (2)', 'BUILD OK', '1 failed | 1 passed (2)', 'RED AS IT SHOULD'] }
+          ]
+        },
+        {
+          cmd: "queries",
+          title: "لاقي العنصر الصح: ByRole الأول، وبعده Label و Text، و testid في الآخر",
+          learn: R`تختار الـ query اللي بتلاقي العنصر زي ما المستخدم بيلاقيه، وتقرا رسالة الفشل لو ملقتوش، وتعرف امتى [[getBy]] وامتى [[queryBy]] وامتى [[findBy]].`,
+          out: R`جدول عندك فيه ٥ طرق لنفس الزرار ومين فيهم وقع مع كل تعديل، واختبار بيلاقي الزرار الصح وسط زراير زيه.`,
+          pre: [{ to: "react/Vitest + Testing Library", why: R`المشروع متجهّز، وأول [[getByRole]]` }, { to: "react/useId", why: R`label لكل خانة` }, { to: "css/aria", why: R`[[role]] واسم العنصر` }],
+          desc: R`كل اختبار فيه سؤال: أنهي عنصر؟ **query** هي الدالة اللي بتلاقيه. اللي بتدوّر بالـ class بتقع لما الشكل يتغير، واللي بتدوّر بالاسم والنوع بتقع لما المستخدم نفسه يتوه. هنا هتعرف ترتيب الـ queries وليه، وتجرّب بإيدك مين بيستحمل التعديل، وتختبر حاجة لسه مجاتش وحاجة المفروض متبقاش موجودة.`,
+          example: R`it('إلغاء حجز عمر', async () => {
+  const user = userEvent.setup()
+  const onCancel = vi.fn()
+  render(<Bookings bookings={bookings} onCancel={onCancel} />)
+
+  await user.click(screen.getByRole('button', { name: 'الغي حجز عمر' }))
+
+  expect(onCancel).toHaveBeenCalledWith(2)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})`,
+          lines: [
+            R`[[async]] عشان فيه دوسة هنستناها.`,
+            R`مستخدم جديد للاختبار ده.`,
+            R`مكان دالة الأب، وبتسجّل اتنادت بإيه.`,
+            R`قايمة فيها ٣ حجوزات.`,
+            R`زرار واحد بس اسمه كده، حتى لو الشاشة عليها ٣ مرات «الغي».`,
+            R`الأب اتنادى بـ 2، وده [[id]] عمر في القايمة، مش أي حد تاني.`,
+            R`[[queryBy]] عشان السؤال «مش موجود؟»: بترجّع [[null]] بدل ما ترمي.`,
+            R`القفلة.`
+          ],
+          try: R`في اختبار «إلغاء حجز عمر»، غيّر الاسم لـ [['الغي حجز كريم']] وشغّل. الرسالة بتقولك الأسماء الموجودة كلها. لاقي منها اسم زرار سلمى من غير ما تفتح الـ component، وغيّر الاختبار يلغي حجزها هي ([[id]] بتاعها 3).`,
+          flag: "script",
+          deep: {
+            why: R`الـ query هي أكتر سطر بيتكسر في الاختبارات. لو مربوطة بالشكل، كل تعديل CSS بيوقّع اختبارات سليمة. ولو مربوطة باللي المستخدم شايفه، بتقع لما هو نفسه يتوه بس.`,
+            how: R`[[getByRole]] بتمشي على كل العناصر الباينة، وبتحسب لكل واحد نوعه واسمه بنفس قواعد قارئ الشاشة. و [[getByText]] بتقارن نص كل عنصر باللي كتبته. و [[findBy]] بتعيد نفس البحث كل ٥٠ ms، وكل ما الصفحة تتغير، لحد ما تلاقي أو تعدّي ثانية من غير نتيجة.`,
+            when: R`ابدأ بـ [[getByRole]] دايمًا تقريبًا، وانزل درجة في السلم لما متلاقيش طريقة فوقها. ولو نزلت لحد [[testid]] على زرار أو خانة، غالبًا الناقص اسم في الـ component.`,
+            mistakes: R`[[expect(getBy…).not.toBeInTheDocument()]]: بترمي قبل [[expect]] (قسم ٥). و [[queryBy]] لعنصر المفروض يبقى موجود: رسالة الفشل من غير الصفحة المطبوعة (قسم ٥). و [[testid]] عشان الزرار من غير اسم (قسم ١).`
+          },
+          teach: R`## المشكلة: ٣ زراير اسمهم «الغي»
+
+حجوزات النهارده، وكل واحد جنبه «الغي»:
+
+~~~react 170 دوس على «الغي» بتاعة عمر App.tsx
+import Bookings from './Bookings'
+
+const bookings = [
+  { id: 1, name: 'منى', hour: '3 العصر' },
+  { id: 2, name: 'عمر', hour: '4 العصر' },
+  { id: 3, name: 'سلمى', hour: '5 العصر' },
+]
+
+export default function App() {
+  return <Bookings bookings={bookings} onCancel={(id) => console.log('إلغاء رقم', id)} />
+}
+//// Bookings.tsx
+type Booking = { id: number; name: string; hour: string }
+type BookingsProps = { bookings: Booking[]; onCancel: (id: number) => void }
+
+export default function Bookings({ bookings, onCancel }: BookingsProps) {
+  return (
+    <ul>
+      {bookings.map((booking) => (
+        <li key={booking.id}>
+          {booking.name}، {booking.hour} <button onClick={() => onCancel(booking.id)}>الغي</button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+~~~
+
+حط [[Bookings.tsx]] في [[react-lab]]، واختبر إلغاء عمر بـ [[screen.getByRole('button', { name: 'الغي' })]]:
+
+~~~text npm test
+TestingLibraryElementError: Found multiple elements with the role "button" and name "الغي"
+~~~
+
+الاختبار تايه، وله حق. واللي بيسمع الصفحة بقارئ شاشة تايه زيه: بيتنقل بين الزراير ويسمع «الغي، الغي، الغي». فالحل في الـ component، مش في الاختبار: اسم لكل زرار.
+
+~~~tsx
+<button aria-label={'الغي حجز ' + booking.name} onClick={() => onCancel(booking.id)}>
+  الغي
+</button>
+~~~
+
+دلوقتي [[getByRole('button', { name: 'الغي حجز عمر' })]] بتلاقي واحد بس، والشاشة زي ما هي.
+
+---
+
+## ١. [[getByRole]]: ده إيه، واسمه إيه
+
+كل عنصر ليه **role** (نوعه) من غير ما تكتبه، وأغلبهم ليهم **اسم**:
+
+| العنصر | الـ role | الاسم من |
+|---|---|---|
+| [[<button>]] | [[button]] | الكلام اللي جواه، أو [[aria-label]] |
+| [[<a href>]] | [[link]] | الكلام اللي جواه |
+| [[<h2>]] | [[heading]] | الكلام اللي جواه |
+| [[<input>]] و [[<textarea>]] | [[textbox]] | الـ label |
+| [[<input type="number">]] | [[spinbutton]] | الـ label |
+| checkbox و radio و [[<select>]] | [[checkbox]] و [[radio]] و [[combobox]] | الـ label |
+| [[<img alt="…">]] | [[img]] | الكلام اللي في [[alt]] |
+| [[<ul>]] و [[<li>]] | [[list]] و [[listitem]] | ملهمش اسم من كلامهم |
+| [[<section aria-label="…">]] | [[region]] | [[aria-label]]. من غير اسم مالهاش role |
+
+مش لازم تحفظ. اكتب أي اسم، والرسالة بتطبع الموجود كله:
+
+~~~text
+Unable to find an accessible element with the role "button" and name "الغي حجز كريم"
+
+Here are the accessible roles:
+  …
+  button:
+
+  Name "الغي حجز منى":
+  <button
+    aria-label="الغي حجز منى"
+  />
+
+  Name "الغي حجز عمر":
+  …
+~~~
+
+و«accessible» في الرسالة معناها باين: زرار جوه [[hidden]] مش بيتلاقى بـ [[getByRole]]، و [[getByText]] بتلاقيه.
+
+### خانات من غير role
+
+[[password]] و [[date]] و [[time]] و [[file]] و [[color]] ملهمش role في المكتبة. فـ [[getByRole('textbox')]] مش هتلاقي كلمة السر. دوّر عليهم بالـ label. (في Chrome كلمة السر [[textbox]] عادي. ده من مواصفة الـ HTML اللي المكتبة ماشية عليها.)
+
+---
+
+## ٢. [[getByLabelText]]: الخانة بالـ label بتاعها
+
+~~~tsx
+screen.getByLabelText('الاسم')
+~~~
+
+بتلاقي الـ label، وترجّع **الخانة** المربوطة بيه: بـ [[htmlFor]] و [[id]]، أو [[<label>]] حوالين الخانة، أو [[aria-labelledby]]، أو [[aria-label]]. ولو الكلمة على الشاشة ومش مربوطة:
+
+~~~text
+Found a label with the text of: الاسم, however no form control was found associated to that label.
+~~~
+
+دي هدية: الاختبار لقى إن دوسة على «الاسم» مش بتودّي للخانة. اربطهم بـ [[useId]].
+
+---
+
+## ٣. باقي السلم، من فوق لتحت
+
+### [[getByPlaceholderText]]
+
+[[getByPlaceholderText('01xxxxxxxxx')]]. الـ placeholder بيختفي أول ما تكتب، فمش بديل للـ label. استخدمها لو ده كل اللي قدامك.
+
+### [[getByText]]
+
+للكلام اللي مش زرار ولا خانة: [[getByText('قدّامك 4')]]. بتقارن نص العنصر كله، بالتشكيل: [['قدامك 4']] من غير شدّة ملقتوش. وكلام جزء منه جوه [[<strong>]] مش نص واحد، فمش هتلاقيه كله.
+
+### [[getByDisplayValue]]
+
+بالقيمة المكتوبة دلوقتي في الخانة: [[getByDisplayValue('منى')]]. مفيدة لفورم تعديل بيفتح مليان. وفي [[<select>]] بتقارن الكلام الباين في الاختيار، مش الـ [[value]].
+
+### [[getByAltText]]
+
+[[getByAltText('د. سلمى')]] للصور. و [[getByRole('img', { name })]] بتلاقيها كمان.
+
+### [[getByTitle]]
+
+[[getByTitle('امسح')]] للـ [[title]]، و [[<title>]] جوه SVG. الـ [[title]] مش باين غير لما الماوس يقف عليه، وقارئات الشاشة مش كلها بتقراه، فهي تحت.
+
+### [[getByTestId]]
+
+[[<div data-testid="chart">]] و [[getByTestId('chart')]]. محدش بيشوفها ولا بيسمعها. لحاجة مالهاش نوع ولا كلام، زي [[<canvas>]].
+
+---
+
+## ٤. نفس الزرار بـ ٥ طرق: مين يقع؟
+
+زرار «الغي حجز عمر» قبله زرار «اطبع»، وعليه [[className="danger"]] و [[data-testid="cancel"]]. وعدّلنا الـ component ٤ مرات. توقّع كل خانة قبل ما تكمّل:
+
+| الطريقة | الـ class اتغيّر | زرار دخل قبله | الكلام بقى «شيل» | بقى [[<div onClick>]] |
+|---|---|---|---|---|
+| [[getByRole('button', { name })]] | ✓ | ✓ | × | × |
+| [[getByText]] | ✓ | ✓ | × | ✓ |
+| [[getByTestId]] | ✓ | ✓ | ✓ | ✓ |
+| [[querySelector('.danger')]] | × | ✓ | ✓ | ✓ |
+| [[querySelectorAll('button')]] والتاني فيهم | ✓ | × | ✓ | × |
+
+أول عمودين الصفحة فيهم سليمة. فاللي وقع هناك وقع من غير سبب، وده آخر اتنين. والعمود التالت المستخدم شاف كلمة جديدة، فطبيعي الاختبار يسألك «ده مقصود؟».
+
+والعمود الأخير هو المهم: الـ [[<div>]] الكيبورد مش بيوصله. [[getByRole]] بس مسكت العيب لأنها سألت عن **زرار**. وآخر واحدة وقعت بالصدفة: عدد الزراير قل.
+
+---
+
+## ٥. [[getBy]] و [[queryBy]] و [[findBy]]
+
+زرار «قدامي كام؟» بيجيب الرد بعد ١٠٠ ms بـ [[setTimeout]]. دوسنا، وسألنا بالتلاتة عن حاجة موجودة، وحاجة مش موجودة، والرد اللي لسه جاي:
+
+| | موجود | مش موجود | جاي بعد ١٠٠ ms |
+|---|---|---|---|
+| [[getByText]] | العنصر | بترمي فورًا | بترمي فورًا |
+| [[queryByText]] | العنصر | [[null]] | [[null]] |
+| [[await findByText]] | العنصر | بترمي بعد ثانية | العنصر، بعد حوالي ١٠٠ ms |
+
+- **[[getBy]]** للي لازم يبقى موجود دلوقتي. لما بتقع بتطبع الصفحة.
+- **[[queryBy]]** لـ «مش موجود» بس: [[expect(screen.queryByText('غلط')).not.toBeInTheDocument()]]. بـ [[getBy]] السطر ده بيرمي قبل ما يوصل لـ [[expect]].
+- **[[findBy]]** للي جاي. بترجّع Promise، فقدامها [[await]].
+
+~~~tsx
+await user.click(screen.getByRole('button', { name: 'قدامي كام؟' }))
+expect(await screen.findByText('قدّامك 4')).toBeInTheDocument()
+~~~
+
+ولأكتر من عنصر: [[getAllBy]] و [[queryAllBy]] و [[findAllBy]] بترجّع array. و [[queryAllBy]] بترجّعها فاضية لو مفيش. واللي من غير All بترمي لو لقت اتنين.
+
+---
+
+## ٦. [[within]]: دوّر جوه حتة
+
+منى حاجزة النهارده وبكرة، فالزرار اسمه «الغي حجز منى» مرتين، والاتنين أساميهم صح. ضيّق المكان الأول:
+
+~~~tsx
+import { render, screen, within } from '@testing-library/react'
+
+const tomorrow = within(screen.getByRole('region', { name: 'بكرة' }))
+await user.click(tomorrow.getByRole('button', { name: 'الغي حجز منى' }))
+~~~
+
+[[within(element)]] بترجّع نفس الـ queries، بس بتدوّر جواه.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| زرار، عنوان، لينك، خانة عادية | [[getByRole(role, { name })]] |
+| خانة كلمة سر أو تاريخ أو ملف | [[getByLabelText]] |
+| كلام مش زرار ولا خانة | [[getByText]] |
+| حاجة مش موجودة | [[queryBy…]] مع [[.not]] |
+| حاجة جاية | [[await findBy…]] |
+| نفس الاسم في مكانين | [[within(…)]] |
+
+لو مش لاقي غير [[testid]]، اسأل الأول: هو المستخدم هيلاقيه إزاي؟ الانتظار بالتفصيل في درس «getByRole و findBy».
+
+---
+
+## للرجوع: مطابقة النص والاختيارات
+
+### بتقارن إزاي: نص و regex ودالة
+
+| الكتابة على [[<p>في الطابور: 4</p>]] | النتيجة |
+|---|---|
+| [['في الطابور: 4']] | لقته. النص كله، وبالحرف |
+| [['في الطابور']] | ملقتوش: ده جزء من النص بس |
+| [['في الطابور', { exact: false }]] | لقته: جزء، ومن غير فرق كبير وصغير |
+| [[/في الطابور/]] | لقته: أي جزء يكفي الـ regex |
+| [[(text, el) => el?.tagName === 'P' && text.endsWith('4')]] | لقته: الدالة بترجّع [[true]] |
+
+ده في كل الـ queries، وفي [[name]] كمان.
+
+### المسافات والحروف المستخبية
+
+المسافات والسطور في الصفحة بتتجمع لمسافة واحدة قبل المقارنة. لكن [[Intl.NumberFormat('ar-EG', { style: 'currency', … })]] بيحط حرف اتجاه مش باين (U+200F) في الأول والآخر، فالنص اللي شايفه مش هيطابق. شيله بـ [[normalizer]]:
+
+~~~tsx
+import { getDefaultNormalizer, screen } from '@testing-library/react'
+
+screen.getByText('١٥٠٫٠٠ ج.م.', {
+  normalizer: (text) => getDefaultNormalizer()(text).replace(/[\u200E\u200F]/g, ''),
+})
+~~~
+
+[[normalizer]] بتاخد مكان الأصلية كلها، عشان كده ناديناها جواها. ومنها [[getDefaultNormalizer({ trim: false })]] و [[collapseWhitespace: false]].
+
+### اختيارات [[getByRole]]
+
+| الاختيار | بيلاقي |
+|---|---|
+| [[level: 2]] | [[<h2>]] بس. مع [[heading]] لوحدها، ومع غيرها بترمي |
+| [[checked]] و [[selected]] و [[pressed]] و [[expanded]] و [[busy]] | حسب الحالة: checkbox، وتبويب، وزرار بـ [[aria-pressed]]، و [[aria-expanded]]، و [[aria-busy]] |
+| [[current: 'page']] | اللينك اللي عليه [[aria-current="page"]] |
+| [[description: 'مش هترجع']] | اللي [[aria-describedby]] بتاعه بيقول كده |
+| [[value: { now: 5 }]] | [[aria-valuenow="5"]]. رقم مكتوب في [[<input type="number">]] ملقتوش بيها: [[toHaveValue(5)]] |
+| [[hidden: true]] | العناصر المستخبية كمان |
+| [[queryFallbacks: true]] | تاني role في [[role="switch checkbox"]] |
+| [[suggest: false]] | بتقفل اقتراح query أحسن، لو مشغّله من الإعدادات |
+
+### سرعة [[getByRole]]
+
+على ٥٠٠ زرار عندنا: حوالي ٥٠ ms، ومع [[hidden: true]] ٣٠ لـ ٤٥، و [[getByText]] ١٥ لـ ٢٠. اختار بالوضوح، وارجع هنا لو اختبار على قايمة كبيرة بطيء.
+
+### [[selector]] و [[ignore]]
+
+[[getByLabelText('الاسم', { selector: 'input' })]] لما نفس الـ label مربوط بعنصرين. و [[getByText(…, { ignore: false })]] بتدوّر جوه [[<script>]] و [[<style>]] كمان.
+
+والنجمة في [[<label>الاسم <span>*</span></label>]] جزء من النص: [['الاسم *']] أو [[/الاسم/]].
+
+### اسم تاني غير [[data-testid]]
+
+مشروع قديم بيستخدم [[data-qa]]؟ في [[setup.ts]]: [[configure({ testIdAttribute: 'data-qa' })]]، و [[configure]] من [[@testing-library/react]].
+
+### من غير [[screen]]، و [[querySelector]]
+
+كل query موجودة كدالة بتاخد المكان الأول: [[getByLabelText(form, 'الاسم')]]. و [[render]] بترجّع [[container]]، وعليه [[container.querySelector(…)]]. الوثائق سايباه مخرج أخير، ومفضّلة عليه [[testid]] عشان يبان إنك قاصد.
+
+### Testing Playground: يقترح عليك
+
+موقع testing-playground.com بتلزق فيه HTML وتدوس على العنصر، فيقترح أحسن query. وليه إضافة Chrome بتعمل ده في DevTools. (ده من الوثائق، مجرّبناهوش.)
+
+> اتشغّل على @testing-library/dom 10.4.2 و jsdom 31.3 و Vitest 5.1.2. والـ roles اتقارنت بشجرة الـ accessibility في Chrome.`,
+          practice: [
+            { lvl: "سريع", t: R`**أنهي query؟** ٩ حاجات. اكتب لكل واحدة أعلى query في السلم تلاقيها. (من قسم ١ و ٢ و ٣ و ٥)
+
+~~~tsx
+<main>
+  <button aria-label="امسح منى">✕</button>
+  <label>كلمة السر <input type="password" /></label>
+  <h2>حجوزات بكرة</h2>
+  <p>قدّامك 4</p>
+  <img src="/salma.jpg" alt="د. سلمى" />
+  <label><input type="checkbox" /> كشف مستعجل</label>
+  <label>اليوم <input type="date" /></label>
+  <canvas data-testid="chart" />
+</main>
+~~~
+
+والتاسعة: مفيش رسالة غلط ([[role="alert"]]) في الصفحة.`,
+              done: R`٩ سطور. حطهم في اختبار بيرسم الـ JSX ده، ويطلع أخضر.`,
+              sol: R`~~~tsx
+screen.getByRole('button', { name: 'امسح منى' })
+screen.getByLabelText('كلمة السر')
+screen.getByRole('heading', { name: 'حجوزات بكرة' })
+screen.getByText('قدّامك 4')
+screen.getByRole('img', { name: 'د. سلمى' })
+screen.getByRole('checkbox', { name: 'كشف مستعجل' })
+screen.getByLabelText('اليوم')
+screen.getByTestId('chart')
+expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+~~~
+
+كلمة السر والتاريخ ملهمش role، فنزلنا للـ label. والـ [[<canvas>]] رسمة: لا نوع ولا كلام، فـ testid.
+
+**الغلطات الشائعة:**
+
+- [[getByText('امسح منى')]] للزرار الأول: الكلام المكتوب ✕، و«امسح منى» في [[aria-label]].
+- [['قدامك 4']] من غير الشدّة: المقارنة بالحرف.
+- [[getByRole('alert')]] للتاسعة: بترمي، والاختبار يقع والصفحة سليمة.` },
+            { lvl: "تطبيق", t: R`**خلّي الفورم يتلاقى:** الاختبار ده سليم، وبيقع على أول خانة بـ [[Found a label with the text of: الاسم, however no form control was found]]. صلّح [[VisitForm.tsx]]. والفورم مرسوم مرتين في الصفحة: كل كلمة تودّي لخانة الفورم بتاعها. (من قسم ٢)
+
+~~~tsx src/VisitForm.test.tsx
+import { render, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import VisitForm from './VisitForm'
+
+it('كل خانة بتتلاقى باسمها', () => {
+  render(<VisitForm title="حجز ليك" />)
+
+  expect(screen.getByLabelText('الاسم')).toHaveAttribute('name', 'name')
+  expect(screen.getByLabelText('الموبايل')).toHaveAttribute('name', 'phone')
+  expect(screen.getByLabelText('ملاحظات')).toHaveAttribute('name', 'note')
+  expect(screen.getByRole('checkbox', { name: 'كشف مستعجل' })).toBeInTheDocument()
+})
+~~~`,
+              done: R`الشروط كلها ✓. ودوس على كلمة «الاسم» في الفورم التاني: المؤشر بيروح لخانته هو.`,
+              work: { react: true, h: 330, file: "App.tsx",
+                start: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+export default function VisitForm({ title }: { title: string }) {
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label>الاسم</label> <input name="name" />
+      </p>
+      <p>
+        <label htmlFor="phone">الموبايل</label> <input id="mobile" name="phone" type="tel" />
+      </p>
+      <p>
+        <textarea name="note" placeholder="ملاحظات" />
+      </p>
+      <p>
+        <input name="urgent" type="checkbox" /> كشف مستعجل
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`«الاسم» و«الموبايل» مربوطين بخاناتهم`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const a = field(forms[0], 'الاسم'), b = field(forms[0], 'الموبايل'); return !!a && !!b && a.name === 'name' && b.name === 'phone'` },
+                  { say: R`«ملاحظات» كلمة مكتوبة جنب خانتها ومربوطة بيها، مش placeholder بس`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const a = field(forms[0], 'ملاحظات'); return !!a && a.name === 'note'` },
+                  { say: R`دوسة على كلام «كشف مستعجل» بتعلّم المربع`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); const c = field(forms[0], 'كشف مستعجل'); if (!c || c.type !== 'checkbox') return false; const before = c.checked; await click(c.labels[0]); return c.checked !== before` },
+                  { say: R`الفورم التاني: كل كلمة مربوطة بخانة فيه هو، مش في الأول`, run: R`const lab = i => [...(i.labels || [])].map(l => l.textContent).join(' ').replace(/\s+/g, ' ').trim(); const forms = $$('form'); const field = (f, n) => f && [...f.querySelectorAll('input, textarea')].find(i => lab(i) === n); return !!forms[1] && ['الاسم', 'الموبايل', 'ملاحظات', 'كشف مستعجل'].every(n => { const i = field(forms[1], n); return !!i && forms[1].contains(i.labels[0]) })` }
+                ],
+                bad: [
+                  { why: "id مكتوب بالإيد: كلمة «الاسم» في الفورم التاني بتودّي للأول", code: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = 'visit'
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}` },
+                  { why: "aria-label بس: الاختبار بيعدّي، والكلمة على الشاشة لسه مش مربوطة", code: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label>الاسم</label> <input aria-label="الاسم" name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}` },
+                  { why: "الملاحظات لسه placeholder بس", code: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <textarea name="note" placeholder="ملاحظات" />
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}` },
+                  { why: "كلام المربع برّه الـ label", code: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <label><input name="urgent" type="checkbox" /></label> كشف مستعجل
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}` },
+                  { why: "الـ label مربوط بخانة تانية: اتنين بيشاوروا على الاسم", code: R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-name'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}` }
+                ],
+                also: [R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label>الاسم <input name="name" /></label>
+      </p>
+      <p>
+        <label>الموبايل <input name="phone" type="tel" /></label>
+      </p>
+      <p>
+        <label>ملاحظات <textarea name="note" /></label>
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}`,
+                  R`import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+  const urgent = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <input id={urgent} name="urgent" type="checkbox" /> <label htmlFor={urgent}>كشف مستعجل</label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}`]
+              },
+              sol: R`~~~react 330 الحل App.tsx
+import VisitForm from './VisitForm'
+
+export default function App() {
+  return (
+    <main>
+      <VisitForm title="حجز ليك" />
+      <VisitForm title="حجز لابنك" />
+    </main>
+  )
+}
+//// VisitForm.tsx
+import { useId } from 'react'
+
+export default function VisitForm({ title }: { title: string }) {
+  const id = useId()
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <h2>{title}</h2>
+      <p>
+        <label htmlFor={id + '-name'}>الاسم</label> <input id={id + '-name'} name="name" />
+      </p>
+      <p>
+        <label htmlFor={id + '-phone'}>الموبايل</label> <input id={id + '-phone'} name="phone" type="tel" />
+      </p>
+      <p>
+        <label htmlFor={id + '-note'}>ملاحظات</label> <textarea id={id + '-note'} name="note" />
+      </p>
+      <p>
+        <label>
+          <input name="urgent" type="checkbox" /> كشف مستعجل
+        </label>
+      </p>
+      <button>احجز</button>
+    </form>
+  )
+}
+~~~
+
+كانت ٤ أعطال مختلفة: label من غير [[htmlFor]]، و [[htmlFor]] بيشاور على [[id]] مش موجود، وخانة بـ placeholder بس، ومربع كلامه مش label. وكلهم شكلهم سليم على الشاشة.
+
+[[useId]] بتدّي كل نسخة من الفورم [[id]] مختلف. وفي المربع الـ label حوالين الخانة والكلام: مفيش [[id]] أصلًا.
+
+**الغلطات الشائعة:**
+
+- [[id="name"]] بالإيد: الاختبار أخضر لأنه بيرسم فورم واحد. في الصفحة اتنين، فكلمة «الاسم» في التاني بتودّي لخانة الأول.
+- [[aria-label="الاسم"]] وسيبان الـ [[<label>]] لوحده: الاختبار أخضر برضه. واللي بيدوس على الكلمة مش بيحصله حاجة.` },
+            { lvl: "تطبيق", t: R`**اسم لكل زرار:** كل زرار شكله ✕، والاختبار بيدوّر على [[getByRole('button', { name: 'امسح منى' })]] وبيقع. خلّي كل زرار اسمه «امسح» واسم صاحبه، وشكله على الشاشة يفضل ✕. (من المشكلة وقسم ١)`,
+              done: R`الشروط كلها ✓، والصفحة شكلها متغيرش.`,
+              work: { react: true, h: 200, file: "App.tsx",
+                start: R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name} <button onClick={() => onRemove(name)}>✕</button>
+        </li>
+      ))}
+    </ul>
+  )
+}`,
+                checks: [
+                  { say: R`٣ زراير، وأساميهم «امسح منى» و«امسح عمر» و«امسح سلمى»`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-labelledby') ? n.getAttribute('aria-labelledby').split(/\s+/).map(i => { const l = document.getElementById(i); return l ? l.textContent : '' }).join(' ') : n.getAttribute('aria-label') || n.getAttribute('alt') || [...n.childNodes].map(nm).join(''); const name = b => nm(b).replace(/\s+/g, ' ').trim(); const l = $$('button').map(name); return l.length === 3 && ['امسح منى', 'امسح عمر', 'امسح سلمى'].every(n => l.includes(n))` },
+                  { say: R`مع أي أسماء تانية: كل زرار باسم صاحبه، وبينادي [[onRemove]] بيه`, run: R`const nm = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || n.hidden ? '' : n.getAttribute('aria-labelledby') ? n.getAttribute('aria-labelledby').split(/\s+/).map(i => { const l = document.getElementById(i); return l ? l.textContent : '' }).join(' ') : n.getAttribute('aria-label') || n.getAttribute('alt') || [...n.childNodes].map(nm).join(''); const name = b => nm(b).replace(/\s+/g, ' ').trim(); const got = []; const d = await render('WaitingNames', { names: ['هدى', 'كريم'], onRemove: n => got.push(n) }); const b = [...d.querySelectorAll('button')].find(b => name(b) === 'امسح كريم'); if (!b) return false; await click(b); return got.length === 1 && got[0] === 'كريم'` },
+                  { say: R`الشكل زي ما هو: ✕ باينة في كل زرار، والسطر مفيهوش كلمة «امسح»`, run: R`return $$('button').length === 3 && $$('button').every(b => b.textContent.includes('✕')) && !text().includes('امسح')` }
+                ],
+                bad: [
+                  { why: "title بدل aria-label: الزرار فيه كلام (✕)، فالاسم بيفضل ✕", code: R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button title={'امسح ' + name} onClick={() => onRemove(name)}>
+            ✕
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}` },
+                  { why: "«امسح» من غير اسم صاحبه: ٣ زراير بنفس الاسم", code: R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button aria-label="امسح" onClick={() => onRemove(name)}>
+            ✕
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}` },
+                  { why: "الاسم على السطر مش على الزرار", code: R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name} aria-label={'امسح ' + name}>
+          {name}{' '}
+          <button onClick={() => onRemove(name)}>
+            ✕
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}` },
+                  { why: "مكتوبة باسم منى للكل", code: R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button aria-label="امسح منى" onClick={() => onRemove(name)}>
+            ✕
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button aria-label={$__btامسح $__{name}$__bt} onClick={() => onRemove(name)}>
+            ✕
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}`,
+                  R`import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button onClick={() => onRemove(name)}><span role="img" aria-label={'امسح ' + name}>✕</span></button>
+        </li>
+      ))}
+    </ul>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.tsx
+import { useState } from 'react'
+import WaitingNames from './WaitingNames'
+
+export default function App() {
+  const [names, setNames] = useState(['منى', 'عمر', 'سلمى'])
+
+  return <WaitingNames names={names} onRemove={(name) => setNames(names.filter((n) => n !== name))} />
+}
+//// WaitingNames.tsx
+type WaitingNamesProps = { names: string[]; onRemove: (name: string) => void }
+
+export default function WaitingNames({ names, onRemove }: WaitingNamesProps) {
+  return (
+    <ul>
+      {names.map((name) => (
+        <li key={name}>
+          {name}{' '}
+          <button aria-label={'امسح ' + name} onClick={() => onRemove(name)}>
+            ✕
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+~~~
+
+[[aria-label]] بياخد مكان الكلام اللي جوه الزرار في الاسم، والشاشة متغيرتش. والاختبار واللي بيسمع الصفحة بقوا يفرّقوا بين الـ ٣.
+
+**الغلطة الشائعة:** [[title]]. بيبقى اسم لو العنصر فاضي. الزرار ده جواه ✕، فـ [[getByRole]] لسه شايفاه اسمه «✕»، و [[title]] وصف زيادة.` },
+            { lvl: "تطبيق", t: R`**نفس الزرار في مكانين، ورد بيتأخر:** اكتب [[DayLists.test.tsx]] للـ component ده، باختبارين. الأول: «مفيش حجوزات» في اليوم الفاضي بس. والتاني: منى في اليومين، ودوسة «نادي منى» بتاعة **بكرة** بتطلّع «نادينا على منى (بكرة)». (من قسم ٥ و ٦)
+
+~~~tsx src/DayLists.tsx
+import { useId, useState } from 'react'
+
+type DayListsProps = { today: string[]; tomorrow: string[] }
+
+export default function DayLists({ today, tomorrow }: DayListsProps) {
+  const [called, setCalled] = useState('')
+
+  function call(name: string, day: string) {
+    setTimeout(() => setCalled('نادينا على ' + name + ' (' + day + ')'), 100)
+  }
+
+  return (
+    <main>
+      <Day title="النهارده" names={today} onCall={call} />
+      <Day title="بكرة" names={tomorrow} onCall={call} />
+      <p role="status">{called}</p>
+    </main>
+  )
+}
+
+type DayProps = { title: string; names: string[]; onCall: (name: string, day: string) => void }
+
+function Day({ title, names, onCall }: DayProps) {
+  const id = useId()
+
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {names.length === 0 && <p>مفيش حجوزات</p>}
+      {names.map((name) => (
+        <button key={name} onClick={() => onCall(name, title)}>
+          نادي {name}
+        </button>
+      ))}
+    </section>
+  )
+}
+~~~
+
+وبعد الأخضر، اكسر الـ component بالدور، ورجّعه بعد كل مرة:
+
+| | غيّر | لـ |
+|---|---|---|
+| أ | [[{names.length === 0 && <p>مفيش حجوزات</p>}]] | [[<p>مفيش حجوزات</p>]] |
+| ب | [[onCall={call}]] في سطر «بكرة» | [[onCall={(name) => call(name, 'النهارده')}]] |
+| ج | [[100]] | [[5000]] |
+| د | [[<section aria-labelledby={id}>]] | [[<section>]] |`,
+              done: R`[[Tests  2 passed (2)]] على السليم، وكل كسرة من الأربعة بتوقّع اختبار على الأقل.`,
+              sol: R`~~~tsx src/DayLists.test.tsx
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import DayLists from './DayLists'
+
+it('«مفيش حجوزات» في اليوم الفاضي بس', () => {
+  render(<DayLists today={['منى']} tomorrow={[]} />)
+
+  const today = within(screen.getByRole('region', { name: 'النهارده' }))
+  const tomorrow = within(screen.getByRole('region', { name: 'بكرة' }))
+
+  expect(tomorrow.getByText('مفيش حجوزات')).toBeInTheDocument()
+  expect(today.queryByText('مفيش حجوزات')).not.toBeInTheDocument()
+})
+
+it('منى في اليومين: بننادي بتاعة بكرة', async () => {
+  const user = userEvent.setup()
+  render(<DayLists today={['منى']} tomorrow={['منى']} />)
+
+  const tomorrow = within(screen.getByRole('region', { name: 'بكرة' }))
+  await user.click(tomorrow.getByRole('button', { name: 'نادي منى' }))
+
+  expect(await screen.findByText('نادينا على منى (بكرة)')).toBeInTheDocument()
+})
+~~~
+
+[[section]] بقت [[region]] لأن ليها اسم من الـ [[<h2>]]. و [[within]] بتضيّق البحث فيها. وللرد [[findByText]]، لأنه بيوصل بعد ١٠٠ ms.
+
+| الكسرة | وقع |
+|---|---|
+| أ | الأول: [[expect(element).not.toBeInTheDocument()]]، لقاها في «النهارده» |
+| ب | التاني: الرد كان «نادينا على منى (النهارده)» |
+| ج | التاني، بعد ثانية انتظار |
+| د | الاتنين: [[Unable to find an accessible element with the role "region"]] |
+
+**الغلطات الشائعة:**
+
+- «مفيش حجوزات» موجودة في بكرة وخلاص، من غير سؤال عن النهارده. كسرة أ بتعدّي.
+- [[getAllByRole('button')]] وتاخد التاني: شغالة هنا، وأول ما حد يزيد في «النهارده» بتنادي على حد تاني.` },
+            { lvl: "تحدي", t: R`**اختبار بيقع من غير سبب:** الـ component ده عليه اختبار أخضر. اتعمل له شكل جديد، والصفحة شغالة، والاختبار وقع. اكتبه من جديد بحيث يعدّي على **الاتنين**. (من قسم ٤)
+
+~~~tsx src/PersonCard.tsx (القديم)
+type PersonCardProps = { name: string; onCall: () => void; onRemove: () => void }
+
+export default function PersonCard({ name, onCall, onRemove }: PersonCardProps) {
+  return (
+    <div className="card">
+      <h3>{name}</h3>
+      <button className="blue" onClick={onCall}>
+        نادي
+      </button>
+      <button className="red" onClick={onRemove}>
+        شيل
+      </button>
+    </div>
+  )
+}
+~~~
+
+~~~tsx src/PersonCard.tsx (الجديد)
+type PersonCardProps = { name: string; onCall: () => void; onRemove: () => void }
+
+export default function PersonCard({ name, onCall, onRemove }: PersonCardProps) {
+  return (
+    <article className="person">
+      <header>
+        <h3>{name}</h3>
+        <button className="ghost" onClick={onRemove}>
+          شيل
+        </button>
+      </header>
+      <button className="main" onClick={onCall}>
+        نادي
+      </button>
+    </article>
+  )
+}
+~~~
+
+~~~tsx src/PersonCard.test.tsx
+import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import PersonCard from './PersonCard'
+
+it('«شيل» بيشيل منى', async () => {
+  const user = userEvent.setup()
+  const onRemove = vi.fn()
+  const { container } = render(<PersonCard name="منى" onCall={() => {}} onRemove={onRemove} />)
+
+  expect(container.querySelector('.card > h3')?.textContent).toBe('منى')
+  await user.click(container.querySelectorAll('button')[1])
+
+  expect(onRemove).toHaveBeenCalledTimes(1)
+})
+~~~
+
+ولازم يقع لو كسرت الجديد بأي واحدة: (أ) زرار «شيل» بينادي [[onCall]]. (ب) «شيل» بقت [[<div>]]. (ج) الـ [[<h3>]] من غير الاسم.`,
+              done: R`نفس ملف الاختبار أخضر على القديم والجديد، وأحمر مع كل كسرة من التلاتة.`,
+              sol: R`~~~tsx src/PersonCard.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import PersonCard from './PersonCard'
+
+it('«شيل» بيشيل منى', async () => {
+  const user = userEvent.setup()
+  const onCall = vi.fn()
+  const onRemove = vi.fn()
+  render(<PersonCard name="منى" onCall={onCall} onRemove={onRemove} />)
+
+  expect(screen.getByRole('heading', { name: 'منى' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'شيل' }))
+
+  expect(onRemove).toHaveBeenCalledTimes(1)
+  expect(onCall).not.toHaveBeenCalled()
+})
+~~~
+
+القديم كان مربوط بـ ٣ حاجات المستخدم مش شايفها: [[.card]]، وإن الـ [[<h3>]] ابنها على طول، وإن «شيل» تاني زرار. وقع على أول واحدة: [[expected undefined to be 'منى']].
+
+والجديد بيسأل: فيه عنوان اسمه منى؟ وزرار اسمه «شيل»؟ ودول في الشكلين.
+
+| الكسرة | الرسالة |
+|---|---|
+| أ | [[expected "vi.fn()" to be called 1 times, but got 0 times]] |
+| ب | [[Unable to find an accessible element with the role "button" and name "شيل"]] |
+| ج | [[Unable to find an accessible element with the role "heading" and name "منى"]] |
+
+**الغلطات الشائعة:**
+
+- تغيّر رقم الزرار من 1 لـ 0، و [[.card]] لـ [[.person]]: رجع أخضر لحد أول تعديل جاي.
+- [[getByText('شيل')]]: بيعدّي على الاتنين، وبيعدّي على كسرة ب كمان.` }
+          ],
+          ref: [
+            { t: "Testing Library: About Queries", url: "https://testing-library.com/docs/queries/about" },
+            { t: "ByRole", url: "https://testing-library.com/docs/queries/byrole" },
+            { t: "ByLabelText", url: "https://testing-library.com/docs/queries/bylabeltext" },
+            { t: "ByPlaceholderText", url: "https://testing-library.com/docs/queries/byplaceholdertext" },
+            { t: "ByText", url: "https://testing-library.com/docs/queries/bytext" },
+            { t: "ByDisplayValue", url: "https://testing-library.com/docs/queries/bydisplayvalue" },
+            { t: "ByAltText", url: "https://testing-library.com/docs/queries/byalttext" },
+            { t: "ByTitle", url: "https://testing-library.com/docs/queries/bytitle" },
+            { t: "ByTestId", url: "https://testing-library.com/docs/queries/bytestid" },
+            { t: "Querying Within Elements", url: "https://testing-library.com/docs/dom-testing-library/api-within" },
+            { t: "W3C: HTML Accessibility API Mappings", url: "https://www.w3.org/TR/html-aam-1.0/" }
           ]
         },
         {
