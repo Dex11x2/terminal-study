@@ -22,7 +22,7 @@ for (const { item } of raw) (item.practice || []).forEach((p, i) => {
     if (sol === undefined) sol = [...fix(p.sol || '').matchAll(/^~~~react(?:view)?\b[^\n]*\n([\s\S]*?)^~~~\s*$/gm)].map(m => m[1].replace(/\n$/, ''))[p.work.solAt || 0];
     if (sol === undefined) return bad.push(`${where}: مفيش حل يتفحص (لا work.sol ولا ~~~react في sol)`);
     const o = { file: p.work.file, strict: !!p.work.strict, checks: p.work.checks.map(c => ({ say: fix(c.say), run: fix(c.run) })) };
-    const start = fix(p.work.start || ''), add = (code, x) => reacts.push(Object.assign({ where, o, code }, x)), known = { [start.trim()]: 'هي نفس كود البداية', [fix(sol).trim()]: 'هي نفس الحل' };
+    const start = fix(p.work.start || ''), add = (code, x) => reacts.push(Object.assign({ where, o, code, from: start }, x)), known = { [start.trim()]: 'هي نفس كود البداية', [fix(sol).trim()]: 'هي نفس الحل' };
     add(start, { start: true }); add(fix(sol), {});
     // the drill's own proof. A copy of the start or of the solution proves nothing new
     const more = (list, name, x) => (list || []).forEach((a, k) => {
@@ -95,7 +95,7 @@ function checkReact() {
     const wrap = document.createElement('div'); wrap.className = 'live'; document.body.append(wrap);
     const out = [];
     const one = c => new Promise(done => {
-      const log = [], f = document.createElement('iframe'), o = c.box ? Object.assign(rxTitle(c.title), { code: c.code }) : Object.assign({}, c.o, { code: c.code });
+      const log = [], f = document.createElement('iframe'), o = c.box ? Object.assign(rxTitle(c.title), { code: c.code }) : Object.assign({}, c.o, { code: rxFull(c.code, c.from || ''), src: c.code });
       f.className = 'rx' + (c.box ? '' : ' rx-probe'); f.setAttribute('sandbox', 'allow-scripts allow-forms'); f.style.cssText = 'position:absolute;top:0;left:0;width:800px;height:500px;border:0'; f.rxCfg = o;
       const end = r => { clearTimeout(tm); removeEventListener('message', hear); f.remove(); done(r); };
       const tm = setTimeout(() => end({ hang: true, ok: [], why: [], log }), 60000);

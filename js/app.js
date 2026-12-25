@@ -13,7 +13,7 @@ const fmt = s => {
   return esc(s).replace(/\[\[(.+?\]*)\]\]/g, (_, c) => '\u0000' + (codes.push(c) - 1) + '\u0000')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/(\()?\u0000(\d+)\u0000(\))?/g, (_, o, i, c) => { const g = (o || c) && codes[i].length <= 16;   // a long chip must still wrap on a phone
-      return (g ? '<span class="glue">' : '') + (o || '') + '<code>' + codes[i] + '</code>' + (c || '') + (g ? '</span>' : ''); });
+      return (g ? '<span class="glue">' : '') + (o || '') + (codes[i].length <= 12 && codes[i].includes(' ') ? '<code class="nw">' : '<code>') + codes[i] + '</code>' + (c || '') + (g ? '</span>' : ''); });
 };
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
