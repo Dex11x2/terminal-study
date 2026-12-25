@@ -1492,6 +1492,424 @@ const people = { teacher: { role: "teacher", teacherId: 10 }, student: { role: "
 for (const [who, u] of Object.entries(people)) console.log(who, "old", old(u), "new", now(u));`, expect: [R`teacher old 40000 new 40000`, R`student old 40000 new FORBIDDEN`, R`unlinked old 130000 new FORBIDDEN`, R`helper old 40000 new FORBIDDEN`] },
           ],
         },
+        {
+          cmd: "ربط جهاز بـ QR وتوقيع",
+          title: "الموبايل يصوّر QR فيبقى موثوق: سر في الـ fragment، و HMAC، ومفتاح ECDSA متثبّت، و nonce ضد الإعادة",
+          desc: R`برنامج على اللابتوب، وموبايل عايز يتحكم فيه، وبينهم سيرفر بيوصّل الرسايل (relay). السؤال: إزاي اللابتوب يتأكد إن ده موبايل صاحبه، والموبايل يتأكد إن ده اللابتوب الصح، **من غير ما نثق في السيرفر اللي في النص؟**
+
+الفكرة: شاشة اللابتوب بتعرض QR فيه سر بيستخدم مرة واحدة. اللي صوّر الشاشة عنده السر، والسيرفر معندوش. أول مرة بنثبت بالسر، وبعدها كل طرف بيحفظ مفتاح التاني ويثبت بالتوقيع. وفي آخر الدرس بنشغّل سيرفر مؤذي بيعدّل الرسايل، ولازم يفشل.`,
+          example: R`import crypto from 'node:crypto';
+const secret = crypto.randomBytes(16).toString('base64url');
+const link = new URL($__bthttps://link.example.test/#p=room7.$__{secret}$__bt);
+console.log('server sees', link.origin + link.pathname);
+const mac = (text) => crypto.createHmac('sha256', secret).update(text).digest('hex');
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const nonce = crypto.randomBytes(16).toString('base64url');
+const text = JSON.stringify(['offer', 'room7', nonce, 'phone sdp']);
+const sig = crypto.sign('sha256', text, privateKey);
+const changed = text.replace('phone', 'relay');
+console.log('real', crypto.verify('sha256', text, publicKey, sig), mac(text) === mac(text));
+console.log('changed', crypto.verify('sha256', changed, publicKey, sig), mac(changed) === mac(text));`,
+          lines: [
+            R`مكتبة التشفير اللي جوه Node.`,
+            R`السر: ١٦ بايت عشوائي (١٢٨ بت، محدش يخمّنه)، مكتوب [[base64url]] عشان ينفع جوه لينك.`,
+            R`اللينك اللي بيتحط في الـ QR. السر بعد الـ [[#]] (الـ fragment).`,
+            R`اللي السيرفر بيشوفه: [[https://link.example.test/]] بس. المتصفح مبيبعتش اللي بعد [[#]] في الطلب.`,
+            R`HMAC: بصمة للنص محدش يقدر يعملها غير اللي معاه السر.`,
+            R`مفتاحين للموبايل: خاص بيوقّع بيه ومبيخرجش منه، وعام بيديه للابتوب. [[P-256]] منحنى موجود في كل المتصفحات.`,
+            R`رقم عشوائي جديد لكل محاولة (nonce)، اللابتوب هو اللي بيختاره.`,
+            R`النص اللي بيتوقّع: نوع الرسالة، والغرفة، والـ nonce، والـ SDP، بترتيب ثابت.`,
+            R`بنوقّع النص بالمفتاح الخاص. أي حد معاه العام يقدر يتأكد، ومحدش غيرنا يقدر يعمل التوقيع.`,
+            R`سيرفر مؤذي بدّل كلمة واحدة.`,
+            R`على النص الأصلي: التوقيع سليم والـ HMAC مطابق.`,
+            R`على النص المتعدّل: الاتنين [[false]].`,
+          ],
+          try: R`في [[attack.mjs]] خلّي السيرفر المؤذي يبدّل [[phoneNonce]] بدل [[sdp]]. هيتمسك برضه؟ وبعدين شيل [[m.phoneNonce]] من دالة [[transcript]] وجرّب تاني: أي حقل بره النص اللي بيتوقّع، السيرفر يقدر يلعب فيه.`,
+          pre: [{ to: "node/WebRTC بين جهازين من Node", why: R`الـ offer والـ answer اللي بنحميهم هنا، والـ signaling اللي في النص` }],
+          teach: R`## ١. مين بيهاجم؟
+
+قبل أي كود، اكتب الناس اللي خايف منها:
+
+| المهاجم | عنده إيه | لازم |
+|---|---|---|
+| السيرفر اللي في النص | بيقرا ويعدّل ويعيد أي رسالة | ميقدرش يبقى طرف |
+| حد عرف اسم الغرفة | يقدر يبعت للابتوب | يترفض |
+| حد سجّل محاولة قديمة | رسالة صحيحة بتوقيع صحيح | متنفعش تاني |
+| موبايل اتسرق أو اتباع | مفتاح كان موثوق | يتشال بضغطة |
+
+وليه ده مهم في WebRTC بالذات: الـ SDP جواه بصمة شهادة التشفير ([[a=fingerprint:sha-256 …]]). اللي يقدر يبدّل الـ SDP يحط بصمته هو، ويقعد في النص، والتشفير نفسه يشتغل معاه عادي. فحماية الـ SDP = حماية الوصلة كلها.
+
+---
+
+## ٢. ليه السر بعد الـ [[#]]
+
+~~~text
+https://link.example.test/#p=f-cnA6XIb0M.6ga5pDN8qjWO5WWI-dGm9Q
+└──────── بيروح للسيرفر ──┘ └─ الغرفة ─┘ └──── السر: بيفضل في المتصفح ────┘
+~~~
+
+لو السر كان في [[?p=…]] كان هيتسجّل في لوج السيرفر والـ proxy. الـ fragment مبيتبعتش في طلب HTTP أصلًا. بس فيه مكان بيفضل فيه: شريط العنوان والـ history، فالصفحة بتمسحه أول ما تقراه:
+
+~~~js
+const secret = location.hash;
+history.replaceState(null, '', location.pathname);   // من غير ما يعمل صفحة جديدة في الـ history
+~~~
+
+> الكلام ده بيحمي من سيرفر الـ signaling. لو **الصفحة نفسها** جاية من سيرفر مخترَق، الكود بتاعها يقدر يقرا الـ [[#]] ويبعته. عشان كده الصفحة وحدها بتتحط على استضافة تثق فيها.
+
+---
+
+## ٣. الرحلة
+
+~~~text
+لابتوب                        السيرفر (مش موثوق)                موبايل
+يعرض QR: غرفة + سر  ─────────── بالكاميرا، مش بالشبكة ───────────▶ يقرا السر
+                     ◀──────────────  hello  ──────────────────
+hostNonce جديد      ───────────────────────────────────────────▶
+                     ◀── offer: sdp + pub + phoneNonce + sig + mac ──
+يتأكد، ويحفظ pub
+answer: sdp + pub + sig + mac ──────────────────────────────────▶ يتأكد، ويحفظ pub
+~~~
+
+- **[[mac]]** بيثبت «أنا شفت الشاشة». أول مرة بس.
+- **[[sig]]** بيثبت «أنا صاحب المفتاح ده». كل مرة.
+- **[[hostNonce]] و [[phoneNonce]]:** كل طرف بيحط رقم جديد، والتوقيع بيغطي الاتنين، فمفيش رسالة قديمة تنفع.
+
+---
+
+## ٤. الكود
+
+~~~js pair.mjs
+import crypto from 'node:crypto';
+
+const rand = (n) => crypto.randomBytes(n).toString('base64url');
+const newKeys = () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  return { privateKey, pub: publicKey.export({ type: 'spki', format: 'der' }).toString('base64url') };
+};
+
+// One string both sides build in the same order; change any field and it no longer matches.
+const transcript = (kind, m) => JSON.stringify([kind, m.room, m.hostNonce, m.phoneNonce, m.sdp, m.pub]);
+
+const mac = (secret, text) =>
+  crypto.createHmac('sha256', Buffer.from(secret, 'base64url')).update(text).digest('base64url');
+const sameMac = (a, b) => {
+  const [x, y] = [Buffer.from(String(a)), Buffer.from(b)];
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+const sign = (privateKey, text) =>
+  crypto.sign('sha256', Buffer.from(text), { key: privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+const verify = (pub, text, sig) => {
+  try {
+    const key = crypto.createPublicKey({ key: Buffer.from(pub, 'base64url'), type: 'spki', format: 'der' });
+    return crypto.verify('sha256', Buffer.from(text), { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'));
+  } catch {
+    return false;
+  }
+};
+
+export class Laptop {
+  keys = newKeys();
+  room = rand(8);
+  phones = new Set();
+  nonces = new Map();
+  qr = null;
+
+  showQr(ttl = 10 * 60_000) {
+    this.qr = { secret: rand(16), expires: Date.now() + ttl };
+    return $__bthttps://link.example.test/#p=$__{this.room}.$__{this.qr.secret}$__bt;
+  }
+
+  challenge(from) {
+    const nonce = rand(16);
+    this.nonces.set(from, nonce);
+    return nonce;
+  }
+
+  answer(from, offer) {
+    const hostNonce = this.nonces.get(from);
+    this.nonces.delete(from);
+    if (!hostNonce) return { denied: 'no nonce' };
+
+    const text = transcript('offer', { ...offer, room: this.room, hostNonce });
+    if (!verify(offer.pub, text, offer.sig)) return { denied: 'bad signature' };
+
+    let secret;
+    if (offer.mac === undefined) {
+      if (!this.phones.has(offer.pub)) return { denied: 'unknown phone' };
+    } else {
+      if (!this.qr || Date.now() > this.qr.expires) return { denied: 'no active qr' };
+      if (!sameMac(offer.mac, mac(this.qr.secret, text))) return { denied: 'bad mac' };
+      secret = this.qr.secret;
+      this.qr = null;
+      this.phones.add(offer.pub);
+    }
+
+    const reply = { sdp: 'laptop sdp', pub: this.keys.pub };
+    const out = transcript('answer', { ...reply, room: this.room, hostNonce, phoneNonce: offer.phoneNonce });
+    return { ...reply, sig: sign(this.keys.privateKey, out), ...(secret && { mac: mac(secret, out) }) };
+  }
+}
+
+export class Phone {
+  keys = newKeys();
+  pinned = null;
+
+  scan(link) {
+    [this.room, this.secret] = new URL(link).hash.replace('#p=', '').split('.');
+  }
+
+  offer(hostNonce) {
+    this.sent = { room: this.room, hostNonce, phoneNonce: rand(16) };
+    const body = { sdp: 'phone sdp', pub: this.keys.pub, phoneNonce: this.sent.phoneNonce };
+    const text = transcript('offer', { ...this.sent, ...body });
+    return { ...body, sig: sign(this.keys.privateKey, text), ...(this.secret && { mac: mac(this.secret, text) }) };
+  }
+
+  accept(answer) {
+    if (answer.denied) return $__btdenied: $__{answer.denied}$__bt;
+    const text = transcript('answer', { ...this.sent, sdp: answer.sdp, pub: answer.pub });
+    if (!verify(answer.pub, text, answer.sig)) return 'fake: bad signature';
+    if (this.secret) {
+      if (!sameMac(answer.mac, mac(this.secret, text))) return 'fake: bad mac';
+      this.pinned = answer.pub;
+      this.secret = null;
+    } else if (answer.pub !== this.pinned) return 'fake: another key';
+    return 'connected';
+  }
+}
+~~~
+
+- **[[transcript]]:** أهم سطر. الطرفين بيبنوا **نفس النص** من القيم اللي عندهم هم. و [[JSON.stringify]] لـ array مش لزق نصوص: لو لزقت [["ab" + "c"]] و [["a" + "bc"]] النص واحد والمعنى مختلف.
+- **[[kind]]** أول عنصر ([[offer]] أو [[answer]]): من غيره السيرفر ممكن يرجّع للموبايل الـ offer بتاعه على إنه answer.
+- **[[timingSafeEqual]]:** [[===]] بتقف عند أول حرف مختلف، ووقتها بيسرّب كام حرف صح. دي بتاخد نفس الوقت، ومحتاجة الطولين متساويين، فبنشوف الطول الأول.
+- **[[ieee-p1363]]:** شكل التوقيع اللي المتصفح بيطلّعه (٦٤ بايت). Node الافتراضي عنده [[der]]، ومن غير السطر ده كل توقيع من موبايل حقيقي بيترفض (تمرين ٣).
+- **[[this.nonces.delete(from)]] قبل أي فحص:** الـ nonce بيتحرق حتى لو المحاولة فشلت.
+- **[[this.qr = null]] بعد النجاح بس:** لو محاولة غلط كانت بتحرق الـ QR، أي حد عارف الغرفة يقدر يعطّل الربط على صاحبه للأبد.
+- **[[this.phones.add(offer.pub)]]:** ده الـ pinning. من هنا السر ملوش لازمة، والموبايل بيثبت بمفتاحه.
+
+---
+
+## ٥. السيرفر المؤذي
+
+~~~js attack.mjs
+import { Laptop, Phone } from './pair.mjs';
+
+const same = (m) => m;
+let peer = 0;
+function connect(laptop, phone, { onOffer = same, onAnswer = same } = {}) {
+  const from = $__btp$__{++peer}$__bt;
+  const offer = onOffer(phone.offer(laptop.challenge(from)));
+  return phone.accept(onAnswer(laptop.answer(from, offer)));
+}
+const show = (name, result) => console.log(name.padEnd(28), result);
+
+const laptop = new Laptop();
+const phone = new Phone();
+const link = laptop.showQr();
+const { origin, pathname } = new URL(link);
+show('server sees', origin + pathname);
+
+phone.scan(link);
+show('tampered offer', connect(laptop, phone, { onOffer: (o) => ({ ...o, sdp: 'relay sdp' }) }));
+
+const thief = new Phone();
+thief.scan(link.replace(/\.[^.]*$/, '.AAAAAAAAAAAAAAAAAAAAAA'));
+show('own key, no secret', connect(laptop, thief));
+
+let recorded;
+show('same qr after the attacks', connect(laptop, phone, { onOffer: (o) => (recorded = o) }));
+
+const second = new Phone();
+second.scan(link);
+show('second phone, same qr', connect(laptop, second));
+
+show('known phone again', connect(laptop, phone));
+show('tampered answer', connect(laptop, phone, { onAnswer: (a) => ({ ...a, sdp: 'relay sdp' }) }));
+
+const fake = new Laptop();
+fake.room = laptop.room;
+fake.phones.add(phone.keys.pub);
+show('another laptop answers', connect(fake, phone));
+
+laptop.challenge('replay');
+show('replayed offer', JSON.stringify(laptop.answer('replay', recorded)));
+
+laptop.phones.delete(phone.keys.pub);
+show('removed phone', connect(laptop, phone));
+
+const late = new Phone();
+late.scan(laptop.showQr(-1));
+show('expired qr', connect(laptop, late));
+~~~
+
+~~~text node attack.mjs
+server sees                  https://link.example.test/
+tampered offer               denied: bad signature
+own key, no secret           denied: bad mac
+same qr after the attacks    connected
+second phone, same qr        denied: no active qr
+known phone again            connected
+tampered answer              fake: bad signature
+another laptop answers       fake: another key
+replayed offer               {"denied":"bad signature"}
+removed phone                denied: unknown phone
+expired qr                   denied: no active qr
+~~~
+
+| الهجوم | اتمسك بإيه |
+|---|---|
+| بدّل الـ SDP وساب التوقيع | التوقيع |
+| بدّل كل حاجة ووقّع **بمفتاحه هو** | الـ HMAC: التوقيع سليم بس مفيش سر |
+| لابتوب مزيّف بيرد على موبايل مربوط | المفتاح المتثبّت |
+| أعاد offer حقيقي متسجّل | الـ nonce الجديد مش جوه التوقيع القديم |
+
+الصف التاني هو اللي ناس كتير بتنساه: **التوقيع لوحده مبيثبتش مين**، بيثبت إن صاحب المفتاح ده هو اللي كتب. المهاجم عنده مفتاح برضه.
+
+### الاختبار نفسه بيمسك؟
+
+اختبار بينجح مش دليل لحد ما تشوفه بيفشل. فبنعمل نسخة في فولدر تاني من غير سطر الـ HMAC، ونشغّل نفس الهجوم على الاتنين:
+
+~~~js mitm.mjs
+import { Laptop, Phone } from './pair.mjs';
+// same attack against the same code with the HMAC check removed
+const laptop = new Laptop();
+laptop.showQr();
+const thief = new Phone();
+thief.scan($__bthttps://link.example.test/#p=$__{laptop.room}.AAAAAAAAAAAAAAAAAAAAAA$__bt);
+const offer = thief.offer(laptop.challenge('x'));
+const r = laptop.answer('x', offer);
+console.log(r.denied ? $__btdenied: $__{r.denied}$__bt : 'laptop accepted the thief');
+~~~
+
+~~~bash
+mkdir nomac
+grep -v "sameMac(offer.mac" pair.mjs > nomac/pair.mjs
+cp mitm.mjs nomac/
+node mitm.mjs
+node nomac/mitm.mjs
+~~~
+
+~~~text الناتج
+denied: bad mac
+laptop accepted the thief
+~~~
+
+---
+
+## ٦. في المتصفح
+
+~~~js
+const keys = await crypto.subtle.generateKey(
+  { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+~~~
+
+[[false]] = المفتاح الخاص **مينفعش يتصدّر**. بيتحفظ في IndexedDB كـ object، والكود بيقدر يوقّع بيه بس ميقدرش يقراه. لو حصل XSS، المهاجم يقدر يستخدمه طول ما الصفحة مفتوحة، بس مياخدوش معاه.
+
+---
+
+## الخلاصة
+
+| القطعة | بتمنع |
+|---|---|
+| السر في الـ fragment | السيرفر واللوجات يشوفوه |
+| ينتهي بعد ١٠ دقايق ولموبايل واحد | صورة قديمة للشاشة تنفع |
+| HMAC بالسر على كل الحقول | حد يربط من غير ما يشوف الشاشة، أو يعدّل |
+| ECDSA والمفتاح متثبّت | انتحال أي طرف بعد أول مرة |
+| nonce من الطرفين | إعادة رسالة متسجّلة |
+| قايمة أجهزة وزرار شيل | موبايل ضاع |`,
+          deep: {
+            why: R`HTTPS بيحميك من اللي على السلك، مش من السيرفر نفسه. لما السيرفر مجرد ساعي بريد، منطقي إنه ميقدرش يفتح الجوابات ولا يزوّرها. وكمان مفيش كلمة سر يفتكرها حد أو تتسرّب.`,
+            how: R`الكاميرا قناة تانية غير الشبكة: السر عدّى من شاشة لعدسة، فالسيرفر مشافهوش. HMAC بيربط السر بالمفتاح العام مرة واحدة، وبعدها المفتاح العام المحفوظ بقى هو الهوية. نفس فكرة SSH: أول مرة بتقبل البصمة، وبعدها أي تغيير بيترفض. الفرق إن أول مرة هنا متأكَّد منها بالسر مش «قول yes».`,
+            when: R`ربط موبايل بلابتوب أو تليفزيون أو طابعة، و «ادخل على الويب بالموبايل». ولو عايز تسجيل دخول لموقع عادي، passkeys (WebAuthn) جاهزة ومتراجعة، متبنيش بنفسك. والكود هنا للتعلّم ولأدواتك: قبل منتج فيه فلوس، خلّي متخصص يراجعه.`,
+            mistakes: R`السر في [[?query]]. وتوقيع الـ SDP من غير المفتاح العام أو الـ nonce. ومقارنة HMAC بـ [[===]]. و QR مبينتهيش. وتحرق الـ QR مع أول محاولة غلط. وتكتفي بالتوقيع في أول ربط. وتنسى تتأكد من **رد اللابتوب** (نص الهجمات من الناحية دي). ومفيش طريقة تشيل موبايل.`,
+          },
+          sol: R`اتشغّل على ويندوز 11 و Node 24.22، من غير أي مكتبة. القيم العشوائية بتتغيّر كل مرة، والنتايج ثابتة. الـ SDP هنا نص بسيط عشان التركيز على الإثبات؛ مكانه في الحقيقي [[pc.localDescription().sdp]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**فكّر وجاوب:** حد صوّر شاشتك والـ QR ظاهر، وفتح اللينك **قبلك**. الكود هيرفضه؟ وإنت هتعرف إزاي؟ وإيه اللي تزوّده؟`, done: R`عرفت إن الكود هيقبله، وعندك طريقتين على الأقل تخلي صاحب الجهاز ياخد باله.`, sol: R`~~~text الإجابة
+هيتقبل: هو عنده السر فعلًا، والكود بيثق في اللي عنده السر.
+هتعرف لأن الموبايل بتاعك هيترفض: denied: no active qr
+~~~
+
+- **زوّد تأكيد على اللابتوب:** «موبايل اسمه كذا عايز يتربط، توافق؟» قبل [[phones.add]].
+- **أو رقم من ٤ أرقام** محسوب من الـ transcript ويظهر على الشاشتين، ولازم يبقوا زي بعض.
+- **إشعار** بعد كل ربط، وقايمة أجهزة فيها زرار شيل.
+- الـ ١٠ دقايق ومرة واحدة بيصغّروا الشباك، مبيقفلوهوش. كل تصميم ليه افتراض، والافتراض هنا: «اللي شايف الشاشة هو صاحبها».` },
+            { lvl: 'تطبيق', t: R`**اكتب اختبار:** اثبت إن الـ nonce هو اللي بيمنع الإعادة. سجّل offer حقيقي من موبايل مربوط وابعته تاني، على الكود السليم، وعلى نسخة فيها الـ nonce ثابت.`, done: R`السليم رفض، والنسخة البايظة قبلت.`, sol: R`~~~js replay.mjs
+import { Laptop, Phone } from './pair.mjs';
+
+const laptop = new Laptop();
+const phone = new Phone();
+phone.scan(laptop.showQr());
+phone.accept(laptop.answer('first', phone.offer(laptop.challenge('first'))));
+
+const offer = phone.offer(laptop.challenge('second'));
+phone.accept(laptop.answer('second', offer));
+
+laptop.challenge('attacker');
+const r = laptop.answer('attacker', offer);
+console.log(r.denied ? $__btreplay denied: $__{r.denied}$__bt : 'replay accepted');
+~~~
+
+~~~text الناتج: الكود السليم، وبعده نسخة فيها nonce = 'fixed'
+replay denied: bad signature
+replay accepted
+~~~
+
+- النسخة البايظة: [[challenge]] بترجّع [['fixed']]، و [[answer]] بتستخدم نفس القيمة. كل التوقيعات فيها سليمة، والمهاجم دخل من غير ما يعرف أي سر.
+- الرسالة طلعت [[bad signature]] مش «replay»: اللابتوب بنى النص بالـ nonce الجديد، والتوقيع القديم على نص تاني. الـ nonce مبيتقارنش، هو **جوه** اللي بيتوقّع.
+- لو بتستخدم وقت بدل الـ nonce («التوقيع صالح دقيقة»)، الإعادة بتنفع جوه الدقيقة دي.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** زميلك بيقول: «كل توقيعات الموبايل بتترفض في Node مع إن المفتاح صح». اعمل مفتاح بـ WebCrypto زي المتصفح، ووقّع، واتأكد منه في Node بالشكلين. واتأكد كمان إن المفتاح الخاص مبيتصدّرش.`, done: R`طلع [[false]] بالافتراضي و [[true]] بـ [[ieee-p1363]]، والتصدير رمى [[InvalidAccessError]].`, sol: R`~~~js browser.mjs
+import crypto from 'node:crypto';
+
+const { subtle } = globalThis.crypto;
+const algo = { name: 'ECDSA', namedCurve: 'P-256' };
+const pair = await subtle.generateKey(algo, false, ['sign', 'verify']);
+const pub = Buffer.from(await subtle.exportKey('spki', pair.publicKey));
+await subtle.exportKey('pkcs8', pair.privateKey).catch((e) => console.log('export private key:', e.name));
+
+const text = Buffer.from('offer');
+const sig = Buffer.from(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, text));
+const key = crypto.createPublicKey({ key: pub, type: 'spki', format: 'der' });
+console.log('signature bytes', sig.length);
+console.log('default (der)', crypto.verify('sha256', text, key, sig));
+console.log('ieee-p1363   ', crypto.verify('sha256', text, { key, dsaEncoding: 'ieee-p1363' }, sig));
+~~~
+
+~~~text الناتج
+export private key: InvalidAccessError
+signature bytes 64
+default (der) false
+ieee-p1363    true
+~~~
+
+- توقيع ECDSA رقمين ([[r]] و [[s]]). WebCrypto بيحطهم ورا بعض: ٣٢ + ٣٢ = ٦٤ بايت. OpenSSL بيلفّهم في DER، وطوله بيتغيّر (حوالي ٧٠).
+- [[crypto.verify]] **مبيرميش error** على الشكل الغلط، بيرجّع [[false]] زي توقيع مزوّر بالظبط. فلو كله بيترفض، شك في الشكل قبل ما تشك في المفتاح.` },
+          ],
+          ref: [
+            { t: "Node.js: crypto.verify و dsaEncoding", url: "https://nodejs.org/api/crypto.html#cryptoverifyalgorithm-data-key-signature-callback" },
+            { t: "MDN: URI fragment", url: "https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment" },
+            { t: "MDN: SubtleCrypto.generateKey (extractable)", url: "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/generateKey" },
+            { t: "RFC 8827: WebRTC Security Architecture", url: "https://www.rfc-editor.org/rfc/rfc8827" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`import crypto from "node:crypto";
+const secret = crypto.randomBytes(16);
+const mac = (t) => crypto.createHmac("sha256", secret).update(t).digest();
+const { privateKey, publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
+const enc = { dsaEncoding: "ieee-p1363" };
+const text = (nonce, sdp) => JSON.stringify(["offer", "room7", nonce, sdp]);
+const sig = crypto.sign("sha256", text("n1", "phone sdp"), { key: privateKey, ...enc });
+const ok = (t) => crypto.verify("sha256", t, { key: publicKey, ...enc }, sig);
+console.log("signature bytes", sig.length);
+console.log("real", ok(text("n1", "phone sdp")));
+console.log("tampered", ok(text("n1", "relay sdp")));
+console.log("replayed", ok(text("n2", "phone sdp")));
+console.log("same mac", crypto.timingSafeEqual(mac("a"), mac("a")), crypto.timingSafeEqual(mac("a"), mac("b")));
+const u = new URL("https://link.example.test/#p=room7.secret");
+console.log("server sees", u.pathname + u.search);`, expect: [R`signature bytes 64`, R`real true`, R`tampered false`, R`replayed false`, R`same mac true false`, R`server sees /`] },
+          ],
+        }
       ]
     }
 ]);

@@ -2032,6 +2032,348 @@ scheduler.yield : timer لقى فرصة بعد 201 ms
           sol: R`وانت مستني الـ ٢ ثانية: الـ scroll مبيتحركش، والضغط على أي زرار مبيعملش حاجة، وحتى الـ hover. أول ما الـ loop تخلص كل اللي ضغطته بيتنفذ مرة واحدة، لأن الأحداث كانت واقفة في الطابور. الـ main thread مشغول، ومفيش حد يرسم أو يرد.
 
 في تاب Performance هتلاقي مستطيل طويل في الـ Main track عليه مثلث أحمر في الركن مكتوب [[Task]] بطول حوالي 2000ms، ولو عدّيت عليه هيقولك إنه long task (أي task أطول من 50ms). ده اللي بيبوّظ INP. لو ملقتهوش، اتأكد إنك دوست Record قبل ما تشغّل الكود ووقفت بعده.`
+        },
+        {
+          cmd: "event.timeStamp",
+          title: "ضغطة سريعة اتحسبت طويلة: القرار بـ setTimeout بيقيس وقت وصول الحدث، مش وقت الصباع",
+          desc: R`صفحة بتتحكم في حاجة باللمس: ضغطة سريعة = كليك شمال، وضغطة طويلة = كليك يمين. على جهازك تمام. وعلى موبايل مخنوق، ضغطات سريعة بتتحسب طويلة وتفتح القايمة لوحدها، ومش كل مرة.
+
+السبب إن الكود بيشغّل [[setTimeout]] عند النزول ويلغيه عند الرفع. لو خبر الرفع وصل متأخر، الـ timer بيسبقه ويقرر غلط. الحل: كل حدث جاي ومعاه **الوقت اللي حصل فيه** في [[event.timeStamp]]. اطرح الاتنين وقرر وقت الرفع.`,
+          example: R`const LONG = 550;
+let start = null;
+const el = document.querySelector("#stamp");
+el.addEventListener("pointerdown", (e) => { start = e.timeStamp; });
+el.addEventListener("pointercancel", () => { start = null; });
+el.addEventListener("pointerup", (e) => {
+  if (start === null) return;
+  const held = e.timeStamp - start;
+  start = null;
+  console.log(held >= LONG ? "right" : "left", Math.round(held));
+});`,
+          lines: [
+            R`الحد بالمللي ثانية: أقل منه ضغطة عادية، وهو أو أكتر ضغطة طويلة.`,
+            R`وقت النزول. [[null]] = مفيش صباع نازل دلوقتي.`,
+            R`العنصر اللي بنسمع عليه.`,
+            R`[[pointerdown]] بيشتغل للصباع والماوس والقلم. بنحفظ وقت الحدث نفسه، مش [[performance.now()]]: الأول وقت ما حصل، والتاني وقت ما الكود اشتغل.`,
+            R`المتصفح خد اللمسة لنفسه (scroll مثلًا): الضغطة اتلغت، فننسى البداية.`,
+            R`القرار كله بيحصل هنا، لما الصباع يترفع، مش قبل كده.`,
+            R`رفع من غير نزول عندنا (الصباع نزل بره العنصر): نتجاهله.`,
+            R`المدة الحقيقية: الاتنين من نفس الساعة، فالطرح سليم مهما الكود اتأخر.`,
+            R`بنصفّر قبل ما ننفّذ، عشان الحالة تبقى نضيفة لو اللي بعده رمى error.`,
+            R`القرار سطر واحد، من غير أي timer.`,
+            R`قفلة الـ listener بتاع الرفع، ومفيش أي timer محتاج يتلغي.`,
+          ],
+          try: R`في [[watchStamp]] بدّل [[e.timeStamp]] بـ [[performance.now()]] في النزول والرفع، وشغّل [[test.mjs]] من القسم ٣: بص على صف [[late]]، المدة بقت بتقيس إيه؟`,
+          pre: [{ to: "js/event loop", why: R`ليه الـ timer مش بيتنفّذ في ميعاده بالظبط` }, { to: "js/addEventListener", why: R`الـ listener والحدث اللي بيوصله` }],
+          teach: R`## ١. الكودين
+
+~~~js tap.js
+const LONG = 550;
+
+function watchTimer(el, act) {
+  let timer, fired;
+  el.addEventListener('pointerdown', () => {
+    fired = false;
+    timer = setTimeout(() => {
+      fired = true;
+      act('right');
+    }, LONG);
+  });
+  el.addEventListener('pointerup', () => {
+    clearTimeout(timer);
+    if (!fired) act('left');
+  });
+}
+
+function watchStamp(el, act, hint = () => {}) {
+  let start = null, timer;
+  el.addEventListener('pointerdown', (e) => {
+    start = e.timeStamp;
+    timer = setTimeout(hint, LONG);
+  });
+  el.addEventListener('pointerup', (e) => {
+    clearTimeout(timer);
+    if (start === null) return;
+    const held = e.timeStamp - start;
+    start = null;
+    act(held >= LONG ? 'right' : 'left', Math.round(held));
+  });
+  el.addEventListener('pointercancel', () => {
+    clearTimeout(timer);
+    start = null;
+  });
+}
+~~~
+
+~~~html index.html
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  div { width: 200px; height: 100px; margin: 10px; background: #ddd; touch-action: none; user-select: none; }
+</style>
+<div id="timer">timer</div>
+<div id="stamp">stamp</div>
+<script src="tap.js"></script>
+<script>
+  const log = [];
+  watchTimer(document.querySelector('#timer'), (b) => log.push(b));
+  watchStamp(document.querySelector('#stamp'), (b, held) => log.push($__bt$__{b} $__{held}ms$__bt));
+
+  let busy = 0;
+  document.addEventListener('pointerdown', () => {
+    const end = performance.now() + busy;
+    while (performance.now() < end);
+  });
+</script>
+~~~
+
+- **[[watchTimer]]** (البايظ): عند النزول بيقول «بعد ٥٥٠ms اعتبرها طويلة»، والرفع بيلغي. القرار بياخده **الـ timer**.
+- **[[watchStamp]]** (السليم): القرار عند الرفع من الطرح. والـ timer لسه موجود، بس شغلته **إشعار** ([[hint]]: هزّة أو لون) يقول «كفاية، تقدر ترفع». لو سبق أو اتأخر، مفيش ضرر.
+- **[[touch-action: none]]** في الـ CSS: من غيرها المتصفح ممكن يعتبرها scroll ويبعت [[pointercancel]].
+- [[busy]] في الصفحة بنستخدمه في الاختبار عشان نشغل الصفحة وقت الضغطة.
+
+---
+
+## ٢. إيه اللي بيحصل
+
+~~~text
+الصباع:   نزل 0ms ── رفع 80ms
+الصفحة:   عرفت بالنزول 0 ........ timer 550: «طويلة!» .... وصل الرفع 780
+~~~
+
+الصباع كان ٨٠ms بس. الـ timer بيقيس «الخبر وصلني بعد كام»، وده فيه تأخير الجهاز كله. أما [[timeStamp]] في حدث الرفع فلسه ٨٠، مهما وصل إمتى.
+
+| القيمة | بتقيس إيه |
+|---|---|
+| [[e.timeStamp]] | لحظة ما الحدث اتعمل |
+| [[performance.now()]] جوه الـ handler | لحظة ما الكود بتاعك اشتغل |
+| [[Date.now()]] | ساعة الحيطة، وممكن ترجع لورا لو الجهاز ظبط وقته |
+
+أول اتنين من نفس الساعة (بدايتها فتح الصفحة)، فتقدر تطرحهم: [[performance.now() - e.timeStamp]] = الحدث اتأخر عليك قد إيه. سطر لوج ممتاز.
+
+---
+
+## ٣. اختبار بيعيد العطل
+
+الضغط بالإيد مش بيعيد عطل بيحصل أحيانًا. السكربت ده بيشغّل Chrome من غير شاشة، ويبعت لمسات حقيقية عن طريق DevTools Protocol، من غير أي مكتبة:
+
+~~~js test.mjs
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const profile = mkdtempSync(join(tmpdir(), 'tap-'));
+const page = new URL('index.html', import.meta.url).href;
+const chrome = spawn(process.env.CHROME, [
+  '--headless=new', '--remote-debugging-port=0', $__bt--user-data-dir=$__{profile}$__bt, '--no-first-run', ...process.argv.slice(2), page,
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+const port = await new Promise((resolve) => {
+  let text = '';
+  chrome.stderr.on('data', (d) => {
+    text += d;
+    const m = text.match(/ws:\/\/[^:]+:(\d+)/);
+    if (m) resolve(m[1]);
+  });
+});
+let target;
+while (!target) {
+  const list = await (await fetch($__bthttp://127.0.0.1:$__{port}/json$__bt)).json();
+  target = list.find((t) => t.type === 'page' && t.url === page);
+}
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0;
+const pending = new Map();
+ws.onmessage = ({ data }) => {
+  const m = JSON.parse(data);
+  if (m.id) pending.get(m.id)(m.result);
+};
+const cdp = (method, params = {}) => new Promise((resolve) => {
+  pending.set(++id, resolve);
+  ws.send(JSON.stringify({ id, method, params }));
+});
+const js = async (expression) => (await cdp('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+const touch = (type, y, timestamp = Date.now() / 1000) => cdp('Input.dispatchTouchEvent', { type, timestamp, touchPoints: type === 'touchStart' ? [{ x: 100, y }] : [] });
+
+await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+await sleep(300);
+
+async function press(name, hold, { busy = 0, late = 0 } = {}) {
+  const y = await js($__bt(() => { const r = document.querySelector('#$__{name}').getBoundingClientRect(); return r.top + 50; })()$__bt);
+  await js($__btlog.length = 0; busy = $__{busy}$__bt);
+  const down = touch('touchStart', y);
+  await sleep(hold);
+  const lifted = Date.now() / 1000;
+  await sleep(late);
+  await Promise.all([down, touch('touchEnd', y, lifted)]);
+  await sleep(300);
+  return js('log.join()');
+}
+for (const name of ['timer', 'stamp']) {
+  console.log(name, 'quick          ', await press(name, 80));
+  console.log(name, 'long           ', await press(name, 800));
+  console.log(name, 'quick, blocked ', await press(name, 80, { busy: 900 }));
+  console.log(name, 'quick, late    ', await press(name, 80, { late: 700 }));
+}
+ws.close();
+chrome.kill();
+await new Promise((r) => chrome.once('exit', r));
+rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
+~~~
+
+~~~bash
+CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe" node test.mjs
+~~~
+
+~~~text الناتج (Chrome 159، ويندوز 11، Node 24)
+timer quick           left
+timer long            right
+timer quick, blocked  left
+timer quick, late     right        <- غلط: الصباع كان 80ms
+stamp quick           left 90ms
+stamp long            right 811ms
+stamp quick, blocked  left 92ms
+stamp quick, late     left 89ms
+~~~
+
+- **[[late]]:** الصباع اترفع بعد ٨٠ms، بس الخبر وصل بعد ٧٠٠ كمان، ومعاه وقته الحقيقي (خانة [[timestamp]] في الأمر). ده اللي بيحصل لما الجهاز نفسه مخنوق.
+- **[[--user-data-dir]]** في فولدر مؤقت: متصفح لوحده، ملوش دعوة بالمتصفح بتاعك.
+- [[--remote-debugging-port=0]] = اختار بورت فاضي، وبنقرا رقمه من الـ stderr.
+
+### الفخ: أول اختبار نجح على الكود البايظ
+
+أول فكرة كانت صف [[blocked]]: نوقف الـ main thread ٩٠٠ms بـ loop. المتوقع إن الكود القديم يقع. **منجحش يقع**: Chrome 159 لما الـ loop خلصت سلّم اللمسة اللي مستنية قبل الـ timer اللي ميعاده فات. لو كنا وقفنا هنا كنا قلنا «مفيش باج» أو «اتصلّح»، والاختبار مبيمسكش حاجة.
+
+المواصفات مبتضمنش الترتيب ده: المتصفح حر يختار ياخد من أنهي طابور الأول. فالكود اللي معتمد عليه شغال بالحظ. القاعدة: **شغّل الاختبار على الكود القديم الأول، ولازم تشوفه أحمر**، وبعدها صدّقه لما يخضر.
+
+---
+
+## ٤. بدايل مش كفاية
+
+| البديل | ليه لأ |
+|---|---|
+| تكبّر الحد لـ ٨٠٠ms | الضغطة الطويلة بقت مملة، والباج بقى أقل مش مش موجود |
+| [[performance.now()]] في الـ handlers | بيقيس وصول الخبر برضه. اتجرّب: نفس ضغطة الـ ٨٠ms طلعت 901ms في صف [[blocked]] و 791ms في صف [[late]]، والاتنين [[right]] غلط |
+| حدث [[contextmenu]] بتاع المتصفح | توقيته وشكله بيختلفوا بين الأنظمة، ومبيقولكش المدة |
+| تخفف الشغل على الـ main thread | مطلوب لوحده، بس مش ضمان: الجهاز ممكن يتخنق من برنامج تاني |
+
+---
+
+## ٥. تتأكد وتمنعها
+
+- كل الصفوف الأربعة لـ [[stamp]] صح، وصف [[late]] لـ [[timer]] غلط: يعني الاختبار شايف الفرق.
+- القرار في function لوحدها بتاخد حدثين وترجّع كلمة (تمرين ٢)، فتختبرها من غير متصفح.
+- أي قرار فيه «قد إيه» أو «مين الأول» (ضغطة مزدوجة، سرعة سحب، وقت رد في لعبة): خد الوقت من الحدث.
+
+> المتصفحات بتقرّب [[timeStamp]] شوية عشان الخصوصية: MDN كاتبة ٠٫١ms في Chrome و ١ms في Safari و Firefox. لضغطة بمئات المللي ثانية مش فارقة.
+
+## الخلاصة
+
+| استخدم | في |
+|---|---|
+| [[e.timeStamp]] | أي **قرار** على مدة أو ترتيب |
+| [[setTimeout]] | **إشعار** لو غلط شوية مفيش ضرر |
+| [[pointercancel]] | تنضيف الحالة |
+| اختبار بخبر متأخر | إثبات إن الكود مش شغال بالحظ |`,
+          deep: {
+            why: R`الباج ده مبيظهرش على جهاز المطوّر: محتاج خبر الرفع يوصل متأخر. وبيوصلك كشكوى غامضة: «بيعمل كليك يمين لوحده أحيانًا».`,
+            how: R`[[setTimeout(fn, 550)]] معناها «مش قبل ٥٥٠»، ومفيهاش أي معرفة بالصباع: هي عدّاد بيبدأ لما الـ handler بتاع النزول يشتغل. أما حدث اللمس فبيتختم بوقته أول ما يتعمل، وبعدها بيعدّي على المتصفح ويستنى دوره لحد ما الصفحة تفضاله. كل التأخير بيحصل بعد الختم، فمبيغيّرش القيمة. وعشان النزول والرفع مختومين من نفس الساعة، الفرق بينهم هو المدة الحقيقية حتى لو الاتنين وصلوا ورا بعض في نفس اللحظة.`,
+            when: R`ضغطة طويلة، وضغطة مزدوجة، وسحب بسرعة، وألعاب إيقاع، وقياس سرعة رد المستخدم. ولو محتاج حاجة تحصل **والصباع لسه نازل** (زي بداية سحب عنصر)، الـ timer لازم هو اللي ينفّذ؛ ساعتها خليها حاجة ينفع تتراجع عنها لما الرفع يوصل وتلاقي المدة قصيرة.`,
+            mistakes: R`تنسى [[pointercancel]] فيفضل فيه بداية قديمة. وتطرح [[Date.now()]] من [[e.timeStamp]] (ساعتين مختلفتين). وتنسى إن الصباع بيتهز، فمحتاج حد للحركة. وتكتب اختبار بينجح على الكود البايظ. وتقرر في مكانين: مرة في الـ timer ومرة في الرفع.`,
+          },
+          sol: R`اتشغّل على ويندوز 11 بـ Chrome 159 من غير شاشة، و Node 24، مرتين ورا بعض بنفس النتيجة. لو Chrome في مكان تاني غيّر المتغير [[CHROME]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع** (من غير متصفح): [[timer]] بـ ٥٥٠ms، والرفع حصل عند ٨٠ بس الخبر وصل عند ٧٨٠. كل طريقة هتقول إيه؟
+
+~~~js
+const LONG = 550;
+const act = [];
+let fired = false;
+const down = { timeStamp: 0 }, up = { timeStamp: 80 };
+const timer = setTimeout(() => { fired = true; act.push('timer says right'); }, LONG);
+setTimeout(() => {
+  clearTimeout(timer);
+  if (!fired) act.push('timer says left');
+  act.push(up.timeStamp - down.timeStamp >= LONG ? 'stamp says right' : 'stamp says left');
+  console.log(act.join('\n'));
+}, 780);
+~~~`, done: R`كتبت السطرين قبل ما تشغّل، وعرفت مين فيهم غلط وليه.`, sol: R`~~~text الناتج
+timer says right
+stamp says left
+~~~
+
+- عند ٥٥٠ الـ timer اشتغل ومحدش لغاه، فقال طويلة. وعند ٧٨٠ [[clearTimeout]] جت بعد فوات الأوان.
+- الطرح [[80 - 0]] مشافش أي تأخير.
+- كود Node ده مفيد كاختبار سريع للفكرة، بس اختبار المتصفح هو اللي بيثبت إن الحدث الحقيقي شايل وقته.` },
+            { lvl: 'تطبيق', t: R`**ابني واختبر:** function [[press(down, up)]] بترجّع [['left']] أو [['right']] أو [['drag']] (الصباع اتحرك أكتر من ١٠ بكسل). واكتب ٥ اختبارات منها 549.9 و 550 وهزّة ١٠ بكسل بالظبط.`, done: R`الخمسة نجحوا بـ [[node --test]] من غير متصفح.`, sol: R`~~~js press.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+export const LONG = 550;
+export const SLOP = 10;
+export function press(down, up) {
+  if (Math.hypot(up.x - down.x, up.y - down.y) > SLOP) return 'drag';
+  return up.timeStamp - down.timeStamp >= LONG ? 'right' : 'left';
+}
+
+const at = (timeStamp, x = 0, y = 0) => ({ timeStamp, x, y });
+test('quick tap', () => assert.equal(press(at(1000), at(1080)), 'left'));
+test('just under the limit', () => assert.equal(press(at(0), at(549.9)), 'left'));
+test('exactly the limit', () => assert.equal(press(at(0), at(550)), 'right'));
+test('small shake is still a tap', () => assert.equal(press(at(0), at(80, 6, 8)), 'left'));
+test('moved finger is a drag', () => assert.equal(press(at(0), at(900, 6, 9)), 'drag'));
+~~~
+
+~~~text node --test press.mjs
+✔ quick tap
+✔ just under the limit
+✔ exactly the limit
+✔ small shake is still a tap
+✔ moved finger is a drag
+ℹ pass 5
+ℹ fail 0
+~~~
+
+- **[[Math.hypot]]** = المسافة المايلة: حركة (6, 8) = ١٠ بالظبط، لسه ضغطة. و (6, 9) سحب.
+- الحركة بتتفحص الأول: صباع نزل واتحرك ثانية كاملة ده سحب مش ضغطة طويلة.
+- في الصفحة ابعت الحدثين زي ما هم: فيهم [[timeStamp]] و [[x]] و [[y]] جاهزين.` },
+            { lvl: 'تحدي', t: R`**اكشف اختبار كداب:** شيل صف [[late]] من [[test.mjs]] وسيب [[blocked]] بس، وشغّله على [[watchTimer]]. الاختبار بيقول إيه؟ اكتب لزميلك في ٣ سطور ليه ده مش دليل، وإزاي تعرف أي اختبار كده.`, done: R`شفت التلات صفوف خضر على كود بايظ، وكتبت القاعدة.`, sol: R`~~~text الناتج على الكود البايظ
+timer quick           left
+timer long            right
+timer quick, blocked  left
+~~~
+
+~~~text الرسالة
+الاختبار أخضر على النسخة اللي فيها الباج، يعني مبيشوفوش.
+هو بيوقف الصفحة، بس Chrome 159 بيسلّم اللمسة قبل الـ timer، فالحالة اللي بتقع محصلتش.
+قبل ما نصدّق أي اختبار لإصلاح: نشغّله على الكود القديم ونشوفه أحمر الأول.
+~~~
+
+- عمليًا: [[git stash]] أو [[git checkout]] للملف القديم، شغّل، لازم يقع، رجّع الإصلاح، لازم ينجح.
+- «مقدرتش أعيده» مش معناها «مش موجود». ارجع للسبب: الباج محتاج **الخبر يتأخر**، فاعمل ده بالظبط.` },
+          ],
+          ref: [
+            { t: "MDN: Event.timeStamp", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp" },
+            { t: "MDN: Pointer events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events" },
+            { t: "HTML Standard: event loop processing model", url: "https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model" },
+            { t: "Chrome DevTools Protocol: Input.dispatchTouchEvent", url: "https://chromedevtools.github.io/devtools-protocol/tot/Input/#method-dispatchTouchEvent" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`const LONG = 550;
+const act = [];
+let fired = false;
+const down = { timeStamp: 0 }, up = { timeStamp: 80 };
+const timer = setTimeout(() => { fired = true; act.push('timer says right'); }, LONG);
+setTimeout(() => {
+  clearTimeout(timer);
+  if (!fired) act.push('timer says left');
+  act.push(up.timeStamp - down.timeStamp >= LONG ? 'stamp says right' : 'stamp says left');
+  console.log(act.join('\n'));
+}, 780);`, expect: [R`timer says right`, R`stamp says left`] },
+          ],
         }
       ]
     }

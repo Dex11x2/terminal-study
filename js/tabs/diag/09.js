@@ -2852,6 +2852,357 @@ exit=1
 - استخدمه قبل أي restart: [[sh probe.sh URL || echo "don't restart the browser, look at the server"]].` },
           ],
         },
+        {
+          cmd: "الموقع مش بيفتح على جهاز واحد بس",
+          title: "«This site can't be reached» على الموبايل واللابتوب فاتح: السيرفر، ولا الطريق، ولا الـ DNS بتاع الجهاز؟",
+          learn: R`تمشي على أربع أسئلة بالترتيب: الخدمة شغالة عندها؟ الطريق ليها شغال بالعنوان؟ الاسم معروف عند الـ DNS الصح؟ والجهاز ده بيسأل مين؟ وتستخدم [[curl --resolve]] عشان تفصل الاسم عن الطريق، وتقرا كود خروج curl. وتعيد القياس قبل ما تتهم الـ VPN، وتفرّق بين «مسموح ينفتح للنت» و «مفتوح للنت فعلًا».`,
+          out: R`على اللابتوب [[panel ok]]، وعلى الموبايل [[curl: (6) Could not resolve host: panel.mesh.test]]، ومن نفس الموبايل بالعنوان ([[--resolve]]) [[panel ok]]. و [[dig]] من الموبايل: [[status: NXDOMAIN]] من [[10.20.0.54]]، ومن DNS الشبكة: [[10.20.0.10]]. وبعد تغيير الـ DNS: [[panel ok]].`,
+          desc: R`لوحة تحكم على جهازك، بتوصلها من أي مكان عن طريق شبكة خاصة (overlay زي Tailscale أو WireGuard)، وليها اسم خاص جوه الشبكة. اللابتوب بيفتحها، والموبايل على نفس الشبكة بيقول **This site can't be reached**.
+1. **العَرَض:** جهاز واحد بس مبيفتحش، والباقي تمام.
+2. **التضييق:** الخدمة بترد محليًا، ومن الموبايل **بالعنوان** بترد، وبالاسم لأ. يبقى الاسم هو المشكلة، مش السيرفر ولا النفق.
+3. **السبب:** الموبايل متظبط على Private DNS بيمنع الإعلانات، وده سيرفر عام عمره ما سمع عن الاسم الخاص، فبيرد «مفيش اسم كده».
+4. **الحل:** الجهاز يسأل DNS الشبكة الخاصة (تقفل Private DNS)، ومنع الإعلانات يتحط جوه DNS الشبكة نفسها.
+5. **التأكيد:** نفس الأمر بالاسم من نفس الجهاز.`,
+          example: R`curl -sS --cacert /certs/cert.pem https://panel.mesh.test/
+curl -sS --cacert /certs/cert.pem --resolve panel.mesh.test:443:10.20.0.10 https://panel.mesh.test/
+dig panel.mesh.test | grep -E 'status|SERVER'
+dig panel.mesh.test @10.20.0.53 +short
+sh reach.sh panel.mesh.test 10.20.0.10 10.20.0.53`,
+          lines: [
+            R`العَرَض زي ما الجهاز شايفه. [[-sS]] ساكت بس بيطبع الغلط، و [[--cacert]] عشان الشهادة بتاعة المعمل عاملينها بنفسنا. كود الخروج هو أهم حاجة هنا.`,
+            R`نفس الطلب بنفس الاسم والشهادة، بس بنقول لـ curl العنوان بإيدنا ([[اسم:بورت:عنوان]]) فمبيسألش DNS خالص. لو اشتغل، السيرفر والطريق والشهادة كلهم سلام.`,
+            R`بيسأل الـ DNS **بتاع الجهاز ده**. [[status]] نتيجة السؤال، و [[SERVER]] مين اللي رد. السطر التاني ده هو اللي بيكشف القصة.`,
+            R`نفس السؤال لـ DNS الشبكة الخاصة بالتحديد ([[@عنوان]]). [[+short]] يطبع الإجابة بس.`,
+            R`السكربت من التمرين الأخير: بيمشي على الطبقات ويقف عند أول واحدة بايظة.`,
+          ],
+          try: R`شغّل المعمل، وقبل ما تصلّح حاجة خمّن: لو كتبت [[10.20.0.53]] في [[laptop.conf]] و [[10.20.0.54]] في [[phone.conf]]، مين هيفتح [[shop.example.test]]؟ جرّبها بـ [[dig +short]]. كل DNS عارف نص الدنيا بس.`,
+          pre: [{ to: "net/dns", why: R`الاسم بيتحوّل لعنوان إزاي` }, { to: "diag/السيرفر ولا جهازي؟", why: R`السؤال الأول في أي عطل شبكة` }, { to: "diag/فحص النفق بيختبر الطريق الغلط", why: R`لما الفحص نفسه يبص على مكان غلط` }],
+          teach: R`## ١. المعمل: جهازين و اتنين DNS
+
+~~~dockerfile Dockerfile
+FROM alpine:3.20
+RUN apk add --no-cache dnsmasq curl bind-tools openssl nginx iptables
+~~~
+
+~~~bash server.sh
+mkdir -p /certs
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 -subj /CN=panel.mesh.test \
+  -addext subjectAltName=DNS:panel.mesh.test -keyout /certs/key.pem -out /certs/cert.pem 2>/dev/null
+cat > /etc/nginx/http.d/default.conf <<'N'
+server {
+  listen 443 ssl;
+  server_name panel.mesh.test;
+  ssl_certificate /certs/cert.pem;
+  ssl_certificate_key /certs/key.pem;
+  location / { return 200 "panel ok\n"; }
+}
+N
+exec nginx -g 'daemon off;'
+~~~
+
+~~~yaml compose.yaml
+name: dns-lab
+
+services:
+  server:
+    build: .
+    image: lab-dns
+    init: true
+    command: sh /server.sh
+    cap_add: [NET_ADMIN]
+    volumes: [certs:/certs, ./server.sh:/server.sh:ro]
+    networks: { mesh: { ipv4_address: 10.20.0.10 } }
+  mesh-dns:
+    image: lab-dns
+    init: true
+    command: dnsmasq -k --no-resolv --no-hosts --address=/panel.mesh.test/10.20.0.10 --log-queries --log-facility=-
+    networks: { mesh: { ipv4_address: 10.20.0.53 } }
+  adblock-dns:
+    image: lab-dns
+    init: true
+    command: dnsmasq -k --no-resolv --no-hosts --address=/shop.example.test/10.20.0.80 --address=/ads.example.test/0.0.0.0 --local=/test/ --log-queries --log-facility=-
+    networks: { mesh: { ipv4_address: 10.20.0.54 } }
+  laptop:
+    image: lab-dns
+    init: true
+    command: sleep infinity
+    volumes: [certs:/certs:ro, ./laptop.conf:/etc/resolv.conf:ro]
+    networks: { mesh: { ipv4_address: 10.20.0.20 } }
+  phone:
+    image: lab-dns
+    init: true
+    command: sleep infinity
+    volumes: [certs:/certs:ro, ./phone.conf:/etc/resolv.conf:ro]
+    networks: { mesh: { ipv4_address: 10.20.0.30 } }
+
+networks:
+  mesh: { ipam: { config: [{ subnet: 10.20.0.0/24 }] } }
+volumes:
+  certs:
+~~~
+
+~~~bash
+echo "nameserver 10.20.0.53" > laptop.conf
+echo "nameserver 10.20.0.54" > phone.conf
+docker compose up -d
+~~~
+
+- **[[mesh-dns]]** = DNS الشبكة الخاصة. الوحيد اللي عارف [[panel.mesh.test]].
+- **[[adblock-dns]]** = DNS عام بيمنع الإعلانات: عارف [[shop.example.test]]، وبيرد على [[ads.example.test]] بـ [[0.0.0.0]]، وأي اسم تاني [[NXDOMAIN]].
+- الفرق الوحيد بين اللابتوب والموبايل: **سطر واحد** في [[/etc/resolv.conf]].
+
+> على ويندوز من Git Bash اكتب الأول [[export MSYS_NO_PATHCONV=1]]، وإلا [[/certs/cert.pem]] هيتحوّل لمسار ويندوز.
+
+---
+
+## ٢. ترتيب الفحص، وليه كده
+
+| # | السؤال | الأمر | النتيجة | استبعدنا إيه |
+|---|---|---|---|---|
+| ١ | الخدمة شغالة عندها؟ | على السيرفر: [[curl … --resolve panel.mesh.test:443:127.0.0.1]] | [[panel ok]] | البرنامج، والبورت، والشهادة |
+| ٢ | جهاز تاني بيفتح؟ | من اللابتوب | [[panel ok]] | السيرفر والنفق من ناحيته |
+| ٣ | الطريق من **الجهاز ده** شغال؟ | من الموبايل بـ [[--resolve]] | [[panel ok]] | النفق والـ firewall |
+| ٤ | الجهاز ده بيسأل مين؟ | من الموبايل: [[dig]] | [[NXDOMAIN]] من [[10.20.0.54]] | فضل ده بس |
+
+بنبدأ من السيرفر ونطلع لبره: لو الخدمة نفسها واقفة، أي كلام عن DNS تضييع وقت. والخطوة ٣ هي اللي بتقسم المشكلة نصين: **بالعنوان شغال وبالاسم لأ = الاسم**.
+
+~~~text من الموبايل
+$ curl -sS --cacert /certs/cert.pem https://panel.mesh.test/
+curl: (6) Could not resolve host: panel.mesh.test
+
+$ curl -sS --cacert /certs/cert.pem --resolve panel.mesh.test:443:10.20.0.10 https://panel.mesh.test/
+panel ok
+
+$ dig panel.mesh.test
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 52779
+;; SERVER: 10.20.0.54#53(10.20.0.54) (UDP)
+
+$ dig panel.mesh.test @10.20.0.53 +short
+10.20.0.10
+~~~
+
+[[NXDOMAIN]] معناها «الاسم ده مش موجود»، وده رد واثق مش عطل. الـ DNS شغال سليم، هو بس مش السيرفر الصح للاسم ده.
+
+### وعلى موبايل حقيقي من غير ترمنال؟
+
+- بص على الكود الصغير تحت الرسالة: الأسماء اللي فيها [[DNS]] أو [[NAME_NOT_RESOLVED]] = الاسم، و [[CONNECTION_REFUSED]] = وصلت ومفيش حد بيسمع، و [[TIMED_OUT]] = الطريق.
+- افتح العنوان بالرقم في المتصفح: لو طلعلك **تحذير شهادة** يبقى وصلت. التحذير هنا خبر حلو.
+- **Private DNS** (من صفحة مساعدة Android): Settings، وبعدين Network & internet، وبعدين Private DNS. الاختيارات: [[Off]] و [[Automatic]] و [[Private DNS provider hostname]]. لو الأخير متحدد، كل أسئلة الموبايل رايحة للسيرفر ده.
+
+---
+
+## ٣. الحل
+
+~~~bash
+echo "nameserver 10.20.0.53" > phone.conf
+docker compose exec phone curl -sS --cacert /certs/cert.pem https://panel.mesh.test/
+~~~
+
+~~~text
+panel ok
+~~~
+
+في الموبايل الحقيقي: Private DNS على Off وجرّب الاسم. في الحالة الأصلية ده اللي فتحها. ولو عايز ترجّعه Automatic، جرّب بعدها تاني: السلوك بيختلف من شبكة لشبكة.
+
+| البديل | ليه لأ |
+|---|---|
+| تفتح بالعنوان دايمًا | الشهادة باسم مش برقم، فهتتعوّد تعدّي التحذير. وده أخطر من العطل |
+| تكتب الاسم في DNS عام بعنوان داخلي | بيشتغل، بس أسامي أجهزتك وعناوينها بقت مكشوفة، وبعض الراوترات بترفض عنوان خاص جاي من DNS عام |
+| تفتح اللوحة للإنترنت كله | حلّيت اسم بباب مفتوح |
+| **منع الإعلانات جوه DNS الشبكة نفسها** | ده الأحسن على المدى الطويل: الميزتين مع بعض |
+
+---
+
+## ٤. قبل ما تقول «الـ VPN هو السبب»: قيس تاني
+
+في الحالة الأصلية كان فيه VPN تاني شغال على اللابتوب. أول [[ping]] في النفق ضاع، فالاستنتاج السهل: الـ VPN بيبلع الترافيك، اقفله. بعد دقايق نفس الـ ping عدّى والـ VPN **لسه شغال**. يعني كان بريء، والأول كان نفق لسه بيتفتح.
+
+مرة واحدة مش قياس. ده شكلها في المعمل، والعطل المؤقت معمول بإيدينا أول ٥ ثواني:
+
+~~~bash probe.sh
+for i in 1 2 3 4 5 6; do
+  printf '%s ' "$(date +%T)"
+  ping -c1 -W1 10.20.0.10 >/dev/null && echo ok || echo lost
+  sleep 1
+done
+~~~
+
+~~~bash
+docker compose exec -T server iptables -A INPUT -p icmp -j DROP      # العطل
+(sleep 5; docker compose exec -T server iptables -D INPUT -p icmp -j DROP) &   # ويروح بعد 5 ثواني
+docker compose exec -T phone sh -s < probe.sh
+~~~
+
+~~~text
+14:26:50 lost
+14:26:52 lost
+14:26:54 lost
+14:26:56 ok
+14:26:57 ok
+14:26:58 ok
+~~~
+
+- لو كنت قست مرة واحدة في أول ٥ ثواني كنت هتقول «الطريق مقطوع»، وتقفل حاجة ملهاش ذنب.
+- **الوقت جنب كل نتيجة:** عشان تعرف العطل بدأ وخلص إمتى، وتقارنه بحاجة غيّرتها.
+- **عشان تتهم حاجة لازم تتغيّر معاها:** شغالة = بايظ، مقفولة = تمام، ورجّعتها = بايظ تاني. غير كده صدفة.
+
+---
+
+## ٥. فخ: مسموح مش معناها مفتوح
+
+وانت بتدوّر هتلاقي زرار «انشر على الإنترنت» متفعّل، وتفتكر إن اللوحة مكشوفة (أو إن ده المفروض يخلّيها تفتح من بره). الإذن حاجة والنشر حاجة. المثال في Docker:
+
+~~~dockerfile Dockerfile.expose
+FROM nginx:1.27-alpine
+EXPOSE 80
+~~~
+
+~~~bash
+docker build -t lab-expose -f Dockerfile.expose .
+docker run -d --rm --name exp1 lab-expose
+docker run -d --rm --name exp2 -p 127.0.0.1:18080:80 lab-expose
+docker ps --filter name=exp --format 'table {{.Names}}\t{{.Ports}}'
+docker stop exp1 exp2
+~~~
+
+~~~text الناتج
+NAMES     PORTS
+exp2      127.0.0.1:18080->80/tcp
+exp1      80/tcp
+~~~
+
+الاتنين فيهم [[EXPOSE 80]]. [[exp1]] محدش بيوصله من جهازك، لأن [[EXPOSE]] كلام مكتوب. اللي فتح هو [[-p]].
+
+نفس الفكرة في Tailscale (**من الوثائق الرسمية، متشغّلتش هنا**):
+
+| الخطوة | بتعمل إيه |
+|---|---|
+| الـ attribute [[funnel]] في الـ policy | بتقول **مين مسموحله** يستخدم Funnel. مبتنشرش حاجة |
+| [[tailscale serve localhost:3000]] | بيوصّل الخدمة لأجهزة شبكتك بس |
+| [[tailscale funnel 3000]] | **ده اللي بينشر** على الإنترنت، على بورت 443 أو 8443 أو 10000 |
+| [[tailscale funnel status]] | الحقيقة: إيه المفتوح دلوقتي |
+| نفس الأمر وفي آخره [[off]] | يقفل |
+
+القاعدة: متسألش الإعدادات «مفتوح؟»، اسأل الحالة ([[status]] أو [[docker ps]] أو [[ss -tlnp]])، وجرّب من جهاز بره الشبكة.
+
+---
+
+## ٦. تمنعها إزاي
+
+- في صفحة تشغيل الأداة: «لو جهاز واحد مبيفتحش، شوف Private DNS» قبل أي حاجة تانية.
+- سكربت [[reach.sh]] (آخر تمرين) جنب المشروع.
+- في اللوحة: اعرض اللينك بالاسم، ومتعرضش العنوان إلا للتشخيص.
+
+## الخلاصة
+
+| اللي شفته | يعني | روح فين |
+|---|---|---|
+| ولا جهاز بيفتح | السيرفر أو النشر | البرنامج واللوج |
+| جهاز واحد لأ، وبالعنوان بيفتح | DNS الجهاز ده | Private DNS أو تطبيق منع إعلانات |
+| جهاز واحد لأ، وبالعنوان لأ | الطريق | النفق والـ firewall على الجهاز ده |
+| بيشتغل ويقف | مؤقت | قيس بوقت كذا مرة |`,
+          deep: {
+            why: R`الرسالة واحدة لأربع أعطال مختلفة، وأول رد فعل بيبقى إعادة تشغيل السيرفر أو قفل الـ VPN. الاتنين بيضيّعوا وقت، والتاني ممكن يقطع النت عن صاحب الجهاز.`,
+            how: R`المتصفح بيعمل خطوتين: يسأل عن الاسم، وبعدين يتصل بالعنوان. الشبكة الخاصة بتحط سيرفر DNS بتاعها عند كل جهاز، بس لما تحدد اسم سيرفر في Private DNS، الموبايل بيسأل السيرفر ده بدل اللي الشبكة عرضته (ده اللي شفناه في الحالة الأصلية: قفله حل المشكلة). اسم زي [[panel.mesh.test]] مالوش وجود بره الشبكة، فالسيرفر العام بيرد NXDOMAIN بكل ثقة.`,
+            when: R`أي مرة «شغال عندي ومش شغال عنده» على اسم داخلي: لوحة في الشغل، سيرفر بيت، بيئة staging ورا VPN. ونفس الترتيب بينفع لموقع عام نقل من استضافة لاستضافة.`,
+            mistakes: R`تجرّب بـ [[ping]] الاسم بس (بيخلط الاسم بالطريق). وتفحص من السيرفر وتقول «شغال». وتقيس مرة واحدة. وتقفل كل حاجة مرة واحدة فمتعرفش مين كان السبب. وتتخطى تحذير الشهادة عشان «يفتح». وتفتكر [[NXDOMAIN]] معناها الـ DNS واقع: الواقع بيدّي [[timed out]].`,
+          },
+          sol: R`اتجرّب في Docker على ويندوز 11: Alpine 3.20 بـ dnsmasq و nginx و curl و dig. الأسامي كلها مخترعة ([[.test]] محجوز للتجارب). خطوات Android و Tailscale من صفحات المساعدة الرسمية. لما تخلص: [[docker compose down]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**وصّل:** أربع تشغيلات لـ curl طلعت أكواد خروج [[6]] و [[7]] و [[28]] و [[60]]. كل واحد بيقول إيه عن مكان العطل؟ وهات كل واحد بإيدك من المعمل.`, done: R`طلّعت الأربعة، ولكل واحد جملة: الاسم، ولا البورت، ولا الطريق، ولا الشهادة.`, sol: R`~~~bash من الموبايل بعد ما الـ DNS اتصلّح
+curl -sS --max-time 3 http://10.20.0.10:8081/
+curl -sS --max-time 3 http://10.20.0.99/
+curl -sS https://panel.mesh.test/
+~~~
+
+~~~text الناتج، ومعاه رقم 6 من القسم ٢
+curl: (6) Could not resolve host: panel.mesh.test
+curl: (7) Failed to connect to 10.20.0.10 port 8081 after 0 ms: Could not connect to server
+curl: (28) Connection timed out after 3002 milliseconds
+curl: (60) SSL certificate problem: self-signed certificate
+~~~
+
+| الكود | وصلت لحد فين |
+|---|---|
+| [[6]] | ولا خطوة: الاسم متعرفش |
+| [[7]] | وصلت للجهاز، ومفيش برنامج على البورت |
+| [[28]] | مفيش رد: عنوان غلط، أو firewall بيرمي، أو النفق واقف |
+| [[60]] | وصلت للبرنامج نفسه! الشهادة بس اللي مش موثوقة |
+
+- [[7]] سريعة (0 ms) و [[28]] بتاخد المهلة كلها. الفرق في الوقت لوحده تشخيص.
+- من غير [[--max-time]] الـ [[28]] ممكن تعلّق أكتر من دقيقتين.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** تلات أشكال رد من [[dig]]: [[status: NXDOMAIN]]، و [[status: REFUSED]]، و [[timed out]]. أنهي واحد فيهم السيرفر مش موجود أصلًا؟ وأنهي واحد السيرفر بيقول «مش شغلي»؟`, done: R`فرّقت بين «مفيش اسم» و «مش هجاوبك» و «مفيش حد هنا».`, sol: R`~~~bash
+dig unknown.example.test @10.20.0.53 | grep status
+dig +time=2 +tries=1 panel.mesh.test @10.20.0.99
+~~~
+
+~~~text الناتج
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 18368
+;; communications error to 10.20.0.99#53: timed out
+;; no servers could be reached
+~~~
+
+- **[[NXDOMAIN]]:** السيرفر شغال وبيقول الاسم مش موجود. اسأل: ده السيرفر الصح؟
+- **[[REFUSED]]:** شغال بس مش هيدوّرلك على الاسم ده (الـ DNS بتاع المعمل ملوش سيرفر أعلى يسأله).
+- **[[timed out]]:** مفيش حد رد. هنا بس تقول «الـ DNS واقع» أو البورت 53 مقفول.` },
+            { lvl: 'تحدي', t: R`**ابني أداة:** [[reach.sh NAME IP DNS]] بتتشغّل على الجهاز اللي مش فاتح، وتقف عند أول طبقة بايظة: الخدمة بالعنوان، وبعدين DNS الشبكة، وبعدين DNS الجهاز. وكود خروج [[1]] لو فيه عطل.`, done: R`طلّعت رسالة مختلفة في الأربع حالات: DNS الجهاز غلط، وكله تمام، وعنوان مبيردش، وبورت مفيش عليه حد.`, sol: R`~~~sh reach.sh
+name=$1 ip=$2 dns=$3
+step() { printf '%-22s %s\n' "$1" "$2"; }
+
+curl -s -o /dev/null --max-time 3 --cacert /certs/cert.pem --resolve "$name:443:$ip" "https://$name/"
+code=$?
+case $code in
+  0) step 'service by address' ok ;;
+  7) step 'service by address' 'refused: nothing listens there'; exit 1 ;;
+  28) step 'service by address' 'timeout: route or firewall'; exit 1 ;;
+  60) step 'service by address' 'certificate not trusted'; exit 1 ;;
+  *) step 'service by address' "curl exit $code"; exit 1 ;;
+esac
+
+right=$(dig +short +time=2 +tries=1 "$name" @"$dns" | tail -1)
+[ "$right" = "$ip" ] || { step 'private dns' "says '$right'"; exit 1; }
+step 'private dns' ok
+
+mine=$(dig +short +time=2 +tries=1 "$name" | tail -1)
+[ "$mine" = "$ip" ] || { step 'this device dns' "says '$mine': fix the device resolver"; exit 1; }
+step 'this device dns' ok
+~~~
+
+~~~bash
+docker compose exec -T phone sh -s -- panel.mesh.test 10.20.0.10 10.20.0.53 < reach.sh
+~~~
+
+~~~text الناتج في الأربع حالات
+service by address     ok
+private dns            ok
+this device dns        says '': fix the device resolver
+exit 1
+
+service by address     ok
+private dns            ok
+this device dns        ok
+exit 0
+
+service by address     timeout: route or firewall
+exit 1
+
+service by address     refused: nothing listens there
+exit 1
+~~~
+
+- **بالعنوان الأول:** لو الطريق مقطوع، سؤال الـ DNS مش هيفيد.
+- [[code=$?]] على طول بعد curl: أي أمر في النص بيغيّر [[$?]].
+- [[tail -1]] عشان لو الاسم CNAME، [[dig +short]] بيطبع كذا سطر والعنوان آخرهم.
+- [[sh -s -- …]] بيقرا السكربت من الـ stdin ويديله الـ arguments، فمش محتاج تنسخه جوه الكونتينر.` },
+          ],
+          ref: [
+            { t: "curl: exit codes", url: "https://curl.se/docs/manpage.html#EXIT" },
+            { t: "Android Help: Private DNS", url: "https://support.google.com/android/answer/9654714" },
+            { t: "Tailscale Docs: Funnel", url: "https://tailscale.com/kb/1223/funnel" },
+            { t: "Tailscale Docs: MagicDNS", url: "https://tailscale.com/kb/1081/magicdns" },
+            { t: "Docker Docs: EXPOSE", url: "https://docs.docker.com/reference/dockerfile/#expose" },
+          ],
+        }
       ],
     }
 ]);

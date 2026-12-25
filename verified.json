@@ -6609,6 +6609,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab + client container"
  },
+ "diag|الموقع مش بيفتح على جهاز واحد بس": {
+  "hash": "76e3947aa85c",
+  "date": "2026-12-25",
+  "on": "docker alpine:3.20; docs: Android Private DNS, Tailscale Funnel/Serve"
+ },
  "diag|بسجّل في الداشبورد ومش بيسجّل": {
   "hash": "571ff8a5ae6e",
   "date": "2026-11-03",
@@ -7483,6 +7488,11 @@
   "hash": "eff1206f560d",
   "date": "2026-10-07",
   "on": "docker mcr.microsoft.com/dotnet/sdk:10.0 + postgres:18"
+ },
+ "dotnet|شباك WinForms أسود و Not Responding": {
+  "hash": "0ae0d8883467",
+  "date": "2026-12-25",
+  "on": "win11 dotnet 8.0.427"
  },
  "dsa|0/1 knapsack": {
   "hash": "3b51301da76f",
@@ -11619,6 +11629,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22, Chrome 157 via Playwright (foreground tab) for page measurements"
  },
+ "js|event.timeStamp": {
+  "hash": "69c4bd55146b",
+  "date": "2026-12-25",
+  "on": "win11 chrome159 headless, node24"
+ },
  "js|extends و super": {
   "hash": "e0e1b941be16",
   "date": "2026-11-21",
@@ -13803,6 +13818,11 @@
   "hash": "3bf120d86dbe",
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+ },
+ "node|WebRTC بين جهازين من Node": {
+  "hash": "626b15ca3cf7",
+  "date": "2026-12-25",
+  "on": "win11 node24, docker node:24-alpine + coturn"
  },
  "node|^ و ~ في النسخ": {
   "hash": "eca1766f6471",
@@ -19068,6 +19088,11 @@
   "hash": "d72dae4b97b4",
   "date": "2026-12-24",
   "on": "Windows, Node 24, stripe 23.4.0, local server, no Stripe connection; docs: session create/expire, retries, secret roll window, endpoint scope; all re-run by the reviewer"
+ },
+ "sec|ربط جهاز بـ QR وتوقيع": {
+  "hash": "c56a7f2fd9bb",
+  "date": "2026-12-25",
+  "on": "win11 node24"
  },
  "sec|فحص الـ headers": {
   "hash": "cecce18cd0e6",

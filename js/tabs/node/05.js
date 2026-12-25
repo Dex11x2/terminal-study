@@ -4694,6 +4694,775 @@ codes.push((await fetch(url, { method: "POST", headers: { "content-type": "multi
 console.log("codes", codes.join(" "));
 server.close();`, expect: [R`413 connection: keep-alive`, R`codes 201 415 413 422 400`] },
           ],
+        },
+        {
+          cmd: "WebRTC بين جهازين من Node",
+          title: "وصلة مباشرة بـ node-datachannel: الـ offer والـ answer، وأنواع الـ candidates، و STUN و TURN، والـ VPN، والـ backpressure",
+          desc: R`عايز برنامجين Node على جهازين في مكانين مختلفين يكلموا بعض **على طول**، من غير ما الداتا تعدّي على سيرفر في النص. المشكلة إن كل جهاز ورا راوتر، والراوتر مبيدخّلش حد من بره. WebRTC بيحل ده: الجهازين بيتعرّفوا عن طريق سيرفر صغير (signaling)، وبعدها يفتحوا طريق مباشر بينهم.
+
+في الدرس هتبني الوصلة، وهتشوفها في معمل فيه راوترين حقيقيين: مرة الطريق المباشر بيشتغل، ومرة مبيشتغلش غير عن طريق TURN. وبعدها الفخاخ اللي وقّعتنا: VPN بياخد الترافيك، ورسالة أكبر من الحد، وقناة بتتقفل لوحدها عشان محدش ماسكها.`,
+          example: R`import ndc from 'node-datachannel';
+const a = new ndc.PeerConnection('a', { iceServers: [] });
+const b = new ndc.PeerConnection('b', { iceServers: [] });
+a.onLocalDescription((sdp, type) => b.setRemoteDescription(sdp, type));
+b.onLocalDescription((sdp, type) => a.setRemoteDescription(sdp, type));
+a.onLocalCandidate((candidate, mid) => b.addRemoteCandidate(candidate, mid));
+b.onLocalCandidate((candidate, mid) => a.addRemoteCandidate(candidate, mid));
+let incoming;
+b.onDataChannel((dc) => {
+  incoming = dc;
+  dc.onMessage((text) => dc.sendMessage($__btpong to $__{text}$__bt));
+});
+const chat = a.createDataChannel('chat');
+chat.onOpen(() => chat.sendMessage('hello'));
+chat.onMessage((text) => {
+  console.log(text);
+  a.close(); b.close(); ndc.cleanup();
+});`,
+          lines: [
+            R`المكتبة. بتتسطّب بـ [[npm i node-datachannel]]، وجواها libdatachannel (مكتوبة C++) جاهزة للنظام بتاعك.`,
+            R`أول طرف. [[PeerConnection]] = «طرف واحد من الوصلة». [['a']] اسم للّوج بس، و [[iceServers: []]] يعني من غير STUN ولا TURN (الطرفين على نفس الجهاز).`,
+            R`الطرف التاني. حطيناهم في برنامج واحد عشان نشوف الفكرة من غير شبكة.`,
+            R`أول ما [[a]] يجهّز وصفه (الـ offer)، بنسلّمه لـ [[b]]. السطر ده هو الـ signaling كله: توصيل نص من طرف للتاني.`,
+            R`و [[b]] بيرد بوصفه (الـ answer)، وبيرجع لـ [[a]].`,
+            R`كل عنوان [[a]] يلاقيه لنفسه (candidate) بيتبعت لـ [[b]]. [[mid]] = العنوان ده تبع أنهي جزء من الـ SDP.`,
+            R`ونفس الكلام في الاتجاه التاني.`,
+            R`متغير هيمسك القناة. من غيره القناة ممكن تتقفل لوحدها (القسم ٧).`,
+            R`[[b]] مبيعملش قناة، هو بيستقبل اللي [[a]] فتحها.`,
+            R`بنمسك القناة في المتغير.`,
+            R`أي رسالة تيجي بنرد عليها.`,
+            R`نهاية الـ callback بتاع القناة.`,
+            R`[[a]] بيفتح قناة اسمها [[chat]]. اللحظة دي هي اللي بتبدأ كل حاجة: المكتبة بتعمل الـ offer لوحدها.`,
+            R`مينفعش تبعت قبل [[onOpen]]: الوصلة لسه بتتفتح.`,
+            R`الناحية دي بتسمع برضه: القناة رايح جاي، فالرد بيوصل على نفس القناة اللي بعتنا منها.`,
+            R`بيطبع [[pong to hello]]، يعني الرسالة راحت للطرف التاني ورجعت منه.`,
+            R`قفل الطرفين، و [[ndc.cleanup()]] بتقفل الـ threads بتاعة المكتبة، من غيرها البرنامج ممكن ميخرجش.`,
+            R`نهاية الـ callback.`,
+          ],
+          try: R`شغّل المثال، وبعدين امسح سطر [[a.onLocalCandidate]] و [[b.onLocalCandidate]] الاتنين وزوّد [[a.onStateChange((s) => console.log("a", s))]] وشغّله تاني: هيطبع [[a connecting]]، وبعد حوالي ٤٠ ثانية [[a failed]]، والبرنامج مش هيخرج لوحده (Ctrl+C). الطرفين عندهم الوصف بس محدش عارف عنوان التاني. ده اللي بيحصل لما الـ signaling يضيّع رسايل.`,
+          pre: [{ to: "node/EventEmitter في Node", why: R`كل حاجة هنا events: وصل وصف، اتفتحت قناة، جت رسالة` }, { to: "net/nat", why: R`ليه الجهاز اللي ورا راوتر محدش بيوصله من بره` }],
+          teach: R`## ١. الكلمات الأول
+
+| الكلمة | يعني إيه |
+|---|---|
+| **peer** | طرف من الاتنين |
+| **SDP** | نص بيوصف الطرف: بصمة شهادته، وكلمة سر مؤقتة للوصلة، ونوع القنوات |
+| **offer / answer** | الـ SDP بتاع اللي بدأ، والـ SDP بتاع اللي رد |
+| **signaling** | الطريقة اللي بتوصّل بيها النصين دول بين الطرفين. WebRTC **مبيحددهاش**: WebSocket أو HTTP أو حتى تنسخهم بإيدك |
+| **ICE** | عملية تجميع العناوين وتجربتها لحد ما اتنين يشتغلوا مع بعض |
+| **candidate** | عنوان واحد ([[ip:port]]) ممكن الطرف يتوصّل عليه |
+| **STUN** | سيرفر بيقولك «أنا شايفك جاي من العنوان ده» |
+| **TURN** | سيرفر بينقل الداتا نفسها لما المباشر يفشل |
+| **data channel** | القناة اللي بتبعت فيها، مشفّرة لوحدها (DTLS) |
+
+سيرفر الـ signaling بيشوف الـ SDP بس. الرسايل نفسها مبتعدّيش عليه. بس لو حد غيّر الـ SDP وهو معدّي، يقدر يقعد في النص، وعلاج ده درس لوحده: [[ربط جهاز بـ QR وتوقيع]] في كورس الأمان.
+
+---
+
+## ٢. سيرفر الـ signaling
+
+~~~js signal.mjs
+import { WebSocketServer } from 'ws';
+
+const wss = new WebSocketServer({ port: 8080 });
+const peers = {};
+const waiting = { caller: [], answerer: [] };
+
+wss.on('connection', (ws, req) => {
+  const role = req.url.slice(1);
+  if (!(role in waiting)) return ws.close();
+  const other = role === 'caller' ? 'answerer' : 'caller';
+  peers[role] = ws;
+  for (const text of waiting[role].splice(0)) ws.send(text);
+
+  ws.on('message', (data) => {
+    const text = data.toString();
+    const m = JSON.parse(text);
+    console.log($__bt$__{role} -> $__{other}: $__{m.kind} ($__{text.length} bytes)$__bt);
+    if (peers[other]?.readyState === 1) peers[other].send(text);
+    else waiting[other].push(text);
+  });
+  ws.on('close', () => delete peers[role]);
+});
+console.log('signaling on 8080');
+~~~
+
+- كل طرف بيفتح WebSocket باسم دوره: [[/caller]] أو [[/answerer]]، واللي ييجي من واحد يروح للتاني زي ما هو.
+- **[[waiting]]:** لو طرف بعت قبل ما التاني يوصل، الرسايل بتستنى. من غيرها أول offer بيضيع والوصلة بتفضل واقفة من غير أي error.
+- **[[role in waiting]]:** أي دور تالت بيتقفل عليه.
+
+---
+
+## ٣. الطرف نفسه
+
+~~~js peer.mjs
+import ndc from 'node-datachannel';
+import WebSocket from 'ws';
+
+const role = process.argv[2];
+const { SIGNAL = 'ws://127.0.0.1:8080', ICE = '', BIND, POLICY } = process.env;
+
+const t0 = performance.now();
+const log = (...a) => console.log($__bt$__{Math.round(performance.now() - t0)}ms$__bt, ...a);
+const ws = new WebSocket($__bt$__{SIGNAL}/$__{role}$__bt);
+const send = (m) => ws.send(JSON.stringify(m));
+
+const pc = new ndc.PeerConnection(role, {
+  iceServers: ICE ? ICE.split(',') : [],
+  ...(BIND && { bindAddress: BIND }),
+  ...(POLICY && { iceTransportPolicy: POLICY }),
+});
+pc.onLocalDescription((sdp, type) => send({ kind: type, sdp }));
+pc.onLocalCandidate((candidate, mid) => {
+  log('candidate', candidate.replace(/^a=candidate:/, ''));
+  send({ kind: 'candidate', candidate, mid });
+});
+pc.onGatheringStateChange((s) => log('gathering', s));
+pc.onStateChange((s) => {
+  log('state', s);
+  if (s === 'connected') {
+    const { local, remote } = pc.getSelectedCandidatePair();
+    log($__btroute $__{local.type} $__{local.address}:$__{local.port} -> $__{remote.type} $__{remote.address}:$__{remote.port}$__bt);
+  }
+  if (s === 'failed') finish(1);
+});
+
+ws.on('message', (data) => {
+  const m = JSON.parse(data);
+  if (m.kind === 'candidate') pc.addRemoteCandidate(m.candidate, m.mid);
+  else pc.setRemoteDescription(m.sdp, m.kind);
+});
+ws.on('error', (e) => { log('signaling', e.message); finish(1); });
+
+let channel; // hold it: an unreferenced channel is garbage collected and closes
+function talk(dc) {
+  channel = dc;
+  dc.onMessage((text) => {
+    log('got', text);
+    if (role === 'answerer') dc.sendMessage($__btpong to "$__{text}"$__bt);
+    else finish(0);
+  });
+}
+if (role === 'caller') {
+  ws.on('open', () => {
+    const dc = pc.createDataChannel('chat');
+    dc.onOpen(() => { ws.close(); dc.sendMessage('hello'); });
+    talk(dc);
+  });
+} else {
+  pc.onDataChannel(talk);
+}
+
+function finish(code) {
+  setTimeout(() => {
+    pc.close();
+    ws.terminate();
+    ndc.cleanup();
+    process.exit(code);
+  }, 300);
+}
+setTimeout(() => { log('timeout'); finish(1); }, 40_000).unref();
+~~~
+
+- **نفس الملف للطرفين.** الفرق سطر واحد: [[caller]] بيعمل [[createDataChannel]]، و [[answerer]] بيستنى [[onDataChannel]].
+- **[[iceServers]]:** بتيجي من متغير البيئة [[ICE]] مفصولة بفاصلة، عشان نجرّب من غير ما نعدّل كود.
+- **[[getSelectedCandidatePair()]]:** بعد [[connected]] بتقولك الوصلة ماشية منين لفين. **اطبعها دايمًا**: من غيرها مش هتعرف إنت مباشر ولا على TURN.
+- **[[ws.close()]] بعد [[onOpen]]:** الـ signaling خلص شغله. الرسالة بتوصل وهو مقفول، وده إثبات إن الطريق مباشر.
+
+### على جهاز واحد
+
+~~~bash
+npm i ws node-datachannel
+node signal.mjs              # ترمنال ١
+node peer.mjs answerer       # ترمنال ٢
+node peer.mjs caller         # ترمنال ٣
+~~~
+
+~~~text سيرفر الـ signaling (ويندوز 11، Node 24، node-datachannel 0.33.7)
+signaling on 8080
+caller -> answerer: offer (504 bytes)
+caller -> answerer: candidate (102 bytes)
+...
+answerer -> caller: answer (504 bytes)
+answerer -> caller: candidate (102 bytes)
+...
+~~~
+
+~~~text طرف الـ caller (آخره)
+28ms state connecting
+39ms state connected
+43ms got pong to "hello"
+~~~
+
+---
+
+## ٤. إزاي تقرا سطر candidate
+
+~~~text
+1 1 UDP 2114977791 10.10.1.50 42032 typ host
+2 1 UDP 1678769919 203.0.113.101 42032 typ srflx raddr 0.0.0.0 rport 0
+3 1 UDP 1048063 203.0.113.20 49289 typ relay raddr 0.0.0.0 rport 0
+~~~
+
+بالترتيب: رقم، و component، والبروتوكول، و **الأولوية**، والعنوان، والبورت، و [[typ]] = النوع:
+
+| النوع | العنوان ده بتاع مين | جه منين | بيشتغل إمتى |
+|---|---|---|---|
+| [[host]] | الكارت في جهازك | من النظام | الطرفين على نفس الشبكة |
+| [[srflx]] | الراوتر بتاعك من بره | سيرفر STUN قالك | الراوترين بيسمحوا بالمباشر |
+| [[prflx]] | عنوان اتكشف وقت التجربة نفسها | من باكت جت من الطرف التاني | زي srflx |
+| [[relay]] | سيرفر TURN | TURN حجزهولك | دايمًا تقريبًا، بس كل الداتا بتلف |
+
+بص على الأولوية: host أعلى من srflx، وده أعلى بكتير من relay. يعني ICE بيجرّب المباشر الأول، و TURN آخر حل.
+
+---
+
+## ٥. المعمل: راوترين وإنترنت في Docker
+
+شبكتين بيت وكافيه، كل واحدة ورا راوتر بيعمل NAT، وفي النص «إنترنت» عليه الـ signaling وسيرفر coturn (بيشتغل STUN و TURN مع بعض).
+
+~~~text
+answerer 10.10.1.50 ── router-home 203.0.113.101 ──┐
+                                                   ├── signal 203.0.113.10 / turn 203.0.113.20
+caller   10.10.2.50 ── router-cafe 203.0.113.102 ──┘
+~~~
+
+~~~dockerfile Dockerfile
+FROM node:24-alpine
+RUN apk add --no-cache iproute2 iptables
+WORKDIR /app
+COPY package.json ./
+RUN npm i ws node-datachannel
+COPY *.mjs ./
+~~~
+
+~~~yaml compose.yaml
+name: rtc-lab
+
+x-peer: &peer
+  image: lab-rtc
+  build: .
+  cap_add: [NET_ADMIN]
+  init: true
+  environment: &env
+    SIGNAL: ws://203.0.113.10:8080
+    ICE: $__{ICE:-}
+    POLICY: $__{POLICY:-}
+
+x-router: &router
+  image: lab-rtc
+  cap_add: [NET_ADMIN]
+  init: true
+  sysctls: { net.ipv4.ip_forward: 1 }
+  command:
+    - sh
+    - -c
+    - |
+      iptables -t nat -A POSTROUTING -s $$LAN -j MASQUERADE $__{NAT:-}
+      iptables -P INPUT DROP
+      iptables -P FORWARD DROP
+      iptables -A FORWARD -s $$LAN -j ACCEPT
+      iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+      sleep infinity
+
+services:
+  signal:
+    image: lab-rtc
+    init: true
+    command: node signal.mjs
+    networks: { internet: { ipv4_address: 203.0.113.10 } }
+  turn:
+    image: coturn/coturn:alpine
+    command: -n --log-file=stdout --realm=lab.test --lt-cred-mech --user=lab:lab-pass --listening-ip=203.0.113.20 --relay-ip=203.0.113.20
+    networks: { internet: { ipv4_address: 203.0.113.20 } }
+  router-home:
+    <<: *router
+    environment: { LAN: 10.10.1.0/24 }
+    networks:
+      home: { ipv4_address: 10.10.1.2 }
+      internet: { ipv4_address: 203.0.113.101 }
+  router-cafe:
+    <<: *router
+    environment: { LAN: 10.10.2.0/24 }
+    networks:
+      cafe: { ipv4_address: 10.10.2.2 }
+      internet: { ipv4_address: 203.0.113.102 }
+  answerer:
+    <<: *peer
+    command: sh -c "ip route replace default via 10.10.1.2 && node peer.mjs answerer"
+    networks: { home: { ipv4_address: 10.10.1.50 } }
+    depends_on: [signal, turn, router-home]
+  caller:
+    <<: *peer
+    command: sh -c "ip route replace default via 10.10.2.2 && node peer.mjs caller"
+    networks: { cafe: { ipv4_address: 10.10.2.50 } }
+    depends_on: [signal, turn, router-cafe, answerer]
+
+networks:
+  home: { ipam: { config: [{ subnet: 10.10.1.0/24, gateway: 10.10.1.1 }] } }
+  cafe: { ipam: { config: [{ subnet: 10.10.2.0/24, gateway: 10.10.2.1 }] } }
+  internet: { ipam: { config: [{ subnet: 203.0.113.0/24, gateway: 203.0.113.1 }] } }
+~~~
+
+- **[[ip route replace default via 10.10.1.2]]:** بنخلّي الجهاز يخرج من الراوتر بتاعنا مش من Docker. محتاجة [[NET_ADMIN]]، وده جوه الكونتينر بس.
+- **[[MASQUERADE]]:** الراوتر بيبدّل عنوان الجهاز بعنوانه هو. ومعاها [[--random-fully]] (من متغير [[NAT]]) بيختار بورت عشوائي **لكل وجهة**، وده تقليد للراوترات المتشددة وشبكات الموبايل.
+- **[[FORWARD DROP]] وبعدها السماح بـ [[ESTABLISHED]]:** محدش من بره بيدخل غير لو الجهاز كلّمه الأول.
+- **[[INPUT DROP]]:** شكلها زيادة، ومن غيرها المعمل بيكدب. القسم ٦.
+
+~~~bash
+docker compose build signal
+docker compose up -d signal turn router-home router-cafe
+
+STUN=stun:203.0.113.20:3478
+TURN=$STUN,turn:lab:lab-pass@203.0.113.20:3478
+call() {                       # مكالمة جديدة من الأول بالـ ICE اللي تديهولها
+  docker compose rm -sf caller answerer
+  docker compose restart signal
+  ICE=$1 docker compose up --exit-code-from caller caller answerer | grep -E 'route|failed'
+}
+call ""                        # من غير STUN
+call $STUN
+
+export NAT=--random-fully      # الراوترات تتعمل من جديد بالقاعدة المتشددة
+docker compose up -d router-home router-cafe
+call $STUN
+call $TURN
+~~~
+
+- **[[rm -sf]] و [[restart signal]]:** عشان مفيش رسالة من المكالمة اللي فاتت تفضل مستنية في السيرفر وتلخبط الجديدة.
+- **[[export NAT]]** مش بتأثر على راوتر شغال: لازم [[up -d]] بعدها، و Compose بيشوف إن الأمر اتغيّر فبيعمله من جديد.
+
+النتايج الأربعة (كل واحدة اتشغّلت):
+
+| الراوتر | [[ICE]] | النتيجة |
+|---|---|---|
+| عادي | فاضي | [[state failed]] بعد ٤٠ ثانية: كل طرف عارف عنوان داخلي بس |
+| عادي | STUN | [[route srflx 203.0.113.102:36473 -> srflx 203.0.113.101:42032]] في ٩٩ms |
+| [[--random-fully]] | STUN | [[state failed]]: البورت اللي STUN شافه مش هو اللي الراوتر بيستخدمه مع الطرف التاني |
+| [[--random-fully]] | STUN و TURN | [[route prflx 203.0.113.102:20013 -> relay 203.0.113.20:49289]] في ٣٣٦ms |
+
+أوقات صف TURN بيطلع [[relay -> relay]] بدل [[prflx -> relay]]: حسب أنهي زوج رد الأول، والاتنين معدّيين على السيرفر. الخلاصة: **STUN لوحده مش كفاية لمنتج حقيقي.** جزء من الناس مش هيوصلوا غير بـ TURN.
+
+> متستناش [[failed]]: ٤٠ ثانية كتير على مستخدم. اعمل timeout بتاعك (١٥ ثانية مثلًا) ورسالة واضحة.
+
+---
+
+## ٦. فخ المعمل: الـ STUN فشل مع راوتر عادي
+
+أول تشغيل كان من غير سطر [[INPUT DROP]]، والوصلة المباشرة فشلت مع إن كل حاجة صح. التضييق كان من جدول الـ NAT في الراوتر:
+
+~~~text docker compose exec router-home cat /proc/net/nf_conntrack
+udp 17 29 src=203.0.113.102 dst=203.0.113.101 sport=16578 dport=56521 [UNREPLIED] ...
+udp 17 29 src=10.10.1.50 dst=203.0.113.102 sport=56521 dport=56576 [UNREPLIED] ...
+~~~
+
+- **اللي ظاهر:** جهازنا بيبعت للطرف التاني على [[56576]] (البورت اللي STUN قاله)، بس باكتات الطرف التاني جاية من [[16578]]. يعني راوتر الكافيه غيّر البورت مع إنه راوتر عادي، والاتنين [[UNREPLIED]]: كل واحد بيخبط على باب غلط.
+- **التفسير:** باكت جهازنا وصلت راوتر الكافيه قبل ما جهاز الكافيه يبعت. الراوتر قبلها كأنها ليه هو، فالمكان ده في الجدول اتحجز، ولما جهاز الكافيه بعت، الـ NAT اضطر يختار بورت تاني.
+- **الإثبات:** [[iptables -P INPUT DROP]] بترمي الباكت دي من غير ما تحجز مكان. زوّدنا السطر ده بس، والوصلة فتحت في ٩٩ms. وراوترات البيوت بتقفل اللي جاي من بره أصلًا.
+
+الدرس: لو المعمل فشل، **شوف المعمل شبه الواقع ولا لأ** قبل ما تغيّر كودك.
+
+---
+
+## ٧. فخ: القناة بتتقفل لوحدها
+
+في تجربة نقل ٤٠ MB المستقبِل موصلوش ولا بايت، من غير error، ومرات تانية طلع [[DataChannel is closed]]. السبب كان في السطر ده:
+
+~~~js
+b.onDataChannel((dc) => dc.onMessage(receive));   // مفيش حد ماسك dc بعد السطر ده
+~~~
+
+الـ [[dc]] مفيش متغير بيشاور عليه، فالـ garbage collector شاله، ولما اتشال القناة اتقفلت. في التجارب الصغيرة الـ GC مبيشتغلش، فالكود بيبان سليم. الإثبات، بـ GC بإيدينا:
+
+~~~js gc.mjs
+import ndc from 'node-datachannel';
+const keep = process.argv[2] === 'keep';
+const a = new ndc.PeerConnection('a', { iceServers: [] }), b = new ndc.PeerConnection('b', { iceServers: [] });
+for (const [me, other] of [[a, b], [b, a]]) {
+  me.onLocalDescription((sdp, type) => other.setRemoteDescription(sdp, type));
+  me.onLocalCandidate((c, mid) => other.addRemoteCandidate(c, mid));
+}
+const held = []; let n = 0;
+b.onDataChannel((dc) => { if (keep) held.push(dc); dc.onMessage(() => n++); });
+const dc = a.createDataChannel('data');
+dc.onClosed(() => console.log('sender: channel closed'));
+dc.onOpen(() => {
+  const t = setInterval(() => { try { dc.sendMessage('tick'); } catch (e) { console.log(e.message); clearInterval(t); } }, 100);
+  setTimeout(() => { console.log('received before gc', n); globalThis.gc(); }, 1050);
+  setTimeout(() => { console.log('received after', n); process.exit(0); }, 2100);
+});
+~~~
+
+~~~text node --expose-gc gc.mjs    ثم    node --expose-gc gc.mjs keep
+received before gc 9
+sender: channel closed
+sendMessage() called on destroyed channel
+received after 9
+
+received before gc 9
+received after 19
+~~~
+
+القاعدة: أي [[pc]] أو [[dc]] لازم يفضل في متغير أو [[Set]] طول ما هو شغال.
+
+---
+
+## ٨. حجم الرسالة والـ backpressure
+
+للرسالة حد (هنا [[262144]] بايت، يعني 256 KB)، وأكبر من كده بترمي error. وكمان لو بعت فيديو كبير مرة واحدة، أي ضغطة زرار بعده بتستنى وراه في الطابور. فبنقطّع: كل حتة 16 KB، أول بايت فيها بيقول «دي آخر حتة ولا لأ».
+
+~~~js bulk.mjs
+import ndc from 'node-datachannel';
+
+const PIECE = 16 * 1024 - 1;
+const LAST = 1;
+const LIMIT = process.argv[2] === 'wait' ? 1024 * 1024 : Infinity;
+
+const a = new ndc.PeerConnection('a', { iceServers: [] });
+const b = new ndc.PeerConnection('b', { iceServers: [] });
+for (const [me, other] of [[a, b], [b, a]]) {
+  me.onLocalDescription((sdp, type) => other.setRemoteDescription(sdp, type));
+  me.onLocalCandidate((c, mid) => other.addRemoteCandidate(c, mid));
+}
+
+let parts = [];
+let incoming; // keep it: a channel nobody holds is garbage collected and closes
+b.onDataChannel((channel) => {
+  incoming = channel;
+  channel.onMessage(receive);
+});
+function receive(m) {
+  parts.push(m.subarray(1));
+  if (!(m[0] & LAST)) return;
+  const whole = Buffer.concat(parts);
+  parts = [];
+  if (whole.length > 100) return console.log($__btfile $__{whole.length} bytes, ok: $__{whole.equals(file)}$__bt);
+  console.log($__btkey waited $__{Date.now() - Number(whole)}ms$__bt);
+  setTimeout(() => { a.close(); b.close(); ndc.cleanup(); process.exit(0); }, 100);
+}
+
+const file = Buffer.alloc(40 * 1024 * 1024, 'ab');
+const dc = a.createDataChannel('data');
+
+const drained = () => new Promise((resolve) => {
+  if (dc.bufferedAmount() <= LIMIT) return resolve();
+  dc.setBufferedAmountLowThreshold(LIMIT / 2);
+  dc.onBufferedAmountLow(resolve);
+});
+
+async function send(buf) {
+  let peak = 0;
+  for (let at = 0; at < buf.length; at += PIECE) {
+    const last = at + PIECE >= buf.length ? LAST : 0;
+    dc.sendMessageBinary(Buffer.concat([Buffer.from([last]), buf.subarray(at, at + PIECE)]));
+    peak = Math.max(peak, dc.bufferedAmount());
+    if (LIMIT < Infinity) await drained();
+  }
+  return peak;
+}
+
+dc.onOpen(async () => {
+  console.log('max message', dc.maxMessageSize());
+  try {
+    dc.sendMessageBinary(file);
+  } catch (e) {
+    console.log('one piece:', e.message);
+  }
+  const peak = await send(file);
+  console.log($__btqueued at most $__{(peak / 1024 / 1024).toFixed(1)} MB$__bt);
+  await send(Buffer.from(String(Date.now())));
+});
+~~~
+
+~~~text node bulk.mjs all    ثم    node bulk.mjs wait
+max message 262144
+one piece: libdatachannel error while sending data channel message: Message size exceeds limit
+queued at most 6.1 MB
+file 41943040 bytes, ok: true
+key waited 256ms
+
+max message 262144
+one piece: libdatachannel error while sending data channel message: Message size exceeds limit
+queued at most 1.0 MB
+file 41943040 bytes, ok: true
+key waited 73ms
+~~~
+
+- **[[bufferedAmount()]]:** كام بايت لسه في الطابور عندك. ده مقياس «الشبكة لاحقة عليا ولا لأ».
+- **[[setBufferedAmountLowThreshold]] و [[onBufferedAmountLow]]:** «ناديني لما الطابور ينزل عن كذا»، فبنقف نستنى بدل ما نملا الرام.
+- **ده اسمه backpressure:** اللي بيبعت بيهدّى على سرعة اللي بيستقبل. نفس فكرة [[streams و pipeline]].
+- الـ ٤٠ MB اتبعتت في الحالتين، بس الزرار استنى ٢٥٦ms من غيره و ٧٣ms بيه. وده على جهاز واحد؛ على شبكة بطيئة الفرق بالثواني.
+
+---
+
+## ٩. الـ VPN بياخد الوصلة
+
+لو الجهاز عليه VPN بيمشّي كل الترافيك فيه، STUN هيقولك عنوان سيرفر الـ VPN مش عنوان بيتك، والوصلة هتلف حوالين العالم. اتقاس على ويندوز 11 وVPN شغال (العناوين متبدّلة للخصوصية):
+
+~~~js gather.mjs
+import ndc from 'node-datachannel';
+
+const { ICE = '', BIND } = process.env;
+const t0 = performance.now();
+const pc = new ndc.PeerConnection('probe', {
+  iceServers: ICE ? ICE.split(',') : [],
+  ...(BIND && { bindAddress: BIND }),
+});
+pc.onLocalCandidate((c) => {
+  const [, , , , address, port, , type] = c.split(' ');
+  console.log(type.padEnd(6), address, port);
+});
+pc.onGatheringStateChange((s) => {
+  if (s !== 'complete') return;
+  console.log($__btcomplete in $__{Math.round(performance.now() - t0)}ms$__bt);
+  setTimeout(() => { pc.close(); ndc.cleanup(); process.exit(0); }, 50);
+});
+pc.createDataChannel('probe');
+~~~
+
+~~~text node gather.mjs
+host   192.168.1.20 63586
+host   10.99.0.2 63586
+srflx  198.51.100.7 39294        <- سيرفر الـ VPN
+complete in 1202ms
+~~~
+
+~~~text BIND=192.168.1.20
+host   192.168.1.20 63589
+srflx  203.0.113.44 63589        <- راوتر البيت
+complete in 73ms
+~~~
+
+[[bindAddress]] بتقول للمكتبة «اخرجي من الكارت ده بس». وعشان تجيب عنوان الكارت الحقيقي في PowerShell:
+
+~~~powershell
+$phys = (Get-NetAdapter -Physical | Where-Object Status -eq 'Up').ifIndex
+$route = Get-NetRoute -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' |
+  Where-Object { $phys -contains $_.ifIndex } |
+  Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | Select-Object -First 1
+(Get-NetIPAddress -InterfaceIndex $route.ifIndex -AddressFamily IPv4 | Select-Object -First 1).IPAddress
+~~~
+
+خدت ٢٫٤ ثانية، فاحفظ النتيجة ومتشغّلهاش كل وصلة، وهاتها من جديد لما الكروت تتغيّر.
+
+### على لينكس الـ bind لوحده مش كفاية
+
+كونتينر بكارتين، والـ default من الأول ([[10.10.1.60]])، والمطلوب يخرج من التاني ([[10.10.2.60]]):
+
+~~~text
+--- no bind
+srflx  203.0.113.101 58414
+--- bind                          (BIND=10.10.2.60)
+host   10.10.2.60 50266
+srflx  203.0.113.101 50266        <- لسه خارج من الراوتر الأول
+--- bind + rule
+host   10.10.2.60 37164
+srflx  203.0.113.102 37164        <- دلوقتي صح
+~~~
+
+لينكس بيختار الكارت من جدول التوجيه حسب **الوجهة**، مش حسب عنوان المرسل. فلازم قاعدة تقوله «اللي جاي من العنوان ده ليه جدول لوحده»:
+
+~~~bash
+ip route add default via 10.10.2.2 table 100
+ip rule add from 10.10.2.60 table 100
+~~~
+
+> متعملش كده في شبكة شغل الـ VPN فيها إجباري: ده خروج بره النفق، وصاحب الشبكة هو اللي يقرر.
+
+---
+
+## الخلاصة
+
+| عايز | استخدم |
+|---|---|
+| الطرفين يتعرّفوا | signaling بأي طريقة، والرسايل اللي سبقت تستنى |
+| مباشر من ورا راوتر | STUN |
+| اللي المباشر مش شغال عندهم | TURN، وده بيكلّف bandwidth |
+| تعرف ماشي منين | [[getSelectedCandidatePair()]] |
+| رسايل كبيرة | تقطيع وعلامة آخر حتة وحد أقصى للتجميع |
+| ميتملاش الرام | [[bufferedAmount()]] و [[onBufferedAmountLow]] |
+| تتخطى نفق VPN على جهازك | [[bindAddress]]، وعلى لينكس معاه [[ip rule]] |`,
+          deep: {
+            why: R`السيرفر اللي في النص بيزوّد وقت وبيكلّف bandwidth، وبيشوف الداتا لو مش مشفّرة من طرف لطرف. الوصلة المباشرة بتشيل التلاتة. نفس التقنية جوه مكالمات المتصفح، فالطرف التاني ممكن يبقى صفحة ويب بـ [[RTCPeerConnection]] من غير ما تسطّب حاجة.`,
+            how: R`كل طرف بيجمع عناوينه، ويبعتها للتاني، وبعدين الاتنين **يبعتوا لبعض في نفس الوقت**. باكت خارجة من عندك بتفتح في الراوتر بتاعك مكان للرد، والطرف التاني بيعمل زيها. أول زوج عناوين يرد من الناحيتين بيكسب. وبعدها DTLS بيشفّر، و SCTP بيرتّب الرسايل ويعيد اللي ضاع.`,
+            when: R`شاشة أو صوت أو ملفات كبيرة بين جهازين، وألعاب، وأي حاجة محتاجة تأخير قليل. ولو الرسايل صغيرة وقليلة، WebSocket على سيرفر أبسط بكتير. ومش لسيرفر لسيرفر: دول ليهم عناوين عامة أصلًا.`,
+            mistakes: R`تفتكر STUN بينقل داتا (هو بيقولك عنوانك بس). وتطلع من غير TURN وتقول «شغال عندي». وتكتب كلمة سر TURN ثابتة في كود الصفحة (بتتعمل مؤقتة من السيرفر). وتسيب [[dc]] من غير متغير ماسكه. وتبعت من غير ما تبص على [[bufferedAmount]]. وتختبر على نفس الشبكة بس: كله هيبقى [[host]].`,
+          },
+          sol: R`اتشغّل بـ node-datachannel 0.33.7 و ws 8 على Node 24: على ويندوز 11، وفي Docker ([[node:24-alpine]]) براوترات iptables و coturn 4.19. الأرقام بالمللي ثانية بتتغيّر من تشغيل للتاني، الأنواع ([[host]] و [[srflx]] و [[relay]]) هي اللي ثابتة. لما تخلص: [[docker compose down]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** تلات عملاء بعتولك سطر الـ route. قول لكل واحد: الداتا ماشية منين، ومين بيدفع bandwidth؟
+١) [[route host 192.168.1.5:50100 -> host 192.168.1.9:50222]]
+٢) [[route srflx 203.0.113.102:36473 -> srflx 203.0.113.101:42032]]
+٣) [[route prflx 203.0.113.102:20013 -> relay 203.0.113.20:49289]]`, done: R`قلت لكل سطر مباشر ولا لأ، وعرفت مين فيهم بيعدّي على سيرفرك.`, sol: R`~~~text الإجابة
+١) نفس الشبكة. كارت لكارت، والإنترنت مش داخل في الموضوع.
+٢) شبكتين مختلفتين ومباشر: من راوتر لراوتر. سيرفرك مبيشوفش حاجة.
+٣) طرف منهم على TURN: كل بايت رايح جاي على 203.0.113.20، وإنت اللي بتدفعه.
+~~~
+
+- كفاية طرف **واحد** يبقى [[relay]] عشان الداتا كلها تعدّي على السيرفر.
+- [[prflx]] مش نوع مشكلة: عنوان اتكشف وقت التجربة، لأن الراوتر استخدم بورت غير اللي STUN شافه.
+- اطبع السطر ده في اللوج بتاعك من أول يوم. شكوى «بطيء» بتتحل نصها بمعرفة أنهي صف فيهم.` },
+            { lvl: 'تطبيق', t: R`**اثبت إن TURN شغال قبل ما تحتاجه:** في المعمل العادي (من غير [[--random-fully]]) المباشر بينجح دايمًا، فلو TURN بايظ مش هتعرف. اجبر الوصلة تمشي عليه.`, done: R`سطر الـ route طلع [[relay -> relay]]، ومفيش ولا candidate نوعه host أو srflx.`, sol: R`~~~bash
+POLICY=relay ICE=turn:lab:lab-pass@203.0.113.20:3478 \
+  docker compose up --exit-code-from caller caller answerer
+~~~
+
+~~~text الناتج
+caller-1    | 31ms candidate 3 1 UDP 1048063 203.0.113.20 49225 typ relay raddr 0.0.0.0 rport 0
+caller-1    | 148ms route relay 203.0.113.20:49225 -> relay 203.0.113.20:62731
+caller-1    | 153ms got pong to "hello"
+~~~
+
+- [[iceTransportPolicy: 'relay']] بترمي أي عنوان مش من TURN. في المتصفح نفس الاسم بالظبط في [[RTCPeerConnection]].
+- حطها في فحص بيشتغل كل يوم: كلمة سر TURN بتخلص مدتها، والسيرفر بيقف، والناس اللي على شبكات سهلة مش هيبلّغوك.
+- وفيه ناس بتشغّلها طول الوقت للخصوصية: الطرف التاني مبيشوفش عنوانك، بس كله على حسابك.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[split(buf)]] بتقطّع لحتت 16 KB وأول بايت في كل حتة [[1]] لو الأخيرة، و [[joiner(done)]] بتجمّعهم. اختبر: 0 و 1 و 16383 و 16384 و 100000 بايت، ورسالة مبتخلصش.`, done: R`كل الأحجام رجعت زي ما هي، والرسالة اللي مبتخلصش وقفت عند ٤ MB.`, sol: R`~~~js split.mjs
+const PIECE = 16 * 1024 - 1;
+const MAX = 4 * 1024 * 1024;
+
+export function split(buf) {
+  const out = [];
+  let at = 0;
+  do {
+    const end = Math.min(at + PIECE, buf.length);
+    out.push(Buffer.concat([Buffer.from([end === buf.length ? 1 : 0]), buf.subarray(at, end)]));
+    at = end;
+  } while (at < buf.length);
+  return out;
+}
+
+export function joiner(done) {
+  let parts = [], size = 0;
+  return (piece) => {
+    size += piece.length - 1;
+    if (size > MAX) throw new Error('message too big');
+    parts.push(piece.subarray(1));
+    if (piece[0] !== 1) return;
+    const whole = Buffer.concat(parts);
+    parts = [];
+    size = 0;
+    done(whole);
+  };
+}
+
+for (const n of [0, 1, PIECE, PIECE + 1, 100_000]) {
+  const original = Buffer.alloc(n, 'xyz');
+  const pieces = split(original);
+  let back;
+  pieces.forEach(joiner((whole) => (back = whole)));
+  console.log(String(n).padStart(6), 'bytes,', pieces.length, 'pieces, same:', back.equals(original));
+}
+try {
+  const feed = joiner(() => {});
+  while (true) feed(Buffer.alloc(PIECE + 1));
+} catch (e) {
+  console.log('endless message:', e.message);
+}
+~~~
+
+~~~text الناتج
+     0 bytes, 1 pieces, same: true
+     1 bytes, 1 pieces, same: true
+ 16383 bytes, 1 pieces, same: true
+ 16384 bytes, 2 pieces, same: true
+100000 bytes, 7 pieces, same: true
+endless message: message too big
+~~~
+
+- **[[do … while]]** مش [[while]]: الرسالة الفاضية لازم تتبعت حتة واحدة، وإلا الطرف التاني ميعرفش إن فيه رسالة.
+- [[PIECE]] هي 16 KB ناقص ١ عشان بايت العلامة يدخل جوه الـ 16 KB.
+- **[[MAX]] أهم سطر:** من غيره طرف بايظ أو مؤذي بيبعت حتت من غير آخر حتة لحد ما الرام تخلص.
+- الكود ده بيعتمد إن القناة مرتّبة. لو فتحتها بـ [[unordered: true]] لازم رقم لكل حتة.` },
+            { lvl: 'تحدي', t: R`**ابني أداة:** [[nat.mjs]] بتسأل سيرفرين STUN من **نفس الـ socket** وتقارن البورت اللي كل واحد شافه: نفس البورت = المباشر ممكن، مختلف = محتاج TURN. من غير أي مكتبة، بـ [[node:dgram]].`, done: R`في المعمل قالت STUN كفاية مع الراوتر العادي، و TURN مع [[--random-fully]].`, sol: R`~~~js nat.mjs
+import dgram from 'node:dgram';
+import crypto from 'node:crypto';
+
+const MAGIC = 0x2112a442;
+const socket = dgram.createSocket('udp4');
+
+function ask(host, port) {
+  const id = crypto.randomBytes(12);
+  const head = Buffer.alloc(8);
+  head.writeUInt16BE(0x0001, 0);
+  head.writeUInt32BE(MAGIC, 4);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error($__btno answer from $__{host}$__bt)), 3000);
+    socket.on('message', function got(m) {
+      if (!m.subarray(8, 20).equals(id)) return;
+      clearTimeout(timer);
+      socket.off('message', got);
+      for (let at = 20; at < m.length;) {
+        const type = m.readUInt16BE(at), size = m.readUInt16BE(at + 2);
+        if (type === 0x0020) {
+          const p = m.readUInt16BE(at + 6) ^ (MAGIC >>> 16);
+          const ip = (m.readUInt32BE(at + 8) ^ MAGIC) >>> 0;
+          return resolve($__bt$__{[24, 16, 8, 0].map((s) => (ip >>> s) & 255).join('.')}:$__{p}$__bt);
+        }
+        at += 4 + Math.ceil(size / 4) * 4;
+      }
+      reject(new Error('no mapped address in the answer'));
+    });
+    socket.send(Buffer.concat([head, id]), port, host);
+  });
+}
+
+const seen = [];
+for (const server of process.argv.slice(2)) {
+  const [host, port] = server.split(':');
+  seen.push(await ask(host, Number(port)));
+  console.log(server, 'sees me as', seen.at(-1));
+}
+console.log(new Set(seen).size === 1 ? 'same port: STUN is enough' : 'port changes per target: you need TURN');
+socket.close();
+~~~
+
+~~~bash
+# سيرفر STUN تاني على الإنترنت بتاع المعمل
+docker run -d --name rtc-stun2 --network rtc-lab_internet --ip 203.0.113.21 \
+  coturn/coturn:alpine -n --log-file=stdout --listening-ip=203.0.113.21
+docker run --rm --init --cap-add NET_ADMIN --network rtc-lab_home lab-rtc \
+  sh -c "ip route replace default via 10.10.1.2 && node nat.mjs 203.0.113.20:3478 203.0.113.21:3478"
+~~~
+
+~~~text الناتج: راوتر عادي، وبعده --random-fully
+203.0.113.20:3478 sees me as 203.0.113.101:44788
+203.0.113.21:3478 sees me as 203.0.113.101:44788
+same port: STUN is enough
+
+203.0.113.20:3478 sees me as 203.0.113.101:52719
+203.0.113.21:3478 sees me as 203.0.113.101:51992
+port changes per target: you need TURN
+~~~
+
+- طلب STUN عشرين بايت: النوع [[0x0001]]، والطول صفر، ورقم ثابت (magic cookie)، و id عشوائي عشان تعرف الرد بتاع مين.
+- العنوان في الرد متعمل عليه XOR بالرقم الثابت (XOR-MAPPED-ADDRESS، نوعه [[0x0020]])، عشان فيه راوترات بتدوّر على عناوين جوه الباكت وتغيّرها.
+- [[>>> 0]] عشان نتيجة الـ XOR في JavaScript ممكن تطلع سالبة.
+- «STUN كفاية» معناها ناحيتك إنت بس. لو الطرف التاني متشدد، ممكن برضه تحتاج TURN.` },
+          ],
+          ref: [
+            { t: "node-datachannel: API", url: "https://github.com/murat-dogan/node-datachannel/blob/master/API.md" },
+            { t: "MDN: WebRTC protocols (ICE, STUN, TURN)", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols" },
+            { t: "RFC 8489: STUN", url: "https://www.rfc-editor.org/rfc/rfc8489" },
+            { t: "coturn", url: "https://github.com/coturn/coturn" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`const PIECE = 16 * 1024 - 1;
+const split = (buf) => {
+  const out = [];
+  let at = 0;
+  do {
+    const end = Math.min(at + PIECE, buf.length);
+    out.push(Buffer.concat([Buffer.from([end === buf.length ? 1 : 0]), buf.subarray(at, end)]));
+    at = end;
+  } while (at < buf.length);
+  return out;
+};
+for (const n of [0, PIECE, PIECE + 1, 100000]) {
+  const pieces = split(Buffer.alloc(n, "xyz"));
+  const back = Buffer.concat(pieces.map((p) => p.subarray(1)));
+  console.log(n, "bytes", pieces.length, "pieces", back.equals(Buffer.alloc(n, "xyz")));
+}`, expect: [R`0 bytes 1 pieces true`, R`16383 bytes 1 pieces true`, R`16384 bytes 2 pieces true`, R`100000 bytes 7 pieces true`] },
+          ],
         }
       ]
     }
