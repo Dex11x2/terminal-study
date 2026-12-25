@@ -8,283 +8,2091 @@ MORE("react", [
         {
           cmd: "compound components",
           title: "Tabs و Accordion و Select: أجزاء بتشتغل مع بعض من غير props كتير",
-          desc: R`الـ compound component مجموعة components صغيرة بتتشارك state من غير ما المستخدم يوصّلها: [[<Tabs>]] و [[<Tabs.List>]] و [[<Tabs.Tab value="a">]] و [[<Tabs.Panel value="a">]]. الأب بيمسك الـ state ويحطها في context، والأجزاء بتقراها. ده الشكل اللي shadcn و Radix و Headless UI مبنيين بيه.
+          learn: R`تكتب component من أجزاء بتتفاهم مع بعض، واللي بيستخدمه يرتّبها زي ما هو عايز. وتخلّيه يشتغل من الكيبورد، ويقول الغلطة بالاسم لو جزء اتحط برّه مكانه.`,
+          out: R`تابات بتتنقل بالأسهم في صفحة عربي، واختبار بيستخدمها زي إنسان.`,
+          pre: [{ to: "react/useContext", why: R`الأجزاء بتقرا من الأب بـ context` }, { to: "react/useId", why: R`كل تاب مربوط بالمحتوى بتاعه بـ id` }, { to: "react/queries", why: R`الاختبار بيدوّر بالـ role` }],
+          desc: R`الـ compound component أب ماسك state، وأجزاء بتقراها منه بـ context: [[<Tabs>]] و [[<Tab>]] و [[<TabPanel>]]. اللي بيستخدمهم بيكتب JSX عادي ويرتّب الأجزاء بنفسه، زي [[<select>]] و [[<option>]].`,
+          example: R`import { createContext, useContext, useState } from 'react'
 
-البديل component واحد بياخد [[tabs={[{ label, content, disabled, icon }]}]]، وده بيتكسر أول ما حد يحتاج أيقونة في مكان مختلف أو badge جنب تاب معين. مع الـ compound، المستخدم بيرتّب الأجزاء ويحط اللي هو عايزه بينهم.`,
-          example: R`import { createContext, useContext, useId, useState, type ReactNode } from 'react'
+const Picker = createContext(null)
 
-type TabsCtx = { active: string; setActive: (v: string) => void; baseId: string }
-const Ctx = createContext<TabsCtx | null>(null)
-function useTabs() {
-  const ctx = useContext(Ctx)
-  if (!ctx) throw new Error('Tabs.* must be used inside <Tabs>')
-  return ctx
+function TimePicker({ children }) {
+  const [picked, setPicked] = useState(null)
+  return <Picker value={{ picked, setPicked }}>{children}</Picker>
 }
-export function Tabs({ defaultValue, children }: { defaultValue: string; children: ReactNode }) {
-  const [active, setActive] = useState(defaultValue)
-  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
+
+function Time({ value }) {
+  const { picked, setPicked } = useContext(Picker)
+  return <button aria-pressed={picked === value} onClick={() => setPicked(value)}>{value}</button>
 }
-Tabs.List = function TabsList({ children }: { children: ReactNode }) {
-  return <div role="tablist">{children}</div>
+
+function PickedTime() {
+  const { picked } = useContext(Picker)
+  return <strong>{picked ?? 'لسه'}</strong>
 }
-Tabs.Tab = function Tab({ value, children }: { value: string; children: ReactNode }) {
-  const { active, setActive, baseId } = useTabs()
-  return <button role="tab" id={$__bt$__{baseId}-tab-$__{value}$__bt} aria-selected={active === value} aria-controls={$__bt$__{baseId}-panel-$__{value}$__bt} onClick={() => setActive(value)}>{children}</button>
-}
-Tabs.Panel = function TabPanel({ value, children }: { value: string; children: ReactNode }) {
-  const { active, baseId } = useTabs()
-  if (active !== value) return null
-  return <div role="tabpanel" id={$__bt$__{baseId}-panel-$__{value}$__bt} aria-labelledby={$__bt$__{baseId}-tab-$__{value}$__bt}>{children}</div>
-}
-// <Tabs defaultValue="orders"><Tabs.List><Tabs.Tab value="orders">Orders</Tabs.Tab><Tabs.Tab value="returns">Returns <Badge>3</Badge></Tabs.Tab></Tabs.List><Tabs.Panel value="orders">...</Tabs.Panel></Tabs>`,
-          try: R`استخدم Tabs بتلات تابات، وحط [[<Badge>]] جوه واحد منهم. اختبره بـ Testing Library: [[getByRole('tab', { name: 'Returns 3' })]] ودوس عليه واتأكد إن [[getByRole('tabpanel')]] اتغير. بعدين ضيف تنقل بالأسهم: في [[Tabs.List]] اسمع لـ [[onKeyDown]] و ArrowRight يحرّك للتاب اللي بعده.`,
+
+export default function App() {
+  return (
+    <main>
+      <TimePicker>
+        <h3>ميعادك: <PickedTime /></h3>
+        <Time value="10:00" /> <Time value="10:30" />
+        <p>بعد الضهر</p>
+        <Time value="4:00" />
+      </TimePicker>
+    </main>
+  )
+}`,
+          try: R`كرّر [[<TimePicker>]] كله مرتين تحت بعض، واختار من كل واحد. وبعدها انقل [[<PickedTime />]] لآخر الصفحة، برّه الاتنين. توقّع الأول.`,
           flag: "script",
           deep: {
-            why: R`مكتبات الـ UI محتاجة مرونة من غير ما الـ API ينفجر. component بـ ٢٠ prop ([[renderTabLabel]] و [[tabClassName]] و [[showBadgeOn]]) صعب يتفهم وصعب يتوسع. الـ compound بيدّي المستخدم JSX عادي يرتّبه زي ما هو عايز، والمنطق (مين active، والـ ids، والـ aria) مخبّي جوه. ولما تستخدم shadcn هتلاقي كل حاجة كده ([[<Select><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>...]])، فلازم تعرف بتشتغل إزاي.`,
-            how: R`الأب ([[Tabs]]) صاحب الـ state، وبيحطها في context مع [[setActive]] و [[baseId]]. كل جزء بيقرا بـ [[useTabs()]]، اللي بيرمي error لو اتنده برا [[<Tabs>]]، فأي حد يستخدم [[<Tabs.Tab>]] لوحده يعرف فورًا.
-
-[[Tabs.List = ...]] بيحط الأجزاء كخصائص على الدالة، فالـ import واحد والكتابة [[Tabs.Tab]] بتوضّح إنهم عيلة. shadcn بيصدّرهم أسماء منفصلة ([[TabsList]] و [[TabsTrigger]])، والاتنين نفس الفكرة. وخد بالك: في Next.js، الخصائص على الدالة ممكن تعمل مشكلة لو استخدمتها من Server Component، والأسماء المنفصلة أأمن.
-
-[[useId()]] بيطلّع id فريد وثابت (ونفسه على السيرفر والمتصفح)، فتقدر تربط التاب بالـ panel بـ [[aria-controls]] و [[aria-labelledby]] من غير ما المستخدم يدّيك ids، ولو فيه اتنين Tabs في نفس الصفحة ميتلخبطوش.
-
-الـ roles ([[tablist]] و [[tab]] و [[tabpanel]]) و [[aria-selected]] بيخلوا قارئ الشاشة يقول «tab 2 of 3, selected». و ARIA بيتوقع إن الأسهم تتنقل بين التابات، والـ Tab key يروح للـ panel. ده بالظبط الشغل اللي Radix بيعمله جاهز، وعشان كده في مشروع حقيقي غالبًا هتستخدم Radix أو shadcn بدل ما تكتبه بإيدك.
-
-ولو عايز الأب يتحكم في التاب المختار (يحطه في الـ URL مثلًا)، الـ Tabs محتاج [[value]] و [[onValueChange]] كمان، ودي الدرس الجاي.`,
-            when: R`أي widget مكوّن من أجزاء بتتكلم مع بعض: Tabs، و Accordion، و Select، و Menu، و Dialog (Trigger و Content)، و Stepper. ولو بتبني design system لفريق.`,
-            mistakes: R`[[React.Children.map]] و [[cloneElement]] عشان تحقن [[isActive]] في كل ابن: بيبوظ أول ما حد يلف التاب في div أو component تاني. و context من غير الـ throw، فاستخدام غلط بيطلع null صامت. و ids ثابتة مكتوبة بإيد ([[id="tab-1"]])، فاتنين Tabs في الصفحة بيتخانقوا. و div بـ onClick بدل button مع role. وتعيد كتابة Tabs كاملة accessible بإيدك في مشروع شغل بدل Radix.`
+            why: R`component بـ ٢٠ prop صعب يتقري، وكل طلب جديد بيزوّده واحدة. الأجزاء بتسيب الترتيب والشكل للي بيستخدمها، وبتحتفظ بالمنطق. مكتبات زي Radix و shadcn مبنية بالشكل ده.`,
+            how: R`الأب بيعرض [[{ active, setActive, id }]] في context. كل جزء بيقراها ويعرف حالته لوحده، فمفيش prop بتعدّي بينهم. و [[useId]] بيدّي كل نسخة بادئة، فالـ ids مبتتكررش.`,
+            when: R`حاجة من كذا جزء مربوطين ببعض، وبتتستخدم في أماكن بترتيب مختلف: تابات، وقايمة أوامر، وخطوات. لو بتتستخدم في مكان واحد، component عادي كفاية.`,
+            mistakes: R`تبعت كل حاجة في array واحدة (المشكلة فوق). تسيب جزء برّه الأب يقع برسالة مش مفهومة (قسم ٣). تنسى الأسهم، أو تعكسها في صفحة عربي (قسم ٤). تكتب Accordion والمتصفح عنده واحد (قسم ٥).`
           },
-          teach: R`## الفكرة: الأب بيمسك الـ state، والأجزاء بتقراها من context
+          teach: R`## المشكلة: كل طلب بيبقى prop
 
-[[Tabs]] هنا ٤ components: [[Tabs]] (الأب، صاحب الـ state)، و [[Tabs.List]] (صف التابات)، و [[Tabs.Tab]] (زرار تاب)، و [[Tabs.Panel]] (محتوى تاب). المستخدم بيرتّبهم في JSX زي ما هو عايز، وهم بيتكلموا مع بعض من غير ما يمرر ولا prop بينهم، عن طريق context.
+تابات شاشة الاستقبال. [[TabsBox]] بياخد array، وبيرسم كل حاجة بنفسه:
 
-اتشغّل في Vite 8.3 + React 19.3 في Chrome headless (تلات تابات، وجنبهم Tabs تاني في نفس الصفحة)، والاختبار بتاع الـ solCode في Vitest 5 + Testing Library.
+~~~react 210 App.jsx
+import { useState } from 'react'
 
----
+function TabsBox({ tabs }) {
+  const [active, setActive] = useState(tabs[0].value)
 
-## ١. القناة المشتركة
+  return (
+    <section>
+      {tabs.map(t => <button key={t.value} onClick={() => setActive(t.value)}>{t.label}</button>)}
+      <div>{tabs.find(t => t.value === active).content}</div>
+    </section>
+  )
+}
 
-~~~text المثال
-import { createContext, useContext, useId, useState, type ReactNode } from 'react'
+const tabs = [
+  { value: 'waiting', label: 'مستنيين', content: <p>سلمى، كريم</p> },
+  { value: 'done', label: 'خلصوا', content: <p>منى</p> },
+]
 
-type TabsCtx = { active: string; setActive: (v: string) => void; baseId: string }
-const Ctx = createContext<TabsCtx | null>(null)
-~~~
-
-- [[type TabsCtx]]: شكل اللي هيتشارك: [[active]] (قيمة التاب المختار)، و [[setActive]] (دالة بتاخد نص ومبترجعش حاجة)، و [[baseId]] (بادئة للـ ids).
-- [[createContext<TabsCtx | null>(null)]]: context نوعه «TabsCtx أو null»، وقيمته الافتراضية [[null]]، يعني اللي هيقراه برا أي [[<Tabs>]] هياخد null.
-
-## ٢. hook داخلي بيحمي من الاستخدام الغلط
-
-~~~text المثال
-function useTabs() {
-  const ctx = useContext(Ctx)
-  if (!ctx) throw new Error('Tabs.* must be used inside <Tabs>')
-  return ctx
+export default function App() {
+  return <main><TabsBox tabs={tabs} /></main>
 }
 ~~~
 
-- [[useContext(Ctx)]]: اقرا أقرب قيمة للـ context ده فوقك في الشجرة.
-- [[if (!ctx) throw]]: لو [[null]] (مفيش [[<Tabs>]] فوق)، ارمي error برسالة واضحة.
-- ميزة تانية: بعد الـ [[if]]، TypeScript عارف إن [[ctx]] مش null، فاللي بينادي [[useTabs()]] بياخد [[TabsCtx]] على طول.
+المدير عايز زرار «حدّث» في نفس سطر التابات. حاول تضيفه من [[App]]: مفيش مكان. السطر جوه [[TabsBox]]، فلازم prop اسمها [[extra]]. وبكرة خانة بحث فوق المحتوى، و prop كمان. بعد شهر عندك ٢٠ prop، ومحدش فاكرهم.
 
-جرّبنا [[<Tabs.Tab>]] لوحده في اختبار: [[render]] رمى [[Tabs.* must be used inside <Tabs>]] بالظبط.
+و [[<select>]] محلولة من زمان: انت بتكتب الـ [[<option>]] بإيدك، وهي بتعرف مين المختار.
 
-## ٣. الأب
+---
 
-~~~text المثال
-export function Tabs({ defaultValue, children }: { defaultValue: string; children: ReactNode }) {
+## ١. الأب ماسك الـ state، والأجزاء بتقراها
+
+قسّمه لأربع أجزاء، و context بينهم:
+
+~~~react 260 App.jsx
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  return (
+    <main>
+      <Tabs defaultValue="waiting">
+        <div style={{ display: 'flex', gap: 8 }}>
+          <TabList label="الطابور">
+            <Tab value="waiting">مستنيين <b>2</b></Tab>
+            <Tab value="done">خلصوا</Tab>
+          </TabList>
+          <button onClick={() => console.log('حدّث')}>حدّث</button>
+        </div>
+        <TabPanel value="waiting"><p>سلمى، كريم</p><input placeholder="ملحوظة" /></TabPanel>
+        <TabPanel value="done"><p>منى</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
-  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
+  const id = useId()
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useContext(TabsContext)
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useContext(TabsContext)
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
 }
 ~~~
 
-- [[useState(defaultValue)]]: التاب المختار، بيبدأ من اللي المستخدم اختاره.
-- [[<Ctx value={...}>]]: في React 19 الـ context نفسه بيتكتب كـ provider (قبل كده [[<Ctx.Provider value>]]). أي حد تحته بيقرا القيمة دي.
-- [[{ active, setActive, baseId: useId() }]]: object فيه التلاتة. [[{ active }]] اختصار [[{ active: active }]].
-- [[useId()]]: بيطلّع id فريد وثابت للـ component ده (نفسه في كل render، ونفسه على السيرفر والمتصفح).
+«حدّث» والعدد اتحطوا من [[App]]، ومحدش فتح [[Tabs.jsx]]. و [[App]] مفيهوش [[useState]] ولا بيقول لتاب «انت المختار».
 
-## ٤. الأجزاء كخصائص على الدالة
-
-~~~text المثال
-Tabs.List = function TabsList({ children }: { children: ReactNode }) {
-  return <div role="tablist">{children}</div>
-}
-~~~
-
-- [[Tabs.List = ...]]: الدوال في JavaScript objects، فينفع تحط عليها خصائص. كده [[import { Tabs }]] واحد بيجيب العيلة كلها.
-- [[role="tablist"]]: بيقول لقارئ الشاشة «ده صف تابات».
-
-~~~text المثال
-Tabs.Tab = function Tab({ value, children }: { value: string; children: ReactNode }) {
-  const { active, setActive, baseId } = useTabs()
-  return <button role="tab" id={...} aria-selected={active === value} aria-controls={...} onClick={() => setActive(value)}>{children}</button>
-}
-~~~
-
-- [[useTabs()]]: بيقرا الـ context ويفكه.
-- [[role="tab"]] على [[<button>]]: زرار حقيقي (بيتدوس بالكيبورد لوحده)، وقارئ الشاشة بيقوله tab.
-- [[id={$__bt$__{baseId}-tab-$__{value}$__bt}]]: template literal بيركّب id زي [[_r_0_-tab-orders]].
-- [[aria-selected={active === value}]]: [[true]] لو ده التاب المختار.
-- [[aria-controls]]: بيشاور على id الـ panel بتاع التاب ده.
-- [[onClick={() => setActive(value)}]]: الضغطة بتغيّر الـ state في الأب، فكل الأجزاء بتعيد الرسم.
-
-~~~text المثال
-Tabs.Panel = function TabPanel({ value, children }: { value: string; children: ReactNode }) {
-  const { active, baseId } = useTabs()
-  if (active !== value) return null
-  return <div role="tabpanel" id={...} aria-labelledby={...}>{children}</div>
-}
-~~~
-
-- [[return null]]: component بيرجّع null = مبيرسمش حاجة.
-- [[aria-labelledby]]: اسم الـ panel هو نص التاب اللي الـ id بتاعه هنا.
-
-## ٥. الاستخدام (آخر سطر في المثال)
-
-~~~text المثال
-<Tabs defaultValue="orders">
-  <Tabs.List>
-    <Tabs.Tab value="orders">Orders</Tabs.Tab>
-    <Tabs.Tab value="returns">Returns <Badge>3</Badge></Tabs.Tab>
-  </Tabs.List>
-  <Tabs.Panel value="orders">...</Tabs.Panel>
-</Tabs>
-~~~
-
-الـ [[<Badge>]] اتحط جوه تاب واحد بس، من غير أي prop زي [[showBadgeOn]]. ده كل الفايدة.
+المحتوى المش مختار مرسوم ومتخبي بـ [[hidden]]. اكتب ملحوظة، وروح «خلصوا»، وارجع: لسه مكانها.
 
 ---
 
-## ٦. اللي اتعرض في الـ DOM
+## ٢. مربوطين ببعض، مش جنب بعض بس
 
-~~~text الناتج (Chrome، بعد الفتح)
-tab   _r_0_-tab-orders   aria-selected=true   aria-controls=_r_0_-panel-orders
-tab   _r_0_-tab-returns  aria-selected=false  aria-controls=_r_0_-panel-returns
-tab   _r_0_-tab-refunds  aria-selected=false  aria-controls=_r_0_-panel-refunds
-tab   _r_1_-tab-a        aria-selected=true   aria-controls=_r_1_-panel-a
-panel _r_0_-panel-orders labelledby=_r_0_-tab-orders  "orders panel"
-panel _r_1_-panel-a      labelledby=_r_1_-tab-a       "second tabs"
-~~~
+### [[role]]: ده تاب، مش أي زرار
 
-- [[_r_0_]] و [[_r_1_]]: اللي [[useId]] طلّعه لكل [[<Tabs>]]. الاتنين في نفس الصفحة وكل واحد ids بتاعته مختلفة.
-- panel واحد بس لكل Tabs في الـ DOM، المختار.
-- ملحوظة: [[aria-controls]] بتاع التابات المش مختارة بيشاور على panel مش مرسوم. Radix بيتعامل مع ده، ولو بتكتبه بإيدك ممكن ترسم كل الـ panels وتخبي اللي مش مختار بـ [[hidden]].
+الـ [[role]] نوع العنصر عند قارئ الشاشة وعند [[getByRole]]. [[tablist]] و [[tab]] و [[tabpanel]] بيخلّوه يقول «تاب، ١ من ٢، مختار» بدل «زرار». و [[aria-selected]] هي «مختار»: اللون الغامق لوحده مبيتسمعش.
 
-بعد دوسة [[Returns 3]]: التاب ده بقى [[aria-selected=true]] والأول false، والـ panel بقى [[_r_0_-panel-returns "returns panel"]]. والـ Tabs التاني متأثرش.
+### [[id]] واحد بيطلّع الباقي
+
+التاب بيشاور على المحتوى بتاعه بـ [[aria-controls]]، والمحتوى بياخد اسمه من التاب بـ [[aria-labelledby]]. الاتنين محتاجين ids، فالأب بينادي [[useId]] مرة، وكل جزء يزوّد عليها [[value]]. لو حطيت [[<Tabs>]] مرتين في الصفحة، كل واحدة ليها بادئتها.
 
 ---
 
-## ٧. الأسهم (الـ solCode)
+## ٣. جزء برّه الأب
 
-~~~text solCode
-function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-  const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-  const i = tabs.indexOf(document.activeElement as HTMLButtonElement)
-  const step = e.key === 'ArrowRight' ? 1 : -1
-  const next = tabs[(i + step + tabs.length) % tabs.length]
-  next.focus()
-  next.click()
+حد كتب [[<Tab>]] ونسي [[<Tabs>]]. مفيش provider فوقه، فالـ context بـ [[null]]:
+
+~~~text
+TypeError: Cannot destructure property 'active' of '…' as it is null.
+~~~
+
+ولا كلمة عن [[Tabs]]. الأجزاء دي غيرك هيستخدمها، فخلّي الرسالة تقول الحل. hook واحد، وكل جزء بيناديه باسمه:
+
+~~~react 150 crash App.jsx
+import { createContext, useContext } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+function Tab({ value, children }) {
+  const { active } = useTabs('Tab')
+  return <button role="tab" aria-selected={active === value}>{children}</button>
+}
+
+export default function App() {
+  return <Tab value="waiting">مستنيين</Tab>
 }
 ~~~
 
-- [[React.KeyboardEvent<HTMLDivElement>]]: نوع حدث كيبورد على div.
-- [[e.key]]: اسم الزرار ([['ArrowRight']] و [['ArrowLeft']]). أي زرار تاني: [[return]] ومتعملش حاجة.
-- [[e.currentTarget]]: العنصر اللي عليه الـ listener (الـ tablist)، مش الزرار اللي جواه.
-- [[querySelectorAll('[role="tab"]')]]: كل التابات جواه. [[[...]]] (spread) بيحوّل الـ NodeList لـ array عادي عشان [[indexOf]].
-- [[document.activeElement]]: العنصر اللي عليه الـ focus. و [[as HTMLButtonElement]] بنقول لـ TypeScript نوعه.
-- [[(i + step + tabs.length) % tabs.length]]: [[%]] باقي القسمة. بيخلي الرقم يلف: من آخر تاب (2) + 1 = 3، و 3 % 3 = 0 يعني الأول. وزيادة [[tabs.length]] عشان من الأول (0) - 1 ميطلعش سالب.
-- [[next.focus()]] و [[next.click()]]: انقل الـ focus واختاره.
+امسح سطر الـ [[if]] وشوف الرسالة الأولى. [[useTabs]] و [[TabsContext]] من غير [[export]]: شغل داخلي في [[Tabs.jsx]].
 
-~~~text الناتج (Chrome)
-click Returns  → selected: returns, focus: "Returns 3"
-ArrowRight     → selected: refunds, focus: "Refunds"
-ArrowRight     → selected: orders,  focus: "Orders"   (لف للأول)
+---
+
+## ٤. الكيبورد: وقفة واحدة، والباقي بالأسهم
+
+في التابات، دليل W3C بيقول: زرار Tab بيقف على التاب المختار بس، والأسهم بتتنقل بين التابات وبتلف من الآخر للأول. فمن ٨ تابات للمحتوى دوسة واحدة، مش ٨.
+
+في صفحة عربي التاب اللي بعده على **الشمال**. يعني السهم الشمال هو «اللي بعده»، والعكس في الإنجليزي. الدليل مبيتكلمش عن الاتجاه، والمكتبات بتاخده منك. اسأل الصفحة:
+
+~~~react 200 دوس على تاب، وبعدها الأسهم و Home و End App.jsx
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  return (
+    <main dir="rtl">
+      <Tabs defaultValue="sat">
+        <TabList label="اليوم">
+          <Tab value="sat">السبت</Tab>
+          <Tab value="sun">الحد</Tab>
+          <Tab value="mon">الاتنين</Tab>
+        </TabList>
+        <TabPanel value="sat"><p>٤ حجوزات</p></TabPanel>
+        <TabPanel value="sun"><p>إجازة</p></TabPanel>
+        <TabPanel value="mon"><p>٧ حجوزات</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = useId()
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  function handleKeyDown(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step, Home: 0, End: -1 }[e.key]
+    if (i === -1 || next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return <div role="tablist" aria-label={label} onKeyDown={handleKeyDown}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useTabs('Tab')
+  const isActive = active === value
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={isActive}
+      aria-controls={id + '-panel-' + value}
+      tabIndex={isActive ? 0 : -1}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: isActive ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} tabIndex={0} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}
 ~~~
 
-## ٨. الاختبار (الـ solCode)
+- [[tabIndex={-1}]]: زرار Tab بيعدّيه، و [[focus()]] من الكود لسه بتوصله.
+- [[tabs.at(next % tabs.length)]]: ‏[[at(-1)]] آخر واحد، و [[3 % 3]] بترجع للأول.
+- أول سطر بيسيب اختصارات المتصفح: [[Alt]] مع سهم بترجّع الصفحة.
+- [[tabIndex={0}]] على المحتوى: لو كله كلام، الكيبورد لازم يعرف يقف عليه.
 
-~~~text solCode
-it('switches panels', async () => {
+---
+
+## ٥. Accordion و Select: المتصفح سبقك
+
+~~~react 190 App.jsx
+export default function App() {
+  return (
+    <main>
+      <details name="faq" open>
+        <summary>أقدر ألغي؟</summary>
+        <p>أيوه، لحد ساعتين قبل الميعاد.</p>
+      </details>
+      <details name="faq">
+        <summary>فيه جراج؟</summary>
+        <p>قدام الباب الخلفي.</p>
+      </details>
+    </main>
+  )
+}
+~~~
+
+[[<details>]] بيفتح ويقفل، وبالكيبورد، من غير state. ونفس الـ [[name]] معناها واحدة بس مفتوحة. و [[<select>]] قايمة كاملة. اكتب بتاعك لما تعوز اللي هم مبيعملوهوش: بحث جوه القايمة، أو state في الأب، أو تابات (مفيش عنصر ليها).
+
+---
+
+## ٦. اختبرها زي ما بتتستخدم
+
+[[Tabs.jsx]] بتاع قسم ٤ في [[react-lab/src]]، وجنبه:
+
+~~~jsx src/Tabs.test.jsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+it('في صفحة عربي، السهم الشمال بيروح للي بعده', async () => {
   const user = userEvent.setup()
-  render(<Tabs defaultValue="orders">...</Tabs>)
-  await user.click(screen.getByRole('tab', { name: 'Returns 3' }))
-  expect(screen.getByRole('tabpanel')).toHaveTextContent('R')
+  render(
+    <main dir="rtl">
+      <Tabs defaultValue="sat">
+        <TabList label="اليوم">
+          <Tab value="sat">السبت</Tab>
+          <Tab value="sun">الحد</Tab>
+          <Tab value="mon">الاتنين</Tab>
+        </TabList>
+        <TabPanel value="sat">٤ حجوزات</TabPanel>
+        <TabPanel value="sun">إجازة</TabPanel>
+        <TabPanel value="mon">٧ حجوزات</TabPanel>
+      </Tabs>
+    </main>,
+  )
+
+  await user.tab()
+  await user.keyboard('{ArrowLeft}')
+
+  expect(screen.getByRole('tab', { name: 'الحد' })).toHaveFocus()
+  expect(screen.getByRole('tabpanel', { name: 'الحد' })).toHaveTextContent('إجازة')
+
+  await user.tab()
+  expect(screen.getByRole('tabpanel', { name: 'الحد' })).toHaveFocus()
 })
 ~~~
 
-- [[userEvent.setup()]]: بيعمل «مستخدم» بيدوس ويكتب زي الحقيقي (درس user-event).
-- [[getByRole('tab', { name: 'Returns 3' })]]: دوّر على عنصر role بتاعه tab واسمه [[Returns 3]]. الاسم محسوب من كل النص جواه، الكلمة والـ badge.
-- [[toHaveTextContent('R')]]: النص جوه الـ panel فيه R.
+[[user.tab()]] بتدوس زرار Tab، و [[user.keyboard('{ArrowLeft}')]] السهم. وبعدها محتوى **اسمه** «الحد»: لو [[aria-labelledby]] غلط مش هيتلاقي. وآخر سطرين: دوسة Tab واحدة بتخرج من التابات.
 
-~~~text الناتج (Vitest)
-Tests  2 passed (2)
-~~~
-
-(الاختبار التاني اللي ضفناه هو بتاع الـ [[throw]] برا [[<Tabs>]].)
+[[Tests  1 passed (1)]]. اعكسها لـ [[1 : -1]] في [[TabList]] وشوفه أحمر. وليه ٣ تابات؟ في اتنين بس، يمين زي شمال، والاختبار كان هيفضل أخضر.
 
 ---
 
 ## الخلاصة
 
-| الحتة | دورها |
-|---|---|
-| [[Tabs]] | صاحب الـ state، وبيحطها في context |
-| [[useTabs()]] | قراية الـ context، و error واضح برا [[<Tabs>]] |
-| [[Tabs.Tab]] | زرار [[role="tab"]] و [[aria-selected]]، وبيغيّر الـ state |
-| [[Tabs.Panel]] | بيرسم لو هو المختار بس |
-| [[useId()]] | ids فريدة تربط التاب بالـ panel |
+- الأب: state و [[useId]] في context. والأجزاء بتقرا، واللي بيستخدمها بيرتّب.
+- hook داخلي بيرمي رسالة فيها اسم الجزء والحل.
+- تابات: [[role]]، ووقفة Tab واحدة، وأسهم بتمشي مع اتجاه الصفحة.
+- [[<details>]] و [[<select>]] الأول، وبتاعك بعدهم.
 
-- المستخدم بيرتّب الأجزاء بنفسه، فمفيش props زي [[renderTabLabel]].
-- في مشروع حقيقي: Radix أو shadcn (نفس الفكرة، والكيبورد و RTL جاهزين).`,
+---
+
+## للرجوع: أشكال تانية
+
+### [[Tabs.List]] ولا [[TabList]]؟
+
+نفس الفكرة. الأولى بتحط الأجزاء على الدالة نفسها: [[Tabs.List = TabList]]، فـ import واحد يكفي. إحنا كاتبينهم أسماء منفصلة زي shadcn.
+
+### محتوى تقيل؟
+
+[[hidden]] بترسم كل المحتويات من الأول. لو واحد منهم تقرير كبير، رجّع [[null]] بدل [[hidden]] وهو مش مختار: مش هيترسم غير لما يتفتح، بس اللي اتكتب جواه بيروح لما تسيبه.
+
+### [[cloneElement]] في كود قديم
+
+قبل الـ context كان الأب بيلف على [[children]] ويزوّدهم props بـ [[cloneElement]]. بيقف أول ما حد يلف [[<Tab>]] في [[<div>]]. درس «Children و cloneElement».`,
           lines: [
-            R`بنجيب من React الأدوات اللي الـ pattern ده قايم عليها: [[createContext]] و [[useContext]] عشان الأب يشارك الـ state مع أجزائه من غير ما المستخدم يبعت props بإيده، و [[useId]] يولّد id فريد نربط بيه كل تاب بالـ panel بتاعه، و [[useState]] للتاب المختار. و [[type ReactNode]] نوع بس (بيتمسح وقت الـ build)، وهو نوع أي حاجة تنفع تتحط كـ children.`,
-            R`شكل اللي هيتحط في الـ context، يعني اللي كل جزء ([[Tabs.Tab]] و [[Tabs.Panel]]) محتاج يعرفه: [[active]] مين التاب المختار، و [[setActive]] عشان التاب يقدر يغيّره، و [[baseId]] بادئة مشتركة للـ ids. كتابته كـ type بتخلي TypeScript يزعق لو جزء طلب حاجة مش موجودة.`,
-            R`بيعمل «القناة» اللي الأب هيبعت فيها والأجزاء هتقرا منها مهما كانوا عميقين جوه الشجرة. القيمة الافتراضية [[null]] مقصودة: اللي يقرا الـ context من غير ما يكون جوه [[<Tabs>]] هياخد [[null]]، وده اللي هنستخدمه تحت عشان نطلّع error واضح بدل ما الكود يشتغل بقيم وهمية.`,
-            R`hook داخلي صغير كل الأجزاء بتستخدمه بدل ما كل واحد ينادي [[useContext(Ctx)]] ويعمل الـ check بنفسه. اسمه بيبدأ بـ [[use]] عشان React والـ linter يعاملوه كـ hook ويطبّقوا عليه قواعد الـ hooks.`,
-            R`بيقرا قيمة أقرب [[<Ctx value>]] فوق الـ component في الشجرة. ولما القيمة دي تتغير (التاب المختار اتغير)، كل component نادى [[useContext(Ctx)]] بيتعمله re-render لوحده، فالتابات والـ panels بتفضل متفقة مع بعض.`,
-            R`لو [[ctx]] طلع [[null]] يبقى حد استخدم [[Tabs.Tab]] أو [[Tabs.Panel]] برّه [[<Tabs>]]. بدل ما يقع بعدين بـ «Cannot read properties of null» ومحدش يفهم ليه، بنرمي رسالة بتقول الغلطة بالظبط وإزاي تتصلح.`,
-            R`بيرجّع القيمة. و TypeScript هنا عارف إنها [[TabsCtx]] مش [[null]] (الـ [[if]] اللي فوق شالت الاحتمال ده)، فاللي بيستخدم الـ hook مش محتاج [[?.]] ولا checks.`,
-            R`قفلة الـ hook [[useTabs]].`,
-            R`الـ component الأب اللي المستخدم بيلف بيه كل حاجة، وهو الوحيد اللي ماسك الـ state. بياخد [[defaultValue]] (التاب اللي يبدأ مختار) و [[children]] (الـ List والتابات والـ panels اللي المستخدم يرتّبهم زي ما هو عايز).`,
-            R`state التاب المختار، و [[defaultValue]] بيتقري في أول render بس: لو الأب غيّره بعد كده مش هيأثر، وده معنى «default» (الـ component هو اللي ماسك القيمة، uncontrolled). كل [[setActive]] بتعمل re-render لـ [[Tabs]] ولكل اللي بيقرا الـ context.`,
-            R`بيحط [[active]] و [[setActive]] و [[baseId]] في الـ context لكل الأولاد. من React 19 الـ context نفسه بيتكتب كـ provider ([[<Ctx value>]]) بدل [[<Ctx.Provider>]]. و [[useId()]] بيدّي نص فريد وثابت بين الـ renders، فلو فيه أكتر من [[<Tabs>]] في الصفحة الـ ids مش هتتكرر. والـ object ده بيتعمل جديد مع كل render للأب، فكل اللي بيقرا الـ context بيترسم تاني معاه، وده مقبول هنا لأنهم شوية أجزاء صغيرة.`,
-            R`قفلة [[Tabs]].`,
-            R`بنعلّق component على [[Tabs]] نفسه كـ property، فالمستخدم يكتب [[<Tabs.List>]] ويبان إنه جزء من [[Tabs]] من غير import زيادة، وده الشكل اللي إدّى الـ pattern اسمه «compound». واسم الدالة [[TabsList]] هو اللي بيظهر في React DevTools وفي رسايل الـ errors.`,
-            R`بيلف التابات في عنصر بـ [[role="tablist"]]، فقارئ الشاشة يعرف إن الزراير دي مجموعة تابات مش زراير متفرقة. و [[children]] هنا هي الـ [[Tabs.Tab]] اللي المستخدم حطها جواه.`,
-            R`قفلة [[TabsList]].`,
-            R`زرار تاب واحد. [[value]] هو الاسم اللي بيربطه بالـ panel بتاعه (لازم يبقى نفس الـ [[value]] اللي في [[Tabs.Panel]])، و [[children]] النص اللي بيظهر عليه.`,
-            R`بيقرا من الـ context التاب المختار ودالة التغيير والبادئة. ده اللي بيخلي التاب يعرف حالته من غير ما المستخدم يبعتله props، ولما [[active]] تتغير التاب ده بيترسم تاني.`,
-            R`زرار بـ [[role="tab"]]. الـ [[id]] مبني من البادئة والـ [[value]] عشان يبقى فريد، و [[aria-selected]] بيقول لقارئ الشاشة هو المختار ولا لأ، و [[aria-controls]] بيشاور على id الـ panel اللي بيتحكم فيها. و [[onClick={() => setActive(value)}]] بيدّي React دالة تتنادى لما المستخدم يدوس؛ لو اتكتبت [[onClick={setActive(value)}]] كانت هتتنادى وقت الرسم نفسه وتغيّر الـ state قبل أي ضغطة.`,
-            R`قفلة [[Tab]].`,
-            R`المحتوى بتاع تاب واحد. [[value]] لازم يطابق [[value]] التاب بتاعه، وده الربط الوحيد بينهم: المستخدم مش محتاج يوصّلهم ببعض بإيده.`,
-            R`بيقرا التاب المختار والبادئة بس، مش محتاج [[setActive]] لأن الـ panel مبتغيّرش حاجة. ولما المستخدم يدوس تاب، القراية دي هي اللي بتخلي الـ panel تترسم تاني وتعرف تظهر ولا تختفي.`,
-            R`لو الـ panel دي مش بتاعة التاب المختار بترجّع [[null]]، فمش بيترسم منها حاجة في الـ DOM. خلي بالك: الـ panel اللي بتختفي بيتعملها unmount، فأي state جواها (زي كلام مكتوب في input) بيضيع لما ترجع لها؛ لو عايز تحتفظ بيه ارسمها دايمًا وخبّيها بـ [[hidden]].`,
-            R`المحتوى في عنصر بـ [[role="tabpanel"]] و [[id]] هو نفس اللي التاب بيشاور عليه بـ [[aria-controls]]، و [[aria-labelledby]] بيشاور على id التاب، فقارئ الشاشة يقرا اسم التاب كعنوان للمحتوى ده.`,
-            R`قفلة [[TabPanel]].`,
+            R`هات الأدوات التلاتة.`,
+            R`القناة اللي بين الأب والأجزاء.`,
+            R`الأب: بياخد أي ترتيب في [[children]].`,
+            R`الـ state هنا، ومحدش برّه شايفها.`,
+            R`اعرض القيمة والدالة لكل اللي جواه.`,
+            R`قفلة [[TimePicker]].`,
+            R`جزء: زرار ميعاد واحد.`,
+            R`بيعرف المختار من الأب، مش من prop.`,
+            R`مدوس لو ده هو، والدوسة بتغيّر عند الأب.`,
+            R`قفلة [[Time]].`,
+            R`جزء تاني: بيعرض المختار بس.`,
+            R`نفس القراية، من أي مكان جوه الأب.`,
+            R`قبل أول اختيار بيكتب «لسه».`,
+            R`قفلة [[PickedTime]].`,
+            R`اللي بيستخدم الأجزاء.`,
+            R`من هنا شكل الصفحة.`,
+            R`العنصر اللي حوالين الكل.`,
+            R`كل اللي جواه بيشوف نفس الاختيار.`,
+            R`المختار في العنوان، فوق الزراير.`,
+            R`ميعادين جنب بعض.`,
+            R`عنوان في النص، من غير prop ليه.`,
+            R`زرار تحته، ولسه تبع نفس المجموعة.`,
+            R`آخر المجموعة.`,
+            R`قفلة العنصر.`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`[[getByRole('tab', { name: 'Returns 3' })]] بيلاقي التاب لأن اسمه محسوب من كل النص جواه (الكلمة والـ badge). بعد الضغطة، [[getByRole('tabpanel')]] فيه محتوى returns، و [[aria-selected]] بقت true عليه و false على الأول.
+          practice: [
+            { lvl: "سريع", t: R`**هتكتبه، ولا موجود؟** لكل طلب اختار: عنصر من المتصفح (قول اسمه)، أو component عادي بـ props، أو compound component. وجملة ليه. (من قسم ٥)
 
-الأسهم: [[onKeyDown]] على الـ tablist بيدوّر على كل [[button[role=tab]]] جواه، ويعرف مين عليه الـ focus، ويعمل [[focus()]] و [[click()]] على اللي بعده (ولو آخر واحد يرجع للأول). وفي RTL الـ ArrowRight المفروض يروح للي قبله، وده من الحاجات اللي Radix بيعملها لوحده بـ [[dir]].`,
-          solCode: R`Tabs.List = function TabsList({ children }: { children: ReactNode }) {
-  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-    const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-    const i = tabs.indexOf(document.activeElement as HTMLButtonElement)
-    const step = e.key === 'ArrowRight' ? 1 : -1
-    const next = tabs[(i + step + tabs.length) % tabs.length]
-    next.focus()
-    next.click()
-  }
-  return <div role="tablist" onKeyDown={onKeyDown}>{children}</div>
+1. أسئلة شائعة بتفتح وتقفل، وواحدة بس مفتوحة.
+2. اختيار الفرع من ٦ فروع.
+3. بطاقة مريض: اسم ورقم، بنفس الشكل في كل مكان.
+4. تابات، ومرة العدد جنب الاسم، ومرة زرار جنب السطر.
+5. اختيار دكتور من ٣٠٠، بخانة بحث وصور.`,
+              done: R`٥ إجابات. واتنين منهم من غير ولا سطر JavaScript.`,
+              sol: R`| | الاختيار | ليه |
+|---|---|---|
+| 1 | [[<details name="faq">]] | الفتح والكيبورد والواحدة بس جاهزين |
+| 2 | [[<select>]] | قايمة قصيرة، والموبايل بيفتحها بطريقته |
+| 3 | component بـ props | شكل واحد، ومفيش أجزاء بتتكلم مع بعض |
+| 4 | compound | مفيش عنصر تابات، والترتيب بيتغير من شاشة لشاشة |
+| 5 | compound (Combobox) | [[<select>]] مفيهاش خانة بحث |
+
+**الغلطة الشائعة:** رقم 3 compound «عشان المرونة». لو الترتيب ثابت، انت بتطلب من كل شاشة تكتب نفس الـ ٥ سطور.` },
+            { lvl: "تطبيق", t: R`**الأجزاء جاهزة، ومحدش سامع التاني.** علّم على مريض: العدد واقف على 0. وصّل [[PickList]] و [[PickItem]] و [[PickCount]] ببعض من غير ما تلمس [[App.jsx]]. ولو حد حط جزء برّه، الرسالة تقوله يحطه جوه إيه. (من قسم ١ و ٣)`,
+              done: R`علّم على اتنين: 2. شيل واحد: 1. وانقل [[<PickCount />]] برّه الأب: الرسالة فيها [[<PickList>]].`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+export function PickList({ children }) {
+  return children
 }
 
-it('switches panels', async () => {
+export function PickItem({ value }) {
+  return <label><input type="checkbox" /> {value}</label>
+}
+
+export function PickCount() {
+  return <strong>0</strong>
+}`,
+                checks: [
+                  { say: R`العدد بيبدأ 0، وكل علامة بتزوّده`, run: R`const boxes = () => $$('main input'), n = () => text('main strong').trim(); if (n() !== '0') return false; await click(boxes()[0]); const a = n(); await click(boxes()[2]); return a === '1' && n() === '2'` },
+                  { say: R`شيل العلامة، والعدد يقل`, run: R`const boxes = () => $$('main input'), n = () => text('main strong').trim(); await click(boxes()[0]); await click(boxes()[1]); await click(boxes()[0]); return n() === '1' && !boxes()[0].checked && boxes()[1].checked` },
+                  { say: R`الأجزاء شغالة بأي ترتيب، وبأي أسامي`, run: R`const r = await render(el('PickList', {}, el('section', {}, el('div', {}, el('PickItem', { value: 'ليلى' })), el('PickItem', { value: 'هنا' })), el('footer', {}, el('PickCount')))); const b = [...r.ownerDocument.querySelectorAll('input')].slice(-2); await click(b[0]); await click(b[1]); const s = [...r.ownerDocument.querySelectorAll('footer strong')]; return s.length === 1 && s[0].textContent.trim() === '2'` },
+                  { say: R`قايمتين في صفحة واحدة: كل واحدة بعددها`, run: R`const r = await render(el('main', {}, el('PickList', {}, el('PickItem', { value: 'أ' }), el('PickCount')), el('PickList', {}, el('PickItem', { value: 'أ' }), el('PickCount')))); const see = () => [...r.querySelectorAll('strong')].map(x => x.textContent.trim()).join(); await click(r.querySelectorAll('input')[0]); const a = see(); await click(r.querySelectorAll('input')[1]); if (see() !== '1,1') return false; const late = await render(el('PickList', {}, el('PickItem', { value: 'أ' }), el('footer', {}, el('PickCount')))); const z = [...late.querySelectorAll('footer strong')]; return a === '1,0' && z.length === 1 && z[0].textContent.trim() === '0'` },
+                  { say: R`جزء برّه الأب: الرسالة فيها اسم الأب`, run: R`let m = ''; try { await render('PickCount') } catch (e) { m = String(e.message) } m += errors().join(); return m.includes('PickList') && !/destructure|Cannot read|is not iterable/.test(m)` }
+                ],
+                bad: [
+                  { why: "العدد من الصفحة: برّه React", code: R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  if (pick === null) throw new Error('<' + part + '> لازم يبقى جوه <PickList>')
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(value) {
+    setPicked(picked.includes(value) ? picked.filter(v => v !== value) : [...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  usePick('PickCount')
+  return <strong>{document.querySelectorAll('input:checked').length}</strong>
+}` },
+                  { why: "الـ state في متغير مشترك بين كل القوايم", code: R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  if (pick === null) throw new Error('<' + part + '> لازم يبقى جوه <PickList>')
+  return pick
+}
+
+let shared = []
+export function PickList({ children }) {
+  const [, draw] = useState(0)
+  const picked = shared
+  const setPicked = v => { shared = v; draw(x => x + 1) }
+
+  function toggle(value) {
+    setPicked(picked.includes(value) ? picked.filter(v => v !== value) : [...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.length}</strong>
+}` },
+                  { why: "من غير فحص: الرسالة مش مفهومة", code: R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(value) {
+    setPicked(picked.includes(value) ? picked.filter(v => v !== value) : [...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.length}</strong>
+}` },
+                  { why: "بيزوّد بس، ومبيشيلش", code: R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  if (pick === null) throw new Error('<' + part + '> لازم يبقى جوه <PickList>')
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(value) {
+    setPicked([...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.length}</strong>
+}` },
+                  { why: "قيمة افتراضية بتسكّت الغلطة", code: R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext({ picked: [], toggle() {} })
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  if (pick === null) throw new Error('<' + part + '> لازم يبقى جوه <PickList>')
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(value) {
+    setPicked(picked.includes(value) ? picked.filter(v => v !== value) : [...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.length}</strong>
+}` }
+                ],
+                also: [R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  if (pick === null) throw new Error('<' + part + '> لازم يبقى جوه <PickList>')
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState(() => new Set())
+
+  function toggle(value) {
+    const next = new Set(picked)
+    if (!next.delete(value)) next.add(value)
+    setPicked(next)
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.has(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.size}</strong>
+}`,
+                  R`import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, use, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = use(PickContext)
+  if (pick === null) throw new Error('PickList مش موجودة فوق ' + part)
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(value) {
+    setPicked(picked.includes(value) ? picked.filter(v => v !== value) : [...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.length}</strong>
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { PickCount, PickItem, PickList } from './PickList'
+
+export default function App() {
+  return (
+    <main>
+      <PickList>
+        <h3>تذكير لـ <PickCount /> من المرضى</h3>
+        <ul>
+          <li><PickItem value="سلمى" /> <small>متأخرة</small></li>
+          <li><PickItem value="كريم" /></li>
+          <li><PickItem value="منى" /></li>
+        </ul>
+      </PickList>
+    </main>
+  )
+}
+//// PickList.jsx
+import { createContext, useContext, useState } from 'react'
+
+const PickContext = createContext(null)
+
+function usePick(part) {
+  const pick = useContext(PickContext)
+  if (pick === null) throw new Error('<' + part + '> لازم يبقى جوه <PickList>')
+  return pick
+}
+
+export function PickList({ children }) {
+  const [picked, setPicked] = useState([])
+
+  function toggle(value) {
+    setPicked(picked.includes(value) ? picked.filter(v => v !== value) : [...picked, value])
+  }
+
+  return <PickContext value={{ picked, toggle }}>{children}</PickContext>
+}
+
+export function PickItem({ value }) {
+  const { picked, toggle } = usePick('PickItem')
+  return (
+    <label>
+      <input type="checkbox" checked={picked.includes(value)} onChange={() => toggle(value)} /> {value}
+    </label>
+  )
+}
+
+export function PickCount() {
+  const { picked } = usePick('PickCount')
+  return <strong>{picked.length}</strong>
+}
+~~~
+
+- [[App]] زي ما هو: «متأخرة» جنب سلمى بس، والعدد في العنوان. الأجزاء مش فارق معاها.
+- [[toggle]] عند الأب، والجزء بيقوله اسمه بس.
+- **الغلطة الشائعة:** [[createContext({ picked: [], toggle() {} })]] عشان متقعش. الجزء اللي برّه هيترسم، وتدوس عليه، ومفيش حاجة بتحصل ولا حد يقولك ليه.` },
+            { lvl: "تطبيق", t: R`**فرعين، وقارئ الشاشة بيقرا فرع واحد.** الـ ids في [[Tabs.jsx]] مكتوبة من [[value]] بس، والفرعين عندهم «النهارده». خلّي كل تاب مربوط بالمحتوى **بتاعه**، من غير ما تلمس [[App.jsx]]. (من قسم ٢)`,
+              done: R`٨ ids، ومفيش اتنين زي بعض، ومبتتغيرش لما تدوس «حدّث».`,
+              work: { react: true, h: 330, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={'tab-' + value}
+      aria-selected={active === value}
+      aria-controls={'panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={'panel-' + value} aria-labelledby={'tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}`,
+                checks: [
+                  { say: R`مفيش id مكرر`, run: R`const ids = () => $$('main [id]').filter(e => e.id !== 'refresh').map(e => e.id); const sec = i => $$('main section')[i]; const a = ids(); return a.length >= 8 && new Set(a).size === a.length` },
+                  { say: R`كل تاب بيشاور على محتوى جوه نفس الفرع`, run: R`const ids = () => $$('main [id]').filter(e => e.id !== 'refresh').map(e => e.id); const sec = i => $$('main section')[i]; return [0, 1].every(i => { const t = [...sec(i).querySelectorAll('[role=tab]')], p = [...sec(i).querySelectorAll('[role=tabpanel]')]; return t.length === 2 && t.every((x, k) => x.getAttribute('aria-controls') === p[k].id && document.getElementById(p[k].id) === p[k]) })` },
+                  { say: R`وكل محتوى اسمه من التاب بتاعه`, run: R`const ids = () => $$('main [id]').filter(e => e.id !== 'refresh').map(e => e.id); const sec = i => $$('main section')[i]; return [0, 1].every(i => { const t = [...sec(i).querySelectorAll('[role=tab]')], p = [...sec(i).querySelectorAll('[role=tabpanel]')]; return p.length === 2 && p.every((x, k) => x.getAttribute('aria-labelledby') === t[k].id && document.getElementById(t[k].id) === t[k]) })` },
+                  { say: R`الـ ids ثابتة مع «حدّث»`, run: R`const ids = () => $$('main [id]').filter(e => e.id !== 'refresh').map(e => e.id); const sec = i => $$('main section')[i]; const a = ids().join(); await click('#refresh'); return ids().length >= 8 && ids().join() === a` },
+                  { say: R`التابات لسه شغالة، وكل فرع لوحده`, run: R`const ids = () => $$('main [id]').filter(e => e.id !== 'refresh').map(e => e.id); const sec = i => $$('main section')[i]; await click(sec(1).querySelectorAll('[role=tab]')[1]); const see = i => [...sec(i).querySelectorAll('[role=tabpanel]')].filter(p => !p.hidden).map(p => p.textContent).join(); return see(1).includes('9') && see(0).includes('8')` },
+                  { say: R`ومجموعتين بنفس الـ label ونفس القيم برضه مفترقين`, run: R`const one = () => el('Tabs', { defaultValue: 'a' }, el('TabList', { label: 'اليوم' }, el('Tab', { value: 'a' }, 'أ')), el('TabPanel', { value: 'a' }, 'م')); const r = await render(el('main', {}, one(), one())); const a = [...r.querySelectorAll('[id]')].map(e => e.id); return a.length === 4 && new Set(a).size === 4` }
+                ],
+                bad: [
+                  { why: "رقم عشوائي: بيتغير مع كل رسمة", code: R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = Math.random()
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}` },
+                  { why: "[[useId]] في كل جزء: الاتنين مبيتلاقوش", code: R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = useId()
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useTabs('Tab')
+  const id = useId()
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}` },
+                  { why: "التاب اتصلّح، والمحتوى لأ", code: R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = useId()
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={'tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}` },
+                  { why: "البادئة من أول تاب مختار: الفرعين زي بعض", code: R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = defaultValue
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const prefix = useId()
+  const idOf = (kind, value) => prefix + kind + value
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, idOf } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={idOf('t', value)}
+      aria-selected={active === value}
+      aria-controls={idOf('p', value)}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, idOf } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={idOf('p', value)} aria-labelledby={idOf('t', value)} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}`,
+                  R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const [id] = useState(() => crypto.randomUUID())
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}`]
+              },
+              sol: R`~~~react 330 الحل App.jsx
+import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = useId()
+  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, id } = useTabs('Tab')
+  return (
+    <button
+      role="tab"
+      id={id + '-tab-' + value}
+      aria-selected={active === value}
+      aria-controls={id + '-panel-' + value}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, id } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}
+~~~
+
+- الـ [[id]] لازم يبقى فريد في **الصفحة**، مش في الـ component. [[document.getElementById]] بترجّع أول واحد، فتاب «الواحة» كان بيودّي لمحتوى «النخيل».
+- [[useId]] مرة عند الأب. لو كل جزء نادى بتاعته، الـ id بتاع التاب مش هيبقى معروف للمحتوى.
+- **الغلطة الشائعة:** [[Math.random()]] في الـ body. id جديد مع كل رسمة، والعناصر كلها بتتعدّل من غير سبب.` },
+            { lvl: "تطبيق", t: R`**تابات بتقع من الكيبورد.** الأسهم معكوسة في صفحة عربي، وأول وآخر تاب بيرموا خطأ، والمؤشر بيفضل ورا، وزرار Tab بيقف ٤ مرات. صلّح الأربعة. (من قسم ٤)`,
+              done: R`دوس على أول تاب، والسهم الشمال ٤ مرات: ترجع لأول واحد. وزرار Tab بعدها يروح للمحتوى على طول.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    if (e.key === 'ArrowRight') tabs[i + 1].click()
+    if (e.key === 'ArrowLeft') tabs[i - 1].click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`السهم الشمال بيروح للي بعده، والمؤشر معاه`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; tabs()[0].focus(); await go('ArrowLeft'); return on() === 1 && at() === 1` },
+                  { say: R`واليمين بيرجع`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; tabs()[0].focus(); await go('ArrowLeft'); await go('ArrowLeft'); await go('ArrowRight'); return on() === 1 && at() === 1` },
+                  { say: R`بيلف من الناحيتين من غير خطأ`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; tabs()[0].focus(); await go('ArrowRight'); const a = [on(), at()].join(); await go('ArrowLeft'); return a === '3,3' && on() === 0 && at() === 0 && errors().length === 0` },
+                  { say: R`تاب واحد بس بيقف عنده زرار Tab، وهو المختار`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; const stops = () => tabs().map(t => t.tabIndex).join(); const a = stops(); tabs()[0].focus(); await go('ArrowLeft'); await go('ArrowLeft'); return a === '0,-1,-1,-1' && stops() === '-1,-1,0,-1'` },
+                  { say: R`صفحة إنجليزي: الأسهم بالعكس`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; $('main').dir = 'ltr'; tabs()[0].focus(); await go('ArrowRight'); return on() === 1 && at() === 1` },
+                  { say: R`أي زرار تاني ملوش أثر`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; await click(tabs()[2]); tabs()[2].focus(); await go('a'); await go('ArrowDown'); return on() === 2 && at() === 2 && errors().length === 0` }
+                ],
+                bad: [
+                  { why: "مكتوبة للعربي بس", code: R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = -1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={active === d ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}` },
+                  { why: "المختار اتغير، والمؤشر لسه مكانه", code: R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={active === d ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}` },
+                  { why: "بيقف عند الآخر بدل ما يلف", code: R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs[Math.max(0, Math.min(next, tabs.length - 1))]
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={active === d ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}` },
+                  { why: "كل التابات لسه بتوقّف زرار Tab", code: R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}` },
+                  { why: "أول تاب هو اللي بيقف على طول", code: R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={d === doctors[0] ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = e.currentTarget.children
+    const i = doctors.indexOf(active)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const k = (next + doctors.length) % doctors.length
+    tabs[k].focus()
+    setActive(doctors[k])
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={active === d ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    const next = e.key === 'ArrowRight' ? i + step : i - step
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={active === d ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useState } from 'react'
+
+const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+
+export default function App() {
+  const [active, setActive] = useState(doctors[0])
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d}
+            role="tab"
+            id={'tab-' + d}
+            aria-selected={active === d}
+            aria-controls="day"
+            tabIndex={active === d ? 0 : -1}
+            onClick={() => setActive(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+    </main>
+  )
+}
+~~~
+
+- [[step]] سطر واحد بيقلب الاتجاهين. من غيره كنت هتكتب ٤ شروط.
+- [[tab.focus()]] على [[tabIndex={-1}]] شغالة: الـ [[-1]] بتعدّيه من زرار Tab بس.
+- **الغلطة الشائعة:** تعكس الاسمين وخلاص. نفس الـ component في صفحة إنجليزي هيبقى معكوس، ومحدش عندك هيلاحظ.` },
+            { lvl: "سريع", t: R`**امسح الـ Accordion ده.** عنوان عليه [[onClick]]: الكيبورد مبيوصلوش، وقارئ الشاشة مبيقولش إنه بيفتح. اعمله بعناصر المتصفح، ومن غير state: الأول مفتوح، وواحد بس في نفس الوقت. (من قسم ٥)`,
+              done: R`افتح التاني: الأول اتقفل. ومفيش [[useState]] في الملف. وزرار Tab بيقف على كل سؤال.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  const [openId, setOpenId] = useState(1)
+
+  return (
+    <main>
+      {questions.map(x => (
+        <section key={x.id}>
+          <h4 onClick={() => setOpenId(openId === x.id ? null : x.id)}>{x.q}</h4>
+          {openId === x.id && <p>{x.a}</p>}
+        </section>
+      ))}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٣ أسئلة، والأول مفتوح لوحده`, run: R`const d = $$('details'); return d.length === 3 && d.map(x => x.open).join() === 'true,false,false' && d.every(x => x.querySelector('summary'))` },
+                  { say: R`فتح واحد بيقفل اللي قبله`, run: R`const d = $$('details'); if (d.length !== 3) return false; await click(d[1].querySelector('summary')); await wait(30); const a = d.map(x => x.open).join(); await click(d[2].querySelector('summary')); await wait(30); return a === 'false,true,false' && d.map(x => x.open).join() === 'false,false,true'` },
+                  { say: R`دوسة تانية بتقفله`, run: R`const s = $('details summary'); if (!s) return false; await click(s); await wait(30); return $$('details').every(x => !x.open)` },
+                  { say: R`السؤال والإجابة في كل واحد`, run: R`const d = $$('details'); return d.length === 3 && d[1].querySelector('summary').textContent.includes('جراج') && !d[1].querySelector('summary').textContent.includes('الباب') && d[1].textContent.includes('الباب الخلفي')` },
+                  { say: R`من غير state`, run: R`return $$('details').length === 3 && !/useState|useReducer|useRef/.test(src)` }
+                ],
+                bad: [
+                  { why: "من غير [[name]]: كلهم بيفضلوا مفتوحين", code: R`const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {questions.map(x => (
+        <details key={x.id} open={x.id === 1}>
+          <summary>{x.q}</summary>
+          <p>{x.a}</p>
+        </details>
+      ))}
+    </main>
+  )
+}` },
+                  { why: "[[name]] مختلف لكل واحد", code: R`const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {questions.map(x => (
+        <details key={x.id} name={'faq-' + x.id} open={x.id === 1}>
+          <summary>{x.q}</summary>
+          <p>{x.a}</p>
+        </details>
+      ))}
+    </main>
+  )
+}` },
+                  { why: "لسه state بتفتح وتقفل", code: R`import { useState } from 'react'
+
+const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  const [openId, setOpenId] = useState(1)
+
+  return (
+    <main>
+      {questions.map(x => (
+        <details key={x.id} open={openId === x.id}>
+          <summary onClick={e => { e.preventDefault(); setOpenId(openId === x.id ? null : x.id) }}>{x.q}</summary>
+          <p>{x.a}</p>
+        </details>
+      ))}
+    </main>
+  )
+}` }
+                ],
+                also: [R`const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {questions.map((x, i) => (
+        <details key={x.id} name="questions" open={i === 0}>
+          <summary>{x.q}</summary>
+          <p>{x.a}</p>
+        </details>
+      ))}
+    </main>
+  )
+}`,
+                  R`const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {questions.map(x => (
+        <details key={x.id} name="faq" open={x.id === 1}>
+          <summary><strong>{x.q}</strong></summary>
+          <div>{x.a}</div>
+        </details>
+      ))}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 260 الحل App.jsx
+const questions = [
+  { id: 1, q: 'أقدر ألغي الحجز؟', a: 'لحد ساعتين قبل الميعاد.' },
+  { id: 2, q: 'فيه جراج؟', a: 'قدام الباب الخلفي.' },
+  { id: 3, q: 'الدفع كاش بس؟', a: 'كاش أو كارت.' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {questions.map(x => (
+        <details key={x.id} name="faq" open={x.id === 1}>
+          <summary>{x.q}</summary>
+          <p>{x.a}</p>
+        </details>
+      ))}
+    </main>
+  )
+}
+~~~
+
+- [[open]] مبتتغيرش بين الرسمات، فـ React مبتلمسهاش تاني، والمتصفح بيفتح ويقفل على راحته.
+- محتاج تعرف إن واحد اتفتح؟ [[onToggle]]، في درس «createPortal».
+- **الغلطة الشائعة:** تسيب الـ [[useState]] وتزوّد [[role]] و [[tabIndex]] و [[onKeyDown]] على الـ [[<h4>]]. بتكتب بإيدك زرار المتصفح عامله.` },
+            { lvl: "تحدي", t: R`**٣ اختبارات لـ [[Tabs.jsx]].** الاختبار اللي في الدرس مبيمسكش الأعطال دي. اكتب اختبار لكل واحد، واكسر الكود بنفسك وشوفه أحمر: (من قسم ٢ و ٣ و ٦)
+
+1. حد كتب [[const id = 'tabs']] بدل [[useId()]]، والصفحة فيها اتنين [[<Tabs>]].
+2. حد مسح سطر الـ [[throw]].
+3. حد رجّع [[null]] بدل [[hidden]]، والملحوظة اللي اتكتبت بتضيع.`,
+              done: R`[[Tests  4 passed (4)]]، وكل عطل بيوقّع اختباره هو بس.`,
+              sol: R`~~~jsx في آخر src/Tabs.test.jsx
+function Day({ label }) {
+  return (
+    <Tabs defaultValue="sat">
+      <TabList label={label}>
+        <Tab value="sat">السبت</Tab>
+        <Tab value="sun">الحد</Tab>
+      </TabList>
+      <TabPanel value="sat">
+        <input aria-label="ملحوظة" />
+      </TabPanel>
+      <TabPanel value="sun">إجازة</TabPanel>
+    </Tabs>
+  )
+}
+
+it('مجموعتين في صفحة واحدة: مفيش id مكرر', () => {
+  const { container } = render(<><Day label="النخيل" /><Day label="الواحة" /></>)
+
+  const ids = [...container.querySelectorAll('[id]')].map(e => e.id)
+
+  expect(new Set(ids).size).toBe(ids.length)
+})
+
+it('جزء برّه الأب: الرسالة بتقول الحل', () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+  expect(() => render(<Tab value="sat">السبت</Tab>)).toThrow('<Tab> لازم يبقى جوه <Tabs>')
+
+  quiet.mockRestore()
+})
+
+it('اللي اتكتب بيفضل لما تروح وترجع', async () => {
   const user = userEvent.setup()
-  render(<Tabs defaultValue="orders"><Tabs.List><Tabs.Tab value="orders">Orders</Tabs.Tab><Tabs.Tab value="returns">Returns <span>3</span></Tabs.Tab></Tabs.List><Tabs.Panel value="orders">O</Tabs.Panel><Tabs.Panel value="returns">R</Tabs.Panel></Tabs>)
-  await user.click(screen.getByRole('tab', { name: 'Returns 3' }))
-  expect(screen.getByRole('tabpanel')).toHaveTextContent('R')
-})`
+  render(<Day label="النخيل" />)
+
+  await user.type(screen.getByLabelText('ملحوظة'), 'أشعة')
+  await user.click(screen.getByRole('tab', { name: 'الحد' }))
+  await user.click(screen.getByRole('tab', { name: 'السبت' }))
+
+  expect(screen.getByLabelText('ملحوظة')).toHaveValue('أشعة')
+})
+~~~
+
+وزوّد [[vi]] على سطر [[vitest]] فوق.
+
+~~~text مين وقع
+useId          → مجموعتين في صفحة واحدة: مفيش id مكرر
+throw          → جزء برّه الأب: الرسالة بتقول الحل
+null           → اللي اتكتب بيفضل لما تروح وترجع
+~~~
+
+- الـ ids مش حاجة المستخدم بيشوفها، فده من المرات القليلة اللي [[querySelectorAll]] فيها في محلها.
+- [[spyOn]] بتسكّت [[console.error]] في الاختبار ده بس، وإلا الـ terminal هيتملي بخطأ انت قاصده.
+- **الغلطة الشائعة:** [[toThrow()]] فاضية. من غير الـ [[throw]] بتاعك الصفحة برضه بترمي، بس [[Cannot destructure…]]، والاختبار أخضر.` }
+          ],
+          sol: R`كل [[<TimePicker>]] ليه اختياره: كل واحد [[useState]] و provider لوحده. و [[<PickedTime />]] برّه الاتنين بيوقّع الصفحة بـ [[Cannot destructure property 'picked' of '…' as it is null]]، لأن مفيش provider فوقه. رسالة قسم ٣ كانت هتقولك تحطه فين.`,
+          ref: [{ t: "W3C: Tabs Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" }, { t: "W3C: Accordion Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/" }, { t: "React: useId", url: "https://react.dev/reference/react/useId" }, { t: "MDN: <details name>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details" }]
         },
         {
           cmd: "controlled ولا uncontrolled API",
