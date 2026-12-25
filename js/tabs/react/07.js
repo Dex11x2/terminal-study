@@ -2335,7 +2335,11 @@ export function loadSlots(search: string, signal: AbortSignal) {
           return
         }
         console.log('رد', search)
-        done(slots.filter((s) => search.split(/\s+/).every((w) => simplify(s.service + ' ' + places[s.branchId]).includes(w))))
+        done(
+          slots.filter((s) =>
+            search.split(/\s+/).every((w) => simplify(s.service + ' ' + places[s.branchId]).includes(w)),
+          ),
+        )
       },
       search.length < 3 ? 2500 : 600,
     )
@@ -9494,7 +9498,7 @@ useEffect(() => {
 
 ## ٢. أو الغيه: [[AbortController]]
 
-[[ignore]] بيرمي الرد بعد ما نزل. [[abort]] بيقطع الطلب نفسه. شغّلنا الاتنين بـ [[fetch]] حقيقي على سيرفر محلي بيأخّر القاهرة ٣ ثواني:
+[[ignore]] بيرمي الرد بعد ما نزل. [[abort]] بيقطع الطلب نفسه. شغّلنا الاتنين بـ [[fetch]] حقيقي على سيرفر محلي بيأخّر القاهرة ٣ ثواني (هتشغّله بإيدك في قسم ٤):
 
 | | الشاشة في الآخر | طلب القاهرة في تاب Network |
 |---|---|---|
@@ -9592,9 +9596,52 @@ export function getSlots(branch, { signal } = {}) {
 
 ---
 
-## ٤. [[fetch]] الحقيقي بيزوّد سطرين
+## ٤. [[fetch]] الحقيقي: شوف الإلغاء بعينك
 
-في مثال الدرس: [[encodeURIComponent]] عشان اسم الفرع يدخل العنوان سليم، و [[if (!res.ok) throw …]] لأن [[fetch]] مبترفضش على 404 ولا 500. من غيرها، رسالة خطأ السيرفر هتتعامل كأنها قايمة مواعيد. جربنا فرع مش موجود: الشاشة قالت «السيرفر رد بـ 404».
+في مثال الدرس: [[encodeURIComponent]] عشان اسم الفرع يدخل العنوان سليم، و [[if (!res.ok) throw …]] لأن [[fetch]] مبترفضش على 404 ولا 500. من غيرها، رسالة خطأ السيرفر هتتعامل كأنها قايمة مواعيد. شغّله في [[react-lab]]. سيرفر صغير بيأخّر القاهرة، وبيقع على أسوان:
+
+~~~js server/slots.js
+import http from 'node:http'
+
+const slots = { القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+
+http.createServer((req, res) => {
+  const branch = new URL(req.url, 'http://localhost').searchParams.get('branch')
+  const status = slots[branch] ? 200 : branch === 'أسوان' ? 500 : 404
+  setTimeout(() => {
+    res.writeHead(status, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify(slots[branch] ?? []))
+  }, branch === 'القاهرة' ? 3000 : 300)
+}).listen(8788, '127.0.0.1', () => console.log('السيرفر على 8788'))
+~~~
+
+~~~tsx src/App.tsx
+import { useState } from 'react'
+import Slots from './Slots'
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان', 'المنيا'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      <Slots branch={branch} />
+    </main>
+  )
+}
+~~~
+
+1. حط مثال الدرس في [[src/Slots.jsx]]. المحرر هيخطّط تحت استيراده لأنه مش TypeScript، والتشغيل مبيتأثرش.
+2. في [[vite.config.ts]]، جنب [[plugins]]: [[server: { proxy: { '/api': 'http://127.0.0.1:8788' } }]]. يعني أي طلب أوله [[/api]] يروح لسيرفرك.
+3. نافذتين terminal في فولدر المشروع: [[node server/slots.js]] في واحدة، و [[npm run dev]] في التانية.
+4. افتح تاب Network، ودوس «القاهرة» وبعدها على طول «طنطا».
+
+~~~text تاب Network
+slots?branch=القاهرة   (canceled)
+slots?branch=طنطا      200
+~~~
+
+وبعدها أسوان: «السيرفر رد بـ 500». والمنيا: «السيرفر رد بـ 404».
 
 ---
 
