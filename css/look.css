@@ -247,6 +247,7 @@ footer .tools{display:flex;flex-wrap:wrap;gap:0 24px}
 code{font-family:var(--mono);font-size:.92em;background:var(--sf2);color:inherit;border:0;border-radius:4px;padding:.05em .35em;display:inline;unicode-bidi:isolate;overflow-wrap:anywhere}
 p code,li>code,li>:is(b,span)>code{white-space:break-spaces}
 p code.nw,li code.nw,td code.nw,code.nw{white-space:nowrap}
+.rx-help>summary bdi{white-space:nowrap}
 .x-more .x-old{padding-bottom:16px}
 .x-old .unit-two{display:block;margin:0;padding:0;border:0;background:none}.x-old :is(.goal,.projbox,.unit-two>div){border:0;background:none;padding:0;margin:0 0 16px;border-radius:0}.x-old h4{font:700 var(--t2)/1.5 var(--sans);color:var(--ink);margin:0 0 8px;padding:0;background:none;border:0}
 .x-old .goal ul{padding-inline-start:20px;margin:0}.x-old .goal li{margin:4px 0}.uf-p{color:var(--sub);margin:0 0 12px}
