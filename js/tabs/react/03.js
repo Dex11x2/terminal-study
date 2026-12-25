@@ -721,230 +721,493 @@ document.title = …         بيغيّر المتصفح وقت الرسم      
         {
           cmd: "إمتى بيعيد الرسم",
           title: "الكومبوننت بيعمل render إمتى بالظبط؟",
-          desc: R`تلات أسباب بس: الـ state بتاعته اتغيرت ([[setState]] بقيمة مختلفة)، أو الأب بتاعه عمل render (فكل الأولاد بيعملوا render، حتى لو الـ props زي ما هي)، أو context بيقراه قيمته اتغيرت. تغيير الـ props لوحده مش سبب: الـ props بتتغير لأن الأب عمل render.
+          learn: R`تعدّ مين هيترسم قبل ما تدوس، وتعرف الخطوات من الضغطة لحد الشاشة، وتفرّق بين «اترسم» و«الصفحة اتغيرت»، وتقلّل الرسم الزيادة من غير مكتبات.`,
+          out: R`شجرة من ٤ مستويات تقدر تقول على كل زرار فيها هيرسم كام component، والـ Console يأكد كلامك.`,
+          pre: [{ to: "react/pure components", why: R`ليه الرسم الزيادة آمن` }, { to: "react/children", why: R`الأب بيكتب اللي هيظهر جوه الابن` }],
+          desc: R`الـ component بيترسم لما الـ state بتاعته تتغير، أو لما أبوه يترسم. دي القاعدة كلها تقريبًا. هنا هتعدّ الرسمات بنفسك، وهتشوف إن رسمة زيادة مش معناها إن الصفحة اتغيرت، فأغلبها مش مشكلة.`,
+          example: R`import { useState } from 'react'
 
-و render مش معناه إن الـ DOM اتغير. React بتنادي الدالة وتقارن الناتج، ولو مفيش فرق مبتلمسش الـ DOM. عشان كده أغلب الـ renders الزيادة رخيصة ومش محتاجة تصليح، والمشكلة بتبقى لما component تقيل (list كبيرة أو chart) بيعيد الرسم مع كل حرف.`,
-          example: R`function Box({ children }: { children: ReactNode }) {
-  const [n, setN] = useState(0)
-  return <div><button onClick={() => setN(n + 1)}>box {n}</button>{children}</div>
+function Row({ name }) {
+  console.log('Row', name)
+  return <li>{name}</li>
 }
-export function Parent() {
-  const [count, setCount] = useState(0)
-  return (
-    <>
-      <button onClick={() => setCount(c => c + 1)}>count {count}</button>
-      <Plain label="same" />
-      <Memoized label="same" />
-      <Box><ExpensiveChild /></Box>
-    </>
-  )
+
+function Bell() {
+  const [rings, setRings] = useState(0)
+  console.log('Bell')
+  return <button onClick={() => setRings(rings + 1)}>الجرس: {rings}</button>
 }
-// دوسة على count: Plain بيترسم تاني، و Memoized لأ، و ExpensiveChild بيترسم تاني
-// دوسة على box: Box بس اللي بيترسم، و ExpensiveChild لأ`,
-          try: R`اعمل [[Plain]] و [[Memoized]] (ملفوف في [[memo]]) و [[ExpensiveChild]]، وكل واحد فيه [[console.log('render X')]]. افتح React DevTools > ⚙ > «Highlight updates when components render»، ودوس الزرارين وشوف مين بينوّر. بعدين خلي Box ياخد [[<ExpensiveChild />]] وهو جوه نفسه (مش children) وقارن.`,
+
+export default function App() {
+  const [day, setDay] = useState(1)
+  console.log('App')
+  return <main><button onClick={() => setDay(day + 1)}>اليوم: {day}</button><Bell /><Row name="سلمى" /></main>
+}`,
+          try: R`في صندوق المشكلة، انقل [[<Queue />]] من [[App]] لجوه [[Desk]] مكان [[{children}]]، ودوس «الشباك». كام سطر طلع دلوقتي؟`,
           flag: "script",
           deep: {
-            why: R`أغلب نصايح الأداء اللي بتسمعها (حط useMemo، لف في memo) من غير فهم «ليه الكومبوننت بيعيد الرسم» بتعمل كود أعقد ومش أسرع. لما تعرف الأسباب التلاتة، تقدر تصلّح المشكلة من جذرها: تنقل الـ state لتحت، أو تستخدم children، أو تقسّم context، قبل ما تفكر في memo.`,
-            how: R`لما [[setCount]] بيتنادى، React بتعلّم Parent إنه محتاج render، وبترسم Parent وكل حاجة تحته في الشجرة بالترتيب. [[<Plain label="same" />]] بيتعمل object جديد في كل render للأب، و React مبتقارنش الـ props افتراضيًا، فبترسمه. [[memo]] بيضيف مقارنة: لو كل prop زي القديمة بـ [[Object.is]] يتخطى.
-
-الـ children trick: [[<ExpensiveChild />]] اللي جوه [[<Box>]] اتعمل في render بتاع Parent، مش Box. فلما Box يغيّر الـ state بتاعته ويعيد الرسم، الـ children prop هو هو نفس الـ object القديم، و React بتشوف إنه نفس العنصر بالظبط فمبترسموش. ده اللي بيخلي «ارفع المحتوى لفوق وابعته children» أسهل تحسين أداء من غير أي memo. ولما Parent نفسه يعيد الرسم، العنصر اتعمل جديد فبيترسم.
-
-الـ batching: كل الـ setState في نفس الـ event (وفي React 18 وبعده حتى جوه setTimeout و promises) بيتجمعوا في render واحد. و setState بنفس القيمة ([[Object.is]]) React بتتخطى الـ render غالبًا.
-
-و [[<StrictMode>]] في التطوير بيرسم كل component مرتين عن قصد (وبيعمل الـ effects mount ثم unmount ثم mount) عشان يكشف الكود اللي مش pure، فلو بتعد الـ renders بـ console.log هتلاقيها ضعف. في الإنتاج مرة واحدة.
-
-وكمان: تغيير مكان الـ component في الشجرة أو نوعه أو الـ key بتاعه مش re-render، ده unmount و mount جديد، والـ state بتروح.`,
-            when: R`قبل أي تحسين أداء: اعرف مين بيعيد الرسم وليه (Highlight updates و Profiler). ولما تصمم الـ components: الـ state بتنزل لأقرب مكان محتاجها (state colocation)، والحاجات التقيلة تتبعت children من برا الـ component اللي state بتاعته بتتغير كتير.`,
-            mistakes: R`تفتكر إن الـ component بيعيد الرسم «لما الـ props تتغير» بس، فتستغرب إنه بيترسم والـ props زي ما هي. وتعد الـ renders في Strict Mode وتفتكر فيه مشكلة. وتحط state بتتغير كل حرف (نص بحث) في App فالتطبيق كله يعيد الرسم. وتلف كل حاجة في memo بدل ما تنزّل الـ state. وسؤال انترفيو مشهور: «لو الأب عمل render، الأولاد بيعملوا render؟» أيوة، إلا لو memo والـ props زي ما هي، أو العنصر نفسه جاي من برا (children).`
+            why: R`أغلب محاولات «تسريع React» بتبدأ قبل ما حد يعدّ. لما تعرف مين بيترسم وليه، بتلاقي الحل غالبًا نقل سطر من مكان لمكان، مش أداة جديدة.`,
+            how: R`دالة الـ set بتعلّم الـ component إنه محتاج رسمة. React بتناديه، وتقارن الـ elements اللي رجّعها باللي فاتت. لو لقت **نفس** الـ object بالظبط بتتخطاه، وده اللي بيحصل مع [[children]]. لو object جديد بتنزل فيه، حتى لو الـ props بنفس القيم.`,
+            when: R`قبل أي كلام عن الأداء، ولما [[console.log]] يطلع أكتر من اللي متوقعه، ولما تقرر الـ state تعيش فين.`,
+            mistakes: R`«اترسم لأن الـ props اتغيرت» (قسم ١). و«اترسم يبقى الصفحة اتبنت من جديد» (قسم ٣). وتحط نص البحث في [[App]] فالتطبيق كله يترسم مع كل حرف (قسم ٤). وتعدّ السطور في [[react-lab]] وتنسى إن StrictMode بيكررها.`
           },
-          teach: R`## الفكرة: ٣ أسباب بس للـ render
+          teach: R`## المشكلة: ضغطة واحدة، و ٦ components اشتغلوا
 
-الكود ده تجربة بتوريك مين بيعيد الرسم ومين لأ لما تدوس زرار. فيه أب ([[Parent]]) جواه ٤ أولاد: [[Plain]] عادي، و [[Memoized]] ملفوف في [[memo]]، و [[Box]] عنده state خاصة بيه، و [[ExpensiveChild]] متبعت لـ Box كـ [[children]]. كل component فيه [[console.log('render X')]] أول سطر، فكل سطر في الـ console = render.
+شاشة استقبال من ٤ مستويات. كل component بيكتب اسمه لما يتنادى، وفيه ٣ زراير، كل واحد في مستوى:
 
-اتشغّل في Vite 8.3 + React 19.3 (وضع التطوير، من غير Strict Mode الأول) في Chrome headless، والضغط بـ Playwright. الكود الكامل اللي اتشغّل: المثال + الـ solCode.
-
----
-
-## ١. Box: component عنده state وبيرسم children
-
-~~~text Box
-function Box({ children }: { children: ReactNode }) {
-  const [n, setN] = useState(0)
-  return <div><button onClick={() => setN(n + 1)}>box {n}</button>{children}</div>
-}
+~~~text الشجرة
+App            زرار «اليوم»
+└── Desk       زرار «الشباك»
+    ├── Bell   زرار «الجرس»
+    └── Queue  (App كتبها، و Desk عرضها في children)
+        ├── Row
+        └── Row
 ~~~
 
-- [[{ children }]]: الـ component بياخد object الـ props، وإحنا بنفكّه (destructuring) وناخد [[children]] بس. و [[children]] هو أي حاجة اتكتبت بين [[<Box>]] و [[</Box>]].
-- [[: { children: ReactNode }]]: نوع TypeScript للـ props. [[ReactNode]] يعني «أي حاجة React تعرف ترسمها»: عنصر JSX، أو نص، أو رقم، أو [[null]].
-- [[useState(0)]]: state رقم بيبدأ من صفر. [[n]] القيمة، و [[setN]] اللي بيغيّرها ويطلب render.
-- [[onClick={() => setN(n + 1)}]]: الدوسة بتزوّد [[n]] واحد. ده بيخلي **Box بس** يعيد الرسم، مش الأب.
-- [[{children}]] في الآخر: ارسم اللي اتبعتلي هنا.
+**توقّع واكتب:** كل زرار هيطلّع كام سطر؟
 
-## ٢. Parent
+~~~react 260 دوس زرار زرار App.jsx
+import { useState } from 'react'
 
-~~~text Parent
-export function Parent() {
-  const [count, setCount] = useState(0)
+function Row({ name }) {
+  console.log('Row', name)
+  return <li>{name}</li>
+}
+
+function Queue() {
+  console.log('Queue')
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function Bell() {
+  const [rings, setRings] = useState(0)
+  console.log('Bell')
+  return <button onClick={() => setRings(rings + 1)}>الجرس: {rings}</button>
+}
+
+function Desk({ children }) {
+  const [isOpen, setIsOpen] = useState(true)
+  console.log('Desk')
   return (
-    <>
-      <button onClick={() => setCount(c => c + 1)}>count {count}</button>
-      <Plain label="same" />
-      <Memoized label="same" />
-      <Box><ExpensiveChild /></Box>
-    </>
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>الشباك: {isOpen ? 'مفتوح' : 'مقفول'}</button> <Bell />
+      {children}
+    </section>
+  )
+}
+
+export default function App() {
+  const [day, setDay] = useState(1)
+  console.log('App')
+  return (
+    <main>
+      <button onClick={() => setDay(day + 1)}>اليوم: {day}</button>
+      <Desk><Queue /></Desk>
+    </main>
   )
 }
 ~~~
 
-- [[export]]: الدالة بتطلع من الملف عشان ملف تاني يستخدمها.
-- [[<>]] و [[</>]]: Fragment، بيلم كذا عنصر من غير ما يضيف [[<div>]] زيادة في الـ DOM.
-- [[setCount(c => c + 1)]]: شكل الـ updater: بتدّي React دالة بتاخد القيمة الحالية [[c]] وترجّع الجديدة.
-- [[<Plain label="same" />]] و [[<Memoized label="same" />]]: نفس الـ prop بالظبط ([[label]] نصها [["same"]] دايمًا). الفرق الوحيد إن Memoized ملفوف في [[memo]].
-- [[<Box><ExpensiveChild /></Box>]]: هنا الحيلة. عنصر [[<ExpensiveChild />]] **اتعمل جوه Parent**، واتبعت لـ Box كـ [[children]].
-
-الـ components التلاتة التانيين من الـ solCode:
-
-~~~text solCode
-function Plain({ label }: { label: string }) { console.log('render Plain'); return <p>{label}</p> }
-const Memoized = memo(function Memoized({ label }: { label: string }) { console.log('render Memoized'); return <p>{label}</p> })
-function ExpensiveChild() { console.log('render ExpensiveChild'); return <p>slot</p> }
-~~~
-
-- [[memo(function Memoized ...)]]: [[memo]] بياخد component ويرجّع component جديد بيقارن الـ props الجديدة بالقديمة قبل ما يرسم. لو كلها زي ما هي يتخطى (الدرس الجاي بالتفصيل).
-- الـ [[;]] بتفصل جملتين في نفس السطر: اطبع، وبعدين رجّع JSX.
+| الزرار | مين اترسم | العدد |
+|---|---|---|
+| اليوم، في [[App]] | [[App]] و [[Desk]] و [[Bell]] و [[Queue]] و [[Row]] و [[Row]] | 6 |
+| الشباك، في [[Desk]] | [[Desk]] و [[Bell]] | 2 |
+| الجرس، في [[Bell]] | [[Bell]] | 1 |
 
 ---
 
-## ٣. اللي حصل
+## ١. صاحب الـ state، وكل اللي تحته
 
-~~~text الـ Console (فتح الصفحة)
-render Parent
-render Plain
-render Memoized
-render Box
-render ExpensiveChild
-~~~
+React بتبدأ من الـ component اللي الـ state بتاعته اتغيرت، وتناديه. لو رجّع components تانية بتناديهم، وتنزل كده لحد آخر الشجرة. اللي فوقه واللي جنبه محدش بيلمسهم.
 
-أول مرة (mount) كله بيترسم، طبيعي.
+لاحظ [[<Row name="سلمى" />]]: الـ props بتاعته متغيرتش، واترسم. **تغيير الـ props مش سبب للرسم.** السبب إن أبوه اترسم، والـ props بتتغير نتيجة لده.
 
-### دوسة على count
+### ليه Queue فلتت من «الشباك»؟
 
-~~~text الـ Console
-render Parent
-render Plain
-render Box
-render ExpensiveChild
-~~~
-
-- [[Parent]]: الـ state بتاعته اتغيرت (السبب الأول).
-- [[Plain]] و [[Box]]: الأب عمل render، فهم كمان (السبب التاني)، مع إن الـ props بتاعتهم زي ما هي.
-- [[ExpensiveChild]]: العنصر بتاعه بيتعمل في render بتاع Parent، فلما Parent اترسم، اتعمل object جديد واترسم.
-- [[Memoized]] **مش موجود**: [[memo]] قارن [["same"]] بـ [["same"]] ولقاهم زي بعض، فاتخطى.
-
-### دوسة على box
-
-~~~text الـ Console
-render Box
-~~~
-
-سطر واحد بس. Box غيّر الـ state بتاعته فاترسم، بس [[ExpensiveChild]] لأ: الـ [[children]] اللي معاه هو نفس الـ object اللي اتعمل في آخر render للأب، و React لما بتلاقي نفس العنصر بالظبط بتتخطاه من غير أي memo.
+لأن [[<Queue />]] مكتوبة في [[App]]، مش في [[Desk]]. لما [[Desk]] اترسم، الـ [[children]] اللي معاه لسه **نفس الـ object** اللي [[App]] عمله، و React لما تلاقي نفس الـ element بالظبط بتتخطاه. ومع زرار «اليوم» [[App]] نفسه عمل [[<Queue />]] جديدة، فاترسمت.
 
 ---
 
-## ٤. نفس الـ child جوه Box (الـ solCode)
+## ٢. من الضغطة للشاشة: ٣ خطوات
 
-~~~text solCode
-function BoxInside() {
-  const [n, setN] = useState(0)
-  return <div><button onClick={() => setN(n + 1)}>box {n}</button><ExpensiveChild /></div>
+| الخطوة | أول مرة | بعد كده |
+|---|---|---|
+| **طلب** (trigger) | [[root.render(<App />)]] في [[main.tsx]] | دالة set اتنادت |
+| **رسم** (render) | React بتنادي [[App]] واللي تحته | بتنادي صاحب الـ state واللي تحته |
+| **تسليم** (commit) | بتحط كل العناصر في الصفحة | بتغيّر الفرق بس |
+
+زي مطعم: الزبون بيطلب، والمطبخ بيجهّز، والجرسون بيحط الطبق على الترابيزة. المطبخ ممكن يجهّز طبق زي اللي قدامك بالظبط، وساعتها الجرسون مش هيتحرك.
+
+وبعد التسليم المتصفح يرسم البكسلات. الوثائق بتسمي دي **painting**، عشان متتلخبطش مع render بتاعة React.
+
+---
+
+## ٣. اترسم مش معناها الصفحة اتلمست
+
+[[MutationObserver]] من المتصفح بيبلّغك بأي عنصر أو نص اتغير في الصفحة. حطيناه على [[#root]]. اكتب اسمك في الخانة، ودوس «رسمة» مرتين، وبعدها «دقيقة»:
+
+~~~react 200 main.jsx
+import { createRoot } from 'react-dom/client'
+import App from './App'
+
+const root = document.getElementById('root')
+const names = { childList: 'عناصر اتضافت', characterData: 'نص اتغير' }
+
+new MutationObserver(changes => {
+  for (const change of changes) console.log('الصفحة:', names[change.type])
+}).observe(root, { subtree: true, childList: true, characterData: true })
+
+createRoot(root).render(<App />)
+//// App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [minute, setMinute] = useState(0)
+  const [, redraw] = useState(0)
+  console.log('App اتنادت')
+  return (
+    <main>
+      <h3>الدقيقة {minute}</h3>
+      <input placeholder="اسمك" />
+      <p>
+        <button onClick={() => redraw(Math.random())}>رسمة</button>{' '}
+        <button onClick={() => setMinute(minute + 1)}>دقيقة</button>
+      </p>
+    </main>
+  )
 }
 ~~~
 
-نفس Box بالظبط، بس [[<ExpensiveChild />]] مكتوب جواه بدل ما يجيله من برا. رسمناه (وسمّينا الزرار [[inside]] عشان نميّزه) ودوسنا:
-
-~~~text الـ Console (دوسة على زرار BoxInside)
-render BoxInside
-render ExpensiveChild
+~~~text الـ Console
+App اتنادت
+الصفحة: عناصر اتضافت
+App اتنادت
+App اتنادت
+App اتنادت
+الصفحة: نص اتغير
 ~~~
 
-دلوقتي كل دوسة بترسم ExpensiveChild، لأن العنصر بقى بيتعمل من جديد في كل render للـ Box. ده كل الفرق بين «children من برا» و «عنصر جوه الـ component».
+«رسمة» نادت الدالة مرتين، والصفحة متغير فيها ولا حرف: الناتج زي اللي فات، فمفيش حاجة تتسلّم. و«دقيقة» غيّرت نص واحد. واسمك فاضل في الخانة، لأنها في نفس مكانها في الـ JSX، فـ React سابت العنصر بكلامه.
+
+(لو راقبت الـ attributes كمان هتلاقي React 19.3.1 بتمسح [[name]] بتاعة الـ [[<input>]] وترجّعها مع كل رسمة. العنصر والكلام والـ focus زي ما هم.)
 
 ---
 
-## ٥. Strict Mode بيضاعف العدد
+## ٤. رسم زيادة: تتصرف إمتى؟
 
-فتحنا نفس الصفحة ملفوفة في [[<StrictMode>]] ودوسنا count:
+في الأغلب متعملش حاجة. نداء دالة رخيص، والصفحة مبتتلمسش من غير فرق. الوثائق بتقولها كده: متحسّنش قبل ما تقابل مشكلة. ولما component تقيل (تقرير، أو قايمة بألف صف) يترسم مع كل حرف وتحس بالتأخير، جرّب بالترتيب:
 
-~~~text الـ Console (StrictMode)
-render Parent
-render Parent
-render Plain
-render Plain
-render Box
-render Box
-render ExpensiveChild
-render ExpensiveChild
-~~~
+1. **نزّل الـ state** لأقرب component محتاجها. نص الخانة يعيش مع الخانة، مش في [[App]].
+2. **ابعت التقيل [[children]]،** زي [[Queue]] فوق.
+3. **[[memo]]:** بتقول لـ React «اتخطاه لو الـ props زي ما هي». درس «React.memo» جاي. و «React Compiler» بيعمل ده لوحده، بعد ما يتسطّب.
 
-كل component بيترسم مرتين في التطوير عن قصد عشان يكشف الكود اللي مش pure. نفس النتيجة (Memoized برضه مش موجود)، بس كل سطر متكرر. في الـ build بتاع الإنتاج مرة واحدة.
-
-## ٦. ونفس الكود بـ React Compiler
-
-شغّلنا نفس الملف بـ React Compiler (درس «React Compiler») ودوسنا count:
-
-~~~text الـ Console (بالـ compiler)
-render Parent
-~~~
-
-الـ compiler حفظ عناصر JSX اللي مبتعتمدش على [[count]]، فـ React لقت نفس العناصر واتخطتهم كلهم.
+وفيه سبب تالت للرسم هتقابله في درس «useContext»: الـ component بيقرا قيمة مشتركة، والقيمة اتغيرت.
 
 ---
 
 ## الخلاصة
 
-| الدوسة | مين اترسم | ليه |
-|---|---|---|
-| count | Parent و Plain و Box و ExpensiveChild | state الأب، والأولاد بيترسموا مع الأب |
-| count | مش Memoized | [[memo]] والـ prop زي ما هي |
-| box | Box بس | state بتاعة Box، و children جاي جاهز من الأب |
-| inside (BoxInside) | BoxInside و ExpensiveChild | العنصر بيتعمل جوه الـ component نفسه |
-
-- أسباب الـ render: state بتاعته، أو الأب اترسم، أو context بيقراه اتغير.
-- render مش معناه تغيير في الـ DOM: React بتقارن الناتج وتلمس اللي اتغير بس.
-- قبل [[memo]]: نزّل الـ state لتحت، أو ابعت الحاجة التقيلة [[children]].`,
+| السؤال | الجواب |
+|---|---|
+| مين هيترسم؟ | صاحب الـ state، وكل اللي مكتوب جواه |
+| والـ [[children]] اللي جاية من فوق؟ | لأ، طول ما اللي كتبها متترسمش |
+| الـ props متغيرتش، يتخطى؟ | لأ، إلا مع [[memo]] |
+| الصفحة بتتغير مع كل رسمة؟ | لأ، الفرق بس |
+| الخطوات | طلب، ورسم، وتسليم، وبعدهم المتصفح يدهن |`,
           lines: [
-            R`[[Box]] component عنده state خاصة بيه، وبياخد [[children]]: الـ JSX اللي الأب حطه بين [[<Box>]] و [[</Box>]]. المهم إن العناصر دي الأب هو اللي عملها، مش [[Box]].`,
-            R`state خاصة بـ [[Box]] بس. لما [[setN]] تتنادى، React بتعيد تشغيل دالة [[Box]] هي واللي هي عاملاه في الـ JSX بتاعها، والأب مش بيتأثر.`,
-            R`زرار بيزوّد [[n]]، وبعده [[{children}]]. لما [[Box]] يعيد الرسم، [[children]] لسه نفس الـ element اللي الأب بعته المرة اللي فاتت (الأب مترسمش)، فـ React تلاقيه هو هو وتتخطى [[ExpensiveChild]]. و [[onClick={() => setN(n + 1)}]] arrow عشان النداء يحصل وقت الضغط مش وقت الرسم.`,
-            R`قفلة [[Box]].`,
-            R`الأب اللي هنغيّر الـ state بتاعته ونشوف مين تحته بيعيد الرسم ومين لأ.`,
-            R`state الأب. أي [[setCount]] بتخلي React تعيد تشغيل [[Parent]] كلها، ومعاها كل component في الـ JSX بتاعها، حتى لو الـ props بتاعته متغيرتش.`,
-            R`بداية الـ JSX اللي [[Parent]] بيرجّعه؛ كل الـ elements اللي جواه بتتعمل من جديد مع كل render للأب.`,
-            R`Fragment بيلم العناصر الأربعة تحت أب واحد من غير [[div]] زيادة في الـ DOM.`,
-            R`[[c => c + 1]] (updater) بيحسب من آخر قيمة فعلية بدل [[count]] اللي ممكن يكون قديم لو اتنادت كذا مرة ورا بعض. والضغطة دي بتعيد رسم [[Parent]] وكل اللي تحته ما عدا اللي ملفوف في [[memo]] والـ props بتاعته متغيرتش.`,
-            R`component عادي من غير [[memo]]: بيترسم تاني مع كل render للأب، مع إن [[label]] نفس القيمة. ده سلوك React الافتراضي ومش bug؛ الـ render غالبًا رخيص، والـ DOM مش بيتلمس لو الناتج متغيرش.`,
-            R`نفس الـ component بس ملفوف في [[memo]]: React بتقارن كل prop بالقديم بـ [[Object.is]]، ولقت [[label]] نفس الـ string، فبتتخطاه خالص.`,
-            R`[[<ExpensiveChild />]] اتعمل هنا في [[Parent]] واتبعت لـ [[Box]] كـ [[children]]. فلما الأب يعيد الرسم بيتعمل element جديد ويترسم تاني، بس لما [[Box]] لوحده يعيد الرسم مبيترسمش. ده بيخليك تعزل state بتتغير كتير في component صغير من غير [[memo]].`,
-            R`قفلة الـ Fragment اللي لامم العناصر.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[Parent]].`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`ابن من غير state.`,
+            R`سطر لكل رسمة لصف.`,
+            R`الناتج الاسم بس.`,
+            R`قفلة [[Row]].`,
+            R`ابن عنده state خاصة بيه.`,
+            R`عدد الرنّات، ومحدش برّه [[Bell]] شايفه.`,
+            R`سطر لكل رسمة للجرس.`,
+            R`الضغطة دي بترسم [[Bell]] لوحده.`,
+            R`قفلة [[Bell]].`,
+            R`الأب.`,
+            R`state الأب: تغييرها بيرسم التلاتة.`,
+            R`سطر لكل رسمة للأب.`,
+            R`[[Bell]] و [[Row]] مكتوبين هنا، فبيترسموا مع [[App]].`,
+            R`قفلة [[App]].`
           ],
-          sol: R`دوسة count: بيطبع [[render Plain]] و [[render ExpensiveChild]]، ومش بيطبع [[render Memoized]]. في Highlight updates هتشوف Parent و Plain و Box و ExpensiveChild بينوّروا. دوسة box: Box بس بينوّر، ومفيش [[render ExpensiveChild]]، لأن العنصر جاي من Parent اللي معملش render.
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** كل زرار من التلاتة هيطلّع كام سطر، وبأنهي أسامي؟ اكتبهم الأول، وبعدين افتح الحل وجرّب. (من «المشكلة» وقسم ١)
 
-لما تحط [[<ExpensiveChild />]] جوه Box نفسه بدل children، كل دوسة box هتطبع [[render ExpensiveChild]]، لأن العنصر بقى بيتعمل من جديد في كل render للـ Box.
+~~~jsx
+function Price({ value }) { console.log('Price'); return <b>{value}</b> }
+function Card({ name }) {
+  const [count, setCount] = useState(0)
+  console.log('Card', name)
+  return <p><button onClick={() => setCount(count + 1)}>{name}</button> <Price value={300} /></p>
+}
+function Frame({ children }) {
+  const [isBig, setIsBig] = useState(false)
+  console.log('Frame')
+  return <div><button onClick={() => setIsBig(!isBig)}>الإطار</button>{children}<Price value={0} /></div>
+}
+export default function App() {
+  const [tab, setTab] = useState(1)
+  console.log('App')
+  return <main><button onClick={() => setTab(tab + 1)}>تاب {tab}</button><Frame><Card name="كشف" /><Card name="تنضيف" /></Frame></main>
+}
+~~~`,
+              done: R`٣ أعداد، وكل اسم في القايمة ليه سبب.`,
+              sol: R`~~~react 230 App.jsx
+import { useState } from 'react'
 
-لو كل رسالة ظاهرة مرتين، ده Strict Mode، مش bug. (ده متجرّب في اختبار بيعد الـ renders: count بيرسم Plain و ExpensiveChild مرتين و Memoized مرة، و box مبيرسمش ExpensiveChild.)`,
-          solCode: R`import { memo, useState, type ReactNode } from 'react'
+function Price({ value }) {
+  console.log('Price')
+  return <b>{value}</b>
+}
 
-function Plain({ label }: { label: string }) { console.log('render Plain'); return <p>{label}</p> }
-const Memoized = memo(function Memoized({ label }: { label: string }) { console.log('render Memoized'); return <p>{label}</p> })
-function ExpensiveChild() { console.log('render ExpensiveChild'); return <p>slot</p> }
+function Card({ name }) {
+  const [count, setCount] = useState(0)
+  console.log('Card', name)
+  return <p><button onClick={() => setCount(count + 1)}>{name}</button> <Price value={300} /></p>
+}
 
-// النسخة اللي بتعيد الرسم مع كل دوسة box:
-function BoxInside() {
-  const [n, setN] = useState(0)
-  return <div><button onClick={() => setN(n + 1)}>box {n}</button><ExpensiveChild /></div>
-}`
+function Frame({ children }) {
+  const [isBig, setIsBig] = useState(false)
+  console.log('Frame')
+  return <div><button onClick={() => setIsBig(!isBig)}>الإطار</button>{children}<Price value={0} /></div>
+}
+
+export default function App() {
+  const [tab, setTab] = useState(1)
+  console.log('App')
+  return (
+    <main>
+      <button onClick={() => setTab(tab + 1)}>تاب {tab}</button>
+      <Frame><Card name="كشف" /><Card name="تنضيف" /></Frame>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+تاب       7    App، Frame، Card كشف، Price، Card تنضيف، Price، Price
+الإطار    2    Frame، Price
+كشف       2    Card كشف، Price
+~~~
+
+- «الإطار» رسم [[<Price value={0} />]] لأنها مكتوبة جواه، وساب الكارتين لأن [[App]] هو اللي كتبهم.
+- **الغلطة الشائعة:** تعدّ كل اللي **باين** جوه الإطار. المهم مين كتبه، مش هو ظاهر فين.` },
+            { lvl: "تطبيق", t: R`**نزّل الـ state:** كل حرف في الملحوظة بيرسم التقرير كله. خلّي الكتابة ترسم الخانة وعدّاد الحروف بس. (من قسم ٤)`,
+              done: R`كتبت ٤ حروف، والعدّاد بيقول 4، و«التقرير اترسم» لسه سطر واحد.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Report() {
+  console.log('التقرير اترسم')
+  return (
+    <ol id="report">
+      <li>كشف: 14 حجز</li>
+      <li>تنضيف: 6 حجوزات</li>
+    </ol>
+  )
+}
+
+export default function App() {
+  const [note, setNote] = useState('')
+  return (
+    <main>
+      <input placeholder="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p id="count">عدد الحروف: {note.length}</p>
+      <Report />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كتبت «أشعة»: العدّاد بيقول [[4]]، ومسحت حرف فبقى [[3]]`, run: R`if (!$('input') || !$('#count')) return false; await type('input', 'أشعة'); if (!/(^|\D)4(\D|$)/.test(text('#count'))) return false; await type('input', 'أشع'); return /(^|\D)3(\D|$)/.test(text('#count'))` },
+                  { say: R`والتقرير ظاهر، ومترسمش ولا مرة زيادة`, run: R`if (!$('#report') || !$('input')) return false; const before = renders('Report'); await type('input', 'أشعة'); return before === 1 && renders('Report') === 1 && !!$('#report')` },
+                  { say: R`الملحوظة والتقرير الاتنين جوه [[App]]`, run: R`return $$('main input, input').length === 1 && $$('#report').length === 1 && $$('#report li').length === 2` }
+                ],
+                bad: [
+                  { why: "الخانة اتنقلت لـ component، والـ state فضلت في App", code: R`import { useState } from 'react'
+function Report() { console.log('التقرير اترسم'); return <ol id="report"><li>كشف: 14 حجز</li><li>تنضيف: 6 حجوزات</li></ol> }
+function NoteBox({ note, onNote }) {
+  return <><input value={note} onChange={e => onNote(e.target.value)} /><p id="count">عدد الحروف: {note.length}</p></>
+}
+export default function App() {
+  const [note, setNote] = useState('')
+  return <main><NoteBox note={note} onNote={setNote} /><Report /></main>
+}` },
+                  { why: "التقرير اتنقل مع الخانة لنفس الـ component", code: R`import { useState } from 'react'
+function Report() { console.log('التقرير اترسم'); return <ol id="report"><li>كشف: 14 حجز</li><li>تنضيف: 6 حجوزات</li></ol> }
+function NoteBox() {
+  const [note, setNote] = useState('')
+  return <><input value={note} onChange={e => setNote(e.target.value)} /><p id="count">عدد الحروف: {note.length}</p><Report /></>
+}
+export default function App() { return <main><NoteBox /></main> }` },
+                  { why: "الـ state اتشالت: مفيش رسم، والعدّاد واقف", code: R`function Report() { console.log('التقرير اترسم'); return <ol id="report"><li>كشف: 14 حجز</li><li>تنضيف: 6 حجوزات</li></ol> }
+export default function App() {
+  let note = ''
+  return <main><input onChange={e => { note = e.target.value }} /><p id="count">عدد الحروف: {note.length}</p><Report /></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Report() { console.log('التقرير اترسم'); return <ol id="report"><li>كشف: 14 حجز</li><li>تنضيف: 6 حجوزات</li></ol> }
+function Notes({ children }) {
+  const [note, setNote] = useState('')
+  return <main><input value={note} onChange={e => setNote(e.target.value)} /><p id="count">عدد الحروف: {note.length}</p>{children}</main>
+}
+export default function App() { return <Notes><Report /></Notes> }`, R`import { memo, useState } from 'react'
+const Report = memo(function Report() { console.log('التقرير اترسم'); return <ol id="report"><li>كشف: 14 حجز</li><li>تنضيف: 6 حجوزات</li></ol> })
+export default function App() {
+  const [note, setNote] = useState('')
+  return <main><input value={note} onChange={e => setNote(e.target.value)} /><p id="count">عدد الحروف: {note.length}</p><Report /></main>
+}`] },
+              sol: R`~~~react 260 App.jsx
+import { useState } from 'react'
+
+function Report() {
+  console.log('التقرير اترسم')
+  return (
+    <ol id="report">
+      <li>كشف: 14 حجز</li>
+      <li>تنضيف: 6 حجوزات</li>
+    </ol>
+  )
+}
+
+function NoteBox() {
+  const [note, setNote] = useState('')
+  return (
+    <>
+      <input placeholder="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p id="count">عدد الحروف: {note.length}</p>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NoteBox />
+      <Report />
+    </main>
+  )
+}
+~~~
+
+- [[App]] مبقاش عنده state، فمبيترسمش تاني، والتقرير جنبه مرتاح.
+- **نص الحل:** تعمل [[NoteBox]] وتسيب [[useState]] في [[App]]. الكود اتقسّم، والرسم زي ما هو: اللي بيفرق مكان الـ **state**، مش مكان الـ JSX.
+- لو [[App]] محتاج نص الملحوظة فعلًا، الـ state لازم تفضل فوق، وساعتها الحل [[children]] أو [[memo]].` },
+            { lvl: "تطبيق", t: R`**الإطار ميرسمش اللي جواه:** كل فتح وقفل بيرسم التقرير، و [[Panel]] مينفعش لأي حاجة غيره. خلّي [[Panel]] ياخد اللي جواه من برّه. (من «ليه Queue فلتت» في قسم ١)`,
+              done: R`٤ ضغطات، و«التقرير اترسم» لسه سطر واحد، و [[Panel]] شغال مع أي محتوى.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Report() {
+  console.log('التقرير اترسم')
+  return <p id="report">14 حجز النهارده</p>
+}
+
+function Panel({ title }) {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button>
+      <div hidden={!isOpen}>
+        <Report />
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  return <Panel title="تقرير اليوم" />
+}`,
+                checks: [
+                  { say: R`الزرار لسه بيخبّي التقرير ويرجّعه`, run: R`const seen = () => !!$('#report') && $('#report').getClientRects().length > 0; if (!seen()) return false; await click('button'); if (seen()) return false; await click('button'); return seen()` },
+                  { say: R`٤ ضغطات، والتقرير مترسمش زيادة`, run: R`const before = renders('Report'); for (let i = 0; i < 4; i++) await click('button'); return before === 1 && renders('Report') === 1 && !!$('#report')` },
+                  { say: R`[[Panel]] بيلف أي محتوى: فقرة جواه بتظهر وتختفي`, run: R`const p = await render('Panel', { title: 'تعليمات' }, el('p', { className: 'mine' }, 'تعالى قبلها بعشر دقايق')); const seen = () => !!p.querySelector('.mine') && p.querySelector('.mine').getClientRects().length > 0; if (!seen() || p.querySelector('#report') || !p.textContent.includes('تعليمات')) return false; await click(p.querySelector('button')); return !seen()` }
+                ],
+                bad: [
+                  { why: "التقرير اتحط جنب الإطار مش جواه: مبيتخبّاش", code: R`import { useState } from 'react'
+function Report() { console.log('التقرير اترسم'); return <p id="report">14 حجز النهارده</p> }
+function Panel({ title }) {
+  const [isOpen, setIsOpen] = useState(true)
+  return <section><button onClick={() => setIsOpen(!isOpen)}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button></section>
+}
+export default function App() { return <><Panel title="تقرير اليوم" /><Report /></> }` },
+                  { why: "isOpen && children: القفل بيشيل التقرير، والفتح بيرسمه من الأول", code: R`import { useState } from 'react'
+function Report() { console.log('التقرير اترسم'); return <p id="report">14 حجز النهارده</p> }
+function Panel({ title, children }) {
+  const [isOpen, setIsOpen] = useState(true)
+  return <section><button onClick={() => setIsOpen(!isOpen)}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button>{isOpen && <div>{children}</div>}</section>
+}
+export default function App() { return <Panel title="تقرير اليوم"><Report /></Panel> }` },
+                  { why: "الـ component نفسه اتبعت كـ prop: Panel هو اللي بيعمل الـ element، فبيترسم معاه", code: R`import { useState } from 'react'
+function Report() { console.log('التقرير اترسم'); return <p id="report">14 حجز النهارده</p> }
+function Panel({ title, content: Content = Report }) {
+  const [isOpen, setIsOpen] = useState(true)
+  return <section><button onClick={() => setIsOpen(!isOpen)}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button><div hidden={!isOpen}><Content /></div></section>
+}
+export default function App() { return <Panel title="تقرير اليوم" content={Report} /> }` }
+                ],
+                also: [R`import { useState } from 'react'
+const Report = () => { console.log('التقرير اترسم'); return <p id="report">14 حجز النهارده</p> }
+const Panel = (props) => {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
+    <section>
+      <button onClick={() => setIsOpen(open => !open)}>{props.title}: {isOpen ? 'اقفل' : 'افتح'}</button>
+      <div style={{ display: isOpen ? 'block' : 'none' }}>{props.children}</div>
+    </section>
+  )
+}
+export default function App() { return <main><Panel title="تقرير اليوم"><Report /></Panel></main> }`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+
+function Report() {
+  console.log('التقرير اترسم')
+  return <p id="report">14 حجز النهارده</p>
+}
+
+function Panel({ title, children }) {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button>
+      <div hidden={!isOpen}>{children}</div>
+    </section>
+  )
+}
+
+export default function App() {
+  return <Panel title="تقرير اليوم"><Report /></Panel>
+}
+~~~
+
+- [[<Report />]] اتنقلت لـ [[App]]، و [[App]] مبيترسمش مع الضغطة، فالـ element هو هو.
+- كسبت حاجتين: [[Panel]] بقى ينفع لأي قسم، والرسم الزيادة راح.
+- **[[{isOpen && children}]]** بتخبّي برضه، بس بتشيل التقرير وترجّعه: رسمة جديدة، وأي كلام كان مكتوب جواه يضيع.` },
+            { lvl: "سريع", t: R`**اشرحها لزميل:** كتبلك «عندي [[<Logo />]] من غير أي props، وبيترسم مع كل حرف بكتبه في البحث. React فيها bug؟». رد عليه في ٣ سطور: ليه، وهل دي مشكلة، ولو عايز يوقفها. (من قسم ١ و ٤)`,
+              done: R`الرد فيه السبب، ورأيك هل يستاهل، وحل من غير مكتبة.`,
+              sol: R`~~~text رد نموذجي
+مش bug. نص البحث state في App، وكل حرف بيرسم App، و Logo مكتوبة جواه فبتترسم معاه.
+React مبتبصش على الـ props قبل ما ترسم، فـ «من غير props» مش بتفرق.
+سيبها: Logo رسمها رخيص، والصفحة مبتتلمسش. لو كان مكانها حاجة تقيلة، انقل الـ state لـ SearchBox لوحده.
+~~~
+
+- الرد الضعيف: «حطها في [[memo]]». صح تقنيًا، ومقالش السبب، ولا إنها مش مستاهلة.` },
+            { lvl: "تحدي", t: R`**قارن وقيس:** حط صندوق المشكلة في [[react-lab]]. عدّ سطور الـ Console أول ما الصفحة تفتح، وبعد ضغطة على «اليوم»، مرة بـ [[npm run dev]]، ومرة بـ [[npm run build]] وبعدها [[npm run preview]]. الفرق جاي منين؟ (من قسم ١، ودرس «pure components»)`,
+              done: R`٤ أرقام في جدول، وجملة بتفسّرهم.`,
+              sol: R`~~~text الناتج (Vite 8.4.6، و React 19.3.1)
+                  أول ما تفتح    بعد «اليوم»
+npm run dev       12             12
+npm run preview   6              6
+~~~
+
+- الضعف كله من [[<StrictMode>]] اللي في [[main.tsx]]: بينادي كل component مرتين في كل رسمة، في التطوير بس.
+- عشان كده لما تعدّ في التطوير اقسم على ٢، أو قيس على الـ build.
+- **الغلطة:** تشيل StrictMode عشان الأرقام «تتظبط». هو اللي كشفلك تذاكر الدرس اللي فات.` }
+          ],
+          sol: R`«الشباك» بقى بيطلّع ٥ سطور: [[Desk]] و [[Bell]] و [[Queue]] والصفين. [[<Queue />]] بقت بتتعمل من جديد جوه [[Desk]] في كل رسمة، فمبقاش فيه element قديم React تتخطاه.`,
+          ref: [{ t: "React: Render and Commit", url: "https://react.dev/learn/render-and-commit" }, { t: "React: memo", url: "https://react.dev/reference/react/memo" }, { t: "MDN: MutationObserver", url: "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver" }]
         },
         {
           cmd: "batching",
