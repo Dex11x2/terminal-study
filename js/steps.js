@@ -140,6 +140,7 @@ function lpAnswer(k, at){ if (!k || store.get('lp:got:'+k) === '1') return; stor
 const lpOn = () => store.get('lpFull') !== '1' && !document.body.classList.contains('quiz') && !document.body.classList.contains('brief');
 let LP = null;   // {art, key, steps: [{kind, title, el}], at}
 function lpKind(el){
+  if (el.querySelector(':scope > .fold')) return 'info';   // «للرجوع»: whatever is folded inside it isn't what the step asks for
   const has = s => el.querySelector(s);
   if (has('.de-words')) return 'words';
   if (has('.de-dict')) return 'dictate';

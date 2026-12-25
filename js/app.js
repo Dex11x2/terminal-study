@@ -107,10 +107,17 @@ const arBdi = l => {
   for (const r of l.matchAll(/[؀-ۿ](?:[؀-ۿ \t\d.,:;!?()«»%+–-]*[؀-ۿ.!»])?/g)){ o += esc(l.slice(at, r.index))+'<bdi class="ar" dir="rtl">'+esc(r[0])+'</bdi>'; at = r.index + r[0].length; }
   return o + esc(l.slice(at));
 };
+// a piece of an output or a diagram with Arabic in it: only the Arabic letters take the page font, so the code around them stays in the code font.
+// The piece keeps its own direction (<bdi>), so a sentence that starts in Arabic still reads from the right
+const mixBdi = s => '<bdi>'+esc(s).replace(/[؀-ۿ]+(?:[ .,:;!?()«»،؛؟%-]+[؀-ۿ]+)*/g, '<span class="ar">$&</span>')+'</bdi>';
 /* the mini-markdown of teach (and deep): ~~~ fences, ## headings, ---, > quotes, - and 1. lists, | tables, paragraphs */
 function mdHTML(t){
   const inl = fmt;
   const src = t.split('\n'), out = [];
+  /* «## للرجوع: …»: reference material, closed until the reader wants it. The heading stays a heading (the player makes a step of it, tools/syllabus.js finds it)
+     and what is under it, up to the next heading of its level, goes inside <details>, which the keyboard and screen readers already know */
+  let fold = 0;
+  const unfold = level => { if (fold && level <= fold){ out.push('</div></details>'); fold = 0; } };
   for (let i = 0; i < src.length; i++){
     const l = src[i];
     if (!l.trim()) continue;
@@ -128,9 +135,17 @@ function mdHTML(t){
       // and Arabic gets the page font, since the code font has no Arabic letters
       // HTML with Arabic text: each Arabic run is isolated, so the tags stay in the order they were typed (left to right) and the Arabic reads right inside its own run
       if (m[1] === 'html') box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(arBdi).join('\n')+'</pre>').replace('<pre>', '<pre class="wrap">');
-      else if (!FENCE[m[1]]) box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(l => l.split(/(\s{2,})/).map((s, j) => j % 2 || !s ? s : '<bdi'+(/[؀-ۿ]/.test(s) ? ' class="ar"' : '')+'>'+esc(s)+'</bdi>').join('')).join('\n')+'</pre>');
+      // JavaScript in all its kinds is coloured as in the live boxes (js/react-live.js)
+      else if (/^[jt]sx?$/.test(m[1]) && typeof jsxHi === 'function') box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+jsxHi(code.join('\n'))+'</pre>');
+      else if (!FENCE[m[1]]) box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(l => l.split(/(\s{2,})/).map((s, j) => j % 2 || !s ? s : mixBdi(s)).join('')).join('\n')+'</pre>');
       out.push(box);
-    } else if ((m = l.match(/^(#{2,3}) (.+)/))) out.push(m[1].length === 2 ? '<h4>'+inl(m[2])+'</h4>' : '<h5>'+inl(m[2])+'</h5>');
+    } else if ((m = l.match(/^(#{2,3}) (.+)/))){
+      unfold(m[1].length);
+      out.push(m[1].length === 2 ? '<h4>'+inl(m[2])+'</h4>' : '<h5>'+inl(m[2])+'</h5>');
+      const ref = !fold && m[2].match(/^للرجوع:\s*(.+)/);
+      // open for tools/render-check.js: nothing inside a closed one has a size to check
+      if (ref){ fold = m[1].length; out.push('<details class="fold"'+(typeof window !== 'undefined' && window.EAGER_SOLS ? ' open' : '')+'><summary>افتح: '+inl(ref[1])+'</summary><div class="fold-b">'); }
+    }
     else if (/^---+\s*$/.test(l)) out.push('<hr>');
     else if (l.startsWith('> ')){
       const q = [];
@@ -155,6 +170,7 @@ function mdHTML(t){
       i--; out.push('<p>'+p.join('<br>')+'</p>');
     }
   }
+  unfold(1);
   return out.join('');
 }
 /* ~~~live [height] [title]: an HTML page shown as code and, under it, as the real rendered page
