@@ -6029,105 +6029,87 @@ Console:  سجّلنا: TypeError: Cannot read properties of null (reading 'name
         {
           cmd: "أول نشر",
           title: "انشر أول نسخة: build و base والصور، ولينك تبعته لحد",
-          learn: R`تنشر مشروع Vite على GitHub Pages، وتحط [[base]] صح عشان الملفات متطلعش 404، وتختار بين [[import]] للصورة وفولدر [[public]]، وتفك رسالة [[Minified React error]] برقمها.`,
-          out: R`نفس الصفحة شغالة على مسار فرعي [[/dork/]] بصورها، وعندك ملف workflow بينشر مع كل push.`,
+          learn: R`تحط [[base]] صح عشان الملفات متطلعش 404، وتختار بين [[import]] للصورة وفولدر [[public]]، وتفك رسالة [[Minified React error]] برقمها، وتعرف خطوات النشر على GitHub Pages.`,
+          out: R`نفس الصفحة شغالة على مسار فرعي بملفاتها وصورها، وعندك ملف workflow بينشر مع كل push.`,
           pre: [{ to: "react/npm create vite", why: R`[[npm run build]] و [[dist]] و [[preview]]` }, { to: "react/createRoot", why: R`الشاشة البيضا: هنا سببها 404` }, { to: "git/GitHub Pages و custom domain", why: R`إيه هي Pages، والموقع بيبقى عام، والدومين الخاص` }],
-          desc: R`النشر = [[npm run build]] وبعدين تحط فولدر [[dist]] على سيرفر ملفات. مفيش Node ولا React شغالين على السيرفر: دي ملفات static.
-
-اللي بيوقّع أول نشر عند أغلب الناس سطر واحد: على GitHub Pages المشروع بيعيش على [[username.github.io/dork/]]، مش في أول الدومين. و Vite من غير ما تقوله بيكتب مسارات من أول الدومين ([[/assets/...]])، فكله يطلع 404 والصفحة بيضا. الحل [[base: '/dork/']] في [[vite.config.ts]].
-
-ونسخة الإنتاج مختلفة عن اللي بتطوّر عليها: رسايل React فيها متصغّرة لرقم ولينك.`,
-          example: R`npm run build
-npm run preview
-npx vite build --outDir gh-test/dork --emptyOutDir
+          desc: R`النشر = [[npm run build]]، وبعدها فولدر [[dist]] يروح على سيرفر ملفات. واللي بيوقّع أول نشر عند أغلب الناس سطر واحد: على GitHub Pages المشروع بيعيش على [[username.github.io/dork/]] مش في أول الدومين، ومن غير [[base]] كل الملفات بتطلع 404 والصفحة بيضا. هنعمل الموقف ده على جهازك في [[react-lab]] ونصلّحه، والنشر نفسه هتعمله في المشروع الكبير.`,
+          example: R`npx vite build --outDir gh-test/react-lab --emptyOutDir
 npx vite preview --outDir gh-test
-git add .
-git commit -m "deploy: base and Pages workflow"
-git push`,
-          try: R`من غير ما تحط [[base]]: شغّل السطر التالت والرابع، وافتح [[http://localhost:4173/dork/]] وتاب Network مفتوح. قبلها قول: الصفحة هتظهر؟ وكام طلب هيبقى 404؟ وبعدين زوّد [[base: '/dork/']] وشغّل [[npm run build]] و [[npm run preview]] وقارن.`,
+npm run build
+npm run preview`,
+          try: R`في [[react-lab]] ومن غير [[base]]: شغّل أول سطرين من المثال، وافتح [[http://localhost:4173/react-lab/]] وتاب Network مفتوح. قبلها قول: الصفحة هتظهر؟ وكام طلب هيبقى 404؟`,
           deep: {
-            why: R`الصفحة اللي على [[localhost]] محدش شايفها غيرك. ونشر أول نسخة من أول أسبوع بيطلّع مشاكل المسارات والحروف الكبيرة والصغيرة وهي صغيرة، بدل ما تطلع كلها ليلة التسليم. ومن بعدها كل push بينشر لوحده.`,
-            how: R`Vite بيكتب في [[dist/index.html]] مسارات بتبدأ بقيمة [[base]] (والافتراضي [[/]]). المتصفح بيفهم المسار اللي أوله [[/]] إنه «من أول الدومين»، مش من مكان الصفحة. فـ [[/assets/x.js]] على [[username.github.io/dork/]] معناها [[username.github.io/assets/x.js]]، وده مكان مش بتاعك.
-
-الـ workflow على GitHub بيعمل اللي كنت هتعمله بإيدك: ينزّل الكود، و [[npm ci]]، و [[npm run build]]، ويرفع [[dist]] لـ Pages.`,
-            when: R`GitHub Pages ممتاز لصفحة تعريفية، أو مشروع في الـ portfolio، أو docs. لو محتاج سيرفر، أو redirects، أو نسخة تجريبية لكل branch، شوف جدول الاستضافات. ولو دومين باسمك (أو موقع اسمه [[username.github.io]])، [[base]] بتفضل [[/]].`,
-            mistakes: R`تجرّب بـ [[npm run preview]] من غير [[base]] وتقول «شغال»: preview بيحط الملفات في أول الدومين، فبيخبّي الغلطة. وتكتب [[<img src="/logo.png">]] في JSX والملف في [[public]]: Vite مبيلمسش النص ده، فبيقع تحت [[/dork/]]. وتكتب [[src="./src/assets/x.png"]]: فولدر [[src]] مش بيتنشر أصلًا. وترفع [[dist]] في Git بإيدك مع إن الـ workflow بيعمله. وتشغّل [[npx vite build --base=/dork/]] من Git Bash على ويندوز: هو بيحوّل [[/dork/]] لمسار على الديسك، فاكتبها في [[vite.config.ts]].`
+            why: R`الصفحة اللي على [[localhost]] محدش شايفها غيرك. ونشر أول نسخة بدري بيطلّع مشاكل المسارات والحروف الكبيرة والصغيرة وهي صغيرة، بدل ما تطلع كلها ليلة التسليم.`,
+            how: R`المسار اللي أوله [[/]] معناه عند المتصفح «من أول الدومين»، مش من مكان الصفحة. فـ [[/assets/x.js]] على [[username.github.io/dork/]] بيروح [[username.github.io/assets/x.js]]، وده مكان مش بتاعك. و [[base]] بتزوّد [[/dork]] في أول كل مسار Vite بيكتبه.`,
+            when: R`GitHub Pages ممتاز لصفحة تعريفية، أو مشروع في الـ portfolio، أو docs. لو محتاج سيرفر، أو نسخة تجريبية لكل تعديل، شوف قسم ٧.`,
+            mistakes: R`تجرّب بـ [[npm run preview]] من غير [[base]] وتقول «شغال» (قسم ٢). وتنسى الشرطة الأخيرة (قسم ٣). وترفع [[dist]] في Git بإيدك مع إن الـ workflow بيعمله. وتكتب [[npx vite build --base=/dork/]] من Git Bash على ويندوز: بيحوّل [[/dork/]] لمسار على الديسك، فاكتبها في [[vite.config.ts]].`
           },
           teach: R`## المشكلة: شغال عندي، وأبيض على اللينك
 
 المشروع ممتاز على جهازك، رفعته على GitHub Pages، وبعت اللينك، والرد «الصفحة فاضية». هنعمل الموقف ده على جهازك من غير ما ننشر حاجة، ونصلّحه، وبعدين خطوات النشر نفسها.
 
-> اللي على GitHub نفسه (الإعدادات والـ workflow) من وثائق Vite و GitHub الرسمية. المسار الفرعي والـ 404 والتصليح اتجرّبوا محليًا على Vite 8.4.6 و Chrome 159، ومنشرناش حاجة فعلًا.
+> المسار الفرعي والـ 404 والتصليح اتجرّبوا في [[react-lab]] على Vite 8.4.6 و Chrome 159. اللي على GitHub والاستضافات التانية من وثائق Vite و GitHub، ومنشرناش حاجة فعلًا.
 
 ---
 
 ## ١. إيه اللي بيتنشر
 
-~~~bash
-npm run build
-~~~
-
-الناتج في [[dist]]، ودي كل حاجة السيرفر محتاجها. ارفعها على أي مكان بيقدّم ملفات. و [[npm run preview]] بيفتحها على [[localhost:4173]] عشان تتأكد (بورت تاني: [[npm run preview -- --port 8080]]). ده للتجربة بس، وثائق Vite بتقول صراحة إنه مش سيرفر إنتاج.
+[[npm run build]]، وفولدر [[dist]] بس. ملفات static: مفيش Node ولا React شغالين على السيرفر، وأي مكان بيقدّم ملفات ينفع. و [[npm run preview]] بيفتحه على جهازك عشان تتأكد، وعلى بورت تاني لو عايز: [[npm run preview -- --port 8080]].
 
 ---
 
 ## ٢. جرّب المسار الفرعي على جهازك
 
-ريبو اسمه [[dork]] بيتنشر على [[https://USERNAME.github.io/dork/]]. نقلّد الوضع ده: نبني جوه فولدر اسمه [[dork]]، ونشغّل السيرفر من الفولدر اللي فوقه:
+ريبو اسمه [[react-lab]] لو اتنشر هيبقى على [[https://USERNAME.github.io/react-lab/]]. نقلّد الوضع ده: نبني جوه فولدر اسمه [[react-lab]]، ونشغّل السيرفر من الفولدر اللي فوقه.
 
 ~~~bash
-npx vite build --outDir gh-test/dork --emptyOutDir
+npx vite build --outDir gh-test/react-lab --emptyOutDir
 npx vite preview --outDir gh-test
 ~~~
 
-~~~text تاب Network على localhost:4173/dork/
-200  /dork/
-404  /assets/index-DGNrK5qb.css
-404  /assets/index-6v5uHBVG.js
+~~~text تاب Network على localhost:4173/react-lab/
+200  /react-lab/
+404  /assets/index-B0BAS2hg.js
 404  /favicon.svg
 ~~~
 
-الـ HTML وصل، والتلات ملفات اللي هو طالبهم لأ. من غير الـ [[.js]] مفيش React، و [[#root]] فاضي. **ده شكل الشاشة البيضا بعد النشر.** بص على المسارات: الصفحة في [[/dork/]] والطلبات رايحة [[/assets/]] في أول الدومين.
+الـ HTML وصل، والملفات اللي هو طالبها لأ. من غير الـ [[.js]] مفيش React، و [[#root]] فاضي. **ده شكل الشاشة البيضا بعد النشر.** بص على المسارات: الصفحة في [[/react-lab/]] والطلبات رايحة أول الدومين.
 
-> **ليه [[npm run preview]] لوحده مبيبيّنهاش؟** لأنه بيحط [[dist]] في أول الدومين، فـ [[/assets/...]] موجودة. حتى لو فتحت [[/dork/]] عليه هيفتحلك الصفحة سليمة (جرّبناها). الاختبار اللي بيعدّي غلط أسوأ من مفيش اختبار.
+> **ليه [[npm run preview]] لوحده مبيبيّنهاش؟** لأنه بيحط [[dist]] في أول الدومين، فـ [[/assets/...]] موجودة. حتى لو فتحت [[/react-lab/]] عليه هيفتحلك الصفحة سليمة (جرّبناها). عشان كده احتجنا الفولدر الزيادة.
+
+خلّصت: [[Ctrl+C]]، و **امسح فولدر [[gh-test]]**. ملف [[.gitignore]] بتاع القالب مش عارفه، فلو سبته هيترفع مع أول commit.
 
 ---
 
 ## ٣. [[base]]: السطر اللي بيصلّحها
 
 ~~~ts vite.config.ts
-import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/dork/',
+  base: '/react-lab/',
   plugins: [react()],
 })
 ~~~
 
-[[base]] = المسار اللي الموقع هيعيش تحته، بـ [[/]] في الأول وفي الآخر، ونفس اسم الريبو بالحرف.
+[[base]] = المسار اللي الموقع هيعيش تحته، ونفس اسم الريبو بالحرف، و [[/]] في الأول وفي الآخر. بعدها [[npm run build]] و [[npm run preview]]:
 
-~~~bash
-npm run build
-npm run preview
+~~~text تاب Network على localhost:4173/react-lab/
+200  /react-lab/
+200  /react-lab/assets/index-B0BAS2hg.js
+200  /react-lab/favicon.svg
 ~~~
 
-~~~text تاب Network على localhost:4173/dork/
-200  /dork/
-200  /dork/assets/index-DGNrK5qb.css
-200  /dork/assets/index-xtVanThk.js
-200  /dork/assets/hero-CLDdwZDr.png
-200  /dork/favicon.svg
-~~~
-
-كله 200، وصورة الصفحة ([[hero]]، القسم الجاي) ظهرت كمان: قبل كده محدش طلبها أصلًا، لأن الكود اللي بيرسمها موصلش. و Vite عدّل كمان مسار الـ favicon اللي مكتوب في [[index.html]] لوحده. ومن هنا [[npm run dev]] و [[preview]] الاتنين بيفتحوا على [[/dork/]].
+كله 200. و Vite عدّل مسار الـ favicon اللي مكتوب في [[index.html]] لوحده. ومن هنا [[npm run dev]] و [[preview]] الاتنين بيفتحوا على [[/react-lab/]].
 
 | الموقع هيبقى على | [[base]] |
 |---|---|
 | [[USERNAME.github.io/dork/]] | [['/dork/']] |
-| [[USERNAME.github.io]] (ريبو بالاسم ده) | [['/']]، أو متكتبهاش |
-| دومين باسمك | [['/']]، أو متكتبهاش |
-| مش عارف لسه | [['./']]: مسارات نسبية لمكان الملف. اشتغلت معانا تحت [[/dork/]] |
+| [[USERNAME.github.io]] (ريبو بالاسم ده)، أو دومين باسمك | [['/']]، أو متكتبهاش |
+| مش عارف لسه | [['./']]: مسارات نسبية لمكان الملف |
+
+**والشرطة الأخيرة؟** لو نسيت الأولى Vite بيحذّرك. لو نسيت الأخيرة ([['/react-lab']]) **مش بيقول حاجة**، والصفحة نفسها بتفتح. اللي بيقع حاجة واحدة، في القسم الجاي.
 
 ---
 
@@ -6143,62 +6125,36 @@ export default function App() {
 }
 ~~~
 
-[[hero]] مش الصورة، دي **نص فيه المسار النهائي**. Vite بيظبطه: [[/src/assets/hero.png]] في التطوير، و [[/dork/assets/hero-CLDdwZDr.png]] بعد الـ build. لاحظ حاجتين: [[base]] اتحطت لوحدها، والاسم بقى فيه hash، فلو غيّرت الصورة الاسم يتغير والمتصفح مياخدش القديمة من الكاش. ولو مسحت الملف الـ build بيقع قدامك بدل ما الزائر يشوف صورة مكسورة. ونفس الكلام لـ [[url(...)]] جوه ملف CSS.
-
-والملفات الصغيرة (أقل من 4096 بايت افتراضيًا) بتتحط **جوه** الـ JavaScript نفسه كـ [[data:image/...]] بدل طلب لوحدها. أيقونة ١٣٠ بايت عندنا اختفت من [[dist/assets]] واشتغلت.
+[[hero]] مش الصورة، دي **نص فيه المسار النهائي**: [[/react-lab/assets/hero-CLDdwZDr.png]] بعد الـ build. [[base]] اتحطت لوحدها، والاسم فيه hash فالمتصفح مياخدش صورة قديمة من الكاش. ولو مسحت الملف الـ build بيقع قدامك، بدل ما الزائر يشوف صورة مكسورة. ونفس الكلام لـ [[url(...)]] جوه ملف CSS. **دي الطريقة الأولى لأي صورة الكود بيذكرها.**
 
 ### فولدر [[public]]
 
-أي ملف فيه بيتنسخ لـ [[dist]] زي ما هو، بنفس اسمه، من غير hash. استخدمه لـ ٣ حالات: ملف محدش بيذكره في الكود ([[robots.txt]])، أو لازم اسمه يفضل ثابت، أو مش عايز تعمله import. غير كده وثائق Vite بتفضّل الـ import.
+أي ملف فيه بيتنسخ لـ [[dist]] زي ما هو، بنفس اسمه. استخدمه لملف محدش بيذكره في الكود ([[robots.txt]])، أو لازم اسمه يفضل ثابت. وتكتب مساره من غير كلمة [[public]]: [[/favicon.svg]].
 
-الفخ هنا. عندك [[public/favicon.svg]] وكتبت في JSX:
+والفخ هنا. المسار ده Vite بيعدّله في [[index.html]] وفي ملفات CSS، بس **مبيلمسش نص مكتوب جوه JSX**. جرّبنا الأربعة دول تحت [[/react-lab/]]:
 
-~~~tsx
-<img src="/favicon.svg" alt="" />
-~~~
+| بتكتب في JSX | الطلب | |
+|---|---|---|
+| [[src={hero}]] من import | [[/react-lab/assets/hero-….png]] | 200 |
+| [[src={import.meta.env.BASE_URL + 'favicon.svg'}]] | [[/react-lab/favicon.svg]] | 200 |
+| [[src="/favicon.svg"]] | [[/favicon.svg]] | 404 |
+| [[src="./src/assets/hero.png"]] | [[/react-lab/src/assets/hero.png]] | 404: فولدر [[src]] مش بيتنشر |
 
-~~~text بعد base، تاب Network
-404  /favicon.svg
-~~~
+[[import.meta.env.BASE_URL]] قيمة Vite بيبدّلها بالـ [[base]] وقت الـ build، ولازم تتكتب كده بالحرف. وهنا الشرطة الأخيرة بتفرق: مع [['/react-lab']] السطر التاني طلب [[/react-labfavicon.svg]]، وطلع 404 لوحده.
 
-Vite بيعدّل [[index.html]] والـ imports، بس **مبيلمسش نص مكتوب جوه JSX**. زوّد الـ base بإيدك:
-
-~~~tsx
-<img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" />
-~~~
-
-[[import.meta.env.BASE_URL]] قيمة Vite بيبدّلها بـ [[/dork/]] وقت الـ build. لازم تتكتب كده بالحرف عشان يلاقيها. وجرّبناها: 200.
-
-| بتكتب | بعد النشر تحت [[/dork/]] |
-|---|---|
-| [[src={hero}]] من import | شغالة |
-| [[src={import.meta.env.BASE_URL + 'x.svg'}]] والملف في [[public]] | شغالة |
-| [[src="/x.svg"]] | 404 |
-| [[src="./src/assets/hero.png"]] | 404: فولدر [[src]] مش بيتنشر |
-
-(آخر سطر [[npm run preview]] بيخدعك فيه: الطلب بيرجع 200 بس اللي راجع هو [[index.html]]، والصورة مكسورة. على سيرفر ملفات عادي طلع 404.)
-
-### لواحق وطرق تانية
-
-| الكتابة | بترجّع |
-|---|---|
-| [[import x from './a.svg?no-inline']] | مسار ملف، حتى لو صغير |
-| [[import x from './a.svg?inline']] | [[data:...]]، حتى لو كبير |
-| [[import x from './note.txt?raw']] | محتوى الملف كنص |
-| [[import x from './worklet.js?url']] | مسار ملف من نوع Vite مش بيعتبره صورة |
-| [[new URL('./assets/hero.png', import.meta.url).href]] | المسار من غير import، وبتتكتب بـ JavaScript قياسي. النص لازم يبقى مكتوب قدام Vite، مش متغير جاي من بره |
+> صفحة Static Assets في وثائق Vite بتقول «اكتب ملفات [[public]] كده دايمًا: [[/icon.png]]». ده صح طول ما [[base]] هي [[/]]، وجوه HTML و CSS. لمسار بتركّبه في الكود، صفحة Public Base Path هي اللي بتقول استخدم [[BASE_URL]].
 
 ---
 
 ## ٥. النشر على GitHub Pages
 
-١. **[[base]]** في [[vite.config.ts]] باسم الريبو (قسم ٣).
+الخطوات دي هتعملها على [[dork]] في المشروع الكبير، مش على [[react-lab]]:
 
-٢. **الريبو:** ارفع المشروع على GitHub (كورس Git). [[.gitignore]] بتاع القالب بيمنع [[node_modules]] و [[dist]]، وده صح. على الخطة المجانية Pages للريبوهات الـ public بس، والموقع نفسه بيبقى عام.
-
-٣. **الإعداد:** في الريبو **Settings ← Pages**، وتحت **Build and deployment** من قايمة **Source** اختار **GitHub Actions**.
-
-٤. **الـ workflow:** اعمل الملف ده. من وثائق Vite زي ما هو (قلّلنا التعليقات):
+1. **[[base]]** في [[vite.config.ts]] باسم الريبو: [['/dork/']].
+2. **الريبو:** ارفع المشروع على GitHub (كورس Git). [[.gitignore]] بتاع القالب بيمنع [[node_modules]] و [[dist]]، وده صح. على الخطة المجانية Pages للريبوهات الـ public بس.
+3. **الإعداد:** في الريبو **Settings ← Pages**، وتحت **Build and deployment** من قايمة **Source** اختار **GitHub Actions**.
+4. **الـ workflow:** اعمل الملف اللي تحت. من وثائق Vite زي ما هو، من غير التعليقات.
+5. **[[git push]]**، وافتح تاب **Actions** تابع التشغيل. لما يخلص، اللينك بيظهر فيه وفي Settings ← Pages.
 
 ~~~yaml .github/workflows/deploy.yml
 name: Deploy static content to Pages
@@ -6249,15 +6205,12 @@ jobs:
 | الحتة | معناها |
 |---|---|
 | [[on: push]] على [[main]] | كل push على main بينشر. و [[workflow_dispatch]] بيزوّد زرار تشغيل بإيدك |
-| [[permissions]] | يقرا الكود، ويكتب على Pages، ومفيش غير كده |
+| [[permissions]] | ٣ تصاريح: يقرا الكود، ويكتب على Pages، و [[id-token: write]] يطلّع بطاقة هوية بتثبت لـ Pages إن الطلب جاي من الـ workflow ده. متشيلش التالت |
 | [[concurrency]] | لو عملت push ورا push، القديم يتلغي |
 | [[npm ci]] | يسطّب اللي في [[package-lock.json]] بالظبط، فلازم الملف ده يكون مرفوع |
-| [[npm run build]] | نفس أمرك، بـ [[tsc]] جواه. غلطة نوع = مفيش نشر |
 | [[path: './dist']] | اللي هيتنشر |
 
-(الأرقام الطويلة بعد [[@]] بتثبّت نسخة كل action بالظبط. شرح Actions كله في كورس «GitHub Actions».)
-
-٥. **[[git push]]**، وافتح تاب **Actions** تابع التشغيل. لما يخلص، اللينك بيظهر في نفس التشغيل وفي Settings ← Pages.
+(الأرقام الطويلة بعد [[@]] بتثبّت نسخة كل action بالظبط.)
 
 ### اتنشر وفيه مشكلة؟
 
@@ -6265,8 +6218,8 @@ jobs:
 |---|---|
 | بيضا، وفي Network [[404]] على [[/assets/...]] | [[base]] ناقصة، أو مش نفس اسم الريبو |
 | بيضا، وفي Network [[404]] على [[/src/main.tsx]] | بتنشر الكود نفسه مش [[dist]]: غيّر الـ Source لـ GitHub Actions |
-| الـ workflow وقع عند [[npm run build]] وهو شغال عندك | حرف كبير وصغير في اسم ملف (درس «ملفات الـ components»)، أو شغّلت [[npm run dev]] بس |
-| الصورة بس اللي مكسورة | [[src="/..."]] مكتوبة في JSX |
+| الـ workflow وقع عند [[npm run build]] وهو شغال عندك | حرف كبير وصغير في اسم ملف، أو كنت بتشغّل [[npm run dev]] بس |
+| الصورة بس اللي مكسورة | [[src="/..."]] في JSX، أو [[base]] من غير الشرطة الأخيرة |
 
 ---
 
@@ -6282,32 +6235,25 @@ Uncaught Error: Objects are not valid as a React child (found: object with keys 
 Uncaught Error: Minified React error #31; visit https://react.dev/errors/31?args[]=object%20with%20keys%20%7Bname%2C%20area%7D for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 ~~~
 
-React بتشيل الكلام من نسخة الإنتاج عشان الزائر ميحمّلش رسايل مش ليه. افتح اللينك: صفحة [[react.dev/errors/31]] بتكتب الرسالة كاملة، واللي بعد [[args]] في اللينك هو التفاصيل: [[object with keys {name, area}]]. ولو معاك الرقم بس افتح [[react.dev/errors/]] وبعدها الرقم.
+React بتشيل الكلام من نسخة الإنتاج عشان الزائر ميحمّلش رسايل مش ليه. افتح اللينك، والصفحة بتكتب الرسالة كاملة، واللي بعد [[args]] هو التفاصيل. ولو معاك الرقم بس افتح [[react.dev/errors/]] وبعدها الرقم. وبعدين شغّل نفس الحالة في [[npm run dev]]: هناك بس هتلاقي اسم الـ component والسطر.
 
-وبعد ما تعرف الرسالة، شغّل نفس الحالة في [[npm run dev]]: هناك بس هتلاقي اسم الـ component والسطر. ومشاكل زي [[key]] ناقصة أو prop مش معروفة تحذيراتها **مش بتطلع في الإنتاج أصلًا**، فـ Console نضيف على الموقع مش معناه كود نضيف.
+وتحذيرات زي [[class]] بدل [[className]] **مش بتطلع في الإنتاج أصلًا**، فـ Console نضيف على الموقع مش معناه كود نضيف.
 
 ---
 
 ## ٧. استضافات تانية
 
-كلهم نفس الفكرة: أمر الـ build هو [[npm run build]] والفولدر [[dist]]. و [[base]] بتفضل [[/]] لأن بيدّوك دومين فرعي لوحدك (إلا GitLab). الخطوات من وثائق Vite، مجربناهمش:
+كلهم نفس الفكرة: أمر الـ build [[npm run build]]، والفولدر [[dist]]، و [[base]] تفضل [[/]] لأنهم بيدّوك دومين فرعي لوحدك. لو هتختار غير Pages، ابدأ من التلاتة دول:
 
-| الاستضافة | الطريقة |
-|---|---|
-| GitLab Pages | ملف [[.gitlab-ci.yml]] بيبني وينسخ [[dist]] لفولدر اسمه [[public]]. و [[base: '/REPO/']] زي GitHub |
-| Netlify | اربط الريبو من الموقع، أو [[npm i -g netlify-cli]] وبعدها [[netlify init]] و [[netlify deploy --prod]]. كل PR بياخد نسخة تجريبية |
-| Vercel | اربط الريبو وهو بيتعرّف على Vite لوحده، أو [[npm i -g vercel]] وبعدها [[vercel]] |
-| Cloudflare | Pages: اربط الريبو واختار الـ preset. أو Workers بـ plugin رسمي و [[npx wrangler deploy]] |
-| Google Firebase | [[firebase.json]] فيه [["public": "dist"]]، وبعدها [[firebase deploy]] |
-| Surge | [[npm i -g surge]] وبعدها [[surge dist]]. أقصر طريق لصفحة تجربة |
-| Azure Static Web Apps | إضافة في VS Code بتعملك الـ workflow |
-| Render | New ← Static Site، والـ Publish Directory هو [[dist]] |
-| Flightcontrol | ليه دليل Vite عنده، ولينكه في صفحة المرجع |
-| xmit | استضافة ملفات static، وليها دليل Vite سريع |
-| Zephyr Cloud | بيركب في خطوة الـ build نفسها، فكل build (أو تشغيل dev) بيتنشر لوحده |
-| EdgeOne Pages | استضافة صفحات static، وليها دليل Vite |
+| الاستضافة | تختارها لما | الطريقة |
+|---|---|---|
+| Netlify | عايز لينك تجريبي لكل pull request من غير إعداد | اربط الريبو من الموقع. أو [[npm i -g netlify-cli]] وبعدها [[netlify init]] و [[netlify deploy --prod]] |
+| Vercel | المشروع ممكن يتنقل لـ Next.js بعدين | اربط الريبو، وبيتعرّف على Vite لوحده. أو [[npm i -g vercel]] وبعدها [[vercel]] |
+| Cloudflare Pages | الدومين بتاعك عندهم أصلًا | Workers & Pages، وبعدها Pages، واربط الريبو واختار الـ preset |
 
-> لما تطبيقك يبقى فيه صفحات ([[/doctors/5]])، الاستضافة لازم ترجّع [[index.html]] لأي مسار. ده موضوع درس «React Router»، ودلوقتي عندك صفحة واحدة.
+والباقي بخطواته في «للرجوع» تحت.
+
+> لما تطبيقك يبقى فيه صفحات ([[/doctors/5]])، الاستضافة لازم ترجّع [[index.html]] لأي مسار. دلوقتي عندك صفحة واحدة.
 
 ---
 
@@ -6316,62 +6262,139 @@ React بتشيل الكلام من نسخة الإنتاج عشان الزائر
 | السؤال | الإجابة |
 |---|---|
 | إيه اللي بيتنشر؟ | [[dist]] بس |
-| بيضا و 404 على [[/assets]]؟ | [[base: '/اسم-الريبو/']] |
-| أختبر المسار الفرعي إزاي من غير نشر؟ | قبل [[base]]: ابني جوه [[gh-test/dork]] وشغّل [[vite preview --outDir gh-test]]. بعدها: [[npm run preview]] |
+| بيضا و 404 على [[/assets]]؟ | [[base: '/اسم-الريبو/']]، بالشرطتين |
+| أختبر المسار الفرعي إزاي من غير نشر؟ | قبل [[base]]: الفولدر الزيادة. بعدها: [[npm run preview]] |
 | صورة في الكود | [[import]] |
 | ملف في [[public]] من JSX | [[import.meta.env.BASE_URL + '...']] |
-| [[Minified React error #31]] | [[react.dev/errors/31]] |`,
+| [[Minified React error #31]] | [[react.dev/errors/31]] |
+
+---
+
+## للرجوع: صور بأسامي متغيرة، ولواحق الاستيراد، وباقي الاستضافات
+
+مش محتاجه لأول نشر.
+
+### [[new URL]]: صورة اسمها جاي من متغير
+
+عندك أيقونة لكل خدمة، واسم الملف جاي من البيانات. [[import]] محتاج الاسم مكتوب، فالبديل:
+
+~~~tsx
+function iconUrl(name: string) {
+  return new URL($__bt./assets/$__{name}.svg$__bt, import.meta.url).href
+}
+
+<img src={iconUrl('react')} alt="React" width="40" />
+~~~
+
+جرّبناها: Vite حط في [[dist]] كل ملفات [[.svg]] اللي في [[assets]]، والصورة رجعت 200. وليها حدين: الفولدر والامتداد لازم يبقوا مكتوبين في النص (لما بعتنا المسار كله في متغير الـ build عدّى والصورة طلعت 404)، ومش بتشتغل مع الرسم على السيرفر (SSR).
+
+### لواحق الاستيراد
+
+الملفات الصغيرة (أقل من 4096 بايت) بتتحط **جوه** الـ JavaScript نفسه كـ [[data:...]] بدل طلب لوحدها. الرقم بيتغير من [[build.assetsInlineLimit]].
+
+| الكتابة | بترجّع |
+|---|---|
+| [[import x from './a.svg?no-inline']] | مسار ملف، حتى لو صغير |
+| [[import x from './a.svg?inline']] | [[data:...]]، حتى لو كبير |
+| [[import x from './note.txt?raw']] | محتوى الملف كنص |
+| [[import x from './worklet.js?url']] | مسار ملف من نوع Vite مش بيعتبره صورة |
+| [[import W from './job.js?worker']] | كود بيشتغل في الخلفية (Web Worker)، من الوثائق |
+
+ولو TypeScript قالك [[Cannot find module './a.svg']]: ده في مشروع معمول بالإيد. ضيف [["types": ["vite/client"] ]] في [[tsconfig.app.json]]. القالب عاملها.
+
+### باقي الاستضافات في وثائق Vite
+
+**GitLab Pages** زي GitHub: [[base: '/REPO/']]، والملف ده في أول المشروع:
+
+~~~yaml .gitlab-ci.yml
+image: node:lts
+pages:
+  stage: deploy
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - node_modules/
+  script:
+    - npm install
+    - npm run build
+    - cp -a dist/. public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+~~~
+
+**Google Firebase:** [[npm i -g firebase-tools]]، والملفين دول، وبعد الـ build [[firebase deploy]]:
+
+~~~json firebase.json
+{
+  "hosting": {
+    "public": "dist",
+    "ignore": [],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+  }
+}
+~~~
+
+~~~json .firebaserc
+{ "projects": { "default": "<YOUR_FIREBASE_ID>" } }
+~~~
+
+**Cloudflare Workers** (لو هتزوّد API جنب الصفحة): [[npm install --save-dev @cloudflare/vite-plugin]]، وزوّد [[cloudflare()]] في [[plugins]] بتاعة [[vite.config.ts]]، وملف [[wrangler.jsonc]] فيه [[{ "name": "dork" }]]، وبعد الـ build [[npx wrangler deploy]].
+
+| الاستضافة | الطريقة |
+|---|---|
+| Surge | [[npm i -g surge]] وبعدها [[surge dist]] |
+| Render | New ثم Static Site. الأمر [[npm install && npm run build]]، والـ Publish Directory هو [[dist]] |
+| Azure Static Web Apps | إضافة Azure Static Web Apps في VS Code بتعملك الـ workflow |
+| Flightcontrol | [[flightcontrol.dev/docs/reference/examples/vite]] |
+| xmit | [[xmit.dev/guides/vite-quickstart]] |
+| Zephyr Cloud | بيركب في خطوة الـ build، فكل build بيتنشر: [[docs.zephyr-cloud.io/bundlers/vite]] |
+| EdgeOne Pages | [[pages.edgeone.ai/document/vite]] |`,
           lines: [
-            R`بيفحص الأنواع وبيعمل نسخة الإنتاج في [[dist]]. ده الفولدر الوحيد اللي بيتنشر.`,
-            R`بيفتح [[dist]] على جهازك. بيبيّن مشاكل الـ build، بس من غير [[base]] مش بيبيّن مشكلة المسار الفرعي.`,
-            R`نسخة تجربة جوه [[gh-test/dork]]، عشان الصفحة تعيش تحت [[/dork/]] زي GitHub Pages. [[--emptyOutDir]] بتمسح القديم اللي في الفولدر ده الأول. (زوّد [[gh-test]] في [[.gitignore]].)`,
-            R`سيرفر من الفولدر اللي فوق، فالصفحة على [[localhost:4173/dork/]]. لو [[base]] ناقصة هتشوف الـ 404 هنا.`,
-            R`جهّز كل التعديلات، ومنها [[.github/workflows/deploy.yml]] و [[package-lock.json]].`,
-            R`بيسجّل التعديلات دي في commit على جهازك. لسه مفيش حاجة اتنشرت: النشر بيبدأ مع الـ push.`,
-            R`ارفع. الـ push على [[main]] بيشغّل الـ workflow، وهو اللي بيبني وينشر.`
+            R`نسخة تجربة جوه [[gh-test/react-lab]]، عشان الصفحة تعيش تحت [[/react-lab/]] زي GitHub Pages. و [[--emptyOutDir]] بتفضّي الفولدر ده الأول.`,
+            R`سيرفر من الفولدر اللي فوق. لو [[base]] ناقصة هتشوف الـ 404 هنا. وبعدها امسح [[gh-test]].`,
+            R`بعد ما حطيت [[base]]: نسخة الإنتاج الحقيقية في [[dist]].`,
+            R`بيفتحها على [[localhost:4173/react-lab/]].`
           ],
           practice: [
             { lvl: "سريع", t: R`**[[base]] هتبقى إيه؟** (١) ريبو [[salon-ward]] على GitHub Pages. (٢) ريبو اسمه [[ali-dev.github.io]]. (٣) نفس الأول بعد ما ربطته بدومين [[ward.example]]. (٤) نفس المشروع على Netlify. (من قسم ٣)`,
               done: R`٤ قيم بالشرطة في الأول والآخر، وعرفت ليه التالتة اتغيرت مع إن الكود متغيرش.`,
               sol: R`| | [[base]] | ليه |
 |---|---|---|
-| ١ | [['/salon-ward/']] | project site بيعيش تحت اسم الريبو |
-| ٢ | [['/']] | ده user site، في أول الدومين |
+| ١ | [['/salon-ward/']] | الموقع بيعيش تحت اسم الريبو |
+| ٢ | [['/']] | الريبو ده بالذات بيتنشر في أول الدومين |
 | ٣ | [['/']] | الدومين بتاعك أوله الموقع. لو سبت [['/salon-ward/']] هترجع الـ 404 بالعكس |
 | ٤ | [['/']] | Netlify بيديك دومين فرعي لوحدك |
 
-**الغلطة الشائعة:** [['salon-ward']] من غير شرط. شغّلناها من غير الشرطة الأولى، و Vite حذّر: [["base" option should start with a slash]].` },
-            { lvl: "تطبيق", t: R`**اثبت المشكلة قبل ما تحلها:** على مشروعك، من غير [[base]]، قلّد المسار الفرعي وصوّر تاب Network. وبعدين صلّح وصوّر تاني. (من قسم ٢ و ٣)`,
-              done: R`صورتين: واحدة فيها 404 على ملفات [[assets]]، والتانية كلها 200 على نفس العنوان [[/dork/]].`,
+**الغلطة الشائعة:** [['/salon-ward']] من غير الشرطة الأخيرة. الصفحة بتفتح ومفيش تحذير، وأول صورة من [[public]] بـ [[BASE_URL]] تطلع [[/salon-wardlogo.svg]].` },
+            { lvl: "تطبيق", t: R`**اثبت المشكلة قبل ما تحلها:** في [[react-lab]]، من غير [[base]]، قلّد المسار الفرعي وصوّر تاب Network. وبعدين صلّح وصوّر تاني. وفي الآخر شيل سطر [[base]]: المشروع ده للتجارب ومش هيتنشر. (من قسم ٢ و ٣)`,
+              done: R`صورتين لنفس العنوان [[/react-lab/]]: واحدة فيها 404 على ملف الـ JavaScript، والتانية كلها 200. ومفيش فولدر [[gh-test]] متساب.`,
               sol: R`~~~bash
-npx vite build --outDir gh-test/dork --emptyOutDir
+npx vite build --outDir gh-test/react-lab --emptyOutDir
 npx vite preview --outDir gh-test
 ~~~
 
 ~~~text قبل
-200  /dork/
-404  /assets/index-DGNrK5qb.css
-404  /assets/index-6v5uHBVG.js
+200  /react-lab/
+404  /assets/index-B0BAS2hg.js
 404  /favicon.svg
 ~~~
 
-زوّد [[base: '/dork/',]] في [[vite.config.ts]]، وبعدين:
-
-~~~bash
-npm run build
-npm run preview
-~~~
+[[Ctrl+C]]، وامسح [[gh-test]]، وزوّد [[base: '/react-lab/',]] في [[vite.config.ts]]، وبعدين [[npm run build]] و [[npm run preview]]:
 
 ~~~text بعد
-200  /dork/
-200  /dork/assets/index-DGNrK5qb.css
-200  /dork/assets/index-xtVanThk.js
-200  /dork/assets/hero-CLDdwZDr.png
-200  /dork/favicon.svg
+200  /react-lab/
+200  /react-lab/assets/index-B0BAS2hg.js
+200  /react-lab/favicon.svg
 ~~~
 
-- **متستخدمش [[gh-test]] بعد ما تحط [[base]]:** preview بيقرا [[base]] من الإعدادات ويزوّدها هو كمان، فالصفحة هتبقى على [[/dork/dork/]]، وملفاتها 404 مع إن الإعداد صح (جرّبناها).
-- امسح [[gh-test]] لما تخلص، أو زوّده في [[.gitignore]].` },
+- لو عندك CSS في [[App.css]] هتلاقي سطر زيادة لملف [[.css]] في المرتين.
+- **متستخدمش [[gh-test]] بعد ما تحط [[base]]:** preview بيزوّدها هو كمان، فالصفحة تبقى على [[/react-lab/react-lab/]]، وملفاتها 404 مع إن الإعداد صح.` },
             { lvl: "تطبيق", t: R`**صلّح الصور:** بعد النشر تحت [[/dork/]]، أنهي سطر من الأربعة شغال وأنهي 404؟ وصلّح الغلط. [[logo.svg]] في [[public]]، و [[map.png]] في [[src/assets]]. (من قسم ٤)
 
 ~~~tsx
@@ -6403,42 +6426,47 @@ Uncaught Error: Minified React error #31; visit https://react.dev/errors/31?args
 - رقم 31 من الصفحة، والتفاصيل من اللينك نفسه: [[%20]] مسافة، و [[%7B]] و [[%7D]] هما [[{ }]]، و [[%2C]] فاصلة. وفي الـ Console: [[decodeURIComponent('object%20with%20keys%20%7Bname%2C%20area%7D')]].
 - **هتدوّر على:** object فيه [[name]] و [[area]]، يعني غالبًا الفرع، ومكتوب [[{branch}]] بدل [[{branch.name}]].
 - شغّل نفس الصفحة بـ [[npm run dev]] عشان تاخد اسم الـ component والسطر.` },
-            { lvl: "تحدي", t: R`**اكتب السكربت اللي يمنعها:** [[check-base.mjs]] بيقرا [[dist/index.html]]، ويتأكد إن كل [[src]] و [[href]] لملف عندك بيبدأ بـ [[/dork/]]، ويخرج بكود 1 لو لأ. جرّبه على build من غير [[base]] وعلى build بيها. (من قسم ٣)`,
-              done: R`كود 1 وأسامي المسارات الغلط في الأولى، وكود 0 في التانية.`,
+            { lvl: "تحدي", t: R`**اكتب السكربت اللي يمنعها:** [[check-base.mjs]] بياخد اسم الريبو، ويتأكد إن [[base]] في [[vite.config.ts]] هي [[/الاسم/]] بالشرطتين، وإن كل [[src]] و [[href]] لملف عندك في [[dist/index.html]] بيبدأ بيها، ويخرج بكود 1 لو لأ. جرّبه على ٣ builds: من غير [[base]]، وبـ [[base]] ناقصها الشرطة الأخيرة، وبيها صح. (من قسم ٣)`,
+              done: R`كود 1 وسبب مكتوب في الأولى والتانية، وكود 0 في التالتة.`,
               sol: R`~~~js check-base.mjs
-// node check-base.mjs <folder> <base>
+// node check-base.mjs <اسم الريبو>      (بعد npm run build)
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
-const [folder = 'dist', base = '/dork/'] = process.argv.slice(2)
-const html = readFileSync(join(folder, 'index.html'), 'utf8')
+const repo = process.argv[2]
+if (!repo) { console.log('اكتب اسم الريبو: node check-base.mjs react-lab'); process.exit(1) }
+
+const want = '/' + repo + '/', bad = []
+const base = readFileSync('vite.config.ts', 'utf8').match(/base:\s*['"]([^'"]*)['"]/)?.[1] ?? '/'
+if (base !== want) bad.push('base في vite.config.ts: ' + base + ' والمفروض ' + want)
+
+const html = readFileSync('dist/index.html', 'utf8')
 const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(https?:|data:|#)/.test(u))
-const bad = urls.filter(u => !u.startsWith(base))
+if (urls.length === 0) bad.push('dist/index.html مفيهوش ولا مسار: ده مش ناتج build')
+for (const u of urls) if (!u.startsWith(want)) bad.push('مسار غلط: ' + u)
 
-if (urls.length === 0) { console.log('مفيش ولا مسار: ده مش ناتج build'); process.exit(1) }
-for (const u of bad) console.log('غلط:', u)
-console.log(bad.length ? bad.length + ' مسار برّه ' + base : urls.length + ' مسارات، كلهم تحت ' + base)
+console.log(bad.length ? bad.join('\n') : urls.length + ' مسارات، كلهم تحت ' + want)
 process.exit(bad.length ? 1 : 0)
 ~~~
 
-~~~text الناتج
-node check-base.mjs dist      (من غير base)
-غلط: /favicon.svg
-غلط: /assets/index-6v5uHBVG.js
-غلط: /assets/index-DGNrK5qb.css
-3 مسار برّه /dork/            كود الخروج 1
+~~~text node check-base.mjs react-lab
+من غير base:              base في vite.config.ts: / والمفروض /react-lab/
+                          مسار غلط: /favicon.svg
+                          مسار غلط: /assets/index-B0BAS2hg.js      كود الخروج 1
 
-node check-base.mjs dist      (بعد base)
-3 مسارات، كلهم تحت /dork/     كود الخروج 0
+base: '/react-lab'        base في vite.config.ts: /react-lab والمفروض /react-lab/
+                          كود الخروج 1
+
+base: '/react-lab/'       2 مسارات، كلهم تحت /react-lab/           كود الخروج 0
 ~~~
 
-- سطر [[urls.length === 0]] مهم: من غيره لو الـ HTML فاضي السكربت هيقول «كله تمام». الفحص اللي ميقدرش يقع مش فحص.
-- حطه بعد الـ build في الـ workflow: [[node check-base.mjs]]. وهو بيمسك [[index.html]] بس، مش [[src="/..."]] المكتوبة جوه JSX.
-- على Git Bash في ويندوز متكتبش [[/dork/]] في الأمر (هيتحوّل لمسار على الديسك): سيب القيمة الافتراضية.` }
+- الحالة التانية [[index.html]] فيها سليم: Vite بيصلّح الشرطة هناك، ومش بيصلّحها في [[BASE_URL]]. عشان كده بنقرا الإعداد نفسه كمان.
+- سطر [[urls.length === 0]]: من غيره، ملف فاضي هيعدّي ويقول تمام.
+- بياخد الاسم من غير شرط، لأن Git Bash على ويندوز بيحوّل [[/react-lab/]] في الأمر لمسار على الديسك.
+- وحدّه: مش بيشوف [[src="/..."]] المكتوبة جوه JSX.` }
           ],
-          sol: R`**من غير [[base]]:** الصفحة بيضا على [[/dork/]]، و [[/dork/]] نفسها 200، و**٣ طلبات 404**: الـ JavaScript والـ CSS والـ favicon. كلهم رايحين لأول الدومين. (لو في [[index.html]] عندك ملفات زيادة العدد هيزيد.)
+          sol: R`الصفحة بيضا، و [[/react-lab/]] نفسها 200، و**طلبين 404**: الـ JavaScript والـ favicon. الاتنين رايحين لأول الدومين. (لو عندك CSS مش فاضي هيبقوا ٣.)
 
-**بعد [[base: '/dork/']]:** نفس العنوان، وكل الطلبات بقت تحت [[/dork/]] وبترجع 200، والصفحة ظهرت.`,
+وبعد [[base: '/react-lab/']] و [[npm run build]] و [[npm run preview]]: نفس العنوان، وكل الطلبات تحت [[/react-lab/]] وبترجع 200.`,
           ref: [{ t: "Vite: Deploying a Static Site", url: "https://vite.dev/guide/static-deploy" }, { t: "Vite: Static Asset Handling", url: "https://vite.dev/guide/assets" }, { t: "Vite: Public Base Path", url: "https://vite.dev/guide/build#public-base-path" }, { t: "React: Minified errors", url: "https://react.dev/errors" }, { t: "GitHub: Configuring a publishing source for Pages", url: "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" }]
         },
         {
