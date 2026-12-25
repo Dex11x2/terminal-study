@@ -3832,221 +3832,1766 @@ it('الأب ماسك القيمة ومغيّرهاش: بيفضل مكانه', a
         {
           cmd: "ref كـ prop",
           title: "الأب يوصل لـ input جوه component بتاعك، أو لدوال بتعرّفها انت",
-          desc: R`في React 19 الـ [[ref]] بقى prop عادي في الـ function components: [[function TextField({ ref, ...props })]] وتحطه على الـ [[<input>]]، والأب يكتب [[<TextField ref={inputRef} />]]. [[forwardRef]] مبقاش محتاج (لسه شغال في الكود القديم، وهيتشال في نسخة جاية).
+          learn: R`توصّل [[ref]] من الأب لحد الخانة، ولو بينهم كذا component. وتدّي الأب أوامر انت كاتبها بدل العنصر كله. وتقرا [[forwardRef]] في كود قديم.`,
+          out: R`فورم بتقف على أول خانة فاضية، ولوحة طابور بتروح لأي دور بأمر واحد.`,
+          pre: [{ to: "react/DOM refs", why: R`الـ ref على عنصر، وعلى component واحد` }, { to: "react/props", why: R`[[...props]] بتشيل اللي فاضل` }],
+          desc: R`في React 19 الـ [[ref]] اللي الأب بيبعته بيوصل للـ component بتاعك وسط الـ props. تحطه على [[<input>]] فالأب يمسك الخانة نفسها، أو تدّيه لـ [[useImperativeHandle]] فالأب يمسك دوال انت اخترتها.`,
+          example: R`import { useRef } from 'react'
 
-ولو عايز الأب ياخد دوال مش العنصر نفسه ([[play()]] و [[pause()]] بدل الـ [[<video>]] كله)، [[useImperativeHandle(ref, () => ({ play, pause }))]] بيحدد إيه اللي يوصل للأب.`,
-          example: R`import { useImperativeHandle, useRef, type Ref, type ComponentProps } from 'react'
+function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
 
-export function TextField({ label, ref, ...props }: { label: string; ref?: Ref<HTMLInputElement> } & ComponentProps<'input'>) {
-  return <label>{label} <input ref={ref} {...props} /></label>
-}
-export function SearchPage() {
-  const inputRef = useRef<HTMLInputElement>(null)
-  return <><TextField label="Search" ref={inputRef} /><button onClick={() => inputRef.current?.focus()}>Focus search</button></>
-}
-export type VideoHandle = { play: () => void; pause: () => void }
-export function Video({ src, ref }: { src: string; ref?: Ref<VideoHandle> }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  useImperativeHandle(ref, () => ({
-    play: () => { void videoRef.current?.play() },
-    pause: () => videoRef.current?.pause(),
-  }), [])
-  return <video ref={videoRef} src={src} />
-}
-// القديم (React 18): const TextField = forwardRef<HTMLInputElement, Props>((props, ref) => ...)`,
-          try: R`اعمل TextField و SearchPage ودوس الزرار: الـ focus يروح للخانة. بعدين استخدمه مع react-hook-form: [[<TextField label="Email" {...register('email')} />]]، وابعت الفورم فاضي: RHF بيعمل focus على أول خانة غلط، وده شغال بس لأن الـ ref وصل للـ input. شيل [[ref={ref}]] من الـ input وجرّب تاني.`,
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <Field label="الموبايل" ref={phoneRef} />
+      <button>احجز</button>
+    </form>
+  )
+}`,
+          try: R`[[Field]] مفيهاش كلمة [[ref]] خالص، والمؤشر بيروح للخانة. خمّن وصلت إزاي. وبعدها اكتبها [[function Field({ label })]] و [[<input />]] ودوس «احجز»: إيه الرسالة؟`,
           flag: "script",
           deep: {
-            why: R`الـ components المخصوصة (TextField و Select و Button في design system) لازم تتصرف زي العناصر العادية: RHF بيسجّل الخانة بالـ ref، والـ modal بيعمل focus على أول خانة، والـ tooltip محتاج يقيس الزرار. لو الـ component بلع الـ ref، كل ده بيبوظ. وأحيانًا مش عايز تدّي الأب العنصر كله (يقدر يغيّر أي حاجة فيه)، فبتدّيله API صغير.`,
-            how: R`قبل React 19، [[ref]] و [[key]] كانوا props خاصة: React بتشيلهم قبل ما توصل للـ component، فكان لازم [[forwardRef((props, ref) => ...)]] عشان تستلمه كـ argument تاني. في React 19 الـ ref بيوصل مع الـ props عادي (الـ key لسه خاص). و TypeScript: [[Ref<HTMLInputElement>]]، و [[ComponentProps<'input'>]] بيجيب كل props الـ input (بما فيها ref) عشان الـ spread.
-
-لما الأب يبعت [[useRef]] object، React بتحط العنصر في [[current]] بعد الـ commit وترجّعه null لما يتشال. ولو بعت دالة (callback ref)، React بتناديها بالعنصر، وفي React 19 الدالة دي ممكن ترجّع cleanup بيتنادى لما العنصر يتشال.
-
-[[useImperativeHandle(ref, create, deps)]] بيحط اللي [[create()]] رجّعه في ref الأب بدل العنصر. الـ deps زي useMemo: [[[]]] هنا لأن الدوال بتقرا [[videoRef.current]] وقت النداء. و [[void]] قبل [[play()]] عشان play بترجّع promise (ممكن تترفض لو المتصفح منع التشغيل التلقائي) ومش عايزين linter يشتكي.
-
-الـ imperative handle استثناء: أغلب الحاجات تتعمل بـ props ([[<Video playing={true}>]] مع effect جوه). استخدمه للحاجات اللي هي «أفعال» مش «حالة»: focus، و scrollIntoView، و play مرة، و reset لفورم.`,
-            when: R`أي component بيلف عنصر HTML في design system (Input و Button و Textarea) لازم يمرر الـ ref. و useImperativeHandle لـ widgets فيها أفعال: player، ومحرر نصوص (insertText)، و canvas (clear)، و list (scrollToIndex).`,
-            mistakes: R`component بيلف input وميمررش الـ ref، فـ RHF ميعرفش يعمل focus ولا يقرا القيمة. و [[forwardRef]] في كود React 19 جديد (شغال بس ملوش لازمة). و useImperativeHandle لكل حاجة بدل props، فالـ component بقى API أوامر صعب يتفهم. وتقرا [[ref.current]] وقت render الأب وتلاقيه null. وتبعت [[ref]] لـ function component في React 18 من غير forwardRef، فبيبقى null مع warning.`
+            why: R`الخانة بتاعتك لازم تتصرف زي [[<input>]] العادي: الفورم بتقف على أول غلطة، والـ tooltip بيقيس الزرار، ومكتبات الفورمات بتسجّل الخانة بالـ ref. لو الـ component بلع الـ ref، كل ده بيقف.`,
+            how: R`[[ref]] وسط الـ props. اللي بيستلمها بيحطها على عنصر، أو على component تاني، أو في [[useImperativeHandle]]. ساعة الـ commit، React بتكتب في [[current]] العنصر أو الـ object بتاعك، ولما يخرج من الشاشة بترجّعها [[null]].`,
+            when: R`أي component بيلف [[<input>]] أو [[<button>]] واتعمل عشان يتكرر: عدّي الـ ref. و [[useImperativeHandle]] للأوامر: روح، وقف هنا، وشغّل. الباقي props.`,
+            mistakes: R`تنسى تعدّي الـ ref في طبقة من النص (المشكلة فوق). تكتب handle من غير dependencies، أو بـ [[[]]] وجواه state (قسم ٢). تعمل [[open()]] و [[close()]] والـ prop كانت تكفي (قسم ٣). تكتب [[forwardRef]] في كود جديد (قسم ٤).`
           },
-          teach: R`## الفكرة: الـ ref بقى prop عادي
+          teach: R`## المشكلة: الـ ref ضاعت في النص
 
-في React 19، [[ref]] اللي الأب بيبعته بيوصل للـ function component جوه الـ props زي أي prop. فالـ component بيمرره للعنصر الحقيقي ([[<input>]])، والأب يوصل للعنصر ده. والمثال فيه حالتين: [[TextField]] بيدّي الأب الـ input نفسه، و [[Video]] بيدّيه دالتين بس ([[play]] و [[pause]]) بـ [[useImperativeHandle]].
+الفورم فيها [[PhoneField]]، وجواها [[Field]]، وجواها الخانة. دوس «احجز» والخانة فاضية:
 
-اتشغّل في Vite 8.3 + React 19.3 + react-hook-form 7.89 + zod 4.6 في Chrome headless: الصفحة فيها SearchPage و SignupForm و Player من الـ solCode. مرة بالكود زي ما هو، ومرة شلنا [[ref={ref}]] من الـ input.
+~~~react 170 App.jsx
+import { useRef } from 'react'
 
----
+function Field({ label, ...props }) {
+  return <label>{label} <input {...props} /></label>
+}
 
-## ١. الـ imports
+function PhoneField({ defaultValue }) {
+  return <Field label="الموبايل" type="tel" dir="ltr" defaultValue={defaultValue} />
+}
 
-~~~text المثال
-import { useImperativeHandle, useRef, type Ref, type ComponentProps } from 'react'
-~~~
+export default function App() {
+  const phoneRef = useRef(null)
 
-- [[Ref<T>]]: نوع أي ref ممكن يتبعت لعنصر نوعه T: object من [[useRef]] أو دالة (callback ref).
-- [[ComponentProps<'input'>]]: نوع كل الـ props اللي [[<input>]] بياخدها ([[value]] و [[onChange]] و [[name]] و [[placeholder]] ...).
+  function handleClick() {
+    if (phoneRef.current.value === '') phoneRef.current.focus()
+  }
 
-## ٢. TextField
-
-~~~text المثال
-export function TextField({ label, ref, ...props }: { label: string; ref?: Ref<HTMLInputElement> } & ComponentProps<'input'>) {
-  return <label>{label} <input ref={ref} {...props} /></label>
+  return (
+    <main>
+      <PhoneField defaultValue="" ref={phoneRef} />{' '}
+      <button onClick={handleClick}>احجز</button>
+    </main>
+  )
 }
 ~~~
 
-- [[{ label, ref, ...props }]]: خد [[label]] و [[ref]] لوحدهم، و [[...props]] (rest) = كل الباقي في object واحد.
-- [[&]] بين نوعين: intersection، يعني الـ props لازم يبقى فيها الاتنين: [[label]] و [[ref]]، وكل props الـ input.
-- [[ref={ref}]]: هنا كل الشغل. الـ ref اللي جه من الأب اتحط على الـ input الحقيقي.
-- [[{...props}]]: spread: حط كل الـ props الباقية على الـ input (name و onChange و onBlur ...).
-- [[<label>]] حوالين النص والخانة: بيربطهم، فالضغط على الكلمة بيعمل focus للخانة، واسم الخانة لقارئ الشاشة هو [[Search]].
-
-## ٣. SearchPage
-
-~~~text المثال
-const inputRef = useRef<HTMLInputElement>(null)
-return <><TextField label="Search" ref={inputRef} /><button onClick={() => inputRef.current?.focus()}>Focus search</button></>
+~~~text الـ Console
+TypeError: Cannot read properties of null (reading 'value')
 ~~~
 
-- [[useRef<HTMLInputElement>(null)]]: ref هيشيل عنصر input، وبيبدأ [[null]].
-- [[ref={inputRef}]]: بيتبعت لـ TextField زي أي prop.
-- [[inputRef.current?.focus()]]: بعد الرسم، [[current]] فيه الـ input اللي جوه TextField.
-
-~~~text الناتج (Chrome)
-after Focus search, focus in: Search
-~~~
-
-الـ focus راح للخانة اللي في الـ label بتاع [[Search]].
+[[phoneRef]] اتبعت، و [[PhoneField]] أخد [[defaultValue]] وساب الباقي. ومفيش تحذير: الـ ref prop، والـ component حر ميستخدمهاش.
 
 ---
 
-## ٤. Video و [[useImperativeHandle]]
+## ١. عدّيها لحد العنصر
 
-~~~text المثال
-export type VideoHandle = { play: () => void; pause: () => void }
-export function Video({ src, ref }: { src: string; ref?: Ref<VideoHandle> }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-~~~
+سطرين في [[PhoneField]]:
 
-- [[VideoHandle]]: شكل اللي الأب هياخده: دالتين بس.
-- [[ref?: Ref<VideoHandle>]]: الـ ref اللي جاي من الأب نوعه VideoHandle، مش [[HTMLVideoElement]].
-- [[videoRef]]: ref داخلي للـ [[<video>]] الحقيقي، محدش برا يشوفه.
-
-~~~text المثال
-useImperativeHandle(ref, () => ({
-  play: () => { void videoRef.current?.play() },
-  pause: () => videoRef.current?.pause(),
-}), [])
-~~~
-
-- [[useImperativeHandle(ref, create, deps)]]: بدل ما React تحط عنصر في ref الأب، بتحط فيه اللي [[create()]] رجّعته.
-- [[() => ({ ... })]]: القوسين حوالين الـ object عشان الـ arrow ترجّعه (من غيرهم الـ [[{]] تبقى جسم دالة).
-- [[videoRef.current?.play()]]: [[play()]] بتاعة الـ video بترجّع promise. [[void]] قدامها معناها «أنا عارف إنها بترجّع promise ومش هستناها»، عشان أدوات الـ lint متشتكيش. بس [[void]] **مبيمسكش** الخطأ: في التجربة الملف [[/intro.mp4]] مش موجود، والصفحة طلّعت [[pageerror: The element has no supported sources.]] (promise اترفضت ومحدش مسكها). لو عايز تسكّتها: [[videoRef.current?.play().catch(() => {})]].
-- [[[]]]: الـ deps. الدوال بتقرا [[videoRef.current]] وقت النداء، فمش محتاجين نعيد عملها.
-
-~~~text solCode
-function Player() {
-  const ref = useRef<VideoHandle>(null)
-  return <><Video src="/intro.mp4" ref={ref} /><button onClick={() => ref.current?.play()}>Play</button></>
+~~~jsx App.jsx
+function PhoneField({ defaultValue, ref }) {
+  return <Field label="الموبايل" type="tel" dir="ltr" defaultValue={defaultValue} ref={ref} />
 }
 ~~~
 
-~~~text الناتج (Chrome)
-player ref keys: play,pause | is video element? false
-~~~
+و [[Field]] متغيرتش. هي بتاخد [[label]] لوحدها، والباقي في [[...props]]، والـ [[ref]] من الباقي. فـ [[<input {...props} />]] حطتها على الخانة.
 
-[[ref.current]] في الأب فيه [[play]] و [[pause]] بس، ومش عنصر [[<video>]]. الأب ميقدرش يغيّر [[src]] ولا يقرا [[currentTime]] من برا.
+لو [[...props]] رايحة لعنصر والـ ref المفروض تروح لعنصر تاني، خدها بالاسم: [[{ label, ref, ...props }]].
 
----
-
-## ٥. مع react-hook-form (الـ solCode)
-
-~~~text solCode
-const { register, handleSubmit } = useForm<{ email: string }>({ resolver: zodResolver(z.object({ email: z.email() })) })
-...
-<form onSubmit={handleSubmit(console.log)} noValidate>
-  <TextField label="Email" {...register('email')} />
-  <button>Send</button>
-</form>
-~~~
-
-- [[register('email')]] بيرجّع object فيه [[name]] و [[onChange]] و [[onBlur]] و **[[ref]]**. الـ spread بيبعتهم كلهم لـ TextField، والـ ref بيوصل للـ input عن طريق [[ref={ref}]].
-- [[z.email()]]: schema في zod 4 بتقول «نص شكله إيميل».
-- [[noValidate]]: اقفل validation المتصفح نفسه، سيبها لـ zod.
-- [[<button>]] جوه فورم من غير [[type]] = submit.
-
-ضفنا [[<p>{errors.email?.message}</p>]] عشان نشوف الخطأ:
-
-~~~text الناتج (بالـ ref)
-submit empty:   focus in: Email | error: Invalid email address
-typed a@b.com:  console.log: submitted {"email":"a@b.com"}
-~~~
-
-~~~text الناتج (من غير ref={ref} على الـ input)
-after Focus search, focus in: BUTTON
-submit empty:   focus in: BUTTON | error: Invalid input: expected string, received undefined
-typed a@b.com:  error: Invalid input: expected string, received undefined
-~~~
-
-- بالـ ref: الفورم الفاضي حط الـ focus على الخانة الغلط لوحده، والإيميل الصح اتبعت.
-- من غيره: زرار Focus search معملش حاجة (الـ focus فضل على الزرار)، و RHF مش عارف الخانة أصلًا: قرا القيمة [[undefined]] حتى بعد ما كتبنا [[a@b.com]]، والفورم مش بيتبعت خالص.
+والأب مبعتش ref؟ بتوصل [[undefined]]، و React بتتجاهلها.
 
 ---
 
-## ٦. القديم: [[forwardRef]]
+## ٢. أوامر بتاعتك: [[useImperativeHandle]]
 
-~~~text المثال
-// القديم (React 18): const TextField = forwardRef<HTMLInputElement, Props>((props, ref) => ...)
+لوحة الطابور فيها [[<ul>]] بـ scroll. لو سلّمت الـ [[<ul>]] كله، الأب يقدر يعمل فيه أي حاجة، ولازم يعرف إنها [[<ul>]] أصلًا. هو محتاج أمر واحد: «روح لدور ١٢»:
+
+~~~react 230 App.jsx
+import { useImperativeHandle, useRef } from 'react'
+
+const turns = Array.from({ length: 20 }, (_, i) => i + 1)
+
+function Board({ ref }) {
+  const listRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      jumpTo(turn) {
+        const row = listRef.current.children[turn - 1]
+        row.scrollIntoView({ block: 'nearest' })
+        row.focus()
+      },
+    }
+  }, [])
+
+  return (
+    <ul ref={listRef} style={{ height: 90, overflow: 'auto' }}>
+      {turns.map(t => <li key={t} tabIndex={-1}>دور {t}</li>)}
+    </ul>
+  )
+}
+
+export default function App() {
+  const boardRef = useRef(null)
+
+  function handleClick() {
+    console.log(Object.keys(boardRef.current), boardRef.current.style)
+    boardRef.current.jumpTo(12)
+  }
+
+  return <main><Board ref={boardRef} /><button onClick={handleClick}>دور 12 وصل</button></main>
+}
 ~~~
 
-قبل React 19، React كانت بتشيل [[ref]] من الـ props، فكان لازم تلف الـ component في [[forwardRef]] عشان تاخد الـ ref كـ argument تاني. هتلاقيه في أي كود قديم وفي مكتبات كتير.
+~~~text الـ Console
+["jumpTo"] undefined
+~~~
+
+[[boardRef.current]] مش عنصر. ده الـ object اللي انت رجّعته، ومفيهوش [[style]] ولا [[remove]]. بكرة تبدّل الـ [[<ul>]] بجدول، والأب مش هيحس.
+
+### [[useImperativeHandle(ref, createHandle, dependencies?)]]
+
+- [[ref]]: اللي جات في الـ props.
+- [[createHandle]]: دالة من غير arguments، بترجّع اللي الأب هيمسكه.
+- [[dependencies]]: زي [[useEffect]]. القيم اللي [[createHandle]] بتقراها من جوه الـ component. اتغيّرت؟ يتعمل handle جديد.
+
+وهي نفسها بترجّع [[undefined]].
+
+### نسيت الـ dependencies، أو كذبت فيها
+
+دوس «+» مرتين، وبعدها «اقرا من برّه»:
+
+~~~react 170 App.jsx
+import { useImperativeHandle, useRef, useState } from 'react'
+
+function Counter({ ref }) {
+  const [people, setPeople] = useState(0)
+
+  useImperativeHandle(ref, () => {
+    console.log('handle جديد')
+    return { read: () => people }
+  })
+
+  return <button onClick={() => setPeople(people + 1)}>+ ({people})</button>
+}
+
+export default function App() {
+  const ref = useRef(null)
+  return <main><Counter ref={ref} /> <button onClick={() => console.log(ref.current.read())}>اقرا من برّه</button></main>
+}
+~~~
+
+| آخر argument | [[handle جديد]] | «اقرا» |
+|---|---|---|
+| مفيش | 3 مرات: مع كل رسمة | 2 |
+| [[[]]] | مرة | 0: قيمة أول رسمة |
+| [[[people]]] | 3: مع كل تغيير | 2 |
+
+جرّب التلاتة. الـ linter بيمسك التانية: [[React Hook useImperativeHandle has a missing dependency: 'people']]. و [[jumpTo]] فوق بتقرا من ref بس، فـ [[[]]] صح هناك.
+
+---
+
+## ٣. prop ولا أمر؟
+
+| عايز إيه | الطريقة |
+|---|---|
+| الـ modal يفتح ويقفل | prop: [[open]] |
+| الخانة قيمتها كذا | prop: [[value]] |
+| روح لصف، قف على خانة، شغّل صوت، علّم على النص | أمر |
+
+«مفتوح» **حالة**: بتفضل، ولازم الشاشة كلها تعرفها. و «روح لصف ١٢» **لحظة**: حصلت وخلصت. لو تقدر تكتبها prop، اكتبها prop.
+
+---
+
+## ٤. كود قديم: [[forwardRef]]
+
+### عنصر واحد
+
+قبل React 19 الـ [[ref]] مكانتش بتوصل في الـ props. كنت بتلف الـ component بـ [[forwardRef]]، وتستلمها argument تاني:
+
+~~~react 170 App.jsx
+import { forwardRef, useRef } from 'react'
+
+const OldField = forwardRef(function OldField({ label, ...props }, ref) {
+  return <label>{label} <input {...props} ref={ref} /></label>
+})
+
+function NewField({ label, ref, ...props }) {
+  return <label>{label} <input {...props} ref={ref} /></label>
+}
+
+export default function App() {
+  const oldRef = useRef(null)
+  const newRef = useRef(null)
+
+  return (
+    <main>
+      <p><OldField label="قديم" ref={oldRef} /> <button onClick={() => oldRef.current.focus()}>قف هنا</button></p>
+      <p><NewField label="جديد" ref={newRef} /> <button onClick={() => newRef.current.focus()}>قف هنا</button></p>
+    </main>
+  )
+}
+~~~
+
+الاتنين شغالين زي بعض في 19. الوثائق بتقول [[forwardRef]] مبقاش لازم، وهيتعلّم عليه deprecated في نسخة جاية. قابلته؟ سيبه لحد ما تعدّل في الملف، وساعتها شيل اللفة وانقل [[ref]] جوه الأقواس.
+
+### كذا طبقة
+
+كل طبقة بتتلف لوحدها، وبتعدّيها للي بعدها:
+
+~~~jsx
+const OldPhoneField = forwardRef(function OldPhoneField(props, ref) {
+  return <OldField label="الموبايل" type="tel" {...props} ref={ref} />
+})
+~~~
+
+### مع handle
+
+نفس [[useImperativeHandle]]. الـ [[ref]] جاية من مكان تاني وبس:
+
+~~~jsx
+const OldBoard = forwardRef(function OldBoard(props, ref) {
+  useImperativeHandle(ref, () => ({ jumpTo(turn) { /* … */ } }), [])
+~~~
+
+### متلفوف بـ [[forwardRef]]، والـ ref لسه [[null]]
+
+- استلمتها ومحطتهاش على حاجة. ده الأغلب.
+- محطوطة على عنصر جوه شرط: [[{open && <input ref={ref} />}]]. طول ما [[open]] بـ [[false]] مفيش عنصر يتمسك. وساعات الشرط مستخبي جوه component زي [[<Panel open={open}>]].
+
+ونفس السببين في الكود الجديد. [[ref.current?.focus()]] بتمنع الخطأ، ومبتوصلش الـ ref.
 
 ---
 
 ## الخلاصة
 
-| عايز الأب ياخد | تكتب |
-|---|---|
-| العنصر نفسه | [[ref]] في الـ props وتحطه على العنصر: [[<input ref={ref} />]] |
-| دوال بتختارها انت | [[useImperativeHandle(ref, () => ({ ... }), [])]] |
-| (كود React 18) | [[forwardRef((props, ref) => ...)]] |
+- [[ref]] prop: كل طبقة تعدّيها، أو [[...props]] تشيلها.
+- أمر مش عنصر: [[useImperativeHandle]]، بأقل عدد دوال، وبـ dependencies.
+- حالة؟ prop. لحظة؟ أمر.
+- [[forwardRef]] للقراية.
 
-- أي component بيلف input أو button في design system لازم يمرر الـ ref، وإلا RHF والـ focus بيبوظوا.
-- [[void]] بيسكّت الـ linter بس، مبيمسكش الـ promise اللي بتترفض.`,
+---
+
+## للرجوع
+
+### محتاج العنصر جوه وبرّه
+
+الـ component بيستخدم الخانة، والأب عايزها هو كمان. امسكها بـ ref بتاعك، وسلّمها:
+
+~~~jsx
+const inputRef = useRef(null)
+useImperativeHandle(ref, () => inputRef.current, [])
+~~~
+
+### بالأنواع
+
+~~~tsx src/Board.tsx
+import { useImperativeHandle, useRef, type Ref } from 'react'
+
+export type BoardHandle = { jumpTo: (turn: number) => void }
+
+export function Board({ ref }: { ref?: Ref<BoardHandle> }) {
+  const listRef = useRef<HTMLUListElement>(null)
+  useImperativeHandle(ref, () => ({ jumpTo: turn => listRef.current?.children[turn - 1]?.scrollIntoView() }), [])
+  return <ul ref={listRef} />
+}
+~~~
+
+وعند الأب: [[useRef<BoardHandle>(null)]].
+
+### مكتبات الفورمات
+
+[[register('phone')]] بتاعة react-hook-form بترجّع [[ref]] مع الـ props. لو خانتك بلعتها، المكتبة مش هتوصل للخانة. درس «react-hook-form + zod».`,
           lines: [
-            R`[[useRef]] بيعمل ref يمسك عنصر DOM، و [[useImperativeHandle]] بيخلي الـ ref اللي الأب بعته يشاور على object إنت اللي بتختاره بدل العنصر. و [[Ref]] نوع الـ ref اللي جاي كـ prop، و [[ComponentProps<'input'>]] نوع كل الـ props بتاعة [[<input>]] العادي.`,
-            R`من React 19 الـ [[ref]] بيوصل للـ function component كـ prop عادي، فمش محتاج [[forwardRef]]. بنفصل [[label]] و [[ref]]، والباقي ([[placeholder]] و [[onChange]] و [[type]]...) بيتجمّع في [[props]]. والنوع [[& ComponentProps<'input'>]] بيخلي TextField يقبل أي prop بيقبلها الـ input.`,
-            R`بنحط الـ [[ref]] على الـ [[<input>]] الحقيقي، فالأب لما يقرا [[ref.current]] يلاقي عنصر الـ input نفسه. [[{...props}]] بتوزّع باقي الـ props عليه. والـ [[<label>]] اللي لافف الـ input بيربط النص بيه، فالضغط على النص بيعمل focus وقارئ الشاشة بيقرا الاسم.`,
-            R`قفلة [[TextField]].`,
-            R`الأب اللي محتاج يوصل لعنصر الـ input اللي جوه [[TextField]] عشان يعمل له focus، وده حاجة الـ props العادية متعرفش تعملها.`,
-            R`بيعمل object شكله [[{ current: null }]] وثابت بين الـ renders. React بيحط فيه عنصر الـ input بعد ما يترسم في الـ DOM، ويرجّعه [[null]] لما يتشال. وتغيير [[current]] مبيعملش re-render.`,
-            R`الأب بيبعت الـ ref لـ TextField زي أي prop. والزرار بياخد دالة بتنادي [[focus()]] على الـ input وقت الضغطة؛ [[?.]] لأن [[current]] ممكن يبقى [[null]] لو الـ input لسه مترسمش أو اتشال. و [[<>]] Fragment بيرجّع العنصرين من غير ما يزوّد عنصر في الـ DOM.`,
-            R`قفلة [[SearchPage]].`,
-            R`الشكل اللي الأب هيلاقيه في [[ref.current]]: دالتين بس. بدل ما نسلّمه عنصر [[<video>]] كله (يقدر يغيّر [[src]] أو يشيله)، بنسلّمه الأفعال اللي إحنا سامحين بيها.`,
-            R`component بياخد [[ref]] نوعه [[Ref<VideoHandle>]]، يعني الأب هيعمل [[useRef<VideoHandle>(null)]] وينادي [[ref.current?.play()]] من غير ما يعرف حاجة عن عنصر الـ video.`,
-            R`ref داخلي بيمسك عنصر الـ [[<video>]] الحقيقي، ومحدش برّه الـ component بيشوفه. ده اللي الدوال اللي تحت هتستخدمه.`,
-            R`بيقول لـ React: «اللي هيتحط في [[ref.current]] بتاع الأب هو الـ object اللي الدالة دي بترجّعه، مش عنصر DOM». React بيحطه بعد الرسم ويرجّعه [[null]] لما الـ component يتشال.`,
-            R`[[play()]] بتاعة الـ video بترجّع Promise (ممكن تترفض لو المتصفح منع التشغيل من غير تفاعل). [[void]] بيقول صراحةً إننا مش مستنيينها، فالـ linter ([[no-floating-promises]]) ميشتكيش، والأقواس [[{ }]] بتخلي الدالة ترجّع [[undefined]] زي ما النوع قايل.`,
-            R`[[pause()]] بتوقف الفيديو ومبترجّعش Promise، فمش محتاجة [[void]]. و [[?.]] عشان لو الـ video مش موجود متقعش.`,
-            R`قفلة الـ object والدالة، والـ dependency array الفاضية بتخلي الـ handle يتعمل مرة واحدة بدل ما يتبني تاني مع كل render. ده آمن لأن [[videoRef]] نفسه ثابت؛ لو الدوال بتستخدم props بتتغير لازم تحطها في الـ deps، وإلا هتشتغل بالقيم القديمة.`,
-            R`عنصر الـ video الحقيقي، والـ ref المتعلّق عليه هو الداخلي [[videoRef]]، مش الـ [[ref]] اللي جاي من الأب.`,
-            R`قفلة [[Video]].`,
+            R`الـ ref بيمسك العنصر.`,
+            R`[[label]] لوحدها، وكل الباقي في [[props]].`,
+            R`الباقي كله راح للـ [[<input>]]، والـ ref معاه.`,
+            R`قفلة [[Field]].`,
+            R`الفورم اللي بتستخدم الخانة مرتين.`,
+            R`ref لخانة الاسم.`,
+            R`وواحدة تانية لخانة الموبايل.`,
+            R`بتشتغل لما الفورم تتبعت.`,
+            R`امنع المتصفح يعيد تحميل الصفحة.`,
+            R`أول خانة فاضية، بالترتيب اللي في الشاشة.`,
+            R`لقيت واحدة؟ حط المؤشر فيها.`,
+            R`مفيش فاضي: الحجز تمام.`,
+            R`قفلة [[handleSubmit]].`,
+            R`من هنا شكل الصفحة.`,
+            R`الفورم، وعليها الدالة.`,
+            R`الـ ref على component بتاعك، زي أي prop.`,
+            R`نفس الـ component، و ref تاني.`,
+            R`زرار الإرسال.`,
+            R`قفلة الفورم.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة [[App]].`
           ],
-          sol: R`الزرار بيحط الـ focus في الخانة ([[toHaveFocus]] في اختبار). مع RHF والفورم فاضي والخانة required في الـ schema، أول خانة غلط بياخدها الـ focus لوحدها. من غير [[ref={ref}]] على الـ input: الـ focus مش بيحصل، والأسوأ إن RHF مش بيقرا القيمة من الخانة خالص، فالـ validation بيقول إنها فاضية حتى لو كتبت فيها.
+          practice: [
+            { lvl: "سريع", t: R`**prop ولا أمر؟** لكل طلب من الأب، اختار، وقول اسم الـ prop أو الدالة. (من قسم ٣)
 
-والـ Video: [[ref.current]] في الأب فيه [[play]] و [[pause]] بس، مش الـ [[<video>]]، فالأب مش هيقدر يغيّر [[src]] مثلًا من برا.`,
-          solCode: R`function SignupForm() {
-  const { register, handleSubmit } = useForm<{ email: string }>({ resolver: zodResolver(z.object({ email: z.email() })) })
+1. الخريطة تبقى على الفرع اللي الموظف مختاره.
+2. الفيديو يرجع لأوله.
+3. الـ accordion بتاع «الحساسية» يفتح مع زرار «مريض جديد».
+4. النص اللي في خانة الكود كله يتعلّم عليه، عشان يتكتب فوقه.
+5. الجدول مرتّب بالاسم.
+6. لوحة الإمضا تتمسح.`,
+              done: R`٦ إجابات، وتلاتة منهم أوامر.`,
+              sol: R`| | الاختيار | ليه |
+|---|---|---|
+| 1 | prop: [[branch]] | الاختيار حالة، والقايمة جنبها بتعرضه هي كمان |
+| 2 | أمر: [[restart()]] | لحظة، ومفيش state اسمها «رجع» |
+| 3 | prop: [[open]] | مفتوح بيفضل مفتوح |
+| 4 | أمر: [[select()]] | زي [[focus()]] |
+| 5 | prop: [[sortBy]] | الشاشة كلها مبنية عليها |
+| 6 | أمر: [[clear()]] | الرسمة جوه الـ [[<canvas>]]، مش في state |
+
+**الغلطة الشائعة:** في ٢ و ٦ حد يعمل prop اسمها [[shouldClear]]، يخليها [[true]]، وبعدين يفتكر يرجّعها [[false]]. لو محتاج ترجّعها، دي لحظة.` },
+            { lvl: "تطبيق", t: R`**اكتب الاسم ودوس «احجز»: خطأ.** الفورم المفروض تقف على أول خانة فاضية، وتلات خانات منهم اتنين بيضيّعوا الـ ref، وكل واحدة بطريقة. صلّح [[fields.jsx]] بس. (من قسم ١)`,
+              done: R`فاضي كله: الاسم. اكتب الاسم: الموبايل. اكتبه: الشكوى. اكتبها: [[اتحجز]] في الـ Console.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
   return (
-    <form onSubmit={handleSubmit(console.log)} noValidate>
-      <TextField label="Email" {...register('email')} />
-      <button>Send</button>
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
     </form>
   )
 }
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
 
-function Player() {
-  const ref = useRef<VideoHandle>(null)
-  return <><Video src="/intro.mp4" ref={ref} /><button onClick={() => ref.current?.play()}>Play</button></>
-}`
+export function PhoneField() {
+  return <Field label="الموبايل" type="tel" dir="ltr" />
+}
+
+export function NoteField({ label, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} /></label></p>
+}`,
+                checks: [
+                  { say: R`فاضية كلها: بتقف على الاسم من غير خطأ`, run: R`const f = () => [...$$('form input'), $('form textarea')], at = () => f().indexOf(document.activeElement), send = () => click('form button'); await send(); return at() === 0 && errors().length === 0` },
+                  { say: R`الموبايل بعده، وبعده الشكوى`, run: R`const f = () => [...$$('form input'), $('form textarea')], at = () => f().indexOf(document.activeElement), send = () => click('form button'); await type(f()[0], 'سلمى'); await send(); const a = at(); await type(f()[1], '0100'); await send(); return a === 1 && at() === 2 && errors().length === 0` },
+                  { say: R`بتختار اللي ناقصة، مش الأولى وخلاص`, run: R`const f = () => [...$$('form input'), $('form textarea')], at = () => f().indexOf(document.activeElement), send = () => click('form button'); await type(f()[1], '0100'); await send(); const a = at(); await type(f()[0], 'سلمى'); await send(); return a === 0 && at() === 2 && errors().length === 0` },
+                  { say: R`الخانات زي ما هي`, run: R`const f = () => [...$$('form input'), $('form textarea')], at = () => f().indexOf(document.activeElement), send = () => click('form button'); return f().length === 3 && f()[1].type === 'tel' && f()[1].dir === 'ltr' && f()[2].rows === 2 && $$('form label').length === 3` }
+                ],
+                bad: [
+                  { why: "الموبايل اتصلّح، والشكوى الـ ref بتاعتها على الـ [[<p>]]", code: R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField({ ref }) {
+  return <Field label="الموبايل" type="tel" dir="ltr" ref={ref} />
+}
+
+export function NoteField({ label, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} /></label></p>
+}` },
+                  { why: "بتسأل [[?.]] وتعدّي: مفيش خطأ، ومفيش خانة", code: R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current?.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField() {
+  return <Field label="الموبايل" type="tel" dir="ltr" />
+}
+
+export function NoteField({ label, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} /></label></p>
+}` },
+                  { why: "استلمتها ومعدّتهاش", code: R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField({ ref }) {
+  return <Field label="الموبايل" type="tel" dir="ltr" />
+}
+
+export function NoteField({ label, ref, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} ref={ref} /></label></p>
+}` },
+                  { why: "بتدوّر على أول خانة فاضية في الصفحة: الـ ref لسه [[null]]", code: R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField({ ref }) {
+  void ref
+  return <Field label="الموبايل" type="tel" dir="ltr" />
+}
+
+export function NoteField({ label, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} /></label></p>
+}` }
+                ],
+                also: [R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField(props) {
+  return <Field label="الموبايل" type="tel" dir="ltr" {...props} />
+}
+
+export function NoteField({ label, ...props }) {
+  return <p><label>{label} <textarea rows={2} {...props} /></label></p>
+}`,
+                  R`import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+import { useImperativeHandle, useRef } from 'react'
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField({ ref }) {
+  const inputRef = useRef(null)
+  useImperativeHandle(ref, () => inputRef.current, [])
+  return <Field label="الموبايل" type="tel" dir="ltr" ref={inputRef} />
+}
+
+export function NoteField({ label, ref, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} ref={ref} /></label></p>
+}`]
+              },
+              sol: R`~~~react 260 الحل App.jsx
+import { useRef } from 'react'
+import { Field, NoteField, PhoneField } from './fields'
+
+export default function App() {
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const empty = [nameRef, phoneRef, noteRef].find(r => r.current.value === '')
+    if (empty) empty.current.focus()
+    else console.log('اتحجز لـ ' + nameRef.current.value)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" ref={nameRef} />
+      <PhoneField ref={phoneRef} />
+      <NoteField label="الشكوى" ref={noteRef} />
+      <button>احجز</button>
+    </form>
+  )
+}
+//// fields.jsx
+export function Field({ label, ...props }) {
+  return <p><label>{label} <input {...props} /></label></p>
+}
+
+export function PhoneField({ ref }) {
+  return <Field label="الموبايل" type="tel" dir="ltr" ref={ref} />
+}
+
+export function NoteField({ label, ref, ...props }) {
+  return <p {...props}><label>{label} <textarea rows={2} ref={ref} /></label></p>
+}
+~~~
+
+- [[PhoneField]] مكانتش بتستلم حاجة، فالـ ref اتبعت وفضلت [[null]].
+- [[NoteField]] كانت بتستلمها جوه [[...props]] وتحطها على الـ [[<p>]]. دي أصعب: مفيش [[null]]، و [[value]] على [[<p>]] بـ [[undefined]]، فالفورم فاكراها مليانة.
+- **الغلطة الشائعة:** [[r.current?.value]] عشان الخطأ يختفي. الخطأ كان بيقولك الـ ref موصلتش.` },
+            { lvl: "تطبيق", t: R`**«اللي بعده» يبدأ بحث جديد.** نص البحث جوه [[PatientSearch]]، والزرار برّه. اعمل للأب أمر واحد اسمه [[startOver]]: يفضّي البحث ويحط المؤشر في الخانة. و [[App]] زي ما هو. (من قسم ٢)`,
+              done: R`اكتب «سلمى»: اسمين. دوس الزرار: أربعة، والمؤشر في الخانة. والأب ماسك [[startOver]] وبس.`,
+              work: { react: true, h: 250, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch() {
+  const [query, setQuery] = useState('')
+
+  return (
+    <section>
+      <label>دوّر <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`البحث لسه شغال`, run: R`const inp = () => $('main input'), rows = () => $$('main li').length, next = () => click('main > button, main div > button'); await type(inp(), 'سلمى'); return rows() === 2` },
+                  { say: R`الزرار بيفضّي الخانة ويرجّع القايمة`, run: R`const inp = () => $('main input'), rows = () => $$('main li').length, next = () => click('main > button, main div > button'); await type(inp(), 'سلمى'); await next(); return inp().value === '' && rows() === 4 && errors().length === 0` },
+                  { say: R`والمؤشر في الخانة، كل مرة`, run: R`const inp = () => $('main input'), rows = () => $$('main li').length, next = () => click('main > button, main div > button'); await next(); const a = document.activeElement === inp(); inp().blur(); await type(inp(), 'منى'); $('main > button, main div > button').focus(); await next(); return a && document.activeElement === inp() && $('main > button, main div > button').textContent.includes('2')` },
+                  { say: R`الأب ماسك أمر، مش العنصر`, run: R`const r = { current: null }; await render(el('PatientSearch', { ref: r })); const seen = r.current; return !!seen && !(seen instanceof Node) && typeof seen.startOver === 'function' && Object.keys(seen).length === 1` }
+                ],
+                bad: [
+                  { why: "بيفضّي العنصر، والـ state لسه فيها «سلمى»", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      startOver() {
+        inputRef.current.value = ''
+        inputRef.current.focus()
+      },
+    }
+  }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}` },
+                  { why: "بيفضّي ومبيقفش", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      startOver() {
+        setQuery('')
+      },
+    }
+  }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}` },
+                  { why: "الـ handle هو الـ input ومتزوّد عليه", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return Object.assign(inputRef.current, { startOver() { setQuery(''); inputRef.current.focus() } })
+  }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}` },
+                  { why: "حاجات أكتر من اللي الأب طلبها", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      input: inputRef.current,
+      startOver() {
+        setQuery('')
+        inputRef.current.focus()
+      },
+    }
+  }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  function startOver() {
+    setQuery('')
+    inputRef.current.focus()
+  }
+
+  useImperativeHandle(ref, () => ({ startOver }))
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}`,
+                  R`import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+const PatientSearch = forwardRef(function PatientSearch(_, ref) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      startOver() {
+        setQuery('')
+        inputRef.current.focus()
+      },
+    }
+  }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+})
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 250 الحل App.jsx
+import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      startOver() {
+        setQuery('')
+        inputRef.current.focus()
+      },
+    }
+  }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}
+~~~
+
+- الأمر واحد، وبيعمل حاجتين: لو الأب ماسك الخانة، كان هيقف عليها، والنص مش هيعرف يفضّيه.
+- [[[]]] صح: [[setQuery]] والـ ref ثابتين، والـ linter عارف.
+- **الغلطة الشائعة:** [[inputRef.current.value = '']]. الـ state لسه «سلمى»، فالقايمة على اسمين، والخانة بترجع تتكتب مع أول رسمة.` },
+            { lvl: "تطبيق", t: R`**الزرار بيكدب.** افتح التفاصيل، واقفلها من زرار «اقفل» اللي جواها: الزرار اللي فوق لسه «اخفي التفاصيل». الحالة متسجّلة مرتين، والأوامر بتحاول تجمعهم. شيل الأوامر، وخلّيها prop. (من قسم ٣)`,
+              done: R`الاتنين متفقين دايمًا، من أي زرار. ومفيش [[useImperativeHandle]] ولا [[ref]].`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+function Details({ ref }) {
+  const [open, setOpen] = useState(false)
+  useImperativeHandle(ref, () => ({ open: () => setOpen(true), close: () => setOpen(false) }), [])
+
+  if (!open) return null
+  return (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={() => setOpen(false)}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const detailsRef = useRef(null)
+  const [shown, setShown] = useState(false)
+
+  function handleClick() {
+    if (shown) detailsRef.current.close()
+    else detailsRef.current.open()
+    setShown(!shown)
+  }
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={shown} onClick={handleClick}>{shown ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      <Details ref={detailsRef} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بتفتح وتقفل من الزرار اللي فوق`, run: R`const t = () => $('#toggle'), say = () => t().textContent.trim() + '/' + t().getAttribute('aria-expanded') + '/' + !!$('main section'); const CLOSED = 'اعرض التفاصيل/false/false', OPEN = 'اخفي التفاصيل/true/true'; const a = say(); await click(t()); const b = say(); await click(t()); return a === CLOSED && b === OPEN && say() === CLOSED` },
+                  { say: R`«اقفل» اللي جوه بيغيّر الزرار اللي فوق`, run: R`const t = () => $('#toggle'), say = () => t().textContent.trim() + '/' + t().getAttribute('aria-expanded') + '/' + !!$('main section'); const CLOSED = 'اعرض التفاصيل/false/false', OPEN = 'اخفي التفاصيل/true/true'; await click(t()); await click('main section button'); return say() === CLOSED` },
+                  { say: R`وبعدها دوسة واحدة بتفتح`, run: R`const t = () => $('#toggle'), say = () => t().textContent.trim() + '/' + t().getAttribute('aria-expanded') + '/' + !!$('main section'); const CLOSED = 'اعرض التفاصيل/false/false', OPEN = 'اخفي التفاصيل/true/true'; await click(t()); await click('main section button'); await click(t()); return say() === OPEN` },
+                  { say: R`من غير أوامر`, run: R`return !/useImperativeHandle|useRef|useEffect/.test(src)` }
+                ],
+                bad: [
+                  { why: "الأب بيتبلّغ، والحالة لسه مرتين", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+function Details({ ref, onClose }) {
+  const [open, setOpen] = useState(false)
+  useImperativeHandle(ref, () => ({ open: () => setOpen(true), close: () => setOpen(false) }), [])
+
+  if (!open) return null
+  return (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={() => { setOpen(false); onClose() }}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const detailsRef = useRef(null)
+  const [shown, setShown] = useState(false)
+
+  function handleClick() {
+    if (shown) detailsRef.current.close()
+    else detailsRef.current.open()
+    setShown(!shown)
+  }
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={shown} onClick={handleClick}>{shown ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      <Details ref={detailsRef} onClose={() => setShown(false)} />
+    </main>
+  )
+}` },
+                  { why: "prop للبداية بس", code: R`import { useState } from 'react'
+
+function Details({ open: first, onClose }) {
+  const [open] = useState(first)
+  if (!open) return null
+  return (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={onClose}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      <Details open={open} onClose={() => setOpen(false)} />
+    </main>
+  )
+}` },
+                  { why: "«اقفل» مش واصلة", code: R`import { useState } from 'react'
+
+function Details({ open, onClose }) {
+  if (!open) return null
+  return (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={onClose}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      <Details open={open} onClose={() => {}} />
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+function Details({ onClose }) {
+  return (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={onClose}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      {open && <Details onClose={() => setOpen(false)} />}
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+function Details({ open, onClose }) {
+  return open && (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={onClose}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      <Details open={open} onClose={() => setOpen(false)} />
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useState } from 'react'
+
+function Details({ open, onClose }) {
+  if (!open) return null
+  return (
+    <section>
+      <p>سلمى، دور 12، د. كريم</p>
+      <button onClick={onClose}>اقفل</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button id="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'اخفي التفاصيل' : 'اعرض التفاصيل'}</button>
+      <Details open={open} onClose={() => setOpen(false)} />
+    </main>
+  )
+}
+~~~
+
+- [[open]] في مكان واحد، والتلاتة بيقروها: الكلام، و [[aria-expanded]]، والتفاصيل.
+- الكود قلّ، والعطل مش ممكن يرجع: مفيش نسختين يختلفوا.
+- **الغلطة الشائعة:** تصلّحها بـ [[onClose]] وتسيب الـ handle. اشتغلت النهارده، وبكرة زرار تالت ينسى يبلّغ.` },
+            { lvl: "تطبيق", t: R`**الفاتورة بتطبع 0.** اختار كشف وأشعة، ودوس «اطبع». صلّح سطر واحد في [[Bill]]. (من قسم ٢)`,
+              done: R`كشف وأشعة: [[750 جنيه]]. وبعد الخصم، «اطبع» تاني: [[700 جنيه]].`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }), [])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`خدمتين: المجموع بتاعهم`, run: R`await click($$('main button')[0]); await click($$('main button')[1]); await click('#print'); return $('output').textContent.includes('750')` },
+                  { say: R`والخصم كمان بيتحسب`, run: R`await click($$('main button')[0]); await click($$('main button')[1]); await click('#off'); await click('#print'); return $('output').textContent.includes('700')` },
+                  { say: R`الطباعة بتاخد وقتها: خدمة بعد أول طباعة`, run: R`await click($$('main button')[2]); await click('#print'); const a = $('output').textContent; await click($$('main button')[0]); const b = $('output').textContent; await click('#print'); return a.includes('150') && b === a && $('output').textContent.includes('450')` }
+                ],
+                bad: [
+                  { why: "الخصم اتنسى", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }), [picked])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}` },
+                  { why: "[[discount]] بس", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }), [discount])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}` },
+                  { why: "عدد الخدمات بدل المجموع: الخصم مش محسوب", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }), [picked.length])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }), [picked, discount])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}`,
+                  R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }))
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}`,
+                  R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => {
+    return { total: () => picked.reduce((sum, s) => sum + s.price, 0) - discount }
+  }, [picked, discount])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  useImperativeHandle(ref, () => ({ total: () => total }), [total])
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}
+~~~
+
+- الدالة اتعملت في أول رسمة، و [[total]] وقتها 0. [[[]]] قالت لـ React متعملش غيرها.
+- من غير dependencies خالص بتشتغل برضه: handle جديد مع كل رسمة. [[[total]]] بتقول ليه بيتغيّر.
+- **الغلطة الشائعة:** [[[picked]]]. نص الطريق: الخدمات صح، والخصم لأ. اسمع للـ linter، هو بيقرا اللي الدالة بتستخدمه.` },
+            { lvl: "تطبيق", t: R`**ملف من أيام React 18.** شيل [[forwardRef]] من الاتنين. و «اكتب الكود» بترمي خطأ من قبل ما تبدأ: لقّي السبب وانت بتنقل. (من قسم ٤)`,
+              done: R`امضي وامسح. و «اكتب الكود» بتحط المؤشر في الخانة. والملف مفيهوش [[forwardRef]].`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { forwardRef, useImperativeHandle, useRef } from 'react'
+
+const SignBox = forwardRef(function SignBox({ label }, ref) {
+  const canvasRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      clear() {
+        const canvas = canvasRef.current
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+      },
+    }
+  }, [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+})
+
+const CodeInput = forwardRef(function CodeInput({ label }, ref) {
+  return <label>{label} <input inputMode="numeric" /></label>
+})
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«امسح الإمضا» بتمسح`, run: R`const c = $('main canvas'), g = c.getContext('2d'), ink = () => g.getImageData(0, 0, 240, 80).data.some(x => x); g.fillRect(5, 5, 20, 20); const a = ink(); await click('#again'); return a && !ink() && errors().length === 0` },
+                  { say: R`«اكتب الكود» بتقف على الخانة`, run: R`await click('#code'); return document.activeElement === $('main input') && errors().length === 0` },
+                  { say: R`مفيش [[forwardRef]]`, run: R`return !/forwardRef/.test(src)` }
+                ],
+                bad: [
+                  { why: "اللفة اتشالت، والـ ref لسه مش على الخانة", code: R`import { useImperativeHandle, useRef } from 'react'
+
+function SignBox({ label, ref }) {
+  const canvasRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      clear() {
+        const canvas = canvasRef.current
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+      },
+    }
+  }, [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+}
+
+function CodeInput({ label, ref }) {
+  return <label>{label} <input inputMode="numeric" /></label>
+}
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}` },
+                  { why: "الـ ref لسه argument تاني: مبيوصلش", code: R`import { useImperativeHandle, useRef } from 'react'
+
+function SignBox({ label }, ref) {
+  const canvasRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      clear() {
+        const canvas = canvasRef.current
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+      },
+    }
+  }, [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+}
+
+function CodeInput({ label, ref }) {
+  return <label>{label} <input ref={ref} inputMode="numeric" /></label>
+}
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}` },
+                  { why: "اللفة لسه موجودة", code: R`import { forwardRef, useImperativeHandle, useRef } from 'react'
+
+const SignBox = forwardRef(function SignBox({ label }, ref) {
+  const canvasRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      clear() {
+        const canvas = canvasRef.current
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+      },
+    }
+  }, [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+})
+
+const CodeInput = forwardRef(function CodeInput({ label }, ref) {
+  return <label>{label} <input ref={ref} inputMode="numeric" /></label>
+})
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useImperativeHandle, useRef } from 'react'
+
+function SignBox({ label, ref }) {
+  const canvasRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      clear() {
+        const canvas = canvasRef.current
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+      },
+    }
+  }, [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+}
+
+function CodeInput({ label, ...props }) {
+  return <label>{label} <input {...props} inputMode="numeric" /></label>
+}
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}`,
+                  R`import { useImperativeHandle, useRef } from 'react'
+
+function SignBox({ label, ref }) {
+  const canvasRef = useRef(null)
+
+  function clear() {
+    canvasRef.current.width = canvasRef.current.width
+  }
+
+  useImperativeHandle(ref, () => ({ clear }), [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+}
+
+function CodeInput({ label, ref }) {
+  return <label>{label} <input ref={ref} inputMode="numeric" /></label>
+}
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useImperativeHandle, useRef } from 'react'
+
+function SignBox({ label, ref }) {
+  const canvasRef = useRef(null)
+
+  useImperativeHandle(ref, () => {
+    return {
+      clear() {
+        const canvas = canvasRef.current
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+      },
+    }
+  }, [])
+
+  function handlePointerMove(e) {
+    if (e.buttons === 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.getContext('2d').fillRect(e.clientX - box.left, e.clientY - box.top, 3, 3)
+  }
+
+  return (
+    <p>
+      {label}<br />
+      <canvas ref={canvasRef} width={240} height={80} style={{ border: '1px solid' }} onPointerMove={handlePointerMove} />
+    </p>
+  )
+}
+
+function CodeInput({ label, ref }) {
+  return <label>{label} <input ref={ref} inputMode="numeric" /></label>
+}
+
+export default function App() {
+  const signRef = useRef(null)
+  const codeRef = useRef(null)
+
+  return (
+    <main>
+      <SignBox label="امضي هنا" ref={signRef} />
+      <CodeInput label="كود الحجز" ref={codeRef} />
+      <p>
+        <button id="again" onClick={() => signRef.current.clear()}>امسح الإمضا</button>{' '}
+        <button id="code" onClick={() => codeRef.current.focus()}>اكتب الكود</button>
+      </p>
+    </main>
+  )
+}
+~~~
+
+- النقل نفسه سطرين لكل component: [[ref]] دخلت جوه الأقواس، واللفة وقوسها اتشالوا. و [[useImperativeHandle]] زي ما هي.
+- «اكتب الكود» كانت بايظة قبل النقل: [[CodeInput]] استلمت الـ [[ref]] ومحطتهاش على حاجة.
+- **الغلطة الشائعة:** تشيل [[forwardRef]] وتسيب [[({ label }, ref)]]. الـ component العادي مبياخدش argument تاني، فالـ ref بيبقى [[undefined]] من غير تحذير.` }
+          ],
+          sol: R`الـ [[ref]] جوه [[...props]]، فراحت للـ [[<input>]] مع أي حاجة تانية. ولما بقت [[{ label }]] بس، محدش عدّاها: [[TypeError: Cannot read properties of null (reading 'value')]].`,
+          ref: [
+            { t: "react.dev: useImperativeHandle", url: "https://react.dev/reference/react/useImperativeHandle" },
+            { t: "react.dev: forwardRef", url: "https://react.dev/reference/react/forwardRef" },
+            { t: "react.dev: ref as a prop", url: "https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop" }
+          ]
         },
         {
           cmd: "createPortal",
