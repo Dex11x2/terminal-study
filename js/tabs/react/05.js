@@ -6009,6 +6009,2607 @@ export function getWinner(squares: Cell[]) {
           ],
           sol: R`٣ زراير: البداية، وحركة 1، وحركة 2 الجديدة. التلاتة القدام اتقصّوا بـ [[slice(0, 2)]]. حركة 1 كانت X، فالجديدة O، والدور بعدها على X لأن [[move]] بقت 2.`,
           ref: [{ t: "React: Tutorial: Tic-Tac-Toe", url: "https://react.dev/learn/tutorial-tic-tac-toe" }, { t: "React: Quick Start", url: "https://react.dev/learn" }]
+        },
+        {
+          cmd: "Thinking in React",
+          title: "من التصميم لـ state: قسّم، وارسم ثابت، ولاقي أقل state، وحط كل واحدة مكانها",
+          learn: R`تمسك تصميم صفحة عمرك ما شفتها، وتطلّع منه صفحة شغالة في ٥ خطوات بترتيب ثابت، من غير ما تقعد قدام ملف فاضي.`,
+          out: R`دليل خدمات فيه بحث وفلتر وعدد، بقيمتين state بس من ست معلومات على الشاشة.`,
+          pre: [{ to: "react/derived state", why: R`«أقدر أحسبها؟»` }, { to: "react/lifting state up", why: R`أقرب أب مشترك، ودالة لتحت` }, { to: "react/ملفات الـ components", why: R`شجرة الـ components` }],
+          desc: R`كل حاجة هنا تعرفها لوحدها. الجديد هو الترتيب: تبدأ منين، وتأجّل إيه. الوثائق سمّته Thinking in React، وهتعمل خطواته الخمسة بإيدك على صفحة «دليل خدمات».`,
+          example: R`function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const visible = services.filter(s => s.name.includes(search))
+
+  return (
+    <main>
+      <Filters search={search} onSearchChange={setSearch} />
+      <p>النتايج: {visible.length}</p>
+      <ServiceTable services={visible} />
+    </main>
+  )
+}`,
+          try: R`في آخر صندوق المصمم طلب «مفيش خدمة بالاسم ده» لما الجدول يفضى. قبل ما تكتب: هتحتاج state جديدة؟ وهتكتبها في أنهي component؟`,
+          flag: "script",
+          deep: {
+            why: R`اللي بيبدأ بـ [[useState]] بيقرر أماكن الـ state قبل ما يشوف مين هيحتاجها، وبعدها بينقلها كل يوم. لما الشكل يبقى جاهز وثابت، الأماكن بتبان لوحدها.`,
+            how: R`بتفصل نوعين شغل: الشكل كتابة كتير وتفكير قليل، والحركة تفكير كتير وكتابة قليلة. فكل خطوة فيها قرار واحد، وتقدر تختبرها لوحدها.`,
+            when: R`أي شاشة جديدة، وأي ميزة كبيرة على شاشة موجودة. لو الشاشة زرار وعدّاد، اكتبها على طول.`,
+            mistakes: R`تحط state في النسخة الثابتة (الخطوة ٢). وتخزّن القايمة المفلترة (الخطوة ٣). وتحط البحث جوه [[Filters]] لأنه «بتاعه»، والجدول محتاجه (الخطوة ٤). و [[value]] من غير [[onChange]] (الخطوة ٥).`
+          },
+          teach: R`## التصميم
+
+ده اللي المصمم بعته. اكتب في البحث وعلّم الفلتر، وبص بيحصل إيه. **متفتحش الكود.**
+
+~~~reactview 430 التصميم App.jsx
+import { useState } from 'react'
+import { services } from './services'
+import './App.css'
+
+function CategoryRow({ name }) {
+  return (
+    <tr>
+      <th className="category" colSpan="2">{name}</th>
+    </tr>
+  )
+}
+
+function ServiceRow({ service }) {
+  return (
+    <tr>
+      <td className={service.isOpen ? '' : 'closed'}>{service.name}</td>
+      <td>{service.price} جنيه</td>
+    </tr>
+  )
+}
+
+function ServiceTable({ services }) {
+  const categories = [...new Set(services.map(s => s.category))]
+  return (
+    <table>
+      <thead>
+        <tr><th>الخدمة</th><th>السعر</th></tr>
+      </thead>
+      {categories.map(category => (
+        <tbody key={category}>
+          <CategoryRow name={category} />
+          {services.filter(s => s.category === category).map(s => <ServiceRow key={s.id} service={s} />)}
+        </tbody>
+      ))}
+    </table>
+  )
+}
+
+function Filters({ search, onlyOpen, onSearchChange, onOnlyOpenChange }) {
+  return (
+    <form className="filters" onSubmit={e => e.preventDefault()}>
+      <input
+        type="search"
+        placeholder="دوّر على خدمة"
+        value={search}
+        onChange={e => onSearchChange(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={e => onOnlyOpenChange(e.target.checked)} />{' '}
+        المتاح النهارده بس
+      </label>
+    </form>
+  )
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+  const visible = services.filter(s => s.name.includes(search) && (!onlyOpen || s.isOpen))
+
+  return (
+    <div className="directory">
+      <Filters
+        search={search}
+        onlyOpen={onlyOpen}
+        onSearchChange={setSearch}
+        onOnlyOpenChange={setOnlyOpen}
+      />
+      <p>النتايج: {visible.length}</p>
+      <ServiceTable services={visible} />
+    </div>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js helper
+export const services = [
+  { id: 1, category: 'أسنان', name: 'كشف', price: 300, isOpen: true },
+  { id: 2, category: 'أسنان', name: 'تنضيف', price: 450, isOpen: false },
+  { id: 3, category: 'أسنان', name: 'حشو', price: 600, isOpen: true },
+  { id: 4, category: 'صالون', name: 'قص', price: 120, isOpen: true },
+  { id: 5, category: 'صالون', name: 'صبغة', price: 500, isOpen: false },
+  { id: 6, category: 'صالون', name: 'تنضيف بشرة', price: 350, isOpen: true },
+]
+//// App.css helper
+.directory {
+  max-width: 420px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.filters {
+  display: grid;
+  gap: 8px;
+}
+
+.filters input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.category {
+  background: #fff3d6;
+}
+
+.closed {
+  color: #8a5a44;
+}
+~~~
+
+ومعاه البيانات: خدمات، وكل واحدة ليها اسم وقسم وسعر، وشغالة النهارده ولا لأ.
+
+هنوصل للصفحة دي في ٥ خطوات. الشرط: كل خطوة اعملها انت الأول، في الصندوق اللي قبلها أو على ورقة، وبعدها قارن.
+
+---
+
+## الخطوة ١: قسّم الشاشة
+
+**ورقة وقلم:** ارسم مربع حوالين كل حتة ليها شغلانة واحدة، وسمّيها. محتار تقسم ولا لأ؟ ٣ أسئلة، أي واحد فيهم يكفي:
+
+- لو كانت دالة، كنت هتقسمها؟
+- كنت هتعملها [[class]] لوحدها في الـ CSS؟
+- في البيانات هي حاجة ليها اسم؟ (خدمة، قسم)
+
+التالت أقواهم: شكل الشاشة غالبًا بيمشي ورا شكل البيانات.
+
+~~~reactview 520 قارن بورقتك App.jsx
+import './App.css'
+
+function Box({ name, color, children }) {
+  return <div className="box" data-name={name} style={{ '--c': color }}>{children}</div>
+}
+
+const Row = ({ name, price }) => <Box name="ServiceRow" color="#8a6d00">{name} · {price} جنيه</Box>
+
+export default function App() {
+  return (
+    <div className="directory">
+      <Box name="Directory" color="#4a5560">
+        <Box name="Filters" color="#1d5fa8">
+          <div className="filters">
+            <input type="search" placeholder="دوّر على خدمة" />
+            <label><input type="checkbox" /> المتاح النهارده بس</label>
+          </div>
+        </Box>
+        <p>النتايج: 6</p>
+        <Box name="ServiceTable" color="#7a3f9d">
+          <Box name="CategoryRow" color="#2c7a4b">أسنان</Box>
+          <Row name="كشف" price={300} />
+          <Row name="تنضيف" price={450} />
+          <Box name="CategoryRow" color="#2c7a4b">صالون</Box>
+          <Row name="قص" price={120} />
+        </Box>
+      </Box>
+    </div>
+  )
+}
+//// App.css helper
+.directory {
+  max-width: 420px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.filters {
+  display: grid;
+  gap: 8px;
+}
+
+.filters input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.category {
+  background: #fff3d6;
+}
+
+.closed {
+  color: #8a5a44;
+}
+
+.box {
+  position: relative;
+  margin: 18px 0 6px;
+  padding: 8px;
+  border: 2px solid var(--c);
+}
+
+.box::before {
+  content: attr(data-name);
+  position: absolute;
+  top: -11px;
+  inset-inline-start: 8px;
+  padding: 0 6px;
+  font: 700 12px/20px ui-monospace, monospace;
+  color: #fff;
+  background: var(--c);
+}
+~~~
+
+~~~text الشجرة: اللي جوه حد، ابنه
+Directory
+├── Filters
+└── ServiceTable
+    ├── CategoryRow
+    └── ServiceRow
+~~~
+
+طلعت غير كده؟ عادي. سطر «الخدمة، السعر» فوق الجدول ممكن يبقى component، وهنا سطر واحد فساب مكانه. لو كبر وبقى فيه ترتيب، يستاهل يطلع لوحده.
+
+---
+
+## الخطوة ٢: ارسمها ثابتة
+
+كل component بياخد props وبيرجّع JSX. **من غير [[useState]] خالص.** شاشة صغيرة ابدأها من فوق ([[Directory]])، والكبيرة أسهل من تحت ([[ServiceRow]]).
+
+~~~react 430 النسخة الثابتة App.jsx
+import { services } from './services'
+import './App.css'
+
+function CategoryRow({ name }) {
+  return (
+    <tr>
+      <th className="category" colSpan="2">{name}</th>
+    </tr>
+  )
+}
+
+function ServiceRow({ service }) {
+  return (
+    <tr>
+      <td className={service.isOpen ? '' : 'closed'}>{service.name}</td>
+      <td>{service.price} جنيه</td>
+    </tr>
+  )
+}
+
+function ServiceTable({ services }) {
+  const categories = [...new Set(services.map(s => s.category))]
+  return (
+    <table>
+      <thead>
+        <tr><th>الخدمة</th><th>السعر</th></tr>
+      </thead>
+      {categories.map(category => (
+        <tbody key={category}>
+          <CategoryRow name={category} />
+          {services.filter(s => s.category === category).map(s => <ServiceRow key={s.id} service={s} />)}
+        </tbody>
+      ))}
+    </table>
+  )
+}
+
+function Filters() {
+  return (
+    <form className="filters">
+      <input type="search" placeholder="دوّر على خدمة" />
+      <label><input type="checkbox" /> المتاح النهارده بس</label>
+    </form>
+  )
+}
+
+function Directory({ services }) {
+  return (
+    <div className="directory">
+      <Filters />
+      <p>النتايج: {services.length}</p>
+      <ServiceTable services={services} />
+    </div>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, category: 'أسنان', name: 'كشف', price: 300, isOpen: true },
+  { id: 2, category: 'أسنان', name: 'تنضيف', price: 450, isOpen: false },
+  { id: 3, category: 'أسنان', name: 'حشو', price: 600, isOpen: true },
+  { id: 4, category: 'صالون', name: 'قص', price: 120, isOpen: true },
+  { id: 5, category: 'صالون', name: 'صبغة', price: 500, isOpen: false },
+  { id: 6, category: 'صالون', name: 'تنضيف بشرة', price: 350, isOpen: true },
+]
+//// App.css helper
+.directory {
+  max-width: 420px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.filters {
+  display: grid;
+  gap: 8px;
+}
+
+.filters input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.category {
+  background: #fff3d6;
+}
+
+.closed {
+  color: #8a5a44;
+}
+~~~
+
+الـ [[new Set]] بتشيل المكرر، فالقسمين بيطلعوا من البيانات. البيانات نازلة في اتجاه واحد: من [[App]] لحد [[ServiceRow]].
+
+زوّد خدمة سابعة في [[services.js]]: بتبان في قسمها، والعدد بيبقى 7. لو ده شغال، الشكل خلص. اكتب في البحث: الحروف بتظهر والجدول ولا هنا، وده المطلوب دلوقتي.
+
+---
+
+## الخطوة ٣: لاقي أقل state
+
+على الشاشة ٦ معلومات. اسأل عن كل واحدة، وأول «آه» معناها **مش state**:
+
+1. ثابتة، مبتتغيرش؟
+2. جاية من الأب في props؟
+3. أقدر أحسبها من حاجة عندي؟
+
+غطّي العمود الأخير وجاوب:
+
+| المعلومة | الجواب |
+|---|---|
+| كل الخدمات | جاية props. مش state |
+| كلام البحث | لأ، لأ، لأ: **state** |
+| علامة «المتاح بس» | لأ، لأ، لأ: **state** |
+| الخدمات الظاهرة | تتحسب من التلاتة اللي فوق |
+| «النتايج: 6» | طول الظاهرة |
+| أسامي الأقسام | تتحسب من الظاهرة |
+
+من ٦ فضل **٢**.
+
+### props ولا state؟
+
+| | props | state |
+|---|---|---|
+| زي | معاملات الدالة | ذاكرة الـ component |
+| مين بيحددها | الأب | هو نفسه، بـ [[set]] |
+| يقدر يغيّرها؟ | لأ، بيقراها بس | آه، وبيترسم من جديد |
+
+ونفس القيمة ممكن تبقى الاتنين: [[search]] هتبقى **state** عند صاحبها، و **prop** عند كل اللي تحته. السؤال مش «القيمة دي إيه؟»، السؤال «إيه بالنسبة لمين؟».
+
+---
+
+## الخطوة ٤: مين صاحبها؟
+
+لكل state: **مين بيعرض حاجة على أساسها؟ وأقرب أب ليهم مين؟**
+
+- البحث: [[Filters]] بيعرضه في الخانة، والجدول والعدد بيتغيروا بيه.
+- العلامة: نفس التلاتة.
+
+الأب المشترك [[Directory]]. (ممكن تطلع لفوقه عادي. ولو مفيش مكان منطقي، اعمل component شغلته يشيلها.)
+
+في صندوق الخطوة ٢: حط الاتنين في [[Directory]]، واحسب [[visible]]، وابعتهم لـ [[Filters]]. وابدأ البحث بـ [['تنضيف']] مش فاضي، عشان تتأكد إن الكلام بينزل صح.
+
+~~~react 330 جرّب تكتب في البحث App.jsx
+import { useState } from 'react'
+import { services } from './services'
+import './App.css'
+
+function CategoryRow({ name }) {
+  return (
+    <tr>
+      <th className="category" colSpan="2">{name}</th>
+    </tr>
+  )
+}
+
+function ServiceRow({ service }) {
+  return (
+    <tr>
+      <td className={service.isOpen ? '' : 'closed'}>{service.name}</td>
+      <td>{service.price} جنيه</td>
+    </tr>
+  )
+}
+
+function ServiceTable({ services }) {
+  const categories = [...new Set(services.map(s => s.category))]
+  return (
+    <table>
+      <thead>
+        <tr><th>الخدمة</th><th>السعر</th></tr>
+      </thead>
+      {categories.map(category => (
+        <tbody key={category}>
+          <CategoryRow name={category} />
+          {services.filter(s => s.category === category).map(s => <ServiceRow key={s.id} service={s} />)}
+        </tbody>
+      ))}
+    </table>
+  )
+}
+
+function Filters({ search, onlyOpen }) {
+  return (
+    <form className="filters">
+      <input type="search" placeholder="دوّر على خدمة" value={search} />
+      <label><input type="checkbox" checked={onlyOpen} /> المتاح النهارده بس</label>
+    </form>
+  )
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('تنضيف')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+  const visible = services.filter(s => s.name.includes(search) && (!onlyOpen || s.isOpen))
+
+  return (
+    <div className="directory">
+      <Filters search={search} onlyOpen={onlyOpen} />
+      <p>النتايج: {visible.length}</p>
+      <ServiceTable services={visible} />
+    </div>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js helper
+export const services = [
+  { id: 1, category: 'أسنان', name: 'كشف', price: 300, isOpen: true },
+  { id: 2, category: 'أسنان', name: 'تنضيف', price: 450, isOpen: false },
+  { id: 3, category: 'أسنان', name: 'حشو', price: 600, isOpen: true },
+  { id: 4, category: 'صالون', name: 'قص', price: 120, isOpen: true },
+  { id: 5, category: 'صالون', name: 'صبغة', price: 500, isOpen: false },
+  { id: 6, category: 'صالون', name: 'تنضيف بشرة', price: 350, isOpen: true },
+]
+//// App.css helper
+.directory {
+  max-width: 420px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.filters {
+  display: grid;
+  gap: 8px;
+}
+
+.filters input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.category {
+  background: #fff3d6;
+}
+
+.closed {
+  color: #8a5a44;
+}
+~~~
+
+الجدول اتفلتر، والعدد 2: النزول شغال. بس الخانة واقفة. الكلام مش بيتكتب، والعلامة مش بتتعلّم، والـ Console بيقول:
+
+~~~text الـ Console
+You provided a $__btvalue$__bt prop to a form field without an $__btonChange$__bt handler.
+This will render a read-only field.
+If the field should be mutable use $__btdefaultValue$__bt.
+Otherwise, set either $__btonChange$__bt or $__btreadOnly$__bt.
+~~~
+
+مش عطل. قلت للخانة «اعرضي [[search]]»، ومحدش بيغيّر [[search]].
+
+---
+
+## الخطوة ٥: رجّع التغيير لفوق
+
+الـ state عند [[Directory]]، فهو بس اللي يقدر ينادي [[setSearch]]. ابعتها لـ [[Filters]] prop، و [[Filters]] ينادي عليها من [[onChange]]. الوثائق اسمها inverse data flow: البيانات نازلة، والتغيير طالع.
+
+~~~react 430 خلصت App.jsx
+import { useState } from 'react'
+import { services } from './services'
+import './App.css'
+
+function CategoryRow({ name }) {
+  return (
+    <tr>
+      <th className="category" colSpan="2">{name}</th>
+    </tr>
+  )
+}
+
+function ServiceRow({ service }) {
+  return (
+    <tr>
+      <td className={service.isOpen ? '' : 'closed'}>{service.name}</td>
+      <td>{service.price} جنيه</td>
+    </tr>
+  )
+}
+
+function ServiceTable({ services }) {
+  const categories = [...new Set(services.map(s => s.category))]
+  return (
+    <table>
+      <thead>
+        <tr><th>الخدمة</th><th>السعر</th></tr>
+      </thead>
+      {categories.map(category => (
+        <tbody key={category}>
+          <CategoryRow name={category} />
+          {services.filter(s => s.category === category).map(s => <ServiceRow key={s.id} service={s} />)}
+        </tbody>
+      ))}
+    </table>
+  )
+}
+
+function Filters({ search, onlyOpen, onSearchChange, onOnlyOpenChange }) {
+  return (
+    <form className="filters" onSubmit={e => e.preventDefault()}>
+      <input
+        type="search"
+        placeholder="دوّر على خدمة"
+        value={search}
+        onChange={e => onSearchChange(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={e => onOnlyOpenChange(e.target.checked)} />{' '}
+        المتاح النهارده بس
+      </label>
+    </form>
+  )
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+  const visible = services.filter(s => s.name.includes(search) && (!onlyOpen || s.isOpen))
+
+  return (
+    <div className="directory">
+      <Filters
+        search={search}
+        onlyOpen={onlyOpen}
+        onSearchChange={setSearch}
+        onOnlyOpenChange={setOnlyOpen}
+      />
+      <p>النتايج: {visible.length}</p>
+      <ServiceTable services={visible} />
+    </div>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js helper
+export const services = [
+  { id: 1, category: 'أسنان', name: 'كشف', price: 300, isOpen: true },
+  { id: 2, category: 'أسنان', name: 'تنضيف', price: 450, isOpen: false },
+  { id: 3, category: 'أسنان', name: 'حشو', price: 600, isOpen: true },
+  { id: 4, category: 'صالون', name: 'قص', price: 120, isOpen: true },
+  { id: 5, category: 'صالون', name: 'صبغة', price: 500, isOpen: false },
+  { id: 6, category: 'صالون', name: 'تنضيف بشرة', price: 350, isOpen: true },
+]
+//// App.css helper
+.directory {
+  max-width: 420px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.filters {
+  display: grid;
+  gap: 8px;
+}
+
+.filters input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.category {
+  background: #fff3d6;
+}
+
+.closed {
+  color: #8a5a44;
+}
+~~~
+
+بص اتغير إيه بين الصندوقين: [[Filters]] و [[Directory]] بس. الجدول وصفوفه من الخطوة ٢ زي ما هم، ومفيهمش سطر يعرف إن فيه بحث.
+
+---
+
+## الخلاصة
+
+| الخطوة | السؤال | خلصت لما |
+|---|---|---|
+| ١. قسّم | إيه اللي ليه شغلانة واحدة؟ | عندك شجرة بأسامي |
+| ٢. ثابت | يترسم إزاي من البيانات؟ | تغيّر البيانات والشاشة تمشي معاها |
+| ٣. أقل state | ثابتة؟ جاية من الأب؟ تتحسب؟ | كل معلومة ليها جواب |
+| ٤. المكان | مين بيعرضها، وأبوهم مين؟ | تغيّر القيمة الابتدائية والشاشة صح |
+| ٥. التوصيل | مين بينادي الـ set؟ | الشاشة شبه التصميم وشغالة |
+
+في الشغل، الحالات (بيحمّل، فشل، فاضي) بتترسم مع الخطوة ٢: درس «visual states».`,
+          lines: [
+            R`صاحب الـ state. الخدمات جاياله من فوق.`,
+            R`المعلومة الوحيدة هنا اللي مبتتحسبش.`,
+            R`محسوبة من الـ props والـ state مع كل رسمة.`,
+            R`وصف الشاشة.`,
+            R`عنصر واحد بيلم الكل.`,
+            R`القيمة نازلة لـ [[Filters]]، والدالة معاها عشان التغيير يطلع.`,
+            R`العدد من نفس القايمة، فعمرهم ما يختلفوا.`,
+            R`الجدول بياخد الجاهز، ومش عارف إن فيه بحث.`,
+            R`قفلة الـ [[<main>]].`,
+            R`قفلة القوس.`,
+            R`قفلة [[Directory]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**الخطوة ١ و ٣ على شاشة تانية:** دي شاشة «حجوزاتي». زر «ألغي» بيشيل الحجز. اكتب شجرة الـ components بأساميها، وبعدها قدام كل معلومة من الستة: state ولا لأ، وليه. (من الخطوة ١ و ٣)
+
+~~~reactview 300 حجوزاتي App.jsx
+import { useState } from 'react'
+
+const first = [
+  { id: 1, service: 'كشف أسنان', day: 'الحد', isDone: false },
+  { id: 2, service: 'أشعة', day: 'التلات', isDone: true },
+  { id: 3, service: 'تنضيف', day: 'الخميس', isDone: false },
+]
+
+export default function App() {
+  const [list, setList] = useState(first)
+  const [tab, setTab] = useState('next')
+  const shown = list.filter(b => b.isDone === (tab === 'done'))
+  return (
+    <main>
+      <button aria-pressed={tab === 'next'} onClick={() => setTab('next')}>الجاية</button>{' '}
+      <button aria-pressed={tab === 'done'} onClick={() => setTab('done')}>اللي فاتت</button>
+      {shown.map(b => (
+        <p key={b.id}>
+          {b.service}، {b.day} {!b.isDone && <button onClick={() => setList(list.filter(x => x.id !== b.id))}>ألغي</button>}
+        </p>
+      ))}
+      <p>عندك {list.filter(b => !b.isDone).length} حجوزات جاية</p>
+    </main>
+  )
+}
+~~~
+
+1. الحجوزات كلها
+2. التاب المفتوح
+3. الحجوزات اللي ظاهرة
+4. عدد الحجوزات الجاية
+5. أسامي التابات
+6. يوم كل حجز`,
+              done: R`شجرة فيها ٣ أسامي على الأقل، و ٦ إجابات معاها السبب.`,
+              sol: R`~~~text الشجرة
+MyBookings
+├── Tabs
+├── BookingList
+│   └── BookingRow
+└── NextCount        سطر واحد: ممكن يفضل جوه MyBookings
+~~~
+
+| المعلومة | state؟ | ليه |
+|---|---|---|
+| الحجوزات كلها | آه | «ألغي» بيغيّرها، ومبتتحسبش من حاجة |
+| التاب المفتوح | آه | المستخدم بيغيّره |
+| اللي ظاهرة | لأ | تتحسب من الاتنين اللي فوق |
+| العدد | لأ | يتحسب من الحجوزات |
+| أسامي التابات | لأ | ثابتة |
+| يوم كل حجز | لأ | جوه الحجوزات، وواصل للصف prop |
+
+الاتنين في [[MyBookings]]: [[Tabs]] محتاجة التاب بس، والقايمة محتاجاهم سوا.
+
+**الغلطة الشائعة:** تقول الحجوزات مش state «عشان جاية بيانات زي الخدمات». في الدرس محدش كان بيغيّر الخدمات. هنا فيه زرار بيشيل منها.` },
+            { lvl: "تطبيق", t: R`**الخطوة ٢: نسخة ثابتة.** ابني الشاشة دي من [[queues.js]]، من غير أي state:
+
+~~~text الشاشة: ٣ كروت جنب بعض
+أسنان: 3          عيون: 1        جلدية: 0
+1. سلمى           1. يوسف        مفيش حد مستني
+2. كريم
+3. هبة
+~~~
+
+الشجرة: [[App]] فيه [[QueueCard]] لكل طابور، وجواه [[PersonRow]] لكل واحد. العنوان [[<h3>]]، والناس [[<li>]] جوه [[<ol>]]. والـ CSS جاهز: [[hall]] للصفحة و [[queue]] للكارت. (من الخطوة ٢)`,
+              done: R`زوّدت طابور رابع في [[queues.js]] فظهر لوحده، وكلمة [[useState]] مش موجودة.`,
+              work: { react: true, h: 300, file: "App.jsx",
+                start: R`import { queues } from './queues'
+import './App.css'
+
+export default function App() {
+  return <main className="hall">{queues.length} طوابير</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}`,
+                checks: [
+                  { say: R`٣ عناوين بالعدد، و ٤ أسامي في قوايم`, run: R`const h = $$('h3').map(x => x.textContent); return h.length === 3 && /أسنان.*3/.test(h[0]) && /عيون.*1/.test(h[1]) && /جلدية.*0/.test(h[2]) && $$('ol li').map(x => x.textContent.trim()).join() === 'سلمى,كريم,هبة,يوسف'` },
+                  { say: R`الطابور الفاضي بيقول «مفيش حد مستني»، وهو بس`, run: R`return (text().match(/مفيش حد مستني/g) || []).length === 1 && $$('ol').length === 2` },
+                  { say: R`الشجرة: [[App]] بيكتب [[QueueCard]]، وهو بيكتب [[PersonRow]] ومفيهوش [[<li>]] بإيده`, run: R`if (!component('QueueCard') || !component('PersonRow')) return false; const a = made('App'), q = made('QueueCard'); return a.filter(x => x.name === 'QueueCard').length === 3 && !a.some(x => x.name === 'h3') && q.filter(x => x.name === 'PersonRow').length === 4 && !q.some(x => x.name === 'li')` },
+                  { say: R`طابور جديد في [[queues.js]] بيظهر بناسه وعدده، ومفيش state`, run: R`exports('queues').queues.push({ id: 'kids', name: 'أطفال', people: [{ id: 8, name: 'نور' }, { id: 9, name: 'مالك' }] }); const c = await render('App'), h = [...c.querySelectorAll('h3')].map(x => x.textContent); return h.length === 4 && /أطفال.*2/.test(h[3]) && c.textContent.includes('مالك') && !/useState/.test(src) && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الأعداد مكتوبة من الصورة", code: R`import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {{ dental: 3, eyes: 1, skin: 0 }[queue.id]}</h3>
+      {queue.people.length === 0 ? (
+        <p>مفيش حد مستني</p>
+      ) : (
+        <ol>{queue.people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}` },
+                  { why: "كله جوه App: مفيش شجرة", code: R`import { queues } from './queues'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="hall">
+      {queues.map(q => (
+        <section key={q.id} className="queue">
+          <h3>{q.name}: {q.people.length}</h3>
+          {q.people.length === 0 ? <p>مفيش حد مستني</p> : <ol>{q.people.map(p => <li key={p.id}>{p.name}</li>)}</ol>}
+        </section>
+      ))}
+    </main>
+  )
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}` },
+                  { why: "العدد في state من غير داعي", code: R`import { useState } from 'react'
+import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  const [count] = useState(queue.people.length)
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {count}</h3>
+      {queue.people.length === 0 ? (
+        <p>مفيش حد مستني</p>
+      ) : (
+        <ol>{queue.people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}` },
+                  { why: "الطابور الفاضي سايب قايمة فاضية", code: R`import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {queue.people.length}</h3>
+      {queue.people.length === 0 && <p>مفيش حد مستني</p>}
+      <ol>{queue.people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}` },
+                  { why: "PersonRow من غير key: التحذير في الـ Console", code: R`import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {queue.people.length}</h3>
+      {queue.people.length === 0 ? (
+        <p>مفيش حد مستني</p>
+      ) : (
+        <ol>{queue.people.map(p => <PersonRow person={p} />)}</ol>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}` }
+                ],
+                also: [R`import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ name }) {
+  return <li>{name}</li>
+}
+
+function QueueCard({ queue: { name, people } }) {
+  return (
+    <section className="queue">
+      <h3>{name}: {people.length}</h3>
+      {!people.length ? (
+        <p>مفيش حد مستني</p>
+      ) : (
+        <ol>{people.map(p => <PersonRow key={p.id} name={p.name} />)}</ol>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}`,
+                  R`import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {queue.people.length}</h3>
+      {queue.people.length === 0 && <p>مفيش حد مستني</p>}
+      {queue.people.length > 0 && (
+        <ol>{queue.people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}`]
+              },
+              sol: R`~~~react 300 الحل App.jsx
+import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {queue.people.length}</h3>
+      {queue.people.length === 0 ? (
+        <p>مفيش حد مستني</p>
+      ) : (
+        <ol>{queue.people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+~~~
+
+البيانات طوابير جواها ناس، فالشجرة طلعت كروت جواها صفوف. وده اللي بيخلي [[map]] جوه [[map]] تتكتب من غير لخبطة: كل واحدة في component.
+
+**الغلطة الشائعة:** تنسخ الأعداد من الصورة. الصورة لقطة ليوم واحد، والعدد هو [[people.length]].
+
+الطابور الفاضي حالة في التصميم، فبيترسم من الخطوة دي، مش «بعدين».` },
+            { lvl: "تطبيق", t: R`**الخطوة ٥: وصّل.** النسخة دي وصلت لحد الخطوة ٤: القيم نازلة لـ [[Picker]]، والقايمة وزراير العدد مش بيعملوا حاجة. وصّلهم. الـ state تفضل في [[App]]، وأقل عدد 1. (من الخطوة ٥)`,
+              done: R`اختار «أشعة» وزوّد العدد لـ 3: 600. و«ابدأ من جديد» بيرجّع القايمة والعدد كمان.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button>−</button> <b>{people}</b> <button>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]`,
+                checks: [
+                  { say: R`اختيار «أشعة» بيغيّر الجملة والقايمة: 200`, run: R`if (!/كشف.*300/.test(text('h3'))) return false; await type('select', 'xray'); return $('select').value === 'xray' && /أشعة.*200/.test(text('h3'))` },
+                  { say: R`+ مرتين و − مرة: العدد 2 والسعر 600`, run: R`const b = $$('section button'); await click(b[1]); await click(b[1]); if (text('b') !== '3' || !text('h3').includes('900')) return false; await click(b[0]); return text('b') === '2' && text('h3').includes('600')` },
+                  { say: R`العدد مبينزلش عن 1`, run: R`const b = $$('section button'); await click(b[0]); await click(b[0]); if (text('b') !== '1' || !text('h3').includes('300')) return false; await click(b[1]); return text('b') === '2'` },
+                  { say: R`«ابدأ من جديد» بيرجّع القايمة والعدد والجملة، والـ Console من غير أحمر`, run: R`const r = () => $$('button').find(x => x.textContent.includes('ابدأ')); await type('select', 'clean'); await click($$('section button')[1]); if (!text('h3').includes('900')) return false; await click(r()); return $('select').value === 'check' && text('b') === '1' && /كشف.*300/.test(text('h3')) && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "نسخة تانية جوه Picker: «ابدأ من جديد» مبيوصلهاش", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ onServiceChange, onPeopleChange }) {
+  const [serviceId, setId] = useState('check')
+  const [people, setCount] = useState(1)
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => {
+          setId(e.target.value)
+          onServiceChange(e.target.value)
+        }}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => {
+          setCount(people - 1)
+          onPeopleChange(people - 1)
+        }}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => {
+          setCount(people + 1)
+          onPeopleChange(people + 1)
+        }}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` },
+                  { why: "defaultValue عشان التحذير يسكت: القايمة مبترجعش مع «ابدأ من جديد»", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" defaultValue={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` },
+                  { why: "الدالة خدت الـ event مش القيمة", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={onServiceChange}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` },
+                  { why: "العدد بينزل تحت 1", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={id => setServiceId(id)} onPeopleChange={n => setPeople(Math.max(1, n))} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]`,
+                  R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onMinus, onPlus }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={onMinus}>−</button> <b>{people}</b>{' '}
+      <button onClick={onPlus}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onMinus={() => setPeople(n => n - 1)} onPlus={() => setPeople(n => n + 1)} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+~~~
+
+[[Picker]] بينادي بالقيمة الجديدة وبس. مين حافظها، وإيه اللي هيترسم بعدها، مش شغله. فتقدر تستخدمه في صفحة تانية بـ state تانية.
+
+**الغلطة الشائعة:** تزوّد [[useState]] جوه [[Picker]] «عشان يتحرك». هيتحرك، والجملة كمان، لحد أول «ابدأ من جديد»: الأب رجع، والنسخة لأ.
+
+ومن غير [[value]] ([[defaultValue]])، التحذير بيختفي ونفس العيب بيفضل.` },
+            { lvl: "تطبيق", t: R`**ميزة جديدة على صفحة شغالة:** المصمم طلب قايمة «الترتيب» جنب البحث: «زي ما هي» أو «الأرخص الأول». امشي بالخطوات: أنهي component بيعرضها؟ state ولا محسوبة؟ عند مين؟ ومين بيطلّع التغيير؟ (من الخطوة ٣ لـ ٥)`,
+              done: R`رتّب وابحث وارجع لـ «زي ما هي»: الترتيب الأصلي بيرجع.`,
+              work: { react: true, h: 280, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, onSearchChange }) {
+  return <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const visible = services.filter(s => s.name.includes(search))
+
+  return (
+    <main>
+      <Filters search={search} onSearchChange={setSearch} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]`,
+                checks: [
+                  { say: R`فيه قايمة باختيارين، وفي الأول الترتيب زي [[services.js]]`, run: R`const o = $$('select option').map(x => x.textContent.trim()); return o.length === 2 && o[0].includes('زي ما هي') && o[1].includes('الأرخص') && $$('li').map(x => x.textContent.match(/\d+/)[0]).join() === '300,450,200,350'` },
+                  { say: R`«الأرخص الأول» بيرتّب، و«زي ما هي» بترجّع الأصلي`, run: R`if (!$('select')) return false; const l = () => $$('li').map(x => x.textContent.match(/\d+/)[0]).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); if (l() !== '200,300,350,450') return false; await type('select', v[0]); return l() === '300,450,200,350'` },
+                  { say: R`الترتيب والبحث سوا: «تنضيف» يطلع 350 وبعده 450، ومسح البحث بيسيب الترتيب`, run: R`if (!$('select')) return false; const l = () => $$('li').map(x => x.textContent.match(/\d+/)[0]).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); await type('input', 'تنضيف'); if (l() !== '350,450') return false; await type('input', ''); return l() === '200,300,350,450' && $('select').value === v[1]` },
+                  { say: R`القايمة الأصلية في [[services.js]] متلمستش، ولما خدمة تتغير الترتيب بيمشي معاها`, run: R`if (!$('select')) return false; const s = exports('services').services, was = s.map(x => x.id).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); if (s.map(x => x.id).join() !== was) return false; s[1] = { ...s[1], price: 90 }; const c = await render('App'); await type(c.querySelector('select'), v[1]); return c.querySelector('li').textContent.includes('90') && s.map(x => x.id).join() === was` }
+                ],
+                bad: [
+                  { why: "sort على القايمة اللي جاية من الأب نفسها: «زي ما هي» مبترجعش", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  if (order === 'price') services.sort((a, b) => a.price - b.price)
+  const visible = services.filter(s => s.name.includes(search))
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]` },
+                  { why: "القايمة المترتبة في state: البحث والترتيب بيلغوا بعض", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const [visible, setVisible] = useState(services)
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={text => {
+        setSearch(text)
+        setVisible(services.filter(s => s.name.includes(text)))
+      }} onOrderChange={next => {
+        setOrder(next)
+        setVisible(next === 'price' ? services.toSorted((a, b) => a.price - b.price) : services)
+      }} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]` },
+                  { why: "الترتيب state جوه Filters: القايمة مش عارفة بيه", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, onSearchChange }) {
+  const [order, onOrderChange] = useState('none')
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const found = services.filter(s => s.name.includes(search))
+  const visible = order === 'price' ? found.toSorted((a, b) => a.price - b.price) : found
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]` },
+                  { why: "بيرتّب كنص: 90 بعد 450", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const found = services.filter(s => s.name.includes(search))
+  const visible = order === 'price' ? found.toSorted((a, b) => String(a.price).localeCompare(String(b.price))) : found
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const found = services.filter(s => s.name.includes(search))
+  const visible = order === 'price' ? [...found].sort((a, b) => a.price - b.price) : found
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]`,
+                  R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order ? 'price' : 'none'} onChange={e => onOrderChange(e.target.value === 'price')}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState(false)
+  const found = services.filter(s => s.name.includes(search))
+  const visible = order ? found.toSorted((a, b) => a.price - b.price) : found
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]`]
+              },
+              sol: R`~~~react 280 الحل App.jsx
+import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const found = services.filter(s => s.name.includes(search))
+  const visible = order === 'price' ? found.toSorted((a, b) => a.price - b.price) : found
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]
+~~~
+
+الخطوات على ميزة واحدة: [[Filters]] بيعرضها، والاختيار state جديدة واحدة، وصاحبها [[Directory]] لأن القايمة محتاجاها، و [[onOrderChange]] بتطلّع التغيير. القايمة المترتبة محسوبة. و [[ServiceList]] متلمستش.
+
+**الغلطة الشائعة:** [[services.sort(…)]]. الـ [[sort]] بتقلب الـ array نفسها، ودي بتاعة الأب، فـ «زي ما هي» مبقاش ليها أصل ترجعله. و [[filter]] قبلها بتحميك بالصدفة بس، لأنها بترجّع array جديدة.` },
+            { lvl: "تحدي", t: R`**الخمس خطوات من الأول:** ابني شاشة الطلب دي من [[menu.js]]:
+
+~~~text الشاشة
+كشري: 60 جنيه         −  2  +
+عصير: 35 جنيه         −  1  +
+رز بلبن: 40 جنيه      −  0  +
+الإجمالي: 155 جنيه
+[ فضّي ]
+~~~
+
+كل صنف [[<li>]] في component اسمه [[MenuRow]]، والعدد جوه [[<b>]]، والإجمالي [[<h3>]]. الـ − مقفول عند 0، و«فضّي» بيصفّر الكل. متبدأش بـ [[useState]]. (كل الخطوات)`,
+              done: R`2 كشري و 1 عصير = 155. «فضّي» بيرجّع كل الأعداد 0. وصنف جديد في [[menu.js]] شغال من غير ما تلمس حاجة.`,
+              work: { react: true, h: 330, file: "App.jsx",
+                start: R`import { menu } from './menu'
+import './App.css'
+
+export default function App() {
+  return <main className="order">{menu.length} أصناف</main>
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}`,
+                checks: [
+                  { say: R`٣ صفوف بالاسم والسعر، كلهم 0، والإجمالي 0، و − مقفول`, run: R`const l = $$('li'); return l.length === 3 && /كشري.*60/.test(l[0].textContent) && /رز بلبن.*40/.test(l[2].textContent) && $$('li b').map(x => x.textContent).join() === '0,0,0' && /\D0\D/.test(text('h3') + ' ') && l.every(x => x.querySelectorAll('button').length === 2 && [...x.querySelectorAll('button')].filter(b => b.disabled).length === 1)` },
+                  { say: R`2 كشري و 1 عصير = 155، وشيل واحدة = 95`, run: R`const b = (r, plus) => [...($$('li')[r]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+') === plus); if (!b(1, true)) return false; await click(b(0, true)); await click(b(0, true)); await click(b(1, true)); if (!text('h3').includes('155') || $$('li b').map(x => x.textContent).join() !== '2,1,0') return false; await click(b(0, false)); return text('h3').includes('95') && $$('li b')[0].textContent === '1'` },
+                  { say: R`«فضّي» بيصفّر كل الأعداد والإجمالي`, run: R`const p = r => [...($$('li')[r]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+')), f = () => $$('button').find(x => x.textContent.includes('فض')); if (!p(2) || !f()) return false; await click(p(0)); await click(p(2)); if (!text('h3').includes('100')) return false; await click(f()); return $$('li b').map(x => x.textContent).join() === '0,0,0' && !text('h3').includes('100')` },
+                  { say: R`صنف جديد وسعر جديد في [[menu.js]]: الصف والإجمالي بيمشوا معاهم. و [[MenuRow]] component برّه [[App]]`, run: R`const m = exports('menu').menu; m[0].price = 70; m.push({ id: 'tea', name: 'شاي', price: 15 }); const c = await render('App'), l = c.querySelectorAll('li'), p = r => [...l[r].querySelectorAll('button')].find(x => x.textContent.includes('+')); if (l.length !== 4 || !p(3)) return false; await click(p(3)); await click(p(0)); return c.querySelector('h3').textContent.includes('85') && !!component('MenuRow') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "العدد state جوه كل صف: الإجمالي و«فضّي» مش واصلينله", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, onPrice }) {
+  const [count, setCount] = useState(0)
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} onClick={() => { setCount(count - 1); onPrice(-item.price) }}>−</button>
+      <b>{count}</b>
+      <button onClick={() => { setCount(count + 1); onPrice(item.price) }}>+</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [total, setTotal] = useState(0)
+  return (
+    <main className="order">
+      <ul>{menu.map(item => <MenuRow key={item.id} item={item} onPrice={p => setTotal(total + p)} />)}</ul>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button onClick={() => setTotal(0)}>فضّي</button>
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` },
+                  { why: "الأصناف مكتوبة بالاسم في الإجمالي: الجديد مش محسوب", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = (counts.koshari ?? 0) * 60 + (counts.juice ?? 0) * 35 + (counts.rice ?? 0) * 40
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => setCounts({ ...counts, [item.id]: count })}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts({})} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` },
+                  { why: "الـ − شغال عند 0: العدد بينزل تحت الصفر", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => setCounts({ ...counts, [item.id]: count })}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts({})} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` },
+                  { why: "عداد واحد لكل الأصناف", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts.all ?? 0}
+            onCountChange={count => setCounts({ ...counts, all: count })}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts({})} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` },
+                  { why: "set من غير باقي الأصناف: كل دوسة بتنسى اللي قبلها", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => setCounts({ [item.id]: count })}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts({})} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState(() => menu.map(() => 0))
+  const total = menu.reduce((sum, item, i) => sum + item.price * counts[i], 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map((item, i) => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[i]}
+            onCountChange={count => setCounts(counts.with(i, count))}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts(menu.map(() => 0))} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}`,
+                  R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => setCounts({ ...counts, [item.id]: count })}
+          />
+        ))}
+      </ul>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button onClick={() => setCounts({})}>فضّي</button>
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}`]
+              },
+              sol: R`~~~react 330 الحل App.jsx
+import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => setCounts({ ...counts, [item.id]: count })}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts({})} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}
+~~~
+
+الخطوات: الشجرة [[App]] ← [[MenuRow]] و [[Total]]. المعلومات أربعة: الأصناف (ثابتة)، والأعداد (**state**)، والإجمالي (محسوب)، و«مقفول؟» (محسوب). والأعداد عند [[App]]، لأن الصف بيعرضها والإجمالي بيتحسب منها.
+
+[[counts]] فيها اللي اتطلب بس، فـ [[?? 0]] لأي صنف لسه متداسش. وعشان كده «فضّي» هو [[{}]]، والصنف الجديد شغال.
+
+**الغلطة الشائعة:** العدد جوه [[MenuRow]]. الزراير هتشتغل حلو قدامك، وأول ما توصل لـ «فضّي» هتكتشف إن الأب مش عارف الأعداد. الخطوة ٤ قبل الكتابة بتوفّر المشوار ده.` }
+          ],
+          sol: R`ولا state: «فاضي» هي [[visible.length === 0]]. واللي عارف [[visible]] هو [[Directory]]، فالشرط هناك: يا الجملة يا [[<ServiceTable>]]. وممكن جوه [[ServiceTable]]، لأن القايمة واصلاله برضه.`,
+          ref: [{ t: "React: Thinking in React", url: "https://react.dev/learn/thinking-in-react" }, { t: "React: Sharing State Between Components", url: "https://react.dev/learn/sharing-state-between-components" }]
         }
       ]
     }
