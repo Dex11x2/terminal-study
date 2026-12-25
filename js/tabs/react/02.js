@@ -3956,122 +3956,824 @@ $__bt-- star-rating@0.4.0
           ref: [{ t: "React: Rules of Hooks", url: "https://react.dev/reference/rules/rules-of-hooks" }, { t: "React: react-hooks/rules-of-hooks", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/rules-of-hooks" }, { t: "React: Invalid hook call warning", url: "https://react.dev/warnings/invalid-hook-call-warning" }]
         },
         {
-          cmd: "key",
-          title: "ليه كل عنصر في list محتاج مفتاح ثابت",
-          desc: R`لما ترسم list بـ [[map]]، كل عنصر لازم ياخد [[key]] فريد وثابت، غالبًا الـ id اللي جاي من البيانات. React بتستخدمه عشان تعرف مين هو مين بين render والتاني.
+          cmd: "map في JSX",
+          title: "ارسم قايمة من array: map و filter",
+          learn: R`تطلّع البيانات من الـ JSX لـ array، وترسم منها أي عدد بسطر واحد، وتعرض جزء منها بـ [[filter]]، وتمسك الغلطة اللي بتطلّع قايمة فاضية من غير error.`,
+          out: R`قايمة خدمات بتتفلتر بزراير، وإضافة خدمة بقت سطر في array.`,
+          pre: [{ to: "js/map و filter و reduce", why: R`الدرس كله مبني على [[map]] و [[filter]]` }, { to: "react/conditional rendering", why: R`رسالة «مفيش نتايج»` }],
+          desc: R`لما نفس الشكل يتكرر ببيانات مختلفة، متكتبوش مرة لكل واحدة. حط البيانات في array، وخلّي [[map]] تحوّل كل عنصر فيها لـ JSX. React بتعرف ترسم array من العناصر ورا بعض، وكل عنصر محتاج [[key]]: اسم ثابت تعرفه بيه.`,
+          example: R`type Service = { id: string; name: string; price: number }
 
-الـ index كـ key بيبوّظ الدنيا لما الـ list يتغير ترتيبها أو يتمسح منها عنصر: الـ state والكلام المكتوب في input جوه عنصر بيروح لعنصر تاني. جرّب المثال: اكتب في أول خانة وامسح أول عنصر.`,
-          example: R`function Row({ name }: { name: string }) {
-  const [note, setNote] = useState('')
-  return <li>{name} <input value={note} onChange={e => setNote(e.target.value)} /></li>
-}
-export default function People() {
-  const [people, setPeople] = useState([{ id: 1, name: 'Ali' }, { id: 2, name: 'Mona' }])
+export default function ServiceList({ services }: { services: Service[] }) {
+  const cheap = services.filter((service) => service.price <= 300)
   return (
-    <>
-      <button onClick={() => setPeople(p => p.slice(1))}>Remove first</button>
-      <ul>{people.map((p, i) => <Row key={i} name={p.name} />)}</ul>
-    </>
+    <ul>
+      {cheap.map((service) => (
+        <li key={service.id}>
+          {service.name}: {service.price} جنيه
+        </li>
+      ))}
+    </ul>
   )
 }`,
-          try: R`اكتب «hello» جنب Ali واضغط Remove first: هتلاقي «hello» بقت جنب Mona. غيّر [[key={i}]] لـ [[key={p.id}]] وجرّب تاني.`,
+          try: R`في صندوق قسم ١ امسح [[key={service.id}]] وبص على الـ Console. وبعدين حط [[key="x"]] لكل العناصر. الرسالة اتغيرت لإيه؟`,
           flag: "script",
           deep: {
-            why: "بين render والتاني React لازم تقرر: العنصر ده هو نفسه اللي كان قبل كده (فتحافظ على الـ state والـ DOM بتاعه) ولا جديد؟ من غير key مفيش غير الترتيب، والترتيب بيتغير.",
-            how: R`React بتطابق الأولاد القدام بالجداد عن طريق الـ key. في المثال بـ [[key={i}]]: قبل المسح كان key 0 هو Ali و key 1 هو Mona. بعد المسح Mona بقت في index 0، يعني key 0. React تقول «key 0 لسه موجود، يبقى هو نفس الـ Row»، فتحتفظ بالـ state بتاعه (note = hello) وتغيّر الـ prop بس لـ Mona. و key 1 اختفى، فتشيل الـ Row التاني اللي كان فاضي. النتيجة: hello جنب Mona.
-
-بـ [[key={p.id}]]: key 1 (Ali) اختفى فيتشال بالـ state بتاعه، و key 2 (Mona) لسه موجود بـ state بتاعه. مظبوط.
-
-الـ key لازم يكون فريد بين الإخوات بس، مش في التطبيق كله. ومبيوصلش كـ prop للـ component. ولو بترجع أكتر من عنصر لكل item، استخدم [[<Fragment key={id}>]] بدل [[<>]].
-
-والـ key بيتعمل وقت ما البيانات تتعمل (id من الداتابيز، أو [[crypto.randomUUID()]] لما المستخدم يضيف عنصر)، مش وقت الرسم.
-
-والـ index مقبول في حالة واحدة: list ثابتة عمرها ما هتتغير ترتيبها ولا هيتمسح منها، ومفيش state جوه عناصرها.`,
-            when: "أي [[map]] بيطلّع JSX. و React بتطلّع warning في الـ console لو نسيته.",
-            mistakes: R`[[key={Math.random()}]] أو [[crypto.randomUUID()]] جوه الـ map: key جديد كل render، فكل عنصر بيتشال ويتعمل من الأول، والـ input بيفقد الـ focus مع كل حرف. وفي مشروع حقيقي كان فيه عشرات [[key={index}]]، منها list صور فيها زرار مسح لكل صورة: طول ما مفيش state جوه العنصر الغلط مش باين، وأول ما تضيف loading للصورة أو animation هيظهر على الصورة الغلط.`
+            why: R`البيانات بتيجي من سيرفر، وعددها بيتغير كل يوم. الـ JSX المكتوب بالإيد عدده ثابت. لما تفصل البيانات عن الشكل، شكل واحد بيخدم ٣ عناصر أو ٣٠٠.`,
+            how: R`[[map]] بتعدّي على الـ array وتنادي دالتك لكل عنصر، وبترجّع array جديدة فيها اللي رجع من كل نداء. هنا اللي بيرجع JSX، فالناتج array من elements. ولما [[{ }]] يلاقي array، React بترسم اللي فيها بالترتيب، من غير ما تزوّد أي عنصر حواليها.`,
+            when: R`أي حاجة بتتكرر: صفوف جدول، وكروت، و [[<option>]]، وتابات. ولو عندك ٣ حاجات ثابتة عمرها ما هتزيد، اكتبهم بإيدك عادي.`,
+            mistakes: R`قوس [[{ }]] بعد السهم من غير [[return]] (قسم ٣). وتنسى الـ [[key]]، أو تحطه على عنصر جوه بدل العنصر اللي راجع من [[map]] (قسم ١). و [[{list && …}]] عشان تخبّي قايمة فاضية: الـ array الفاضية «آه».`
           },
-          teach: R`## الفكرة: المثال فيه bug مقصود
+          teach: R`## المشكلة: خدمة جديدة = ٥ سطور نسخ ولزق
 
-[[People]] بيعرض شخصين، وكل صف فيه خانة ملاحظة ليها state خاصة بيها. والـ [[key]] متحط غلط ([[key={i}]]) عشان تشوف المشكلة بعينك. اتشغّل في Vite 8.3 + React 19.2 في Chrome headless، والكتابة والضغط بـ Playwright.
+في صفحة «دورك» كتبت ٤ مرات [[<ServiceCard …>]]. الفرع زوّد ١٢ خدمة، والأسعار بتيجي من السيرفر. مين هيكتبهم؟ الشكل واحد، واللي بيختلف **البيانات** بس. افصلهم عن بعض.
 
 ---
 
-## ١. [[Row]]: صف ليه ذاكرة
+## ١. من array لقايمة، في ٣ خطوات
 
-~~~text People.tsx
-function Row({ name }: { name: string }) {
-  const [note, setNote] = useState('')
-  return <li>{name} <input value={note} onChange={e => setNote(e.target.value)} /></li>
+~~~react 150 App.jsx
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+]
+
+export default function App() {
+  const items = services.map(service => (
+    <li key={service.id}>{service.name}: {service.price} جنيه</li>
+  ))
+  return <ul>{items}</ul>
 }
 ~~~
 
-[[name]] جاي من الأب. [[note]] state خاصة بكل نسخة من [[Row]]: لو فيه صفين، فيه [[note]] اتنين منفصلين. والخانة controlled: قيمتها من [[note]] وكل حرف بيرجع لها (درس controlled input).
+1. **البيانات برّه** في array من objects.
+2. **[[map]]** بتحوّل كل object لـ [[<li>]]. الناتج array فيها ٣ elements.
+3. **[[{items}]]** بترسمهم ورا بعض جوه الـ [[<ul>]].
 
-## ٢. [[People]]: الـ list
+زوّد [[{ id: 'xray', name: 'أشعة', price: 200 }]] في الـ array: سطر واحد، والقايمة كبرت. وفي الشغل هتلاقي الـ [[map]] مكتوبة جوه الـ JSX على طول، من غير [[items]]. نفس الحاجة.
 
-~~~text People.tsx
-const [people, setPeople] = useState([{ id: 1, name: 'Ali' }, { id: 2, name: 'Mona' }])
-~~~
+### كل عنصر عايز [[key]]
 
-array فيها شخصين، كل واحد ليه [[id]] ثابت.
-
-~~~text People.tsx
-<button onClick={() => setPeople(p => p.slice(1))}>Remove first</button>
-~~~
-
-[[p.slice(1)]] بترجّع array **جديدة** من العنصر رقم 1 لآخرها، يعني من غير الأول. (الترقيم بيبدأ من 0.)
-
-~~~text People.tsx
-<ul>{people.map((p, i) => <Row key={i} name={p.name} />)}</ul>
-~~~
-
-- [[people.map((p, i) => ...)]]: [[map]] بتدّي الدالة العنصر ([[p]]) ورقمه في الـ array ([[i]]، اختصار index)، وبترجّع array من JSX، و React بترسمها ورا بعض.
-- [[key={i}]]: الغلط. المفتاح هو **المكان** مش **الشخص**.
-- [[key]] مش prop عادية: React بتاخدها لنفسها ومبتوصلش لـ [[Row]].
-
----
-
-## ٣. اللي حصل بـ [[key={i}]]
-
-كتبنا [[hello]] جنب Ali وضغطنا Remove first:
-
-~~~text الناتج (Chrome)
-typed hello     ["Ali = \"hello\"","Mona = \"\""]
-remove first    ["Mona = \"hello\""]
-~~~
-
-Ali اتمسح، بس [[hello]] بقت جنب Mona! React بتطابق القديم بالجديد بالـ key:
-
-| key | قبل المسح | بعد المسح | React فهمت إيه |
-|---|---|---|---|
-| [[0]] | Ali، note = hello | Mona | «key 0 لسه موجود، يبقى نفس الصف». خلّت الـ state (hello) وغيّرت [[name]] بس |
-| [[1]] | Mona، note فاضية | (مش موجود) | «key 1 اختفى». شالت الصف التاني بالـ state بتاعته |
-
-يعني React مسحت الصف **الغلط**، لأن الـ key قالها إن اللي اختفى هو التاني.
-
-## ٤. بـ [[key={p.id}]]
-
-~~~text الناتج (Chrome)
-typed hello     ["Ali = \"hello\"","Mona = \"\""]
-remove first    ["Mona = \"\""]
-~~~
-
-| key | قبل | بعد | React فهمت إيه |
-|---|---|---|---|
-| [[1]] | Ali، hello | (مش موجود) | Ali اتشال، فشالت صفه بالـ hello |
-| [[2]] | Mona، فاضية | Mona | نفس الصف، بنفس الـ state |
-
-مظبوط، لأن الـ key ماشي مع **البيانات** مش مع المكان.
-
-## ٥. من غير [[key]] خالص
+شيله وهتلاقي:
 
 ~~~text الـ Console
 Each child in a list should have a unique "key" prop.
-
-Check the render method of $__btPeople$__bt.
+Check the render method of $__btApp$__bt.
 ~~~
 
-ومن غير key React بتستخدم الترتيب، يعني نفس مشكلة [[key={i}]] بالظبط، بس على الأقل بتحذّرك. [[key={i}]] بيسكّت التحذير ويسيب الـ bug.
+الـ [[key]] اسم ثابت بيميّز العنصر عن **إخواته في نفس القايمة**. وقاعدتين دلوقتي:
+
+- خده **من البيانات**: الـ id اللي جاي من قاعدة البيانات، أو أي حاجة مبتتكررش.
+- مكانه العنصر **اللي راجع من [[map]]** مباشرة. لو بترجّع [[<ServiceCard />]]، يتحط عليه هو، مش على الـ [[<article>]] اللي جواه.
+
+ليه React محتاجاه، وليه رقم الترتيب مينفعش؟ ده الدرس الجاي كله.
+
+### ونوع الـ array في TypeScript
+
+~~~tsx
+type Service = { id: string; name: string; price: number }
+
+function ServiceList({ services }: { services: Service[] }) {
+~~~
+
+[[Service[] ]] معناها «array، وكل عنصر فيها [[Service]]». وجوه الـ [[map]] المحرر بيعرف [[service]] لوحده.
+
+---
+
+## ٢. جزء من القايمة: [[filter]] وبعدها [[map]]
+
+[[filter]] بترجّع array جديدة فيها اللي شرطه [[true]] بس. والاختيار نفسه state:
+
+~~~react 190 دوس على الزراير App.jsx
+import { useState } from 'react'
+
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+
+export default function App() {
+  const [area, setArea] = useState('الكل')
+  const shown = branches.filter(branch => area === 'الكل' || branch.area === area)
+
+  return (
+    <main>
+      {['الكل', 'المعادي', 'سموحة', 'طنطا'].map(name => (
+        <button key={name} onClick={() => setArea(name)}>{name}</button>
+      ))}
+      <ul>
+        {shown.map(branch => <li key={branch.id}>{branch.name}</li>)}
+      </ul>
+      {shown.length === 0 && <p>مفيش فروع في {area} لسه</p>}
+    </main>
+  )
+}
+~~~
+
+- الـ state **كلمة واحدة** ([[area]])، مش القايمة المتفلترة. القايمة بتتحسب منها كل رسمة، فمستحيل تبقى قديمة.
+- الزراير نفسها [[map]] على array من نصوص. النص مبيتكررش، فينفع [[key]].
+- «طنطا» ملهاش فروع، والسطر الأخير بيقولها. من غيره المستخدم هيشوف فراغ.
+
+---
+
+## ٣. القايمة فاضية، ومفيش أي رسالة
+
+**توقّع:** نفس البيانات في القايمتين. ليه واحدة بس ظهرت؟
+
+~~~react 170 لاقي الفرق App.jsx
+const names = ['سلمى', 'كريم', 'هبة']
+
+export default function App() {
+  return (
+    <main>
+      <h3>الأولى</h3>
+      <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+      <h3>التانية</h3>
+      <ul>{names.map(name => { <li key={name}>{name}</li> })}</ul>
+    </main>
+  )
+}
+~~~
+
+السهم وبعده تعبير: القيمة بترجع لوحدها. السهم وبعده [[{]]: ده **جسم دالة**، ولازم تكتب [[return]] بنفسك. التانية رجّعت [[undefined]] تلات مرات، و React مبترسمش [[undefined]]. عشان كده صمت تام.
+
+~~~jsx
+{names.map(name => {
+  const label = name + '، مؤكد'
+  return <li key={name}>{label}</li>
+})}
+~~~
+
+استخدم [[{ }]] لما تحتاج سطر قبل الـ JSX، ومعاها [[return]]. وغير كده القوس [[( )]] زي قسم ١. وفي ملف [[.tsx]] مش هتبقى صامتة: المحرر و [[npm run build]] بيقولوا [[Type 'void[]' is not assignable to type 'ReactNode']]، يعني «الـ map دي مبترجّعش حاجة».
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| عنصر لكل واحد في array | [[{list.map(x => <li key={x.id}>…</li>)}]] |
+| جزء منهم | [[list.filter(x => شرط)]] قبل الـ [[map]] |
+| سطور قبل الـ JSX | [[x => { …; return <li>…</li> }]] |
+| رسالة لو فاضية | [[{list.length === 0 && <p>…</p>}]] |
+| [[key]] | من البيانات، وعلى العنصر اللي راجع من [[map]] |`,
+          lines: [
+            R`شكل الخدمة الواحدة: id واسم وسعر.`,
+            R`بياخد array من الخدمات، مهما كان عددها.`,
+            R`array جديدة فيها اللي سعرها 300 أو أقل.`,
+            R`وصف القايمة اللي هتظهر.`,
+            R`القايمة: عنصر واحد من برّه.`,
+            R`لكل خدمة في [[cheap]] بيرجع [[<li>]]، والقوس [[(]] معناه إنها بترجع لوحدها.`,
+            R`العنصر اللي راجع عليه [[key]] من البيانات.`,
+            R`اسم الخدمة وسعرها من الـ object.`,
+            R`قفلة عنصر الخدمة الواحدة جوه القايمة.`,
+            R`قفلة الـ [[map]]: كل الخدمات بقت عناصر.`,
+            R`قفلة القايمة: كل العناصر جواها.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**من مكتوب لـ [[map]]:** [[DoctorList]] فيه ٣ أسطر مكتوبين بالإيد. خلّيه ياخد prop اسمها [[doctors]] ويرسم اللي فيها، والأب يبعت الـ array الموجودة فوق. (من قسم ١)`,
+              done: R`نفس الشكل، ولو زوّدت دكتور في الـ array بيظهر لوحده، والـ Console فاضي.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+
+function DoctorList() {
+  return (
+    <ul>
+      <li>د. سلمى، أسنان</li>
+      <li>د. كريم، جلدية</li>
+      <li>د. هبة، علاج طبيعي</li>
+    </ul>
+  )
+}
+
+export default function App() {
+  return <DoctorList />
+}`,
+                checks: [
+                  { say: R`التلاتة ظاهرين بالترتيب، وكل واحد جنبه تخصصه`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length === 3 && /سلمى.*أسنان/.test(l[0]) && /كريم.*جلدية/.test(l[1]) && /هبة.*علاج طبيعي/.test(l[2])` },
+                  { say: R`[[DoctorList]] بيرسم أي [[doctors]] يوصلوله: دكتورين تانيين`, run: R`const b = await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. علي', field: 'قلب' }] }); const l = [...b.querySelectorAll('li')].map(x => x.textContent); return l.length === 2 && /نور.*عيون/.test(l[0]) && /علي.*قلب/.test(l[1])` },
+                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. نور', field: 'قلب' }] }); return $$('li').length === 5 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "من غير key", code: R`const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+function DoctorList({ doctors }) {
+  return <ul>{doctors.map(d => <li>{d.name}، {d.field}</li>)}</ul>
+}
+export default function App() { return <DoctorList doctors={doctors} /> }` },
+                  { why: "بتقرا المتغير اللي فوق مش الـ prop", code: R`const list = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+function DoctorList() {
+  return <ul>{list.map(d => <li key={d.id}>{d.name}، {d.field}</li>)}</ul>
+}
+export default function App() { return <DoctorList doctors={list} /> }` },
+                  { why: "الاسم كـ key: دكتورين بنفس الاسم", code: R`const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+function DoctorList({ doctors }) {
+  return <ul>{doctors.map(d => <li key={d.name}>{d.name}، {d.field}</li>)}</ul>
+}
+export default function App() { return <DoctorList doctors={doctors} /> }` }
+                ],
+                also: [R`const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+const Doctor = ({ name, field }) => <li><b>{name}</b> ({field})</li>
+const DoctorList = props => {
+  const rows = []
+  for (const { id, ...rest } of props.doctors) rows.push(<Doctor key={id} {...rest} />)
+  return <ul>{rows}</ul>
+}
+export default function App() { return <DoctorList doctors={doctors} /> }`] },
+              sol: R`~~~react 150 App.jsx
+const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+
+function DoctorList({ doctors }) {
+  return (
+    <ul>
+      {doctors.map(doctor => (
+        <li key={doctor.id}>{doctor.name}، {doctor.field}</li>
+      ))}
+    </ul>
+  )
+}
+
+export default function App() {
+  return <DoctorList doctors={doctors} />
+}
+~~~
+
+- القايمة بتاخد بياناتها من الأب، فتنفع لدكاترة أي فرع.
+- **الغلطة اللي بتستنى:** [[key={doctor.name}]]. شغالة لحد ما يبقى فيه دكتورين بنفس الاسم، وساعتها React بتقول [[Encountered two children with the same key]].` },
+            { lvl: "سريع", t: R`**فين الحجوزات؟** الصفحة بتفتح، والعنوان ظاهر، والقايمة فاضية، والـ Console نضيف. لاقي السبب وصلّحه، من غير ما تشيل سطر [[time]]. (من قسم ٣)`,
+              done: R`تلات سطور، وكل واحد فيه الاسم والوقت.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]
+
+export default function App() {
+  return (
+    <main>
+      <h3>حجوزات النهارده</h3>
+      <ul>
+        {bookings.map(booking => {
+          const time = booking.hour + ':00 مساءً';
+          <li key={booking.id}>{booking.name}، {time}</li>
+        })}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٣ سطور في القايمة`, run: R`return $$('ul li').length === 3` },
+                  { say: R`كل سطر فيه الاسم ووقته`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length === 3 && /سلمى.*5:00/.test(l[0]) && /كريم.*6:00/.test(l[1]) && /هبة.*7:00/.test(l[2])` },
+                  { say: R`والـ Console نضيف`, run: R`return $$('ul li').length === 3 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "return لوحدها في سطر: بترجّع undefined", code: R`const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]
+export default function App() {
+  return <main><ul>{bookings.map(booking => {
+    const time = booking.hour + ':00 مساءً'
+    return
+    <li key={booking.id}>{booking.name}، {time}</li>
+  })}</ul></main>
+}` },
+                  { why: "return راجعة بالاسم بس، والوقت ضاع", code: R`const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]
+export default function App() {
+  return <main><ul>{bookings.map(booking => <li key={booking.id}>{booking.name}</li>)}</ul></main>
+}` }
+                ],
+                also: [R`const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]
+const time = hour => hour + ':00 مساءً'
+export default function App() {
+  return <main><h3>حجوزات النهارده</h3><ul>{bookings.map(({ id, name, hour }) => <li key={id}>{name} <time>{time(hour)}</time></li>)}</ul></main>
+}`] },
+              sol: R`~~~react 170 App.jsx
+const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]
+
+export default function App() {
+  return (
+    <main>
+      <h3>حجوزات النهارده</h3>
+      <ul>
+        {bookings.map(booking => {
+          const time = booking.hour + ':00 مساءً'
+          return <li key={booking.id}>{booking.name}، {time}</li>
+        })}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+- كلمة [[return]] بس. الـ [[<li>]] كانت بتتعمل وتترمي.
+- **غلطة جوه التصليح:** [[return]] في سطر والـ [[<li>]] في السطر اللي بعده. JavaScript بيقفل الجملة بعد [[return]]، ونرجع لنفس الفراغ. يا نفس السطر، يا [[return (]].` },
+            { lvl: "تطبيق", t: R`**فلتر الخدمات:** زوّد زرارين «الكل» و«لحد 300» فوق القايمة. التاني بيعرض اللي سعرها 300 أو أقل بس. وفقرة [[id="count"]] فيها عدد اللي ظاهر. (من قسم ٢)`,
+              done: R`4، وبعد «لحد 300»: 2، وبعد «الكل»: 4 تاني.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]
+
+export default function App() {
+  return (
+    <main>
+      <p id="count">4</p>
+      <ul>
+        {services.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`في الأول: ٤ خدمات، والعدد [[4]]`, run: R`return $$('ul li').length === 4 && text('#count').includes('4')` },
+                  { say: R`«لحد 300»: كشف ومتابعة بس، والعدد [[2]]`, run: R`const b = $$('button').find(x => x.textContent.includes('300')); if (!b) return false; await click(b); const l = $$('ul li').map(x => x.textContent); return l.length === 2 && l[0].includes('كشف') && l[1].includes('متابعة') && text('#count').includes('2')` },
+                  { say: R`«الكل» بيرجّع الأربعة بنفس الترتيب`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)); if (!b('300') || !b('الكل')) return false; await click(b('300')); await click(b('الكل')); const l = $$('ul li').map(x => x.textContent); return l.length === 4 && l[1].includes('تنضيف') && text('#count').includes('4')` }
+                ],
+                bad: [
+                  { why: "القايمة المتفلترة هي الـ state: «الكل» مبيعرفش يرجّع اللي راح", code: R`import { useState } from 'react'
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]
+export default function App() {
+  const [shown, setShown] = useState(services)
+  return <main><button onClick={() => setShown(shown)}>الكل</button><button onClick={() => setShown(shown.filter(s => s.price <= 300))}>لحد 300</button><p id="count">{shown.length}</p><ul>{shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}</ul></main>
+}` },
+                  { why: "أقل من 300 بدل أقل أو يساوي، والعدد من القايمة الأصلية", code: R`import { useState } from 'react'
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]
+export default function App() {
+  const [cheap, setCheap] = useState(false)
+  const shown = services.filter(s => !cheap || s.price < 300)
+  return <main><button onClick={() => setCheap(false)}>الكل</button><button onClick={() => setCheap(true)}>لحد 300</button><p id="count">{services.length}</p><ul>{shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}</ul></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]
+export default function App() {
+  const [max, setMax] = useState(Infinity)
+  const rows = services.filter(s => s.price <= max).map(s => <li key={s.id}>{s.name}: {s.price}</li>)
+  return <main><button onClick={() => setMax(300)}>لحد 300</button><button onClick={() => setMax(Infinity)}>الكل</button><p id="count">{rows.length} خدمات</p><ul>{rows}</ul></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]
+
+export default function App() {
+  const [onlyCheap, setOnlyCheap] = useState(false)
+  const shown = onlyCheap ? services.filter(s => s.price <= 300) : services
+
+  return (
+    <main>
+      <button onClick={() => setOnlyCheap(false)}>الكل</button>{' '}
+      <button onClick={() => setOnlyCheap(true)}>لحد 300</button>
+      <p id="count">{shown.length}</p>
+      <ul>
+        {shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+- الـ state إجابة سؤال واحد: «الفلتر شغال؟». [[shown]] والعدد بيتحسبوا.
+- **الغلطة الشائعة:** تحط القايمة المتفلترة في الـ state. أول فلتر بيرمي الباقي، و«الكل» ميلاقيش منين يرجّعهم.` },
+            { lvl: "تطبيق", t: R`**قايمة جوه قايمة:** كل فرع ليه خدماته. ارسم لكل فرع [[<section>]] فيها اسمه في [[<h3>]]، وتحته [[<ul>]] بخدماته. والفرع اللي من غير خدمات يكتب «الخدمات قريب» بدل القايمة. (من قسم ١ و ٢)`,
+              done: R`٣ أقسام، والـ Console فاضي، ومفيش [[<ul>]] فاضية.`,
+              work: { react: true, h: 300, file: "App.jsx",
+                start: R`const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]
+
+export default function App() {
+  return <main></main>
+}`,
+                checks: [
+                  { say: R`٣ أقسام بأسامي الفروع`, run: R`return $$('main section h3').map(x => x.textContent.trim()).join('|') === 'عيادة النخيل|صالون ورد|مركز خطوة'` },
+                  { say: R`خدمات كل فرع جوه قسمه`, run: R`const s = $$('main section'); return s.length === 3 && s[0].querySelectorAll('li').length === 2 && [...s[1].querySelectorAll('li')].map(x => x.textContent.trim()).join('|') === 'قص|صبغة|سشوار'` },
+                  { say: R`«مركز خطوة»: «الخدمات قريب» ومن غير [[<ul>]]، والباقي من غير الجملة`, run: R`const s = $$('main section'); return s.length === 3 && s[2].textContent.includes('الخدمات قريب') && !s[2].querySelector('ul') && !s[0].textContent.includes('قريب')` },
+                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`return $$('main li').length === 5 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "key للفروع، ومفيش للخدمات", code: R`const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]
+export default function App() {
+  return <main>{branches.map(b => <section key={b.id}><h3>{b.name}</h3>{b.services.length > 0 ? <ul>{b.services.map(s => <li>{s}</li>)}</ul> : <p>الخدمات قريب</p>}</section>)}</main>
+}` },
+                  { why: "b.services && : الـ array الفاضية «آه»", code: R`const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]
+export default function App() {
+  return <main>{branches.map(b => <section key={b.id}><h3>{b.name}</h3>{b.services ? <ul>{b.services.map(s => <li key={s}>{s}</li>)}</ul> : <p>الخدمات قريب</p>}</section>)}</main>
+}` }
+                ],
+                also: [R`const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]
+function Branch({ name, services }) {
+  if (services.length === 0) return <section><h3>{name}</h3>الخدمات قريب</section>
+  return <section><h3>{name}</h3><ul>{services.map(s => <li key={s}>{s}</li>)}</ul></section>
+}
+export default function App() {
+  return <main>{branches.map(({ id, ...branch }) => <Branch key={id} {...branch} />)}</main>
+}`] },
+              sol: R`~~~react 300 App.jsx
+const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]
+
+function Branch({ name, services }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      {services.length === 0
+        ? <p>الخدمات قريب</p>
+        : <ul>{services.map(service => <li key={service}>{service}</li>)}</ul>}
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      {branches.map(branch => (
+        <Branch key={branch.id} name={branch.name} services={branch.services} />
+      ))}
+    </main>
+  )
+}
+~~~
+
+- [[Branch]] لوحده عشان متبقاش [[map]] جوه [[map]] جوه شرط في مكان واحد.
+- كل قايمة ليها مفاتيحها: لو «كشف» في فرعين مفيش مشكلة، الـ key فريد بين **إخواته** بس.
+- هنا أسامي الخدمات مبتتكررش جوه الفرع، فالنص نفسه نفع [[key]].` },
+            { lvl: "تحدي", t: R`**بحث:** خانة بتفلتر الفروع بالاسم **أو** المنطقة وانت بتكتب. المسافات في الأول والآخر متأثرش. لو مفيش نتيجة: «مفيش فرع اسمه» وبعدها اللي اتكتب. (من قسم ٢)`,
+              done: R`«ورد» بترجّع صالون ورد، و«المعادي» بترجّع اتنين، و«طنطا» الرسالة، والخانة الفاضية الكل.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  return (
+    <main>
+      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="اسم أو منطقة" />
+      <ul>
+        {branches.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بالاسم: «ورد» بترجّع واحد`, run: R`await type('input', 'ورد'); const l = $$('ul li').map(x => x.textContent); return l.length === 1 && l[0].includes('صالون ورد')` },
+                  { say: R`بالمنطقة: «المعادي» بترجّع اتنين`, run: R`await type('input', 'المعادي'); return $$('ul li').length === 2` },
+                  { say: R`مسافات حوالين الكلمة متأثرش، والخانة الفاضية بترجّع الكل`, run: R`await type('input', '  ورد  '); if ($$('ul li').length !== 1) return false; await type('input', ''); return $$('ul li').length === 3` },
+                  { say: R`مفيش نتيجة: الرسالة وفيها اللي اتكتب، والرسالة مش ظاهرة غير كده`, run: R`if (/مفيش فرع/.test(text())) return false; await type('input', 'طنطا'); return $$('ul li').length === 0 && /مفيش فرع اسمه.*طنطا/.test(text())` }
+                ],
+                bad: [
+                  { why: "الاسم بس", code: R`import { useState } from 'react'
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+export default function App() {
+  const [query, setQuery] = useState('')
+  const shown = branches.filter(b => b.name.includes(query.trim()))
+  return <main><input value={query} onChange={e => setQuery(e.target.value)} /><ul>{shown.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}</ul>{shown.length === 0 && <p>مفيش فرع اسمه {query}</p>}</main>
+}` },
+                  { why: "trim على الـ state نفسها: بس المقارنة بـ ===", code: R`import { useState } from 'react'
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+export default function App() {
+  const [query, setQuery] = useState('')
+  const q = query.trim()
+  const shown = q ? branches.filter(b => b.name === q || b.area === q) : branches
+  return <main><input value={query} onChange={e => setQuery(e.target.value)} /><ul>{shown.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}</ul>{shown.length === 0 && <p>مفيش فرع اسمه {q}</p>}</main>
+}` },
+                  { why: "من غير trim", code: R`import { useState } from 'react'
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+export default function App() {
+  const [query, setQuery] = useState('')
+  const shown = branches.filter(b => (b.name + ' ' + b.area).includes(query))
+  return <main><input value={query} onChange={e => setQuery(e.target.value)} /><ul>{shown.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}</ul>{shown.length === 0 && <p>مفيش فرع اسمه {query}</p>}</main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+export default function App() {
+  const [query, setQuery] = useState('')
+  const q = query.trim()
+  const rows = branches.filter(b => [b.name, b.area].some(t => t.includes(q)))
+  if (rows.length === 0) return <main><input value={query} onChange={e => setQuery(e.target.value)} /><p>مفيش فرع اسمه «{q}»</p></main>
+  return <main><input value={query} onChange={e => setQuery(e.target.value)} /><ul>{rows.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}</ul></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const q = query.trim()
+  const shown = branches.filter(b => b.name.includes(q) || b.area.includes(q))
+
+  return (
+    <main>
+      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="اسم أو منطقة" />
+      <ul>
+        {shown.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}
+      </ul>
+      {shown.length === 0 && <p>مفيش فرع اسمه {q}</p>}
+    </main>
+  )
+}
+~~~
+
+- [[includes('')]] بترجّع [[true]] لأي نص، فالخانة الفاضية بتعرض الكل من غير شرط زيادة.
+- الـ [[trim]] على نسخة ([[q]])، مش على الـ state. لو عملتها جوه [[setQuery]]، المستخدم مش هيعرف يكتب مسافة بين كلمتين.` }
+          ],
+          sol: R`من غير [[key]]: [[Each child in a list should have a unique "key" prop.]] والقايمة ظاهرة عادي.
+
+ومع [[key="x"]] للكل: [[Encountered two children with the same key, $__btx$__bt.]] وتحتها إن العناصر ممكن تتكرر أو تختفي. يعني أي قيمة مش كفاية: لازم **مختلفة** لكل أخ، و**ثابتة** لنفس العنصر.`,
+          ref: [{ t: "React: Rendering Lists", url: "https://react.dev/learn/rendering-lists" }]
+        },
+        {
+          cmd: "key",
+          title: "ليه كل عنصر في list محتاج مفتاح ثابت",
+          learn: R`تشوف كلام المستخدم بينط لصف غلط، وتفهم React بتعرف «ده نفس الصف» إزاي، وتختار [[key]] سليم من أول مرة، وتستخدم [[<Fragment key>]] لما العنصر بيطلّع كذا حاجة.`,
+          out: R`طابور تقدر تضيف في أوله وتشيل من نصه، وملحوظة كل واحد بتفضل جنبه.`,
+          pre: [{ to: "react/map في JSX", why: R`القايمة وتحذير الـ [[key]]` }, { to: "react/useState", why: R`كل نسخة على الشاشة ليها ذاكرتها` }, { to: "react/children", why: R`الـ Fragment` }],
+          desc: R`القايمة بتتغير: حد بيتضاف في الأول، وحد بيتشال من النص. الـ [[key]] هو اللي بيقول لـ React مين هو مين بين رسمة والتانية. لو الـ key رقم الترتيب، كل واحد بياخد اسم جاره أول ما الطابور يتحرك، والكلام المكتوب بيروح للشخص الغلط.`,
+          example: R`import { useState } from 'react'
+
+export default function Queue() {
+  const [people, setPeople] = useState([{ id: 'a1', name: 'سلمى' }, { id: 'a2', name: 'كريم' }])
+
+  function handleUrgent() {
+    setPeople([{ id: crypto.randomUUID(), name: 'حالة مستعجلة' }, ...people])
+  }
+
+  return (
+    <main>
+      <button onClick={handleUrgent}>ضيف في الأول</button>
+      <ul>{people.map((p) => <li key={p.id}>{p.name}: <input /></li>)}</ul>
+    </main>
+  )
+}`,
+          try: R`في صندوق المشكلة: غيّر [[key={index}]] لـ [[key={person.id}]] وعيد نفس الخطوات. بعدين جرّب [[key={Math.random()}]] واكتب في خانة ودوس «ضيف في الأول».`,
+          flag: "script",
+          deep: {
+            why: R`الـ [[<input>]] في الصفحة فيه كلام و focus ومكان المؤشر، والـ component فيه state. لو React غلطت في «ده نفس الصف»، كل ده بيروح لحد تاني. والمستخدم بيشوفها «البيانات اتلخبطت»، ومفيش ولا سطر أحمر.`,
+            how: R`بعد كل رسمة React بتقارن أولاد الـ [[<ul>]] القدام بالجداد. اللي ليه نفس الـ [[key]] ونفس النوع بتعتبره هو هو: بتسيب عنصره وذاكرته وتحدّث الـ props. اللي مفتاحه اختفى بتشيله، والمفتاح الجديد بتعمله من الأول. ومن غير key بتقارن بالترتيب.`,
+            when: R`أي حاجة راجعة من [[map]]. رقم الترتيب مقبول لو القايمة ثابتة: مبيتضافش في نصها ولا بيتشال ولا بتترتب.`,
+            mistakes: R`[[key={index}]] عشان التحذير يسكت: بيسكت والمشكلة فاضلة (المشكلة فوق). و key بيتعمل وقت الرسم (قسم ٢). وتقرا [[key]] جوه الـ component (قسم ٤). وتحط الـ key جوه، والعنصر اللي راجع من [[map]] من غيره.`
+          },
+          teach: R`## المشكلة: الملحوظة راحت لحد تاني
+
+موظف الاستقبال بيكتب ملحوظة جنب كل واحد. اكتب «عنده حساسية» جنب **سلمى**، ودوس «ضيف في الأول»:
+
+~~~react 190 اكتب جنب سلمى، وبعدين دوس App.jsx
+import { useState } from 'react'
+
+const first = [
+  { id: 'a1', name: 'سلمى' },
+  { id: 'a2', name: 'كريم' },
+]
+
+export default function App() {
+  const [people, setPeople] = useState(first)
+
+  function handleUrgent() {
+    setPeople([{ id: crypto.randomUUID(), name: 'حالة مستعجلة' }, ...people])
+  }
+
+  return (
+    <main>
+      <button onClick={handleUrgent}>ضيف في الأول</button>
+      <ul>
+        {people.map((person, index) => (
+          <li key={index}>{person.name}: <input /></li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+«عنده حساسية» بقت جنب **الحالة المستعجلة**، وسلمى خانتها فاضية. مفيش error ولا تحذير، لأن فيه [[key]] فعلًا. بس غلط.
+
+---
+
+## ١. React بتعرف «نفس الصف» من الـ [[key]]
+
+بعد الضغطة React معاها قايمتين، القديمة والجديدة، وبتطابقهم **بالمفتاح**:
+
+| key | قبل | بعد | React فهمت |
+|---|---|---|---|
+| [[0]] | سلمى + الملحوظة | حالة مستعجلة | «نفس الصف»، غيّرت الاسم وسابت الخانة |
+| [[1]] | كريم | سلمى | «نفس الصف»، غيّرت الاسم |
+| [[2]] | | كريم | صف جديد، بخانة فاضية |
+
+الاسم بيتغير لأنه جاي من بياناتك. والخانة فاضلة مكانها لأن React فاكراه نفس العنصر. وبـ [[key={person.id}]]:
+
+| key | قبل | بعد | React فهمت |
+|---|---|---|---|
+| جديد | | حالة مستعجلة | صف جديد في الأول |
+| [[a1]] | سلمى + الملحوظة | سلمى | نفس الصف، نقلته بخانته |
+| [[a2]] | كريم | كريم | نفس الصف |
+
+زي ملفات على المكتب: لو بتناديهم «الأول» و«التاني»، أول ما تشيل واحد الأسامي كلها بتتغير. الاسم المكتوب على الملف بيفضل.
+
+ومن غير [[key]] خالص React بتستخدم الترتيب، يعني نفس الغلطة، بس مع تحذير. [[key={index}]] بيشيل التحذير بس.
+
+---
+
+## ٢. تجيب الـ [[key]] منين؟
+
+- **بيانات من السيرفر:** الـ id بتاع قاعدة البيانات.
+- **بيانات بيعملها المستخدم:** اعمل id **لحظة الإضافة**، جوه دالة الضغطة: [[crypto.randomUUID()]] زي فوق (محتاجة https أو localhost)، أو عداد بيزيد.
+
+وقاعدتين: **فريد بين إخواته** (قايمة تانية عادي تستخدم نفس المفاتيح)، و**ميتغيرش**.
+
+### متعملهوش وقت الرسم
+
+~~~react 160 اكتب في خانة، وبعدين دوس App.jsx
+import { useState } from 'react'
+
+const people = [{ id: 'a1', name: 'سلمى' }, { id: 'a2', name: 'كريم' }]
+
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  return (
+    <main>
+      <button onClick={() => setClicks(clicks + 1)}>أي رسمة: {clicks}</button>
+      <ul>
+        {people.map(person => <li key={Math.random()}>{person.name}: <input /></li>)}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+الكلام بيختفي مع أي رسمة، حتى لو القايمة متغيرتش: كل المفاتيح جديدة، فـ React شالت الصفوف كلها وعملت غيرها. ESLint بيمسك [[Math.random()]] هنا ([[Cannot call impure function during render]]). ومسكش [[crypto.randomUUID()]] في نفس المكان لما جربناها، فمتعتمدش عليه.
+
+---
+
+## ٣. عنصر واحد بيطلّع كذا حاجة: [[<Fragment key>]]
+
+كل خدمة عايزة عنوان وفقرة جنب بعض. [[<>…</>]] بيلمهم، بس **مبيقبلش** [[key]]. اكتب الاسم الكامل:
+
+~~~react 210 App.jsx
+import { Fragment } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', about: 'فحص كامل وخطة علاج.' },
+  { id: 'clean', name: 'تنضيف', about: 'جير وتلميع في جلسة.' },
+]
+
+export default function App() {
+  return (
+    <dl>
+      {services.map(service => (
+        <Fragment key={service.id}>
+          <dt>{service.name}</dt>
+          <dd>{service.about}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  )
+}
+~~~
+
+### اللي وصل للصفحة
+
+~~~text الـ DOM
+<dl><dt>كشف</dt><dd>فحص كامل وخطة علاج.</dd><dt>تنضيف</dt><dd>جير وتلميع في جلسة.</dd></dl>
+~~~
+
+قايمة مفرودة: الـ Fragment مسابش أثر. لو لفّيتهم في [[<div>]] الـ key كان هيشتغل عليه، بس بيبقى فيه عنصر زيادة، ومع صفوف جدول أو grid بيبوّظ الترتيب.
+
+---
+
+## ٤. [[key]] مبتوصلش للـ component
+
+~~~react 120 الاسم ظاهر، والرقم لأ App.jsx
+function Row({ key, name }) {
+  return <li>{key}: {name}</li>
+}
+
+export default function App() {
+  return <ul><Row key="a1" name="سلمى" /></ul>
+}
+~~~
+
+~~~text الـ Console
+Row: $__btkey$__bt is not a prop. Trying to access it will result in $__btundefined$__bt being returned. If you need to access the same value within the child component, you should pass it as a different prop.
+~~~
+
+React بتاخدها لنفسها. محتاج نفس القيمة جوه؟ ابعتها مرتين، وتكرارها مش غلطة: واحدة لـ React وواحدة ليك.
+
+~~~jsx
+<Row key={person.id} id={person.id} name={person.name} />
+~~~
+
+(صفحة التحذير في وثائق React بتقول إن [[ref]] زيها. ده كان قبل React 19: دلوقتي [[ref]] prop عادية وبتوصل، وجربناها على 19.3.1.)
 
 ---
 
@@ -4079,28 +4781,430 @@ Check the render method of $__btPeople$__bt.
 
 | الـ key | النتيجة |
 |---|---|
-| [[p.id]] (من البيانات) | صح دايمًا |
-| [[i]] (الترتيب) | الـ state بتتنقل لعنصر تاني لو حصل مسح أو ترتيب أو إضافة في النص |
-| [[Math.random()]] جوه الـ map | key جديد كل render: كل صف بيتشال ويتعمل من الأول ويفقد الـ state والـ focus |
-| مفيش | تحذير، ونفس سلوك الترتيب |`,
+| [[person.id]] | الصف بيتنقل بكلامه وذاكرته |
+| [[index]] | سليم لقايمة ثابتة. غير كده الكلام بيروح للصف الغلط |
+| [[Math.random()]] في الـ [[map]] | كل رسمة صفوف جديدة، والكلام والـ focus بيضيعوا |
+| مفيش | زي [[index]]، ومعاه تحذير |
+| [[<Fragment key={id}>]] | كذا عنصر لكل واحد من غير عنصر زيادة |`,
           lines: [
-            R`صف في القايمة: بيعرض اسم وخانة ملاحظة. React هتعمل نسخة من [[Row]] لكل شخص.`,
-            R`كل نسخة من [[Row]] ليها state خاصة بيها: الملاحظة اللي اتكتبت فيها. React بتربط الـ state دي بالـ [[key]] بتاع الصف ومكانه، مش بالاسم اللي جواه.`,
-            R`الصف بيعرض الاسم، وجنبه خانة controlled قيمتها من [[note]]. هنا هيبان الـ bug: الاسم جاي من الـ props، بس الملاحظة جاية من الـ state.`,
-            R`قفلة [[Row]].`,
-            R`القايمة الأب اللي ماسكة الناس.`,
-            R`شخصين، كل واحد ليه [[id]] ثابت جاي مع البيانات، وده اللي المفروض يبقى الـ key.`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`Fragment عشان نرجّع الزرار والـ [[ul]] جنب بعض من غير عنصر زيادة.`,
-            R`الزرار بيشيل أول شخص: [[slice(1)]] بترجع array جديدة من التاني لآخرها من غير ما تغيّر القديمة، فـ React تعيد الرسم.`,
-            R`الغلطة: الـ key هو رقم الترتيب. بعد مسح Ali، بقت Mona في المكان 0، فـ React شايفة [[key=0]] لسه موجود وبتدّيه state الصف القديم: اسم Mona بيظهر جنب الملاحظة اللي اتكتبت لـ Ali. الحل [[key={p.id}]].`,
-            R`قفلة الـ Fragment: كل اللي جواه اترسم من غير عنصر زيادة.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[People]].`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`الـ component اللي ماسك الطابور.`,
+            R`كل شخص ليه [[id]] ثابت من أول ما اتضاف.`,
+            R`دالة الضغطة: هنا مكان عمل الـ id، مش وقت الرسم.`,
+            R`array جديدة: المستعجل الأول، وبعده كل اللي كانوا.`,
+            R`قفلة الدالة.`,
+            R`وصف الطابور بعد كل تغيير.`,
+            R`عنصر واحد بيلم الزرار والقايمة.`,
+            R`الضغطة بتزوّد واحد في الأول.`,
+            R`المفتاح من بيانات الشخص، فخانته بتمشي معاه.`,
+            R`قفلة [[<main>]]: الزرار والقايمة جواه.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
           ],
-          sol: R`بـ [[key={i}]]: بعد Remove first هتلاقي «Mona» ومعاها «hello». React شافت إن اللي اتشال هو key [[1]] (آخر واحد)، و key [[0]] لسه موجود، فخلّت الـ state بتاع أول Row (اللي فيه hello) وغيّرت الـ name بس لـ Mona.
+          practice: [
+            { lvl: "سريع", t: R`**الشخص الغلط:** اكتب ملحوظة جنب «كريم» ودوس «خلّص الأول». الملحوظة راحت لهبة. صلّحها. (من «المشكلة» وقسم ١)`,
+              done: R`بعد ما سلمى تمشي، ملحوظة كريم لسه جنب كريم.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
 
-بـ [[key={p.id}]]: «Mona» والخانة فاضية، لأن React عرفت إن Row بتاع id 1 هو اللي اتمسح بالـ state بتاعته. القاعدة: الـ key لازم يتبع البيانات مش المكان. الـ index مقبول بس لو الـ list عمرها ما هتترتب أو يتشال منها أو يتضاف في نصها.`
+const first = [
+  { id: 'a1', name: 'سلمى' },
+  { id: 'a2', name: 'كريم' },
+  { id: 'a3', name: 'هبة' },
+]
+
+export default function App() {
+  const [people, setPeople] = useState(first)
+  return (
+    <main>
+      <button onClick={() => setPeople(people.slice(1))}>خلّص الأول</button>
+      <ul>
+        {people.map((person, index) => (
+          <li key={index}>{person.name}: <input /></li>
+        ))}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بعد ما الأول يمشي، ملحوظة كريم جنبه`, run: R`await type($$('li input')[1], 'أشعة'); await click('button'); const l = $$('li'); return l.length === 2 && l[0].textContent.includes('كريم') && l[0].querySelector('input').value === 'أشعة' && l[1].querySelector('input').value === ''` },
+                  { say: R`ومع ملحوظتين: كل واحدة بتفضل عند صاحبها`, run: R`await type($$('li input')[1], 'أشعة'); await type($$('li input')[2], 'متابعة'); await click('button'); const l = $$('li').map(x => x.textContent + x.querySelector('input').value); return l.length === 2 && /كريم.*أشعة/.test(l[0]) && /هبة.*متابعة/.test(l[1])` },
+                  { say: R`الـ Console نضيف`, run: R`await click('button'); return $$('li').length === 2 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الـ key اتشال: نفس المشكلة ومعاها تحذير", code: R`import { useState } from 'react'
+const first = [{ id: 'a1', name: 'سلمى' }, { id: 'a2', name: 'كريم' }, { id: 'a3', name: 'هبة' }]
+export default function App() {
+  const [people, setPeople] = useState(first)
+  return <main><button onClick={() => setPeople(people.slice(1))}>خلّص الأول</button><ul>{people.map(person => <li>{person.name}: <input /></li>)}</ul></main>
+}` },
+                  { why: "الترتيب متخبّي في نص: person-0 و person-1", code: R`import { useState } from 'react'
+const first = [{ id: 'a1', name: 'سلمى' }, { id: 'a2', name: 'كريم' }, { id: 'a3', name: 'هبة' }]
+export default function App() {
+  const [people, setPeople] = useState(first)
+  return <main><button onClick={() => setPeople(people.slice(1))}>خلّص الأول</button><ul>{people.map((person, i) => <li key={'person-' + i}>{person.name}: <input /></li>)}</ul></main>
+}` },
+                  { why: "Math.random: الملحوظات كلها بتضيع", code: R`import { useState } from 'react'
+const first = [{ id: 'a1', name: 'سلمى' }, { id: 'a2', name: 'كريم' }, { id: 'a3', name: 'هبة' }]
+export default function App() {
+  const [people, setPeople] = useState(first)
+  return <main><button onClick={() => setPeople(people.slice(1))}>خلّص الأول</button><ul>{people.map(person => <li key={Math.random()}>{person.name}: <input /></li>)}</ul></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const first = [{ id: 'a1', name: 'سلمى' }, { id: 'a2', name: 'كريم' }, { id: 'a3', name: 'هبة' }]
+const Person = ({ name }) => <li>{name}: <input /></li>
+export default function App() {
+  const [gone, setGone] = useState(0)
+  return <main><button onClick={() => setGone(gone + 1)}>خلّص الأول</button><ul>{first.filter((p, i) => i >= gone).map(({ id, name }) => <Person key={'q' + id} name={name} />)}</ul></main>
+}`] },
+              sol: R`~~~react 190 App.jsx
+import { useState } from 'react'
+
+const first = [
+  { id: 'a1', name: 'سلمى' },
+  { id: 'a2', name: 'كريم' },
+  { id: 'a3', name: 'هبة' },
+]
+
+export default function App() {
+  const [people, setPeople] = useState(first)
+  return (
+    <main>
+      <button onClick={() => setPeople(people.slice(1))}>خلّص الأول</button>
+      <ul>
+        {people.map(person => (
+          <li key={person.id}>{person.name}: <input /></li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+- قبل: المفاتيح 0 و 1 و 2 بقت 0 و 1، فـ React شالت **آخر** صف مش الأول.
+- بعد: [[a1]] اختفى، فصفه هو اللي اتشال بخانته.
+- **الغلطة المتخبّية:** [[key={'person-' + index}]]. نص، وفريد، ولسه هو الترتيب.` },
+            { lvl: "تطبيق", t: R`**id من غير تكرار:** الإضافة بتستخدم طول القايمة كـ id. ضيف اسمين، والغي الأول، وضيف تالت، وبص على الـ Console. صلّح عمل الـ id بس. (من قسم ٢)`,
+              done: R`مهما ضفت ولغيت، مفيش مفتاحين زي بعض.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [list, setList] = useState([])
+  const [name, setName] = useState('')
+
+  function handleAdd() {
+    setList([...list, { id: list.length, name }])
+    setName('')
+  }
+
+  return (
+    <main>
+      <input id="name" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="add" onClick={handleAdd}>ضيف</button>
+      <ul>
+        {list.map(p => (
+          <li key={p.id}>
+            {p.name}{' '}
+            <button onClick={() => setList(list.filter(x => x.id !== p.id))}>الغي</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الإضافة شغالة: اسمين بالترتيب`, run: R`await type('#name', 'سلمى'); await click('#add'); await type('#name', 'كريم'); await click('#add'); const l = $$('li').map(x => x.textContent); return l.length === 2 && l[0].includes('سلمى') && l[1].includes('كريم')` },
+                  { say: R`ضيف اتنين، والغي الأول، وضيف تالت: الـ Console نضيف`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('كريم'); await click($$('li button')[0]); await add('هبة'); return $$('li').length === 2 && logs('error').length === 0` },
+                  { say: R`وبعدها إلغاء «كريم» بيشيل كريم بس`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('كريم'); await click($$('li button')[0]); await add('هبة'); await click($$('li button')[0]); return $$('li').length === 1 && $$('li')[0].textContent.includes('هبة')` },
+                  { say: R`واتنين بنفس الاسم عادي`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('سلمى'); await click($$('li button')[0]); return $$('li').length === 1 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الاسم كـ id: اتنين سلمى بيتشالوا مع بعض", code: R`import { useState } from 'react'
+export default function App() {
+  const [list, setList] = useState([])
+  const [name, setName] = useState('')
+  function handleAdd() { setList([...list, { id: name, name }]); setName('') }
+  return <main><input id="name" value={name} onChange={e => setName(e.target.value)} /><button id="add" onClick={handleAdd}>ضيف</button><ul>{list.map(p => <li key={p.id}>{p.name} <button onClick={() => setList(list.filter(x => x.id !== p.id))}>الغي</button></li>)}</ul></main>
+}` },
+                  { why: "التحذير سكت بـ index، والـ id لسه متكرر فالإلغاء بيشيل اتنين", code: R`import { useState } from 'react'
+export default function App() {
+  const [list, setList] = useState([])
+  const [name, setName] = useState('')
+  function handleAdd() { setList([...list, { id: list.length, name }]); setName('') }
+  return <main><input id="name" value={name} onChange={e => setName(e.target.value)} /><button id="add" onClick={handleAdd}>ضيف</button><ul>{list.map((p, i) => <li key={i}>{p.name} <button onClick={() => setList(list.filter(x => x.id !== p.id))}>الغي</button></li>)}</ul></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [list, setList] = useState([])
+  const [nextId, setNextId] = useState(1)
+  const [name, setName] = useState('')
+  function handleAdd() { setList([...list, { id: nextId, name }]); setNextId(nextId + 1); setName('') }
+  return <main><input id="name" value={name} onChange={e => setName(e.target.value)} /><button id="add" onClick={handleAdd}>ضيف</button><ul>{list.map(p => <li key={p.id}>{p.name} <button onClick={() => setList(list.filter(x => x.id !== p.id))}>الغي</button></li>)}</ul></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [list, setList] = useState([])
+  const [name, setName] = useState('')
+
+  function handleAdd() {
+    setList([...list, { id: crypto.randomUUID(), name }])
+    setName('')
+  }
+
+  return (
+    <main>
+      <input id="name" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="add" onClick={handleAdd}>ضيف</button>
+      <ul>
+        {list.map(p => (
+          <li key={p.id}>
+            {p.name}{' '}
+            <button onClick={() => setList(list.filter(x => x.id !== p.id))}>الغي</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+- اتنين (0 و 1)، واتشال 0، فالطول بقى 1، والتالت خد id 1 **تاني**. الإلغاء بعدها كان بيشيل الاتنين.
+- الـ id هنا مش عشان React بس: الإلغاء نفسه بيدوّر بيه.
+- [[Date.now()]] بتشتغل بالإيد، وبتتكرر لو اتنين اتضافوا في نفس الملّي ثانية.` },
+            { lvl: "تطبيق", t: R`**صفين لكل حجز:** جدول، وكل حجز ليه صف فيه الاسم والوقت، وتحته صف فيه خلية واحدة بعرض العمودين ([[colSpan={2}]]) فيها الملحوظة. ارسمهم من [[bookings]] من غير تحذير ومن غير عنصر زيادة. (من قسم ٣)`,
+              done: R`٤ صفوف جوه [[<tbody>]] على طول، والـ Console فاضي.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]
+
+export default function App() {
+  return (
+    <table>
+      <tbody>
+      </tbody>
+    </table>
+  )
+}`,
+                checks: [
+                  { say: R`٤ صفوف، وكلهم أولاد [[<tbody>]] على طول`, run: R`const t = $('tbody'); return !!t && t.children.length === 4 && [...t.children].every(x => x.tagName === 'TR')` },
+                  { say: R`صف الاسم والوقت، وبعده صف الملحوظة`, run: R`const r = $$('tbody > tr').map(x => x.textContent); return r.length === 4 && /سلمى.*5:00/.test(r[0]) && r[1].includes('حساسية') && /كريم.*5:20/.test(r[2]) && r[3].includes('أول زيارة')` },
+                  { say: R`خلية الملحوظة بعرض العمودين`, run: R`const c = $$('tbody > tr')[1]?.children; return !!c && c.length === 1 && c[0].colSpan === 2` },
+                  { say: R`الـ Console نضيف`, run: R`return $$('tbody tr').length === 4 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "<> من غير key", code: R`const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]
+export default function App() {
+  return <table><tbody>{bookings.map(b => <><tr key={b.id}><td>{b.name}</td><td>{b.time}</td></tr><tr><td colSpan={2}>{b.note}</td></tr></>)}</tbody></table>
+}` },
+                  { why: "div بـ key جوه الجدول", code: R`const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]
+export default function App() {
+  return <table><tbody>{bookings.map(b => <div key={b.id}><tr><td>{b.name}</td><td>{b.time}</td></tr><tr><td colSpan={2}>{b.note}</td></tr></div>)}</tbody></table>
+}` }
+                ],
+                also: [R`import * as React from 'react'
+const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]
+function BookingRows({ name, time, note }) {
+  return <><tr><th>{name}</th><td>{time}</td></tr><tr><td colSpan="2">{note}</td></tr></>
+}
+export default function App() {
+  return <table><tbody>{bookings.map(({ id, ...b }) => <BookingRows key={id} {...b} />)}</tbody></table>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { Fragment } from 'react'
+
+const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]
+
+export default function App() {
+  return (
+    <table>
+      <tbody>
+        {bookings.map(b => (
+          <Fragment key={b.id}>
+            <tr><td>{b.name}</td><td>{b.time}</td></tr>
+            <tr><td colSpan={2}>{b.note}</td></tr>
+          </Fragment>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+~~~
+
+- الـ key على العنصر **اللي راجع من [[map]]**: الـ Fragment. لو حطيته على أول [[<tr>]] جواه، التحذير لسه موجود.
+- حل تاني حلو: component اسمه [[BookingRows]] بيرجّع [[<>]] عادية، والـ key على [[<BookingRows key={b.id} />]].` },
+            { lvl: "تطبيق", t: R`**[[Steps]] بترقّم:** في درس «children» الأب كان بيكتب كل [[<li>]]. دلوقتي [[Steps]] ياخد [[items]] (array نصوص) ويرسمهم بنفسه، وكل خطوة قبلها رقمها من 1 في [[<b>]]. ولو [[items]] فاضية ميرسمش حاجة. (من قسم ١ و ٢)`,
+              done: R`«1» و«2» و«3» قبل الخطوات، وخطوة واحدة شغالة زي التلاتة.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`function Steps({ items }) {
+  return <ul></ul>
+}
+
+export default function App() {
+  return <Steps items={['اختار الفرع', 'خد رقمك', 'انزل لما يقرب']} />
+}`,
+                checks: [
+                  { say: R`٣ خطوات بالترتيب`, run: R`const l = $$('li').map(x => x.textContent); return l.length === 3 && l[0].includes('اختار الفرع') && l[2].includes('انزل لما يقرب')` },
+                  { say: R`والأرقام 1 و 2 و 3 في [[<b>]]`, run: R`return $$('li b').map(x => x.textContent.replace(/\D/g, '')).join() === '1,2,3'` },
+                  { say: R`خطوة واحدة بس: بتترسم برقم 1`, run: R`const s = await render('Steps', { items: ['اتصل بينا'] }); const l = s.querySelectorAll('li'); return l.length === 1 && l[0].textContent.includes('اتصل بينا') && l[0].querySelector('b')?.textContent.replace(/\D/g, '') === '1'` },
+                  { say: R`array فاضية: مفيش قايمة خالص`, run: R`const s = await render('Steps', { items: [] }); return $$('li').length === 3 && !s.querySelector('ul, ol') && s.textContent.trim() === ''` },
+                  { say: R`الـ Console نضيف`, run: R`return $$('li').length === 3 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الترقيم من صفر، والفاضية بتسيب ul", code: R`function Steps({ items }) {
+  return <ul>{items.map((item, i) => <li key={item}><b>{i}</b> {item}</li>)}</ul>
+}
+export default function App() { return <Steps items={['اختار الفرع', 'خد رقمك', 'انزل لما يقرب']} /> }` },
+                  { why: "items.length && : الفاضية بتطلّع 0", code: R`function Steps({ items }) {
+  return items.length && <ul>{items.map((item, i) => <li key={item}><b>{i + 1}</b> {item}</li>)}</ul>
+}
+export default function App() { return <Steps items={['اختار الفرع', 'خد رقمك', 'انزل لما يقرب']} /> }` }
+                ],
+                also: [R`const Steps = ({ items = [] }) => {
+  if (!items.length) return null
+  let n = 0
+  const rows = []
+  for (const item of items) {
+    n += 1
+    rows.push(<li key={n}><b>{n}.</b> {item}</li>)
+  }
+  return <ol style={{ listStyle: 'none' }}>{rows}</ol>
+}
+export default function App() { return <Steps items={['اختار الفرع', 'خد رقمك', 'انزل لما يقرب']} /> }`] },
+              sol: R`~~~react 160 App.jsx
+function Steps({ items }) {
+  if (items.length === 0) return null
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={item}><b>{index + 1}</b> {item}</li>
+      ))}
+    </ul>
+  )
+}
+
+export default function App() {
+  return <Steps items={['اختار الفرع', 'خد رقمك', 'انزل لما يقرب']} />
+}
+~~~
+
+- [[items]] array حقيقية انت باعتها، فـ [[map]] آمنة مع خطوة واحدة. [[children]] مكانتش: بتوصل object لو ابن واحد.
+- [[index]] هنا **رقم معروض**، وده استخدامه الصح. والـ key من النص نفسه لأنه مبيتكررش.
+- وهنا [[key={index}]] مقبول كمان: القايمة ثابتة ومفيش خانات جواها. بس لو بقت قابلة للتعديل بكرة، هتنسى تغيّره.` },
+            { lvl: "تحدي", t: R`**الرقم مش بيظهر:** كل صف المفروض يعرض رقم الحجز ويلغيه. الرقم فاضي والإلغاء مبيعملش حاجة، والـ Console بيقول ليه. صلّحها، والـ [[key]] تفضل موجودة. (من قسم ٤)`,
+              done: R`«#28 سلمى»، و«الغي» بيشيل الصف بتاعه بس.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Row({ key, name, onCancel }) {
+  return (
+    <li>
+      #{key} {name} <button onClick={() => onCancel(key)}>الغي</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [list, setList] = useState([
+    { id: 28, name: 'سلمى' },
+    { id: 29, name: 'كريم' },
+    { id: 30, name: 'هبة' },
+  ])
+
+  function handleCancel(id) {
+    setList(list.filter(p => p.id !== id))
+  }
+
+  return (
+    <ul>
+      {list.map(p => <Row key={p.id} name={p.name} onCancel={handleCancel} />)}
+    </ul>
+  )
+}`,
+                checks: [
+                  { say: R`الأرقام ظاهرة: 28 و 29 و 30`, run: R`const l = $$('li').map(x => x.textContent); return l.length === 3 && /28.*سلمى/.test(l[0]) && /29.*كريم/.test(l[1]) && /30.*هبة/.test(l[2])` },
+                  { say: R`إلغاء «كريم» بيشيله هو بس`, run: R`await click($$('li button')[1]); const l = $$('li').map(x => x.textContent); return l.length === 2 && l[0].includes('سلمى') && l[1].includes('هبة')` },
+                  { say: R`والـ Console من غير أي تحذير`, run: R`await click($$('li button')[1]); return $$('li').length === 2 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الـ key اتبدّلت بـ id: الرقم ظهر والتحذير التاني طلع", code: R`import { useState } from 'react'
+function Row({ id, name, onCancel }) {
+  return <li>#{id} {name} <button onClick={() => onCancel(id)}>الغي</button></li>
+}
+export default function App() {
+  const [list, setList] = useState([{ id: 28, name: 'سلمى' }, { id: 29, name: 'كريم' }, { id: 30, name: 'هبة' }])
+  return <ul>{list.map(p => <Row id={p.id} name={p.name} onCancel={id => setList(list.filter(x => x.id !== id))} />)}</ul>
+}` },
+                  { why: "الترتيب بدل الـ id", code: R`import { useState } from 'react'
+function Row({ number, name, onCancel }) {
+  return <li>#{number} {name} <button onClick={() => onCancel(number)}>الغي</button></li>
+}
+export default function App() {
+  const [list, setList] = useState([{ id: 28, name: 'سلمى' }, { id: 29, name: 'كريم' }, { id: 30, name: 'هبة' }])
+  return <ul>{list.map((p, i) => <Row key={p.id} number={i} name={p.name} onCancel={id => setList(list.filter(x => x.id !== id))} />)}</ul>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Row({ person, onCancel }) {
+  return <li>#{person.id} {person.name} <button onClick={onCancel}>الغي</button></li>
+}
+export default function App() {
+  const [list, setList] = useState([{ id: 28, name: 'سلمى' }, { id: 29, name: 'كريم' }, { id: 30, name: 'هبة' }])
+  return <ul>{list.map(p => <Row key={p.id} person={p} onCancel={() => setList(list.filter(x => x !== p))} />)}</ul>
+}`] },
+              sol: R`~~~react 170 App.jsx
+import { useState } from 'react'
+
+function Row({ id, name, onCancel }) {
+  return (
+    <li>
+      #{id} {name} <button onClick={() => onCancel(id)}>الغي</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [list, setList] = useState([
+    { id: 28, name: 'سلمى' },
+    { id: 29, name: 'كريم' },
+    { id: 30, name: 'هبة' },
+  ])
+
+  function handleCancel(id) {
+    setList(list.filter(p => p.id !== id))
+  }
+
+  return (
+    <ul>
+      {list.map(p => <Row key={p.id} id={p.id} name={p.name} onCancel={handleCancel} />)}
+    </ul>
+  )
+}
+~~~
+
+- نفس القيمة مرتين: [[key]] لـ React، و [[id]] للـ component.
+- الإلغاء مكانش بيعمل حاجة لأن [[onCancel(undefined)]] مبتلاقيش حد. مفيش error، لأن [[filter]] رجّعت الكل.` }
+          ],
+          sol: R`بـ [[person.id]] الملحوظة بتفضل جنب سلمى، وصفها نزل خطوة بخانته. وبـ [[Math.random()]] كل الخانات بتفضى مع كل ضغطة: ولا مفتاح قديم لقى نفسه، فالقايمة كلها اتعملت من الأول.`,
+          ref: [{ t: "React: Keeping list items in order with key", url: "https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key" }, { t: "React: Rendering a list of Fragments", url: "https://react.dev/reference/react/Fragment#rendering-a-list-of-fragments" }, { t: "React: Special Props Warning", url: "https://react.dev/warnings/special-props" }]
         },
         {
           cmd: "immutable updates",
