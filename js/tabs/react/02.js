@@ -1762,177 +1762,1269 @@ export default function App() {
         {
           cmd: "events",
           title: "اتعامل مع الضغط والكتابة وإرسال الفورم",
-          desc: R`الـ events في React بتتكتب camelCase وبتاخد دالة: [[onClick={handleClick}]]. ابعت الدالة نفسها ومتنادهاش: [[onClick={handleClick()}]] بتتنفذ وقت الرسم مش وقت الضغط.
+          learn: R`توصّل دالة بأي event من غير ما تتنادى وقت الرسم، وتفهم «Too many re-renders» وتلاقي السطر، وتاخد اللي المستخدم كتبه، وتستقبل إرسال فورم من غير ما الصفحة تعيد تحميل.`,
+          out: R`فورم حجز بيبعت بالزرار وبـ Enter، وبيبلّغ الأب بالاسم نضيف.`,
+          pre: [{ to: "react/setState", why: R`الـ set بيطلب رسمة، وده سبب اللفة اللي هتشوفها` }, { to: "react/props", why: R`دالة كـ prop، والأنواع` }],
+          desc: R`الـ event حاجة حصلت: ضغطة، أو حرف اتكتب، أو فورم اتبعت. في React بتكتب دالة وتبعتها في prop اسمها [[onClick]] أو [[onChange]] أو [[onSubmit]]، و React بتناديها لما الحاجة تحصل، ومعاها object فيه التفاصيل. الدالة دي اسمها event handler، وهي المكان الطبيعي لأي تغيير.`,
+          example: R`import { useState, type SubmitEvent } from 'react'
 
-الـ handler بياخد event object، منه [[e.target.value]] في الـ input، و [[e.preventDefault()]] في الفورم عشان الصفحة متعملش reload. ولو محتاج تبعت argument، لفّها في arrow: [[onClick={() => remove(id)}]].`,
-          example: R`import { useState, type FormEvent } from 'react'
+export default function BookingForm({ onBook }: { onBook: (name: string) => void }) {
+  const [name, setName] = useState('')
 
-function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
-  const [q, setQ] = useState('')
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    onSearch(q.trim())
+    onBook(name.trim())
+    setName('')
   }
+
   return (
     <form onSubmit={handleSubmit}>
-      <input value={q} onChange={e => setQ(e.target.value)} />
-      <button type="submit">Search</button>
-      <button type="button" onClick={() => setQ('')}>Clear</button>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <button type="submit">احجز</button>
+      <button type="button" onClick={() => setName('')}>فضّي</button>
     </form>
   )
 }`,
-          try: R`امسح [[type="button"]] من زرار Clear واضغطه: هتلاقيه عمل submit للفورم. وبعدين امسح [[e.preventDefault()]] وشوف الصفحة بتعمل reload.`,
+          try: R`في صندوق قسم ٣: امسح [[type="button"]] من «فضّي» ودوسه، وشوف الـ Console. رجّعها، وامسح [[e.preventDefault()]] واكتب اسم ودوس Enter. إيه اللي حصل للصفحة؟`,
           flag: "script",
           deep: {
-            why: "الواجهة لازم ترد على المستخدم: ضغطة، أو كتابة، أو إرسال. React بتدّيك طريقة واحدة تكتب بيها الـ events على كل العناصر، بنفس الشكل في كل المتصفحات.",
-            how: R`React مش بتحط listener على كل زرار. بتحط listener واحد لكل نوع event على الـ root، ولما event يحصل بتدوّر مين الـ component اللي ليه handler وتناديه (event delegation). والـ [[e]] اللي بيوصلك SyntheticEvent: غلاف حوالين الـ event الأصلي بنفس الـ API ([[preventDefault]] و [[stopPropagation]] و [[target]])، والأصلي موجود في [[e.nativeEvent]].
-
-[[onChange]] في React بيشتغل مع كل حرف، زي event الـ [[input]] في المتصفح، مش زي [[change]] الأصلي اللي بيستنى لما تسيب الخانة.
-
-الزرار جوه form نوعه الافتراضي [[submit]]، فأي زرار مش للإرسال لازم [[type="button"]]. و [[onSubmit]] بيتنادي بالـ Enter كمان، مش بالزرار بس، عشان كده الأحسن تحط منطق الإرسال في onSubmit مش في onClick بتاع الزرار.
-
-والـ handler بيقرا الـ props والـ state من الـ render اللي اتعمل فيه (closure)، فبيشوف القيم اللي كانت ظاهرة وقت ما المستخدم ضغط.`,
-            when: "أي تفاعل. والعادة في التسمية: [[handleX]] للدالة جوه الـ component، و [[onX]] للـ prop اللي بيستلمها ([[onSearch]] و [[onClose]]).",
-            mistakes: R`[[onClick={setOpen(true)}]] بتتنادى وقت الرسم، فتعمل setState، فـ render، فتتنادى تاني: «Too many re-renders». الصح [[onClick={() => setOpen(true)}]]. وزرار جوه فورم من غير [[type="button"]] بيبعت الفورم. و [[div]] بـ onClick بدل [[button]]: مبيشتغلش بالكيبورد ولا بيوصل لقارئ الشاشة (تفاصيل الـ accessibility في تاب «HTML و CSS»، درس aria).`
+            why: R`الشاشة لازم ترد على اللي بيستخدمها. ولو كل زرار فيه تفاصيل اللي بيحصل بعده، مش هتعرف تستخدمه في مكان تاني. فالعنصر بيقول «حصل كذا»، والأب بيقرر.`,
+            how: R`الـ handler متعرّف جوه الـ component، فبيشوف الـ props والـ state بتوع الرسمة اللي اتعمل فيها. و React بتبعتله event object بنفس شكل بتاع المتصفح.`,
+            when: R`أي حاجة بتحصل **بسبب** المستخدم: حفظ، أو إرسال، أو تغيير state. الرسم نفسه ميعملش ولا واحدة من دول.`,
+            mistakes: R`[[onClick={fn()}]] بدل [[onClick={fn}]] (قسم ١). و [[onClick]] على زرار الإرسال بدل [[onSubmit]] على الفورم، فالـ Enter مبيشتغلش (قسم ٣). و [[<div onClick>]] بدل [[<button>]]: مبيتوصلّوش بالكيبورد ولا بيتقري كزرار.`
           },
-          teach: R`## الفكرة: خانة بحث فيها ٣ events
+          teach: R`## المشكلة: الصفحة وقعت قبل ما تدوس
 
-[[SearchBox]] فورم فيه خانة وزرارين. فيه ٣ events: الكتابة ([[onChange]])، والإرسال ([[onSubmit]])، والتفضية ([[onClick]]). عشان نشوفه شغال، الأب بعتله [[onSearch={q => console.log('onSearch:', JSON.stringify(q))}]] ([[JSON.stringify]] عشان المسافات والنص الفاضي يبانوا). اتشغّل في Vite 8.3 + React 19.2 في Chrome headless، والكتابة والضغط اتعملوا بـ Playwright (أداة بتتحكم في المتصفح من كود).
+زرار بيلغي حجز كريم. الدالة سليمة، والاسم صح، والصفحة مش بتفتح أصلًا:
 
----
+~~~react 170 crash اقرا الرسالة App.jsx
+import { useState } from 'react'
 
-## ١. الـ import
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم'])
 
-~~~text SearchBox.tsx
-import { useState, type FormEvent } from 'react'
-~~~
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+  }
 
-[[useState]] دالة، و [[FormEvent]] نوع TypeScript بس (لاحظ [[type]] قدامه)، بيوصف الـ event اللي بيوصل لـ handler الفورم.
-
-## ٢. الـ props والـ state
-
-~~~text SearchBox.tsx
-function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
-  const [q, setQ] = useState('')
-~~~
-
-- [[onSearch]]: دالة الأب. نوعها [[(q: string) => void]]: بتاخد نص ومبترجّعش حاجة. اسمها بيبدأ بـ [[on]] لأنها بتتنادى لما حاجة **تحصل**.
-- [[q]]: النص اللي في الخانة، وبيبدأ فاضي [['']].
-
----
-
-## ٣. [[handleSubmit]]
-
-~~~text SearchBox.tsx
-function handleSubmit(e: FormEvent<HTMLFormElement>) {
-  e.preventDefault()
-  onSearch(q.trim())
+  return (
+    <main>
+      <p>{names.join('، ')}</p>
+      <button onClick={handleCancel('كريم')}>الغي كريم</button>
+    </main>
+  )
 }
 ~~~
 
-- [[e]]: الـ event object، React بتبعته لأي handler لوحدها. و [[FormEvent<HTMLFormElement>]] معناها «event جاي من عنصر form». و [[< >]] هنا generic: نوع جوه نوع.
-- [[e.preventDefault()]]: «امنع اللي المتصفح بيعمله عادةً». واللي بيعمله مع أي فورم: يبعته لسيرفر ويعمل reload للصفحة.
-- [[q.trim()]]: [[trim]] بتشيل المسافات من أول النص وآخره.
-- [[onSearch(...)]]: بلّغ الأب.
-
-اسم [[handleSubmit]] بيبدأ بـ [[handle]]: العادة إن الدالة اللي جوه الـ component اسمها [[handleX]]، والـ prop اللي جاية من الأب [[onX]].
+صلّحها بـ «عدّل وجرّب»: [[onClick={() => handleCancel('كريم')}]]. زوّدت [[() =>]] بس، والصفحة رجعت. تعالى نشوف ليه.
 
 ---
 
-## ٤. الـ JSX
+## ١. ابعت الدالة، متنادهاش
 
-~~~text SearchBox.tsx
-<form onSubmit={handleSubmit}>
-  <input value={q} onChange={e => setQ(e.target.value)} />
-  <button type="submit">Search</button>
-  <button type="button" onClick={() => setQ('')}>Clear</button>
-</form>
-~~~
+[[onClick]] مستنية **دالة** تفتكرها لبعدين. والقوسين [[( )]] بعد اسم الدالة معناهم «نفّذها دلوقتي»، ودلوقتي هو وقت الرسم:
 
-| السطر | الـ event | بيحصل إمتى |
-|---|---|---|
-| [[onSubmit={handleSubmit}]] | إرسال الفورم | ضغطة Search، **أو** Enter جوه الخانة |
-| [[onChange={e => setQ(e.target.value)}]] | تغيير الخانة | مع كل حرف. [[e.target]] العنصر نفسه، و [[.value]] النص اللي فيه |
-| [[onClick={() => setQ('')}]] | ضغطة | فضّي الخانة |
+| اللي كتبته | بيحصل إيه |
+|---|---|
+| [[onClick={handleNext}]] | الدالة بتتحفظ، وتتنادى مع كل ضغطة |
+| [[onClick={() => handleCancel(id)}]] | نفس الحاجة، ولما محتاج تبعت argument |
+| [[onClick={handleNext()}]] | بتتنادى **وقت الرسم**، والضغطة مبتعملش حاجة |
+| [[onClick={() => handleNext}]] | الضغطة بتجيب الدالة ومبتنفّذهاش. صمت تام |
 
-لاحظ إن الـ events بتتكتب camelCase ([[onSubmit]] مش [[onsubmit]])، وبتاخد **دالة**. [[onSubmit={handleSubmit}]] بتبعت الدالة نفسها من غير أقواس. لو كتبت [[handleSubmit()]] هتتنادى وقت الرسم.
+وبتكتب الدالة فوق باسم، أو جوه الـ JSX لو سطر واحد. الاتنين زي بعض.
 
-و [[onClick={() => setQ('')}]]: هنا محتاجين نبعت argument ([['']])، فلفّيناها في arrow function. الـ arrow نفسها هي اللي بتتبعت، و [[setQ('')]] جواها بتتنادى وقت الضغط بس.
-
----
-
-## ٥. اللي حصل
-
-كتبنا [[  react  ]] (بمسافات) ودوسنا Enter، وبعدين ضغطنا Search، وبعدين Clear:
+### Too many re-renders
 
 ~~~text الـ Console
->> typed
-onSearch: "react"
->> click Search
-onSearch: "react"
->> click Clear
+Error: Too many re-renders. React limits the number of renders to prevent an infinite loop.
+An error occurred in the <App> component.
 ~~~
 
-- Enter و Search الاتنين نادوا [[onSubmit]]، والمسافات اتشالت.
-- Clear فضّى الخانة ومنادهاش، لأنه [[type="button"]].
-- الـ URL فضل [[?l=L09]] زي ما هو: مفيش reload.
+الرسمة نادت [[handleCancel]]، وهي نادت [[setNames]]، وده بيطلب رسمة، والرسمة الجديدة بتنادي [[handleCancel]] تاني. React بتقف بعد كام لفة وتوقّع الصفحة.
+
+**تلاقي السطر إزاي؟** الرسالة التانية بتقول اسم الـ component. وثائق React بتقولك افتح السهم جنب الرسالة ودوّر في الـ stack على الـ set؛ في تجربتنا (React 19.3.1 و Vite 8.4.6) الـ stack كان كله من جوه React ومفيهوش سطرنا. الأسرع [[npm run lint]]:
+
+### القاعدة [[set-state-in-render]]
+
+~~~text npm run lint
+  13:24  error  Error: Cannot call setState during render
+
+Calling setState during render may trigger an infinite loop.
+
+> 13 |       <button onClick={handleCancel('كريم')}>الغي كريم</button>
+     |                        ^^^^^^^^^^^^ Found setState() in render
+
+  react-hooks/set-state-in-render
+~~~
+
+دخلت جوه [[handleCancel]] ولقت الـ set. ونفس القاعدة بتمسك الشكل التاني للغلطة: set مكتوبة في جسم الـ component على طول.
+
+~~~jsx
+function Bill({ price, count }) {
+  const [total, setTotal] = useState(0)
+  setTotal(price * count)          // نفس اللفة
+  return <p>{total}</p>
+}
+~~~
+
+ليها تصليحين، والسؤال: **إيه اللي غيّر القيمة؟** لو بتتحسب من اللي عندك، احسبها من غير state: [[const total = price * count]]. ولو بتتغير بسبب المستخدم، انقل الـ set لدالة الضغطة.
 
 ---
 
-## ٦. التجارب اللي في «جرّب»
+## ٢. [[onX]] في الأب، و [[handleX]] في الابن
 
-### من غير [[type="button"]] على Clear
+عناصر HTML بتفهم أسامي المتصفح بس ([[onClick]] و [[onChange]]). الـ component بتاعك انت بتسمّي أحداثه، بلغة التطبيق:
 
-~~~text الـ Console
->> click Clear
-onSearch: ""
+~~~react 150 App.jsx
+import { useState } from 'react'
+
+function QueueControls({ onCall, onSkip }) {
+  return (
+    <p>
+      <button onClick={onCall}>نادي اللي بعده</button>{' '}
+      <button onClick={onSkip}>مجاش، أجّله</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [log, setLog] = useState('لسه محدش اتنادى')
+  return (
+    <main>
+      <p>{log}</p>
+      <QueueControls onCall={() => setLog('اتنادى على 28')} onSkip={() => setLog('28 اتأجل')} />
+    </main>
+  )
+}
 ~~~
 
-أي [[<button>]] جوه [[<form>]] نوعه الافتراضي [[submit]]. فالضغطة فضّت الخانة **وكمان** بعتت الفورم، و [[onSearch]] اتنادت بنص فاضي. (فاضي مش [[react]]، لأن React خلّصت تفضية الخانة ورسمت قبل ما event الـ submit ييجي.)
+[[QueueControls]] ميعرفش إيه اللي هيحصل، بيبلّغ بس. بكرة يشتغل بزرار في الكيبورد بدل ضغطة، والأب مش هيحس. والعادة: الـ prop بتبدأ بـ [[on]]، والدالة اللي بتستقبلها [[handle]].
 
-### من غير [[e.preventDefault()]]
+---
 
-كتبنا [[react]] ودوسنا Enter:
+## ٣. اللي اتكتب، والفورم
 
-~~~text الناتج
-onSearch: "react"
-navigated: http://localhost:5791/?
+React بتبعت لكل handler حاجة واحدة: **event object**، والعادة اسمه [[e]].
+
+~~~react 150 اكتب اسم ودوس Enter App.tsx
+import { useState, type SubmitEvent } from 'react'
+
+function BookingForm({ onBook }: { onBook: (name: string) => void }) {
+  const [name, setName] = useState('')
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    onBook(name.trim())
+    setName('')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={name} onChange={(e) => setName(e.target.value)} />{' '}
+      <button type="submit">احجز</button>{' '}
+      <button type="button" onClick={() => setName('')}>فضّي</button>
+    </form>
+  )
+}
+
+export default function App() {
+  return <BookingForm onBook={(name) => console.log('حجز باسم:', JSON.stringify(name))} />
+}
 ~~~
 
-[[onSearch]] اتنادت، وبعدها على طول المتصفح بعت الفورم بـ GET لنفس الصفحة: الـ URL بقى ينتهي بـ [[?]] (الخانة ملهاش [[name]] فمفيش حاجة بعد العلامة)، والصفحة عملت reload، فكل الـ state راحت والـ Console اتمسح. (في التجربة دي حتى الـ [[?l=L09c]] بتاعنا ضاع.)
+| الحتة | بتعمل إيه |
+|---|---|
+| [[onChange]] | بتتنادى مع **كل حرف**. [[e.target]] هي الخانة، و [[.value]] اللي مكتوب فيها |
+| [[value={name}]] | الخانة بتعرض الـ state. الاتنين مع بعض بيخلّوا [[setName('')]] يفضّيها |
+| [[onSubmit]] على الفورم | بتشتغل بزرار الإرسال **وبـ Enter** جوه الخانة |
+| [[e.preventDefault()]] | بتمنع اللي المتصفح بيعمله لوحده: يبعت الفورم ويعيد تحميل الصفحة، فكل الـ state تروح |
+| [[type="button"]] | أي زرار جوه فورم نوعه الافتراضي [[submit]]. ده زرار عادي |
+
+والنوع الجديد [[SubmitEvent<HTMLFormElement>]]: «event إرسال، جاي من عنصر form». اللي بين [[< >]] نوع بيكمّل النوع اللي قبله. ومحتاجه لما الدالة متعرّفة لوحدها؛ جوه الـ JSX ([[onChange={(e) => …}]]) TypeScript بيعرف [[e]] من نفسه. (شروحات كتير فيها [[FormEvent]]. لسه شغالة، بس معلّم عليها deprecated في أنواع React 19.)
+
+---
+
+## ٤. الـ handler مكان التغيير
+
+الرسم حساب: بياخد props و state ويرجّع شكل، وممكن React تعيده في أي وقت. فمينفعش يبعت طلب ولا يحفظ حاجة. الـ handler عكسه: بيتنادى مرة واحدة لكل حدث، وبسبب حد عمل حاجة. فأي تأثير برّه الـ component (حفظ، أو إرسال، أو [[alert]]، أو تغيير state) مكانه الأول هنا.
 
 ---
 
 ## الخلاصة
 
-| الحاجة | معناها |
+| عايز | تكتب |
 |---|---|
-| [[onClick={fn}]] | ابعت الدالة، متنادهاش |
-| [[onClick={() => fn(x)}]] | لو محتاج argument |
-| [[e.target.value]] | النص اللي في الخانة |
-| [[e.preventDefault()]] | امنع الـ reload في الفورم |
-| [[onSubmit]] | بيشتغل بالزرار وبالـ Enter |
-| [[type="button"]] | أي زرار جوه فورم مش للإرسال |`,
+| دالة من غير arguments | [[onClick={handleNext}]] |
+| دالة بـ argument | [[onClick={() => handleCancel(id)}]] |
+| اللي مكتوب في خانة | [[onChange={(e) => setName(e.target.value)}]] |
+| إرسال فورم | [[onSubmit]] على الفورم، وأول سطر [[e.preventDefault()]] |
+| زرار مش للإرسال | [[type="button"]] |
+| [[Too many re-renders]] | دوّر على قوسين بعد دالة في [[onX={…}]]، أو set في جسم الـ component |`,
           lines: [
-            R`[[useState]] عشان نص الخانة، و [[FormEvent]] نوع حدث إرسال الفورم في React. الـ [[type]] قدامه معناها إنه نوع بس وهيتشال من الـ JavaScript النهائي.`,
-            R`component بياخد prop اسمها [[onSearch]]: دالة من الأب هيناديها بكلمة البحث. كده [[SearchBox]] مش عارف هيتعمل إيه بالكلمة، والأب هو اللي يقرر (يجيب نتايج، يغيّر الـ URL...).`,
-            R`نص الخانة في state بيبدأ فاضي. React بتعيد رسم [[SearchBox]] مع كل حرف لأن الـ state بتتغير.`,
-            R`الدالة اللي بتتنادى لما الفورم يتبعت. React بتبعتلها [[e]]: object الحدث، والنوع بيقول إنه جاي من [[form]] فالمحرر يعرف إيه اللي جواه.`,
-            R`المتصفح لوحده لما فورم يتبعت بيروح لصفحة جديدة ويعمل reload، فتضيع كل الـ state. السطر ده بيمنع السلوك ده عشان React تكمّل هي.`,
-            R`بيبعت الكلمة للأب بعد ما [[trim]] تشيل المسافات من الأول والآخر، فـ «  shoes » تبقى «shoes».`,
-            R`قفلة [[handleSubmit]].`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`بنسمع لـ [[onSubmit]] على الفورم مش [[onClick]] على الزرار، لأن الإرسال بيحصل بالضغط على الزرار وبالـ Enter جوه الخانة، والاتنين يوصلوا لنفس الدالة.`,
-            R`controlled input: [[value={q}]] بيخلي الخانة تعرض الـ state، و [[onChange]] بيتنادى مع كل حرف و [[e.target.value]] فيه النص الجديد فبيتحط في الـ state. من غير [[onChange]] الخانة هتفضل فاضية ومحدش يقدر يكتب فيها.`,
-            R`زرار الإرسال: الضغط عليه بيشغّل [[onSubmit]] بتاع الفورم. وأي [[button]] جوه [[form]] من غير [[type]] بيبقى submit لوحده.`,
-            R`[[type="button"]] بيقول «ده زرار عادي مش إرسال»، فالضغط عليه بينادي [[onClick]] بس ومش هيبعت بحث. والـ [[() =>]] لازمة عشان [[setQ('')]] تتنادى وقت الضغط مش وقت الرسم.`,
-            R`قفلة الفورم: الخانة والزرارين جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[SearchBox]].`,
+            R`الـ hook، ونوع حدث الإرسال. [[type]] يعني السطر ده للأنواع بس.`,
+            R`الأب بيبعت [[onBook]]: دالة بتاخد الاسم.`,
+            R`اللي مكتوب في الخانة.`,
+            R`بيستقبل الإرسال، و [[e]] تفاصيله.`,
+            R`المتصفح ميعيدش تحميل الصفحة.`,
+            R`بلّغ الأب بالاسم من غير مسافات زيادة.`,
+            R`فضّي الخانة للحجز اللي بعده.`,
+            R`قفلة الدالة.`,
+            R`الشكل.`,
+            R`الإرسال بيتسمع على الفورم، مش على الزرار.`,
+            R`الخانة بتعرض الـ state، وكل حرف بيحدّثها.`,
+            R`زرار الإرسال.`,
+            R`زرار عادي: مبيبعتش الفورم.`,
+            R`قفلة الفورم.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
           ],
-          sol: R`من غير [[type="button"]]، أي زرار جوه form نوعه الافتراضي [[submit]]، فدوسة Clear بتمسح الخانة وكمان بتعمل submit وتنادي onSearch. عشان كده أي زرار جوه فورم مش المقصود بيه الإرسال لازم تكتبله [[type="button"]].
+          practice: [
+            { lvl: "سريع", t: R`**صلّح الزرارين:** واحد بيوقّع الصفحة، والتاني مبيعملش حاجة خالص ومن غير رسالة. (من قسم ١)`,
+              done: R`«التالي» بيزوّد، و«ابدأ يوم جديد» بيرجّع 1.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
 
-ومن غير [[e.preventDefault()]] المتصفح بيعمل اللي بيعمله مع أي فورم: يبعت GET لنفس الصفحة (هتلاقي [[?]] في آخر الـ URL) ويعمل reload، فكل الـ state بتضيع والـ console بيتمسح. لو لاحظت إن الـ log بتاعك «بيظهر ويختفي»، ده غالبًا السبب.`
+export default function App() {
+  const [current, setCurrent] = useState(1)
+
+  function handleNext() {
+    setCurrent(current + 1)
+  }
+
+  function handleReset() {
+    setCurrent(1)
+  }
+
+  return (
+    <main>
+      <h3>الدور عند {current}</h3>
+      <button id="next" onClick={handleNext()}>التالي</button>{' '}
+      <button id="reset" onClick={() => handleReset}>ابدأ يوم جديد</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الصفحة بتفتح والدور عند [[1]]`, run: R`return /\b1$/.test(text('h3'))` },
+                  { say: R`«التالي» مرتين: [[3]]`, run: R`await click('#next'); await click('#next'); return /\b3$/.test(text('h3'))` },
+                  { say: R`«ابدأ يوم جديد» بيرجّع [[1]]`, run: R`await click('#next'); await click('#next'); if (!/\b3$/.test(text('h3'))) return false; await click('#reset'); return /\b1$/.test(text('h3'))` }
+                ],
+                bad: [
+                  { why: "الأول اتصلّح، والتاني لسه بيجيب الدالة ومبيناديهاش", code: R`import { useState } from 'react'
+export default function App() {
+  const [current, setCurrent] = useState(1)
+  function handleNext() { setCurrent(current + 1) }
+  function handleReset() { setCurrent(1) }
+  return <main><h3>الدور عند {current}</h3><button id="next" onClick={handleNext}>التالي</button><button id="reset" onClick={() => handleReset}>ابدأ يوم جديد</button></main>
+}` },
+                  { why: "الاتنين بقوسين: لفة من الاتنين", code: R`import { useState } from 'react'
+export default function App() {
+  const [current, setCurrent] = useState(1)
+  function handleNext() { setCurrent(current + 1) }
+  function handleReset() { setCurrent(1) }
+  return <main><h3>الدور عند {current}</h3><button id="next" onClick={handleNext()}>التالي</button><button id="reset" onClick={handleReset()}>ابدأ يوم جديد</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [current, setCurrent] = useState(1)
+  const handlers = { next: () => setCurrent(n => n + 1), reset: () => setCurrent(1) }
+  return <main><h3>الدور عند {current}</h3><button id="next" onClick={() => handlers.next()}>التالي</button><button id="reset" onClick={handlers.reset}>ابدأ يوم جديد</button></main>
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [current, setCurrent] = useState(1)
+
+  function handleNext() {
+    setCurrent(current + 1)
+  }
+
+  function handleReset() {
+    setCurrent(1)
+  }
+
+  return (
+    <main>
+      <h3>الدور عند {current}</h3>
+      <button id="next" onClick={handleNext}>التالي</button>{' '}
+      <button id="reset" onClick={handleReset}>ابدأ يوم جديد</button>
+    </main>
+  )
+}
+~~~
+
+- [[handleNext()]] ناداها وقت الرسم: لفة. شيل القوسين.
+- [[() => handleReset]] دالة بترجّع دالة، و React بتتجاهل اللي راجع. يا [[handleReset]] لوحدها، يا [[() => handleReset()]].
+- التانية أخطر: مفيش error ولا تحذير ولا lint. لو زرار «ميت»، بص على القوسين الأول.` },
+            { lvl: "تطبيق", t: R`**الابن يبلّغ والأب يقرر:** [[ServicePicker]] فيه ٣ زراير. لما واحد يتداس ينادي [[onPick]] باسم الخدمة. و [[App]] يعرض «هنحجزلك: …» في [[<h3>]]، وقبل أي اختيار «اختار خدمة». (من قسم ٢)`,
+              done: R`الاختيار ظاهر في [[App]]، و [[ServicePicker]] نفسه مفيهوش [[useState]].`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function ServicePicker() {
+  return (
+    <p>
+      <button>كشف</button> <button>تنضيف</button> <button>متابعة</button>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <h3>اختار خدمة</h3>
+      <ServicePicker />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`قبل أي ضغطة: «اختار خدمة»`, run: R`return text('h3').includes('اختار خدمة')` },
+                  { say: R`كل زرار بيعرض خدمته هو`, run: R`for (const s of ['تنضيف', 'كشف', 'متابعة']) { await click($$('button').find(b => b.textContent.trim() === s)); if (!text('h3').includes(s)) return false } return true` },
+                  { say: R`[[ServicePicker]] بينادي [[onPick]] بالاسم، ومن أي أب`, run: R`const got = []; const p = await render('ServicePicker', { onPick: (...a) => got.push(a[0]) }); if (got.length) return false; const b = [...document.querySelectorAll('button')].filter(x => x.textContent.trim() === 'تنضيف').pop(); await click(b); return got.length === 1 && got[0] === 'تنضيف'` }
+                ],
+                bad: [
+                  { why: "onPick بتتنادى وقت الرسم", code: R`import { useState } from 'react'
+function ServicePicker({ onPick }) {
+  return <p><button onClick={onPick('كشف')}>كشف</button><button onClick={onPick('تنضيف')}>تنضيف</button><button onClick={onPick('متابعة')}>متابعة</button></p>
+}
+export default function App() {
+  const [service, setService] = useState('')
+  return <main><h3>{service ? 'هنحجزلك: ' + service : 'اختار خدمة'}</h3><ServicePicker onPick={setService} /></main>
+}` },
+                  { why: "onPick={onPick} من غير اسم: بيوصل الـ event object", code: R`import { useState } from 'react'
+function ServicePicker({ onPick }) {
+  return <p><button onClick={onPick}>كشف</button><button onClick={onPick}>تنضيف</button><button onClick={onPick}>متابعة</button></p>
+}
+export default function App() {
+  const [service, setService] = useState('')
+  return <main><h3>{service ? 'هنحجزلك: ' + service : 'اختار خدمة'}</h3><ServicePicker onPick={() => setService('كشف')} /></main>
+}` },
+                  { why: "الابن بيحفظ الاختيار لنفسه، والأب مش عارف", code: R`import { useState } from 'react'
+function ServicePicker() {
+  const [service, setService] = useState('')
+  return <><h3>{service ? 'هنحجزلك: ' + service : 'اختار خدمة'}</h3><p><button onClick={() => setService('كشف')}>كشف</button><button onClick={() => setService('تنضيف')}>تنضيف</button><button onClick={() => setService('متابعة')}>متابعة</button></p></>
+}
+export default function App() {
+  return <main><ServicePicker /></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const Pick = ({ name, onPick }) => <button onClick={() => onPick(name)}>{name}</button>
+const ServicePicker = props => <div><Pick name="كشف" {...props} /><Pick name="تنضيف" {...props} /><Pick name="متابعة" {...props} /></div>
+export default function App() {
+  const [title, setTitle] = useState('اختار خدمة')
+  function handlePick(name) {
+    setTitle('هنحجزلك: ' + name)
+  }
+  return <main><ServicePicker onPick={handlePick} /><h3>{title}</h3></main>
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+function ServicePicker({ onPick }) {
+  return (
+    <p>
+      <button onClick={() => onPick('كشف')}>كشف</button>{' '}
+      <button onClick={() => onPick('تنضيف')}>تنضيف</button>{' '}
+      <button onClick={() => onPick('متابعة')}>متابعة</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [service, setService] = useState('')
+  return (
+    <main>
+      <h3>{service ? 'هنحجزلك: ' + service : 'اختار خدمة'}</h3>
+      <ServicePicker onPick={setService} />
+    </main>
+  )
+}
+~~~
+
+- [[onPick={setService}]] تنفع لأن دالة الـ set بتاخد الاسم زي ما هو.
+- **الغلطة اللي شكلها أقصر وأنضف:** [[onClick={onPick}]]. React بتبعت الـ event object كأول argument، فالأب بيستلم object مكان اسم الخدمة.` },
+            { lvl: "تطبيق", t: R`**ابني فورم:** اكتب اسم، ودوس «احجز» أو Enter. الاسم ينضاف لآخر سطر الحجوزات من غير مسافات زيادة، والخانة تفضى. ولو فاضي (أو مسافات بس) ميحصلش حاجة. (من قسم ٣)`,
+              done: R`حجزين ورا بعض ظاهرين، والصفحة معملتش reload.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('')
+  const [booked, setBooked] = useState('')
+
+  return (
+    <main>
+      <form>
+        <input value={name} onChange={e => setName(e.target.value)} />{' '}
+        <button>احجز</button>
+      </form>
+      <p>الحجوزات: {booked}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`زرار «احجز» بيضيف الاسم ويفضّي الخانة`, run: R`await type('input', 'سلمى'); await click('form button'); return text('p').includes('سلمى') && $('input').value === ''` },
+                  { say: R`الإرسال بـ Enter بيعمل نفس الحاجة`, run: R`await type('input', 'كريم'); await submit('form'); return text('p').includes('كريم') && $('input').value === ''` },
+                  { say: R`حجزين ورا بعض: الاتنين ظاهرين، والمسافات الزيادة اتشالت`, run: R`await type('input', '  هبة  '); await submit('form'); await type('input', 'نور'); await submit('form'); const t = $('p').textContent; return t.includes('هبة') && t.includes('نور') && !/\s{2,}\S/.test(t)` },
+                  { say: R`مسافات بس: مفيش حجز`, run: R`const before = text('p'); await type('input', '   '); await submit('form'); return !!$('p') && text('p') === before && await (async () => { await type('input', 'سلمى'); await submit('form'); return text('p').includes('سلمى') })()` }
+                ],
+                bad: [
+                  { why: "من غير preventDefault: الصفحة بتعيد التحميل", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [booked, setBooked] = useState('')
+  function handleSubmit() {
+    if (!name.trim()) return
+    setBooked(booked + ' ' + name.trim())
+    setName('')
+  }
+  return <main><form onSubmit={handleSubmit}><input value={name} onChange={e => setName(e.target.value)} /><button>احجز</button></form><p>الحجوزات: {booked}</p></main>
+}` },
+                  { why: "onClick على الزرار بدل onSubmit", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [booked, setBooked] = useState('')
+  function handleBook() {
+    if (!name.trim()) return
+    setBooked(booked + ' ' + name.trim())
+    setName('')
+  }
+  return <main><form><input value={name} onChange={e => setName(e.target.value)} /><button type="button" onClick={handleBook}>احجز</button></form><p>الحجوزات: {booked}</p></main>
+}` },
+                  { why: "الفاضي متفحوص من غير trim، فالمسافات بتعدّي", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [booked, setBooked] = useState('')
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (name === '') return
+    setBooked(booked + ' [' + name.trim() + ']')
+    setName('')
+  }
+  return <main><form onSubmit={handleSubmit}><input value={name} onChange={e => setName(e.target.value)} /><button>احجز</button></form><p>الحجوزات: {booked}</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [list, setList] = useState([])
+  return (
+    <main>
+      <form onSubmit={e => {
+        e.preventDefault()
+        const clean = name.trim()
+        if (clean) {
+          setList([...list, clean])
+          setName('')
+        }
+      }}>
+        <input value={name} onChange={e => setName(e.target.value)} />
+        <button type="submit">احجز</button>
+      </form>
+      <p>الحجوزات: {list.join('، ')}</p>
+    </main>
+  )
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('')
+  const [booked, setBooked] = useState('')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const clean = name.trim()
+    if (clean === '') return
+    setBooked(booked === '' ? clean : booked + '، ' + clean)
+    setName('')
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <input value={name} onChange={e => setName(e.target.value)} />{' '}
+        <button>احجز</button>
+      </form>
+      <p>الحجوزات: {booked}</p>
+    </main>
+  )
+}
+~~~
+
+- [[preventDefault]] أول سطر، قبل أي [[return]]: لو جت بعد الـ [[if]]، الإرسال الفاضي هيعيد تحميل الصفحة.
+- [[clean]] متغير عادي عشان محتاجه في الدالة دي بس.
+- **الغلطة الشائعة:** المنطق في [[onClick]] بتاع الزرار. بيشتغل معاك وانت بتجرّب بالماوس، واللي بيكتب ويدوس Enter ميلاقيش حاجة.` },
+            { lvl: "تطبيق", t: R`**اقرا رسالة الـ lint وصلّح:** الفاتورة بتقع بـ [[Too many re-renders]]، و [[npm run lint]] قال: (من قسم ١)
+
+~~~text npm run lint
+  6:3  error  Error: Cannot call setState during render
+> 6 |   setTotal(price * count)
+    |   ^^^^^^^^ Found setState() in render
+~~~`,
+              done: R`شخصين: 600، و ٣: 900، من غير set في جسم الـ component.`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Bill({ price }) {
+  const [count, setCount] = useState(1)
+  const [total, setTotal] = useState(0)
+  setTotal(price * count)
+
+  return (
+    <section>
+      <p>{count} أفراد، الإجمالي {total} جنيه</p>
+      <button onClick={() => setCount(count + 1)}>زوّد فرد</button>
+    </section>
+  )
+}
+
+export default function App() {
+  return <Bill price={300} />
+}`,
+                checks: [
+                  { say: R`فرد واحد: [[300]]`, run: R`return /300/.test(text('p'))` },
+                  { say: R`بعد دوستين: [[900]]`, run: R`await click('button'); if (!/600/.test(text('p'))) return false; await click('button'); return /900/.test(text('p'))` },
+                  { say: R`ولو السعر نفسه اتغير من الأب، الإجمالي بيتحدّث`, run: R`const b = await render('Bill', { price: 100 }); if (!/100/.test(text(b.querySelector('p')))) return false; await b.set({ price: 250 }); return /250/.test(text(b.querySelector('p')))` }
+                ],
+                bad: [
+                  { why: "الإجمالي قيمة ابتدائية: بيتحسب مرة ويقف", code: R`import { useState } from 'react'
+function Bill({ price }) {
+  const [count, setCount] = useState(1)
+  const [total, setTotal] = useState(price * count)
+  return <section><p>{count} أفراد، الإجمالي {total} جنيه</p><button onClick={() => setCount(count + 1)}>زوّد فرد</button></section>
+}
+export default function App() { return <Bill price={300} /> }` },
+                  { why: "الـ set اتنقل للضغطة: السعر لما يتغير من الأب الإجمالي بيفضل قديم", code: R`import { useState } from 'react'
+function Bill({ price }) {
+  const [count, setCount] = useState(1)
+  const [total, setTotal] = useState(price)
+  function handleAdd() { setCount(count + 1); setTotal(price * (count + 1)) }
+  return <section><p>{count} أفراد، الإجمالي {total} جنيه</p><button onClick={handleAdd}>زوّد فرد</button></section>
+}
+export default function App() { return <Bill price={300} /> }` }
+                ],
+                also: [R`import { useState } from 'react'
+const Bill = ({ price }) => {
+  const [count, setCount] = useState(1)
+  return <section><p>{count} أفراد، الإجمالي {price * count} جنيه</p><button onClick={() => setCount(c => c + 1)}>زوّد فرد</button></section>
+}
+export default function App() { return <Bill price={300} /> }`] },
+              sol: R`~~~react 140 App.jsx
+import { useState } from 'react'
+
+function Bill({ price }) {
+  const [count, setCount] = useState(1)
+  const total = price * count
+
+  return (
+    <section>
+      <p>{count} أفراد، الإجمالي {total} جنيه</p>
+      <button onClick={() => setCount(count + 1)}>زوّد فرد</button>
+    </section>
+  )
+}
+
+export default function App() {
+  return <Bill price={300} />
+}
+~~~
+
+- السطر نقص و state اختفت. الإجمالي **ناتج**، مش حاجة لازم تتفكر.
+- نقل الـ set لدالة الضغطة شكله شغال، بس بيخلّي رقمين لازم يتحدّثوا مع بعض. لما السعر يتغير من الأب محدش هينادي الضغطة، والإجمالي يفضل قديم. ده الشرط التالت.` },
+            { lvl: "تحدي", t: R`**ثلاث شكاوى من فورم واحد:** «لما أدوس Enter مش بيحجز»، و«لما أمسح الخانة بيتحجز لوحده»، و«بعد الحجز كل حاجة بترجع من الأول». الكود فيه سبب كل واحدة. صلّحهم. (من قسم ٣)`,
+              done: R`التلات شكاوى راحت، وعدد الحجوزات بيزيد بالإرسال بس.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('')
+  const [count, setCount] = useState(0)
+
+  function handleBook(e) {
+    setCount(count + 1)
+    setName('')
+  }
+
+  return (
+    <main>
+      <h3>حجوزات: {count}</h3>
+      <form>
+        <input value={name} onChange={e => setName(e.target.value)} />{' '}
+        <button id="book" type="submit" onClick={handleBook}>احجز</button>{' '}
+        <button id="clear" onClick={() => setName('')}>امسح</button>
+      </form>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`Enter بيحجز، والعدد بيفضل بعدها`, run: R`await type('input', 'سلمى'); await submit('form'); await wait(150); return text('h3').includes('1') && $('input').value === ''` },
+                  { say: R`زرار «احجز» بيحجز مرة واحدة بس، والصفحة متعملش reload`, run: R`await type('input', 'سلمى'); await click('#book'); await wait(150); return text('h3').includes('1')` },
+                  { say: R`«امسح» بيفضّي الخانة ومبيحجزش، والعدد زي ما هو`, run: R`await type('input', 'سلمى'); await submit('form'); await type('input', 'كريم'); await click('#clear'); await wait(150); return text('h3').includes('1') && $('input').value === ''` }
+                ],
+                bad: [
+                  { why: "onSubmit و onClick مع بعض: الضغطة بتحجز مرتين", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [count, setCount] = useState(0)
+  function handleBook(e) { e.preventDefault(); setCount(c => c + 1); setName('') }
+  return <main><h3>حجوزات: {count}</h3><form onSubmit={handleBook}><input value={name} onChange={e => setName(e.target.value)} /><button id="book" type="submit" onClick={() => setCount(c => c + 1)}>احجز</button><button id="clear" type="button" onClick={() => setName('')}>امسح</button></form></main>
+}` },
+                  { why: "«امسح» لسه بيبعت الفورم", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [count, setCount] = useState(0)
+  function handleBook(e) { e.preventDefault(); setCount(count + 1); setName('') }
+  return <main><h3>حجوزات: {count}</h3><form onSubmit={handleBook}><input value={name} onChange={e => setName(e.target.value)} /><button id="book" type="submit">احجز</button><button id="clear" onClick={() => setName('')}>امسح</button></form></main>
+}` },
+                  { why: "الزراير بقت type=button، فالـ Enter بيعيد تحميل الصفحة", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [count, setCount] = useState(0)
+  function handleBook() { setCount(count + 1); setName('') }
+  return <main><h3>حجوزات: {count}</h3><form><input value={name} onChange={e => setName(e.target.value)} /><button id="book" type="button" onClick={handleBook}>احجز</button><button id="clear" type="button" onClick={() => setName('')}>امسح</button></form></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('')
+  const [names, setNames] = useState([])
+  const handleSubmit = e => {
+    e.preventDefault()
+    setNames([...names, name])
+    setName('')
+  }
+  return <main><h3>حجوزات: {names.length}</h3><form onSubmit={handleSubmit}><input value={name} onChange={e => setName(e.target.value)} /><button id="book">احجز</button></form><button id="clear" onClick={() => setName('')}>امسح</button></main>
+}`] },
+              sol: R`~~~react 150 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('')
+  const [count, setCount] = useState(0)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setCount(count + 1)
+    setName('')
+  }
+
+  return (
+    <main>
+      <h3>حجوزات: {count}</h3>
+      <form onSubmit={handleSubmit}>
+        <input value={name} onChange={e => setName(e.target.value)} />{' '}
+        <button id="book" type="submit">احجز</button>{' '}
+        <button id="clear" type="button" onClick={() => setName('')}>امسح</button>
+      </form>
+    </main>
+  )
+}
+~~~
+
+- **Enter:** المنطق اتنقل من الزرار لـ [[onSubmit]]، فالاتنين بيوصلوا لنفس الدالة.
+- **«امسح» بيحجز:** كان من غير [[type]]، يعني [[submit]].
+- **بترجع من الأول:** مفيش [[preventDefault]]، فالمتصفح كان بيعيد تحميل الصفحة بعد كل إرسال.
+- **نص التصليح:** تزوّد [[onSubmit]] وتسيب [[onClick]] على زرار الإرسال. الضغطة بقت بتحجز مرتين.` }
+          ],
+          sol: R`من غير [[type="button"]]: «فضّي» بيفضّي الخانة وبيبعت الفورم كمان، فالـ Console بيطبع [[حجز باسم: ""]].
+
+ومن غير [[preventDefault]]: الاسم بيتطبع، وبعدها المتصفح بيبعت الفورم ويعيد التحميل. الصندوق بيقولك ده في سطر. في [[react-lab]] العنوان بيبقى آخره [[?]]، والـ Console بيتمسح، والـ state كلها راحت. لو سطر «ظهر واختفى»، ده غالبًا السبب.`,
+          ref: [{ t: "React: Responding to Events", url: "https://react.dev/learn/responding-to-events" }, { t: "React: Too many re-renders", url: "https://react.dev/reference/react/useState#im-getting-an-error-too-many-re-renders" }, { t: "React: react-hooks/set-state-in-render", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-render" }]
+        },
+        {
+          cmd: "انتشار الـ events",
+          title: "الضغطة بتطلع للأب: bubbling و capture و stopPropagation",
+          learn: R`تعرف ليه ضغطة على زرار بتشغّل دالة الكارت اللي حواليه، وتوقفها لما تعوز، وتفرّق بين اللي اتداس واللي سمع، وتعرف React بتسمع الأحداث منين فعلًا.`,
+          out: R`كارت حجز بيفتح التفاصيل لما تدوس عليه، وزرار الإلغاء جواه بيلغي بس.`,
+          pre: [{ to: "react/events", why: R`الـ handler والـ event object` }, { to: "js/event delegation", why: R`نفس الطلوع في المتصفح من غير React` }],
+          desc: R`الضغطة مبتقفش عند العنصر اللي اتداس. بتطلع منه لأبوه، ولأبو أبوه، وكل واحد عنده [[onClick]] بيتنادى. ده اسمه **propagation** (انتشار)، ومفيد أغلب الوقت، لحد ما زرار جوه كارت يشغّل الاتنين. هنا هتشوف الترتيب بعينك، وتعرف تتحكم فيه.`,
+          example: R`export default function BookingCard({ name, onOpen, onCancel }) {
+  function handleCancel(e) {
+    e.stopPropagation()
+    onCancel()
+  }
+
+  return (
+    <article onClick={onOpen}>
+      <h3>{name}</h3>
+      <button onClick={handleCancel}>الغي</button>
+    </article>
+  )
+}`,
+          try: R`في صندوق قسم ١ خلّي دالة الزرار [[e => { e.stopPropagation(); show('الزرار', e) }]] ودوس على العلامة. أنهي سطر اختفى؟ وبعدين رجّعها زي ما كانت، وزوّد على الكارت [[onClickCapture={e => e.stopPropagation()}]].`,
+          flag: "script",
+          deep: {
+            why: R`الانتشار بيخلّي عنصر واحد يسمع لكل اللي جواه من غير ما يعرف هما كام. والتمن إن أي عنصر جوه حاجة بتسمع لازم يعرف إن ضغطته بتتسمع برّه.`,
+            how: R`React بتحط listener واحد على [[#root]] لكل نوع event، ولما ضغطة توصل بتمشي على شجرة الـ components من فوق لتحت (capture) وبعدين من تحت لفوق (bubble) وتنادي اللي تلاقيه.`,
+            when: R`[[stopPropagation]] لما الضغطة جوه ليها معنى **غير** معنى الضغطة برّه. لو الاتنين ينفعوا مع بعض، سيبها تطلع.`,
+            mistakes: R`تكتب [[preventDefault]] عايز توقف الأب (قسم ٢). وتقرا [[e.target.id]] والمستخدم داس على أيقونة جوه الزرار (قسم ١). وتحط [[stopPropagation]] في كل حتة، فاللي بيعدّ الضغطات فوق ميشوفش حاجة (قسم ٣).`
+          },
+          teach: R`## المشكلة: دوست «الغي»، ففتح التفاصيل
+
+الكارت كله بيتداس عشان يفتح تفاصيل الحجز، وجواه زرار إلغاء. **توقّع:** لما تدوس «الغي»، كام سطر هيطلع؟
+
+~~~react 190 دوس «الغي» App.jsx
+import './App.css'
+
+function BookingCard({ name, onOpen, onCancel }) {
+  return (
+    <article className="card" onClick={onOpen}>
+      <h3>{name}</h3>
+      <button onClick={onCancel}>الغي</button>
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <BookingCard
+      name="سلمى، كشف 5:30"
+      onOpen={() => console.log('فتحنا التفاصيل')}
+      onCancel={() => console.log('الحجز اتلغى')}
+    />
+  )
+}
+//// App.css
+.card { border: 1px solid #0b7a6f; border-radius: 12px; padding: 12px; max-width: 300px; cursor: pointer; }
+.card h3 { margin: 0 0 8px; }
+~~~
+
+~~~text الـ Console
+الحجز اتلغى
+فتحنا التفاصيل
+~~~
+
+اتنين. الزرار **جوه** الكارت، فاللي داس عليه داس على الكارت كمان.
+
+---
+
+## ١. الضغطة بتطلع لفوق
+
+الحدث بيبدأ من العنصر اللي اتداس، وبعدين بيطلع أب أب، وبينادي أي [[onClick]] في سكته. اسمها **bubbling**، زي فقاعة بتطلع. دوس على العلامة ⓧ نفسها:
+
+~~~react 170 دوس على العلامة App.jsx
+export default function App() {
+  function show(who, e) {
+    console.log(who, '| target:', e.target.id, '| currentTarget:', e.currentTarget.id)
+  }
+
+  return (
+    <article id="card" onClick={e => show('الكارت', e)}>
+      <p>سلمى، كشف 5:30</p>
+      <button id="cancel" onClick={e => show('الزرار', e)}>
+        <b id="icon">ⓧ</b> الغي
+      </button>
+    </article>
+  )
+}
+~~~
+
+~~~text الـ Console
+الزرار | target: icon | currentTarget: cancel
+الكارت | target: icon | currentTarget: card
+~~~
+
+### [[e.target]] و [[e.currentTarget]]
+
+- **[[e.target]]**: اللي اتداس فعلًا، حتى لو حفيد بعيد. ثابت طول الطلوع.
+- **[[e.currentTarget]]**: العنصر اللي الدالة دي مكتوبة عليه. بيتغير مع كل محطة.
+
+فلو بتقرا حاجة من الزرار نفسه ([[e.target.dataset.id]])، هتشتغل لما يدوسوا على الكلام وتبوظ لما يدوسوا على الأيقونة. استخدم [[currentTarget]]، أو الأحسن ابعت القيمة في الـ arrow من غير ما تقرا الصفحة.
+
+### [[e.bubbles]]
+
+بيقول الحدث من النوع اللي بيطلع ولا لأ. في React أغلب الأحداث بتطلع، و [[onScroll]] الاستثناء اللي وثائق React بتذكره: بيتسمع على العنصر اللي بيعمل scroll بس.
+
+---
+
+## ٢. وقّفها: [[e.stopPropagation()]]
+
+~~~jsx
+function handleCancel(e) {
+  e.stopPropagation()
+  onCancel()
+}
+~~~
+
+«خلصت عندي، متطلعش». الدالة دي هتكمّل، والكارت مش هيتنادى. ومتنساش تنادي [[onCancel()]] بنفسك: الزرار بقى بيعمل حاجتين.
+
+وده بديل كامل عن الاعتماد على الطلوع: **الابن ينادي دالة الأب بنفسه** لما يعوز. بتعرف من الكود مين نادى مين، من غير ما تفتّش في الشجرة.
+
+### مش هي [[preventDefault]]
+
+| | بتوقف إيه | بتسأل عنها |
+|---|---|---|
+| [[e.stopPropagation()]] | الـ handlers اللي فوق | [[e.isPropagationStopped()]] |
+| [[e.preventDefault()]] | اللي المتصفح بيعمله لوحده (لينك، أو إرسال فورم) | [[e.isDefaultPrevented()]] |
+
+ومالهمش علاقة ببعض. لينك جوه الكارت معاه [[preventDefault]] بس: المتصفح مش هيفتحه، والكارت **هيتنادى**.
+
+### [[isDefaultPrevented()]] و [[isPropagationStopped()]]
+
+سؤالين بيرجّعوا true أو false. التانية نادرة. الأولى بتنفع في حل أهدى من التوقيف: الابن بيقول «أنا اتصرفت»، والأب بيسأل قبل ما يشتغل:
+
+~~~react 150 دوس اللينك وبعدين الكارت App.jsx
+export default function App() {
+  function handleCard(e) {
+    console.log('الكارت سمع. حد اتصرف؟', e.isDefaultPrevented(), '| اتوقفت؟', e.isPropagationStopped())
+    if (e.isDefaultPrevented()) return
+    console.log('فتحنا التفاصيل')
+  }
+
+  return (
+    <article onClick={handleCard}>
+      <p>سلمى، كشف 5:30</p>
+      <a href="/invoice/28" onClick={e => { e.preventDefault(); console.log('نزّلنا الفاتورة') }}>الفاتورة</a>
+    </article>
+  )
+}
+~~~
+
+~~~text الـ Console: اللينك، وبعده الكارت
+نزّلنا الفاتورة
+الكارت سمع. حد اتصرف؟ true | اتوقفت؟ false
+الكارت سمع. حد اتصرف؟ false | اتوقفت؟ false
+فتحنا التفاصيل
+~~~
+
+الفرق إن الحدث لسه بيطلع، فأي حد فوق محتاج يعرف بالضغطة (عدّاد مثلًا) هيعرف.
+
+---
+
+## ٣. قبل الطلوع فيه نزول: capture
+
+قبل ما الحدث يوصل للعنصر، بينزل ليه من فوق. وتقدر تسمع في النزول بـ [[Capture]] في آخر الاسم. الزرار هنا **موقّف** الطلوع:
+
+~~~react 150 دوس «الغي» App.jsx
+export default function App() {
+  return (
+    <article
+      onClickCapture={() => console.log('١ الكارت، نازل')}
+      onClick={() => console.log('٤ الكارت، طالع')}
+    >
+      <button
+        onClickCapture={() => console.log('٢ الزرار، نازل')}
+        onClick={e => { e.stopPropagation(); console.log('٣ الزرار') }}
+      >
+        الغي
+      </button>
+    </article>
+  )
+}
+~~~
+
+~~~text الـ Console
+١ الكارت، نازل
+٢ الزرار، نازل
+٣ الزرار
+~~~
+
+٤ مطلعش بسبب التوقيف، و ١ طلع رغمه لأنه حصل قبله. ده استخدامها: حد محتاج يشوف **كل** الضغطات (إحصائيات مثلًا) حتى اللي جوه وقّفها. في كود التطبيق العادي نادر ما تكتبها.
+
+---
+
+## ٤. React بتسمع منين؟
+
+الـ [[e]] اللي بيوصلك مش event المتصفح. ده غلاف من React بنفس الأسامي، وبيوحّد حاجات بين المتصفحات. والأصلي موجود في [[e.nativeEvent]].
+
+### [[e.nativeEvent]]
+
+~~~react 130 دوس، وبعدها ادخل الخانة App.jsx
+export default function App() {
+  return (
+    <section onFocus={e => console.log('الأب سمع:', e.type, '| الأصلي:', e.nativeEvent.type)}>
+      <button onClick={e => console.log(e.nativeEvent.constructor.name, '| الـ listener الحقيقي على:', '#' + e.nativeEvent.currentTarget.id)}>
+        احجز
+      </button>{' '}
+      <input />
+    </section>
+  )
+}
+~~~
+
+~~~text الـ Console
+الأب سمع: focus | الأصلي: focusin
+PointerEvent | الـ listener الحقيقي على: #root
+الأب سمع: focus | الأصلي: focusin
+~~~
+
+- مفيش listener على زرارك. React حطت واحد على [[#root]] وهي اللي بتوزّع. فـ [[e.currentTarget]] بيقولك زرارك، و [[e.nativeEvent.currentTarget]] بيقول الحقيقة.
+- [[focus]] في المتصفح **مبيطلعش**، وفي React [[onFocus]] بيطلع، لأنها بتسمع [[focusin]] بداله. وزيه [[onMouseLeave]]: الأصلي تحته [[mouseout]].
+- [[onLoad]] بتاع الصور كمان بيطلع في React وفي المتصفح لأ.
+
+الربط ده تفاصيل داخلية ممكن تتغير، فمتبنيش عليه. افتح [[nativeEvent]] لما تحتاج خاصية المتصفح مش في الغلاف.
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| الأب ميسمعش | [[e.stopPropagation()]]، ونادي دالة الأب اللي انت عايزها بنفسك |
+| المتصفح ميتصرفش | [[e.preventDefault()]] |
+| العنصر اللي عليه الدالة | [[e.currentTarget]] |
+| اللي اتداس بالظبط | [[e.target]] |
+| تسمع قبل الكل، وغصب عن التوقيف | [[onClickCapture]] |`,
+          lines: [
+            R`الكارت بيستلم الاسم ودالتين.`,
+            R`دالة الزرار، ومحتاجة [[e]].`,
+            R`الضغطة متطلعش للكارت.`,
+            R`وبلّغ الأب بالإلغاء.`,
+            R`قفلة الدالة.`,
+            R`الشكل.`,
+            R`أي ضغطة على الكارت بتفتح التفاصيل.`,
+            R`الاسم.`,
+            R`الزرار بدالته هو.`,
+            R`قفلة الكارت.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** ٣ عناصر جوه بعض، والأوسط بيوقّف. اكتب سطور الـ Console لو داسوا على «د»، وبعدها لو داسوا على كلمة «برّه». (من قسم ١ و ٢ و ٣)
+
+~~~jsx
+<section onClick={() => console.log('أ')} onClickCapture={() => console.log('ب')}>
+  برّه
+  <div onClick={e => { console.log('ج'); e.stopPropagation() }}>
+    <button onClick={() => console.log('د')}>د</button>
+  </div>
+</section>
+~~~`,
+              done: R`قايمتين بالترتيب، وليه [[أ]] طلعت في واحدة بس.`,
+              sol: R`~~~react 130 App.jsx
+export default function App() {
+  return (
+    <section onClick={() => console.log('أ')} onClickCapture={() => console.log('ب')}>
+      برّه
+      <div onClick={e => { console.log('ج'); e.stopPropagation() }}>
+        <button onClick={() => console.log('د')}>د</button>
+      </div>
+    </section>
+  )
+}
+~~~
+
+~~~text الـ Console
+داسوا على «د»:      ب  د  ج
+داسوا على «برّه»:    ب  أ
+~~~
+
+- [[ب]] الأول على طول: سمعت في النزول.
+- [[د]] قبل [[ج]]: الطلوع من جوه لبرّه.
+- التوقيف في [[ج]] منع [[أ]]. وفي التانية الـ [[div]] مش في السكة أصلًا، فمحدش وقّف.` },
+            { lvl: "تطبيق", t: R`**صلّح الكارت:** «الغي» بيشيل الحجز وكمان بيفتح التفاصيل. خلّيه يلغي بس، ولسه الضغطة على باقي الكارت بتفتح. (من قسم ٢)`,
+              done: R`بعد «الغي»: «اتلغى»، ومفيش «التفاصيل مفتوحة».`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState('مؤكد')
+
+  function handleCancel() {
+    setStatus('اتلغى')
+  }
+
+  return (
+    <main>
+      <article onClick={() => setIsOpen(true)}>
+        <h3>سلمى: {status}</h3>
+        <button onClick={handleCancel}>الغي</button>
+      </article>
+      <p id="state">{isOpen ? 'التفاصيل مفتوحة' : 'مقفولة'}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«الغي»: الحالة بقت «اتلغى»`, run: R`await click('button'); return text('h3').includes('اتلغى')` },
+                  { say: R`والتفاصيل فضلت مقفولة`, run: R`await click('button'); return text('h3').includes('اتلغى') && text('#state') === 'مقفولة'` },
+                  { say: R`الضغطة على الاسم لسه بتفتح`, run: R`await click('h3'); return text('#state').includes('مفتوحة') && text('h3').includes('مؤكد')` }
+                ],
+                bad: [
+                  { why: "preventDefault بدل stopPropagation", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState('مؤكد')
+  return <main><article onClick={() => setIsOpen(true)}><h3>سلمى: {status}</h3><button onClick={e => { e.preventDefault(); setStatus('اتلغى') }}>الغي</button></article><p id="state">{isOpen ? 'التفاصيل مفتوحة' : 'مقفولة'}</p></main>
+}` },
+                  { why: "التوقيف على الكارت نفسه، بعد ما سمع", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState('مؤكد')
+  return <main><article onClick={e => { e.stopPropagation(); setIsOpen(true) }}><h3>سلمى: {status}</h3><button onClick={() => setStatus('اتلغى')}>الغي</button></article><p id="state">{isOpen ? 'التفاصيل مفتوحة' : 'مقفولة'}</p></main>
+}` },
+                  { why: "التوقيف في النزول على الكارت: الزرار نفسه مبقاش يسمع", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState('مؤكد')
+  return <main><article onClickCapture={e => e.stopPropagation()} onClick={() => setIsOpen(true)}><h3>سلمى: {status}</h3><button onClick={() => setStatus('اتلغى')}>الغي</button></article><p id="state">{isOpen ? 'التفاصيل مفتوحة' : 'مقفولة'}</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState('مؤكد')
+  function handleCard(e) {
+    if (!e.isDefaultPrevented()) setIsOpen(true)
+  }
+  return <main><article onClick={handleCard}><h3>سلمى: {status}</h3><button onClick={e => { e.preventDefault(); setStatus('اتلغى') }}>الغي</button></article><p id="state">{isOpen ? 'التفاصيل مفتوحة' : 'مقفولة'}</p></main>
+}`] },
+              sol: R`~~~react 190 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState('مؤكد')
+
+  function handleCancel(e) {
+    e.stopPropagation()
+    setStatus('اتلغى')
+  }
+
+  return (
+    <main>
+      <article onClick={() => setIsOpen(true)}>
+        <h3>سلمى: {status}</h3>
+        <button onClick={handleCancel}>الغي</button>
+      </article>
+      <p id="state">{isOpen ? 'التفاصيل مفتوحة' : 'مقفولة'}</p>
+    </main>
+  )
+}
+~~~
+
+- التوقيف مكانه عند **الابن**: هو اللي عارف إن ضغطته ليها معنى تاني.
+- **الغلطات:** [[preventDefault]] بتكلّم المتصفح مش الكارت. والتوقيف في [[onClick]] الكارت متأخر: هو سمع خلاص.` },
+            { lvl: "تطبيق", t: R`**اقفل من برّه بس:** نافذة تأكيد فوق خلفية غامقة. الضغطة على الخلفية بتقفل، والضغطة على النافذة نفسها أو الكلام اللي جواها لأ. دلوقتي أي ضغطة بتقفل. (من قسم ١)`,
+              done: R`الخلفية بتقفل، والكلام لأ، و«ارجع» بيقفل.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import './App.css'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  if (!isOpen) return <button id="open" onClick={() => setIsOpen(true)}>افتح</button>
+  return (
+    <div id="back" className="back" onClick={() => setIsOpen(false)}>
+      <section id="box" className="box">
+        <p id="text">هتلغي حجز سلمى؟</p>
+        <button id="close" onClick={() => setIsOpen(false)}>ارجع</button>
+      </section>
+    </div>
+  )
+}
+//// App.css
+.back { background: #17323acc; padding: 28px; }
+.box { background: #fff; color: #17323a; border-radius: 12px; padding: 14px; }`,
+                checks: [
+                  { say: R`الضغطة على الكلام: النافذة لسه مفتوحة`, run: R`await click('#text'); return !!$('#box')` },
+                  { say: R`والضغطة على النافذة نفسها: لسه مفتوحة`, run: R`await click('#box'); return !!$('#box')` },
+                  { say: R`الضغطة على الخلفية بتقفل`, run: R`await click('#back'); return !$('#box') && !!$('#open')` },
+                  { say: R`«ارجع» لسه بيقفل`, run: R`await click('#close'); return !$('#box')` }
+                ],
+                bad: [
+                  { why: "القفل من الخلفية اتشال خالص", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  if (!isOpen) return <button id="open" onClick={() => setIsOpen(true)}>افتح</button>
+  return <div id="back"><section id="box"><p id="text">هتلغي حجز سلمى؟</p><button id="close" onClick={() => setIsOpen(false)}>ارجع</button></section></div>
+}` },
+                  { why: "الفحص على النافذة بس: الكلام اللي جواها لسه بيقفل", code: R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  if (!isOpen) return <button id="open" onClick={() => setIsOpen(true)}>افتح</button>
+  return <div id="back" onClick={e => { if (e.target.id !== 'box') setIsOpen(false) }}><section id="box"><p id="text">هتلغي حجز سلمى؟</p><button id="close" onClick={() => setIsOpen(false)}>ارجع</button></section></div>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  const close = () => setIsOpen(false)
+  if (!isOpen) return <button id="open" onClick={() => setIsOpen(true)}>افتح</button>
+  return <div id="back" onClick={close}><section id="box" onClick={e => e.stopPropagation()}><p id="text">هتلغي حجز سلمى؟</p><button id="close" onClick={close}>ارجع</button></section></div>
+}`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+import './App.css'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  function handleBackClick(e) {
+    if (e.target === e.currentTarget) setIsOpen(false)
+  }
+
+  if (!isOpen) return <button id="open" onClick={() => setIsOpen(true)}>افتح</button>
+  return (
+    <div id="back" className="back" onClick={handleBackClick}>
+      <section id="box" className="box">
+        <p id="text">هتلغي حجز سلمى؟</p>
+        <button id="close" onClick={() => setIsOpen(false)}>ارجع</button>
+      </section>
+    </div>
+  )
+}
+//// App.css
+.back { background: #17323acc; padding: 28px; }
+.box { background: #fff; color: #17323a; border-radius: 12px; padding: 14px; }
+~~~
+
+- [[e.target === e.currentTarget]] معناها «اتداس عليّا **أنا**، مش على حاجة جوايا». سؤال واحد بيغطي أي محتوى هيتزوّد بعدين.
+- الحل التاني إن النافذة توقّف الطلوع. شغال، بس أي حد فوق بيسمع للضغطات مش هيشوف اللي حصل جوه النافذة.
+- **الغلطة:** تفحص اسم عنصر بعينه ([[e.target.id !== 'box']]): الكلام اللي جوه النافذة ليه [[target]] تاني.` },
+            { lvl: "تطبيق", t: R`**الزرار بيشتغل ساعات:** «نادي» المفروض يعرض رقم الحجز. لو داسوا على الأيقونة بيعرض فاضي. لاقي السبب وصلّحه. (من «[[e.target]] و [[e.currentTarget]]»)`,
+              done: R`الرقم بيظهر من أي حتة في الزرار، ولأي رقم.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function CallButton({ number, onCall }) {
+  return (
+    <button data-number={number} onClick={e => onCall(e.target.dataset.number)}>
+      <b className="icon">☎</b> نادي {number}
+    </button>
+  )
+}
+
+export default function App() {
+  const [called, setCalled] = useState('لسه')
+  return (
+    <main>
+      <h3>اتنادى على: {called}</h3>
+      <CallButton number={28} onCall={setCalled} /> <CallButton number={29} onCall={setCalled} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الضغطة على الزرار: [[28]]`, run: R`await click($$('main button')[0]); return text('h3').includes('28')` },
+                  { say: R`والضغطة على الأيقونة: نفس الرقم`, run: R`await click($$('main .icon')[0]); if (!text('h3').includes('28')) return false; await click($$('main .icon')[1]); return text('h3').includes('29')` },
+                  { say: R`وزرار برقم تاني ([[41]]) بينادي رقمه هو`, run: R`const got = []; const b = await render('CallButton', { number: 41, onCall: n => got.push(String(n)) }); await click(b.querySelector('.icon') || b); return got.join() === '41'` }
+                ],
+                bad: [
+                  { why: "الرقم مكتوب بإيدك", code: R`import { useState } from 'react'
+function CallButton({ number, onCall }) {
+  return <button onClick={() => onCall(28)}><b className="icon">☎</b> نادي {number}</button>
+}
+export default function App() {
+  const [called, setCalled] = useState('لسه')
+  return <main><h3>اتنادى على: {called}</h3><CallButton number={28} onCall={setCalled} /><CallButton number={29} onCall={setCalled} /></main>
+}` },
+                  { why: "الـ data اتنقلت للأيقونة: دلوقتي الكلام هو اللي بايظ", code: R`import { useState } from 'react'
+function CallButton({ number, onCall }) {
+  return <button onClick={e => onCall(e.target.dataset.number)}><b className="icon" data-number={number}>☎</b> نادي {number}</button>
+}
+export default function App() {
+  const [called, setCalled] = useState('لسه')
+  return <main><h3>اتنادى على: {called}</h3><CallButton number={28} onCall={setCalled} /><CallButton number={29} onCall={setCalled} /></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function CallButton({ number, onCall }) {
+  return <button data-number={number} onClick={e => onCall(e.currentTarget.dataset.number)}><b className="icon">☎</b> نادي {number}</button>
+}
+export default function App() {
+  const [called, setCalled] = useState('لسه')
+  return <main><h3>اتنادى على: {called}</h3><CallButton number={28} onCall={setCalled} /><CallButton number={29} onCall={setCalled} /></main>
+}`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+function CallButton({ number, onCall }) {
+  return (
+    <button onClick={() => onCall(number)}>
+      <b className="icon">☎</b> نادي {number}
+    </button>
+  )
+}
+
+export default function App() {
+  const [called, setCalled] = useState('لسه')
+  return (
+    <main>
+      <h3>اتنادى على: {called}</h3>
+      <CallButton number={28} onCall={setCalled} /> <CallButton number={29} onCall={setCalled} />
+    </main>
+  )
+}
+~~~
+
+- [[e.target]] كان الـ [[<b>]]، ومفيش عليه [[data-number]]، فطلع [[undefined]].
+- [[e.currentTarget]] بتصلّحها. بس الرقم موجود عندك في الـ props، فابعته على طول: من غير [[data-*]] ومن غير event object، وبيفضل رقم مش نص.` },
+            { lvl: "تحدي", t: R`**عدّاد كل الضغطات:** المدير عايز يعرف كام ضغطة حصلت جوه لوحة الدور، على أي حاجة. زرار «أجّل» عنده سبب يوقف الطلوع، ومش من حقك تشيله. خلّي العداد يحسب التلات زراير. (من قسم ٣)`,
+              done: R`٣ ضغطات على ٣ زراير: 3، و«أجّل» لسه مبيوصلش لـ [[onClick]] بتاع اللوحة.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  const [selected, setSelected] = useState(false)
+
+  return (
+    <main>
+      <p id="clicks">ضغطات: {clicks}</p>
+      <section id="panel" onClick={() => setSelected(true)}>
+        <p id="sel">{selected ? 'اللوحة متحددة' : 'اللوحة مش متحددة'}</p>
+        <button id="call">نادي</button>{' '}
+        <button id="skip" onClick={e => e.stopPropagation()}>أجّل</button>{' '}
+        <button id="done">خلّص</button>
+      </section>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«نادي» و«خلّص»: [[2]]`, run: R`await click('#call'); await click('#done'); return text('#clicks').includes('2')` },
+                  { say: R`و«أجّل» بيتحسب كمان`, run: R`await click('#skip'); return text('#clicks').includes('1')` },
+                  { say: R`«أجّل» لسه مش بيحدد اللوحة، و«نادي» بيحددها`, run: R`await click('#skip'); if (!text('#sel').includes('مش')) return false; await click('#call'); return !text('#sel').includes('مش')` }
+                ],
+                bad: [
+                  { why: "العداد في onClick اللوحة: «أجّل» مبيوصلش", code: R`import { useState } from 'react'
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  const [selected, setSelected] = useState(false)
+  return <main><p id="clicks">ضغطات: {clicks}</p><section id="panel" onClick={() => { setSelected(true); setClicks(clicks + 1) }}><p id="sel">{selected ? 'اللوحة متحددة' : 'اللوحة مش متحددة'}</p><button id="call">نادي</button><button id="skip" onClick={e => e.stopPropagation()}>أجّل</button><button id="done">خلّص</button></section></main>
+}` },
+                  { why: "التوقيف اتشال من «أجّل»", code: R`import { useState } from 'react'
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  const [selected, setSelected] = useState(false)
+  return <main><p id="clicks">ضغطات: {clicks}</p><section id="panel" onClick={() => { setSelected(true); setClicks(clicks + 1) }}><p id="sel">{selected ? 'اللوحة متحددة' : 'اللوحة مش متحددة'}</p><button id="call">نادي</button><button id="skip">أجّل</button><button id="done">خلّص</button></section></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  const [selected, setSelected] = useState(false)
+  return <main onClickCapture={e => { if (e.target.closest('#panel')) setClicks(c => c + 1) }}><p id="clicks">ضغطات: {clicks}</p><section id="panel" onClick={() => setSelected(true)}><p id="sel">{selected ? 'اللوحة متحددة' : 'اللوحة مش متحددة'}</p><button id="call">نادي</button><button id="skip" onClick={e => e.stopPropagation()}>أجّل</button><button id="done">خلّص</button></section></main>
+}`] },
+              sol: R`~~~react 170 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  const [selected, setSelected] = useState(false)
+
+  return (
+    <main>
+      <p id="clicks">ضغطات: {clicks}</p>
+      <section id="panel" onClickCapture={() => setClicks(clicks + 1)} onClick={() => setSelected(true)}>
+        <p id="sel">{selected ? 'اللوحة متحددة' : 'اللوحة مش متحددة'}</p>
+        <button id="call">نادي</button>{' '}
+        <button id="skip" onClick={e => e.stopPropagation()}>أجّل</button>{' '}
+        <button id="done">خلّص</button>
+      </section>
+    </main>
+  )
+}
+~~~
+
+- [[onClickCapture]] بيشتغل والحدث **نازل**، قبل ما «أجّل» يوقفه.
+- نفس العنصر عليه الاتنين: واحد بيعدّ كل حاجة، والتاني بيحترم التوقيف.
+- لو العداد اتكتب جوه كل زرار: ٣ سطور، والزرار الرابع هينساه حد.` }
+          ],
+          sol: R`سطر «الكارت» اختفى: دالة الزرار كمّلت وطبعت، والطلوع وقف. ولما التوقيف بقى في [[onClickCapture]] على الكارت، السطرين اختفوا: الحدث وقف وهو **نازل**، قبل ما يوصل للزرار أصلًا.`,
+          ref: [{ t: "React: Event propagation", url: "https://react.dev/learn/responding-to-events#event-propagation" }, { t: "React: React event object", url: "https://react.dev/reference/react-dom/components/common#react-event-object" }]
         },
         {
           cmd: "conditional rendering",
