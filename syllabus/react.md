@@ -1,26 +1,26 @@
-# منهج React (react): 392 من 1289 بند متغطي (30٪)
+# منهج React (react): 413 من 1289 بند متغطي (32٪)
 
-اتبنى 2026-12-24 من: [react.dev: Reference (React 19.3)](https://react.dev/reference/react)، [react.dev: Learn](https://react.dev/learn)، [React Router docs](https://reactrouter.com/start/modes)، [TanStack Query docs (React)](https://tanstack.com/query/latest/docs/framework/react/overview)، [Testing Library docs](https://testing-library.com/docs/)، [Vite guide](https://vite.dev/guide/). الكورس فيه 107 درس. الملف ده بيتولّد بـ `node tools/syllabus.js react --write`، متعدّلوش بإيدك.
+اتبنى 2026-12-24 من: [react.dev: Reference (React 19.3)](https://react.dev/reference/react)، [react.dev: Learn](https://react.dev/learn)، [React Router docs](https://reactrouter.com/start/modes)، [TanStack Query docs (React)](https://tanstack.com/query/latest/docs/framework/react/overview)، [Testing Library docs](https://testing-library.com/docs/)، [Vite guide](https://vite.dev/guide/). الكورس فيه 108 درس. الملف ده بيتولّد بـ `node tools/syllabus.js react --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | واجهات المرجع (hooks و components و APIs) | 93 | 9 | 50 | 34 | 17 |
 | استخدامات رسمية (Usage) | 310 | 76 | 0 | 234 | 7 |
-| مشاكل وتحذيرات رسمية | 113 | 32 | 0 | 81 | 5 |
+| مشاكل وتحذيرات رسمية | 113 | 34 | 0 | 79 | 5 |
 | props و methods | 181 | 64 | 61 | 56 | 177 |
 | قواعد eslint | 17 | 7 | 10 | 0 | 0 |
 | Rules of React | 3 | 3 | 0 | 0 | 0 |
 | صفحات مسار Learn | 44 | 29 | 0 | 15 | 7 |
 | مهارات (أهداف رسمية) | 147 | 115 | 0 | 32 | 2 |
 | Deep Dives | 84 | 39 | 0 | 45 | 2 |
-| أدلة المكتبات | 199 | 9 | 0 | 190 | 80 |
+| أدلة المكتبات | 199 | 28 | 0 | 171 | 80 |
 | caveats و pitfalls ومقالات الإصدارات | 98 | 9 | 0 | 89 | 0 |
 
 ## واجهات المرجع (hooks و components و APIs): ناقص 84
 
-- **react** ناقص: `useDebugValue` `<Fragment> (<>)` `<Activity>` `<ViewTransition>` `addTransitionType` `cacheSignal` `captureOwnerStack`. مذكور من غير شرح: `useActionState` (1) `useCallback` (5) `useContext` (7) `useDeferredValue` (2) `useEffect` (23) `useEffectEvent` (2) `useImperativeHandle` (1) `useInsertionEffect` (1) `useLayoutEffect` (1) `useMemo` (14) `useOptimistic` (2) `useReducer` (5) `useRef` (12) `useSyncExternalStore` (4) `useTransition` (1) `<Profiler>` (1) `<Suspense>` (3) `act` (4) `cache` (10) `createContext` (4) `lazy` (7) `memo` (9) `startTransition` (2) `use` (24)
-- **react-dom** ناقص: `Common (e.g. <div>)` `<progress>` `<link>` `<meta>` `requestFormReset` `preconnect` `prefetchDNS` `preinit` `preinitModule` `preloadModule` `renderToStaticMarkup` `resume` `resumeToPipeableStream` `prerender` `prerenderToNodeStream` `resumeAndPrerender` `resumeAndPrerenderToNodeStream`. مذكور من غير شرح: `useFormStatus` (1) `<form>` (7) `<img>` (2) `<script>` (5) `<style>` (1) `<title>` (2) `browser` (8) `createPortal` (2) `flushSync` (2) `preload` (1) `hydrateRoot` (2) `renderToPipeableStream` (1) `renderToReadableStream` (1) `renderToString` (2)
-- **React Compiler** ناقص: `Configuration` `logger` `panicThreshold` `Directives` `"use memo"` `"use no memo"`. مذكور من غير شرح: `compilationMode` (1) `gating` (1) `target` (34)
+- **react** ناقص: `useDebugValue` `<Fragment> (<>)` `<Activity>` `<ViewTransition>` `addTransitionType` `cacheSignal` `captureOwnerStack`. مذكور من غير شرح: `useActionState` (1) `useCallback` (5) `useContext` (7) `useDeferredValue` (2) `useEffect` (23) `useEffectEvent` (2) `useImperativeHandle` (1) `useInsertionEffect` (1) `useLayoutEffect` (1) `useMemo` (14) `useOptimistic` (2) `useReducer` (5) `useRef` (12) `useSyncExternalStore` (4) `useTransition` (1) `<Profiler>` (1) `<Suspense>` (3) `act` (3) `cache` (10) `createContext` (4) `lazy` (7) `memo` (9) `startTransition` (2) `use` (24)
+- **react-dom** ناقص: `Common (e.g. <div>)` `<progress>` `<link>` `<meta>` `requestFormReset` `preconnect` `prefetchDNS` `preinit` `preinitModule` `preloadModule` `renderToStaticMarkup` `resume` `resumeToPipeableStream` `prerender` `prerenderToNodeStream` `resumeAndPrerender` `resumeAndPrerenderToNodeStream`. مذكور من غير شرح: `useFormStatus` (1) `<form>` (8) `<img>` (2) `<script>` (6) `<style>` (2) `<title>` (3) `browser` (8) `createPortal` (2) `flushSync` (2) `preload` (1) `hydrateRoot` (2) `renderToPipeableStream` (1) `renderToReadableStream` (1) `renderToString` (2)
+- **React Compiler** ناقص: `Configuration` `logger` `panicThreshold` `Directives` `"use memo"` `"use no memo"`. مذكور من غير شرح: `compilationMode` (1) `gating` (1) `target` (35)
 - **React DevTools** ناقص: `React Performance tracks`
 - **React Server Components** ناقص: `Server Functions`. مذكور من غير شرح: `Server Components` (5) `'use client'` (2) `'use server'` (1)
 - **Legacy APIs** ناقص: `createRef` `PureComponent`. مذكور من غير شرح: `Children` (2) `cloneElement` (1) `Component` (15) `createElement` (6) `forwardRef` (1) `isValidElement` (1)
@@ -106,7 +106,7 @@
 - **isValidElement** ناقص: `Checking if something is a React element`
 - **PureComponent** ناقص: `Skipping unnecessary re-renders for class components`
 
-## مشاكل وتحذيرات رسمية: ناقص 81
+## مشاكل وتحذيرات رسمية: ناقص 79
 
 - **useActionState** ناقص: `My isPending flag is not updating` `My Action cannot read form data` `My actions are being skipped` `My state doesn't reset` `I'm getting an error: "An async function with useActionState was called outside of a transition."` `I'm getting an error: "Cannot update action state while rendering"`
 - **useCallback** ناقص: `Every time my component renders, useCallback returns a different function` `I need to call useCallback for each list item in a loop, but it's not allowed`
@@ -130,8 +130,6 @@
 - **use** ناقص: `I'm getting an error: "Suspense Exception: This is not a real error!"` `I'm getting a warning: "A component was suspended by an uncached promise"`
 - **useFormStatus** ناقص: `status.pending is never true`
 - **<form>** ناقص: `My form fields are cleared after submission`
-- **<input>** ناقص: `My input caret jumps to the beginning on every keystroke`
-- **<textarea>** ناقص: `My text area caret jumps to the beginning on every keystroke`
 - **flushSync** ناقص: `I'm getting an error: "flushSync was called from inside a lifecycle method"`
 - **createRoot** ناقص: `My server-rendered HTML gets re-created from scratch`
 - **hydrateRoot** ناقص: `I'm getting an error: "You passed a second argument to root.render"`
@@ -156,20 +154,20 @@
 
 ## props و methods: ناقص 117
 
-- **<Fragment> (<>)** ناقص: `observeUsing` `getRootNode`. مذكور من غير شرح: `addEventListener` (4) `dispatchEvent` (3) `focus` (18) `getClientRects` (8) `compareDocumentPosition` (1) `scrollIntoView` (2)
+- **<Fragment> (<>)** ناقص: `observeUsing` `getRootNode`. مذكور من غير شرح: `addEventListener` (4) `dispatchEvent` (4) `focus` (20) `getClientRects` (8) `compareDocumentPosition` (1) `scrollIntoView` (2)
 - **<Profiler>** ناقص: `startTime` `commitTime`
-- **Common (e.g. <div>)** ناقص: `suppressContentEditableWarning` `suppressHydrationWarning` `contentEditable` `onAnimationEnd` `onAnimationIteration` `onAnimationStart` `onAuxClick` `onBeforeInput` `onCompositionStart` `onCompositionEnd` `onCompositionUpdate` `onContextMenu` `onCopy` `onCut` `onDoubleClick` `onDrag` `onDragEnd` `onDragEnter` `onDragOver` `onDragStart` `onDrop` `onKeyUp` `onMouseDown` `onMouseMove` `onMouseOut` `onMouseUp` `onPointerCancel` `onPointerDown` `onPointerEnter` `onPointerLeave` `onPointerMove` `onPointerOut` `onPointerUp` `onPaste` `onTouchCancel` `onTouchEnd` `onTouchMove` `onTouchStart` `onTransitionEnd` `onWheel`. مذكور من غير شرح: `dangerouslySetInnerHTML` (1) `ref` (52) `is` (33) `onBlur` (4) `onFocus` (2) `onKeyDown` (1) `onMouseEnter` (1) `onMouseLeave` (1) `onScroll` (1) `onSelect` (1) `slot` (4) `tabIndex` (1) `onCancel` (2) `onClose` (2) `onToggle` (1) `onLoad` (1) `onError` (3)
-- **<img>** ناقص: `fetchPriority`. مذكور من غير شرح: `loading` (26) `onError` (3) `onLoad` (1)
-- **<link>** ناقص: `precedence`. مذكور من غير شرح: `disabled` (26) `onError` (3) `onLoad` (1) `type` (63)
+- **Common (e.g. <div>)** ناقص: `suppressContentEditableWarning` `suppressHydrationWarning` `contentEditable` `onAnimationEnd` `onAnimationIteration` `onAnimationStart` `onAuxClick` `onBeforeInput` `onCompositionStart` `onCompositionEnd` `onCompositionUpdate` `onContextMenu` `onCopy` `onCut` `onDoubleClick` `onDrag` `onDragEnd` `onDragEnter` `onDragOver` `onDragStart` `onDrop` `onKeyUp` `onMouseDown` `onMouseMove` `onMouseOut` `onMouseUp` `onPointerCancel` `onPointerDown` `onPointerEnter` `onPointerLeave` `onPointerMove` `onPointerOut` `onPointerUp` `onPaste` `onTouchCancel` `onTouchEnd` `onTouchMove` `onTouchStart` `onTransitionEnd` `onWheel`. مذكور من غير شرح: `dangerouslySetInnerHTML` (1) `ref` (54) `is` (33) `onBlur` (5) `onFocus` (3) `onKeyDown` (2) `onMouseEnter` (1) `onMouseLeave` (1) `onScroll` (1) `onSelect` (1) `slot` (5) `tabIndex` (2) `onCancel` (3) `onClose` (2) `onToggle` (1) `onLoad` (1) `onError` (4)
+- **<img>** ناقص: `fetchPriority`. مذكور من غير شرح: `loading` (25) `onError` (4) `onLoad` (1)
+- **<link>** ناقص: `precedence`. مذكور من غير شرح: `disabled` (27) `onError` (4) `onLoad` (1) `type` (65)
 - **<meta>** ناقص: `httpEquiv`
-- **<style>** ناقص: `precedence`. مذكور من غير شرح: `children` (35) `href` (12)
-- **Component** ناقص: `componentDidMount()` `componentDidUpdate(prevProps, prevState, snapshot?)` `componentWillUnmount()` `getSnapshotBeforeUpdate(prevProps, prevState)` `shouldComponentUpdate(nextProps, nextState, nextContext)` `static contextType` `static defaultProps` `static getDerivedStateFromProps(props, state)`. مذكور من غير شرح: `context` (18) `props` (59) `state` (76) `constructor(props)` (3) `componentDidCatch(error, info)` (1) `forceUpdate(callback?)` (2) `render()` (87) `setState(nextState, callback?)` (20) `static getDerivedStateFromError(error)` (1)
+- **<style>** ناقص: `precedence`. مذكور من غير شرح: `children` (35) `href` (13)
+- **Component** ناقص: `componentDidMount()` `componentDidUpdate(prevProps, prevState, snapshot?)` `componentWillUnmount()` `getSnapshotBeforeUpdate(prevProps, prevState)` `shouldComponentUpdate(nextProps, nextState, nextContext)` `static contextType` `static defaultProps` `static getDerivedStateFromProps(props, state)`. مذكور من غير شرح: `context` (18) `props` (58) `state` (76) `constructor(props)` (3) `componentDidCatch(error, info)` (1) `forceUpdate(callback?)` (2) `render()` (88) `setState(nextState, callback?)` (21) `static getDerivedStateFromError(error)` (1)
 - **<Suspense>** مذكور من غير شرح: `fallback` (6)
 - **<Activity>** مذكور من غير شرح: `children` (35) `mode` (16)
 - **<form>** مذكور من غير شرح: `action` (9)
 - **<input>** مذكور من غير شرح: `formAction` (2)
-- **<progress>** مذكور من غير شرح: `value` (52)
-- **<script>** مذكور من غير شرح: `children` (35) `async` (38) `type` (63) `onError` (3) `onLoad` (1)
+- **<progress>** مذكور من غير شرح: `value` (54)
+- **<script>** مذكور من غير شرح: `children` (35) `async` (41) `type` (65) `onError` (4) `onLoad` (1)
 - **<title>** مذكور من غير شرح: `children` (35)
 - **createRoot** مذكور من غير شرح: `onCaughtError` (2) `onUncaughtError` (2) `onRecoverableError` (1)
 - **hydrateRoot** مذكور من غير شرح: `onCaughtError` (2) `onUncaughtError` (2) `onRecoverableError` (1) `identifierPrefix` (2) `formState` (2)
@@ -287,7 +285,7 @@
 - **incompatible-library** ناقص: `Designing APIs that follow the Rules of React`
 - **'use client'** ناقص: `How is FancyText both a Server and a Client Component?` `Why is Copyright a Server Component?`
 
-## أدلة المكتبات: ناقص 190
+## أدلة المكتبات: ناقص 171
 
 - **React Router › api/components** ناقص: `Await` `Form` `Link` `NavLink` `Navigate` `Outlet` `Route` `Routes` `ScrollRestoration`
 - **React Router › api/data-routers** ناقص: `RouterProvider` `StaticRouterProvider` `createBrowserRouter` `createHashRouter` `createMemoryRouter` `createStaticHandler` `createStaticRouter`
@@ -301,11 +299,10 @@
 - **React Router › start/declarative** ناقص: `Installation` `Navigating` `Routing` `URL Values`
 - **React Router › start/framework** ناقص: `Testing`
 - **TanStack Query** ناقص: `Devtools` `Advanced Server Rendering` `Background Fetching Indicators` `Default Query Function` `Dependent Queries` `Disabling/Pausing Queries` `Does TanStack Query replace Redux, MobX or other global state managers?` `Filters` `Important Defaults` `Infinite Queries` `Initial Query Data` `Invalidations from Mutations` `Mutations` `Network Mode` `Optimistic Updates` `Paginated / Lagged Queries` `Parallel Queries` `Placeholder Query Data` `Polling` `Prefetching & Router Integration` `Queries` `Query Cancellation` `Query Functions` `Query Invalidation` `Query Keys` `Query Options` `Query Retries` `Render Optimizations` `Performance & Request Waterfalls` `Scroll Restoration` `Server Rendering & Hydration` `Suspense` `Testing` `Updates from Mutation Responses` `Window Focus Refetching` `Installation` `TypeScript`
-- **Testing Library › dom-testing-library** ناقص: `Accessibility` `Async Methods` `Configuration Options` `Custom Queries` `Debugging` `Firing Events` `Querying Within Elements`
-- **Testing Library › guides** ناقص: `eslint-plugin-testing-library` `jest-dom` `Appearance and Disappearance` `Considerations for fireEvent` `Using Fake Timers` `Guiding Principles`
-- **Testing Library › queries** ناقص: `About Queries` `ByAltText` `ByDisplayValue` `ByLabelText` `ByPlaceholderText` `ByRole` `ByTestId` `ByText` `ByTitle`
-- **Testing Library › react-testing-library** ناقص: `API` `Cheatsheet` `FAQ` `React Testing Library` `Setup`
-- **Testing Library › user-event** ناقص: `Clipboard` `Convenience APIs` `Keyboard` `Pointer` `Utility APIs` `Installation` `Introduction` `Options` `Setup`
+- **Testing Library › dom-testing-library** ناقص: `Accessibility` `Async Methods` `Configuration Options` `Custom Queries` `Debugging`
+- **Testing Library › guides** ناقص: `Appearance and Disappearance` `Using Fake Timers`
+- **Testing Library › react-testing-library** ناقص: `API` `Cheatsheet` `FAQ` `Setup`
+- **Testing Library › user-event** ناقص: `Clipboard` `Convenience APIs` `Keyboard` `Pointer` `Utility APIs` `Options`
 - **Vite** ناقص: `Building for Production` `Command Line Interface` `Dependency Pre-Bundling` `Env Variables and Modes` `Features` `Performance` `Troubleshooting` `Using Plugins`
 
 ## caveats و pitfalls ومقالات الإصدارات: ناقص 89
