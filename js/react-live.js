@@ -663,13 +663,15 @@ const RX_AGAIN = '<button type="button" class="rx-go" data-rxgo="1">شغّل م�
 const RX_CON = '<div class="rx-con" hidden><div class="rx-ch"><span dir="ltr">Console</span><button type="button" data-rxc="1">امسح</button></div><div class="rx-log" role="log" dir="ltr" tabindex="0" aria-label="Console"></div></div>';
 const rxWidths = list => list.map(([w, l]) => '<button type="button" data-lw="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join('');
 const RX_W = [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']];
+// a comment is a sentence: what is after its // or between its /* */ keeps one direction, so «// السعر × الأيام» and «// صلاحيات octal» read in the order they were written
+const rxComment = t => t.split('\n').map(l => { const [, a, b, c] = l.match(/^([ \t]*(?:\/\/+|\/\*+|\*(?!\/))?[ \t]*)(.*?)([ \t]*(?:\*\/)?)$/); return esc(a)+(b ? mixBdi(b) : '')+esc(c); }).join('\n');
 /* the code, coloured: comments, strings, tags, words of the language and numbers. Arabic inside it stays in its own direction, as in ~~~html */
 function jsxHi(code, css){
   const re = css ? /(\/\*[\s\S]*?\*\/)/g : /(\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\x60(?:[^\x60\\]|\\.)*\x60)|((?<![\w)\]])<\/?[A-Za-z][\w.]*|(?<=[\w"'}\s/])\/?>(?=\s*(?:[<{\n]|$)))|\b(import|from|export|default|function|return|const|let|var|if|else|for|while|do|switch|case|break|continue|new|await|async|try|catch|finally|throw|class|extends|typeof|instanceof|in|of|null|undefined|true|false|type|interface|as)\b(?!\s*[:=]\s*[^=>])|\b(\d[\d_.]*)\b/g;
   let out = '', at = 0;
   for (const m of code.matchAll(re)){
     const cls = m[1] ? 'cm' : m[2] ? 'rxs' : m[3] ? 'rxt' : m[4] ? 'rxk' : 'rxn';
-    out += arBdi(code.slice(at, m.index))+'<span class="'+cls+'">'+arBdi(m[0])+'</span>'; at = m.index + m[0].length;
+    out += arBdi(code.slice(at, m.index))+'<span class="'+cls+'">'+(cls === 'cm' ? rxComment : arBdi)(m[0])+'</span>'; at = m.index + m[0].length;
   }
   return out+arBdi(code.slice(at));
 }

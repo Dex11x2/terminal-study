@@ -107,6 +107,9 @@ const arBdi = l => {
   for (const r of l.matchAll(/[؀-ۿ](?:[؀-ۿ \t\d.,:;!?()«»%+–-]*[؀-ۿ.!»])?/g)){ o += esc(l.slice(at, r.index))+'<bdi class="ar" dir="rtl">'+esc(r[0])+'</bdi>'; at = r.index + r[0].length; }
   return o + esc(l.slice(at));
 };
+// a piece of an output or a diagram with Arabic in it: only the Arabic letters take the page font, so the code around them stays in the code font.
+// The piece keeps its own direction (<bdi>), so a sentence that starts in Arabic still reads from the right
+const mixBdi = s => '<bdi>'+esc(s).replace(/[؀-ۿ]+(?:[ .,:;!?()«»،؛؟%-]+[؀-ۿ]+)*/g, '<span class="ar">$&</span>')+'</bdi>';
 /* the mini-markdown of teach (and deep): ~~~ fences, ## headings, ---, > quotes, - and 1. lists, | tables, paragraphs */
 function mdHTML(t){
   const inl = fmt;
@@ -132,7 +135,9 @@ function mdHTML(t){
       // and Arabic gets the page font, since the code font has no Arabic letters
       // HTML with Arabic text: each Arabic run is isolated, so the tags stay in the order they were typed (left to right) and the Arabic reads right inside its own run
       if (m[1] === 'html') box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(arBdi).join('\n')+'</pre>').replace('<pre>', '<pre class="wrap">');
-      else if (!FENCE[m[1]]) box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(l => l.split(/(\s{2,})/).map((s, j) => j % 2 || !s ? s : '<bdi'+(/[؀-ۿ]/.test(s) ? ' class="ar"' : '')+'>'+esc(s)+'</bdi>').join('')).join('\n')+'</pre>');
+      // JavaScript in all its kinds is coloured as in the live boxes (js/react-live.js)
+      else if (/^[jt]sx?$/.test(m[1]) && typeof jsxHi === 'function') box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+jsxHi(code.join('\n'))+'</pre>');
+      else if (!FENCE[m[1]]) box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(l => l.split(/(\s{2,})/).map((s, j) => j % 2 || !s ? s : mixBdi(s)).join('')).join('\n')+'</pre>');
       out.push(box);
     } else if ((m = l.match(/^(#{2,3}) (.+)/))){
       unfold(m[1].length);

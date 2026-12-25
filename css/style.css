@@ -208,7 +208,7 @@ body.brief .deep,body.brief .cmd .desc.more,body.brief .teach{display:none}
 .teach blockquote{margin:8px 0;padding:6px 14px;border-inline-start:3.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:0 6px 6px 0}
 .teach ul,.teach ol{margin:6px 0;padding-inline-start:24px}
 .teach .tcode{margin:8px 0}
-.tcode bdi.ar,.tcode .term-bar span{font-family:var(--sans);font-size:.95em}
+.tcode .ar,.tcode .term-bar span{font-family:var(--sans);font-size:.95em}
 .teach .tbl{overflow-x:auto;margin:8px 0}
 .teach table{border-collapse:collapse;width:100%}
 .teach td code{white-space:normal;overflow-wrap:anywhere}
