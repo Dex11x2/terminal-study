@@ -8,261 +8,1971 @@ MORE("react", [
         {
           cmd: "useReducer",
           title: "state ليها قواعد انتقال: حطها كلها في دالة واحدة",
-          desc: R`[[useReducer(reducer, initial)]] بديل لـ [[useState]] لما الـ state فيها كذا حقل بيتغيروا مع بعض بقواعد. بدل ما كل handler يعمل [[setX]] و [[setY]] بإيده، الـ handler بيبعت «إيه اللي حصل» ([[dispatch({ type: 'next' })]])، والـ reducer هو اللي يقرر الـ state الجديدة.
+          learn: R`تنقل قواعد الـ state من كذا handler لدالة واحدة، وتعرف سبب كل عطل بيقابل الناس معاها، وإمتى [[useState]] أحسن.`,
+          out: R`حجز فيه كذا زرار بيغيّروا الخدمة، ومستحيل واحد فيهم يسيب ميعاد الخدمة القديمة.`,
+          pre: [{ to: "react/immutable updates", why: R`[[...]] وبعدها اللي اتغير` }, { to: "react/pure components", why: R`دالة نقية، و Strict Mode بينادي مرتين` }, { to: "react/visual states", why: R`حالة واحدة بدل كذا [[true]] و [[false]]` }],
+          desc: R`لما كذا حدث بيغيّروا نفس الـ state بقواعد، القواعد بتتكرر في كل handler، وواحد بينساها. [[useReducer]] بتجمعها في دالة واحدة: الـ handler يقول «حصل إيه»، والدالة تقرر الـ state تبقى إيه.`,
+          example: R`import { useReducer } from 'react'
 
-الـ reducer دالة pure: بتاخد الـ state الحالية والـ action وترجّع state جديدة، من غير fetch ولا تعديل في المكان. عشان كده سهل تختبرها لوحدها من غير React خالص.`,
-          example: R`type State = { step: 1 | 2 | 3; shipping: { city: string }; payment: 'cash' | 'card' | null }
-type Action =
-  | { type: 'setShipping'; city: string }
-  | { type: 'setPayment'; method: 'cash' | 'card' }
-  | { type: 'next' }
-  | { type: 'back' }
-  | { type: 'reset' }
+const first = { minutes: 20, isRunning: false }
 
-export const initial: State = { step: 1, shipping: { city: '' }, payment: null }
-
-export function checkoutReducer(state: State, action: Action): State {
+function breakReducer(state, action) {
   switch (action.type) {
-    case 'setShipping': return { ...state, shipping: { city: action.city } }
-    case 'setPayment': return { ...state, payment: action.method }
-    case 'next':
-      if (state.step === 1 && !state.shipping.city) return state
-      return state.step < 3 ? { ...state, step: (state.step + 1) as State['step'] } : state
-    case 'back': return state.step > 1 ? { ...state, step: (state.step - 1) as State['step'] } : state
-    case 'reset': return initial
+    case 'added':
+      return state.isRunning ? state : { ...state, minutes: state.minutes + action.minutes }
+    case 'started':
+      return { ...state, isRunning: true }
+    case 'reset':
+      return first
   }
+  throw new Error('حدث مش معروف: ' + action.type)
 }
-// جوه component:
-// const [state, dispatch] = useReducer(checkoutReducer, initial)
-// <button onClick={() => dispatch({ type: 'next' })}>Next</button>`,
-          try: R`اعمل component فيه خانة City وزرارين Back و Next بيستخدموا الـ reducer ده، واعرض [[Step {state.step}]]. دوس Next والخانة فاضية: مفيش حاجة تحصل. وبعدين اكتب اختبار صغير بـ Vitest للـ reducer نفسه من غير React: من state فاضية، [[next]] المفروض يرجّع نفس الـ object بالظبط ([[toBe]]).`,
+
+export default function Break() {
+  const [state, dispatch] = useReducer(breakReducer, first)
+
+  return (
+    <main>
+      <h3>استراحة {state.minutes} دقيقة {state.isRunning && '(بدأت)'}</h3>
+      <button onClick={() => dispatch({ type: 'added', minutes: 5 })}>زوّد 5</button>{' '}
+      <button onClick={() => dispatch({ type: 'started' })}>ابدأ</button>{' '}
+      <button onClick={() => dispatch({ type: 'reset' })}>من الأول</button>
+    </main>
+  )
+}`,
+          try: R`ابدأ الاستراحة، ودوس «زوّد 5»: مفيش حاجة بتحصل، والزرار ميعرفش ليه. وبعدها غيّر [['added']] في الزرار لـ [['add']] ودوس.`,
           flag: "script",
           deep: {
-            why: R`في wizard أو سلة أو فورم معقد، الـ handlers بتبقى مليانة [[setStep]] و [[setError]] و [[setData]] ورا بعض، والقاعدة «مينفعش تروح للخطوة ٢ من غير مدينة» بتتكرر في كل زرار. أول ما حد يضيف زرار جديد وينسى القاعدة، bug. الـ reducer بيحط كل قواعد التغيير في مكان واحد، والـ handlers بتبقى سطر واحد بيقول إيه اللي حصل.`,
-            how: R`[[dispatch(action)]] بيحط الـ action في طابور ويطلب render. في الـ render، React بتنادي [[reducer(state, action)]] وتاخد اللي رجع كـ state جديدة. ولو رجّعت نفس الـ object بالظبط ([[return state]]) React بتقارنه بـ [[Object.is]] وممكن تتخطى الـ render، عشان كده «مفيش تغيير» بيتكتب [[return state]] مش نسخة جديدة.
-
-[[dispatch]] نفسها مرجعها ثابت طول عمر الـ component، زي [[setState]]، فتقدر تبعتها لأي ابن أو تحطها في dependencies من غير ما حاجة تتعاد.
-
-الـ discriminated union في TypeScript ([[type Action = { type: 'next' } | ...]]) بيخلي كل [[case]] يعرف شكل الـ action بتاعه: جوه [[case 'setShipping']] بس [[action.city]] موجودة. ولو نسيت case، ومع [[strict]]، الدالة هترجّع [[undefined]] في مسار و TypeScript هيشتكي إن النوع مش State.
-
-[[useReducer(reducer, arg, init)]] بياخد دالة تالتة اختيارية بتحسب الـ state الأولى مرة واحدة (زي [[useState(() => ...)]])، مفيدة لو بتقرا مسودة من localStorage.
-
-والـ reducer في Strict Mode بيتنادى مرتين وقت التطوير عشان يكشف لو فيه side effect جواه. لو فيه [[fetch]] أو [[toast]] جوه الـ reducer، هيحصل مرتين: الحاجات دي مكانها الـ handler أو effect.`,
-            when: R`state فيها كذا حقل مرتبطين (خطوة وبيانات وأخطاء)، أو التغيير الجديد بيعتمد على القديم بقواعد (wizard، و undo/redo، وسلة فيها خصومات)، أو عايز تختبر المنطق من غير واجهة. ولو قيمة واحدة مستقلة (modal مفتوح ولا لأ)، [[useState]] أبسط.`,
-            mistakes: R`تعدّل الـ state في المكان جوه الـ reducer ([[state.step++; return state]]): نفس المرجع، فالشاشة مش بتتحدث. و fetch أو [[Date.now()]] أو [[Math.random()]] جوه الـ reducer: مبقاش pure، وفي Strict Mode بيتنادى مرتين. وترجّع object جديد في حالة «مفيش تغيير» فتعمل render على الفاضي. و actions اسمها أوامر ([[setStepTo3]]) بدل أحداث ([[next]])، فالقواعد بتهرب تاني للـ handlers. وسؤال انترفيو: «useState ولا useReducer؟» الإجابة: useState مبني على reducer أصلًا، والفرق إن الـ reducer بيجمع قواعد الانتقال في مكان واحد ويتختبر لوحده.`
+            why: R`كل زرار جديد بيغيّر الـ state محتاج يفتكر كل القواعد. مع reducer، الزرار الجديد سطر، والقواعد موجودة أصلًا.`,
+            how: R`[[dispatch]] بتحط الـ action في طابور وتطلب رسمة. وقت الرسمة React بتنادي الـ reducer بالـ state الحالية وكل action بالترتيب، واللي يرجع آخر مرة هو الـ state الجديدة. عشان كده الـ reducer بيشتغل وقت الرسم، ولازم يبقى نقي زي الـ component.`,
+            when: R`كذا حدث بيغيّروا نفس الـ object بقواعد، أو باج بيتكرر من [[set]] ناقصة.`,
+            mistakes: R`تعدّل في القديم، أو تنسى [[...]] أو [[return]]، أو تغلط في اسم الحدث (قسم ٣). و fetch أو [[Date.now()]] جواه (قسم ٢). وتستخدمه لقيمة واحدة ملهاش قواعد (قسم ٤).`
           },
-          teach: R`## الفكرة: الـ handler يقول «إيه اللي حصل»، والـ reducer يقرر
+          teach: R`## المشكلة: قاعدة واحدة، وزرار نسيها
 
-بدل ما كل زرار يعمل [[setStep]] و [[setCity]] بإيده ويكرر القواعد، كل زرار بيبعت **حدث** (action)، ودالة واحدة اسمها reducer بتاخد الـ state الحالية والحدث وترجّع الـ state الجديدة. المثال wizard دفع من ٣ خطوات. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والاختبار بـ Vitest 5، والـ types بـ [[tsc]] (TypeScript 6).
+كل خدمة ليها مواعيدها، فتغيير الخدمة لازم يفضّي الميعاد. اختار «تنضيف»، وبعدها 11:00، وبعدها دوس «زي المرة اللي فاتت»:
+
+~~~react 170 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [service, setService] = useState('كشف')
+  const [time, setTime] = useState('')
+  const [people, setPeople] = useState(1)
+
+  function handleService(next) {
+    setService(next)
+    setTime('')
+  }
+
+  function handleLast() {
+    setService('متابعة')
+    setPeople(2)
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleService('كشف')}>كشف</button>{' '}
+      <button onClick={() => handleService('تنضيف')}>تنضيف</button>{' '}
+      <button onClick={() => setTime('11:00')}>11:00</button>{' '}
+      <button onClick={handleLast}>زي المرة اللي فاتت</button>
+      <h3>{service}، {time || 'من غير ميعاد'}، {people} فرد</h3>
+    </main>
+  )
+}
+~~~
+
+بقت «متابعة، 11:00»، والميعاد ده بتاع التنضيف. القاعدة مكتوبة في [[handleService]]، واللي كتب [[handleLast]] ميعرفش عنها حاجة. والزرار اللي بعده هينساها هو كمان.
 
 ---
 
-## ١. شكل الـ state
+## ١. من [[set]] لـ [[dispatch]] في ٣ خطوات
 
-~~~text checkout.ts
-type State = { step: 1 | 2 | 3; shipping: { city: string }; payment: 'cash' | 'card' | null }
+### الـ handler يقول حصل إيه
+
+بدل «غيّر الخدمة، وفضّي الميعاد»، يقول «اختار خدمة»:
+
+~~~jsx
+dispatch({ type: 'picked_service', service: 'تنضيف' })
+dispatch({ type: 'repeated_last' })
 ~~~
 
-- [[step: 1 | 2 | 3]]: الـ [[|]] في TypeScript معناها «أو»، فالخطوة رقم من التلاتة دول بس. لو حد كتب [[step: 4]] الـ type checker هيعترض.
-- [[shipping: { city: string }]]: object جوه object.
-- [[payment: 'cash' | 'card' | null]]: لسه ماختارش ([[null]]) أو واحدة من الاتنين.
+الـ object ده اسمه **action**. [[type]] بيقول حصل إيه، ومعاه أقل بيانات محتاجينها.
 
-## ٢. الأحداث: discriminated union
+### الـ reducer يقرر
 
-~~~text checkout.ts
-type Action =
-  | { type: 'setShipping'; city: string }
-  | { type: 'setPayment'; method: 'cash' | 'card' }
-  | { type: 'next' }
-  | { type: 'back' }
-  | { type: 'reset' }
-~~~
+دالة برّه الـ component، بتاخد الـ state الحالية والـ action، وترجّع الـ state الجديدة:
 
-كل سطر شكل حدث. الحقل المشترك [[type]] هو «المميِّز» (discriminant): لما الكود يتأكد إن [[action.type === 'setShipping']]، TypeScript بيعرف إن الـ action ده فيه [[city]]، ومش فيه [[method]]. الـ [[|]] الأولى قبل أول سطر شكل بس، عشان الأسطر تبقى متساوية.
-
-> الأحداث متسمية باللي **حصل** ([[next]]، يعني «داس التالي»)، مش بالأمر ([[setStepTo2]]). كده القاعدة «ينفع أروح ولا لأ» تفضل في الـ reducer.
-
-## ٣. القيمة الأولى
-
-~~~text checkout.ts
-export const initial: State = { step: 1, shipping: { city: '' }, payment: null }
-~~~
-
-[[: State]] بيخلي TypeScript يتأكد إن الـ object ده شكله صح. و [[export]] عشان الـ component والاختبار الاتنين يستوردوه.
-
-## ٤. الـ reducer
-
-~~~text checkout.ts
-export function checkoutReducer(state: State, action: Action): State {
+~~~js
+function visitReducer(visit, action) {
   switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, time: '' }
+    case 'picked_time':
+      return { ...visit, time: action.time }
+    case 'repeated_last':
+      return { service: 'متابعة', time: '', people: 2 }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
 ~~~
 
-- بياخد [[state]] و [[action]]، والـ [[: State]] اللي بعد القوسين معناها «لازم ترجّع State».
-- [[switch (action.type)]]: يروح للـ [[case]] اللي بيساوي نوع الحدث.
+### [[useReducer]] مكان [[useState]]
 
-### [[setShipping]] و [[setPayment]]
+بتاخد الدالة وأول قيمة، وترجّع الـ state ومعاها [[dispatch]]:
 
-~~~text checkout.ts
-case 'setShipping': return { ...state, shipping: { city: action.city } }
-case 'setPayment': return { ...state, payment: action.method }
+~~~react 170 App.jsx
+import { useReducer } from 'react'
+import { firstVisit, visitReducer } from './visit'
+
+export default function App() {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  function handleService(service) {
+    dispatch({ type: 'picked_service', service })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleService('كشف')}>كشف</button>{' '}
+      <button onClick={() => handleService('تنضيف')}>تنضيف</button>{' '}
+      <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>{' '}
+      <button onClick={() => dispatch({ type: 'repeated_last' })}>زي المرة اللي فاتت</button>
+      <h3>{visit.service}، {visit.time || 'من غير ميعاد'}، {visit.people} فرد</h3>
+    </main>
+  )
+}
+//// visit.js
+export const firstVisit = { service: 'كشف', time: '', people: 1 }
+
+export function visitReducer(visit, action) {
+  console.log(action.type, action)
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, time: '' }
+    case 'picked_time':
+      return { ...visit, time: action.time }
+    case 'repeated_last':
+      return { service: 'متابعة', time: '', people: 2 }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
 ~~~
 
-[[{ ...state, ... }]]: الـ [[...]] (spread) بينسخ كل خانات [[state]] في object جديد، وبعدها الخانة اللي مكتوبة تغطي على القديمة. يعني نسخة جديدة فيها تغيير واحد، والقديمة زي ما هي (درس immutable updates).
-
-### [[next]]
-
-~~~text checkout.ts
-case 'next':
-  if (state.step === 1 && !state.shipping.city) return state
-  return state.step < 3 ? { ...state, step: (state.step + 1) as State['step'] } : state
-~~~
-
-- السطر الأول القاعدة: في الخطوة ١ والمدينة فاضية ([[!'']] بـ [[true]])؟ ارجع **نفس** الـ object.
-- [[state.step < 3 ? ... : state]]: لو مش آخر خطوة زوّد، غير كده ارجع زي ما انت.
-- [[(state.step + 1) as State['step']]]: [[state.step + 1]] نوعه [[number]] عادي، و TypeScript مش عارف إنه هيفضل ١ أو ٢ أو ٣. [[as]] بيقوله «ثق فيا، ده واحد منهم». و [[State['step']]] يعني «نوع خانة step جوه State»، اللي هو [[1 | 2 | 3]].
-
-### [[back]] و [[reset]]
-
-~~~text checkout.ts
-case 'back': return state.step > 1 ? { ...state, step: (state.step - 1) as State['step'] } : state
-case 'reset': return initial
-~~~
-
-نفس فكرة [[next]] بالعكس، و [[reset]] بيرجّع القيمة الأولى.
-
-### لو نسيت case
-
-شلنا سطر [[reset]] وشغّلنا [[tsc --strict]]:
-
-~~~text tsc
-checkoutB.ts(11,64): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
-~~~
-
-يعني: فيه مسار (حدث [[reset]]) الدالة بتخلص فيه من غير [[return]]، والنوع المطلوب [[State]] مش بيقبل [[undefined]].
+عيد نفس الخطوات: الميعاد بيفضى. وسطر [[console.log]] واحد بيحكي كل اللي حصل، وبالترتيب.
 
 ---
 
-## ٥. جوه الـ component
+## ٢. قاعدتين للـ reducer الكويس
 
-~~~text Checkout.tsx
-const [state, dispatch] = useReducer(checkoutReducer, initial)
-<button onClick={() => dispatch({ type: 'next' })}>Next</button>
+### حدث واحد لكل حركة من المستخدم
+
+«من الأول» بتفضّي ٣ خانات؟ ابعت [[{ type: 'reset' }]] واحدة، مش ٣ أحداث. سجل الأحداث لازم يتقري زي حكاية: اختار خدمة، اختار ميعاد، رجع للأول.
+
+### نقي: بيحسب وبس
+
+الـ reducer بيشتغل وقت الرسم، زي الـ component. فمفيش جواه [[fetch]] ولا [[alert]] ولا رقم عشوائي: دول مكانهم الـ handler. جرّب واحد بيعدّل، و Strict Mode شغال. دوس مرة واحدة:
+
+~~~react 130 strict App.jsx
+import { useReducer } from 'react'
+
+function listReducer(list, action) {
+  if (action.type === 'added') {
+    list.push(action.name)
+    return [...list]
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export default function App() {
+  const [list, dispatch] = useReducer(listReducer, ['كشف'])
+  return (
+    <main>
+      <button onClick={() => dispatch({ type: 'added', name: 'تنضيف' })}>ضيف تنضيف</button>
+      <p>{list.join('، ')}</p>
+    </main>
+  )
+}
 ~~~
 
-- [[useReducer(reducer, initial)]]: بيرجّع زوج زي [[useState]]: الـ state الحالية، و [[dispatch]].
-- [[dispatch({ type: 'next' })]]: «ابعت الحدث ده». React بتنادي [[checkoutReducer(state, { type: 'next' })]] وتاخد اللي رجع كـ state جديدة.
-- [[dispatch]] مرجعها ثابت طول عمر الـ component، زي [[setState]].
+اتنين «تنضيف» من دوسة. Strict Mode نادى الـ reducer مرتين، والمرة التانية لقت القايمة متعدّلة. بدّل السطرين بـ [[return [...list, action.name]]]: بينادي مرتين برضه، والنتيجة واحدة. (في الـ build بينادي مرة، فالغلطة كانت هتستخبى.)
 
-## ٦. اللي حصل
+---
 
-عملنا الـ component اللي في الـ solCode (عنوان [[Step N]] وخانة City و Back و Next) و [[console.log]] في كل render:
+## ٣. ٣ أعطال، وسببهم
 
-~~~text الناتج (Chrome)
-Next empty             Step 1
-Next with city         Step 2
-Next again             Step 3
-Next at 3              Step 3
-Back                   Step 2
+الـ reducer ده فيه التلاتة. دوس كل زرار، وبص على السطر اللي تحت:
+
+~~~react 190 App.jsx
+import { useReducer } from 'react'
+
+const first = { service: 'كشف', time: '', people: 1 }
+
+function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_time':
+      visit.time = action.time
+      return visit
+    case 'picked_people':
+      return { people: action.people }
+    case 'reset':
+      visit = first
+      break
+  }
+}
+
+export default function App() {
+  const [visit, dispatch] = useReducer(visitReducer, first)
+
+  return (
+    <main>
+      <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>١: الميعاد</button>{' '}
+      <button onClick={() => dispatch({ type: 'picked_people', people: 2 })}>٢: فردين</button>{' '}
+      <button onClick={() => dispatch({ type: 'reset' })}>٣: من الأول</button>
+      <pre>{JSON.stringify(visit) ?? 'undefined'}</pre>
+    </main>
+  )
+}
 ~~~
 
-- Next والخانة فاضية: فضلنا في ١. القاعدة اشتغلت من غير ما الزرار يعرف عنها حاجة.
-- Next في الخطوة ٣: فضلنا في ٣ ([[step < 3]] بـ [[false]]).
+### الشاشة متغيرتش
 
-### [[return state]] بيوفّر إيه بالظبط؟
+[[visit.time = …]] وبعدها [[return visit]]: نفس الـ object. React قارنت بـ [[Object.is]]، وقالت مفيش جديد. رجّع نسخة: [[{ ...visit, time: action.time }]].
 
-حطينا ابن [[<Child />]] بيطبع، ودوسنا Next مرتين والخانة فاضية، و Back في الخطوة ١:
+### خانة بقت [[undefined]]
+
+دوس ٢: الخدمة اختفت، لأن الـ object الجديد فيه [[people]] بس. [[...visit]] لازم تبقى أول حاجة في كل [[case]].
+
+### الـ state كلها بقت [[undefined]]
+
+دوس ٣. [[case]] من غير [[return]]، فالدالة رجّعت [[undefined]]. واسم حدث مكتوب غلط بيعمل نفس الشكل. في صفحة بتعرض [[visit.service]] الشاشة بتفضى:
 
 ~~~text الـ Console
-[log] render step 1 ""
-[log] child render
->> Next (empty)
-[log] render step 1 ""
->> Next (empty)
-[log] render step 1 ""
->> Back at 1
-[log] render step 1 ""
+TypeError: Cannot read properties of undefined (reading 'service')
 ~~~
 
-React نادت الـ component نفسه عشان تشغّل الـ reducer وتشوف النتيجة، ولما لقتها هي هي بـ [[Object.is]] **وقفت**: الابن مترسمش، والشاشة متحدثتش. لو كنا رجّعنا [[{ ...state }]] بدل [[state]]، الابن كان هيترسم كل مرة على الفاضي.
+الرسالة عن الصفحة، والغلطة في الـ reducer. عشان كده آخر سطر فيه [[throw]]: يقول اسم الحدث على طول.
 
-## ٧. الاختبار من غير React
+---
 
-~~~text checkout.test.ts
-it('does not move without a city', () => {
-  expect(checkoutReducer(initial, { type: 'next' })).toBe(initial)
-  const s1 = checkoutReducer(initial, { type: 'setShipping', city: 'Cairo' })
-  expect(checkoutReducer(s1, { type: 'next' }).step).toBe(2)
-  expect(initial.shipping.city).toBe('')
-})
+## ٤. ولا [[useState]]؟
+
+| | [[useState]] | [[useReducer]] |
+|---|---|---|
+| الكود | أقل في الأول | reducer وأحداث، وبيكسب لما الـ handlers تكتر |
+| باج في الـ state | تدوّر على كل [[set]] | سطر [[console.log]] في الـ reducer |
+| الاختبار | عن طريق الشاشة | دالة عادية: قيمة وحدث، ونتيجة |
+
+[[const [isOpen, setIsOpen] = useState(false)]] بـ reducer تبقى ١٠ سطور من غير ولا قاعدة. سيبها. وتقدر تستخدم الاتنين في نفس الـ component.
+
+---
+
+## ٥. state مستحيلة، من غير ما حد يفتكر
+
+في «visual states» كان ممكن رسالة الغلط تفضل ظاهرة بعد ما الحجز نجح. كل handler لازم يفتكر يمسحها. في reducer، النقلة سطر واحد:
+
+~~~js
+case 'sent':
+  return { ...state, status: 'sent', error: null }
 ~~~
 
-- [[it(name, fn)]]: اختبار واحد، و [[expect(x).toBe(y)]]: بيتأكد إن [[x]] هو [[y]] بـ [[Object.is]]، يعني **نفس الـ object** مش بس نفس المحتوى.
-- السطر الأخير بيتأكد إن [[initial]] نفسه متعدلش (الـ reducer مبيغيرش في المكان).
-
-~~~text npx vitest run
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-~~~
+وأي حدث مش وقته يترفض هنا كمان: [[if (state.status !== 'sending') return state]]. نفس الـ object يعني «مفيش تغيير».
 
 ---
 
 ## الخلاصة
 
-| الحتة | دورها |
-|---|---|
-| [[type Action = ... | ...]] | كل الأحداث الممكنة، و [[type]] بيميز بينهم |
-| [[reducer(state, action)]] | دالة pure: state قديمة + حدث = state جديدة |
-| [[return state]] | «مفيش تغيير»: React متحدّثش الشاشة ولا ترسم الأولاد |
-| [[{ ...state, x }]] | نسخة جديدة فيها تغيير |
-| [[dispatch(action)]] | الـ handler بيقول إيه اللي حصل وبس |
+- الـ handler يقول حصل إيه. الـ reducer يقرر النتيجة.
+- نسخة جديدة فيها [[...]] و [[return]] في كل [[case]]، و [[throw]] في الآخر.
+- قواعد بين كذا خانة؟ reducer. قيمة لوحدها؟ [[useState]].
 
-الـ reducer دالة عادية: تختبرها لوحدها، ومفيهاش fetch ولا [[Math.random()]] ولا تعديل في المكان.`,
+---
+
+## للرجوع: من جوه، والباقي
+
+### [[useReducer(reducer, initialArg, init?)]]
+
+بترجّع [[[state, dispatch]]]. ومن غير [[init]]، أول state هي [[initialArg]]. ومعاها، [[init(initialArg)]].
+
+~~~jsx
+const [visit, dispatch] = useReducer(visitReducer, branch, createVisit)   // مرة واحدة
+const [visit, dispatch] = useReducer(visitReducer, createVisit(branch))   // مع كل رسمة، والنتيجة بتترمي
+~~~
+
+طبعنا سطر جوه [[createVisit]]، وكتبنا ٣ حروف في خانة جنبها: الأول طبع مرة، والتاني ٤. ابعت الدالة نفسها، من غير [[()]]. و Strict Mode بينادي [[init]] كمان مرتين في التطوير.
+
+### [[dispatch(action)]]
+
+- ثابتة: نفس الدالة في كل رسمة.
+- مش بترجّع حاجة. وكذا [[dispatch]] في نفس الدوسة رسمة واحدة.
+- الـ action أي قيمة، والعادة object فيه [[type]].
+
+### بعت الحدث، ولسه بقرا القيمة القديمة
+
+~~~js
+const action = { type: 'picked_people', people: 2 }
+dispatch(action)
+console.log(visit.people)                        // 1
+console.log(visitReducer(visit, action).people)  // 2
+~~~
+
+زي [[set]] بالظبط: القيمة الجديدة في الرسمة الجاية. محتاجها دلوقتي؟ احسبها بالـ reducer نفسه.
+
+### [[Too many re-renders]]
+
+~~~text
+Error: Too many re-renders. React limits the number of renders to prevent an infinite loop.
+~~~
+
+حدث بيتبعت وقت الرسم. وغالبًا دي: [[onClick={dispatch({ type: 'reset' })}]]. ناقصها [[() =>]].
+
+### ليه اسمه reducer؟
+
+من [[reduce]] بتاعة الـ arrays: بتاخد «اللي وصلنا له» والعنصر اللي بعده، وترجّع اللي وصلنا له جديد. والـ reducer بتاعك بيشتغل معاها زي ما هو:
+
+~~~js
+const actions = [
+  { type: 'picked_service', service: 'تنضيف' },
+  { type: 'picked_time', time: '11:00' },
+]
+actions.reduce(visitReducer, firstVisit)
+// { service: 'تنضيف', time: '11:00', people: 1 }
+~~~
+
+### بـ Immer: [[useImmerReducer]]
+
+من [[use-immer]] (درس «immer»). [[draft]] بتتعدّل، ومفيش [[...]] ولا [[return]] للنسخة:
+
+~~~js
+case 'picked_service':
+  draft.service = action.service
+  draft.time = ''
+  break
+~~~`,
           lines: [
-            R`شكل الـ state كلها في object واحد: [[step]] الخطوة الحالية ([[1 | 2 | 3]] بس، فـ 4 مش مسموحة)، و [[shipping]] فيه المدينة، و [[payment]] طريقة الدفع أو [[null]] لو لسه مختارش. لما الخانات دي بتتغير مع بعض بقواعد، مكانها reducer مش [[useState]] منفصلة.`,
-            R`[[Action]] هو كل الأحداث اللي ممكن تحصل في الـ wizard. ده discriminated union: كل نوع بيتعرف بخانة [[type]]، و TypeScript لما تكتب [[case 'setShipping']] بيعرف إن [[action.city]] موجودة.`,
-            R`حدث «المستخدم كتب المدينة»، ومعاه المدينة نفسها في [[city]]. الحدث بيوصف **اللي حصل** بس، والـ reducer هو اللي يقرر الـ state تبقى إيه.`,
-            R`حدث «اختار طريقة دفع»، والـ [[method]] نوعها [[cash]] أو [[card]] بس، فلو حد بعت [[method: 'paypal']] الـ TypeScript هيرفض.`,
-            R`حدث «داس التالي» من غير أي بيانات زيادة. مش بنبعت رقم الخطوة الجديدة، لأن الـ reducer هو اللي يعرف إذا كان ينفع نتقدم ولا لأ.`,
-            R`حدث «داس رجوع»، وبرضه من غير بيانات: الـ reducer بيقرر ينقص الخطوة ولا لأ لو احنا في الأولى.`,
-            R`حدث «صفّر كل حاجة»، زي بعد ما الطلب يتبعت أو المستخدم يلغي.`,
-            R`القيمة الأولى للـ state، و [[export]] عشان [[useReducer(checkoutReducer, initial)]] تستخدمها، وكمان عشان [[reset]] يرجع لها. حطيناها برا أي component فهي object واحد ثابت.`,
-            R`الـ reducer: دالة عادية (pure) بتاخد الـ state الحالية والحدث وترجّع الـ state الجديدة. React بتناديها لما تعمل [[dispatch(action)]]. ولأنها مش جوه component، تقدر تختبرها لوحدها من غير ما ترسم أي حاجة.`,
-            R`بنختار حسب [[action.type]]. وبعد كل [[case]]، TypeScript بيضيّق نوع [[action]] للنوع ده بس.`,
-            R`بنرجّع object **جديد**: [[...state]] بينسخ كل الخانات القديمة، وبعدين [[shipping]] جديد بالمدينة الجديدة. لو كنت عدّلت [[state.shipping.city]] مباشرة ورجّعت نفس الـ object، React هيشوف نفس المرجع ومش هيرسم.`,
-            R`نفس الفكرة: نسخة جديدة فيها طريقة الدفع اللي جت في الحدث، وباقي الخانات زي ما هي.`,
-            R`حدث «التالي»: هنا القواعد اللي بتقرر نتقدم ولا لأ، في مكان واحد بدل ما تبقى متفرقة في الزراير.`,
-            R`القاعدة في مكان واحد: لو احنا في الخطوة الأولى ومفيش مدينة، بنرجّع **نفس** الـ state. React بتلاحظ إن المرجع زي ما هو فمبتحدّثش الشاشة ولا بترسم الأولاد (ممكن تنادي الـ component نفسه مرة قبل ما تقرر ده، بس من غير أي تغيير ظاهر).`,
-            R`لو لسه مش في آخر خطوة، نسخة جديدة فيها الخطوة + 1. و [[as State['step']]] بتطمّن TypeScript إن الناتج لسه [[1 | 2 | 3]]، لأنه مش بيعرف يحسبها لوحده. ولو في الخطوة 3 بنرجّع نفس الـ state.`,
-            R`رجوع بنفس المنطق: ننقص الخطوة لو أكبر من 1، وإلا نفس الـ state، فالزرار في الخطوة الأولى مبيعملش حاجة.`,
-            R`[[reset]] بيرجّع القيمة الأولى كلها مرة واحدة، بدل ما تنادي setter لكل خانة.`,
-            R`قفلة الـ [[switch]]. ومفيش [[default]] لأن الـ cases مغطية كل أنواع [[Action]]، و TypeScript هيشتكي لو ضفت نوع جديد ونسيت تتعامل معاه (لأن الدالة لازم ترجّع [[State]]).`,
-            R`قفلة [[checkoutReducer]].`,
+            R`هات [[useReducer]] من React.`,
+            R`أول state، برّه الـ component.`,
+            R`كل القواعد في دالة واحدة.`,
+            R`شوف حصل إيه.`,
+            R`حد عايز يزوّد وقت.`,
+            R`بدأت؟ نفس الـ state. مبدأتش؟ نسخة بدقايق أكتر.`,
+            R`حد بدأ الاستراحة.`,
+            R`نسخة فيها [[isRunning]] بس اللي اتغيرت.`,
+            R`حد رجّعها للأول.`,
+            R`حدث واحد بيرجّع كل الخانات.`,
+            R`قفلة الـ [[switch]].`,
+            R`اسم حدث غلط يبان على طول.`,
+            R`قفلة الـ reducer.`,
+            R`الـ component بيعرض وبيبعت أحداث.`,
+            R`الـ state، ومعاها [[dispatch]].`,
+            R`من هنا اللي هيبان على الشاشة.`,
+            R`عنصر واحد حوالين الباقي.`,
+            R`بيقرا الاتنين من نفس الـ object.`,
+            R`حدث، ومعاه الرقم اللي الـ reducer محتاجه.`,
+            R`حدث من غير بيانات زيادة.`,
+            R`الزرار ميعرفش فيه كام خانة هترجع.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`لما الخانة فاضية و Next، الرقم يفضل [[Step 1]]، والـ reducer رجّع نفس الـ object، فالاختبار بـ [[toBe(s0)]] يعدّي. بعد ما تكتب مدينة و Next يبقى [[Step 2]]، و Back يرجّع 1.
+          practice: [
+            { lvl: "سريع", t: R`**توقّع قبل ما تشغّل.** اكتب الـ state بعد كل حدث من الخمسة، وعلّم على الحدث اللي مش هيغيّر حاجة على الشاشة. (من قسم ١ و ٥)
 
-الاختبار ميحتاجش render ولا jsdom: الـ reducer دالة عادية. لو كتبت [[toEqual]] بدل [[toBe]] الاختبار هيعدّي حتى لو رجّعت نسخة جديدة، فمش هيكشف الـ render الزيادة. والنتيجة الغلط الشائعة: الخانة بتتكتب بس الخطوة مبتتغيرش، ودي غالبًا لأنك عدّلت [[state.step]] في المكان.`,
-          solCode: R`import { useReducer } from 'react'
-import { it, expect } from 'vitest'
-import { checkoutReducer, initial } from './checkout'
+~~~js
+const first = { waiting: 1, last: 20 }
 
-export function Checkout() {
-  const [state, dispatch] = useReducer(checkoutReducer, initial)
-  return (
-    <>
-      <h2>Step {state.step}</h2>
-      <label>City <input value={state.shipping.city} onChange={e => dispatch({ type: 'setShipping', city: e.target.value })} /></label>
-      <button onClick={() => dispatch({ type: 'back' })}>Back</button>
-      <button onClick={() => dispatch({ type: 'next' })}>Next</button>
-    </>
-  )
+function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'called':
+      return hall.waiting === 0 ? hall : { waiting: hall.waiting - 1, last: hall.last + 1 }
+    case 'joined':
+      return { ...hall, waiting: hall.waiting + 1 }
+    case 'closed':
+      return { ...hall, waiting: 0 }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
 }
 
-it('does not move without a city', () => {
-  expect(checkoutReducer(initial, { type: 'next' })).toBe(initial)
-  const s1 = checkoutReducer(initial, { type: 'setShipping', city: 'Cairo' })
-  expect(checkoutReducer(s1, { type: 'next' }).step).toBe(2)
-  expect(initial.shipping.city).toBe('')
-})`
+const events = ['called', 'called', 'joined', 'closed', 'joined']
+~~~`,
+              done: R`٥ سطور، وعلامة على واحد.`,
+              sol: R`الصق ده تحت الكود، وشغّله بـ [[node]] أو في الـ Console:
+
+~~~js
+let hall = first
+for (const type of events) {
+  const next = hallReducer(hall, { type })
+  console.log(type, next, next === hall ? 'نفس الـ object' : '')
+  hall = next
+}
+~~~
+
+~~~text الناتج
+called { waiting: 0, last: 21 }
+called { waiting: 0, last: 21 } نفس الـ object
+joined { waiting: 1, last: 21 }
+closed { waiting: 0, last: 21 }
+joined { waiting: 1, last: 21 }
+~~~
+
+التاني هو اللي مفيش بعده تغيير: القايمة فاضية، فالـ reducer رجّع [[hall]] نفسها. لو كتبت [[{ ...hall }]] بدلها، الأرقام هي هي، بس React هتشوف object جديد وترسم من غير لازمة.
+
+**الغلطة الشائعة:** تحسب [[last]] من الأول مع كل حدث. الـ reducer بياخد اللي وصلنا له، مش [[first]].` },
+            { lvl: "تطبيق", t: R`**٣ [[useState]]، وقاعدة اتنست.** قفل الشباك بيفضّي المستنيين، و«استراحة الغدا» بتقفل وتسيبهم. و«خدمنا واحد» والقايمة فاضية بتطلع سالب. انقل القواعد لـ [[deskReducer]] في [[desk.js]]، بأربع أحداث: [[arrived]] و [[served]] و [[closed]] و [[opened]]. (من قسم ١)`,
+              done: R`دوس «استراحة الغدا» وفيه ٢ مستنيين: صفر. و«خدمنا واحد» والقايمة فاضية: ولا رقم بيتحرك.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  const [waiting, setWaiting] = useState(0)
+  const [served, setServed] = useState(0)
+
+  function handleArrive() {
+    if (isOpen) setWaiting(waiting + 1)
+  }
+
+  function handleServe() {
+    setWaiting(waiting - 1)
+    setServed(served + 1)
+  }
+
+  function handleClose() {
+    setIsOpen(false)
+    setWaiting(0)
+  }
+
+  return (
+    <main>
+      <h3>الشباك {isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {waiting}، اتخدم: {served}</p>
+      <button onClick={handleArrive}>جه واحد</button>{' '}
+      <button onClick={handleServe}>خدمنا واحد</button>{' '}
+      <button onClick={handleClose}>اقفل</button>{' '}
+      <button onClick={() => setIsOpen(false)}>استراحة الغدا</button>{' '}
+      <button onClick={() => setIsOpen(true)}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+// اكتب deskReducer هنا
+export function deskReducer(desk, action) {
+  return desk
+}`,
+                checks: [
+                  { say: R`٣ جم، وواحد اتخدم: مستني 2، اتخدم 1`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); for (let i = 0; i < 3; i++) await click(b('جه')); await click(b('خدمنا')); return has(2, 1)` },
+                  { say: R`«استراحة الغدا» بتقفل، وبتفضّي المستنيين`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('جه')); await click(b('جه')); await click(b('الغدا')); return line().includes('مقفول') && has(0, 0)` },
+                  { say: R`والشباك مقفول محدش بيدخل، ولما يفتح يدخلوا`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('اقفل')); await click(b('جه')); if (!has(0, 0)) return false; await click(b('افتح')); await click(b('جه')); return line().includes('مفتوح') && has(1, 0)` },
+                  { say: R`«خدمنا واحد» والقايمة فاضية: مفيش حاجة تتغير`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('خدمنا')); return has(0, 0)` },
+                  { say: R`[[deskReducer]] بترجّع نسخة، ومبتعدّلش في القديم`, run: R`const { deskReducer: r } = exports('desk'); const old = { isOpen: true, waiting: 5, served: 2 }; const all = ['arrived', 'served', 'closed'].map(type => r(old, { type })); return JSON.stringify(old) === '{"isOpen":true,"waiting":5,"served":2}' && all[0]?.waiting === 6 && all[1]?.waiting === 4 && all[1]?.served === 3 && all[2]?.waiting === 0 && all[2]?.served === 2` },
+                  { say: R`زراير الصفحة بتشتغل من [[deskReducer]]`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); const m = exports('desk'), real = m.deskReducer, seen = []; m.deskReducer = (s, a) => { seen.push(a.type); return real(s, a) }; await click(b('افتح')); await click(b('جه')); await click(b('خدمنا')); await click(b('الغدا')); return ['arrived', 'served', 'closed'].every(t => seen.includes(t))` }
+                ],
+                bad: [
+                  { why: "reducer مكتوب ومحدش بيستخدمه", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  const [waiting, setWaiting] = useState(0)
+  const [served, setServed] = useState(0)
+
+  function handleArrive() {
+    if (isOpen) setWaiting(waiting + 1)
+  }
+
+  function handleServe() {
+    if (waiting === 0) return
+    setWaiting(waiting - 1)
+    setServed(served + 1)
+  }
+
+  function handleClose() {
+    setIsOpen(false)
+    setWaiting(0)
+  }
+
+  return (
+    <main>
+      <h3>الشباك {isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {waiting}، اتخدم: {served}</p>
+      <button onClick={handleArrive}>جه واحد</button>{' '}
+      <button onClick={handleServe}>خدمنا واحد</button>{' '}
+      <button onClick={handleClose}>اقفل</button>{' '}
+      <button onClick={handleClose}>استراحة الغدا</button>{' '}
+      <button onClick={() => setIsOpen(true)}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "قفل من غير ما يفضّي", code: R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false }
+    case 'opened':
+      return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "بيعدّل في القديم وبعدها ينسخ", code: R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      if (desk.isOpen) desk.waiting++
+      return { ...desk }
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "بيطلع سالب", code: R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` }
+                ],
+                also: [R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  const { type } = action
+  if (type === 'arrived') return { ...desk, waiting: desk.waiting + (desk.isOpen ? 1 : 0) }
+  if (type === 'served' && desk.waiting === 0) return desk
+  if (type === 'served') return { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+  if (type === 'closed') return { ...desk, isOpen: false, waiting: 0 }
+  if (type === 'opened') return { ...desk, isOpen: true }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                  R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button disabled={!desk.isOpen} onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button disabled={desk.waiting === 0} onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+~~~
+
+- الزرارين بيبعتوا نفس الحدث [[closed]]. مبقاش فيه مكان تتنسي فيه القاعدة.
+- السالب اتمنع في [[served]]، مش في الزرار: أي زرار جديد هيبعتها محمي.
+- **الغلطة الشائعة:** تكتب الـ reducer، وتسيب الصفحة على الـ [[useState]] القديمة. بيبان إنه شغال، وفيه نسختين من القواعد.
+- غلطة تانية: [[desk.waiting++]] وبعدها [[{ ...desk }]]. النسخة اتاخدت بعد ما القديم اتعدّل.` },
+            { lvl: "تطبيق", t: R`**reducer فيه ٣ أغلاط، والصفحة فيها واحدة.** «ضيف هبة» بتضيف اتنين، و«وصل» مبيعملش حاجة، و«اللي وصلوا بس» بتوقّع الصفحة، و«امسح» كمان. لاقي سبب كل واحد. (من قسم ٢ و ٣)`,
+              done: R`الأربع زراير شغالين، والـ reducer مفيهوش سطر بيعدّل في [[hall]]. وحدث اسمه غلط بيقول اسمه في الـ Console.`,
+              work: { react: true, h: 230, file: "App.jsx", strict: true,
+                start: R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'remove', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      hall.people.push({ id, name: action.name, isHere: false })
+      return { ...hall }
+    }
+    case 'arrived':
+      hall.people.find(p => p.id === action.id).isHere = true
+      return hall
+    case 'removed':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { onlyHere: !hall.onlyHere }
+  }
+}`,
+                checks: [
+                  { say: R`«ضيف هبة» بتضيف واحدة`, run: R`await click($$('button')[0]); return $$('li').length === 3 && $$('li')[2].textContent.includes('هبة')` },
+                  { say: R`«وصل» جنب كريم بيكتب «(وصل)»`, run: R`await click($$('li')[1].querySelectorAll('button')[0]); return $$('li')[1].textContent.includes('(وصل)')` },
+                  { say: R`«اللي وصلوا بس»: سلمى بس، ودوسة تانية ترجّع الكل`, run: R`await click($$('button')[1]); const one = $$('li').length === 1 && $$('li')[0].textContent.includes('سلمى'); await click($$('button')[1]); return one && $$('li').length === 2` },
+                  { say: R`«امسح» جنب سلمى بيمسحها هي`, run: R`await click($$('li')[0].querySelectorAll('button')[1]); return $$('li').length === 1 && $$('li')[0].textContent.includes('كريم')` },
+                  { say: R`الـ reducer مبيعدّلش في اللي بياخده`, run: R`const { hallReducer: r } = exports('hall'), old = { onlyHere: true, people: [{ id: 5, name: 'منى', isHere: false }, { id: 9, name: 'عمر', isHere: false }] }, was = JSON.stringify(old); const a = r(old, { type: 'added', name: 'سيف' }), b = r(old, { type: 'arrived', id: 9 }); return JSON.stringify(old) === was && a.people.length === 3 && new Set(a.people.map(p => p.id)).size === 3 && a.onlyHere === true && b.people[1].isHere && !b.people[0].isHere` },
+                  { say: R`حدث اسمه غلط بيرمي رسالة فيها اسمه`, run: R`const { hallReducer: r, firstHall } = exports('hall'); let said = ''; try { r(firstHall, { type: 'zzz' }) } catch (e) { said = e.message } return said.includes('zzz')` }
+                ],
+                bad: [
+                  { why: "بينسخ الـ array بعد ما عدّل فيها", code: R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      hall.people.push({ id, name: action.name, isHere: false })
+      return { ...hall, people: [...hall.people] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => (p.id === action.id ? { ...p, isHere: true } : p)) }
+    case 'removed':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...hall, onlyHere: !hall.onlyHere }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "نسخ الـ array، والشخص نفسه اتعدّل", code: R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      return { ...hall, people: [...hall.people, { id, name: action.name, isHere: false }] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => {
+        if (p.id === action.id) p.isHere = true
+        return p
+      }) }
+    case 'removed':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...hall, onlyHere: !hall.onlyHere }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "«اللي وصلوا بس» من غير [[...hall]]، والقايمة من الأول", code: R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      return { ...hall, people: [...hall.people, { id, name: action.name, isHere: false }] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => (p.id === action.id ? { ...p, isHere: true } : p)) }
+    case 'remove':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...firstHall, onlyHere: !hall.onlyHere }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "حدث غلط بيعدّي ساكت", code: R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      return { ...hall, people: [...hall.people, { id, name: action.name, isHere: false }] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => (p.id === action.id ? { ...p, isHere: true } : p)) }
+    case 'removed':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...hall, onlyHere: !hall.onlyHere }
+  }
+  return hall
+}` }
+                ],
+                also: [R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'remove', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      return { ...hall, people: [...hall.people, { id, name: action.name, isHere: false }] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => (p.id === action.id ? { ...p, isHere: true } : p)) }
+    case 'remove':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...hall, onlyHere: !hall.onlyHere }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                  R`import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      return { ...hall, people: [...hall.people, { id, name: action.name, isHere: false }] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => (p.id === action.id ? { ...p, isHere: true } : p)) }
+    case 'removed':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...hall, onlyHere: !hall.onlyHere }
+    default:
+      throw Error('ايه ده؟ ' + action.type)
+  }
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useReducer } from 'react'
+import { firstHall, hallReducer } from './hall'
+
+export default function App() {
+  const [hall, dispatch] = useReducer(hallReducer, firstHall)
+  const shown = hall.onlyHere ? hall.people.filter(p => p.isHere) : hall.people
+
+  return (
+    <main>
+      <h3>الصالة: {hall.people.length}</h3>
+      <button onClick={() => dispatch({ type: 'added', name: 'هبة' })}>ضيف هبة</button>{' '}
+      <button onClick={() => dispatch({ type: 'toggled_filter' })}>{hall.onlyHere ? 'ورّي الكل' : 'اللي وصلوا بس'}</button>
+      <ul>
+        {shown.map(p => (
+          <li key={p.id}>
+            {p.name} {p.isHere ? '(وصل)' : ''}{' '}
+            <button onClick={() => dispatch({ type: 'arrived', id: p.id })}>وصل</button>{' '}
+            <button onClick={() => dispatch({ type: 'removed', id: p.id })}>امسح</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// hall.js
+export const firstHall = {
+  onlyHere: false,
+  people: [
+    { id: 1, name: 'سلمى', isHere: true },
+    { id: 2, name: 'كريم', isHere: false },
+  ],
+}
+
+export function hallReducer(hall, action) {
+  switch (action.type) {
+    case 'added': {
+      const id = Math.max(0, ...hall.people.map(p => p.id)) + 1
+      return { ...hall, people: [...hall.people, { id, name: action.name, isHere: false }] }
+    }
+    case 'arrived':
+      return { ...hall, people: hall.people.map(p => (p.id === action.id ? { ...p, isHere: true } : p)) }
+    case 'removed':
+      return { ...hall, people: hall.people.filter(p => p.id !== action.id) }
+    case 'toggled_filter':
+      return { ...hall, onlyHere: !hall.onlyHere }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+~~~
+
+| العرض | السبب | التصليح |
+|---|---|---|
+| هبة مرتين | [[push]] في القديم، و Strict Mode نادى مرتين | array جديدة بـ [[...]] |
+| «وصل» ساكت | عدّل جوه الشخص، ورجّع نفس [[hall]] | [[map]] بنسخة للي اتغير |
+| «اللي وصلوا بس» بيوقّع | [[people]] ضاعت من غير [[...hall]] | [[...hall]] الأول |
+| «امسح» بيوقّع | الزرار بيبعت [[remove]]، والـ reducer مستني [[removed]] | نفس الاسم، و [[throw]] في الآخر |
+
+**الغلطة الشائعة:** تصلّح «وصل» بـ [[{ ...hall }]] وتسيب [[isHere = true]]. الشاشة بتتحرك، والشخص القديم اتعدّل. لو فيه [[memo]] على الصف، مش هيترسم. (سطر [[added]] جواه [[const]]، فالـ [[case]] بتاعه بين [[{ }]].)` },
+            { lvl: "تطبيق", t: R`**اختبر القواعد من غير شاشة.** في [[react-lab]] حط [[visit.js]] بتاع قسم ١ (من غير سطر [[console.log]])، واكتب [[visit.test.js]] بـ ٤ اختبارات: تغيير الخدمة بيفضّي الميعاد، والميعاد مبيلمسش الباقي، والقديم متعدّلش، وحدث مش معروف بيرمي اسمه. وبعدها اكسر الـ reducer ٤ مرات، وشوف مين بيقع. (من قسم ٤، ودرس «Vitest + Testing Library»)`,
+              done: R`٤ خضر، وكل كسرة بتوقّع اختبار. رجّع الملف زي ما كان.`,
+              sol: R`~~~js visit.test.js
+import { expect, it } from 'vitest'
+import { visitReducer } from './visit'
+
+const visit = { service: 'كشف', time: '11:00', people: 2 }
+
+it('خدمة جديدة بتفضّي الميعاد', () => {
+  const next = visitReducer(visit, { type: 'picked_service', service: 'تنضيف' })
+  expect(next).toEqual({ service: 'تنضيف', time: '', people: 2 })
+})
+
+it('الميعاد مبيلمسش الباقي', () => {
+  const next = visitReducer(visit, { type: 'picked_time', time: '4:00' })
+  expect(next).toEqual({ service: 'كشف', time: '4:00', people: 2 })
+})
+
+it('القديم زي ما هو', () => {
+  visitReducer(visit, { type: 'picked_service', service: 'تنضيف' })
+  visitReducer(visit, { type: 'picked_time', time: '4:00' })
+  expect(visit).toEqual({ service: 'كشف', time: '11:00', people: 2 })
+})
+
+it('حدث مش معروف بيقول اسمه', () => {
+  expect(() => visitReducer(visit, { type: 'pick_time' })).toThrow('pick_time')
+})
+~~~
+
+~~~text npx vitest run src/visit.test.js
+ ✓ src/visit.test.js (4 tests)
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+~~~
+
+الكسر، واللي وقع:
+
+| الكسر | وقع |
+|---|---|
+| شيل [[time: '']] من [[picked_service]] | خدمة جديدة بتفضّي الميعاد |
+| شيل [[...visit]] من [[picked_time]] | الميعاد مبيلمسش الباقي |
+| [[visit.time = action.time]]، و [[return visit]] | القديم زي ما هو |
+| شيل [[throw]] | حدث مش معروف بيقول اسمه |
+
+مفيش [[render]] ولا شاشة: قيمة وحدث، ونتيجة. والكائن اللي كله خانات بيتقارن بـ [[toEqual]]، فالخانة الناقصة بتبان لوحدها.
+
+**الغلطة الشائعة:** تقارن [[next.service]] بس. كسرة [[...visit]] كانت هتعدّي.` },
+            { lvl: "تطبيق", t: R`**مسودة لكل فرع.** بتكتب رسالة للنخيل، وتفتح ورد، وترجع: اللي كتبته راح. خلّي كل فرع يفتكر مسودته، و«ابعت» تفضّي مسودة الفرع المفتوح بس. الـ component كله زي ما هو، ما عدا سطر [[text]]. (من قسم ١)`,
+              done: R`اكتب في التلاتة، ولف عليهم: كل واحد بكلامه. وابعت في ورد: النخيل لسه فيها كلامها.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.text
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', text: '' }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch, text: '' }
+    case 'edited':
+      return { ...state, text: action.text }
+    case 'sent':
+      return { ...state, text: '' }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                checks: [
+                  { say: R`فرع جديد خانته فاضية، والعنوان بيقول اسمه`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'أهلًا'); await go('ورد'); return val() === '' && text('label').includes('ورد')` },
+                  { say: R`ارجع للنخيل: كلامه موجود`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'أهلًا يا نخيل'); await go('ورد'); await type('input', 'أهلًا يا ورد'); await go('النخيل'); const a = val(); await go('ورد'); return a === 'أهلًا يا نخيل' && val() === 'أهلًا يا ورد'` },
+                  { say: R`«ابعت» بتفضّي الفرع المفتوح بس`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'واحد'); await go('ورد'); await type('input', 'اتنين'); await go('ابعت'); const a = val(); await go('النخيل'); return a === '' && val() === 'واحد'` },
+                  { say: R`الـ reducer مبيعدّلش في القديم`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; const m = exports('drafts'), real = m.draftReducer; let bad = false; m.draftReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) bad = true; return n }; await go('خطوة'); await type('input', 'ab'); await go('ورد'); await type('input', 'c'); await go('خطوة'); return !bad && val() === 'ab'` },
+                  { say: R`مسح المسودة بيفضل ممسوح`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'واحد'); await type('input', ''); await go('ورد'); await go('النخيل'); return val() === ''` }
+                ],
+                bad: [
+                  { why: "بيمسح مسودات الباقي", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: { [state.branch]: action.text } }
+    case 'sent':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: '' } }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "بيعدّل جوه [[drafts]] القديمة", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      state.drafts[state.branch] = action.text
+      return { ...state }
+    case 'sent':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: '' } }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "شال المسح بس: نفس الكلام في كل فرع", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.text
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', text: '' }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, text: action.text }
+    case 'sent':
+      return { ...state, text: '' }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "«ابعت» بتفضّي الكل", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
+    case 'sent':
+      return { ...state, drafts: {} }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` }
+                ],
+                also: [R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch]
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: { النخيل: '', ورد: '', خطوة: '' } }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
+    case 'sent':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: '' } }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`,
+                  R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts.find(d => d.branch === state.branch)?.text ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: [] }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: [...state.drafts.filter(d => d.branch !== state.branch), { branch: state.branch, text: action.text }] }
+    case 'sent':
+      return { ...state, drafts: state.drafts.filter(d => d.branch !== state.branch) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
+    case 'sent':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: '' } }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+~~~
+
+- [[[state.branch]: action.text]] بيكتب في الخانة اللي **اسمها** قيمة [[state.branch]].
+- مستويين، فنسختين: [[...state]] و [[...state.drafts]].
+- ولا handler اتغير. الصفحة بتقول «اتكتب كذا»، والمكان اللي بيتخزّن فيه شغل الـ reducer.
+- **الغلطة الشائعة:** [[state.drafts[state.branch] = …]] وبعدها [[{ ...state }]]. الشاشة صح، والـ [[drafts]] القديمة اتعدّلت.` },
+            { lvl: "تحدي", t: R`**رد وصل بعد ما لغيت.** احجز، والغي على طول: بعد لحظة رقم بيظهر. ولو حجزت تاني بعد الإلغاء، رقم الطلب القديم ممكن ييجي مكان الجديد. صلّح [[sendReducer]] بس: الرد يتقبل لو لسه مستنيينه، ولو هو رد المحاولة دي. ومحاولة جديدة تمسح رسالة الغلط. (من قسم ٥)`,
+              done: R`احجز والغي: ولا رقم. احجز والغي واحجز: 28، وبعد ثانية لسه 28.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { ...state, status: 'sending', tryId: action.tryId }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}`,
+                checks: [
+                  { say: R`حجز عادي: «بنبعت…»، وبعدها الرقم لوحده`, run: R`await click('button'); const a = text().includes('بنبعت'); return a && await until(() => text('h3') === 'رقمك 27', 1200) && !text().includes('بنبعت')` },
+                  { say: R`احجز والغي: مفيش رقم بييجي بعد كده`, run: R`await click($$('button')[0]); await click($$('button')[1]); await wait(900); return !$('h3') && !$$('button')[0].disabled` },
+                  { say: R`احجز والغي واحجز: رقم التانية، والقديم مبيغطّيش`, run: R`await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await wait(1000); return text('h3') === 'رقمك 28'` },
+                  { say: R`ولو القديم وصل الأول: مستنيين التانية لسه`, run: R`const { answers } = exports('server'); answers[0].ms = 150; answers[1].ms = 500; await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await wait(300); const early = !!$('h3'), busy = text().includes('بنبعت'); return !early && busy && await until(() => text('h3') === 'رقمك 28', 900)` },
+                  { say: R`فشلت: الرسالة تظهر، ومحاولة جديدة تمسحها`, run: R`const { answers } = exports('server'); answers[0].ms = 60; answers[0].error = 'النت قطع'; await click($$('button')[0]); if (!await until(() => $('[role=alert]')?.textContent.includes('النت قطع'), 800)) return false; await click($$('button')[0]); const gone = !$('[role=alert]'); return gone && await until(() => text('h3') === 'رقمك 28', 900) && !$('[role=alert]')` },
+                  { say: R`فشل قديم بعد الإلغاء مبيظهرش`, run: R`const { answers } = exports('server'); answers[0].ms = 100; answers[0].error = 'النت قطع'; await click($$('button')[0]); await click($$('button')[1]); await wait(250); return !$('[role=alert]') && !text().includes('بنبعت')` }
+                ],
+                bad: [
+                  { why: "بيبص على الحالة بس: القديم بيعدّي وقت المحاولة التانية", code: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+  }
+  if (state.status !== 'sending') return state
+
+  switch (action.type) {
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}` },
+                  { why: "بيبص على الرقم بس: بعد الإلغاء بيظهر", code: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+  }
+  if (action.tryId !== state.tryId) return state
+
+  switch (action.type) {
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}` },
+                  { why: "رسالة الغلط بتفضل", code: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { ...state, status: 'sending', tryId: action.tryId }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+  }
+  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
+
+  switch (action.type) {
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}` },
+                  { why: "الفشل القديم لسه بيعدّي", code: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+  }
+  if (action.type === 'got_number' && (state.status !== 'sending' || action.tryId !== state.tryId)) return state
+
+  switch (action.type) {
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}` }
+                ],
+                also: [R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing', tryId: state.tryId + 1 }
+  }
+  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
+
+  switch (action.type) {
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}`,
+                  R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+  }
+  const isMine = state.status === 'sending' && action.tryId === state.tryId
+  if (action.type === 'got_number') return isMine ? { ...state, status: 'sent', number: action.number } : state
+  if (action.type === 'failed') return isMine ? { ...state, status: 'failed', error: action.error } : state
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+  }
+  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
+
+  switch (action.type) {
+    case 'got_number':
+      return { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}
+~~~
+
+- **[[status]] لوحدها مش كفاية:** بعد الإلغاء والحجز من جديد، الحالة [[sending]] فعلًا، والرد اللي وصل بتاع الطلب الأول.
+- **[[tryId]] لوحدها مش كفاية:** بعد الإلغاء مفيش محاولة جديدة، فالرقم لسه زي ما هو والرد بيعدّي.
+- السطر في مكان واحد، قبل الحدثين اللي بييجوا من السيرفر. لو زاد تالت، محمي.
+- **الغلطة الشائعة:** تعمل الفحص في [[handleSend]]. الدالة دي شايلة [[state]] بتاعة الرسمة اللي اتداست فيها، يعني قيمة قديمة.` }
+          ],
+          sol: R`القاعدة «مفيش زيادة بعد البداية» في الـ reducer: رجّع نفس الـ state، فالشاشة زي ما هي. ومع [['add']] الشاشة بتقف برسالة «حدث مش معروف: add». من غير [[throw]] كانت هتقف برضه، بس برسالة [[Cannot read properties of undefined]] من سطر تاني خالص.`,
+          ref: [{ t: "React: useReducer", url: "https://react.dev/reference/react/useReducer" }, { t: "React: Extracting State Logic into a Reducer", url: "https://react.dev/learn/extracting-state-logic-into-a-reducer" }]
         },
         {
           cmd: "useContext",
