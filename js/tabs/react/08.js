@@ -872,7 +872,7 @@ import { handleChat } from './chat.js'
   }
 ~~~
 
-الصوت، ٣ سطور بيشتغلوا بعد أول دوسة في الصفحة (المتصفح بيمنع الصوت قبلها):
+والصوت نغمة قصيرة، من غير ملف. المتصفح بيمنع أي صوت قبل أول دوسة في الصفحة، واللي وصل لشاشة الاستقبال داس خلاص:
 
 ~~~ts src/beep.ts
 let audio: AudioContext | undefined
@@ -2974,22 +2974,22 @@ export default function ChatRoom(props: ChatRoomProps) {
 
 [[isAtEndRef]] ref مش state: محدش بيعرضها، وبتتغير مع كل بكسل scroll. اللي بيتعرض [[hasUnseen]]، ودي state.
 
-**وليه الإرسال مش effect؟** سببه دوسة. [[handleSend]] بتبعت وبس، والرسالة بترجع على الخط زي أي رسالة، فمفيش نسختين منها.
+**ليه الإرسال مش effect؟** سببه دوسة. [[handleSend]] بتبعت وبس، والرسالة بترجع على الخط زي أي رسالة، فمفيش نسختين منها.
 
 ## ٤. الرسم: قيس الأول
 
-كتبناها الأول بأبسط شكل: الكلام اللي بيتكتب state في [[ChatRoom]]، والصف component عادي. وبعدين قسنا في نسخة الـ build (فتحنا فيها الشات بإيدنا للقياس):
+نفس الشات في ٤ أشكال، وكل سطر بيزوّد حاجة على اللي فوقه. القياس في نسخة build فتحنا فيها الشات بإيدنا:
 
 | | أول رسمة | رسالة جديدة | حرف في خانة الرد |
 |---|---|---|---|
-| زي ما كتبناها | ١٧٩ms | ١١٦ms | ١١٤ms |
+| أبسط شكل: الكلام state في [[ChatRoom]]، والصف component عادي | ١٧٩ms | ١١٦ms | ١١٤ms |
 | ساعة واحدة لكل الصفوف | ٢٣ms | ٤ms | ٣ms |
 | الكلام نزل جوه الفورم | زيها | ٤ms | ٠ |
 | [[memo]] على الصف | زيها | أقل من ١ms | ٠ |
 
 والمعالج مبطّأ ٤ مرات، الرسالة الجديدة: ٧٥٣ms، وبعدها ٢٥ms، وفي الآخر ٣ms.
 
-**أول مشكلة مش في React.** ٦٠٠ صف مش كتير، والرقم كبير. الـ Profiler قال إن الوقت كله جوه الصفوف، والصف مفيهوش حاجة تقيلة غير الساعة: [[toLocaleTimeString]] بتجهّز قواعد اللغة من الأول مع كل نداء. واحد [[Intl.DateTimeFormat]] برّه الدالة بيتجهّز مرة:
+**أول مشكلة مش في React.** ٦٠٠ صف مش كتير، والرقم كبير. الصف مفيهوش حاجة تقيلة غير الساعة: [[toLocaleTimeString]] بتجهّز قواعد اللغة من الأول مع كل نداء. واحد [[Intl.DateTimeFormat]] برّه الدالة بيتجهّز مرة، والـ ١١٦ بقت ٤:
 
 ~~~ts src/format.ts (مكان timeText)
 // واحد لكل النداءات: عمله هو الغالي، مش استخدامه
@@ -3084,8 +3084,47 @@ export default function Reception({ isShown, desks, onDeskChange }: ReceptionPro
       {hasSlotsServer && <Chat branchId={openBranch.id} branchName={openBranch.name} isShown={isShown} />}
 ~~~
 
-~~~tsx src/App.tsx (سطر واحد)
+و [[App]] هو اللي عارف أنهي صفحة مفتوحة. سطر [[<Reception>]] بس اللي اتغير:
+
+~~~tsx src/App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
           <Reception isShown={page === 'desk'} desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
 ~~~
 
 الشات على نفس سيرفر المواعيد، فبيستخدم نفس الشرط [[hasSlotsServer]].
