@@ -160,7 +160,7 @@ export default function PatientForm() {
   function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     if (wrong.length > 0) {
-      setHasTried(true)
+      flushSync(() => setHasTried(true))
       inputsRef.current.get(wrong[0].name)?.focus()
       return
     }
@@ -296,18 +296,36 @@ body { margin: 0; background: #fff; }
 
 - **[[fields]] قايمة واحدة** فيها الترتيب والكلام والفحص. الشاشة بتترسم منها، و«أول غلطة» هي [[wrong[0] ]]. غيّر الترتيب، والمؤشر يمشي معاه.
 - **[[Map]] بالاسم:** ref لكل خانة من غير ٥ [[useRef]]. و [[Field]] بياخد [[ref]] زي أي prop ويحطها على الـ [[<input>]].
-- **مفيش [[flushSync]] مع الغلط:** الخانة كانت موجودة قبل الضغطة. ومع النجاح لازم: العنوان لسه هيتعمل.
+- **[[flushSync]] قبل كل [[focus]]:** مع النجاح، العنوان لسه هيتعمل. ومع الغلط الخانة موجودة، بس غلطها لسه متكتبش: من غيرها المؤشر بيوصل لخانة [[aria-invalid]] بتاعتها [[false]] ومن غير وصف، كأنها سليمة.
 - **[[tabIndex={-1}]]** بتخلّي العنوان يقبل [[focus]] من الكود، ومبتدخّلوش في لفّة الـ Tab.
 - **الغلطات بتتحسب،** و [[hasTried]] بتقول نعرضها إمتى. فأول ما الخانة تتصلّح رسالتها بتختفي لوحدها.
 - **[[digits]]** بتقبل ٠١٠ و 010.
 
 **الغلطات اللي هتقابلك:** [[document.querySelector('[aria-invalid=true]')]] بعد [[setHasTried]]: الصفحة لسه قديمة، فأول مرة مبيلاقيش حد. و cleanup بيرجّع [[inputs.delete(…)]] مباشرة: TypeScript بيرفض لأنها بترجّع boolean، فحطها بين [[{ }]].
 
-**اتجرّب** في Chrome بالكيبورد بس: فاضي راح للاسم، وبعدها الموبايل (بأرقام عربي)، وبعدها السنة ورفض «90»، لحد الدكتور. رجعنا مسحنا الاسم، فالمؤشر رجع له. اسم ٤٠ حرف من غير مسافة على 390 و 320 من غير scroll بالعرض، ودوستين على الزرارين.` },
+**اتجرّب** في Chrome بالكيبورد بس: فاضي راح للاسم، ولحظة ما المؤشر وصل كان [[aria-invalid]] بـ [[true]] والوصف «اكتب الاسم»، وبعدها الموبايل (بأرقام عربي)، وبعدها السنة ورفض «90»، لحد الدكتور. رجعنا مسحنا الاسم، فالمؤشر رجع له. اسم ٤٠ حرف من غير مسافة على 390 و 320 من غير scroll بالعرض، ودوستين على الزرارين.` },
         { lvl: "متوسط", dir: "call-log", t: R`كشف نداءات بيجري لوحده`,
-          what: R`نداء جديد كل ثانية ونص. لو إنت واقف عند آخر سطر، الكشف ينزل معاه. لو طالع تقرا حاجة قديمة، ميشدّكش: زرار يقول «3 جديد تحت». و«اتنادى؟» بيوصّلك لآخر نداء على رقم. وفيه «وقّف الكشف»، والصفحة لما تتقفل متسيبش حاجة شغالة. من دروس «DOM refs» و«useEffect».`,
+          what: R`نداء جديد كل ثانية ونص، من [[calls.ts]]، وده تحت في «ملفات جاهزة». لو إنت واقف عند آخر سطر، الكشف ينزل معاه. لو طالع تقرا حاجة قديمة، ميشدّكش: زرار يقول «3 جديد تحت». و«اتنادى؟» بيوصّلك لآخر نداء على رقم. وفيه «وقّف الكشف»، والصفحة لما تتقفل متسيبش حاجة شغالة. من دروس «DOM refs» و«useEffect».`,
           done: R`سيبه ١٠ نداءات: إنت دايمًا عند الأخير. اطلع فوق واستنى نداءين: مكانك متحركش والزرار بيقول 2. دوسه: نزلت واختفى.`,
           ext: R`سيب آخر ٥٠ نداء بس. لما أول سطر يتشال وإنت طالع فوق، اللي بتقراه بينط: هتصلّحه بـ [[scrollTop]] إزاي؟ أو فلتر بالغرفة.`,
+          ready: R`[[calls.ts]] بيمثّل السيرفر: بيبعت نداء، وبيرجّع دالة توقف.
+
+~~~ts src/calls.ts
+export type Call = { id: number; number: number; room: number; time: string }
+
+let nextId = 1
+let nextNumber = 21
+
+// بيمثّل الموظفين وهم بينادوا: نداء كل ثانية ونص، ومرة من كل ٤ بينادوا تاني على رقم قديم
+export function listenToCalls(onCall: (call: Call) => void) {
+  const timer = setInterval(() => {
+    const id = nextId++
+    const number = id % 4 === 0 ? nextNumber - 2 : nextNumber++
+    onCall({ id, number, room: (id % 3) + 1, time: new Date().toLocaleTimeString('ar-EG-u-nu-latn') })
+  }, 1500)
+  return () => clearInterval(timer)
+}
+~~~`,
           sol: R`**الشكل النهائي.** استنى ٥ نداءات، واطلع لفوق:
 
 ~~~react 480 App.tsx
@@ -332,6 +350,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { listenToCalls, type Call } from './calls'
 
+const digits = (text: string) => text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
 const isAtEnd = (list: HTMLElement) => list.scrollHeight - list.scrollTop - list.clientHeight < 8
 
 export default function CallLog() {
@@ -339,10 +358,15 @@ export default function CallLog() {
   const [isListening, setIsListening] = useState(true)
   const [unread, setUnread] = useState(0)
   const [wanted, setWanted] = useState('')
-  const [note, setNote] = useState('')
-  const [found, setFound] = useState(0)
+  const [asked, setAsked] = useState<number | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const rowsRef = useRef(new Map<number, HTMLLIElement>())
+
+  const found = calls.findLast((c) => c.number === asked)
+  let note = ''
+  if (asked === 0) note = 'اكتب رقم النداء'
+  else if (found) note = 'آخر نداء على ' + asked + ': غرفة ' + found.room + '، ' + found.time
+  else if (asked !== null) note = 'رقم ' + asked + ' لسه متنادش'
 
   useEffect(() => {
     if (!isListening) return
@@ -368,9 +392,9 @@ export default function CallLog() {
 
   function handleFind(e: SubmitEvent) {
     e.preventDefault()
-    const call = calls.findLast((c) => c.number === Number(wanted))
-    setFound(call ? call.id : 0)
-    setNote(call ? 'آخر نداء على ' + call.number + ': غرفة ' + call.room + '، ' + call.time : 'الرقم ده لسه متنادش')
+    const number = Number(digits(wanted)) || 0
+    setAsked(number)
+    const call = calls.findLast((c) => c.number === number)
     if (call) rowsRef.current.get(call.id)?.scrollIntoView({ block: 'nearest' })
   }
 
@@ -395,7 +419,7 @@ export default function CallLog() {
         {calls.map((c) => (
           <li
             key={c.id}
-            className={c.id === found ? 'found' : undefined}
+            className={c.id === found?.id ? 'found' : undefined}
             ref={(node) => {
               const rows = rowsRef.current
               if (node) rows.set(c.id, node)
@@ -416,7 +440,7 @@ export default function CallLog() {
     </section>
   )
 }
-//// calls.ts
+//// calls.ts helper
 export type Call = { id: number; number: number; room: number; time: string }
 
 let nextId = 1
@@ -453,7 +477,7 @@ body { margin: 0; background: #fff; }
 .newest { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); box-shadow: 0 3px 10px #17323a55; }
 ~~~
 
-[[calls.ts]] بيمثّل السيرفر: بيبعت نداء، وبيرجّع دالة توقف. الدالة دي هي اللي الـ effect بيرجّعها زي ما هي.
+الدالة اللي [[listenToCalls]] بترجّعها هي اللي الـ effect بيرجّعها زي ما هي.
 
 **ليه الترتيب ده بالظبط:**
 
@@ -463,16 +487,86 @@ body { margin: 0; background: #fff; }
 
 - **الـ effect بيقرا [[isListening]] بس.** النداء بيتضاف بـ [[old => [...old, call] ]]، والقايمة والصفوف من refs. لو كتبت [[[...calls, call] ]]، [[calls]] تدخل الـ array، وكل نداء يقفل الاشتراك ويفتحه.
 - **الصفوف في [[Map]] بالـ id مش بالرقم:** نفس الرقم بيتنادى مرتين، و [[findLast]] بتجيب آخرهم.
+- **[[asked]] بس اللي متخزنة،** والسطر اللي بيرد بيتحسب من [[calls]]. سألت عن 37 قبل دوره؟ أول ما يتنادى الرد بيتغير لوحده. لو خزّنت الجملة نفسها، كانت هتفضل تقول «لسه متنادش».
 - **[[tabIndex={0}]] على القايمة:** اللي شغال بالكيبورد يعرف ينزل فيها بالأسهم.
 - **هامش ٨ بكسل في [[isAtEnd]]:** مع تكبير الصفحة، [[scrollTop]] بيبقى رقم بكسور، والمساواة بالظبط بتفشل.
 
 **الغلطات اللي هتقابلك:** تنزل دايمًا مع كل نداء: اللي بيقرا بيتشد كل ثانية ونص. وتحسب [[wasAtEnd]] بعد الإضافة: بيطلع [[false]] على طول، والكشف مبينزلش ولا مرة.
 
-**اتجرّب** في Chrome مع StrictMode: ٨ نداءات والمسافة من الآخر صفر. طلعنا بعجلة الماوس، ونداءين جم، والمكان متحركش والزرار «2 جديد تحت». «وقّف» ثانيتين: ولا سطر. وقفلنا الصفحة وعدّينا الـ timers المفتوحة: رجعت لعددها قبل ما تفتح.` },
+**اتجرّب** في Chrome مع StrictMode: ٨ نداءات والمسافة من الآخر صفر. طلعنا بعجلة الماوس، ونداءين جم، والمكان متحركش والزرار «2 جديد تحت». دوّرنا بـ 22 وبـ ٢١ بالعربي ولقاهم، والخانة الفاضية قالت «اكتب رقم النداء». «وقّف» ثانيتين: ولا سطر. وقفلنا الصفحة وعدّينا الـ timers المفتوحة: رجعت لعددها قبل ما تفتح.` },
         { lvl: "متوسط", dir: "hall-screen", t: R`شاشة الصالة: خط حي مع سيرفر`,
-          what: R`شاشة بتعرض الدور في فرع، والرقم بيتغير لوحده من سيرفر محلي شغال عندك. حالة الخط باينة («متصل»، «مقطوع»)، وتبديل الفرع بيقفل القديم، وإطفاء الشاشة بيقفل كله. السيرفر جاهز وبيطبع كام شاشة مفتوحة: ده الحكم. من دروس «useEffect» و«race condition».`,
+          what: R`شاشة بتعرض الدور في فرع، والرقم بيتغير لوحده من سيرفر محلي شغال عندك. حالة الخط باينة («متصل»، «مقطوع»)، وتبديل الفرع بيقفل القديم، وإطفاء الشاشة بيقفل كله. السيرفر جاهز وبيطبع كام شاشة مفتوحة: ده الحكم. كوده وتشغيله تحت في «ملفات جاهزة». من دروس «useEffect» و«race condition».`,
           done: R`بدّل الفرع ٥ مرات واطفي وشغّل: السيرفر بيقول «مفتوح 1» طول ما الشاشة ظاهرة، و«مفتوح 0» وهي مطفية. واقفل السيرفر نفسه بـ Ctrl+C: بعد ١٠ ثواني الشاشة بتقول «مقطوع» ومعاها «وصّل تاني».`,
           ext: R`خلّي الشاشة توصّل لوحدها بعد القطع: بعد ثانية، وبعدها ٢، وبعدها ٤. أو لوحة فيها الفرعين جنب بعض: السيرفر المفروض يقول «مفتوح 1» لكل فرع.`,
+          ready: R`السيرفر:
+
+~~~js server/hall-server.js
+// سيرفر صغير للتجربة: node server/hall-server.js
+import http from 'node:http'
+
+const halls = {
+  طنطا: { number: 20, room: 1, screens: new Set() },
+  الزقازيق: { number: 70, room: 1, screens: new Set() },
+}
+
+function say(hall, res) {
+  res.write('data: ' + JSON.stringify({ number: hall.number, room: hall.room }) + '\n\n')
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost')
+  const branch = url.searchParams.get('branch') ?? ''
+  const hall = Object.hasOwn(halls, branch) ? halls[branch] : null
+  if (url.pathname !== '/api/hall' || !hall) {
+    res.writeHead(404).end()
+    return
+  }
+
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
+  hall.screens.add(res)
+  say(hall, res)
+  console.log('شاشة فتحت:', branch, '| مفتوح', hall.screens.size)
+
+  res.on('close', () => {
+    hall.screens.delete(res)
+    console.log('شاشة قفلت:', branch, '| مفتوح', hall.screens.size)
+  })
+})
+
+setInterval(() => {
+  for (const hall of Object.values(halls)) {
+    hall.number += 1
+    hall.room = (hall.room % 3) + 1
+    for (const res of hall.screens) say(hall, res)
+  }
+}, 3000)
+
+server.listen(8787, '127.0.0.1', () => console.log('سيرفر الصالة على http://127.0.0.1:8787'))
+~~~
+
+والإعدادات. [[proxy]] بيقول لـ Vite: أي طلب أوله [[/api]] ابعته للسيرفر ده. فالصفحة بتكلم عنوانها هي، ومفيش مشكلة CORS:
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
+})
+~~~
+
+**التشغيل** في نافذتين terminal، والاتنين في فولدر المشروع:
+
+~~~powershell
+node server/hall-server.js
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+كل رسالة سطر [[data: …]] وبعده سطر فاضي، وجواها [[{ number, room }]]. في المتصفح بتفتح الخط بـ [[new EventSource('/api/hall?branch=' + …)]]، والرسايل بتوصل في [[onmessage]].`,
           sol: R`**الشكل النهائي.** الصندوق ده مفيهوش سيرفر، فالأرقام من بديل صغير لـ [[hall.ts]]. اللي تحته هو اللي هتشغّله:
 
 ~~~react 420 App.tsx
@@ -592,63 +686,7 @@ body { margin: 0; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .turn b { animation: none; } }
 ~~~
 
-**الجديد هنا اسمه [[EventSource]]:** اتصال المتصفح بيفتحه مرة، والسيرفر يبعت فيه كل ما يكون عنده جديد. كل رسالة سطر [[data: …]] وبعده سطر فاضي، وبتوصلك في [[onmessage]].
-
-~~~js hall-server.mjs
-// سيرفر صغير للتجربة: node hall-server.mjs
-import http from 'node:http'
-
-const halls = {
-  طنطا: { number: 20, room: 1, screens: new Set() },
-  الزقازيق: { number: 70, room: 1, screens: new Set() },
-}
-
-function say(hall, res) {
-  res.write('data: ' + JSON.stringify({ number: hall.number, room: hall.room }) + '\n\n')
-}
-
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost')
-  const branch = url.searchParams.get('branch') ?? ''
-  const hall = Object.hasOwn(halls, branch) ? halls[branch] : null
-  if (url.pathname !== '/api/hall' || !hall) {
-    res.writeHead(404).end()
-    return
-  }
-
-  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
-  hall.screens.add(res)
-  say(hall, res)
-  console.log('شاشة فتحت:', branch, '| مفتوح', hall.screens.size)
-
-  res.on('close', () => {
-    hall.screens.delete(res)
-    console.log('شاشة قفلت:', branch, '| مفتوح', hall.screens.size)
-  })
-})
-
-setInterval(() => {
-  for (const hall of Object.values(halls)) {
-    hall.number += 1
-    hall.room = (hall.room % 3) + 1
-    for (const res of hall.screens) say(hall, res)
-  }
-}, 3000)
-
-server.listen(8787, '127.0.0.1', () => console.log('سيرفر الصالة على http://127.0.0.1:8787'))
-~~~
-
-~~~ts vite.config.ts
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  plugins: [react()],
-  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
-})
-~~~
-
-[[proxy]] بيقول لـ Vite: أي طلب أوله [[/api]] ابعته للسيرفر ده. فالصفحة بتكلم عنوانها هي، ومفيش مشكلة CORS.
+**الجديد هنا اسمه [[EventSource]]:** اتصال المتصفح بيفتحه مرة، والسيرفر يبعت فيه كل ما يكون عنده جديد.
 
 ~~~ts src/hall.ts
 export type Turn = { number: number; room: number }
@@ -680,16 +718,6 @@ export function openHall(branch: string, onTurn: (turn: Turn) => void, onState: 
 }
 ~~~
 
-**التشغيل** في نافذتين terminal، والاتنين في فولدر المشروع:
-
-~~~powershell
-node hall-server.mjs
-~~~
-
-~~~powershell
-npm run dev
-~~~
-
 ~~~text نافذة السيرفر: فتحنا الصفحة، وبدّلنا للزقازيق
 سيرفر الصالة على http://127.0.0.1:8787
 شاشة فتحت: طنطا | مفتوح 1
@@ -710,13 +738,2246 @@ npm run dev
 - **[[QUIET_MS]]:** قفلنا السيرفر والشاشة فضلت كاتبة «متصل» على رقم قديم، لأن الـ proxy بتاع Vite مبلّغش المتصفح. فبدل ما نستنى حد يقول، بنعدّ السكوت: السيرفر بيبعت كل ٣ ثواني، و ١٠ من غير كلام معناها الخط مات.
 - **الرقم القديم بيبهت** مع القطع: المريض لازم يعرف إن ده آخر رقم وصل، مش الدور دلوقتي.
 
-**الغلطات اللي هتقابلك:** تنسى تشغّل السيرفر: «مقطوع» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتكتب العنوان [[http://127.0.0.1:8787]] في [[EventSource]]: CORS. وتحط [[turn]] في الـ array: خط جديد مع كل رقم، والسيرفر هيفضحك.
+**الغلطات اللي هتقابلك:** تنسى تشغّل السيرفر: «مقطوع» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتكتب العنوان [[http://127.0.0.1:8787]] في [[EventSource]]: CORS. وتحط [[turn]] في الـ array: خط جديد مع كل رقم، والسيرفر هيفضحك. والنافذة السابعة مش بتفتح خالص: المتصفح بيسمح بـ ٦ اتصالات للعنوان الواحد على HTTP/1.1، وكل شاشة ماسكة واحد.
 
 **اتجرّب** في Chrome مع StrictMode والسيرفر الحقيقي: تبديل، وإطفاء، ودوستين على زرار التشغيل. قفلنا السيرفر: بعد 11 ثانية «مقطوع»، و«وصّل تاني» والسيرفر لسه واقع رجّعت «مقطوع»، ولما قام وصلت. وقفلنا التاب: «مفتوح 0».` },
+        { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: دوّر على ميعاد، والسيرفر بطيء`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. اللي بيحجز مش عارف أنهي فرع فاضي النهارده، فزوّد فوق قايمة الفروع بحث: يكتب «كشف» أو «المعادي»، ويشوف الفروع وساعاتها، و«اختار» تملا الفرع والخدمة وتنقل المؤشر للاسم. السيرفر بطيء، وأبطأ مع الكلمة القصيرة، وممكن يقع أو يسكت. المطلوب: طلب واحد لما الكتابة تقف 300ms، والنتيجة دايمًا بتاعة اللي مكتوب دلوقتي، و«جرّب تاني» لو وقع. والـ ٤٨ اختبار يفضلوا خضر. السيرفر وتشغيله تحت في «ملفات جاهزة». أدوات جديدة: [[AbortSignal.any([a, b])]] signal واحد بيلغي لو أي واحد فيهم لغى، و [[AbortSignal.timeout(8000)]] بيلغي لوحده بعد ٨ ثواني، و [[import.meta.env.DEV]] بـ [[true]] مع [[npm run dev]] بس، و [[vi.useFakeTimers()]] بتخلّي الساعة في إيد الاختبار. من كل دروس الوحدة.`,
+          done: R`اكتب «ك»، وبعد نص ثانية كمّلها «كشف»: نتيجة «كشف» بتظهر ومبتتغيرش بعدها، ونافذة السيرفر فيها «اتلغى 1 ك». اقفل السيرفر واكتب «صبغة»: رسالة وزرار، شغّله ودوس، والميعاد ظهر. و [[npm run check]] فيه [[Tests  58 passed (58)]].`,
+          ext: R`النتيجة اللي جت قبل كده متتطلبش تاني: [[Map]] في ref، ومفتاحها الكلمة. إمتى تتمسح؟ أو السهم لتحت من خانة البحث ينقل المؤشر لأول «اختار».`,
+          ready: R`السيرفر بيدوّر في المواعيد، وبيتأخر عن قصد. وبيستورد [[simplify]] من مشروعك، فالبحث بيفهم الكلام زي الصفحة بالظبط (Node من 22.18 بيشغّل [[.ts]] لوحده):
+
+~~~js server/slots.js
+// سيرفر المواعيد: بطيء عن قصد. شغّله بـ npm run api
+import { createServer } from 'node:http'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { simplify } from '../src/format.ts'
+
+const PORT = 8789
+const places = { nakheel: 'عيادة النخيل أسنان المعادي', ward: 'صالون ورد المعادي' }
+const slots = [
+  { branchId: 'nakheel', service: 'كشف', hours: [17, 18, 20] },
+  { branchId: 'nakheel', service: 'تنضيف', hours: [19] },
+  { branchId: 'nakheel', service: 'متابعة', hours: [16, 18] },
+  { branchId: 'ward', service: 'قص وتصفيف', hours: [13, 18] },
+  { branchId: 'ward', service: 'صبغة', hours: [15] },
+]
+
+function find(search) {
+  const words = search.split(/\s+/)
+  return slots.filter((s) => {
+    const text = simplify(s.service + ' ' + places[s.branchId])
+    return words.every((w) => text.includes(w))
+  })
+}
+
+let count = 0
+
+const server = createServer(async (request, response) => {
+  const url = new URL(request.url, 'http://127.0.0.1')
+  const search = simplify(url.searchParams.get('search') ?? '')
+  const id = (count += 1)
+  console.log('طلب', id, search)
+  response.on('close', () => console.log(response.writableFinished ? 'رد' : 'اتلغى', id, search))
+
+  await sleep(search.length < 3 ? 2500 : 600) // كلمة قصيرة: بحث أوسع، ووقت أطول
+  response.setHeader('content-type', 'application/json; charset=utf-8')
+  response.end(JSON.stringify(find(search)))
+})
+
+server.listen(PORT, '127.0.0.1', () => console.log('سيرفر المواعيد على http://127.0.0.1:' + PORT))
+~~~
+
+سطر في [[package.json]] جوه [[scripts]]، وسطر [[server]] في إعدادات Vite:
+
+~~~json package.json (جوه scripts)
+"api": "node server/slots.js",
+~~~
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// https://vite.dev/config/
+export default defineConfig({
+  base: '/dork/',
+  plugins: [react()],
+  server: { proxy: { '/api': 'http://127.0.0.1:8789' } },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+  },
+})
+~~~
+
+~~~bash
+git switch -c slot-search
+~~~
+
+ونافذتين terminal، والاتنين في فولدر [[dork]]:
+
+~~~powershell
+npm run api
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+العنوان [[/api/slots?search=كشف]]، والرد array: [[{ branchId, service, hours }]]. و [[hours]] أرقام بتتعرض بـ [[hourText]].`,
+          sol: R`**الشكل النهائي.** انزل لـ «احجز دورك»، واكتب «المعادي»، ودوس «اختار». الصندوق مفيهوش سيرفر، فـ [[slots.ts]] هنا بديل بيتأخر زيه، و«صبغة» فيه بتقع أول مرة:
+
+~~~reactview 900 App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
+          <Reception desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
+//// App.css
+:root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; }
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--ink); line-height: 1.6; }
+.page h1, .page h2, .page h3, .page p, .page ol { margin: 0; padding: 0; }
+.page a:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; max-width: 1000px; margin: 0 auto; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
+.hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
+.cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
+.page .cta:focus-visible { outline-color: #fff; }
+
+.ticket { justify-self: center; background: var(--sun); color: var(--ink); text-align: center; padding: 22px 46px; border-inline: 9px dotted var(--ink); rotate: -4deg; }
+.ticket strong { display: block; font-size: 92px; line-height: 1.05; }
+
+.section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
+.section h2 { font-size: 27px; }
+.section-note { color: var(--soft); }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.section > .grid, .section > .steps { margin-top: 18px; }
+
+.steps { counter-reset: step; list-style: none; }
+.steps li { counter-increment: step; border-top: 3px solid var(--sun); padding-top: 12px; }
+.steps li::before { content: counter(step); font-size: 30px; font-weight: 800; color: var(--clay); line-height: 1.2; }
+.steps p { color: var(--soft); }
+
+.service, .branch { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3, .branch h3 { font-size: 19px; }
+.about, .kind, .hours { color: var(--soft); }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.service.popular { border: 2px solid var(--clay); }
+.flag { justify-self: start; background: var(--clay); color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--clay); }
+.free { font-weight: 700; }
+.branch.full { background: #f3f4f3; }
+.branch.full .fill { background: var(--soft); }
+
+.bottom { margin-top: 56px; border-top: 1px solid var(--line); text-align: center; color: var(--soft); font-size: 14px; }
+.page .bottom p { padding: 22px; }
+
+.button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button:hover { background: #fdf3da; }
+.button.strong { background: var(--sun); border-color: var(--sun); font-weight: 800; }
+.button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page button:focus-visible, .page input:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.top nav { align-items: center; }
+
+.desk { max-width: 952px; margin: 0 auto; padding: 24px; display: grid; gap: 18px; }
+.desk h1 { font-size: 27px; }
+.desk h2 { font-size: 19px; }
+.desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.booking-form label { display: grid; gap: 4px; }
+.booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form input[aria-invalid='true'] { border-color: #b3261e; }
+.booking-form .strong { justify-self: start; padding-inline: 32px; }
+.error { color: #b3261e; font-weight: 700; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filters p { margin-inline-start: auto; color: var(--soft); }
+.page .empty { text-align: center; border: 1px dashed #b9a77f; border-radius: 12px; padding: 24px; }
+
+.queue { list-style: none; display: grid; gap: 8px; }
+.queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
+.queue small { display: block; color: var(--soft); text-align: end; }
+.edit { flex: 1; }
+.edit input { flex: 1; min-width: 130px; width: auto; }
+
+.reception { overflow-wrap: anywhere; max-width: 1000px; margin: 0 auto; padding: 24px 0; }
+.reception > .filters, .notes { margin-inline: 24px; }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.desk-head > p { color: var(--soft); margin-inline-end: auto; }
+.ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fdf3da; border: 1px solid var(--sun); border-radius: 12px; padding: 8px 14px; }
+.notes { display: grid; gap: 6px; }
+.notes textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.notes textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+
+.booking-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.booking-form fieldset:disabled { opacity: 0.6; }
+.booking-form select, .booking-form textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form textarea { resize: vertical; }
+.booking-form select:focus-visible, .booking-form textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.booking-form [aria-invalid='true'] { border-color: #b3261e; }
+.field { display: grid; gap: 4px; }
+.hint { color: var(--soft); font-size: 14px; }
+.section .booking-form { max-width: 440px; margin-top: 18px; box-sizing: border-box; }
+.booked { justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.booked .ticket { rotate: none; box-sizing: border-box; max-width: 100%; padding-inline: 24px; }
+
+.states { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.states h2 { font-size: 19px; }
+.states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 28px 18px; margin-top: 18px; }
+.states-grid .booking-form { margin-top: 8px; }
+.bottom .button { margin-bottom: 22px; }
+
+.book { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start; margin-top: 18px; }
+.section .book .booking-form { max-width: none; margin-top: 12px; }
+.picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.picker legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.picker > input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.picker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.picker:disabled { opacity: 0.6; }
+.option { font: inherit; color: var(--ink); text-align: start; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 12px 18px; cursor: pointer; }
+.option:hover { background: #fdf3da; }
+.option small { color: var(--soft); font-size: 14px; }
+.option[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.option[aria-pressed='true'] small { color: #c9d6d3; }
+.option:disabled { cursor: not-allowed; }
+.option:disabled[aria-pressed='false'] { background: #f3f4f3; color: var(--soft); }
+.page .summary { background: #fdf3da; border-inline-start: 4px solid var(--sun); border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+
+.section .wide { margin-top: 18px; }
+.page .slots { min-height: 44px; border-radius: 8px; }
+.page .slots:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.slot span { color: var(--soft); }
+.slot .button { margin-inline-start: auto; }
+//// booking.ts
+export type Draft = { branchId: string; service: string; name: string; phone: string; note: string }
+export type Answer = { number: number; ahead: number | null } // null: مبقاش في الطابور
+export type Status = 'typing' | 'sending' | 'failed'
+
+export const emptyDraft: Draft = { branchId: '', service: '', name: '', phone: '', note: '' }
+
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function cleanPhone(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/[^\d+]/g, '')
+    .replace(/^(\+|00)20/, '0')
+}
+
+export function findErrors(draft: Draft) {
+  const errors: Partial<Draft> = {}
+  if (draft.branchId === '') errors.branchId = 'اختار الفرع'
+  if (draft.branchId !== '' && draft.service === '') errors.service = 'اختار الخدمة'
+  if (draft.name.trim() === '') errors.name = 'اكتب اسمك'
+  if (draft.phone.trim() === '') errors.phone = 'اكتب رقم موبايلك'
+  else if (!/^01\d{9}$/.test(cleanPhone(draft.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  return errors
+}
+
+export function focusField(form: HTMLFormElement, name: string) {
+  const field = form.elements.namedItem(name)
+  if (field instanceof HTMLElement) field.focus()
+}
+//// components/BookingForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { focusField } from '../booking'
+import TextField from './TextField'
+
+type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
+
+export default function BookingForm({ services, onBook }: BookingFormProps) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [service, setService] = useState(services[0])
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isNameMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      flushSync(() => setHasTried(true))
+      focusField(e.currentTarget, 'name')
+      return
+    }
+    onBook(service, cleanName, phone.trim())
+    setName('')
+    setPhone('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="booking-form" onSubmit={handleSubmit}>
+      <h2>حجز جديد</h2>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={name}
+        onChange={setName}
+        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
+      />
+      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
+      <div className="filters">
+        {services.map((s) => (
+          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
+    </form>
+  )
+}
+//// components/BookingPanel.tsx
+import { useId, type Ref, type SubmitEvent } from 'react'
+import { findErrors, type Answer, type Draft, type Status } from '../booking'
+import { branches, deskServices } from '../data'
+import SelectField from './SelectField'
+import TextField from './TextField'
+import Ticket from './Ticket'
+
+type BookingPanelProps = {
+  draft: Draft
+  hasTried: boolean
+  status: Status
+  answer: Answer | null
+  onChange: (changes: Partial<Draft>) => void
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void
+  onAgain: () => void
+  ref?: Ref<HTMLFormElement>
+}
+
+export default function BookingPanel(props: BookingPanelProps) {
+  const { draft, hasTried, status, answer, onChange, onSubmit, onAgain, ref } = props
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const errors = hasTried ? findErrors(draft) : {}
+
+  if (answer && answer.ahead === null) {
+    return (
+      <div className="booking-form booked">
+        <p id={id}>رقم {answer.number} مبقاش في الطابور: دوره عدّى أو اتلغى.</p>
+        <button className="button" aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  if (answer && answer.ahead !== null) {
+    return (
+      <div className="booking-form booked">
+        <Ticket number={answer.number} ahead={answer.ahead} place={branch?.name ?? ''} service={draft.service} />
+        <p id={id}>
+          حجزك تم يا {draft.name.trim()}. رقمك {answer.number}،{' '}
+          {answer.ahead === 0 ? 'ودورك دلوقتي' : 'وقدّامك ' + answer.ahead}.
+        </p>
+        <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form ref={ref} className="booking-form" onSubmit={onSubmit} noValidate>
+      <fieldset disabled={status === 'sending'}>
+        <SelectField
+          label="الفرع"
+          name="branchId"
+          placeholder="اختار الفرع"
+          value={draft.branchId}
+          onChange={(branchId) => onChange({ branchId, service: '' })}
+          error={errors.branchId}
+          autoFocus={draft.name !== ''} // راجع من «حجز تاني»: اسمه لسه مكتوب
+        >
+          {branches.map((b) => (
+            <option key={b.id} value={b.id} disabled={b.booked === b.slots}>
+              {b.name}، {b.area}
+              {b.booked === b.slots && ' (اتملى النهارده)'}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="الخدمة"
+          name="service"
+          placeholder={branch ? 'اختار الخدمة' : 'اختار الفرع الأول'}
+          value={draft.service}
+          onChange={(service) => onChange({ service })}
+          error={errors.service}
+          disabled={!branch}
+        >
+          {branch && deskServices[branch.id].map((s) => <option key={s}>{s}</option>)}
+        </SelectField>
+        <TextField
+          label="الاسم"
+          name="name"
+          value={draft.name}
+          onChange={(name) => onChange({ name })}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <TextField
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          value={draft.phone}
+          onChange={(phone) => onChange({ phone })}
+          error={errors.phone}
+          hint="هنكلمك عليه لما دورك يقرّب"
+          autoComplete="tel"
+        />
+        <TextField
+          label="ملحوظة (مش لازم)"
+          name="note"
+          isLong
+          value={draft.note}
+          onChange={(note) => onChange({ note })}
+        />
+        {status === 'failed' && (
+          <p className="error" role="alert">
+            النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+          </p>
+        )}
+        <button key={status} className="button strong" autoFocus={status === 'failed'}>
+          {status === 'typing' && 'احجز'}
+          {status === 'sending' && 'بنبعت…'}
+          {status === 'failed' && 'ابعت تاني'}
+        </button>
+      </fieldset>
+    </form>
+  )
+}
+//// components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button
+            className="button strong"
+            disabled={draft.name.trim() === ''}
+            onClick={(e) => {
+              if (e.detail > 1) e.preventDefault()
+            }}
+          >
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={(e) => e.detail < 2 && setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button
+        className="button"
+        aria-label={'أجّل ' + patient.name}
+        disabled={!canDelay}
+        onClick={(e) => e.detail < 2 && onDelay()}
+      >
+        أجّل
+      </button>
+      <button className="button" aria-label={'عدّل ' + patient.name} onClick={(e) => e.detail < 2 && setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" aria-label={'الغي ' + patient.name} onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
+  )
+}
+//// components/BookVisit.tsx
+import { useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import SlotSearch from './SlotSearch'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: typeof sendBooking
+  load?: typeof loadSlots
+}
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking, load }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const desk = desks[draft.branchId]
+  const isLocked = status === 'sending' || booked !== null
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  function handlePick({ branchId, service }: Slot) {
+    handleChange({ branchId, service })
+    if (formRef.current) focusField(formRef.current, 'name')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      flushSync(() => setHasTried(true)) // الغلط يتكتب الأول، وبعده المؤشر
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const { number, day } = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <>
+      {hasSlotsServer && <SlotSearch isLocked={isLocked} onPick={handlePick} load={load} />}
+      <div className="book">
+        <BranchPicker
+          desks={desks}
+          selectedId={draft.branchId}
+          isLocked={isLocked}
+          onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
+        />
+        <div>
+          {!booked && <VisitSummary desk={desk} />}
+          <BookingPanel
+            ref={formRef}
+            draft={draft}
+            hasTried={hasTried}
+            status={status}
+            answer={answer}
+            onChange={handleChange}
+            onSubmit={handleSubmit}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    </>
+  )
+}
+//// components/BranchCard.tsx
+import { hourText } from '../format'
+
+type BranchCardProps = {
+  name: string
+  kind: string
+  area: string
+  from: number
+  to: number
+  booked: number
+  slots: number
+}
+
+function slotsText(free: number) {
+  if (free === 0) return 'اتملى النهارده'
+  if (free === 1) return 'فاضل ميعاد واحد'
+  if (free === 2) return 'فاضل ميعادين'
+  return 'فاضل ' + free + (free <= 10 ? ' مواعيد' : ' ميعاد')
+}
+
+export default function BranchCard({ name, kind, area, from, to, booked, slots }: BranchCardProps) {
+  const free = slots - booked
+  return (
+    <article className={free === 0 ? 'branch full' : 'branch'}>
+      <p className="kind">
+        {kind} · {area}
+      </p>
+      <h3>{name}</h3>
+      <p className="hours">
+        {hourText(from)} لـ {hourText(to)}
+      </p>
+      <div className="track">
+        <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
+      </div>
+      <p className="free">{slotsText(free)}</p>
+    </article>
+  )
+}
+//// components/BranchNotes.tsx
+import { useState } from 'react'
+
+type BranchNotesProps = { branchId: string; name: string }
+
+export default function BranchNotes({ branchId, name }: BranchNotesProps) {
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  return (
+    <label className="notes">
+      ملحوظات {name} (بتفضل بعد «يوم جديد»)
+      <textarea
+        rows={3}
+        value={notes[branchId] ?? ''}
+        onChange={(e) => setNotes({ ...notes, [branchId]: e.target.value })}
+      />
+    </label>
+  )
+}
+//// components/BranchOption.tsx
+import { peopleText } from '../queue'
+
+type BranchOptionProps = {
+  name: string
+  about: string
+  ahead: number
+  isFull: boolean
+  isSelected: boolean
+  onSelect: () => void
+}
+
+export default function BranchOption({ name, about, ahead, isFull, isSelected, onSelect }: BranchOptionProps) {
+  return (
+    <li>
+      <button type="button" className="option" disabled={isFull} aria-pressed={isSelected} onClick={onSelect}>
+        <strong>{name}</strong>
+        <span>{isFull ? 'اتملى النهارده' : 'قدّامك ' + peopleText(ahead)}</span>
+        <small>{about}</small>
+      </button>
+    </li>
+  )
+}
+//// components/BranchPicker.tsx
+import { useState } from 'react'
+import { branches } from '../data'
+import { simplify } from '../format'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  isLocked: boolean
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: BranchPickerProps) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  const shown = branches.filter((b) => {
+    const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+    return isFound && (!onlyOpen || b.booked < b.slots)
+  })
+
+  return (
+    <fieldset className="picker" disabled={isLocked}>
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+//// components/Desk.tsx
+import { useState } from 'react'
+import { timeText } from '../format'
+import { callNext, delay, peopleText, type Booking, type DeskData } from '../queue'
+import { takeNumber } from '../server'
+import BookingForm from './BookingForm'
+import BookingRow from './BookingRow'
+import NewDay from './NewDay'
+import Ticket from './Ticket'
+
+const filters = [
+  { id: 'all', label: 'الكل' },
+  { id: 'arrived', label: 'وصلوا' },
+  { id: 'missing', label: 'لسه' },
+]
+
+type DeskProps = {
+  branchId: string
+  branchName: string
+  services: string[]
+  desk: DeskData
+  onChange: (change: (desk: DeskData) => DeskData) => void
+  onNewDay: () => void
+}
+
+export default function Desk({ branchId, branchName, services, desk, onChange, onNewDay }: DeskProps) {
+  const [filter, setFilter] = useState('all')
+  const [startedAt] = useState(() => new Date())
+
+  const { queue, current } = desk
+  const arrived = queue.filter((b) => b.hasArrived)
+  const missing = queue.filter((b) => !b.hasArrived)
+  const lists = [queue, arrived, missing]
+  const shown = lists[filters.findIndex((f) => f.id === filter)]
+
+  function changeQueue(change: (queue: Booking[]) => Booking[]) {
+    onChange((old) => ({ ...old, queue: change(old.queue) }))
+  }
+
+  function handleBook(service: string, name: string, phone: string) {
+    const booking = { number: takeNumber(branchId), service, hasArrived: false, patient: { name, phone } }
+    changeQueue((old) => [...old, booking])
+  }
+
+  function handleArrive(number: number) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, hasArrived: !b.hasArrived } : b)))
+  }
+
+  function handleSavePatient(number: number, name: string, phone: string) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, patient: { name, phone } } : b)))
+  }
+
+  return (
+    <section className="desk">
+      <div className="desk-head">
+        <h1>استقبال {branchName}</h1>
+        <p>اليوم بدأ {timeText(startedAt)}</p>
+        <NewDay waiting={queue.length} onStart={onNewDay} />
+      </div>
+
+      <div className="desk-top">
+        <div className="now">
+          {current ? (
+            <Ticket number={current.number} ahead={0} place={current.patient.name} service={current.service} />
+          ) : (
+            <p className="empty">لسه محدش اتنادى</p>
+          )}
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && onChange(callNext)}
+          >
+            نادي اللي بعده
+          </button>
+          {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
+        </div>
+        <BookingForm services={services} onBook={handleBook} />
+      </div>
+
+      <div className="filters">
+        {filters.map((f, i) => (
+          <button key={f.id} className="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+            {f.label} ({lists[i].length})
+          </button>
+        ))}
+        <p role="status">في الطابور: {peopleText(queue.length)}</p>
+      </div>
+
+      {queue.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+
+      <ol className="queue">
+        {shown.map((b) => (
+          <BookingRow
+            key={b.number}
+            booking={b}
+            canDelay={filter === 'all' && b !== queue[queue.length - 1]}
+            onArrive={() => handleArrive(b.number)}
+            onDelay={() => changeQueue((old) => delay(old, b.number))}
+            onCancel={() => changeQueue((old) => old.filter((x) => x.number !== b.number))}
+            onSave={(name, phone) => handleSavePatient(b.number, name, phone)}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+//// components/Footer.tsx
+import type { Page } from './Header'
+
+export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
+  return (
+    <footer className="bottom">
+      <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
+      <button className="button" onClick={() => onOpen('states')}>
+        حالات الفورم
+      </button>
+    </footer>
+  )
+}
+//// components/Header.tsx
+import Logo from './Logo'
+
+export type Page = 'site' | 'desk' | 'states'
+
+type HeaderProps = { page: Page; onOpen: (page: Page) => void }
+
+export default function Header({ page, onOpen }: HeaderProps) {
+  const isSite = page === 'site'
+  return (
+    <header className="top">
+      <p className="brand">
+        <Logo /> دورك
+      </p>
+      <nav aria-label="أقسام الصفحة">
+        {isSite && (
+          <>
+            <a href="#how">بيشتغل إزاي</a>
+            <a href="#services">الخدمات</a>
+            <a href="#branches">الفروع</a>
+            <a href="#book">احجز</a>
+          </>
+        )}
+        <button className="button" onClick={() => onOpen(isSite ? 'desk' : 'site')}>
+          {isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}
+        </button>
+      </nav>
+    </header>
+  )
+}
+//// components/Landing.tsx
+import { branches, services } from '../data'
+import type { DeskData } from '../queue'
+import BookVisit from './BookVisit'
+import BranchCard from './BranchCard'
+import Section from './Section'
+import ServiceCard from './ServiceCard'
+import Step from './Step'
+import Ticket from './Ticket'
+
+type LandingProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Landing({ desks, onDeskChange }: LandingProps) {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>استنى دورك في البيت، مش في العيادة</h1>
+          <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+          <a className="cta" href="#book">
+            احجز دورك
+          </a>
+        </div>
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+      </section>
+
+      <Section id="how" title="بيشتغل إزاي">
+        <ol className="steps">
+          <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+          <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+          <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+        </ol>
+      </Section>
+
+      <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+        <div className="grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} name={s.name} minutes={s.minutes} price={s.price} popular={s.isPopular}>
+              {s.about}
+            </ServiceCard>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="branches" title="الفروع">
+        <div className="grid">
+          {branches.map(({ id, ...branch }) => (
+            <BranchCard key={id} {...branch} />
+          ))}
+        </div>
+      </Section>
+
+      <Section id="book" title="احجز دورك" note="من البيت، ومن غير تليفون.">
+        <BookVisit desks={desks} onDeskChange={onDeskChange} />
+      </Section>
+    </>
+  )
+}
+//// components/Logo.tsx
+export default function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z" />
+      <path fill="none" stroke="#17323a" strokeWidth="2.6" strokeLinecap="round" d="M12 12v8M17 12v8M22 12v8" />
+    </svg>
+  )
+}
+//// components/NewDay.tsx
+import { useState } from 'react'
+import { peopleText } from '../queue'
+
+type NewDayProps = { waiting: number; onStart: () => void }
+
+export default function NewDay({ waiting, onStart }: NewDayProps) {
+  const [isAsking, setIsAsking] = useState(false)
+
+  return (
+    <>
+      <button className="button" disabled={isAsking} onClick={() => setIsAsking(true)}>
+        ابدأ يوم جديد
+      </button>
+      {isAsking && (
+        <div className="ask" role="group" aria-label="تأكيد يوم جديد">
+          <p role="alert">الطابور هيتمسح (فيه {peopleText(waiting)}). متأكد؟</p>
+          <button className="button strong" onClick={onStart}>
+            امسح وابدأ
+          </button>
+          <button className="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+//// components/Reception.tsx
+import { useState } from 'react'
+import { branches, deskServices } from '../data'
+import type { DeskData } from '../queue'
+import { restartNumbers } from '../server'
+import BranchNotes from './BranchNotes'
+import Desk from './Desk'
+
+type ReceptionProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Reception({ desks, onDeskChange }: ReceptionProps) {
+  const [openId, setOpenId] = useState(branches[0].id)
+  const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
+
+  function handleNewDay(id: string) {
+    const day = restartNumbers(id)
+    onDeskChange(id, () => ({ day, queue: [], current: null }))
+  }
+
+  return (
+    <div className="reception">
+      <nav className="filters" aria-label="الفروع">
+        {branches.map((b) => (
+          <button key={b.id} className="button" aria-pressed={b.id === openId} onClick={() => setOpenId(b.id)}>
+            {b.name} ({desks[b.id].queue.length})
+          </button>
+        ))}
+      </nav>
+
+      {branches.map((b) => (
+        <div key={b.id} hidden={b.id !== openId}>
+          <Desk
+            key={desks[b.id].day}
+            branchId={b.id}
+            branchName={b.name}
+            services={deskServices[b.id]}
+            desk={desks[b.id]}
+            onChange={(change) => onDeskChange(b.id, change)}
+            onNewDay={() => handleNewDay(b.id)}
+          />
+        </div>
+      ))}
+
+      <BranchNotes branchId={openBranch.id} name={openBranch.name} />
+    </div>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/SelectField.tsx
+import { useId, type ReactNode } from 'react'
+
+type SelectFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  children: ReactNode
+  error?: string
+  disabled?: boolean
+  autoFocus?: boolean
+}
+
+export default function SelectField(props: SelectFieldProps) {
+  const { label, name, value, onChange, placeholder, children, error, disabled, autoFocus } = props
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        aria-invalid={error !== undefined}
+        aria-describedby={error ? id + '-note' : undefined}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {children}
+      </select>
+      {error && (
+        <p id={id + '-note'} className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
+    </article>
+  )
+}
+//// components/SlotRow.tsx
+import { branches } from '../data'
+import { hourText } from '../format'
+import type { Slot } from '../slots'
+
+export default function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
+  const branch = branches.find((b) => b.id === slot.branchId)
+  if (!branch) return null
+
+  return (
+    <li className="slot">
+      <strong>{slot.service}</strong>
+      <span>
+        {branch.name}، {branch.area}
+      </span>
+      <span>{slot.hours.map(hourText).join('، ')}</span>
+      <button
+        type="button"
+        className="button"
+        aria-label={'اختار ' + slot.service + ' في ' + branch.name}
+        onClick={onPick}
+      >
+        اختار
+      </button>
+    </li>
+  )
+}
+//// components/SlotSearch.tsx
+import { useEffect, useRef, useState } from 'react'
+import { simplify } from '../format'
+import { loadSlots, type Slot } from '../slots'
+import SlotRow from './SlotRow'
+
+type SlotSearchProps = { isLocked: boolean; onPick: (slot: Slot) => void; load?: typeof loadSlots }
+type Result = { search: string; slots: Slot[] | null } // null: الطلب وقع
+
+export default function SlotSearch({ isLocked, onPick, load = loadSlots }: SlotSearchProps) {
+  const [text, setText] = useState('')
+  const [result, setResult] = useState<Result | null>(null)
+  const [attempt, setAttempt] = useState(1)
+  const answerRef = useRef<HTMLDivElement>(null)
+
+  const search = simplify(text)
+  const slots = result?.search === search ? result.slots : undefined // undefined: مفيش رد على الكلام ده لسه
+
+  useEffect(() => {
+    if (search === '') return
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    function save(found: Slot[] | null) {
+      if (!signal.aborted) setResult({ search, slots: found })
+    }
+
+    const timer = setTimeout(() => {
+      load(search, signal).then(save, () => save(null))
+    }, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [search, attempt, load])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt(attempt + 1)
+    answerRef.current?.focus() // الزرار هيختفي، والكيبورد محتاج مكان يقف فيه
+  }
+
+  let message = ''
+  if (search === '') message = 'اكتب خدمة أو فرع أو منطقة.'
+  else if (slots === undefined) message = 'بندوّر…'
+  else if (slots?.length === 0) message = 'مفيش ميعاد فاضي لـ «' + text.trim() + '» النهارده.'
+
+  return (
+    <fieldset className="picker wide" disabled={isLocked}>
+      <legend>دوّر على ميعاد فاضي النهارده</legend>
+      <input
+        type="search"
+        aria-label="دوّر على ميعاد"
+        placeholder="كشف، أو صبغة، أو المعادي"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="slots" role="group" aria-label="نتيجة البحث" ref={answerRef} tabIndex={-1} aria-live="polite">
+        {message && <p className="hint">{message}</p>}
+        {slots === null && (
+          <p className="error">
+            مقدرناش نوصل للمواعيد.{' '}
+            <button type="button" className="button" onClick={handleRetry}>
+              جرّب تاني
+            </button>
+          </p>
+        )}
+        {slots && slots.length > 0 && (
+          <ul>
+            {slots.map((s) => (
+              <SlotRow key={s.branchId + s.service} slot={s} onPick={() => onPick(s)} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+//// components/StatesPage.tsx
+import { emptyDraft, type Answer, type Draft, type Status } from '../booking'
+import BookingPanel from './BookingPanel'
+
+type State = { title: string; when: string; draft: Draft; hasTried?: boolean; status?: Status; answer?: Answer }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+
+const states: State[] = [
+  { title: 'فاضي', when: 'أول ما الصفحة تفتح', draft: emptyDraft },
+  { title: 'ناقص', when: 'داس «احجز» بدري', draft: { ...emptyDraft, branchId: 'ward', phone: '0100' }, hasTried: true },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', draft: full, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', draft: full, status: 'failed' },
+  { title: 'تم', when: 'السيرفر رد برقم', draft: full, answer: { number: 27, ahead: 3 } },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', draft: full, answer: { number: 27, ahead: null } },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  return (
+    <section className="states">
+      <h1>حالات فورم الحجز</h1>
+      <p className="section-note">نفس الـ component، 6 مرات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <BookingPanel
+                draft={s.draft}
+                hasTried={s.hasTried ?? false}
+                status={s.status ?? 'typing'}
+                answer={s.answer ?? null}
+                onChange={ignore}
+                onSubmit={ignore}
+                onAgain={ignore}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+//// components/Step.tsx
+import type { ReactNode } from 'react'
+
+export default function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// components/TextField.tsx
+import { useId } from 'react'
+
+type TextFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
+  hint?: string
+  type?: 'text' | 'tel'
+  autoComplete?: string
+  isLong?: boolean
+}
+
+export default function TextField(props: TextFieldProps) {
+  const { label, name, value, onChange, error, hint, type = 'text', autoComplete, isLong = false } = props
+  const id = useId()
+  const shared = {
+    id,
+    name,
+    value,
+    autoComplete,
+    'aria-invalid': error !== undefined,
+    'aria-describedby': error || hint ? id + '-note' : undefined,
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {isLong ? (
+        <textarea rows={2} {...shared} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input
+          type={type}
+          dir={type === 'tel' ? 'ltr' : undefined}
+          {...shared}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {(error || hint) && (
+        <p id={id + '-note'} className={error ? 'error' : 'hint'}>
+          {error ?? hint}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
+
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={label}>
+      <p>
+        {place}، {service}
+      </p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
+  )
+}
+//// components/VisitSummary.tsx
+import { serviceMinutes } from '../data'
+import { waitText } from '../format'
+import { lineOf, peopleText, type DeskData } from '../queue'
+
+export default function VisitSummary({ desk }: { desk: DeskData | undefined }) {
+  const line = desk ? lineOf(desk) : []
+  const minutes = line.reduce((sum, b) => sum + serviceMinutes[b.service], 0)
+
+  return (
+    <p className="summary" role="status">
+      {!desk && 'اختار فرع، وهنقولك قدّامك كام.'}
+      {desk && line.length === 0 && 'محدش قدّامك. احجز وانزل على طول.'}
+      {line.length > 0 && 'قدّامك دلوقتي ' + peopleText(line.length) + '، حوالي ' + waitText(minutes) + '.'}
+    </p>
+  )
+}
+//// data.ts
+export type Service = {
+  id: string
+  name: string
+  minutes: number
+  price: number | null
+  isPopular: boolean
+  about: string
+}
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف أسنان', minutes: 20, price: 300, isPopular: false, about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { id: 'cut', name: 'قص وتصفيف', minutes: 45, price: 250, isPopular: true, about: 'غسيل وقص وسشوار.' },
+  { id: 'therapy', name: 'جلسة علاج طبيعي', minutes: 50, price: 400, isPopular: false, about: 'تمارين مع أخصائي.' },
+  { id: 'color', name: 'صبغة', minutes: 120, price: null, isPopular: false, about: 'السعر حسب الطول واللون.' },
+]
+
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', kind: 'أسنان', area: 'المعادي', from: 9, to: 21, booked: 14, slots: 20 },
+  { id: 'ward', name: 'صالون ورد', kind: 'صالون', area: 'المعادي', from: 10, to: 22, booked: 9, slots: 12 },
+  { id: 'khatwa', name: 'مركز خطوة', kind: 'علاج طبيعي', area: 'سموحة', from: 12, to: 20, booked: 10, slots: 10 },
+]
+
+export const deskServices: Record<string, string[]> = {
+  nakheel: ['كشف', 'تنضيف', 'متابعة'],
+  ward: ['قص وتصفيف', 'صبغة'],
+  khatwa: ['جلسة علاج طبيعي', 'متابعة'],
+}
+
+export const serviceMinutes: Record<string, number> = {
+  كشف: 20,
+  تنضيف: 30,
+  متابعة: 10,
+  'قص وتصفيف': 45,
+  صبغة: 120,
+  'جلسة علاج طبيعي': 50,
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
+}
+
+export function timeText(date: Date) {
+  return date.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+}
+
+function minutesText(minutes: number) {
+  return minutes + (minutes > 2 && minutes <= 10 ? ' دقايق' : ' دقيقة')
+}
+
+export function waitText(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return minutesText(rest)
+  let text = 'ساعة'
+  if (hours === 2) text = 'ساعتين'
+  if (hours > 2) text = hours + (hours <= 10 ? ' ساعات' : ' ساعة')
+  return rest === 0 ? text : text + ' و ' + minutesText(rest)
+}
+
+export function simplify(text: string) {
+  return text
+    .replace(/[\u064b-\u0652]/g, '') // التشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+}
+//// queue.ts
+export type Booking = {
+  number: number
+  service: string
+  hasArrived: boolean
+  patient: { name: string; phone: string }
+}
+
+export type DeskData = { day: number; queue: Booking[]; current: Booking | null }
+
+export const firstDesks: Record<string, DeskData> = {
+  nakheel: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 24, service: 'كشف', hasArrived: true, patient: { name: 'سلمى', phone: '0100 000 0001' } },
+      { number: 25, service: 'متابعة', hasArrived: false, patient: { name: 'كريم', phone: '' } },
+      { number: 26, service: 'تنضيف', hasArrived: true, patient: { name: 'هبة', phone: '0100 000 0003' } },
+    ],
+  },
+  ward: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 11, service: 'صبغة', hasArrived: true, patient: { name: 'نهى', phone: '0100 000 0011' } },
+      { number: 12, service: 'قص وتصفيف', hasArrived: false, patient: { name: 'منة', phone: '' } },
+    ],
+  },
+  khatwa: { day: 0, current: null, queue: [] },
+}
+
+// اللي جوه الأول، وبعده المستنيين بالترتيب
+export function lineOf({ current, queue }: DeskData) {
+  return current ? [current, ...queue] : queue
+}
+
+// null: الحجز مش في الطابور، خلص أو اتلغى أو بدأ يوم جديد
+export function aheadOf(desk: DeskData, day: number, number: number) {
+  const index = lineOf(desk).findIndex((b) => b.number === number)
+  return desk.day !== day || index === -1 ? null : index
+}
+
+export function callNext(desk: DeskData): DeskData {
+  const next = desk.queue.find((b) => b.hasArrived)
+  if (!next) return desk
+  return { ...desk, current: next, queue: desk.queue.filter((b) => b !== next) }
+}
+
+export function delay(queue: Booking[], number: number) {
+  const index = queue.findIndex((b) => b.number === number)
+  if (index === -1 || index === queue.length - 1) return queue
+  return [...queue.slice(0, index), queue[index + 1], queue[index], ...queue.slice(index + 2)]
+}
+
+export function peopleText(count: number) {
+  if (count === 0) return 'محدش'
+  if (count === 1) return 'واحد'
+  if (count === 2) return 'اتنين'
+  return count + (count <= 10 ? ' أفراد' : ' فرد')
+}
+//// server.ts
+import type { Draft } from './booking'
+
+// سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
+let tries = 0
+const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+const days: Record<string, number> = { nakheel: 0, ward: 0, khatwa: 0 }
+
+export function takeNumber(branchId: string) {
+  lastNumbers[branchId] += 1
+  return lastNumbers[branchId]
+}
+
+export function restartNumbers(branchId: string) {
+  lastNumbers[branchId] = 0
+  days[branchId] += 1
+  return days[branchId]
+}
+
+export async function sendBooking({ branchId }: Draft) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  return { number: takeNumber(branchId), day: days[branchId] }
+}
+//// slots.ts helper
+// بديل slots.ts جوه الصفحة دي بس: مفيش سيرفر، فالرد من timer
+import { simplify } from './format'
+
+export type Slot = { branchId: string; service: string; hours: number[] }
+export const hasSlotsServer = true
+
+const places: Record<string, string> = { nakheel: 'عيادة النخيل أسنان المعادي', ward: 'صالون ورد المعادي' }
+const slots: Slot[] = [
+  { branchId: 'nakheel', service: 'كشف', hours: [17, 18, 20] },
+  { branchId: 'nakheel', service: 'تنضيف', hours: [19] },
+  { branchId: 'nakheel', service: 'متابعة', hours: [16, 18] },
+  { branchId: 'ward', service: 'قص وتصفيف', hours: [13, 18] },
+  { branchId: 'ward', service: 'صبغة', hours: [15] },
+]
+let hasFailed = false
+
+export function loadSlots(search: string, signal: AbortSignal) {
+  console.log('طلب', search)
+  return new Promise<Slot[]>((done, fail) => {
+    const timer = setTimeout(
+      () => {
+        if (search === 'صبغه' && !hasFailed) {
+          hasFailed = true
+          fail(new Error('السيرفر واقع'))
+          return
+        }
+        console.log('رد', search)
+        done(
+          slots.filter((s) =>
+            search.split(/\s+/).every((w) => simplify(s.service + ' ' + places[s.branchId]).includes(w)),
+          ),
+        )
+      },
+      search.length < 3 ? 2500 : 600,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      console.log('اتلغى', search)
+      fail(signal.reason)
+    })
+  })
+}
+~~~
+
+## ١. الطلب لوحده
+
+~~~ts src/slots.ts
+export type Slot = { branchId: string; service: string; hours: number[] }
+
+// السيرفر على جهازك بس، والموقع المنشور ملوش سيرفر. لما يبقى له، شيل الشرط ده
+export const hasSlotsServer = import.meta.env.DEV
+
+export async function loadSlots(search: string, signal: AbortSignal) {
+  const response = await fetch('/api/slots?search=' + encodeURIComponent(search), {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]), // سابه، أو السيرفر سكت 8 ثواني
+  })
+  if (!response.ok) throw new Error('السيرفر رد بـ ' + response.status)
+  const slots: Slot[] = await response.json()
+  return slots
+}
+~~~
+
+- **سببين للقطع في signal واحد:** المستخدم غيّر الكلام، أو ٨ ثواني عدّت من غير رد. من غير التاني، سيرفر ساكت معناه «بندوّر…» للأبد.
+- **[[hasSlotsServer]]:** GitHub Pages بيقدّم ملفات بس، ومفيش حد هيرد على [[/api]]. فالبحث بيظهر مع [[npm run dev]] بس، والموقع المنشور زي ما هو. لما السيرفر يبقى له عنوان، شيل الشرط.
+
+## ٢. البحث
+
+~~~tsx src/components/SlotSearch.tsx
+import { useEffect, useRef, useState } from 'react'
+import { simplify } from '../format'
+import { loadSlots, type Slot } from '../slots'
+import SlotRow from './SlotRow'
+
+type SlotSearchProps = { isLocked: boolean; onPick: (slot: Slot) => void; load?: typeof loadSlots }
+type Result = { search: string; slots: Slot[] | null } // null: الطلب وقع
+
+export default function SlotSearch({ isLocked, onPick, load = loadSlots }: SlotSearchProps) {
+  const [text, setText] = useState('')
+  const [result, setResult] = useState<Result | null>(null)
+  const [attempt, setAttempt] = useState(1)
+  const answerRef = useRef<HTMLDivElement>(null)
+
+  const search = simplify(text)
+  const slots = result?.search === search ? result.slots : undefined // undefined: مفيش رد على الكلام ده لسه
+
+  useEffect(() => {
+    if (search === '') return
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    function save(found: Slot[] | null) {
+      if (!signal.aborted) setResult({ search, slots: found })
+    }
+
+    const timer = setTimeout(() => {
+      load(search, signal).then(save, () => save(null))
+    }, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [search, attempt, load])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt(attempt + 1)
+    answerRef.current?.focus() // الزرار هيختفي، والكيبورد محتاج مكان يقف فيه
+  }
+
+  let message = ''
+  if (search === '') message = 'اكتب خدمة أو فرع أو منطقة.'
+  else if (slots === undefined) message = 'بندوّر…'
+  else if (slots?.length === 0) message = 'مفيش ميعاد فاضي لـ «' + text.trim() + '» النهارده.'
+
+  return (
+    <fieldset className="picker wide" disabled={isLocked}>
+      <legend>دوّر على ميعاد فاضي النهارده</legend>
+      <input
+        type="search"
+        aria-label="دوّر على ميعاد"
+        placeholder="كشف، أو صبغة، أو المعادي"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="slots" role="group" aria-label="نتيجة البحث" ref={answerRef} tabIndex={-1} aria-live="polite">
+        {message && <p className="hint">{message}</p>}
+        {slots === null && (
+          <p className="error">
+            مقدرناش نوصل للمواعيد.{' '}
+            <button type="button" className="button" onClick={handleRetry}>
+              جرّب تاني
+            </button>
+          </p>
+        )}
+        {slots && slots.length > 0 && (
+          <ul>
+            {slots.map((s) => (
+              <SlotRow key={s.branchId + s.service} slot={s} onPick={() => onPick(s)} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+~~~
+
+~~~tsx src/components/SlotRow.tsx
+import { branches } from '../data'
+import { hourText } from '../format'
+import type { Slot } from '../slots'
+
+export default function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
+  const branch = branches.find((b) => b.id === slot.branchId)
+  if (!branch) return null
+
+  return (
+    <li className="slot">
+      <strong>{slot.service}</strong>
+      <span>
+        {branch.name}، {branch.area}
+      </span>
+      <span>{slot.hours.map(hourText).join('، ')}</span>
+      <button
+        type="button"
+        className="button"
+        aria-label={'اختار ' + slot.service + ' في ' + branch.name}
+        onClick={onPick}
+      >
+        اختار
+      </button>
+    </li>
+  )
+}
+~~~
+
+الـ effect واحد، والـ cleanup سطرين، وكل واحد ليه شغلانة:
+
+| حصل إيه | اللي بيتعامل معاه |
+|---|---|
+| كتب حرف قبل الـ 300ms | [[clearTimeout]]: الطلب ماطلعش أصلًا |
+| كتب حرف والطلب في السكة | [[controller.abort()]]: السيرفر نفسه بيعرف |
+| الرد القديم كان وصل خلاص | [[signal.aborted]] في [[save]] |
+| النتيجة على الشاشة لكلام قديم | [[result?.search === search]]: بتختفي من أول حرف |
+| وقع | [[slots]] بـ [[null]]، وده غير [[[]]] اللي معناها «مفيش مواعيد» |
+
+«جرّب تاني» بيختفي أول ما يتداس، والمؤشر كان عليه. فبننقله لمكان النتيجة: [[tabIndex={-1}]] بتخلّيه يقبل [[focus]] من الكود.
+
+## ٣. «اختار» بتملا الفورم
+
+البحث والفورم إخوات، و [[draft]] عند أبوهم [[BookVisit]]. فالاختيار بيطلع له، وهو بيكتب في الـ state، وبعدها ينقل المؤشر. والبحث برّه [[<div className="book">]] لأنه بعرض القسم كله، فالاتنين جوه [[<>]]:
+
+~~~tsx src/components/BookVisit.tsx
+import { useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import SlotSearch from './SlotSearch'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: typeof sendBooking
+  load?: typeof loadSlots
+}
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking, load }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const desk = desks[draft.branchId]
+  const isLocked = status === 'sending' || booked !== null
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  function handlePick({ branchId, service }: Slot) {
+    handleChange({ branchId, service })
+    if (formRef.current) focusField(formRef.current, 'name')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      flushSync(() => setHasTried(true)) // الغلط يتكتب الأول، وبعده المؤشر
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const { number, day } = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <>
+      {hasSlotsServer && <SlotSearch isLocked={isLocked} onPick={handlePick} load={load} />}
+      <div className="book">
+        <BranchPicker
+          desks={desks}
+          selectedId={draft.branchId}
+          isLocked={isLocked}
+          onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
+        />
+        <div>
+          {!booked && <VisitSummary desk={desk} />}
+          <BookingPanel
+            ref={formRef}
+            draft={draft}
+            hasTried={hasTried}
+            status={status}
+            answer={answer}
+            onChange={handleChange}
+            onSubmit={handleSubmit}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    </>
+  )
+}
+~~~
+
+الفورم جوه [[BookingPanel]]، فالـ [[ref]] بيوصله prop. ٤ سطور بيتغيروا فيه:
+
+~~~tsx src/components/BookingPanel.tsx (اللي اتغير)
+import { useId, type Ref, type SubmitEvent } from 'react'
+
+// آخر سطر في BookingPanelProps
+  ref?: Ref<HTMLFormElement>
+
+// أول سطر في الـ component
+  const { draft, hasTried, status, answer, onChange, onSubmit, onAgain, ref } = props
+
+// الفورم
+    <form ref={ref} className="booking-form" onSubmit={onSubmit} noValidate>
+~~~
+
+**وعيب قديم بان.** [[handleSubmit]] كانت بتعمل [[setHasTried(true)]] وتنقل المؤشر في السطر اللي بعدها. الـ set لسه مترسمتش، فالمؤشر كان بيوصل لخانة لسه [[aria-invalid="false"]] ومن غير رسالة. [[flushSync]] بيكتب الغلط الأول. نفس السطر في فورم الاستقبال:
+
+~~~tsx src/components/BookingForm.tsx (اللي اتغير)
+import { flushSync } from 'react-dom'
+
+// جوه handleSubmit
+      flushSync(() => setHasTried(true))
+~~~
+
+~~~css src/App.css (في الآخر)
+.section .wide { margin-top: 18px; }
+.page .slots { min-height: 44px; border-radius: 8px; }
+.page .slots:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.slot span { color: var(--soft); }
+.slot .button { margin-inline-start: auto; }
+~~~
+
+## ٤. الاختبارات: الساعة في إيدك
+
+الاختبار اللي بيستنى 300ms حقيقية بيقع على جهاز بطيء. [[vi.useFakeTimers]] بتوقّف الساعة، و [[pass(300)]] بتقدّمها. وسيرفر الاختبار بيرد لما **نقوله**، فالرد القديم يوصل بعد الجديد كل مرة، مش بالحظ:
+
+~~~tsx src/components/SlotSearch.test.tsx
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { loadSlots, Slot } from '../slots'
+import SlotSearch from './SlotSearch'
+
+const check: Slot = { branchId: 'nakheel', service: 'كشف', hours: [17, 20] }
+const color: Slot = { branchId: 'ward', service: 'صبغة', hours: [15] }
+
+// ساعة في إيدنا: مفيش اختبار بيستنى وقت حقيقي
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }))
+afterEach(() => void vi.useRealTimers())
+const pass = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
+
+function renderSearch(load: typeof loadSlots) {
+  return render(<SlotSearch isLocked={false} onPick={vi.fn()} load={load} />)
+}
+
+function type(text: string) {
+  fireEvent.change(screen.getByRole('searchbox', { name: 'دوّر على ميعاد' }), { target: { value: text } })
+}
+
+// سيرفر بيرد لما نقوله، وبالترتيب اللي نختاره
+function slowServer() {
+  const answers: Record<string, (slots: Slot[]) => void> = {}
+  const load = vi.fn<typeof loadSlots>((search) => new Promise((resolve) => (answers[search] = resolve)))
+  const answer = (search: string, slots: Slot[]) => act(async () => answers[search](slots))
+  return { load, answer }
+}
+
+it('الكلام بيوصل متنضف، والنتيجة فيها الفرع والساعات', async () => {
+  const load = vi.fn().mockResolvedValue([color])
+  renderSearch(load)
+
+  type(' صبغة ')
+  await pass(300)
+
+  expect(load.mock.lastCall?.[0]).toBe('صبغه')
+  expect(screen.getByRole('listitem')).toHaveTextContent('صالون ورد، المعادي')
+  expect(screen.getByRole('listitem')).toHaveTextContent('3 العصر')
+})
+
+it('حروف ورا بعض: طلب واحد بالأخير. والخانة الفاضية مبتطلبش', async () => {
+  const { load } = slowServer()
+  renderSearch(load)
+  await pass(1000)
+  expect(load).not.toHaveBeenCalled()
+
+  type('ك')
+  await pass(200)
+  type('كش')
+  await pass(200)
+  type('كشف')
+  await pass(300)
+  expect(load.mock.calls.map(([search]) => search)).toEqual(['كشف'])
+
+  type('  ')
+  await pass(1000)
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(screen.getByText('اكتب خدمة أو فرع أو منطقة.')).toBeInTheDocument()
+})
+
+it('رد قديم وصل متأخر: مبيمسحش الجديد', async () => {
+  const { load, answer } = slowServer()
+  renderSearch(load)
+
+  type('كش')
+  await pass(300)
+  type('صبغة')
+  await pass(300)
+  await answer('صبغه', [color])
+  await answer('كش', [check])
+
+  expect(screen.getByRole('listitem')).toHaveTextContent('صبغة')
+})
+
+it('كلام جديد: النتيجة القديمة بتختفي من أول حرف', async () => {
+  const { load, answer } = slowServer()
+  renderSearch(load)
+
+  type('كشف')
+  await pass(300)
+  await answer('كشف', [check])
+  expect(screen.getByRole('listitem')).toHaveTextContent('كشف')
+
+  type('صبغة')
+  expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+  expect(screen.getByText('بندوّر…')).toBeInTheDocument()
+})
+
+it('الطلب وقع: «جرّب تاني» بتشيل الخطأ وتبعت من جديد', async () => {
+  const load = vi.fn<typeof loadSlots>().mockRejectedValueOnce(new Error('السيرفر واقع')).mockResolvedValue([check])
+  renderSearch(load)
+
+  type('كشف')
+  await pass(300)
+  fireEvent.click(screen.getByRole('button', { name: 'جرّب تاني' }))
+  expect(screen.queryByText(/مقدرناش/)).not.toBeInTheDocument()
+  expect(screen.getByText('بندوّر…')).toBeInTheDocument()
+  expect(screen.getByRole('group', { name: 'نتيجة البحث' })).toHaveFocus()
+
+  await pass(300)
+  expect(screen.getByRole('button', { name: 'اختار كشف في عيادة النخيل' })).toBeInTheDocument()
+  expect(load).toHaveBeenCalledTimes(2)
+})
+
+it('مفيش مواعيد: بيقول كده، مش بيسكت', async () => {
+  renderSearch(vi.fn().mockResolvedValue([]))
+
+  type('علاج')
+  await pass(300)
+
+  expect(screen.getByText('مفيش ميعاد فاضي لـ «علاج» النهارده.')).toBeInTheDocument()
+})
+
+it('الشاشة اتقفلت والطلب في السكة: بيتلغى', async () => {
+  const { load } = slowServer()
+  const { unmount } = renderSearch(load)
+
+  type('كشف')
+  await pass(300)
+  const signal = load.mock.lastCall?.[1]
+  expect(signal?.aborted).toBe(false)
+
+  unmount()
+  expect(signal?.aborted).toBe(true)
+})
+~~~
+
+[[toFake]] فيها [[setTimeout]] و [[clearTimeout]] بس: React والـ Testing Library محتاجين الباقي. و [[async]] جوه [[act]] عشان الـ Promise ترد قبل السطر اللي بعده.
+
+~~~ts src/slots.test.ts
+import { expect, it, vi } from 'vitest'
+import { loadSlots } from './slots'
+
+it('السيرفر واقع: رد 502 بيبقى خطأ، مش قايمة', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 502 }))
+
+  await expect(loadSlots('قص & صبغه', new AbortController().signal)).rejects.toThrow('السيرفر رد بـ 502')
+  expect(new URL(String(fetch.mock.lastCall?.[0]), 'http://x').searchParams.get('search')).toBe('قص & صبغه')
+})
+
+it('الطلب بيتقطع في الحالتين: المستخدم سابه، أو السيرفر سكت', () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}))
+  const silence = new AbortController()
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(silence.signal)
+  const isCut = () => fetch.mock.lastCall?.[1]?.signal?.aborted
+
+  const leave = new AbortController()
+  void loadSlots('كشف', leave.signal)
+  expect(isCut()).toBe(false)
+  leave.abort()
+  expect(isCut()).toBe(true)
+
+  void loadSlots('كشف', new AbortController().signal)
+  expect(isCut()).toBe(false)
+  silence.abort()
+  expect(isCut()).toBe(true)
+  expect(timeout).toHaveBeenCalledWith(8000)
+})
+~~~
+
+في [[BookVisit.test.tsx]]: [[TestPage]] بتاخد [[load]] وتبعتها، واختبار جديد في الآخر، و ٤ سطور في اتنين قدام:
+
+~~~tsx src/components/BookVisit.test.tsx (اللي اتغير)
+import type { loadSlots } from '../slots'
+
+function TestPage({ send, load }: { send: typeof sendBooking; load?: typeof loadSlots }) {
+  // … وتحت، جنب send={send}
+      load={load}
+
+// في «فورم فاضي»: قبل الدوسة، وبعدها
+  const invalidOnFocus: (string | null)[] = []
+  branch.addEventListener('focus', () => invalidOnFocus.push(branch.getAttribute('aria-invalid')))
+
+  expect(invalidOnFocus).toEqual(['true']) // الغلط اتكتب قبل ما المؤشر يوصل
+
+// في «وقت الإرسال»: قبل آخر سطر
+  expect(screen.getByRole('searchbox', { name: 'دوّر على ميعاد' })).toBeDisabled()
+
+// وفي آخر الملف
+it('اختيار ميعاد من البحث: الفرع والخدمة اتملوا، والمؤشر في الاسم', async () => {
+  const user = userEvent.setup()
+  const load = vi.fn().mockResolvedValue([{ branchId: 'nakheel', service: 'متابعة', hours: [16] }])
+  render(<TestPage send={vi.fn()} load={load} />)
+
+  await user.type(screen.getByRole('searchbox', { name: 'دوّر على ميعاد' }), 'متابعة')
+  await user.click(await screen.findByRole('button', { name: 'اختار متابعة في عيادة النخيل' }, { timeout: 2000 }))
+
+  expect(screen.getByRole('combobox', { name: 'الفرع' })).toHaveValue('nakheel')
+  expect(screen.getByRole('combobox', { name: 'الخدمة' })).toHaveValue('متابعة')
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveFocus()
+})
+~~~
+
+~~~tsx src/components/BookingForm.test.tsx (في «مسافات بس»، حوالين الدوسة على «احجز»)
+  const invalidOnFocus: (string | null)[] = []
+  name.addEventListener('focus', () => invalidOnFocus.push(name.getAttribute('aria-invalid')))
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+  expect(invalidOnFocus).toEqual(['true']) // الغلط اتكتب قبل ما المؤشر يوصل
+~~~
+
+الـ ٤٨ القدام كلهم لسه موجودين. ٣ منهم زادوا سؤال: اتنين عن الغلط اللي بيتكتب قبل المؤشر، وواحد إن البحث مقفول وقت الإرسال. ومفيش سؤال اتشال.
+
+~~~bash
+npm run check
+git add .
+git commit -m "Search free slots by service, branch or area"
+git push -u origin slot-search
+~~~
+
+افتح الـ PR، ولما [[check]] يبقى أخضر ادمجه، زي المرة اللي فاتت.
+
+## الملفات
+
+~~~text dork
+server/slots.js                        جديد
+src/slots.ts                           جديد
+src/slots.test.ts                      جديد
+src/components/SlotSearch.tsx          جديد
+src/components/SlotSearch.test.tsx     جديد
+src/components/SlotRow.tsx             جديد
+src/components/BookVisit.tsx           اتغير
+src/components/BookVisit.test.tsx      اتغير
+src/components/BookingPanel.tsx        اتغير
+src/components/BookingForm.tsx         اتغير
+src/components/BookingForm.test.tsx    اتغير
+src/App.css                            اتغير
+package.json                           سطر
+vite.config.ts                         سطر
+~~~
+
+وباقي الملفات زي ما هي.
+
+## اتجرّب
+
+**٢٦ كسرة، كل واحدة وقّعت الاختبار بتاعها.** أهمهم:
+
+| الكسرة | وقع |
+|---|---|
+| من غير [[signal.aborted]] في [[save]] | «رد قديم وصل متأخر» |
+| النتيجة بتتعرض من غير مقارنة بالكلام | «كلام جديد» |
+| من غير [[clearTimeout]]، أو من غير انتظار الـ 300ms | «حروف ورا بعض» |
+| من غير [[controller.abort()]] | «رد قديم»، و«الشاشة اتقفلت» |
+| الفشل بيتسجل [[[]]] بدل [[null]] | «الطلب وقع» |
+| «جرّب تاني» سايبة الخطأ مكتوب | «الطلب وقع» |
+| [[response.ok]] اتنسيت | «السيرفر واقع» |
+| من غير حد الـ ٨ ثواني | «الطلب بيتقطع في الحالتين» |
+| «اختار» مبتنقلش المؤشر | «اختيار ميعاد من البحث» |
+| المؤشر قبل ما الغلط يتكتب | «فورم فاضي»، و«مسافات بس» |
+
+**وفي Chrome مع StrictMode والسيرفر الحقيقي.** كتبنا «ك»، وبعد نص ثانية كمّلناها، وبعدها «المعادي» بسرعة:
+
+~~~text نافذة npm run api
+سيرفر المواعيد على http://127.0.0.1:8789
+طلب 1 ك
+اتلغى 1 ك
+طلب 2 كشف
+رد 2 كشف
+طلب 3 المعادي
+رد 3 المعادي
+~~~
+
+٧ حروف، وطلب واحد. وقفلنا السيرفر: الرسالة ظهرت، و«جرّب تاني» وهو لسه واقع رجّعتها، ودوستين عليها بعد ما قام بعتوا طلب واحد. وسيرفر مبيردّش خالص: الرسالة بعد 8.5 ثانية. وقفلنا الصفحة والطلب في السكة: «اتلغى». والعرض على 320 و 390 و 1000 من غير scroll بالعرض. ونسخة الـ build: البحث مش موجود، وباقي الصفحة زي ما هي. الـ PR والنشر زي الوحدة اللي فاتت، مشغّلناهمش على GitHub.
+
+**الغلطات اللي هتقابلك:** تنسى [[npm run api]]: «مقدرناش نوصل للمواعيد» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتنسى سطر [[proxy]]: نفس الرسالة، وفي تاب Network [[404]] من Vite نفسه، مش من سيرفرك. وتحط [[result]] في الـ array: كل رد بيبعت طلب جديد (درس «dependency array»، الدايرة).
+
+**سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "floor-map", t: R`خريطة من «مكتبة» مش React`,
-          what: R`[[FloorMap]] class بيرسم جوه عنصر بتديهوله، ومبيعرفش React: [[new FloorMap(box, places)]] و [[mark(id)]] و [[onPick]] و [[destroy()]]. لفّه في component: دوسة على الخريطة تعلّم في القايمة، ودوسة في القايمة تعلّم على الخريطة، وتبديل الدور يبدّل الخريطة. بنفس الطريقة هتلف أي مكتبة خرايط أو رسوم بعدين. من درسين «DOM refs» و«useEffect».`,
+          what: R`[[FloorMap]] class بيرسم جوه عنصر بتديهوله، ومبيعرفش React: [[new FloorMap(box, places)]] و [[mark(id)]] و [[onPick]] و [[destroy()]]. كوده تحت في «ملفات جاهزة». لفّه في component: دوسة على الخريطة تعلّم في القايمة، ودوسة في القايمة تعلّم على الخريطة، وتبديل الدور يبدّل الخريطة. بنفس الطريقة هتلف أي مكتبة خرايط أو رسوم بعدين. من درسين «DOM refs» و«useEffect».`,
           done: R`بدّل الدور ١٠ مرات: على الخريطة غرف الدور الحالي بس، والزراير لسه بتعلّم في الاتجاهين.`,
           ext: R`زوّد [[zoom]] prop، والكيبورد كمان بيغيّره: مين فيهم صاحب القيمة؟ أو جرّب نفس اللفّة على [[<video>]]: [[play()]] و [[pause()]] أوامر برضه.`,
+          ready: R`«المكتبة»، وغرف كل دور:
+
+~~~ts src/floor-map.ts
+// «مكتبة» مش React: class بيرسم جوه عنصر، وبياخد أوامر
+export type Place = { id: string; name: string; x: number; y: number }
+
+export class FloorMap {
+  private box: HTMLElement
+  private spots = new Map<string, HTMLButtonElement>()
+  private zoom = 1
+  onPick: (id: string) => void = () => {}
+
+  constructor(box: HTMLElement, places: Place[]) {
+    this.box = box
+    for (const p of places) {
+      const spot = document.createElement('button')
+      spot.type = 'button'
+      spot.className = 'spot'
+      spot.textContent = p.name
+      spot.style.left = p.x + '%'
+      spot.style.top = p.y + '%'
+      spot.addEventListener('click', () => this.onPick(p.id))
+      this.spots.set(p.id, spot)
+      box.append(spot)
+    }
+    window.addEventListener('keydown', this.handleKey)
+  }
+
+  private handleKey = (e: KeyboardEvent) => {
+    if (e.key === '+') this.setZoom(this.zoom + 0.25)
+    if (e.key === '-') this.setZoom(this.zoom - 0.25)
+  }
+
+  setZoom(zoom: number) {
+    this.zoom = Math.min(2, Math.max(1, zoom))
+    this.box.style.setProperty('--zoom', String(this.zoom))
+  }
+
+  mark(id: string) {
+    for (const [key, spot] of this.spots) spot.classList.toggle('on', key === id)
+  }
+
+  destroy() {
+    window.removeEventListener('keydown', this.handleKey)
+    this.box.replaceChildren()
+    this.box.style.removeProperty('--zoom')
+  }
+}
+~~~
+
+~~~ts src/places.ts
+import type { Place } from './floor-map'
+
+export const ground: Place[] = [
+  { id: 'desk', name: 'الاستقبال', x: 72, y: 74 },
+  { id: 'lab', name: 'المعمل', x: 22, y: 24 },
+  { id: 'xray', name: 'الأشعة', x: 24, y: 72 },
+  { id: 'room1', name: 'غرفة 1', x: 74, y: 26 },
+]
+
+export const first: Place[] = [
+  { id: 'room2', name: 'غرفة 2', x: 26, y: 30 },
+  { id: 'room3', name: 'غرفة 3', x: 72, y: 30 },
+  { id: 'office', name: 'الحسابات', x: 50, y: 74 },
+]
+~~~
+
+وفي [[App.css]]: العنصر حواليها [[position: relative]] وله ارتفاع، و [[.spot]] فيه [[position: absolute]] و [[transform: scale(var(--zoom, 1))]].`,
           sol: R`**الشكل النهائي.** دوس على غرفة هنا أو هنا، وبدّل الدور:
 
 ~~~react 480 App.tsx
@@ -782,7 +3043,7 @@ export default function ClinicMap({ places, picked, onPick }: Props) {
 
   return <div className="map" ref={boxRef} />
 }
-//// floor-map.ts
+//// floor-map.ts helper
 // «مكتبة» مش React: class بيرسم جوه عنصر، وبياخد أوامر
 export type Place = { id: string; name: string; x: number; y: number }
 
@@ -825,9 +3086,10 @@ export class FloorMap {
   destroy() {
     window.removeEventListener('keydown', this.handleKey)
     this.box.replaceChildren()
+    this.box.style.removeProperty('--zoom')
   }
 }
-//// places.ts
+//// places.ts helper
 import type { Place } from './floor-map'
 
 export const ground: Place[] = [
@@ -871,12 +3133,12 @@ body { margin: 0; background: #fff; }
 لو كانوا واحد، كل دوسة كانت هتهد الخريطة وتبنيها، والزوم يرجع لأوله. و [[places]] مكتوبة في التلاتة لأن خريطة جديدة محتاجة تركيب وتعليم من جديد، والـ effects بتشتغل بترتيبها في الملف.
 
 - **[[<div ref={boxRef} />]] فاضي:** المكتبة هي اللي بتملاه، و React مبتلمسش اللي جواه.
-- **[[destroy()]] مهمة:** الخريطة بتسمع الكيبورد على [[window]]. من غيرها كل تبديل بيسيب خريطة قديمة بتسمع، وغرفها لسه مرسومة فوق الجديدة.
+- **[[destroy()]] مهمة:** الخريطة بتسمع الكيبورد على [[window]]. من غيرها كل تبديل بيسيب خريطة قديمة بتسمع، وغرفها لسه مرسومة فوق الجديدة. وبتشيل كمان [[--zoom]] من العنصر: العنصر بتاع React وباقي، فاللي المكتبة كتبته عليه لازم ترجّعه. من غيرها الدور الجديد بيترسم بزوم القديم.
 - **[[places]] ثابتة برّه الـ component.** لو كتبتها array جوه [[App]]، كل رسمة تهد الخريطة (درس «dependency array»، قسم ٣).
 
 **الغلطات اللي هتقابلك:** تحط بيانات الخريطة في state وترسم الأزرار بـ JSX جوه نفس العنصر: اتنين بيكتبوا في مكان واحد، وأول تبديل بيقع. وتعمل [[new FloorMap]] وقت الرسم: الـ ref لسه [[null]].
 
-**اتجرّب** في Chrome مع StrictMode: التعليم رايح جاي في الاتجاهين، ودوستين على زرار الدور رجّعوه مكانه، و [[+]] مرتين وصّلت الزوم 1.5، والـ listeners على [[window]] بعد كل ده واحد.` }
+**اتجرّب** في Chrome مع StrictMode: التعليم رايح جاي في الاتجاهين، ودوستين على زرار الدور رجّعوه مكانه، و [[+]] مرتين وصّلت الزوم 1.5، والدور الجديد بدأ من 1، والـ listeners على [[window]] بعد كل ده واحد.` }
       ],
       items: [
         {
@@ -1035,7 +3297,7 @@ export default function App() {
 
 ## ٣. متلمسش [[current]] وقت الرسم
 
-سطر [[{calledRef.current}]] اللي فوق كان غلط عن قصد. الشاشة بقت معتمدة على قيمة React مش عارفة إنها اتغيرت، فطلعت قديمة. القاعدة: اقرا واكتب [[current]] في دوال الأحداث وفي الـ effects بس. الـ lint بيمسكها:
+سطر [[{calledRef.current}]] اللي فوق كان غلط عن قصد. الشاشة بقت معتمدة على قيمة React مش عارفة إنها اتغيرت، فطلعت قديمة. القاعدة: اقرا واكتب [[current]] في دوال الأحداث وفي الـ effects بس. ولو حطيت في [[current]] object جاي من الـ state، متعدّلش جواه: هو نفسه اللي الشاشة بتترسم منه. الـ lint بيمسك القراية:
 
 ~~~text ESLint، قاعدة react-hooks/refs
 Error: Cannot access refs during render
@@ -1090,6 +3352,8 @@ export class Bell {
 
 «أ» اتعمل ٤ مرات، و«ب» مرة. الاتنين شغالين، لأن React بتاخد القيمة الأولى مرة وبتتجاهل الباقي. بس [[new Bell('أ')]] مكتوبة كـ argument، و JavaScript بتحسبه **قبل** ما تنادي [[useRef]].
 
+الأرقام دي من غير StrictMode. في مشروعك كل رسمة بتتنادى مرتين: «أ» ٨ مرات، و«ب» لسه مرة.
+
 شرط [[=== null]] بيكتب في الـ ref وقت الرسم، وده مسموح هنا بس: بيحصل مرة، ونتيجته واحدة دايمًا. واكتبها [[=== null]] بالظبط: مع [[if (!onceRef.current)]] الـ lint اعترض.
 
 ---
@@ -1116,6 +3380,8 @@ export default function App() {
   )
 }
 ~~~
+
+سطر [[وقت الرسم]] غلط عن قصد، عشان تشوف إنه [[null]]. امسحه من شغلك.
 
 [[ref={noteRef}]] معناها «لما تعملي الخانة دي، حطيها في [[noteRef.current]]». أول رسمة بتطبع [[null]]: الخانة لسه متعملتش. وقت الضغطة العنصر الحقيقي موجود، بكل اللي تعرفه عنه: [[focus]] و [[value]] و [[scrollIntoView]]. ولو العنصر اتشال من الصفحة، بترجع [[null]].
 
@@ -1145,6 +3411,8 @@ function useMyRef(first) {
 ~~~
 
 object واحد في الـ state، ومحدش بينادي الـ set بتاعته. حطيناها مكان [[useRef]] في التايمر وفي مثال الخانة، والاتنين اشتغلوا.
+
+الوثائق بتقول إن StrictMode بيعمل كل ref مرتين ويرمي واحد. في React 19.3.1 الندائين خدوا نفس الـ object. وفي الحالتين كودك مش هيحس: إنت مبتكتبش في [[current]] وقت الرسم.
 
 ### الـ lint بيعرف الـ ref منين
 
@@ -1532,7 +3800,7 @@ export default function Search() {
                 checks: [
                   { say: R`«امسح»: الخانة فضيت، والمؤشر فيها، والقايمة رجعت كاملة`, run: R`await type('main input', 'سل'); if ($$('main li').length !== 2) return false; await click('main button'); const f = $('main input'); return f.value === '' && document.activeElement === f && $$('main li').length === 4` },
                   { say: R`الصفحة فتحت والمؤشر مش مسحوب للخانة`, run: R`return !!$('main input') && document.activeElement !== $('main input')` },
-                  { say: R`نسختين على الصفحة: كل زرار بيرجّع المؤشر لخانته هو`, run: R`const b = await render('Search'), f = b.querySelector('input'); await type(f, 'هبة'); await click(b.querySelector('button')); if (document.activeElement !== f || f.value !== '') return false; await click($('main button')); return document.activeElement === $('main input')` }
+                  { say: R`نسختين على الصفحة: كل زرار بيرجّع المؤشر لخانته هو`, run: R`const b = await render('Search'), f = () => b.querySelector('input'); await type(f(), 'هبة'); await click(b.querySelector('button')); if (document.activeElement !== f() || f().value !== '') return false; await click($('main button')); return document.activeElement === $('main input')` }
                 ],
                 bad: [
                   { why: "بيدوّر على أول خانة في الصفحة كلها", code: R`import { useState } from 'react'
@@ -1731,7 +3999,7 @@ export class Bell {
                 checks: [
                   { say: R`٥ نداءات: جرس واحد معمول، ورن ٥ مرات، والدور على 28`, run: R`const { Bell } = exports('bell'); for (let i = 0; i < 5; i++) await click('main button'); return Bell.all.length === 1 && Bell.all[0].rings === 5 && text('main h3').includes('28')` },
                   { say: R`شاشتين: جرسين، وكل نداء بيرن جرس شاشته بس`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await click(b.querySelector('button')); await click(b.querySelector('button')); await click('main button'); const r = Bell.all.map(x => x.rings).sort().join(); return r === '1,2'` },
-                  { say: R`والرسمة اللي مفيهاش نداء مبتعملش جرس ولا بترن`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await click('main button'); await click(b.querySelector('button')); const n = Bell.all.length, rings = Bell.all.map(x => x.rings).join(); for (let i = 0; i < 3; i++) await b.set({}); return n === 2 && Bell.all.length === 2 && Bell.all.map(x => x.rings).join() === rings` }
+                  { say: R`والرسمة اللي مفيهاش نداء مبتعملش جرس ولا بترن`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await b.set({}); await click('main button'); await click(b.querySelector('button')); const n = Bell.all.length, rings = Bell.all.map(x => x.rings).join(); for (let i = 0; i < 3; i++) await b.set({}); return n === 2 && Bell.all.length === 2 && Bell.all.map(x => x.rings).join() === rings` }
                 ],
                 bad: [
                   { why: "جرس واحد على مستوى الملف: الشاشتين بيرنوا نفس الجرس", code: R`import { useRef, useState } from 'react'
@@ -1807,6 +4075,40 @@ export default function Desk() {
   function handleCall() {
     setNumber(number + 1)
     bell.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}` },
+                  { why: "الشرط على الرقم مش على الـ ref: أي رسمة قبل أول نداء بتعمل جرس تاني", code: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(null)
+  if (number === 23) {
+    bellRef.current = new Bell()
+  }
+
+  function handleCall() {
+    setNumber(number + 1)
+    bellRef.current.ring()
   }
 
   return (
@@ -1970,7 +4272,7 @@ export class Bell {
 - [[useState(() => new Bell())]] إجابة سليمة برضه، وهتعرفها من درس «setState». الـ [[() =>]] هي اللي بتفرق: من غيرها بترجع لنفس المشكلة.
 - **الغلطة الشائعة:** [[const bell = new Bell()]] برّه الـ component. رقم «أجراس معمولة» بيبقى 1 وشكلها اتحلّت، لحد ما الاستقبال يفتح شاشتين والاتنين يرنوا نفس الجرس.` },
             { lvl: "تحدي", t: R`**احفظ لما يسكت:** ملاحظة المريض بتتحفظ لوحدها بـ [[save(text)]] من [[notes.js]]، لما الكتابة تقف 800ms ([[QUIET_MS]]). زرار «احفظ دلوقتي» بيحفظ حالًا، ومبيتحفظش مرة تانية بعدها. (من قسم ١ و ٢)`,
-              done: R`كتبت «ضغط عالي» بسرعة: حفظة واحدة بالجملة كاملة. وكتبت حرف ودوست «احفظ دلوقتي»: حفظة واحدة بس.`,
+              done: R`كتبت «ضغط عالي» بسرعة: حفظة واحدة بالجملة كاملة. وكتبت حرف ودوست «احفظ دلوقتي»: حفظة واحدة بس. وفتحت الصفحة ومكتبتش: ولا حفظة.`,
               work: { react: true, h: 200, file: "App.jsx",
                 start: R`import { useState } from 'react'
 import { save, QUIET_MS } from './notes'
@@ -2018,6 +4320,11 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { const { saved } = exports('notes'); await type('main input', 'صيام'); await click('main button'); await type('main input', 'صايم'); await pass(900); return saved.join('|') === 'صيام|صايم' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`فتحت الصفحة ومكتبتش: مفيش حفظ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { saved } = exports('notes'); await pass(3000); return !!$('main input') && saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`ملاحظتين على الشاشة: كل واحدة بتتحفظ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -2105,6 +4412,45 @@ export default function Note() {
   }
 
   function handleSaveNow() {
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}` },
+                  { why: "effect بيراقب text: بيحفظ ملاحظة فاضية أول ما الصفحة تفتح", code: R`import { useEffect, useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const lastRef = useRef(null)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (lastRef.current === text) return
+      lastRef.current = text
+      save(text)
+    }, QUIET_MS)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+  }
+
+  function handleSaveNow() {
+    lastRef.current = text
     save(text)
   }
 
@@ -2264,6 +4610,7 @@ export function save(text) {
 - كل حرف بيلغي العدّ اللي قبله ويبدأ واحد. الأخير بس اللي بيوصل لآخره. ده اسمه debounce، وخدته في كورس JavaScript.
 - **[[next]] مش [[text]]:** [[text]] في الدالة دي بتاعة الرسمة اللي فاتت، فالحفظة كانت هتبقى ناقصة آخر حرف.
 - **«احفظ دلوقتي» بتلغي قبل ما تحفظ.** من غيرها نفس الكلام بيتحفظ تاني بعد 800ms.
+- **ليه مش effect بيراقب [[text]]؟** الـ effect بيشتغل مع فتح الصفحة كمان، فبيحفظ ملاحظة فاضية محدش كتبها. السبب هنا حرف اتكتب، فمكانه دالة الحدث.
 - فاضل ثغرة: لو المستخدم خرج من الصفحة قبل الـ 800ms، الـ timer بيفضل شغال وبيحفظ بعد ما الشاشة راحت. هنا ده في صالحك. في حاجات تانية (زي setState على شاشة اتشالت، أو نداء للصالة) لازم تقفله، وده درس «useEffect».` }
           ],
           sol: R`لأ. كل «ابدأ» عملت timer، والتاني كتب رقمه فوق رقم الأول. «وقّف» وقّفت التاني بس. وهتلاحظ إن العدّ كان بضعف السرعة: اتنين بيزوّدوا. السطر اللي شلته بيوقّف القديم قبل ما رقمه يضيع.`,
@@ -2531,6 +4878,13 @@ React راحت تشيل عنصر إنت شلته قبلها، فالشاشة ك�
 
 الدالة المكتوبة جوه الـ JSX دالة جديدة كل رسمة، فـ React بتفك القديمة وتركّب الجديدة مع كل رسمة. مع [[Map]] ده مبيأثرش.
 
+في TypeScript، نوع الـ [[ref]] اللي component بياخده prop هو [[Ref]]، وبيقبل الـ object والدالة:
+
+~~~tsx
+import type { Ref } from 'react'
+function Field({ label, ref }: { label: string; ref: Ref<HTMLInputElement> }) {
+~~~
+
 ### حدود [[flushSync]]
 
 - ممكن تنفّذ معاها أي [[set]] مستني من نفس الضغطة، و effects كانت لسه مستنية.
@@ -2682,9 +5036,9 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`٣ أرقام جداد: بعد كل واحد، آخر سطر هو الجديد وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); for (const n of [26, 27, 28]) { await click('main button'); if (!last(u).includes(n) || !end(u)) return false } return $$('main li').length === 8` },
-                  { say: R`«نادي تاني على 21»: اتنقل للآخر من غير تكرار، وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); await click($$('main button')[1]); return last(u).includes('21') && $$('main li').length === 5 && end(u)` },
-                  { say: R`كشفين على الصفحة: كل زرار بينزّل كشفه بس`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const b = await render('App'), v = b.querySelector('ul'), u = $('main ul'); await click(b.querySelector('button')); if (!end(v) || u.scrollTop !== 0) return false; await click('main button'); return end(u) && last(u).includes('26')` },
+                  { say: R`٣ أرقام جداد: بعد كل واحد، آخر سطر هو الجديد وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); for (const n of [26, 27, 28]) { await click('main button'); if (!last(u).includes(n) || !await until(() => end(u), 900)) return false } return $$('main li').length === 8` },
+                  { say: R`«نادي تاني على 21»: اتنقل للآخر من غير تكرار، وباين`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const u = $('main ul'); await click($$('main button')[1]); return last(u).includes('21') && $$('main li').length === 5 && await until(() => end(u), 900)` },
+                  { say: R`كشفين على الصفحة: كل زرار بينزّل كشفه بس`, run: R`const end = u => u.scrollTop + u.clientHeight >= u.scrollHeight - 2, last = u => u.lastElementChild.textContent; const b = await render('App'), v = b.querySelector('ul'), u = $('main ul'); await click(b.querySelector('button')); if (!await until(() => end(v), 900) || u.scrollTop !== 0) return false; await click('main button'); return await until(() => end(u), 900) && last(u).includes('26')` },
                   { say: R`الـ Console من غير أخطاء`, run: R`await click('main button'); return errors().length === 0` }
                 ],
                 bad: [
@@ -2786,6 +5140,30 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+export default function App() {
+  const [calls, setCalls] = useState([21, 22, 23, 24, 25])
+  const listRef = useRef(null)
+
+  function handleCall(n) {
+    flushSync(() => {
+      setCalls([...calls.filter(c => c !== n), n])
+    })
+    listRef.current.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleCall(Math.max(...calls) + 1)}>رقم جديد</button>{' '}
+      <button onClick={() => handleCall(21)}>نادي تاني على 21</button>
+      <ul ref={listRef} style={{ height: 80, overflowY: 'auto' }}>
+        {calls.map(n => <li key={n}>رقم {n}</li>)}
+      </ul>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 export default function App() {
@@ -3412,7 +5790,7 @@ export default function App() {
                   { say: R`اقفل الإعلان: اختفى. إعلان جديد: ظهر التاني`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; if (!said().includes('ربع ساعة')) return false; await click(B[0]); if (said()) return false; await click(B[1]); return said().includes('المعمل')` },
                   { say: R`اقفل الإعلان، وبعدها اقفل العيادة وافتحها: مفيش وقوع، والإعلان لسه مقفول`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; await click(B[0]); await click(B[2]); if (!text('main h3').includes('قافلة') || said()) return false; await click(B[2]); return !$('main h3') && !said()` },
                   { say: R`من غير ما تقفل الإعلان: العيادة بتقفل وبتفتح، والإعلان بيرجع`, run: R`const B = $$('main button'); await click(B[1]); await click(B[1]); await click(B[2]); if ($('main [role=status]')) return false; await click(B[2]); return text('main [role=status]').includes('الجراج')` },
-                  { say: R`«اقفل الإعلان» مرتين ورا بعض مبتوقّعش`, run: R`const B = $$('main button'); await click(B[0]); await click(B[0]); await click(B[1]); return text('main [role=status]').includes('المعمل') && errors().length === 0` }
+                  { say: R`«اقفل الإعلان» مرتين ورا بعض: لسه مقفول، ومفيش وقوع`, run: R`const B = $$('main button'), said = () => { const p = $('main [role=status]'); return p && getComputedStyle(p).display !== 'none' ? p.textContent : '' }; await click(B[0]); await click(B[0]); if (said()) return false; await click(B[1]); return said().includes('المعمل') && errors().length === 0` }
                 ],
                 bad: [
                   { why: "display none بالـ ref: React مش عارفة، فالإعلان الجديد مخفي", code: R`import { useRef, useState } from 'react'
@@ -3454,6 +5832,30 @@ export default function App() {
   return (
     <main>
       <button onClick={() => setHidden(true)}>اقفل الإعلان</button>{' '}
+      <button onClick={handleNext}>إعلان جديد</button>{' '}
+      <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
+      {closed && <h3>العيادة قافلة</h3>}
+      {!closed && !hidden && <p role="status">{notes[turn % notes.length]}</p>}
+    </main>
+  )
+}` },
+                  { why: "!hidden بدل true: الدوسة التانية على «اقفل» بتفتحه", code: R`import { useState } from 'react'
+
+const notes = ['الدكتور هيتأخر ربع ساعة', 'المعمل قفل', 'الجراج مليان']
+
+export default function App() {
+  const [turn, setTurn] = useState(0)
+  const [hidden, setHidden] = useState(false)
+  const [closed, setClosed] = useState(false)
+
+  function handleNext() {
+    setTurn(turn + 1)
+    setHidden(false)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setHidden(!hidden)}>اقفل الإعلان</button>{' '}
       <button onClick={handleNext}>إعلان جديد</button>{' '}
       <button onClick={() => setClosed(!closed)}>{closed ? 'افتح' : 'اقفل'} العيادة</button>
       {closed && <h3>العيادة قافلة</h3>}
@@ -3564,7 +5966,7 @@ export default function App() {
 - **ليه مكانش بيرجع؟** بعد [[remove()]]، React كملت تكتب النص الجديد في عنصر مبقاش في الصفحة. مفيش خطأ، ومفيش إعلان.
 - **وليه وقع؟** «اقفل العيادة» خلّتها تشيل العنصر ده من مكانه، وهو مش هناك.
 - **الغلطة الشائعة:** [[noteRef.current?.remove()]]. الـ [[?.]] بتحمي من [[null]]، والعنصر هنا مش [[null]].
-- ولو نسيت [[setHidden(false)]] في «إعلان جديد»، رجعت لنص المشكلة: متقفل مرة، متقفل على طول.` }
+- ولو نسيت [[setHidden(false)]] في «إعلان جديد»، رجعت لنص المشكلة: متقفل مرة، متقفل على طول. ولو كتبت [[setHidden(!hidden)]] على زرار اسمه «اقفل»، الدوسة التانية بترجّعه.` }
           ],
           sol: R`لأ. أول سطر موجود في الصفحة من قبل الضغطة، ومفيش [[set]] أصلًا:
 
@@ -3804,6 +6206,8 @@ export function openLine(branch) {
 
 فمع الضغطة ممكن يسبق، ومع غيرها ممكن ده أو ده. متكتبش كود محتاج واحد فيهم. ولو [[set]] جوه effect، المستخدم ممكن يشوف القديم لحظة: في الست ضغطات اللي قسناهم اترسم القديم الأول. لو الرمشة دي مضايقاك، علاجها في درس «useLayoutEffect».
 
+والعكس: كود لازم يستنى الـ paint، زي [[alert()]] بيوقّف الصفحة قبل ما الجديد يظهر؟ حطه جوه الـ effect في [[setTimeout(…, 0)]]. قسناها بعد ٢٠ ضغطة: الـ paint سبق في العشرين.
+
 ---
 
 ## ٥. مكتبة مش React ليها أوامر
@@ -3863,7 +6267,11 @@ export class MiniMap {
 | يسجّل زيارة | سيبها: التكرار في التطوير بس |
 | يحجز أو يدفع | مش effect أصلًا. مكانه الضغطة |
 
+الـ [[<dialog>]] بيبعت حدث [[close]] **متأخر**: في StrictMode بيوصل بعد ما النافذة اتفتحت تاني، فـ [[onClose={onClose}]] بتقفلها عليك. اسأل العنصر الأول: [[if (!e.currentTarget.open) onClose()]].
+
 تايمر الاستراحة اللي سبناه في درس «useRef» بيتقفل بنفس الطريقة: [[useEffect(() => () => clearInterval(timerRef.current), [])]].
+
+الوثائق بتحذّر من cleanup من غير فتح قصاده، لأنه غالبًا بيقفل حاجة effect تاني فتحها. هنا الفتح موجود، بس في دوسة «ابدأ». ولو الفتح ينفع يبقى من state، شكل [[running]] اللي في حل التمرين ٣ أنضف.
 
 ---
 
@@ -3884,6 +6292,7 @@ export class MiniMap {
 ### [[useEffect(setup, deps)]]
 
 - مبترجّعش حاجة. و [[setup]] بترجّع دالة أو مترجّعش حاجة.
+- عايزه بشرط؟ حط الشرط جوه الدالة، أو طلّعه هو والـ state بتاعته في component لوحده يظهر ويختفي.
 - hook: في أول الـ component، مش جوه [[if]].
 - من غير array خالص: بتشتغل بعد كل رسمة. و [[[]]]: مرة لكل ظهور.
 - مبتشتغلش على السيرفر. في موقع بيترسم هناك الأول، الـ effect مستني المتصفح.
@@ -4275,7 +6684,7 @@ export default function App() {
 }
 ~~~
 
-- effect مبيفتحش حاجة، بيقفل بس: الفتح سببه دوسة «ابدأ»، والقفل سببه إن الشاشة خرجت.
+- effect مبيفتحش حاجة، بيقفل بس: الفتح سببه دوسة «ابدأ»، والقفل سببه إن الشاشة خرجت. الوثائق بتحذّر من cleanup من غير فتح، وده الاستثناء: الفتح موجود في الدوسة (قسم ٦).
 - **الغلطة الأولى:** [[clearInterval]] من غير [[return () =>]]. بتتنفّذ وقت الظهور، قبل ما يبقى فيه timer.
 - **الغلطة التانية:** تنسى [[[]]]. كل عُشر ثانية فيه رسمة، فالـ cleanup بيقفل الـ timer بعد أول عُشر.
 - فيه شكل تاني سليم: state اسمها [[running]]، و effect بيفتح لما تبقى [[true]]. لو الزرار نفسه لازم يبان «شغال»، ده أحسن.` },
@@ -4296,11 +6705,36 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`Esc بيقفل، وبعدها بتفتح تاني وتقفل بيه`, run: R`const on = () => !!$('main section'); await click('main button'); if (!on()) return false; await press('main button', 'Escape'); if (on()) return false; await click('main button'); if (!on()) return false; await press('main button', 'Escape'); return !on()` },
+                  { say: R`Esc بيقفل والمؤشر برّه الزرار، ولو نسختين مفتوحين بيقفل الاتنين`, run: R`const on = () => !!$('main section'), send = key => { for (const t of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(t, { key, code: key, bubbles: true, cancelable: true })) }; await click('main button'); send('a'); await wait(30); if (!on()) return false; send('Escape'); if (!await until(() => !on(), 500)) return false; const b = await render('App'); await click('main button'); await click(b.querySelector('button')); if (!on() || !b.querySelector('section')) return false; send('Escape'); return await until(() => !on() && !b.querySelector('section'), 500)` },
                   { say: R`زرار تاني مبيقفلش، و Esc بعده لسه شغال`, run: R`const on = () => !!$('main section'); await click('main button'); await press('main button', 'a'); await press('main button', 'ArrowDown'); if (!on()) return false; await press('main button', 'Escape'); return !on()` },
                   { say: R`٥ مرات فتح وقفل: listener واحد بالكتير على الصفحة`, run: R`const live = new Set(), W = window, D = document, P = EventTarget.prototype, was = [W.addEventListener, D.addEventListener, P.removeEventListener], note = (t, f, o) => { if (/^key/.test(t)) { live.add(f); if (o && o.signal) o.signal.addEventListener('abort', () => live.delete(f)) } }; W.addEventListener = function (t, f, o) { note(t, f, o); return was[0].call(W, t, f, o) }; D.addEventListener = function (t, f, o) { note(t, f, o); return was[1].call(D, t, f, o) }; P.removeEventListener = function (t, f, o) { if (/^key/.test(t)) live.delete(f); return was[2].call(this, t, f, o) }; try { for (let i = 0; i < 5; i++) { await click('main button'); if (live.size > 1) return false; await press('main button', 'Escape'); if ($('main section')) return false } return live.size <= 1 } finally { W.addEventListener = was[0]; D.addEventListener = was[1]; P.removeEventListener = was[2] }` },
                   { say: R`نسخة خرجت من الصفحة: مسابتش listener وراها`, run: R`const live = new Set(), W = window, D = document, P = EventTarget.prototype, was = [W.addEventListener, D.addEventListener, P.removeEventListener], note = (t, f, o) => { if (/^key/.test(t)) { live.add(f); if (o && o.signal) o.signal.addEventListener('abort', () => live.delete(f)) } }; W.addEventListener = function (t, f, o) { note(t, f, o); return was[0].call(W, t, f, o) }; D.addEventListener = function (t, f, o) { note(t, f, o); return was[1].call(D, t, f, o) }; P.removeEventListener = function (t, f, o) { if (/^key/.test(t)) live.delete(f); return was[2].call(this, t, f, o) }; try { await click('main button'); await press('main button', 'Escape'); await click('main button'); const mine = [...live]; await remount(); return !$('main section') && mine.every(f => !live.has(f)) && live.size <= 1 } finally { W.addEventListener = was[0]; D.addEventListener = was[1]; P.removeEventListener = was[2] }` }
                 ],
                 bad: [
+                  { why: "onKeyDown على main: دوسة على حتة فاضية، و Esc مبيوصلش", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}>
+      <button onClick={() => setOpen(true)}>تفاصيل الحجز</button>
+      {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
+    </main>
+  )
+}` },
+                  { why: "onKeyDown على الزرار: بيشتغل بس والمؤشر عليه", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <button onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }} onClick={() => setOpen(true)}>تفاصيل الحجز</button>
+      {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
+    </main>
+  )
+}` },
                   { why: "من غير cleanup: كل فتحة بتسيب listener", code: R`import { useEffect, useState } from 'react'
 
 export default function App() {
@@ -4357,6 +6791,27 @@ export default function App() {
   return (
     <main>
       <button onClick={handleOpen}>تفاصيل الحجز</button>
+      {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
+    </main>
+  )
+}` },
+                  { why: "window.onkeydown: مكان واحد للصفحة كلها، فآخر نسخة بتمسح اللي قبلها", code: R`import { useEffect, useState } from 'react'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    function handleKey(e) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.onkeydown = handleKey
+    return () => { window.onkeydown = null }
+  }, [open])
+
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>تفاصيل الحجز</button>
       {open && <section role="region" aria-label="التفاصيل">رقم 21، سلمى، الساعة 5</section>}
     </main>
   )
@@ -4448,12 +6903,13 @@ export default function App() {
 }
 ~~~
 
+- الـ listener على [[window]] مش [[onKeyDown]] على [[<main>]]: زرار الكيبورد بيروح للعنصر اللي عليه المؤشر. دوسة على حتة فاضية، و [[<main>]] مش بيسمع حاجة.
 - [[handleKey]] جوه الـ effect، عشان [[add]] و [[remove]] ياخدوا **نفس الدالة**. [[removeEventListener]] بدالة جديدة مبيشيلش حاجة، ومبيقولش.
 - [[if (!open) return]]: وهي مقفولة، مفيش حاجة تتسمع.
 - **الغلطة الشائعة:** من غير cleanup كل حاجة شكلها شغالة. الـ listener القديم كمان بيعمل [[setOpen(false)]]، ومحدش بيلاحظ. الفرق بيبان في العدّ: ٥ فتحات، ٥ listeners.
 - ممكن تقفل بـ [[signal]] من [[AbortController]] بدل [[remove]]. الدرس الأخير في الوحدة بيستخدمه مع [[fetch]].` },
             { lvl: "تطبيق", t: R`**نافذة بتسيب اللي وراها شغال:** [[<dialog open>]] بيظهر، بس الصفحة وراه لسه بتتداس. النافذة الحقيقية بتتفتح بـ [[showModal()]]، وده أمر مش prop. وصّل [[open]] بيه. (من قسم ٥ و ٦)`,
-              done: R`بتتفتح فوق الصفحة، و«رجوع» و Esc بيقفلوها، وتفتح تاني بعد أي واحد فيهم.`,
+              done: R`بتتفتح فوق الصفحة، و«رجوع» و Esc بيقفلوها، وتفتح تاني بعد أي واحد فيهم. ولو [[Confirm]] ظهرت أول مرة و [[open]] بـ [[true]]، بتفضل مفتوحة.`,
               work: { react: true, h: 230, file: "App.jsx", strict: true,
                 start: R`import { useState } from 'react'
 
@@ -4479,6 +6935,7 @@ export default function App() {
                   { say: R`بتتفتح modal: فوق الصفحة واللي وراها مقفول`, run: R`const d = $('main dialog'); if (d.open) return false; await click('main > button, main button'); return d.open && d.matches(':modal') && d.textContent.includes('متأكد')` },
                   { say: R`«رجوع» بتقفل، وتفتح تاني، ٣ مرات`, run: R`const d = $('main dialog'); for (let i = 0; i < 3; i++) { await click('main button'); if (!d.matches(':modal')) return false; await click('main dialog button'); if (d.open) return false; await wait(30) } return errors().length === 0` },
                   { say: R`Esc (المتصفح بيقفلها بنفسه): بعدها الزرار لسه بيفتحها`, run: R`const d = $('main dialog'); await click('main button'); d.close(); await wait(60); if (d.open) return false; await click('main button'); return d.open && d.matches(':modal')` },
+                  { say: R`Confirm ظهرت و open بـ true: بتفضل مفتوحة، ومحدش قالها اقفلي`, run: R`let told = 0; const b = await render(el('StrictMode', null, el('Confirm', { open: true, onClose: () => { told++ } }, 'تجربة'))), d = b.querySelector('dialog'); await wait(80); if (!d.open || !d.matches(':modal') || told) return false; d.close(); return await until(() => told === 1, 500)` },
                   { say: R`وأول ما الصفحة تفتح هي مقفولة، ومن غير أخطاء`, run: R`return !$('main dialog').open && errors().length === 0` }
                 ],
                 bad: [
@@ -4490,7 +6947,7 @@ function Confirm({ open, onClose, children }) {
   if (open) dialogRef.current.showModal()
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4518,7 +6975,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4547,7 +7004,36 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} open={open} onClose={onClose}>
+    <dialog ref={dialogRef} open={open} onClose={e => { if (!e.currentTarget.open) onClose() }}>
+      <p>{children}</p>
+      <button onClick={onClose}>رجوع</button>
+    </dialog>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>إلغاء الحجز</button>
+      <Confirm open={open} onClose={() => setOpen(false)}>متأكد إنك عايز تلغي؟</Confirm>
+    </main>
+  )
+}` },
+                  { why: "onClose بتتنادى من غير سؤال: لو ظهرت مفتوحة، StrictMode بيقفلها", code: R`import { useEffect, useRef, useState } from 'react'
+
+function Confirm({ open, onClose, children }) {
+  const dialogRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    const dialog = dialogRef.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [open])
+
+  return (
+    <dialog ref={dialogRef} onClose={onClose}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4576,7 +7062,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4604,7 +7090,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4633,7 +7119,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={() => dialogRef.current.close()}>رجوع</button>
     </dialog>
@@ -4664,7 +7150,7 @@ function Confirm({ open, onClose, children }) {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} onClose={onClose}>
+    <dialog ref={dialogRef} onClose={e => { if (!e.currentTarget.open) onClose() }}>
       <p>{children}</p>
       <button onClick={onClose}>رجوع</button>
     </dialog>
@@ -4684,6 +7170,7 @@ export default function App() {
 
 - الـ state هي اللي بتقرر، والـ effect بيترجم القرار لأمر: [[showModal]] للفتح، و [[close]] في الـ cleanup.
 - [[onClose]] كانت موجودة لسبب: Esc بيقفل النافذة من المتصفح، و React مش عارفة. من غيرها [[open]] بتفضل [[true]]، والزرار ميفتحش تاني.
+- [[if (!e.currentTarget.open)]]: حدث [[close]] بيوصل متأخر. لو النافذة ظهرت مفتوحة من الأول، StrictMode بيفتح ويقفل ويفتح، والحدث القديم بيوصل وهي مفتوحة. من غير السؤال ده كانت هتتقفل لوحدها.
 - **الغلطة الشائعة:** تسيب [[open={open}]] مع [[showModal]]. النافذة بتبقى مفتوحة خلاص بالطريقة العادية، والمتصفح بيرفض:
 
 ~~~text
@@ -5175,7 +7662,7 @@ export function openLine(branch) {
 - **الغلطة الشائعة:** تضيف cleanup وتسيب الحارس. StrictMode بتقفل الخط الأول، والحارس بيمنع التاني: شاشة شغالة من غير ولا خط. وفي الـ build شكلها سليمة، فبتوصل للناس.
 - **وغلطة أذكى:** تقفل القديم أول ما تفتح الجديد. الفروع بتتبدل صح، بس آخر خط محدش بيقفله لما الشاشة تخرج.` }
           ],
-          sol: R`٣ في الثانية: الأصلية، واتنين من المرتين. كل إخفاء ساب timer شغال، وكل عرض فتح واحد جديد. الساعة شكلها سليم لأن [[setNow]] على component خرج مبتعملش حاجة، والظاهرة بتتحدّث عادي. عشان كده بنعدّ، مش بنبص.`,
+          sol: R`٣ في الثانية من غير StrictMode: الأصلية، واتنين من المرتين. و٦ في مشروعك معاه: كل ظهور بيفتح اتنين ومفيش حد بيقفل. كل إخفاء ساب timer شغال، وكل عرض فتح واحد جديد. الساعة شكلها سليم لأن [[setNow]] على component خرج مبتعملش حاجة، والظاهرة بتتحدّث عادي. عشان كده بنعدّ، مش بنبص.`,
           ref: [{ t: "React: Synchronizing with Effects", url: "https://react.dev/learn/synchronizing-with-effects" }, { t: "React: useEffect", url: "https://react.dev/reference/react/useEffect" }, { t: "React: StrictMode", url: "https://react.dev/reference/react/StrictMode" }]
         },
         {
@@ -5216,7 +7703,7 @@ export default function Turns() {
             when: R`الـ array بتكتبها دايمًا، وبتطلع من الكود نفسه. عايز تغيّرها؟ غيّر الكود اللي جوه الـ effect.`,
             mistakes: R`[[[]]] عشان «عايزه مرة» والـ effect بيقرا prop (قسم ٢). و object معمول وقت الرسم في الـ array (قسم ٣). و [[set]] بقيمة هي نفسها في الـ array (قسم ٤).`
           },
-          teach: R`## المشكلة: العنوان اتغير، والخط لأ
+          teach: R`## المشكلة: الفرع اتغير، و effect واحد ماعرفش
 
 ٣ شاشات بتقرا نفس الفرع، والفرق في الـ array بس. دوس «ارسم» ٥ مرات، وبعدها «الزقازيق»، وبعدها «العدد»:
 
@@ -5259,6 +7746,8 @@ export default function App() {
 
 الأول شغال زيادة، والتاني واقف على فرع محدش بيبصله. التالت هو المطلوب.
 
+الأرقام دي من غير StrictMode. في مشروعك هتلاقي كل واحد زايد 1: التشغيلة التجريبية في الأول.
+
 ---
 
 ## ١. التلات أشكال
@@ -5270,6 +7759,8 @@ export default function App() {
 | [[[branch, sound]]] | مع الظهور، ولما أي واحدة فيهم تتغير |
 
 ومع كل «تاني»، الـ cleanup القديم بيشتغل الأول.
+
+اكتبها في مكانها بين القوسين، وبعدد **ثابت**. array معمولة في متغير، الـ lint مبيعرفش يراجعها. وعدد بيتغير من رسمة لرسمة، React بتقول [[changed size between renders]]: المقارنة واحد قصاد واحد.
 
 ---
 
@@ -5417,7 +7908,7 @@ export default function App() {
 
 ## ٦. لكل شغلانة effect
 
-الـ component له ظهور وخروج. الـ effect دورته تانية: **يبدأ ويقف**، وممكن يعمل ده عشر مرات والـ component مكانه. فكّر في كل effect لوحده، كأنه مش جوه component.
+الـ component له ٣ لحظات، وهتقابل أساميهم في كل حتة: **mount** ظهر، و **update** اترسم تاني بقيمة جديدة، و **unmount** خرج. الـ effect دورته تانية: **يبدأ ويقف**. الـ update هو اللي ممكن يقف فيه ويبدأ من جديد، عشر مرات والـ component مكانه. فكّر في كل effect لوحده، كأنه مش جوه component.
 
 ~~~jsx
 // شغلانتين في effect واحد: كل رقم جديد بيقفل الخط ويفتحه
@@ -5515,7 +8006,7 @@ function Hall({ branch, onCall }) {
 | ٧ | [[[branch]]] | [[text]] معمولة جوه الـ effect |
 
 **الغلطة الشائعة:** [[[number]]] بس في ٥. لو الأب بعت دالة بتحفظ لفرع تاني، الـ effect هينادي القديمة.` },
-            { lvl: "سريع", t: R`**كام مرة؟** الصفحة فتحت، ودوست «حد جه» ٦ مرات. اكتب كل السطور بالترتيب قبل ما تشغّل. (من قسم ١)
+            { lvl: "سريع", t: R`**كام مرة؟** من غير StrictMode: الصفحة فتحت، ودوست «حد جه» ٦ مرات. اكتب كل السطور بالترتيب قبل ما تشغّل. (من قسم ١)
 
 ~~~jsx App.jsx
 import { useEffect, useState } from 'react'
@@ -5555,6 +8046,7 @@ export default function App() {
 الصالة زحمة
 ~~~
 
+- ده من غير StrictMode. في مشروعك هتلاقي سطرين زيادة في الأول: «مسح» و«الصالة فاضية».
 - أول سطر مع فتح الصفحة، والاتنين التانيين مع الضغطة **الرابعة**.
 - ٦ رسمات، والمقارنة كل مرة على [[crowded]]: [[false]] مع [[false]] زي بعض، فمفيش تشغيل.
 
@@ -5604,7 +8096,8 @@ export function openLine(options) {
                   { say: R`أول ما تفتح: خط واحد، طنطا وبالصوت`, run: R`const only = (b, s) => { const { lines } = exports('hall'); return lines.length === 1 && lines[0].branch === b && lines[0].sound === s }; return only('طنطا', true)` },
                   { say: R`غيّرت الفرع: القديم اتقفل، والمفتوح للزقازيق`, run: R`const only = (b, s) => { const { lines } = exports('hall'); return lines.length === 1 && lines[0].branch === b && lines[0].sound === s }; const s = $('main select'); await type(s, 'الزقازيق'); if (!only('الزقازيق', true)) return false; await type(s, 'طنطا'); return only('طنطا', true)` },
                   { say: R`قفلت الصوت: الخط المفتوح عرف`, run: R`const only = (b, s) => { const { lines } = exports('hall'); return lines.length === 1 && lines[0].branch === b && lines[0].sound === s }; await click('main input[type=checkbox]'); return only('طنطا', false) && text('main h3').includes('مقفول')` },
-                  { say: R`وقيمة متغيرتش: الخط متلمسش`, run: R`const { lines } = exports('hall'), b = await render('Hall', { branch: 'بنها', sound: true }), id = lines.at(-1)?.id; await b.set({ branch: 'بنها', sound: true }); await b.set({ branch: 'بنها', sound: true }); return lines.length === 2 && lines.at(-1).id === id && lines.at(-1).branch === 'بنها'` }
+                  { say: R`Hall لوحده: قيمة متغيرتش، الخط متلمسش. واتغيرت، عرف`, run: R`const { lines } = exports('hall'), b = await render('Hall', { branch: 'بنها', sound: true }), id = lines.at(-1)?.id; await b.set({ branch: 'بنها', sound: true }); await b.set({ branch: 'بنها', sound: true }); if (lines.length !== 2 || lines.at(-1).id !== id || lines.at(-1).branch !== 'بنها') return false; await b.set({ branch: 'بنها', sound: false }); return lines.length === 2 && lines.at(-1).sound === false` },
+                  { say: R`مفيش سطر بيسكّت الـ lint`, run: R`return !!$('main h3') && !/eslint-disable/.test(src)` }
                 ],
                 bad: [
                   { why: "من غير array: كل رسمة خط جديد", code: R`import { useEffect, useState } from 'react'
@@ -5701,6 +8194,81 @@ export default function App() {
       <label>الفرع <select value={branch} onChange={e => setBranch(e.target.value)}><option>طنطا</option><option>الزقازيق</option></select></label>{' '}
       <label><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> صوت</label>
       <Hall branch={branch} sound={sound} />
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(options) {
+  const line = { id: next++, ...options }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, '| مفتوح', lines.length)
+  return function close() {
+    const at = lines.indexOf(line)
+    if (at !== -1) lines.splice(at, 1)
+    console.log('قفل', line.id, '| مفتوح', lines.length)
+  }
+}` },
+                  { why: "الـ array اتصلّحت وسطر التسكيت لسه: أي قيمة تتزوّد بعدين محدش هيقولك", code: R`import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ branch, sound }) {
+  useEffect(() => {
+    const close = openLine({ branch, sound })
+    return () => close()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branch, sound])
+
+  return <h3>صالة {branch}، الصوت {sound ? 'شغال' : 'مقفول'}</h3>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  const [sound, setSound] = useState(true)
+  return (
+    <main>
+      <label>الفرع <select value={branch} onChange={e => setBranch(e.target.value)}><option>طنطا</option><option>الزقازيق</option></select></label>{' '}
+      <label><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> صوت</label>
+      <Hall branch={branch} sound={sound} />
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(options) {
+  const line = { id: next++, ...options }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, '| مفتوح', lines.length)
+  return function close() {
+    const at = lines.indexOf(line)
+    if (at !== -1) lines.splice(at, 1)
+    console.log('قفل', line.id, '| مفتوح', lines.length)
+  }
+}` },
+                  { why: "key على Hall والـ array لسه فاضية: كل اللي بيستخدم Hall لازم يفتكر الـ key", code: R`import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ branch, sound }) {
+  useEffect(() => {
+    const close = openLine({ branch, sound })
+    return () => close()
+  }, [])
+
+  return <h3>صالة {branch}، الصوت {sound ? 'شغال' : 'مقفول'}</h3>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  const [sound, setSound] = useState(true)
+  return (
+    <main>
+      <label>الفرع <select value={branch} onChange={e => setBranch(e.target.value)}><option>طنطا</option><option>الزقازيق</option></select></label>{' '}
+      <label><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> صوت</label>
+      <Hall key={branch + sound} branch={branch} sound={sound} />
     </main>
   )
 }
@@ -5839,7 +8407,8 @@ export function openLine(options) {
 
 - الـ effect بيقرا قيمتين، فالـ array فيها قيمتين. مفيش قرار تاخده.
 - «عايزه يتفتح مرة» كان معناها «مش عايزه يتفتح من غير داعي»، وده حاصل: رسمة بنفس القيم مبتلمسوش.
-- **الغلطة الشائعة:** تمسح سطر [[eslint-disable]] وتسيب [[[]]]. التحذير يرجع، والعطل زي ما هو. السطر ده كان مخبّي العطل، مش هو العطل.` },
+- **الغلطة الشائعة:** تمسح سطر [[eslint-disable]] وتسيب [[[]]]. التحذير يرجع، والعطل زي ما هو. السطر ده كان مخبّي العطل، مش هو العطل.
+- **والعكس:** تصلّح الـ array وتسيب سطر التسكيت. كله شغال النهارده، وأول ما الـ effect يقرا قيمة جديدة، محدش هيقولك.` },
             { lvl: "تطبيق", t: R`**الملاحظة بتقفل الخط:** [[App]] بيبعت [[options]] جديدة مع كل رسمة، فكل حرف في الملاحظة بيقفل الخط ويفتحه. صلّح [[Hall]]، ومتلمسش [[App]]: فيه ٥ شاشات بيبعتوا بنفس الشكل. (من قسم ٣)`,
               done: R`تكتب سطر كامل والخط مبيتحركش. وتبديل الفرع والكتم لسه بيوصلوا.`,
               work: { react: true, h: 210, file: "App.jsx", strict: true,
@@ -6585,7 +9154,7 @@ export function getWaiting({ urgent, limit }) {
 }`,
                 checks: [
                   { say: R`القايمة وصلت، والطلبات وقفت`, run: R`const { asked } = exports('api'); if (!await until(() => $$('main li').length === 3)) return false; await wait(500); return asked.length >= 1 && asked.length <= 2` },
-                  { say: R`«مستعجل بس»: طلب واحد زيادة، والقايمة هبة بس`, run: R`const { asked } = exports('api'); await until(() => $$('main li').length === 3); await wait(150); const n = asked.length; await click('main input'); if (!await until(() => $$('main li').length === 1 && text('main li').includes('هبة'))) return false; await wait(400); return asked.length === n + 1 && asked.at(-1).urgent === true` },
+                  { say: R`«مستعجل بس»: طلب واحد زيادة، والقايمة هبة بس`, run: R`const { asked } = exports('api'); if (!await until(() => $$('main li').length === 3)) return false; await click('main input'); if (!await until(() => $$('main li').length === 1 && text('main li').includes('هبة'))) return false; await wait(250); return asked.filter(a => a.urgent).length === 1 && asked.at(-1).urgent === true` },
                   { say: R`ورجعت: الكل تاني، بطلب واحد`, run: R`const { asked } = exports('api'); await until(() => $$('main li').length === 3); await click('main input'); if (!await until(() => $$('main li').length === 1)) return false; const n = asked.length; await click('main input'); if (!await until(() => $$('main li').length === 3)) return false; await wait(300); return asked.length === n + 1 && asked.at(-1).limit === 20` }
                 ],
                 bad: [
@@ -6929,7 +9498,7 @@ useEffect(() => {
 
 ## ٢. أو الغيه: [[AbortController]]
 
-[[ignore]] بيرمي الرد بعد ما نزل. [[abort]] بيقطع الطلب نفسه. شغّلنا الاتنين بـ [[fetch]] حقيقي على سيرفر محلي بيأخّر القاهرة ٣ ثواني:
+[[ignore]] بيرمي الرد بعد ما نزل. [[abort]] بيقطع الطلب نفسه. شغّلنا الاتنين بـ [[fetch]] حقيقي على سيرفر محلي بيأخّر القاهرة ٣ ثواني (هتشغّله بإيدك في قسم ٤):
 
 | | الشاشة في الآخر | طلب القاهرة في تاب Network |
 |---|---|---|
@@ -7027,9 +9596,52 @@ export function getSlots(branch, { signal } = {}) {
 
 ---
 
-## ٤. [[fetch]] الحقيقي بيزوّد سطرين
+## ٤. [[fetch]] الحقيقي: شوف الإلغاء بعينك
 
-في مثال الدرس: [[encodeURIComponent]] عشان اسم الفرع يدخل العنوان سليم، و [[if (!res.ok) throw …]] لأن [[fetch]] مبترفضش على 404 ولا 500. من غيرها، رسالة خطأ السيرفر هتتعامل كأنها قايمة مواعيد. جربنا فرع مش موجود: الشاشة قالت «السيرفر رد بـ 404».
+في مثال الدرس: [[encodeURIComponent]] عشان اسم الفرع يدخل العنوان سليم، و [[if (!res.ok) throw …]] لأن [[fetch]] مبترفضش على 404 ولا 500. من غيرها، رسالة خطأ السيرفر هتتعامل كأنها قايمة مواعيد. شغّله في [[react-lab]]. سيرفر صغير بيأخّر القاهرة، وبيقع على أسوان:
+
+~~~js server/slots.js
+import http from 'node:http'
+
+const slots = { القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+
+http.createServer((req, res) => {
+  const branch = new URL(req.url, 'http://localhost').searchParams.get('branch')
+  const status = slots[branch] ? 200 : branch === 'أسوان' ? 500 : 404
+  setTimeout(() => {
+    res.writeHead(status, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify(slots[branch] ?? []))
+  }, branch === 'القاهرة' ? 3000 : 300)
+}).listen(8788, '127.0.0.1', () => console.log('السيرفر على 8788'))
+~~~
+
+~~~tsx src/App.tsx
+import { useState } from 'react'
+import Slots from './Slots'
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان', 'المنيا'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      <Slots branch={branch} />
+    </main>
+  )
+}
+~~~
+
+1. حط مثال الدرس في [[src/Slots.jsx]]. المحرر هيخطّط تحت استيراده لأنه مش TypeScript، والتشغيل مبيتأثرش.
+2. في [[vite.config.ts]]، جنب [[plugins]]: [[server: { proxy: { '/api': 'http://127.0.0.1:8788' } }]]. يعني أي طلب أوله [[/api]] يروح لسيرفرك.
+3. نافذتين terminal في فولدر المشروع: [[node server/slots.js]] في واحدة، و [[npm run dev]] في التانية.
+4. افتح تاب Network، ودوس «القاهرة» وبعدها على طول «طنطا».
+
+~~~text تاب Network
+slots?branch=القاهرة   (canceled)
+slots?branch=طنطا      200
+~~~
+
+وبعدها أسوان: «السيرفر رد بـ 500». والمنيا: «السيرفر رد بـ 404».
 
 ---
 
@@ -7432,7 +10044,7 @@ export function getSlots(branch) {
 - **الغلطة التانية:** تقفل الزراير لحد ما الرد يوصل. اللخبطة راحت، ومعاها المستخدم اللي داس غلط بقى مستني القاهرة غصب عنه.
 - الرد القديم لسه بينزل. لو السيرفر بيقبل إلغاء، الدرس وراك شكله إيه.` },
             { lvl: "تطبيق", t: R`**رسالة خطأ محدش يستاهلها:** حد ضاف [[AbortController]]، ومن ساعتها كل تبديل فرع بيطلّع «signal is aborted without reason». صلّحها، من غير ما تخبّي خطأ أسوان الحقيقي. (من قسم ٢ و ٣)`,
-              done: R`بنها ثم القاهرة ثم طنطا: «بيحمّل…» وبعدها المواعيد، من غير رسالة. أسوان: «السيرفر رد بـ 500». ومن أسوان لطنطا بسرعة: مفيش رسالة بتظهر.`,
+              done: R`بنها ثم القاهرة ثم طنطا: «بيحمّل…» وبعدها المواعيد، من غير رسالة. أسوان: «السيرفر رد بـ 500». ومن أسوان لطنطا بسرعة: مفيش رسالة بتظهر، ولا أول ما الصفحة تفتح. وأي خطأ تاني من السيرفر بيظهر بنصه.`,
               work: { react: true, h: 220, file: "App.jsx", strict: true,
                 start: R`import { useEffect, useState } from 'react'
 import { getSlots } from './api'
@@ -7501,6 +10113,16 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); await pass(200); await click($$('main button')[2]); await pass(300); await click($$('main button')[1]); for (let i = 0; i < 12; i++) { if (alert()) return false; await pass(100) } return body().includes('7:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الإلغاء مبيظهرش من أول لحظة، حتى لو المتصفح كتبه بنص تاني`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); const P = AbortController.prototype, abort = P.abort; P.abort = function () { return abort.call(this, new DOMException('The operation was cancelled', 'AbortError')) }; try { await remount(); if (alert()) return false; for (const i of [1, 0, 1]) { await click($$('main button')[i]); if (alert()) return false; await pass(50); if (alert()) return false } await pass(500); return !alert() && body().includes('7:00') } finally { P.abort = abort } } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`خطأ تاني من السيرفر، زي 503: بيظهر بنصه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); exports('api').getSlots = () => Promise.reject(new Error('السيرفر رد بـ 503')); await click($$('main button')[2]); await pass(10); return alert().includes('503') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الطلبات القديمة اتلغت: طلب واحد بس شغال`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -7520,6 +10142,210 @@ export default function App() {
     getSlots(branch, { signal: controller.signal })
       .then(slots => setResult({ branch, slots }))
       .catch(() => {})
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "مفيش سؤال عن الاسم خالص: المقارنة بالفرع خبّت الرسالة، إلا أول ما الصفحة تفتح في StrictMode", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيقارن برسالة Chrome بالحرف: متصفح تاني، نص تاني", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.message !== 'signal is aborted without reason') setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيدوّر على aborted في الرسالة", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (!error.message.includes('aborted')) setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيعرض 500 بس: 503 بقت «بيحمّل…» للأبد", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.message.includes('500')) setResult({ branch, error: error.message })
+      })
     return () => controller.abort()
   }, [branch])
 
@@ -7874,9 +10700,9 @@ export function getSlots(branch, { signal } = {}) {
 - الإلغاء بيوصل للـ [[catch]] زي أي فشل. اسمه [[AbortError]]، وده اللي بيفرّقه.
 - المقارنة بالاسم مش بالرسالة: الرسالة نص بيتغير من متصفح لمتصفح.
 - **الغلطة الشائعة:** [[.catch(() => {})]]. الرسالة اختفت، ومعاها خطأ أسوان: الشاشة «بيحمّل…» للأبد، والمستخدم مستني حاجة مش جاية.
-- وشرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» بين كل فرع وفرع.` },
+- وشرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» بين كل فرع وفرع. ولوحده مش كفاية: StrictMode بيلغي أول طلب لبنها، والرسالة بتظهر على بنها نفسها لحد ما الرد التاني يوصل.` },
             { lvl: "تطبيق", t: R`**السيرفر وقع أول مرة:** الشاشة واقفة على «بيحمّل…» للأبد. اعرض الخطأ في عنصر [[role="alert"]]، وجنبه زرار «جرّب تاني» بيبعت طلب جديد. (من قسم ٣)`,
-              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، مبيظهرش على بكرة.`,
+              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، أو بعد «جرّب تاني» على طول، مفيش حاجة من النهارده بتظهر على بكرة.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { useEffect, useState } from 'react'
 import { getWaiting } from './api'
@@ -7934,6 +10760,11 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); const tomorrow = () => !$('main [role=alert]') && $$('main li').map(l => l.textContent).join() === 'منى'; await pass(300); await click('main button'); await pass(300); if ($('main [role=alert]')) return false; await pass(250); if (!tomorrow()) return false; await pass(500); return tomorrow() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`جرّب تاني وبعدها بكرة على طول: رد النهارده المتأخر مبيمسحش منى`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(1000); const waiting = {}; exports('api').getWaiting = day => new Promise(done => { waiting[day] = done }); await click($$('main button').find(b => b.textContent.includes('جرّب'))); await click('main button'); if (!waiting['بكرة'] || !waiting['النهارده']) return false; waiting['بكرة'](['منى']); await pass(10); waiting['النهارده'](['سلمى']); await pass(10); return $$('main li').map(l => l.textContent).join() === 'منى' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`بعد الخطأ بدّلت لبكرة ورجعت: مفيش خطأ قديم معروض`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -7966,6 +10797,56 @@ export default function App() {
   function handleRetry() {
     setResult(null)
     setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` },
+                  { why: "الزرار بيطلب بنفسه من غير ignore: السباق رجع من باب تاني", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day])
+
+  function handleRetry() {
+    setResult(null)
+    getWaiting(day).then(names => setResult({ day, names })).catch(error => setResult({ day, error: error.message }))
   }
 
   const mine = result?.day === day ? result : null
@@ -8303,7 +11184,7 @@ export function getWaiting(day) {
 }
 ~~~
 
-- الزرار مبيبعتش طلب بإيده: بيغيّر [[attempt]]، والـ effect هو اللي يبعت. كده مفيش غير مكان واحد بيطلب، ومعاه cleanup واحد.
+- الزرار مبيبعتش طلب بإيده: بيغيّر [[attempt]]، والـ effect هو اللي يبعت. كده مفيش غير مكان واحد بيطلب، ومعاه cleanup واحد. لو الزرار نادى [[getWaiting]] بنفسه، مفيش [[ignore]] بتوقّف رده: تدوس بكرة، ورد النهارده يمسحها.
 - [[setResult(null)]] في الضغطة: المستخدم لازم يشوف إن حاجة حصلت.
 - **الغلطة الشائعة:** [[error]] في state لوحدها. خطأ النهارده بيفضل معروض وإنت في بكرة. لما الخطأ جوه النتيجة ومعاها يومها، بيختفي لوحده.
 - والـ [[catch]] محتاج [[ignore]] زي الـ [[then]] بالظبط: الفشل برضه ممكن يوصل متأخر.` },
