@@ -290,7 +290,7 @@ function rxFrame(msg){
   // the four values Vite always gives. A VITE_ name is undefined, as it is without an .env file
   window.__rxMeta = {env: {DEV: true, PROD: false, MODE: 'development', BASE_URL: '/', SSR: false}, url: 'http://localhost:5173/src/'+(files[0] || {}).name};
   const defs = window.__rxD = {};
-  let mods = {}, styles = [];
+  let mods = {}, styles = [], known = {};
   const syntax = (file, e) => { const m = String(e.message).replace(/^Error transforming [^:]*: /, '').replace(/ \(\d+:\d+\)$/, ''), at = {file, line: e.loc ? e.loc.line : e.line};
     line('error', 'SyntaxError: '+m+' ('+file+(at.line ? ':'+at.line : '')+')');
     fail({title: 'فيه غلطة في كتابة الكود، فمتشغّلش', text: 'SyntaxError: '+m, at}); };
@@ -302,6 +302,8 @@ function rxFrame(msg){
       try{ out = L.sucrase().transform(guard(f.code, jsx, ts), {transforms: ['imports'].concat(jsx ? 'jsx' : [], ts ? 'typescript' : []), jsxRuntime: 'automatic', filePath: f.name}).code; }
       catch(e){ syntax(f.name, e); return false; }
       compiling = f.name; broken = null;
+      // a drill's component('Card'): what the file defines at its own level, exported or not. A component defined inside another one isn't there
+      if (probe) out += '\n;require.known({'+[...new Set([...f.code.matchAll(/^(?:export\s+(?:default\s+)?)?(?:function|class|const|let|var)\s+([A-Z]\w*)/gm)].map(m => m[1]))].map(n => n+':typeof '+n+'==="undefined"?undefined:'+n).join()+'})';
       // import * as x: Sucrase passes it through its own helper, and the last function of that name in the file wins
       script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}\n//# sourceURL='+f.name);
       compiling = null;
@@ -350,7 +352,7 @@ function rxFrame(msg){
       return (mods[f.name] = {exports: Object.assign({}, Array.isArray(v) ? {} : v, {__esModule: true, default: v}), done: true}).exports;
     }
     const mod = mods[f.name] = {exports: {}, done: false};
-    defs[f.name](Object.assign(s => load(s, f.name), {all}), mod, mod.exports);
+    defs[f.name](Object.assign(s => load(s, f.name), {all, known: o => Object.assign(known, o)}), mod, mod.exports);
     mod.done = true;
     return seen(mod.exports, spec, from, () => true);
   }
@@ -435,7 +437,7 @@ function rxFrame(msg){
     libs();
     styles.forEach(s => s.remove()); styles = []; mods = {};
     open();
-    played = null; crash = null; errs = []; stopped = false; t0 = 0; indent = 0;
+    played = null; crash = null; errs = []; known = {}; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
     await act(start);
@@ -444,7 +446,39 @@ function rxFrame(msg){
   const find = s => { const el = typeof s === 'string' ? document.querySelector(s) : s; if (!el) throw new Error('مفيش عنصر '+s+' في الصفحة'); return el; };
   const mouse = (el, t) => el.dispatchEvent(new (/^pointer/.test(t) && window.PointerEvent || MouseEvent)(t, {bubbles: true, cancelable: true, view: window}));
   const setter = el => Object.getOwnPropertyDescriptor((el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement).prototype, 'value').set;
+  // the learner's component of that name, or one of the packages' (MemoryRouter, Suspense)
+  const component = n => known[n] || ['react', 'react-router', '@tanstack/react-query'].filter(p => L.has(p)).map(p => L.get(p)[n]).find(Boolean);
+  const el = (t, ...a) => {
+    const C = typeof t !== 'string' || /^[a-z]/.test(t) ? t : component(t);
+    if (!C) throw new Error('مفيش component اسمه '+t+' متعرّف في الملفات (برّه أي component تاني)');
+    return R.createElement(C, ...a);
+  };
   const helpers = () => ({
+    component, el,
+    // a component on its own, next to the app: other props, other children, its own state. set() gives the same one new props
+    render: mine(async (t, props, ...kids) => {
+      const node = R.isValidElement(t) ? t : el(t, props, ...kids), box = document.body.appendChild(document.createElement('div')), root = wrapped.createRoot(box);
+      box.set = mine(async p => { await act(() => root.render(R.cloneElement(node, p))); return box; });
+      await act(() => root.render(node));
+      return box;
+    }),
+    // the app's own root draws a component that throws: who takes the error is the code's choice (onUncaughtError), as for any crash of its own
+    breakApp: mine(async (m = 'غلطة للتجربة') => { const r = [...roots][0]; if (!r) throw new Error('مفيش createRoot في الصفحة'); const Broken = () => { throw new Error(m); }; await act(() => r.render(R.createElement(Broken))); }),
+    // the elements a component wrote itself, not what its children drew: React keeps the owner of every element in development
+    made: n => {
+      const list = [];
+      let on = false;
+      const visit = f => { for (; f; f = f.sibling){
+        if (nameOf(f.type) === n) on = true;
+        const o = f._debugOwner, p = f.memoizedProps;
+        if (o && nameOf(o.type) === n && f.type) list.push({type: f.elementType, name: typeof f.type === 'string' ? f.type : nameOf(f.elementType), props: p, text: [p && p.children].flat(9).filter(x => /^(string|number)$/.test(typeof x)).join('')});
+        visit(f.child);
+      } };
+      roots.forEach(r => visit(r._internalRoot.current));
+      if (!on) throw new Error('مفيش component اسمه '+n+' في الصفحة');
+      return list;
+    },
+    exports: n => all(load(n ? '/'+n.replace(/^\.?\//, '') : '/'+entry.name, '')),
     $: s => document.querySelector(s), $$: s => [...document.querySelectorAll(s)], text: s => squash((s === undefined ? document.body : find(s)).textContent),
     click: mine(async s => { const el = find(s); if (el.disabled) return; await act(() => { mouse(el, 'pointerdown'); if (mouse(el, 'mousedown')){ const f = el.closest('a[href],button,input,select,textarea,summary,[tabindex]'); if (f) f.focus(); else leave(); } mouse(el, 'pointerup'); mouse(el, 'mouseup'); el.click(); }); }),
     // letter by letter, with the browser's own value setter: React compares the value with the last one it saw, and ignores an event that changed nothing
@@ -487,7 +521,7 @@ function rxFrame(msg){
       else try{
         await fresh();
         if (crash && (stopped || !reads)){ if (stopped) hung = crash; throw new Error(crash); }
-        const h = helpers(), f = new Fn(...Object.keys(h), c.run);
+        const h = helpers(), f = new Fn(...Object.keys(h), 'return (async () => {'+c.run+'\n})()');   // a scope of its own: a condition may call a variable of its el or text
         r = !!await Promise.race([f(...Object.values(h)), new Promise((_, no) => later(() => no(new Error('الشرط مخلصش في ٣ ثواني')), 3000))]);
         if (crash && !(r && reads)){ r = false; w = crash; }
       }catch(e){ w = crash || (e && e.message) || String(e); }
@@ -629,13 +663,15 @@ const RX_AGAIN = '<button type="button" class="rx-go" data-rxgo="1">شغّل م�
 const RX_CON = '<div class="rx-con" hidden><div class="rx-ch"><span dir="ltr">Console</span><button type="button" data-rxc="1">امسح</button></div><div class="rx-log" role="log" dir="ltr" tabindex="0" aria-label="Console"></div></div>';
 const rxWidths = list => list.map(([w, l]) => '<button type="button" data-lw="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join('');
 const RX_W = [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']];
+// a comment is a sentence: what is after its // or between its /* */ keeps one direction, so «// السعر × الأيام» and «// صلاحيات octal» read in the order they were written
+const rxComment = t => t.split('\n').map(l => { const [, a, b, c] = l.match(/^([ \t]*(?:\/\/+|\/\*+|\*(?!\/))?[ \t]*)(.*?)([ \t]*(?:\*\/)?)$/); return esc(a)+(b ? mixBdi(b) : '')+esc(c); }).join('\n');
 /* the code, coloured: comments, strings, tags, words of the language and numbers. Arabic inside it stays in its own direction, as in ~~~html */
 function jsxHi(code, css){
   const re = css ? /(\/\*[\s\S]*?\*\/)/g : /(\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\x60(?:[^\x60\\]|\\.)*\x60)|((?<![\w)\]])<\/?[A-Za-z][\w.]*|(?<=[\w"'}\s/])\/?>(?=\s*(?:[<{\n]|$)))|\b(import|from|export|default|function|return|const|let|var|if|else|for|while|do|switch|case|break|continue|new|await|async|try|catch|finally|throw|class|extends|typeof|instanceof|in|of|null|undefined|true|false|type|interface|as)\b(?!\s*[:=]\s*[^=>])|\b(\d[\d_.]*)\b/g;
   let out = '', at = 0;
   for (const m of code.matchAll(re)){
     const cls = m[1] ? 'cm' : m[2] ? 'rxs' : m[3] ? 'rxt' : m[4] ? 'rxk' : 'rxn';
-    out += arBdi(code.slice(at, m.index))+'<span class="'+cls+'">'+arBdi(m[0])+'</span>'; at = m.index + m[0].length;
+    out += arBdi(code.slice(at, m.index))+'<span class="'+cls+'">'+(cls === 'cm' ? rxComment : arBdi)(m[0])+'</span>'; at = m.index + m[0].length;
   }
   return out+arBdi(code.slice(at));
 }
