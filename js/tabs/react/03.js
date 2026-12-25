@@ -2173,7 +2173,7 @@ export default function App() {
 
 الأول اتغير تحت إيد المستخدم. التاني ثابت: الـ initializer بيتقري في أول رسمة بس، والناتج محفوظ في الـ state. زي [[Math.random()]]: [[Date.now()]] و [[new Date()]] و [[crypto.randomUUID()]] و [[performance.now()]].
 
-### I need to show the current time
+### عايز أعرض الساعة دلوقتي
 
 ساعة على الشاشة؟ الوقت يبقى state: بدايته initializer، وتغييره **برّه الرسم**. بضغطة: [[onClick={() => setTime(new Date())}]]. ولوحده كل ثانية، زي مثال الوثائق:
 
@@ -2225,9 +2225,9 @@ export default function App() {
 
 ### ليه React مهتمة بالنقاء؟
 
-عشان تقدر بأمان: تشغّل الـ component على السيرفر لناس كتير، وتتخطى رسمة مدخلاتها متغيرتش، وتوقف رسمة في نصها وتبدأ من جديد لو البيانات اتغيرت.
+عشان تقدر: تشغّل الـ component على السيرفر لناس كتير، وتتخطى رسمة مدخلاتها متغيرتش، وتوقف رسمة وتبدأ من جديد لو البيانات اتغيرت.
 
-### Components and Hooks must be pure
+### النقاء: القاعدة كاملة
 
 - **نفس الناتج لنفس المدخلات** (قسم ٤).
 - **الـ side effects برّه الرسم** (قسم ٢).
@@ -2235,7 +2235,7 @@ export default function App() {
 - **ولا اللي بتبعته لـ hook أو بيرجّعه،** زي الـ object اللي بدأت بيه [[useState]].
 - **ولا حاجة دخلت JSX خلاص.** بعتنا [[look]] لعنصر، وبعدها كتبنا [[look.size = 'صغير']] وبعتناه لعنصر تاني: الاتنين طلعوا «صغير»، لأن الأول لسه مترسمش. اعمل object لكل واحد.
 
-### React calls Components and Hooks
+### React هي اللي بتنادي، مش إنت
 
 - **الـ component في JSX بس:** [[<Card />]]، مش [[Card()]]. لو ناديتها بإيدك، الـ [[useState]] اللي جواها بتبقى بتاعة الأب. جربناها جوه شرط: [[Rendered fewer hooks than expected]]، والـ lint ساكت.
 - **الـ hook يتنادى باسمه في مكانه:** متبعتوش كـ prop زي [[<Row useData={useState} />]]، ومتلفّوش في دالة بترجّع hook جديد.
@@ -3297,9 +3297,9 @@ export default function App() {
 
 زي صورة اتاخدت للشاشة ساعة الدوسة: الدالة بتشتغل من الصورة. الوثائق بتسميها **snapshot**.
 
-### I've updated the state, but logging gives me the old value
+### عدّلت الـ state، و console.log بيطبع القديم
 
-نفس السبب ورا أشهر سؤال. دوس مرتين ورا بعض، واستنى ثانيتين:
+نفس السبب ورا أشهر سؤال في الوثائق: «I've updated the state, but logging gives me the old value». دوس مرتين ورا بعض، واستنى ثانيتين:
 
 ~~~react 100 دوس مرتين App.jsx
 import { useState } from 'react'
@@ -3400,9 +3400,9 @@ setSent(n => n + 1)
 
 ---
 
-## ٤. Is using an updater always preferred?
+## ٤. أبعت دالة دايمًا؟
 
-لأ، ومفيش ضرر لو عملتها عادة. الوثائق بتقول إن React بتضمن إن الـ state اتحدّثت قبل الدوسة اللي بعدها، فـ [[setOpen(!open)]] في ضغطة عادية سليمة.
+لأ، ومفيش ضرر لو عملتها عادة (في الوثائق: «Is using an updater always preferred?»). الوثائق بتقول إن React بتضمن إن الـ state اتحدّثت قبل الدوسة اللي بعدها، فـ [[setOpen(!open)]] في ضغطة عادية سليمة.
 
 | الحالة | اكتب |
 |---|---|
@@ -4065,7 +4065,7 @@ export default function App() {
 Error: Cannot create components during render
 ~~~
 
-### I need to render different components conditionally
+### محتاج أختار component حسب شرط
 
 غالبًا اتكتب جوه عشان يشوف متغيرات [[App]]. طلّعه برّه، وابعتله اللي محتاجه props. ولو بتختار بين اتنين، الاختيار جوه عادي طول ما الاتنين متعرّفين برّه:
 
@@ -4074,7 +4074,7 @@ const Box = isLong ? LongNote : ShortNote
 return <Box branch={branch} />
 ~~~
 
-### I need dynamic component behavior
+### محتاج component يتفصّل حسب الطلب
 
 نفس العيلة: دالة بترجّع component (أو hook) جديد، زي [[const RedButton = makeButton('red')]]. مش محتاجها: [[<Button color="red">]] بيعمل نفس الحاجة بـ prop و [[children]]. الوثائق حاطة ليها قاعدة [[component-hook-factories]]، ومع 7.1.1 جربناها ومبلّغتش عن حاجة، فخليها عادة عندك.
 
@@ -4132,7 +4132,7 @@ return <Box branch={branch} />
             R`قفلة [[Note]].`,
             R`الأب: بيختار الفرع وبيرسم الخانة.`,
             R`الفرع المختار، وبيبدأ بالنخيل.`,
-            R`وصف الشاشة للرسمة دي.`,
+            R`الوصف اللي هيتقارن بالرسمة اللي فاتت.`,
             R`عنصر واحد بيلم الاتنين.`,
             R`كل ضغطة بتبدّل بين فرعين.`,
             R`مفتاح جديد مع كل فرع، فالخانة بتبدأ فاضية.`,
