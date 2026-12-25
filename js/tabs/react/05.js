@@ -1097,10 +1097,16 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
             value={draft.phone}
             onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
           />
-          <button className="button strong" disabled={draft.name.trim() === ''}>
+          <button
+            className="button strong"
+            disabled={draft.name.trim() === ''}
+            onClick={(e) => {
+              if (e.detail > 1) e.preventDefault()
+            }}
+          >
             احفظ
           </button>
-          <button type="button" className="button" onClick={() => setDraft(null)}>
+          <button type="button" className="button" onClick={(e) => e.detail < 2 && setDraft(null)}>
             سيبه
           </button>
         </form>
@@ -1121,7 +1127,7 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
       <button className="button" disabled={!canDelay} onClick={(e) => e.detail < 2 && onDelay()}>
         أجّل
       </button>
-      <button className="button" onClick={() => setDraft(patient)}>
+      <button className="button" onClick={(e) => e.detail < 2 && setDraft(patient)}>
         عدّل
       </button>
       <button className="button" onClick={(e) => e.detail < 2 && onCancel()}>
@@ -2064,7 +2070,7 @@ BookVisit             draft, status, booked
 
 ## الـ commits الأربعة
 
-**١. الطوابير في [[App]].** ملفات [[queue.ts]] و [[server.ts]] و [[booking.ts]] و [[App.tsx]] و [[Landing]] و [[Reception]] و [[Desk]] و [[BookingPanel]] و [[StatesPage]] و [[BookVisit]] زي ما هم تحت. ومن [[BookVisit]] شيل مؤقتًا [[<BranchPicker>]] و [[<VisitSummary>]] واستيرادهم. جرّب: حجز الموقع بيوصل للاستقبال.
+**١. الطوابير في [[App]].** ملفات [[queue.ts]] و [[server.ts]] و [[booking.ts]] و [[App.tsx]] و [[Landing]] و [[Reception]] و [[Desk]] و [[BookingRow]] و [[BookingPanel]] و [[StatesPage]] و [[BookVisit]] زي ما هم تحت. ومن [[BookVisit]] شيل مؤقتًا [[<BranchPicker>]] و [[<VisitSummary>]] واستيرادهم. جرّب: حجز الموقع بيوصل للاستقبال.
 
 ~~~bash
 npm run check
@@ -2169,6 +2175,7 @@ components/BranchPicker.tsx   جديد: البحث والقايمة
 components/VisitSummary.tsx   جديد: قدّامك كام
 components/BookVisit.tsx      بيحجز في الطابور الحقيقي
 components/BookingPanel.tsx   حالة «خلص»
+components/BookingRow.tsx     دبل كليك على «عدّل» و«احفظ»
 components/Desk.tsx           بياخد الطابور props
 components/Landing.tsx        بيعدّي الطوابير
 components/Reception.tsx      أعداد الفروع
@@ -2365,6 +2372,84 @@ export default function BookingPanel(props: BookingPanelProps) {
         </button>
       </fieldset>
     </form>
+  )
+}
+~~~
+
+~~~tsx src/components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button
+            className="button strong"
+            disabled={draft.name.trim() === ''}
+            onClick={(e) => {
+              if (e.detail > 1) e.preventDefault()
+            }}
+          >
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={(e) => e.detail < 2 && setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button className="button" disabled={!canDelay} onClick={(e) => e.detail < 2 && onDelay()}>
+        أجّل
+      </button>
+      <button className="button" onClick={(e) => e.detail < 2 && setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
   )
 }
 ~~~
@@ -3023,6 +3108,7 @@ export async function sendBooking({ branchId }: Draft) {
 - **[[day]] بييجي من السيرفر مع الرقم،** مش من [[desk.day]]. لو الاستقبال بدأ يوم جديد والحجز في السكة، [[desk]] بتاعة وقت الضغطة فيها اليوم القديم، والتذكرة كانت هتقول «مبقاش في الطابور» لواحد لسه رقم 1.
 - **اليوم جوه الطابور:** بعد «يوم جديد» الأرقام بتبدأ من 1، فرقم 1 بتاع امبارح ممكن يلاقي واحد غيره. و [[Desk]] بياخد [[key={day}]]، فالفلتر ووقت البداية بيتصفّروا.
 - **القايمة مقفولة وقت الإرسال وبعد الحجز.** من غيرها تقدر تغيّر الفرع والطلب في السكة، فالتذكرة تقول فرع والرقم من فرع تاني.
+- **[[e.detail]] في [[BookingRow]]:** «عدّل» بيفتح فورم مكان الصف، و«سيبه» بييجي تحت الماوس. فالدبل كليك كان بيفتحه ويقفله.
 - **[[Landing]] بيعدّي [[desks]] ومش بيستخدمها.** مستويين مقبولين. لما يبقوا خمسة، فيه حل اسمه context في وحدة «منطق مشترك».
 
 **الغلطات اللي هتقابلك:** تسيب [[useState(firstQueue)]] جوه [[Desk]] وتبعتله الطابور prop: نسخة من أول رسمة، وحجوزات الموقع مبتظهرش. وتحسب رقم الحجز من طول الطابور: أول ما حد يتنادى، رقمين بيبقوا زي بعض.
@@ -3036,6 +3122,7 @@ npm run check            0 مشاكل، 45 module، JavaScript 76 kB بعد gzip
 نادوا 27                 دورك دلوقتي
 نادوا اللي بعده          «رقم 27 مبقاش في الطابور»
 دبل كليك على «احجز»      إرسال واحد
+دبل كليك على «عدّل»      الفورم بيفضل مفتوح
 يوم جديد والحجز بيتبعت   رقم 1، ودورك
 «عياده» و «المعادى»      فرع، وفرعين
 الـ Console              نضيف في السيناريو كله
