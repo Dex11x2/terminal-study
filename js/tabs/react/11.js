@@ -1070,37 +1070,42 @@ npm test -- --run
 **اتجرّب.** الاختبارات ٨ من ٨، وكل كسر وقّع اللي بيحرسه. وفي Chrome بنص بشكل Excel (بحدث لزق مصنوع، مش من Excel نفسه): دوبل كليك على «ضيف» مضافش مرتين، واسم من ٤٠ حرف على 320 من غير scroll بالعرض.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: لوحة مواعيد بالسحب وبالكيبورد`,
           what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. شاشة الاستقبال هتزيد لوحة «مواعيد النهارده»: صف لكل ساعة شغل، والحجز يتنقل لميعاده.
-• **بالسحب:** الصفوف الفاضية بس تنوّر وتستقبل. كلمة متظللة، أو كارت من شباك تاني، مينزلوش.
+• **بالسحب:** الصفوف الفاضية بس تنوّر وتستقبل. كلمة متظللة، أو كارت من فرع تاني، مينزلوش.
 • **ومن غير سحب:** زرار «انقل»، وبعده «هنا» عند الميعاد. بالماوس، أو بالصباع، أو بالأسهم و Enter. و Esc بترجّع.
 • **المؤشر ميضيعش:** بعد النقل يقف على الحجز في مكانه الجديد.
 • **حجز واحد في الساعة،** والمشغول ميستقبلش.
+• **الصفحة ثابتة:** ولا صف يتحرك من مكانه لما السحب يبدأ.
 • **اللوحة والطابور قايمة واحدة:** الحجز الجديد ينزل في «من غير ميعاد»، والملغي يختفي، واللي اتنادى يفضل في ميعاده «جوه دلوقتي».`,
-          done: R`افتح شاشة الاستقبال، واسحب كريم لـ «5 العصر»: نزل، والرسالة قالت ميعاده. اسحبه على ميعاد سلمى: رجع مكانه. دلوقتي سيب الماوس: قف على «انقل كريم»، ودوس Enter، وبعدها السهم لتحت مرتين، و Enter: اتنقل، والمؤشر لسه عليه. دوس Enter تاني وبعدها Esc: مكانه. دوس «انقل» عند سلمى، وبعدها «نادي اللي بعده»: «الحجز ده اتنادى أو اتلغى»، والصفوف طفت. وفي صالون ورد انقل منة لـ «5 العصر»، وارجع لعيادة النخيل: مفيش حاجة اتغيرت. و [[npm run check]] أخضر.`,
-          ext: R`«صبغة» بتاخد ساعتين: خلّي [[moveTo]] ترفض الميعاد لو الساعة اللي بعده مشغولة، والصف التاني يبان محجوز. المدة موجودة في [[serviceMinutes]]. أو زرار «رجّعه» بعد كل نقل، يرجّع الحجز لميعاده القديم لو لسه فاضي.`,
+          done: R`افتح شاشة الاستقبال، واسحب كريم لـ «5 العصر»: نزل، والرسالة قالت ميعاده. اسحبه على ميعاد سلمى: رجع مكانه. امسك سلمى وسيبها في مكانها: لسه ١٠. دلوقتي سيب الماوس: قف على «انقل كريم»، ودوس Enter، وبعدها السهم لتحت مرتين، و Enter: اتنقل، والمؤشر لسه عليه. دوس Enter تاني وبعدها Esc: مكانه. دوس «انقل» عند سلمى، وبعدها «نادي اللي بعده»: «الحجز ده اتنادى أو اتلغى»، والصفوف طفت. وفي صالون ورد انقل منة لـ «5 العصر»، وارجع لعيادة النخيل: مفيش حاجة اتغيرت. و [[npm run check]] أخضر.`,
+          ext: R`«صبغة» بتاخد ساعتين: خلّي [[moveTo]] ترفض الميعاد لو الساعة اللي بعده مشغولة، والصف التاني يبان محجوز. المدة موجودة في [[serviceMinutes]]. وجرّب حالتين: آخر ساعة في اليوم، ونقل نهى من ١١ لـ ١٠، والساعة اللي بعدها هي نفسها اللي واقفة فيها. أو زرار «رجّعه» بعد كل نقل، يرجّع الحجز لميعاده القديم لو لسه فاضي.`,
           ready: R`الأول branch للشغل:
 
 ~~~powershell
 git switch -c day-board
 ~~~
 
-الـ CSS جاهز. السطور دي في آخر الملف، والباقي زي ما هو:
+الـ CSS جاهز. السطور دي في آخر الملف بعد سطر فاضي، والباقي زي ما هو:
 
-~~~css src/App.css (في الآخر)
+~~~css src/App.css (في الآخر، بعد سطر فاضي)
 .board { display: grid; gap: 8px; min-width: 0; }
-.board > p { min-height: 3.2em; }
+.board:focus { outline: none; }
+.board > p { height: 3.2em; overflow-y: auto; }
 .board table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .board tr { height: 56px; border-top: 1px solid var(--line); }
 .board th { width: 100px; padding: 0 8px; text-align: start; }
 .board td { padding: 4px 0; }
 .board td > * { margin-block: 2px; }
 .board td > .button { display: block; margin-inline: auto 12px; }
+/* مكان «هنا» محجوز من الأول: لو الصف كبر مع بداية السحب، الصفوف اللي تحته هتتزحلق من تحت الماوس */
+.board tr:first-child td { position: relative; padding-bottom: 48px; }
+.board tr:first-child td > .button { position: absolute; inset-inline-end: 12px; bottom: 6px; margin: 0; }
 .board .free { background: #fdf3da; }
 .board .over { background: var(--sun); }
 .visit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px; }
 .visit[draggable='true'] { cursor: grab; }
 .visit span { flex: 1; min-width: 84px; overflow-wrap: anywhere; }
 .visit.moving { border-color: var(--clay); }
-.visit .button { margin-inline-start: auto; }
+.visit .button { margin-inline-start: auto; min-width: 66px; }
 ~~~
 
 وبعدها نافذتين terminal في فولدر [[dork]]، وسيبهم شغالين:
@@ -1308,20 +1313,24 @@ body { margin: 0; background: #fff; }
 .ui pre { margin: 0; padding: 10px 14px; background: var(--ink); color: #fff8e8; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
 
 .board { display: grid; gap: 8px; min-width: 0; }
-.board > p { min-height: 3.2em; }
+.board:focus { outline: none; }
+.board > p { height: 3.2em; overflow-y: auto; }
 .board table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .board tr { height: 56px; border-top: 1px solid var(--line); }
 .board th { width: 100px; padding: 0 8px; text-align: start; }
 .board td { padding: 4px 0; }
 .board td > * { margin-block: 2px; }
 .board td > .button { display: block; margin-inline: auto 12px; }
+/* مكان «هنا» محجوز من الأول: لو الصف كبر مع بداية السحب، الصفوف اللي تحته هتتزحلق من تحت الماوس */
+.board tr:first-child td { position: relative; padding-bottom: 48px; }
+.board tr:first-child td > .button { position: absolute; inset-inline-end: 12px; bottom: 6px; margin: 0; }
 .board .free { background: #fdf3da; }
 .board .over { background: var(--sun); }
 .visit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px; }
 .visit[draggable='true'] { cursor: grab; }
 .visit span { flex: 1; min-width: 84px; overflow-wrap: anywhere; }
 .visit.moving { border-color: var(--clay); }
-.visit .button { margin-inline-start: auto; }
+.visit .button { margin-inline-start: auto; min-width: 66px; }
 //// beep.ts
 let audio: AudioContext | undefined
 
@@ -2121,10 +2130,10 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
   }
 
   return (
-    <section className="board" aria-label="مواعيد النهارده" onKeyDown={handleKeyDown}>
+    <section className="board" aria-label="مواعيد النهارده" tabIndex={-1} onKeyDown={handleKeyDown}>
       <h2>مواعيد النهارده</h2>
       <p role="status">
-        {picked === null && 'اسحب الحجز على ميعاده، أو دوس «انقل».'}
+        {!picked?.isMoving && !booking && 'اسحب الحجز على ميعاده، أو دوس «انقل».'}
         {picked?.isMoving && !booking && 'الحجز ده اتنادى أو اتلغى.'}
         {moving && (
           <>
@@ -4199,7 +4208,11 @@ export default function HourRow({ title, dragType, target, onPlace, children }: 
 
 **ليه طريقين؟** السحب محتاج إيد ثابتة وماوس. معيار WCAG 2.5.7 (اسمه Dragging Movements) بيطلب طريق **بالدوس** من غير سحب، وبيقول إن الكيبورد لوحده ميكفيش: اللي على شاشة لمس ممكن ميكونش معاه كيبورد. زرار «انقل» بيغطي الاتنين، والسحب اختصار فوقه.
 
+**وليه مش pointer events؟** كانت هتشتغل بالصباع كمان. بس الشكل اللي بيمشي مع الماوس، ومعرفة الصف اللي تحته، ونزول الصفحة لوحدها عند الطرف، كل ده هتكتبه بإيدك. [[draggable]] بيديهولك، والصباع ليه «انقل».
+
 **وليه مش [[<select>]] زي الدرس؟** في Chrome على ويندوز السهم على [[<select>]] مقفولة بيختار على طول: كل دوسة سهم تنقل الحجز لساعة، من غير ما تأكّد. ومش بتوريك مين جنبك في اليوم.
+
+**والصفحة متتحركش وقت بداية السحب.** صف «من غير ميعاد» فيه كروت، ولما سلمى تتمسك بينوّر وينزل فيه زرار «هنا». لو الصف كبر، كل اللي تحته هيتزحلق من تحت الماوس، وسلمى تنزل في ساعة محدش اختارها. عشان كده الـ CSS حاجز مكان الزرار من الأول، وسطر الرسالة طوله ثابت، وزراير الكارت بعرض واحد.
 
 ~~~tsx src/components/DayBoard.tsx
 import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
@@ -4273,10 +4286,10 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
   }
 
   return (
-    <section className="board" aria-label="مواعيد النهارده" onKeyDown={handleKeyDown}>
+    <section className="board" aria-label="مواعيد النهارده" tabIndex={-1} onKeyDown={handleKeyDown}>
       <h2>مواعيد النهارده</h2>
       <p role="status">
-        {picked === null && 'اسحب الحجز على ميعاده، أو دوس «انقل».'}
+        {!picked?.isMoving && !booking && 'اسحب الحجز على ميعاده، أو دوس «انقل».'}
         {picked?.isMoving && !booking && 'الحجز ده اتنادى أو اتلغى.'}
         {moving && (
           <>
@@ -4321,16 +4334,26 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
 }
 ~~~
 
-- **[[picked]] فيها رقم، مش الحجز:** الحجز بييجي من الطابور مع كل رسمة. اتنادى أو اتلغى وانت بتنقله؟ [[moving]] تبقى [[undefined]]، والصفوف تطفي، والرسالة تقول ليه.
+- **[[picked]] فيها رقم، مش الحجز:** الحجز بييجي من الطابور مع كل رسمة. اتنادى أو اتلغى وانت بتنقله؟ [[moving]] تبقى [[undefined]]، والصفوف تطفي، والرسالة تقول ليه. حصلت بعد النقل؟ الرسالة ترجع زي أول ما فتحت.
 - **[[canGo]] بتسأل [[moveTo]] نفسها:** الصف اللي منوّر هو اللي هينفّذ. مفيش قاعدة تانية.
-- **[[typeOf]] فيها الفرع والرقم:** طول الطريق المتصفح بيوريك [[types]] بس، و [[getData]] فاضية. فاللي محتاج تسأل عنه في الطريق اكتبه في اسم النوع. كده كلمة متظللة، وكارت من شباك تاني، وحجز غير اللي بتنقله، كلهم مرفوضين بسؤال واحد. والأسماء دي بتبقى حروف صغيرة دايمًا، فالـ [[id]] بتاع الفرع لازم يبقى كده.
+- **[[typeOf]] فيها الفرع والرقم:** طول الطريق المتصفح بيوريك [[types]] بس، و [[getData]] فاضية. فاللي محتاج تسأل عنه في الطريق اكتبه في اسم النوع. كده كلمة متظللة، وكارت من فرع تاني، وحجز غير اللي بتنقله، كلهم مرفوضين بسؤال واحد. وكارت من شباك تاني كمان، إلا لو نفس الفرع ونفس الرقم، وساعتها بيتنقل اللي انت اخترته هنا. والأسماء دي بتبقى حروف صغيرة دايمًا، فالـ [[id]] بتاع الفرع لازم يبقى كده.
 - **[[onDragEnd]] بتيجي لو سبته بره أو دست Esc.** في النقل الناجح الكارت القديم اتشال قبلها، فمبتوصلش. عشان كده [[handlePlace]] بتقفل النقل بنفسها.
 - **[[flushSync]] مرتين لنفس السبب:** المؤشر رايح لزرار لسه مترسمش. مرة لـ «هنا»، ومرة للحجز في مكانه الجديد.
-- **[[stops]]:** زراير «هنا» ومعاهم «سيبه»، بترتيب الصفحة. السهم بيمشي فيهم، و«انقل» بتبدأ من اللي بعد الحجز. فـ Enter مرتين تأجّله لأول ساعة فاضية بعده.
-- **الأسهم على الـ [[<section>]]:** [[Button]] مبياخدش [[onKeyDown]]، والحدث بيطلع للأب.
+- **[[stops]]:** زراير «هنا» ومعاهم «سيبه»، بترتيب الصفحة. السهم بيمشي فيهم، و«انقل» بتبدأ من اللي بعد الحجز. فـ Enter مرتين تأجّله لأول ساعة فاضية بعده. مفيش بعده؟ بتقف على اللي قبله، فاقرا الزرار قبل Enter التانية.
+- **الأسهم على الـ [[<section>]]:** [[Button]] مبياخدش [[onKeyDown]]، والحدث بيطلع للأب. و [[tabIndex]] عشان الدوسة على صف متطلّعش المؤشر بره اللوحة، و Esc تفضل مسموعة. دوست بره اللوحة خالص؟ «سيبه» هي اللي بترجّع.
 - **[[<table>]]:** ساعة وقدامها حجز. و [[scope="row"]] بتقول إن الساعة عنوان الصف، فقارئ الشاشة يعرف الحجز ده بتاع إمتى.
 
-وصّلها. [[Desk]] بتستقبل الساعات وترسم اللوحة تحت الطابور:
+وصّلها، والساعات الأول، من بيانات الفرع. TypeScript هيعترض لحد ما تعمل اللي بعدها، والشاشة شغالة:
+
+~~~tsx src/components/Reception.tsx (اللي اتغير)
+// فوق import بتاع data
+import { hoursOf } from '../board'
+
+// في <Desk>، تحت services
+                hours={hoursOf(b)}
+~~~
+
+وبعدها [[Desk]] بتستقبلها، وترسم اللوحة تحت الطابور:
 
 ~~~tsx src/components/Desk.tsx (اللوحة)
 // تحت import بتاع BookingRow
@@ -4342,18 +4365,8 @@ import DayBoard from './DayBoard'
 // مكان سطر function Desk
 export default function Desk({ branchId, services, hours, desk, onChange }: DeskProps) {
 
-// تحت </ol>
+// تحت </ol>، بعد سطر فاضي
       <DayBoard branchId={branchId} hours={hours} desk={desk} onChange={onChange} />
-~~~
-
-والساعات من بيانات الفرع:
-
-~~~tsx src/components/Reception.tsx (اللي اتغير)
-// فوق import بتاع data
-import { hoursOf } from '../board'
-
-// في <Desk>، تحت services
-                hours={hoursOf(b)}
 ~~~
 
 **شغّل وشوف:** اللوحة تحت الطابور: كريم في «من غير ميعاد»، وسلمى ١٠، وهبة ١١. اسحب كريم، وبعدها انقله من الكيبورد.
@@ -4452,7 +4465,7 @@ function dragOver(title: string, dataTransfer: object) {
 }
 
 function dragOut(title: string, to: HTMLElement) {
-  const event = createEvent.dragLeave(row(title))
+  const event = createEvent.dragLeave(row(title)) // حدث عادي: jsdom مفيهوش DragEvent، و relatedTarget بتضيع. بنحطها بإيدنا
   fireEvent(row(title), Object.assign(event, { relatedTarget: to }))
 }
 
@@ -4481,9 +4494,15 @@ it('Esc بترجّع المؤشر على «انقل»، ومفيش حاجة ات
   await user.click(button('انقل كريم'))
   await user.keyboard('{Escape}')
 
+  expect(screen.getByRole('status')).toHaveTextContent('اسحب الحجز على ميعاده')
   expect(people()).toEqual(['#2', '#1', '', ''])
   expect(button('انقل كريم')).toHaveFocus()
   expect(screen.queryByRole('button', { name: /^حط/ })).not.toBeInTheDocument()
+
+  await user.click(button('انقل كريم'))
+  await user.click(screen.getByText('11 الصبح')) // داس على الصف مش على الزرار: Esc لسه مسموعة
+  await user.keyboard('{Escape}')
+  expect(button('انقل كريم')).toHaveFocus()
 })
 
 it('السهم بيوصل لـ «سيبه»، وبيقف عند الآخر، والصفحة متتحركش تحته', async () => {
@@ -4500,7 +4519,10 @@ it('السهم بيوصل لـ «سيبه»، وبيقف عند الآخر، و�
 
   await user.keyboard('{ArrowUp}{ArrowUp}')
   expect(button('سيب كريم مكانه')).toHaveFocus()
+  await user.keyboard('{ArrowUp}')
+  expect(button('سيب كريم مكانه')).toHaveFocus()
   await user.keyboard('{Enter}')
+  expect(screen.getByRole('status')).toHaveTextContent('اسحب الحجز على ميعاده')
   expect(button('انقل كريم')).toHaveFocus()
 })
 
@@ -4561,7 +4583,7 @@ it('السحب: نفس النتيجة ونفس المؤشر', async () => {
   expect(dataTransfer.effectAllowed).toBe('move')
 
   await user.keyboard('{Enter}{Enter}{Enter}') // راح 11، وبيختار تاني
-  expect(row('10 الصبح')).toHaveClass('free', { exact: true })
+  expect(row('10 الصبح')).toHaveClass('free', { exact: true }) // الكلاس ده بس، من غير over
 })
 
 it('ساب السحب بره: كله زي ما كان', () => {
@@ -4569,6 +4591,7 @@ it('ساب السحب بره: كله زي ما كان', () => {
   fireEvent.dragStart(screen.getByText('#2'), { dataTransfer: bag() })
   fireEvent.dragEnd(screen.getByText('#2'))
 
+  expect(screen.getByRole('status')).toHaveTextContent('اسحب الحجز على ميعاده')
   expect(people()).toEqual(['#2', '#1', '', ''])
   expect(screen.queryByRole('button', { name: /^حط/ })).not.toBeInTheDocument()
 })
@@ -4596,11 +4619,23 @@ it('عدّى فوق زرار جوه الصف: لسه منوّر. خرج من ا�
   dragOut('10 الصبح', row('11 الصبح'))
   expect(row('10 الصبح')).not.toHaveClass('over')
 })
+
+it('بينقل كريم، ودوس «انقل» عند سلمى: سلمى هي اللي بتتنقل. اتنادت بعد ما اتنقلت؟ الرسالة ترجع للأول', async () => {
+  const user = userEvent.setup()
+  render(<Page />)
+  await user.click(button('انقل كريم'))
+  await user.click(button('انقل سلمى'))
+  await user.click(button('حط سلمى في «11 الصبح»'))
+  expect(people()).toEqual(['#2', '', '', '#1'])
+
+  await user.click(button('نادي'))
+  expect(screen.getByRole('status')).toHaveTextContent('اسحب الحجز على ميعاده')
+})
 ~~~
 
 وأهم حاجة التوصيل. حجز في الفرع التاني يغيّر الأول غلطة مفيش اختبار فوق بيشوفها:
 
-~~~tsx src/components/Reception.test.tsx (في الآخر)
+~~~tsx src/components/Reception.test.tsx (في الآخر، بعد سطر فاضي)
 const hour = (title: string) => screen.getByRole('row', { name: new RegExp('^' + title) })
 const openTab = (name: string) => screen.getByRole('tab', { name: new RegExp('^' + name) })
 
@@ -4666,6 +4701,36 @@ it('الميعاد مبيغيّرش الدور: النداء لأول واحد �
 
   expect(screen.getByRole('complementary')).toHaveTextContent('سلمى')
 })
+
+it('فرعين بيتنقل فيهم حجز، ونفس الرقم: المؤشر في الفرع المفتوح', async () => {
+  const user = userEvent.setup()
+  const desk = (name: string, hour: number | null) => ({
+    day: 1,
+    current: null,
+    queue: [{ number: 1, service: 'كشف', hour, hasArrived: false, patient: { name, phone: '' } }],
+  })
+  render(<Page first={{ ...firstDesks, nakheel: desk('كريم', 20), ward: desk('منة', null) }} />)
+  await user.click(openTab('صالون ورد'))
+  await user.click(button('انقل منة'))
+
+  await user.click(openTab('عيادة النخيل'))
+  await user.click(button('انقل كريم')) // في آخر ميعاد: مفيش بعده هنا، والتاني متخبي
+  expect(button('حط كريم في «7 بالليل»')).toHaveFocus()
+
+  await user.click(openTab('صالون ورد'))
+  await user.click(button('حط منة في «11 الصبح»'))
+  expect(hour('11 الصبح')).toHaveTextContent('منة')
+  expect(button('انقل منة')).toHaveFocus()
+})
+
+it('«وصل» و«عدّل» مبيشيلوش الميعاد', async () => {
+  const user = userEvent.setup()
+  render(<Page />)
+  await user.click(button('وصل سلمى'))
+  await user.click(button('عدّل سلمى'))
+  await user.keyboard('{Enter}')
+  expect(hour('10 الصبح')).toHaveTextContent('سلمى')
+})
 ~~~
 
 وتعديل صغير في تلات اختبارات قديمة:
@@ -4693,7 +4758,7 @@ npx vitest run
 npm run check
 ~~~
 
-لازم تشوف [[180 passed]]: ١٥٦ من اللي عندك، و ٢٤ جداد.
+لازم تشوف [[183 passed]]: ١٥٦ من اللي عندك، و ٢٧ جداد.
 
 ## الملفات
 
@@ -4719,7 +4784,7 @@ src/queue.ts                         اتغير
 
 ## اتجرّب
 
-**٤٧ كسرة، سطر في كل مرة.** أهمهم:
+**٥٩ كسرة، سطر في كل مرة.** أهمهم:
 
 | الكسرة | وقع |
 |---|---|
@@ -4732,6 +4797,9 @@ src/queue.ts                         اتغير
 | [[draggable]] للي جوه كمان | «اتنادى وانت بتنقله» |
 | [[onDeskChange(b.id, …)]] بقت لأول فرع دايمًا | «لوحة كل فرع بتاعته» |
 | [[<DayBoard>]] خدت فرع مكتوب بالإيد | «لوحة كل فرع بتاعته» |
+| الزرار بيتدوّر عليه في الصفحة كلها، مش في الجدول | «فرعين بيتنقل فيهم حجز، ونفس الرقم» |
+| Esc بتقول «بقى …» مع إن مفيش حاجة اتنقلت | «Esc بترجّع المؤشر على «انقل»» |
+| [[tabIndex]] اتشالت | نفسه: الدوسة على الصف بتسكّت Esc |
 | [[hour: null]] في [[BookVisit]] بقت 9 | «حجز من الموقع بيوصل للاستقبال» |
 
 اتنين منهم الاختبارات مبتمسكهمش:
@@ -4739,11 +4807,14 @@ src/queue.ts                         اتغير
 - **[[preventScroll]] اتشالت:** jsdom مفيهوش scroll، فالصفحة اللي بتنط مبتبانش.
 - **[[<bdi>]] اتشالت:** النص هو هو، والفرق في مكان النقطة في اسم زي [[Omar Jr.]].
 
-**والسحب في الاختبارات أحداث بنبعتها إحنا.** الاختبار ميعرفش إن المتصفح هيرفض النزول من غير [[preventDefault]]، هو بيسأل عنها بس. فاسحب بإيدك مرة بعد كل تعديل في الصف.
+**والـ CSS كله بره الاختبارات.** jsdom مبيحسبش أماكن، فصف بيتزحلق وقت بداية السحب مفيش اختبار هيشوفه. دي كانت غلطة حقيقية هنا: مسكنا سلمى وسيبناها في مكانها، نزلت ٩.
 
-**وده اللي شفناه في Chrome بماوس حقيقي، في التطوير مع StrictMode وفي الـ build:**
+**والسحب في الاختبارات أحداث بنبعتها إحنا.** الاختبار ميعرفش إن المتصفح هيرفض النزول من غير [[preventDefault]]، هو بيسأل عنها بس. والشنطة بتاعتنا مش زي بتاعة المتصفح: مبتصغّرش الحروف، و [[drop]] بتيجي من غير ما حد يقبل. فاسحب بإيدك مرة بعد كل تعديل في الصف.
 
-- **نزل على ميعاد مشغول، أو على ميعاده، أو بره، أو Esc في النص:** مكانه، والصفوف طفت.
+**وده اللي شفناه في Chrome، بماوس بيحرّكه سكريبت، في التطوير مع StrictMode وفي الـ build:**
+
+- **نزل على ميعاد مشغول، أو على ميعاده، أو بره:** مكانه، والصفوف طفت. و Esc في نص السحب جرّبها بإيدك: السكريبت بيقلّدها بس.
+- **اتمسك واتساب من غير ما يتحرك:** ولا صف اتزحلق، على 1240 و 390 و 320، ومحدش اتنقل.
 - **نزل فوق زرار «هنا» نفسه:** زي الصف بالظبط.
 - **عنوان متظلل اتسحب وانت بتنقل كريم:** الصف مانوّرش، ومفيش حاجة اتنقلت. وكارت من شباك تاني جرّبناه بنوعه بس، مش بشباكين.
 - **سلمى اتنادت وكارتها في النص:** منزلتش، والسحب اللي بعده اشتغل عادي.
