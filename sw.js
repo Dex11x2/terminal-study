@@ -1,6 +1,6 @@
 // بيخلّي الصفحة تفتح من غير نت: أول زيارة بتحفظ كل الملفات، وبعد كده لو فيه نت بيجيب الجديد ويحدّث المحفوظ،
 // ولو مفيش نت بيعرض آخر نسخة محفوظة.
-const CACHE = 'terminal-v450';
+const CACHE = 'terminal-v453';
 // محرك تمارين SQL (vendor/pglite، حوالي ٦ ميجا) مش بيتحفظ مع الصفحة: بيتحفظ أول ما تشغّل أول تمرين SQL، في كاش لوحده
 // مبيتمسحش مع تغيير CACHE. غيّر الاسم ده بس لما تغيّر نسخة PGlite (tools/vendor-pglite.js).
 // و React بتاع دروس React (vendor/react، حوالي ١.٢ ميجا) زيه: بيتحفظ مع أول معاينة، وغيّر اسمه لما تشغّل tools/vendor-react.js بنسخة جديدة.
@@ -13,7 +13,7 @@ const isClip = url => /\/audio\/[a-z]{2}\/(slow\/)?[0-9a-f]{8}\.mp3$/.test(url.p
 // the site's own fonts (css/look.css). Only two are named in index.html (preload); the rest are reached from the CSS alone,
 // so the list is written out here, or the page would open offline in the fallback fonts. Add a file here when you add one to fonts/.
 const FONTS = ['noto-sans-arabic-arabic-wght-normal', 'source-sans-3-latin-wght-normal', 'source-sans-3-latin-ext-wght-normal',
-  'jetbrains-mono-latin-wght-normal'].map(f => './fonts/' + f + '.woff2');
+  'jetbrains-mono-latin-wght-normal', 'alexandria-arabic-wght-normal', 'alexandria-latin-wght-normal'].map(f => './fonts/' + f + '.woff2');
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
