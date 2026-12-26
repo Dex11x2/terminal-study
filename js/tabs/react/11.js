@@ -7130,6 +7130,1074 @@ export default function App() {
           ]
         },
         {
+          cmd: "contentEditable",
+          title: "نص بيتعدّل في مكانه: contentEditable",
+          learn: R`تخلّي عنوان يتعدّل في مكانه من غير خانة، وتقرا اللي اتكتب في الوقت الصح، وتعرف إمتى الـ [[<input>]] أحسن.`,
+          out: R`عنوان تدوس عليه وتكتب، Enter تحفظه، و Esc ترجّع القديم.`,
+          pre: [{ to: "react/controlled input", why: R`[[value]] و [[onChange]]: الطريقة العادية` }, { to: "react/keyboard و focus events", why: R`[[onBlur]]، و Enter مع الياباني` }, { to: "react/reconciliation", why: R`React بتغيّر اللي اختلف بس` }],
+          desc: R`[[contentEditable]] بتخلّي أي عنصر ينكتب فيه، والمتصفح هو اللي بيغيّر الـ DOM من غير ما React تعرف. هنا هتقسم الشغل بينهم: المتصفح يكتب، وانت تقرا لما يخلص، والقديم يرجع لو غيّر رأيه.`,
+          example: R`import { useState } from 'react'
+
+export default function NoteTitle() {
+  const [title, setTitle] = useState('ملاحظة جديدة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  return (
+    <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur}>
+      {title}
+    </h3>
+  )
+}`,
+          try: R`امسح العنوان كله ودوس برّه: رجع. دلوقتي خلّي السطر [[setTitle(title)]] بدل [[e.currentTarget.textContent = title]] وكرّر. توقّع: هيرجع؟`,
+          flag: "script",
+          deep: {
+            why: R`عنوان كشف أو اسم قايمة بيتغيّر مرة في الشهر. فورم وزرار «تعديل» عشانه كتير، والناس متعودة تدوس على الاسم وتكتب.`,
+            how: R`في الـ [[<input>]] الكلام خاصية اسمها [[value]]، و React ماسكاها. هنا الكلام عناصر جوه الصفحة، والمتصفح بيغيّرها بإيده: بيزوّد نص، ويشيل، ويعمل عناصر. و React لسه فاكرة العناصر اللي هي عملتها، ومبتبصش على الصفحة تاني. فطول ما المستخدم بيكتب، الاتنين مختلفين، ولازم انت اللي تقول إمتى يتفقوا: [[onBlur]].`,
+            when: R`عنوان أو اسم قصير بيتعدّل في مكانه، وشكله لازم يفضل زي ما هو. غير كده [[<input>]] أو [[<textarea>]]. و Bold وصور جوه الكلام: مكتبة محرر.`,
+            mistakes: R`state مع كل حرف (المشكلة). عنصر من React جوه الجزء اللي بيتعدّل (قسم ٢). «ارجع للقديم» بـ [[setTitle(title)]] (قسم ٣). بتستنى [[onChange]] أو بتقرا [[value]]: الاتنين مش موجودين هنا (قسم ١).`
+          },
+          teach: R`## المشكلة: حروف بتتكتب بالعكس
+
+دوس في آخر العنوان، واكتب مسافة وبعدها [[abc]]:
+
+~~~react 130 اكتب abc في آخر العنوان App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف')
+
+  return (
+    <main>
+      <h3
+        contentEditable
+        suppressContentEditableWarning
+        onInput={e => setTitle(e.currentTarget.textContent)}
+      >
+        {title}
+      </h3>
+      <p>اتحفظ: {title}</p>
+    </main>
+  )
+}
+~~~
+
+طلعت [[cba]]، وقبل «كشف» كمان! مع كل حرف الـ state اتغيّر، فـ React كتبت النص تاني، والمتصفح رجّع المؤشر لأول السطر. فكل حرف بيدخل قبل اللي قبله.
+
+---
+
+## ١. سيب المتصفح يكتب، واقرا في الآخر
+
+~~~react 130 دوس على العنوان وعدّله، ودوس برّه App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  return (
+    <main>
+      <h3
+        contentEditable="plaintext-only"
+        suppressContentEditableWarning
+        onBlur={e => setTitle(e.currentTarget.textContent)}
+      >
+        {title}
+      </h3>
+      <p>اتحفظ: {title}</p>
+    </main>
+  )
+}
+~~~
+
+- **[[onBlur]]:** الـ state بيتغيّر مرة، بعد ما يخلص. مفيش render وهو بيكتب، فالمؤشر مكانه.
+- **[[textContent]]:** ده مش [[<input>]]. مفيش [[value]]، و [[onChange]] مبتجيش. اللي بيقول «اتكتب حرف» اسمه [[onInput]].
+- **[["plaintext-only"]]:** نص بس. مع [[contentEditable]] لوحدها، Enter بتعمل [[<div>]] جوه العنوان، واللزق بيجيب ألوانه وروابطه معاه.
+
+---
+
+## ٢. جوه الجزء اللي بيتعدّل: نص، ومفيش عناصر
+
+كلمة «مستعجل» هنا عنصر من React. امسح العنوان كله بالكيبورد، واكتب أي كلمة، وبعدها دوس الزرار:
+
+~~~react 150 امسح كل العنوان، وبعدها دوس الزرار App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning>
+        {urgent && <b>مستعجل: </b>}
+        كشف متابعة
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ error، والصفحة بتفضى
+NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+~~~
+
+المستخدم مسح الـ [[<b>]] من الصفحة، و React متعرفش. ولما جت تشيلها ملقتهاش. طلّعها برّه الجزء اللي بيتعدّل:
+
+~~~jsx
+<h3>
+  {urgent && <b>مستعجل: </b>}
+  <span contentEditable="plaintext-only" suppressContentEditableWarning>{title}</span>
+</h3>
+~~~
+
+وده اللي التحذير بيقوله. [[suppressContentEditableWarning]] بتسكّته، فمتكتبهاش غير لما اللي جوه يبقى نص واحد:
+
+~~~text التحذير
+A component is $__btcontentEditable$__bt and contains $__btchildren$__bt managed by React. It is now your
+responsibility to guarantee that none of those nodes are unexpectedly modified or duplicated.
+This is probably not intentional.
+~~~
+
+---
+
+## ٣. ترجّع القديم
+
+حد مسح العنوان وخرج، وعايز ترجّع «كشف متابعة». [[setTitle(title)]] مبتعملش حاجة: نفس القيمة، يعني مفيش render، والشاشة بتفضل فاضية. اكتب في الصفحة بإيدك:
+
+~~~jsx
+if (text === '') e.currentTarget.textContent = title
+else setTitle(text)
+~~~
+
+ده من المرات القليلة اللي بتكتب فيها في الـ DOM: المتصفح غيّره من ورا React، فانت اللي بترجّعه.
+
+---
+
+## ٤. إمتى متستخدمهاش
+
+- **خانة في فورم:** [[<input>]] أو [[<textarea>]]. فيهم [[label]] و [[required]] والإرسال، وهنا هتعمل كل ده بإيدك.
+- **عنوان ممكن يبقى [[<input>]] من غير border:** نفس الشكل، ومن غير أي قاعدة من دول.
+- **Bold وصور وروابط:** مكتبة محرر. الوثائق مسمّية Lexical.
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| نص بيتعدّل في مكانه | [[contentEditable="plaintext-only"]]، وجواه نص واحد |
+| تقرا اللي اتكتب | [[e.currentTarget.textContent]] في [[onBlur]] |
+| ترجّع القديم | [[e.currentTarget.textContent = title]] |
+| تسكّت التحذير | [[suppressContentEditableWarning]]، بعد ما اللي جوه يبقى نص بس |`,
+          lines: [
+            R`محتاجين مكان نحفظ فيه العنوان.`,
+            R`الـ component بتاع عنوان الملاحظة.`,
+            R`آخر عنوان اتحفظ، مش اللي بيتكتب دلوقتي.`,
+            R`بتتنادى لما المؤشر يخرج من العنوان.`,
+            R`اللي على الشاشة فعلًا، من غير مسافات الأطراف.`,
+            R`فاضي؟ القديم بيرجع على الشاشة بإيدنا.`,
+            R`فيه كلام؟ يتحفظ، والـ render بيكتبه.`,
+            R`قفلة [[handleBlur]].`,
+            R`من هنا شكل العنوان على الشاشة.`,
+            R`بيتكتب فيه نص بس، وبيتقري لما تخرج منه.`,
+            R`نص واحد جوه، ومفيش عناصر معاه.`,
+            R`قفلة العنوان، وهو كل اللي على الشاشة.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة الـ component كله.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** المؤشر في آخر «كشف»، وكتبت مسافة و 2، وبعدها دست برّه. اكتب السطور اللي هتتطبع بالترتيب، وبعدها شغّله في [[react-lab]]. (من قسم ١)
+
+~~~jsx src/App.jsx
+export default function App() {
+  return (
+    <main>
+      <h3
+        contentEditable="plaintext-only"
+        suppressContentEditableWarning
+        onChange={() => console.log('change')}
+        onInput={e => console.log('input', e.currentTarget.textContent)}
+        onBlur={e => console.log('blur', e.currentTarget.value, e.currentTarget.textContent)}
+      >
+        كشف
+      </h3>
+    </main>
+  )
+}
+~~~`,
+              done: R`كتبت السطور قبل ما تشغّل، وعرفت مين مجاش خالص، ومين جه بـ [[undefined]].`,
+              sol: R`~~~text الـ Console
+input كشف
+input كشف 2
+blur undefined كشف 2
+~~~
+
+- مرة [[input]] لكل دوسة: الأولى المسافة (مش باينة في آخر السطر)، والتانية 2.
+- [[change]] مجتش: [[onChange]] بتاعة الـ [[<input>]] و [[<textarea>]] و [[<select>]].
+- [[value]] بـ [[undefined]]: الـ [[<h3>]] ملوش [[value]]. الكلام في [[textContent]].
+- **الغلطة الشائعة:** تنقل كود الـ [[<input>]] زي ما هو. مفيش error: [[onChange]] ساكتة، والحفظ بـ [[undefined]].` },
+            { lvl: "تطبيق", t: R`**الزرار بيفضّي الصفحة.** امسح العنوان كله واكتب غيره، ودوس «مستعجل؟»: الصفحة فضيت. ولو عدّلت من غير ما تمسح، «مستعجل:» بتتحفظ جوه العنوان. صلّح الاتنين. (من قسم ٢)`,
+              done: R`غيّرت العنوان ودست الزرار مرتين: «مستعجل:» راحت وجت، والعنوان الجديد مكانه. و «اتحفظ» فيها العنوان بس.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3
+        contentEditable="plaintext-only"
+        suppressContentEditableWarning
+        onBlur={e => setTitle(e.currentTarget.textContent)}
+      >
+        {urgent && <b>مستعجل: </b>}
+        {title}
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`العنوان اتكتب من الأول، والزرار بيشيل «مستعجل:» من غير أخطاء`, run: R`const box = () => $('[contenteditable]'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), head = () => text('h3').trim(), edit = async t => { box().focus(); box().textContent = t; box().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(15); box().blur(); await wait(25) }, flip = () => click($('button')); await edit('استشارة'); await flip(); return errors().length === 0 && head() === 'استشارة' && saved() === 'استشارة'` },
+                  { say: R`«مستعجل:» مبتدخلش في اللي اتحفظ`, run: R`const box = () => $('[contenteditable]'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), head = () => text('h3').trim(), edit = async t => { box().focus(); box().textContent = t; box().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(15); box().blur(); await wait(25) }, flip = () => click($('button')); const a = box().textContent; await edit(a + ' تانية'); return saved() === 'كشف متابعة تانية' && head().startsWith('مستعجل:')` },
+                  { say: R`الزرار مرتين: راحت ورجعت، قدام العنوان`, run: R`const box = () => $('[contenteditable]'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), head = () => text('h3').trim(), edit = async t => { box().focus(); box().textContent = t; box().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(15); box().blur(); await wait(25) }, flip = () => click($('button')); await edit('استشارة'); await flip(); await flip(); return head() === 'مستعجل: استشارة' && $$('h3 b').length === 1` },
+                  { say: R`نص بس، ومن غير تحذير`, run: R`const box = () => $('[contenteditable]'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), head = () => text('h3').trim(), edit = async t => { box().focus(); box().textContent = t; box().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(15); box().blur(); await wait(25) }, flip = () => click($('button')); return box().getAttribute('contenteditable') === 'plaintext-only' && !logs().some(l => l.includes('contentEditable')) && (await edit('جديد'), saved() === 'جديد')` }
+                ],
+                bad: [
+                  { why: "شال الكلمة من اللي بيتحفظ، والـ [[<b>]] لسه جوه: الصفحة لسه بتفضى", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3
+        contentEditable="plaintext-only"
+        suppressContentEditableWarning
+        onBlur={e => setTitle(e.currentTarget.textContent.replace('مستعجل: ', ''))}
+      >
+        {urgent && <b>مستعجل: </b>}
+        {title}
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "الـ [[contentEditable]] فضلت على الـ [[<h3>]] كمان", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning>
+        {urgent && <b>مستعجل: </b>}
+        <span
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          onBlur={e => setTitle(e.currentTarget.textContent)}
+        >
+          {title}
+        </span>
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "شال الكلمة خالص عشان يريّح دماغه", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3>
+        <span
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          onBlur={e => setTitle(e.currentTarget.textContent)}
+        >
+          {title}
+        </span>
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "الكلمة بقت جزء من النص اللي بيتعدّل", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3>
+        <span
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          onBlur={e => setTitle(e.currentTarget.textContent)}
+        >
+          {urgent ? 'مستعجل: ' + title : title}
+        </span>
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3>
+        <b hidden={!urgent}>{urgent ? 'مستعجل: ' : ''}</b>
+        <span
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          onBlur={e => setTitle(e.currentTarget.textContent)}
+        >
+          {title}
+        </span>
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3>
+        {urgent && <b>مستعجل: </b>}
+        <span
+          key="title"
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          onBlur={e => setTitle(e.currentTarget.innerText)}
+        >
+          {title}
+        </span>
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+  const [urgent, setUrgent] = useState(true)
+
+  return (
+    <main>
+      <h3>
+        {urgent && <b>مستعجل: </b>}
+        <span
+          contentEditable="plaintext-only"
+          suppressContentEditableWarning
+          onBlur={e => setTitle(e.currentTarget.textContent)}
+        >
+          {title}
+        </span>
+      </h3>
+      <button onClick={() => setUrgent(!urgent)}>مستعجل؟</button>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}
+~~~
+
+- الـ [[<b>]] بقت برّه الـ [[<span>]] اللي بيتعدّل. المستخدم مش هيوصل لها، فـ React بتلاقيها مكانها.
+- و [[textContent]] بقت العنوان بس، فمفيش كلمة زيادة بتتحفظ.
+- **الغلطة الشائعة:** تشيل الكلمة بـ [[replace]] وتسيب الـ [[<b>]] جوه. الحفظ بقى سليم، والصفحة لسه بتفضى أول ما حد يمسح الكلمة بإيده.` },
+            { lvl: "تطبيق", t: R`**قايمة ملاحظات بتتعدّل في مكانها.** الكود منقول من [[<input>]]، والتعديل مبيوصلش للسطر اللي تحت. خلّي كل ملاحظة تتحفظ لما تخرج منها، واللي تتفضّى تتشال. (من قسم ١)`,
+              done: R`عدّلت «أشعة»، وخرجت: السطر اللي تحت اتغيّر، والباقي زي ما هو. مسحت «تحليل دم» كلها وخرجت: اتشالت من المكانين.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleChange(e, note) {
+    const text = e.target.value
+    setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onChange={e => handleChange(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`تعديل التانية بيتحفظ لما تخرج، مش وانت بتكتب`, run: R`const li = i => $$('li')[i], saved = () => text('#saved').trim(), put = async (i, t) => { li(i).focus(); li(i).textContent = t; li(i).dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }, out = async i => { li(i).blur(); await wait(25) }; await put(1, 'أشعة صدر'); const a = saved() === 'تحليل دم، أشعة، متابعة بعد أسبوع'; await out(1); return a && saved() === 'تحليل دم، أشعة صدر، متابعة بعد أسبوع'` },
+                  { say: R`ملاحظتين ورا بعض: الاتنين موجودين`, run: R`const li = i => $$('li')[i], saved = () => text('#saved').trim(), put = async (i, t) => { li(i).focus(); li(i).textContent = t; li(i).dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }, out = async i => { li(i).blur(); await wait(25) }; await put(0, 'تحليل سكر'); await out(0); await put(2, 'متابعة بكرة'); await out(2); return saved() === 'تحليل سكر، أشعة، متابعة بكرة' && li(0).textContent === 'تحليل سكر'` },
+                  { say: R`اللي اتفضّت (أو مسافات) اتشالت، والباقي سليم`, run: R`const li = i => $$('li')[i], saved = () => text('#saved').trim(), put = async (i, t) => { li(i).focus(); li(i).textContent = t; li(i).dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }, out = async i => { li(i).blur(); await wait(25) }; await put(0, ' '); await out(0); return $$('li').length === 2 && saved() === 'أشعة، متابعة بعد أسبوع' && li(0).textContent === 'أشعة' && errors().length === 0` },
+                  { say: R`بعد المسح، التعديل بيروح للملاحظة الصح`, run: R`const li = i => $$('li')[i], saved = () => text('#saved').trim(), put = async (i, t) => { li(i).focus(); li(i).textContent = t; li(i).dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }, out = async i => { li(i).blur(); await wait(25) }; await put(0, ''); await out(0); await put(0, 'أشعة صدر'); await out(0); return saved() === 'أشعة صدر، متابعة بعد أسبوع'` }
+                ],
+                bad: [
+                  { why: "لسه [[value]]: [[undefined]]، والملاحظة اختفت من السطر", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.value ?? ''
+    if (text === '') setNotes(notes.filter(n => n.id !== note.id))
+    else setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onBlur={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}` },
+                  { why: "لسه [[onChange]]: مبتجيش هنا خالص", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') setNotes(notes.filter(n => n.id !== note.id))
+    else setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onChange={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}` },
+                  { why: "[[onInput]]: بيحفظ مع كل حرف، والمؤشر بينط", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') setNotes(notes.filter(n => n.id !== note.id))
+    else setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onInput={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}` },
+                  { why: "الفاضية فضلت سطر فاضي", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent.trim()
+    setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onBlur={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}` },
+                  { why: "نسي [[trim]]: ملاحظة كلها مسافات فضلت", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent
+    if (text === '') setNotes(notes.filter(n => n.id !== note.id))
+    else setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onBlur={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === note.text) return
+    if (text === '') setNotes(notes.filter(n => n.id !== note.id))
+    else setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onBlur={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent.trim()
+    setNotes(all => all.map(n => (n.id === note.id ? { ...n, text } : n)).filter(n => n.text !== ''))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onBlur={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [notes, setNotes] = useState([
+    { id: 1, text: 'تحليل دم' },
+    { id: 2, text: 'أشعة' },
+    { id: 3, text: 'متابعة بعد أسبوع' },
+  ])
+
+  function handleBlur(e, note) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') setNotes(notes.filter(n => n.id !== note.id))
+    else setNotes(notes.map(n => (n.id === note.id ? { ...n, text } : n)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {notes.map(note => (
+          <li
+            key={note.id}
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            onBlur={e => handleBlur(e, note)}
+          >
+            {note.text}
+          </li>
+        ))}
+      </ul>
+      <p id="saved">{notes.map(n => n.text).join('، ')}</p>
+    </main>
+  )
+}
+~~~
+
+- اتغيّر حاجتين: الحدث بقى [[onBlur]]، والقراية بقت [[textContent]].
+- المسح هنا أمان: React بتشيل الـ [[<li>]] نفسها، ودي هي اللي عملتها ولسه مكانها. اللي بيكسر هو عنصر React **جوه** الجزء اللي بيتعدّل.
+- **الغلطة الشائعة:** [[onInput]] بدل [[onChange]]. السطر اللي تحت بيتحدّث، وبتفتكر إنها اتحلّت، والحروف بتتعكس.` },
+            { lvl: "تحدي", t: R`**العنوان اللي حروفه بتتعكس.** اكتب حرفين ورا بعض في العنوان وشوف بيروحوا فين. صلّحه، وخلّي Enter تحفظ، و Esc ترجّع القديم، والفاضي ميتحفظش. (من أقسام ١ و ٣، و Enter مع الياباني من درس «keyboard و focus events»)`,
+              done: R`كتبت كلمة: مكانها. Enter: اتحفظت من غير سطر جديد. Esc: رجع القديم على الشاشة وفي «اتحفظ». ومسحت كله وخرجت: رجع القديم. والتحذير اختفى.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  return (
+    <main>
+      <h3 contentEditable onInput={e => setTitle(e.currentTarget.textContent)}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`وانت بتكتب مفيش حفظ، ولما تخرج بيتحفظ`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async (k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('كشف جديد'); const a = saved() === 'كشف متابعة'; await out(); return a && saved() === 'كشف جديد' && h().textContent === 'كشف جديد'` },
+                  { say: R`Enter بتحفظ وبتخرج، ومن غير سطر جديد`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async (k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('استشارة'); const p = await key('Enter'); return p && saved() === 'استشارة' && document.activeElement !== h()` },
+                  { say: R`Enter اللي بتختار اقتراح ياباني: مبتخرجش، لا أثناء التركيب ولا بعده بلحظة`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async (k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('二'); const p = await key('Enter', { isComposing: true, keyCode: 229 }), q = await key('Enter', { keyCode: 229 }); const a = !p && !q && saved() === 'كشف متابعة'; await key('Enter', { keyCode: 13 }); return a && saved() === '二'` },
+                  { say: R`Esc بترجّع القديم على الشاشة، ومبتحفظش`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async (k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('غلط'); await key('Escape'); await out(); const a = h().textContent === 'كشف متابعة' && saved() === 'كشف متابعة'; await put('تاني'); await out(); return a && saved() === 'تاني'` },
+                  { say: R`الفاضي (أو مسافات) بيرجّع القديم`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async (k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('  '); await out(); const a = h().textContent === 'كشف متابعة' && saved() === 'كشف متابعة'; await put('تاني'); await out(); return a && saved() === 'تاني'` },
+                  { say: R`نص بس، ومن غير تحذير`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async (k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; return h().getAttribute('contenteditable') === 'plaintext-only' && errors().length === 0 && !logs().some(l => l.includes('contentEditable'))` }
+                ],
+                bad: [
+                  { why: "Esc خرجت من غير ما ترجّع النص، فالخروج حفظه", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "الفاضي: ساب الـ state، والشاشة فضلت فاضية", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text !== '') setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "[[setTitle(title)]] عشان يرجّع: نفس القيمة، فـ React معملتش حاجة", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') setTitle(title)
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "Enter من غير [[preventDefault]]: سطر جديد في العنوان", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "[[isComposing]] لوحدها: التركيب خلص قبل الـ Enter بلحظة، والعنوان اتحفظ ناقص", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "لسه بيحفظ مع كل حرف", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onInput={e => setTitle(e.currentTarget.textContent)} onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "[[contentEditable]] من غير [[\"plaintext-only\"]]", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = ''
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') {
+      e.currentTarget.textContent = title
+      return
+    }
+    setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}
+~~~
+
+- الكتابة غيّرت الـ DOM، و React مش عارفة. لو الـ state متغيّرش، هي شايفة إن مفيش حاجة تتعمل، فالشاشة بتفضل على اللي اتكتب. عشان كده الرجوع بـ [[textContent]] بإيدك.
+- Esc بترجّع النص **قبل** [[blur()]]، لأن [[blur()]] بتنادي [[handleBlur]] على طول.
+- **الغلطة الشائعة:** [[setTitle(title)]] عشان «ترجّع القديم». نفس القيمة، يعني مفيش render.
+- عنوان في [[<input>]] مكانش هيحتاج ولا سطر من دول.` }
+          ],
+          sol: R`لأ، بيفضل فاضي. [[setTitle(title)]] نفس القيمة اللي في الـ state، فـ React شايفة إن مفيش حاجة اتغيّرت ومبتكتبش في الصفحة. هي متعرفش إن المستخدم مسح.`,
+          ref: [
+            { t: "react.dev: contentEditable و suppressContentEditableWarning", url: "https://react.dev/reference/react-dom/components/common#common-props" },
+            { t: "MDN: contenteditable", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable" },
+            { t: "Lexical", url: "https://lexical.dev/docs/intro" }
+          ]
+        },
+        {
           cmd: "img",
           title: "الصور في React: التحميل والخطأ والأولوية",
           learn: R`تعمل صورة ليها بديل لو وقعت، من غير ما تقع في لفّة طلبات، وتحجز مكانها قبل ما توصل، وتأجّل الصور اللي تحت.`,
