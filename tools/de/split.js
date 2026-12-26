@@ -1,5 +1,5 @@
 // Cuts long recordings (each one a run of lines read in the order of an export) into one mp3 per line, with the local ffmpeg.
-//   node tools/de/split.js <export.json> <recordings-dir> <out-dir>
+//   node tools/de/split.js <export.json> <recordings-dir> <out-dir> [--lang en]
 // The recordings are 1.*, 2.*, … (normal) and 1ء.*, 2ء.*, … (slow, «ء» from بطيء). It needs what whisper heard in them,
 // word by word with times: <out>/words-normal.json and words-slow.json, written by tools/de/split.py (Docker, de-tools).
 //  1. the heard words are lined up with the export's words by a fuzzy alignment (whisper mishears a lone word: «Kirsche» →
@@ -12,6 +12,7 @@
 //     ratio). Measured on the recordings that have both it lands about a second off, so it is off by default;
 //  5. <out>/fix.json sets a clip by hand, {"slow": {"0342": ["11ء.mpeg", 27.63, 29.77]}}, after reading the heard words and
 //     the pauses around it (whisper heard «die Heizung» + «Die Heizung ist kaputt.» as one line). It survives a rerun.
+// An export made with --parts (rows carry «part»): recording N is cut against part N's lines only.
 // Output: <out>/normal/<hash>.mp3, <out>/slow/<hash>.mp3, and <kind>-report.tsv: each clip, its recording and time, how many of
 // its words were heard, and the words heard inside the clip (a word cut in half or a line that slid shows up there).
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -21,6 +22,28 @@ const rows = JSON.parse(fs.readFileSync(exportJson, 'utf8'));
 const RATE = 16000;
 
 const toks = s => (s.toLowerCase().match(/[a-zäöüß0-9]+/g) || []);
+// --lang en: whisper writes numbers as digits («24», «07700900615», «31st»), the list writes them as words («twenty-four»,
+// «oh seven seven double oh…», «thirty-first»): a heard number becomes the words it was read as before the lining up
+const EN = process.argv.includes('--lang') && process.argv[process.argv.indexOf('--lang') + 1] === 'en';
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const ORD = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+const under100 = n => n < 20 ? [ONES[n]] : [TENS[Math.floor(n / 10)], ...(n % 10 ? [ONES[n % 10]] : [])];
+const under1000 = n => n < 100 ? under100(n) : [ONES[Math.floor(n / 100)], 'hundred', ...(n % 100 ? ['and', ...under100(n % 100)] : [])];
+const numWords = n => n < 1000 ? under1000(n) : n < 1e6 ? [...under1000(Math.floor(n / 1000)), 'thousand', ...(n % 1000 ? (n % 1000 < 100 ? ['and'] : []).concat(under1000(n % 1000)) : [])] : [String(n)];
+function enDigits(t) {
+  const ord = t.match(/^(\d+)(st|nd|rd|th)$/);
+  if (ord) { const w = numWords(+ord[1]), last = w.pop(); return [...w, ORD[last] || (last.endsWith('y') ? last.slice(0, -1) + 'ieth' : last + 'th')]; }
+  const plural = t.match(/^(\d+)s$/); // «100s» = hundreds
+  if (plural) { const w = numWords(+plural[1]), last = w.pop(); return [...w, last.endsWith('y') ? last.slice(0, -1) + 'ies' : last + 's']; }
+  if (!/^\d+$/.test(t)) return [t];
+  // a phone or order number is read digit by digit, a pair of the same digit as «double»
+  if (t.length >= 5 || (t.length > 1 && t[0] === '0')) return t.replace(/(\d)\1|\d/g, (m, d) => ' ' + (d ? 'double ' : '') + (m[0] === '0' ? 'oh' : ONES[m[0]])).trim().split(' ');
+  const n = +t;
+  if (t.length === 4 && n >= 1100 && n < 2100 && n % 100) return n >= 2000 && n < 2010 ? numWords(n) : [...under100(Math.floor(n / 100)), ...(n % 100 < 10 ? ['oh', ONES[n % 100]] : under100(n % 100))];
+  return numWords(n);
+}
+const heardToks = w => EN ? toks(w).flatMap(enDigits) : toks(w);
 function lev(a, b) {
   const d = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i;
@@ -87,19 +110,33 @@ const recs = kind => fs.readdirSync(recDir).filter(f => (kind === 'slow' ? /^\d+
 const audioCache = {};
 const load = f => audioCache[f] || (audioCache[f] = (() => { const a = pcm(path.join(recDir, f)), db = frames(a); return { a, db, ps: pauses(db), dur: a.length / RATE }; })());
 
+// an export made with --parts names the part of every line, and recording N is part N: each recording is lined up with its own
+// part's lines only. One alignment over the whole list costs (heard words × list words) cells: fine for 500 lines, gigabytes for 4000.
+const byPart = rows.every(r => r.part);
+function alignByPart(words, want, files) {
+  const pairs = [];
+  for (const f of files) {
+    const part = parseInt(f), wi = [], wj = [];
+    words.forEach((w, i) => { if (w[1] === f) wi.push(i); });
+    want.forEach((w, j) => { if (rows[w[1]].part === part) wj.push(j); });
+    if (!wj.length) { console.log(`${f}: the list has no part ${part}`); continue; }
+    for (const [a, b, x] of align(wi.map(i => words[i][0]), wj.map(j => want[j][0]))) pairs.push([wi[a], wj[b], x]);
+  }
+  return pairs;
+}
 // whisper's words → each line's [recording, first word time, last word time], recording by recording
 function spansFromWords(kind) {
   const wp = path.join(out, `words-${kind}.json`), cache = fs.existsSync(wp) ? JSON.parse(fs.readFileSync(wp, 'utf8')) : {};
   const files = recs(kind).filter(f => cache[f + ':' + fs.statSync(path.join(recDir, f)).size]);
   const words = [];
-  files.forEach(f => { for (const [w, s, e] of cache[f + ':' + fs.statSync(path.join(recDir, f)).size]) for (const t of toks(w)) words.push([t, f, s, e]); });
+  files.forEach(f => { for (const [w, s, e] of cache[f + ':' + fs.statSync(path.join(recDir, f)).size]) for (const t of heardToks(w)) words.push([t, f, s, e]); });
   // whisper sometimes writes one word as two («Lerntreff» → «Lern treff»): join two heard tokens that make an expected one
   const expected = new Set(rows.flatMap(r => toks(r.tts_text)));
   for (let i = 0; i + 1 < words.length; i++) if (!expected.has(words[i][0]) && expected.has(words[i][0] + words[i + 1][0]) && words[i][1] === words[i + 1][1]) { words[i] = [words[i][0] + words[i + 1][0], words[i][1], words[i][2], words[i + 1][3]]; words.splice(i + 1, 1); }
   const want = []; rows.forEach((r, ri) => toks(r.tts_text).forEach(t => want.push([t, ri])));
   const span = new Map(), good = new Map(), total = new Map();
   for (const [, ri] of want) total.set(ri, (total.get(ri) || 0) + 1);
-  for (const [a, b, x] of align(words.map(w => w[0]), want.map(w => w[0]))) {
+  for (const [a, b, x] of byPart ? alignByPart(words, want, files) : align(words.map(w => w[0]), want.map(w => w[0]))) {
     if (x < 0.5) continue;
     const [, f, s, e] = words[a], ri = want[b][1];
     good.set(ri, (good.get(ri) || 0) + 1);
@@ -129,9 +166,9 @@ function clipTimes(span) {
 }
 // a slow recording without whisper's words: its lines are its normal twin's lines; pick the pauses (DP) whose clip lengths best
 // match the normal clip lengths times the slow/normal ratio
-function cutFromTwin(slowFile, lines, normalLens) {
-  const A = load(slowFile);
-  const lead = A.ps.length && A.ps[0][0] < 0.05 ? A.ps[0][1] : 0, tail = A.ps.length && A.ps[A.ps.length - 1][1] > A.dur - 0.05 ? A.ps[A.ps.length - 1][0] : A.dur;
+function cutFromTwin(slowFile, lines, normalLens, from = null, to = null) {
+  const A = load(slowFile), inside = from !== null;
+  const lead = inside ? from : A.ps.length && A.ps[0][0] < 0.05 ? A.ps[0][1] : 0, tail = inside ? to : A.ps.length && A.ps[A.ps.length - 1][1] > A.dur - 0.05 ? A.ps[A.ps.length - 1][0] : A.dur;
   const cand = A.ps.filter(p => p[0] > lead + 0.05 && p[1] < tail - 0.05).map(p => (p[0] + p[1]) / 2);
   const ratio = (tail - lead) / normalLens.reduce((x, y) => x + y, 0), K = lines.length;
   const pts = [lead, ...cand, tail], P = pts.length;
@@ -144,7 +181,7 @@ function cutFromTwin(slowFile, lines, normalLens) {
   }
   const cuts = [P - 1]; for (let k = K, j = P - 1; k > 0; k--) { j = F[k][j]; cuts.push(j); }
   cuts.reverse();
-  return lines.map((ri, k) => [ri, slowFile, Math.max(0, pts[cuts[k]] - (k === 0 ? 0.3 : 0)), Math.min(A.dur, pts[cuts[k + 1]] + (k === K - 1 ? 0.4 : 0))]);
+  return lines.map((ri, k) => [ri, slowFile, Math.max(0, pts[cuts[k]] - (k === 0 && !inside ? 0.3 : 0)), Math.min(A.dur, pts[cuts[k + 1]] + (k === K - 1 && !inside ? 0.4 : 0))]);
 }
 
 function writeClip(kind, ri, f, start, end) {
@@ -171,6 +208,29 @@ for (const [f, lines] of nRec) {
   else if (process.argv.includes('--twin')) for (const [ri, , s, e] of tw) slow.set(ri, [sf, s, e, 'twin']);
 }
 if (diffs.length) { diffs.sort((a, b) => a - b); console.log(`twin cuts vs whisper cuts on ${diffs.length} slow clips: median ${diffs[diffs.length >> 1].toFixed(2)} s, ${diffs.filter(d => d > 0.4).length} over 0.4 s`); }
+
+// a run of slow lines whisper lost (missing, under 0.3 s, or far longer or shorter than its normal twin × the slow/normal ratio)
+// is cut from the pauses between the good lines around it, with the normal twins' lengths: whisper drops whole stretches of a slow
+// recording (a list of single words with long pauses), and the twin's lengths place the cuts in the right pauses
+if (byPart) {
+  const ratio = (() => { const r = []; for (const [ri, [, s, e]] of slow) if (normal.has(ri)) r.push((e - s) / (normal.get(ri)[2] - normal.get(ri)[1])); r.sort((a, b) => a - b); return r[r.length >> 1] || 1.4; })();
+  const bad = ri => { const c = slow.get(ri), n = normal.get(ri); if (!n) return false; if (!c) return true; const d = c[2] - c[1], x = (n[2] - n[1]) * ratio; return d < 0.3 || d > 2.2 * x + 1 || d < 0.4 * x; };
+  let filled = 0;
+  for (const f of recs('slow')) {
+    const part = parseInt(f), lines = rows.map((r, i) => i).filter(i => rows[i].part === part);
+    for (let k = 0; k < lines.length; k++) {
+      if (!bad(lines[k])) continue;
+      let e = k; while (e + 1 < lines.length && bad(lines[e + 1])) e++;
+      const run = lines.slice(k, e + 1), p = k ? slow.get(lines[k - 1]) : null, q = e + 1 < lines.length ? slow.get(lines[e + 1]) : null;
+      const from = p && p[0] === f ? p[2] : 0, to = q && q[0] === f ? q[1] : load(f).dur;
+      const tw = run.every(ri => normal.has(ri)) && to - from > 0.3 * run.length ? cutFromTwin(f, run, run.map(ri => normal.get(ri)[2] - normal.get(ri)[1]), from, to) : null;
+      if (tw) { for (const [ri, sf, s0, e0] of tw) slow.set(ri, [sf, s0, e0, 'twin']); filled += run.length; }
+      else console.log(`${f}: ${run.length} lines (${rows[run[0]].num}…) could not be cut from their twins`);
+      k = e;
+    }
+  }
+  console.log(`slow: ${filled} lines cut from their normal twins (slow/normal ratio ${ratio.toFixed(2)})`);
+}
 
 // <out>/fix.json: clips set by hand after looking at the words and the pauses, {"slow": {"0342": ["11ء.mpeg", 27.63, 29.77]}}
 const FIX = fs.existsSync(path.join(out, 'fix.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'fix.json'), 'utf8')) : {};

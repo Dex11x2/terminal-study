@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Wie sagt man das auf Deutsch?", "dea1/Hallo! Guten Tag!"],
       n: R`هذه الوحدة عن **كيف** تتعلّم، لا عن **ماذا** تتعلّم فقط. هنا تعرض على زميل أن تتخاطبا بـ [[du]] وتردّ حين يعرضه عليك أحد، وتصحّح اسمك عند الموظف، وتقول هل هذا الأمر عادي في بلدك أم لا، وتوافق على حل أو ترفضه بأدب. وفي الدورة تطلب من أحد أن يصحّح لك، وتسأل عن كتب وتمارين إضافية، وتفهم شرح المعلّم وإعلانات الدورة والامتحان، وتسأل عن الأوراق بلغتك. ثم طرق تتعلّم بها وحدك: قاموسك الشخصي، وبطاقات العبارات، والنقل باليد، والمدقق الإملائي، ورسم القاعدة واكتشافها بنفسك، وجمل الحفظ، والتوقّع قبل الاستماع، والتمسّك بالكلمات التي تعرفها، والفهم من شكل النص. وتنتهي الوحدة بتدريب Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 في موضوع الدورة والتعلّم.`,
       goal: [R`تعرض التخاطب بـ [[du]] ([[Wollen wir uns duzen?]]) وتردّ على العرض، وتطلب من الموظف أن يناديك باسمك الصحيح ([[Mein Nachname ist …]])`, R`تقول هل هذا الأمر عادي في بلدك أم لا ([[Das ist in meinem Land nicht normal.]])، وتقترح حلًا وتوافق أو ترفض مع ذكر السبب`, R`تطلب التصحيح ومواد إضافية في الدورة، وتفهم شرح المعلّم البسيط وإعلانات الدورة والامتحان`, R`تسأل عن الأوراق بلغة أخرى، وتقول إن شخصًا سيترجم لك ([[Meine Tochter übersetzt für mich.]])`, R`تنقل إلى شخص آخر معنى لافتة أو موعد أو سعر بالعربية أو الألمانية (Mediation)، وتساعد صديقك، وتهدّئ موقفًا صعبًا`, R`تتعلّم وحدك بـ ٩ طرق: قاموس شخصي، وبطاقات عبارات، ونقل باليد، ومدقق إملائي، ورسم القاعدة، واكتشافها، وجمل حفظ، وحركة، وتمارين لزملائك`, R`تفهم أكثر حين تستمع وتقرأ: تتوقّع، وتتمسّك بالجزر، وتأخذ الفكرة العامة من فيديو، وتستخدم شكل النص وكلمات الربط`, R`تحل Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 في موضوع الدورة`],
-      time: "نحو ٨ ساعات",
+      time: "نحو ٩ ساعات",
       projects: [
         { lvl: 'صغير', t: R`قاموسك الشخصي`, what: R`اختر ٣ نصوص قرأتها في هذه الدورة (مثلًا المنتدى في درس الهوايات، والإعلانات في درس التلفاز، وإعلانات الدورة في هذه الوحدة). استخرج من كل نص ٥ كلمات **تحتاج إليها في حياتك**، واكتبها في جدول: الكلمة، والأداة والجمع، وجملة من النص، والمعنى. وبعد يومين غطِّ عمود المعنى وانظر كم كلمة تتذكّر.`,
           done: R`١٥ كلمة في جدول من ٤ أعمدة، والأسماء بأداتها وجمعها، وكل جملة منقولة من النص نقلًا صحيحًا، ونتيجة المراجعة بعد يومين مكتوبة (كم تتذكّر من ١٥)`,
@@ -597,7 +597,7 @@ Gibt es hier ein [Sprachcafé]? Ich möchte mit Leuten sprechen. || هل يوج�
 والرد: [[Ja, das ist klar.]] أو [[Nein, das verstehe ich nicht. Können Sie noch ein Beispiel geben?]]
 
 ~~~hear
-f: Passen Sie auf: Im Deutschen steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei. || انتبهوا: في الألمانية يكون الفعل دائمًا في الموضع الثاني. مثلًا: Am Montag gehe ich ins Kino (يوم الاثنين أذهب إلى السينما). «gehe» في الموضع الثاني.
+f: Passen Sie auf: Im Aussagesatz steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei. || انتبهوا: في الجملة الخبرية يكون الفعل دائمًا في الموضع الثاني. مثلًا: Am Montag gehe ich ins Kino (يوم الاثنين أذهب إلى السينما). «gehe» في الموضع الثاني.
 ? Wo steht das Verb? || أين يكون الفعل؟
 - auf Position eins || في الموضع الأول
 - auf Position zwei * || في الموضع الثاني
@@ -1465,7 +1465,7 @@ f: Dort arbeitet sie in einem Krankenhaus.
 ~~~de Sara=f Karim=m Mitarbeiter=m
 Sara: Karim, was steht da auf dem Schild? || يا كريم، ماذا كُتب على هذه اللافتة؟
 Karim: Moment: Der Zug nach Köln fährt heute nicht von Gleis drei, sondern von Gleis sieben! || لحظة: قطار كولونيا لا يغادر اليوم من الرصيف ٣، بل من الرصيف ٧!
-Sara: Gut, dass du gefragt hast! Kannst du mir das aufschreiben? || جيد أنك سألت! هل يمكنك أن تكتبه لي؟
+Sara: Gut, dass du das lesen kannst! Kannst du mir das aufschreiben? || جيد أنك تستطيع قراءة هذا! هل يمكنك أن تكتبه لي؟
 Karim: Klar. Und ich frage noch den Mitarbeiter nach dem Ticket. || طبعًا. وسأسأل الموظف أيضًا عن التذكرة.
 Karim: Entschuldigung! Meine Freundin versteht noch kein Deutsch. Kann sie dieses Ticket nehmen? || عفوًا! صديقتي لا تفهم الألمانية بعد. هل يمكنها أن تستخدم هذه التذكرة؟
 Mitarbeiter: Ja, das Ticket ist heute gültig. Herzlich willkommen in Deutschland! || نعم، التذكرة صالحة اليوم. أهلًا وسهلًا بكم في ألمانيا!
@@ -1634,7 +1634,7 @@ spannend | مشوّق | Der Film ist sehr spannend. | الفيلم مشوّق ج
 
 ~~~words من جمل الدرس
 das Zentrum | وسط المدينة (المركز) | m: Mein Hotel ist im Zentrum, direkt am Hafen. | فندقي في وسط المدينة، على الميناء مباشرةً.
-aufschreiben | يكتب (حتى لا يُنسى) | Gut, dass du gefragt hast! Kannst du mir das aufschreiben? | جيد أنك سألت! هل يمكنك أن تكتبه لي؟
+aufschreiben | يكتب (حتى لا يُنسى) | Gut, dass du das lesen kannst! Kannst du mir das aufschreiben? | جيد أنك تستطيع قراءة هذا! هل يمكنك أن تكتبه لي؟
 ~~~
 
 ## تكلّم بصوتك
@@ -1726,6 +1726,322 @@ Sorry, Entschuldigung! Passport? Ticket? Problem! Hilfe, bitte! || آسف، عف
             { t: "Rahmencurriculum für Integrationskurse: A 4.2 (Nachfragen, um Unterstützung bitten) (ص ٣٥)، و C 2 (Umgang mit Konflikten) (ص ٤٩–٥٠)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: übersetzen", url: "https://www.dwds.de/wb/%C3%BCbersetzen" },
             { t: "DWDS: Situation", url: "https://www.dwds.de/wb/Situation" },
+          ],
+        },
+        {
+          cmd: "Echtes Gespräch: Moment mal, wie heißt das noch?",
+          title: "محادثة حقيقية: نسيتَ الكلمة؟ اكسب وقتًا، وصفها، واطلب التصحيح",
+          pre: ["dea1/Können Sie mich bitte korrigieren?", "dea1/Wie sagt man das auf Deutsch?"],
+          desc: R`في هذه الوحدة طلبت التصحيح من المعلّمة، وتعرف من قبل كيف تطلب كلامًا أبطأ. لكن ماذا تفعل **في منتصف الجملة** حين تهرب منك الكلمة؟ أكثر المتعلمين يسكتون أو ينتقلون إلى الإنجليزية. هنا تتعلم من عمر ثلاث حيل: تكسب ثانيتين بكلمة صغيرة، وتصف الشيء بدل اسمه، وتسأل هل قلتها صحيحة.
+
+الجمل الأهم: [[Moment mal …]] و [[Wie heißt das noch?]] و [[Ist das so richtig?]]`,
+          teach: R`## الموقف
+
+عمر خبز كعكة وأحضرها إلى المكتب. ليا تسأله عنها، لكن الكلمة التي يحتاج إليها تهرب منه، ثم يقولها بحرف خطأ فتصير شيئًا آخر تمامًا. بعد الدرس ستستطيع أن تُكمل كلامك حتى لو نقصتك كلمة، وأن تجعل من تكلّمه يساعدك دون أن يتوقف الحديث.
+
+## المحادثة: ما نوع هذه الكعكة؟
+
+استمع وانتبه: ماذا يقول عمر حين لا يجد الكلمة؟
+
+~~~de Lea=f Omar=m Im Büro
+Lea: Guten Morgen, Omar! Was hast du denn da in der Tasche? || صباح الخير يا عمر! ماذا عندك في الحقيبة؟
+Omar: Moment mal … Kannst du das bitte noch einmal langsam sagen? || لحظة … هل يمكنك أن تقولي ذلك مرة أخرى ببطء من فضلك؟
+Lea: Natürlich! Was hast du da? || طبعًا! ماذا عندك هنا؟
+Omar: Einen Kuchen! Ich habe ihn gestern gebacken. || كعكة! خبزتها أمس.
+Lea: Toll! Und was für ein Kuchen ist das? || رائع! وما نوع هذه الكعكة؟
+Omar: Also, das ist ein … wie heißt das noch? … ein Kirchenkuchen! || إنها … ما اسم ذلك؟ … كعكة كنائس!
+Lea: Ein Kirchenkuchen? Ist da eine Kirche drin? || كعكة كنائس؟ هل فيها كنيسة؟
+Omar: Eine Kirche? Nein! Das ist Obst. Es ist klein, rund und rot. || كنيسة؟ لا! إنها فاكهة. صغيرة ومستديرة وحمراء.
+Lea: Ach so, Kirschen! Das ist ein Kirschkuchen! || آه، كرز! إنها كعكة كرز!
+Omar: Kirschkuchen. Ist das so richtig? || Kirschkuchen. هل هذا صحيح هكذا؟
+Lea: Ja, perfekt! In die Kirche geht man, und Kirschen isst man. || نعم، ممتاز! إلى الكنيسة نذهب، والكرز نأكله.
+Omar: Danke! Bitte korrigiere mich immer! || شكرًا! صحّحي لي دائمًا من فضلك!
+Lea: Gern! || بكل سرور!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Omar kennt das Wort nicht. Was macht er? || نسي عمر اسم الفاكهة. ماذا فعل؟
+- Er sagt nichts mehr.
+- Er spricht Englisch.
+- Er beschreibt das Obst: klein, rund und rot. *
+> ثلاث صفات سهلة كانت كافية، وليا وجدت الكلمة له.
+? Kirche oder Kirsche? Das ist ein Haus: die ___ || أيّ كلمة هي المبنى؟
+- Kirsche
+- Kirche *
+> [[Kirche]] بصوت [[ch]] الناعم (مثل [[ich]]) = كنيسة. و [[Kirsche]] بصوت [[sch]] (ش) = حبة كرز.
+~~~
+
+## المحادثة: الوصفة
+
+~~~de Lea=f Omar=m Das Rezept
+Lea: Der Kuchen sieht lecker aus! Gibst du mir das Rezept? || الكعكة تبدو لذيذة! هل تعطيني الوصفة؟
+Omar: Gern! Also, man braucht Eier, Butter und … Moment … Mehl! || بكل سرور! نحتاج إلى بيض وزبدة و … لحظة … دقيق!
+Lea: Mehl, gut. Und Zucker? || دقيق، حسنًا. وسكر؟
+Omar: Ja, viel Zucker! Und dann kommt alles in den … Er steht in der Küche und ist sehr heiß. || نعم، سكر كثير! ثم يوضع كل شيء في … هو في المطبخ وحارّ جدًا.
+Lea: In den Backofen? || في الفرن؟
+Omar: Genau, in den Backofen! Vierzig Minuten. || بالضبط، في الفرن! أربعين دقيقة.
+Lea: Super! So, jetzt probiere ich ihn. … Oh! || رائع! والآن أتذوّقها. … أوه!
+Omar: Was ist los? Schmeckt er dir nicht? || ما الأمر؟ ألا تعجبك؟
+Lea: Omar, ist da vielleicht Salz drin? Viel Salz? || عمر، هل فيها ملح ربما؟ ملح كثير؟
+Omar: Salz? Moment mal … Oh nein! Das war kein Zucker! || ملح؟ لحظة … يا إلهي! لم يكن ذلك سكرًا!
+Lea: Du sagst doch: „Bitte korrigiere mich immer!“ Dann korrigiere ich jetzt auch deinen Kuchen! || أنت تقول: «صحّحي لي دائمًا من فضلك!» إذن سأصحّح الآن كعكتك أيضًا!
+~~~
+
+## هل فهمت؟
+
+~~~hear Lea=f Omar=m Richtig verstanden? (هل فهمت المحادثتين؟)
+Lea: Omar, ist da vielleicht Salz drin? Viel Salz? || عمر، هل فيها ملح ربما؟ ملح كثير؟
+Omar: Salz? Moment mal … Oh nein! Das war kein Zucker! || ملح؟ لحظة … يا إلهي! لم يكن ذلك سكرًا!
+? Was ist das Problem mit dem Kuchen? || ما مشكلة الكعكة؟
+- Er ist zu alt. || قديمة جدًا.
+- Da ist Salz drin, kein Zucker. * || فيها ملح لا سكر.
+- Da sind keine Eier drin. || ليس فيها بيض.
+Omar: Eine Kirche? Nein! Das ist Obst. Es ist klein, rund und rot. || كنيسة؟ لا! إنها فاكهة. صغيرة ومستديرة وحمراء.
+? Was meint Omar? || ماذا يقصد عمر؟
+- Bananen || الموز
+- eine Kirche || كنيسة
+- Kirschen * || الكرز
+Omar: Genau, in den Backofen! Vierzig Minuten. || بالضبط، في الفرن! أربعين دقيقة.
+? Wie lange ist der Kuchen im Backofen? || كم تبقى الكعكة في الفرن؟
+- 40 Minuten * || 40 دقيقة
+- 14 Minuten || 14 دقيقة
+- 44 Minuten || 44 دقيقة
+Omar: Einen Kuchen! Ich habe ihn gestern gebacken. || كعكة! خبزتها أمس.
+? Wann hat Omar den Kuchen gebacken? || متى خبز عمر الكعكة؟
+- heute || اليوم
+- gestern * || أمس
+- am Montag || يوم الاثنين
+~~~
+
+## المهارة: ثلاث حيل حين تهرب الكلمة
+
+**١. اكسب وقتًا.** الصمت الطويل يجعل الآخر يظن أنك انتهيت. فضع مكانه كلمة صغيرة:
+
+| العبارة | المعنى | متى؟ |
+|---|---|---|
+| [[Also …]] | حسنًا … (يعني …) | في أول الجواب |
+| [[Moment mal …]] | لحظة … | حين تفكر، مع الجميع إلا في الرسميات |
+| [[Einen Moment, bitte …]] | لحظة من فضلك … | رسمي |
+| [[Wie heißt das noch?]] | ما اسم ذلك؟ (كنت أعرفه) | في منتصف الجملة |
+
+[[mal]] و [[noch]] و [[denn]] في هذه الجمل، و [[doch]] في جملة ليا الأخيرة ([[Du sagst doch …]])، كلمات صغيرة تلوّن الكلام: احفظها مع جملتها، ولا تضفها إلى جمل أخرى الآن.
+
+**٢. صف الشيء.** لا تحتاج إلى الاسم، بل إلى صفة أو مكان أو فائدة:
+
+| تصف بـ | مثال | الكلمة المقصودة |
+|---|---|---|
+| نوعه وشكله ولونه | [[Das ist Obst. Es ist klein und rot.]] | [[die Kirsche]] |
+| مكانه | [[Er steht in der Küche und ist sehr heiß.]] | [[der Backofen]] |
+| فائدته | [[Das brauche ich bei Regen.]] | [[der Regenschirm]] |
+| عكسه | [[nicht teuer]] | [[billig]] |
+
+**٣. اطلب التأكيد أو التصحيح.** بعد أن تسمع الكلمة **كررها فورًا** ثم اسأل:
+
+| مع الجميع | مع الأصدقاء |
+|---|---|
+| [[Ist das so richtig?]] | [[Sagt man das so?]] |
+| [[Können Sie mich bitte korrigieren?]] | [[Bitte korrigiere mich immer!]] |
+
+**نغمة الصوت:** مُدّ الكلمة قليلًا: [[Aaalso …]] ولا تضغط عليها. وفي [[Wie heißt das noch?]] يهبط الصوت في الآخر، فأنت تسأل نفسك قبل أن تسأل الآخر.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Sie suchen das Wort „Kühlschrank“. Was hilft? || نسيت كلمة «الثلاجة». أيّ وصف يساعد الآخر؟
+- Das ist ein Ding.
+- Er steht in der Küche und ist innen sehr kalt. *
+- Ich weiß es nicht.
+> مكان وصفة. وكلمة [[Ding]] (شيء) وحدها لا تقول شيئًا.
+? Ihre Kollegin sagt Ihnen das richtige Wort. Was machen Sie zuerst? || زميلتك أعطتك الكلمة الصحيحة. ما أول شيء تفعله؟
+- Ich wiederhole das Wort laut. *
+- Ich sage nur „Danke“.
+- Ich suche das Wort im Internet.
+> من يكرر الكلمة بصوته في جملته يتذكرها غدًا. و [[Danke]] تأتي بعدها.
+~~~
+
+~~~fill Ergänzen Sie: Moment, Also, noch, richtig, korrigiere. (أكمل)
+[Also], ich wohne in … einer kleinen Stadt bei Köln. || حسنًا، أنا أسكن في … مدينة صغيرة قرب كولونيا.
+[Moment] mal … Jetzt weiß ich es wieder! || لحظة … الآن تذكّرت!
+Ich brauche einen … wie heißt das [noch]? … einen Löffel! || أحتاج إلى … ما اسم ذلك؟ … ملعقة!
+„Ich habe gegessen.“ Ist das so [richtig]? || «أكلتُ.» هل هذا صحيح هكذا؟
+Mein Deutsch ist noch nicht gut. Bitte [korrigiere] mich! || ألمانيتي ليست جيدة بعد. صحّح لي من فضلك!
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Wie / heißt / das / noch? || ما اسم ذلك؟
+Kannst / du / das bitte / langsam / sagen? || هل يمكنك أن تقول ذلك ببطء من فضلك؟
+Es / ist / klein, / rund / und rot. || هو صغير ومستدير وأحمر.
+~~~
+
+## صوتان يغيّران الكلمة: ch و sch
+
+في درس «Die Aussprache» تدرّبت على هذين الصوتين. والآن ترى لماذا هما مهمّان. العربية فيها صوت «ش» وليس فيها صوت [[ch]] الناعم، فيقول كثير منّا الاثنين «ش». لنطق [[ch]] في [[ich]]: ضع لسانك كأنك تقول «ي»، وانفخ دون صوت.
+
+| ch (ناعم) | sch (ش) |
+|---|---|
+| [[die Kirche]] كنيسة | [[die Kirsche]] كرزة |
+| [[ich]] أنا | [[der Tisch]] الطاولة |
+| [[die Küche]] المطبخ | [[die Dusche]] الدُّش |
+
+ومن يخطئ فيهما يفهمه الناس من السياق غالبًا، كما فهمت ليا. فلا تسكت خوفًا من الخطأ.
+
+## مقارنة بالعربية
+
+- **«يعني …» = [[also …]]** تقريبًا: كلاهما يملأ الفراغ. لكن لا تقل كلمة «يعني» نفسها وأنت تتكلم الألمانية، فهي أول ما يتسلل إلينا.
+- **«ما اسمه …؟» = [[Wie heißt das noch?]]** وهو السؤال نفسه الذي تسأله لنفسك بالعربية.
+- **التصحيح ليس إحراجًا.** بعضنا يضيق حين يصحّحه أحد أمام الناس. والألماني لا يصحّح لك من نفسه في الغالب، لأنه يراه قلة أدب. فإن أردت التصحيح فاطلبه: [[Bitte korrigiere mich immer!]]
+
+## الكلمات
+
+~~~words كلمات الكعكة ووصف الأشياء
+
+der Kirschkuchen, die Kirschkuchen | كعكة الكرز | m: Mein Kirschkuchen ist fertig. | كعكة الكرز جاهزة.
+das Mehl | الدقيق | Für den Kuchen brauchen wir Mehl. | نحتاج إلى دقيق للكعكة.
+der Backofen, die Backöfen | الفرن (في المطبخ) | m: Der Kuchen ist im Backofen. | الكعكة في الفرن.
+backen | يخبز | Am Sonntag backe ich einen Kuchen. | يوم الأحد أخبز كعكة.
+rund | مستدير | Der Tisch ist rund. | الطاولة مستديرة.
+probieren | يجرّب، يتذوّق | m: Darf ich den Kuchen probieren? | هل يمكنني أن أتذوّق الكعكة؟
+süß | حلو | Die Kirschen sind sehr süß. | الكرز حلو جدًا.
+salzig | مالح | m: Die Suppe ist zu salzig. | الحساء مالح أكثر من اللازم.
+das Ding, die Dinge | الشيء | Wie heißt das Ding da? | ما اسم ذلك الشيء هناك؟
+~~~
+
+## اقرأ: عمر يكتب في مدوّنة الدورة
+
+~~~read Mein Wort der Woche (كلمة الأسبوع عندي)
+Diese Woche habe ich zwei Dinge gelernt. || تعلّمت هذا الأسبوع شيئين.
+Nummer eins: „Kirche“ und „Kirsche“ sind nicht gleich! || الأول: «Kirche» و «Kirsche» ليستا شيئًا واحدًا!
+Ich habe zu meiner Kollegin gesagt: „Das ist ein Kirchenkuchen.“ || قلت لزميلتي: «هذه كعكة كنائس.»
+Sie hat gelacht, aber sie hat mir geholfen. || ضحكت، لكنها ساعدتني.
+Nummer zwei: Zucker und Salz sind beide weiß. || الثاني: السكر والملح كلاهما أبيض.
+Mein Kuchen war sehr salzig! || كانت كعكتي مالحة جدًا!
+Mein Tipp: Sprecht viel und habt keine Angst vor Fehlern. || نصيحتي: تكلّموا كثيرًا ولا تخافوا من الأخطاء.
+Und probiert den Kuchen vor der Arbeit! || وتذوّقوا الكعكة قبل العمل!
+? Die Kollegin hat Omar geholfen. || الزميلة ساعدت عمر.
+- Richtig *
+- Falsch
+? Der Kuchen war zu süß. || كانت الكعكة حلوة أكثر من اللازم.
+- Richtig
+- Falsch *
+? Omar sagt: Man soll viel sprechen. || عمر يقول إن على المرء أن يتكلم كثيرًا.
+- Richtig *
+- Falsch
+~~~
+
+## تكلّم بصوتك: أنت عمر
+
+استمع إلى ليا، وقل أنت جمل عمر. توقّف حيث ترى النقاط الثلاث كأنك تبحث عن الكلمة:
+
+~~~speak
+Moment mal … Kannst du das bitte noch einmal langsam sagen? || لحظة … هل يمكنك أن تقولي ذلك مرة أخرى ببطء من فضلك؟
+Also, das ist ein … wie heißt das noch? … ein Kirchenkuchen! || إنها … ما اسم ذلك؟ … كعكة كنائس!
+Eine Kirche? Nein! Das ist Obst. Es ist klein, rund und rot. || كنيسة؟ لا! إنها فاكهة. صغيرة ومستديرة وحمراء.
+Kirschkuchen. Ist das so richtig? || Kirschkuchen. هل هذا صحيح هكذا؟
+Danke! Bitte korrigiere mich immer! || شكرًا! صحّحي لي دائمًا من فضلك!
+~~~
+
+ثم صف **طبقًا من بلدك** لليا دون أن تذكر اسمه: ثلاث جمل عن مكوّناته وشكله وطعمه. هل تستطيع أن تخمّن؟ إن نقصتك كلمة فاستعمل الحيل الثلاث.
+
+## إملاء
+
+~~~dictate
+f: Toll! Und was für ein Kuchen ist das?
+f: Ja, perfekt! In die Kirche geht man, und Kirschen isst man.
+Gern! Also, man braucht Eier, Butter und … Moment … Mehl!
+Genau, in den Backofen! Vierzig Minuten.
+f: Super! So, jetzt probiere ich ihn. … Oh!
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «٧ نصائح لتفهم الألمانية السريعة فهمًا أفضل»، وهو عن المشكلة نفسها من الجهة الأخرى: ماذا تفعل حين يتكلم الآخر بسرعة. الكلام فيه أسرع من تسجيلات هذا الدرس.
+
+~~~yt nOAg4xyScmI Easy German: 7 Tips to Better Understand Fast Spoken German (Super Easy German 238)
+- **قبل المشاهدة:** ما أصعب شيء عليك حين يتكلم أحد بسرعة؟ اكتبه في جملة ألمانية بسيطة.
+- **أثناء المشاهدة:** حاول أن تلتقط النصائح السبع، واكتب كلمة واحدة لكل نصيحة. أربع من سبع نتيجة جيدة.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة وأكمل القائمة، ثم اختر نصيحة واحدة ستجرّبها هذا الأسبوع واكتبها على ورقة أمامك.
+~~~`,
+          deep: {
+            why: R`قائمة Goethe A1 فيها بند كامل اسمه **Kompensation**: أن تجد مخرجًا حين تنقصك كلمة، بكلمة قريبة أو بوصف أو بسؤال [[Wie sagt man auf Deutsch?]]، وأن تصحّح نفسك. ومنهج دورات الاندماج يضع في A1 أن تسأل هل الكلمة صحيحة وأن تطلب التصحيح. ودليل الامتحان نفسه يقول إن الحاسم في المحادثة أن يُفهم كلامك، لا عدد الأخطاء.`,
+            how: R`وقت ([[Also …]] و [[Moment mal …]]) ← وصف ([[Es ist …]] و [[Das braucht man …]]) ← تكرار الكلمة ← [[Ist das so richtig?]]`,
+            when: R`في كل حديث وفي امتحان المحادثة. [[Moment mal]] مع الزملاء والأصدقاء، و [[Einen Moment, bitte]] في المكتب ومع الممتحن.`,
+            mistakes: R`- الصمت: ضع [[Also …]] مكانه.
+- [[Also]] في أول كل جملة: مرة أو مرتان في الحديث تكفيان.
+- [[Wie heißt das auf Arabisch …]] مع من لا يعرف العربية: صف الشيء بالألمانية.
+- [[Korrigiere mir!]] الصحيح [[Korrigiere mich!]] (Akkusativ).
+- [[Danke]] دون أن تكرر الكلمة الصحيحة: ستنساها.`
+          },
+          try: R`انظر حولك الآن واختر خمسة أشياء لا تعرف اسمها بالألمانية. صف كل شيء بجملتين، ثم ابحث عن اسمه في القاموس وقله ثلاث مرات مع أداته.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Was ist das?** (خمّن الكلمة) (١) [[Sie ist weiß. Man trinkt sie.]] (٢) [[Er steht im Schlafzimmer. Da liegen Hosen und Pullover.]] (٣) [[Ich brauche ihn bei Regen.]] (٤) [[Er arbeitet im Krankenhaus.]] (٥) [[Es hat zwei Räder und keinen Motor.]] الكلمات: der Regenschirm / das Fahrrad / die Milch / der Schrank / der Arzt`,
+              done: R`خمس كلمات مع أدواتها`,
+              sol: R`- (١) [[die Milch]]
+- (٢) [[der Schrank]]
+- (٣) [[der Regenschirm]]
+- (٤) [[der Arzt]]
+- (٥) [[das Fahrrad]]
+
+**لماذا:** الضمير تلميح مجاني: [[sie]] في (١) تعني كلمة مؤنثة، و [[er]] مذكرًا، و [[es]] محايدًا. فحين تصف أنت كلمة تعرف أداتها فاستعمل ضميرها الصحيح.` },
+            { lvl: 'سريع', t: R`**Zeit gewinnen: Was passt?** (أيّ عبارة تناسب؟) [[Also …]] / [[Moment mal …]] / [[Wie heißt das noch?]] / [[Einen Moment, bitte.]] (١) الممتحن سألك سؤالًا وأنت تبحث عن ورقتك. (٢) صديقك سألك [[Wie war der Film?]] وتريد أن تبدأ الجواب. (٣) كنت تعرف الكلمة ونسيتها الآن. (٤) اكتشفت فجأة أن مفتاحك ليس معك، وأنت مع صديق.`,
+              done: R`أربع عبارات، كل واحدة مرة`,
+              sol: R`- (١) [[Einen Moment, bitte.]] موقف رسمي.
+- (٢) [[Also …]] بداية جواب.
+- (٣) [[Wie heißt das noch?]] الكلمة على طرف لسانك.
+- (٤) [[Moment mal …]] شيء لفت انتباهك فجأة، كما حدث لعمر مع الملح.
+
+**لماذا:** الأربع كلها تكسب وقتًا، لكن [[Moment mal]] ودّية، و [[Wie heißt das noch?]] تطلب كلمة بعينها، فقد يساعدك الآخر بها.` },
+            { lvl: 'تطبيق', t: R`**Beschreiben Sie ohne das Wort.** (صف دون أن تذكر الكلمة، بجملتين لكل شيء) (١) die Uhr (٢) die Bäckerei (٣) der Winter (٤) der Schlüssel (٥) die Lehrerin`,
+              done: R`عشر جمل قصيرة، ولا تظهر فيها الكلمة نفسها`,
+              sol: R`**نموذج للإجابة:**
+
+- (١) [[Sie hängt an der Wand. Sie zeigt die Zeit.]]
+- (٢) [[Das ist ein Geschäft. Da kauft man Brot.]]
+- (٣) [[Es ist kalt, und es schneit manchmal. Er kommt nach dem Herbst.]]
+- (٤) [[Er ist klein. Damit öffne ich die Tür.]]
+- (٥) [[Sie arbeitet in der Schule. Sie erklärt die Grammatik.]]
+
+**لماذا:** الضمير يتبع جنس الكلمة المقصودة: [[der Schlüssel ← er]] و [[die Uhr ← sie]]. و [[damit]] = «به / بها».` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Aus Papier? Meinst du eine Serviette?]] (ب) [[Klar! Was brauchst du?]] (ج) [[Serviette. Ist das so richtig?]] (د) [[Ich brauche eine … Moment mal … Sie ist aus Papier, für den Mund.]] (هـ) [[Entschuldigung, kannst du mir kurz helfen?]] (و) [[Ja, genau! Hier, bitte.]]`,
+              done: R`ستة أسطر فيها الحيل الثلاث بالترتيب`,
+              sol: R`**الترتيب:** هـ ← ب ← د ← أ ← ج ← و
+
+- هـ: [[Entschuldigung, kannst du mir kurz helfen?]]
+- ب: [[Klar! Was brauchst du?]]
+- د: [[Ich brauche eine … Moment mal … Sie ist aus Papier, für den Mund.]]
+- أ: [[Aus Papier? Meinst du eine Serviette?]]
+- ج: [[Serviette. Ist das so richtig?]]
+- و: [[Ja, genau! Hier, bitte.]]
+
+**لماذا:** (د) كسب وقت ثم وصف، و (ج) تكرار ثم سؤال. و [[die Serviette]] = المنديل الورقي على المائدة: الكلمة الجديدة جاءتك من الحديث نفسه.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie an Ihre Tandempartnerin.** (اكتب إلى شريكتك في تبادل اللغة) اسمها يوليا، وستلتقيان غدًا أول مرة. اكتب ٣٠ إلى ٤٠ كلمة: من أنت، ومنذ متى تتعلم، وما الصعب عليك، واطلب منها شيئين: أن تتكلم ببطء، وأن تصحّح لك.`,
+              done: R`٣٠ إلى ٤٠ كلمة، وفيها طلبان مهذبان بصيغة [[du]]`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Hallo Julia! Ich bin Tarek und lerne seit acht Monaten Deutsch. || أهلًا يوليا! أنا طارق وأتعلم الألمانية منذ ثمانية أشهر.
+Lesen ist leicht, aber Sprechen ist noch schwer für mich. || القراءة سهلة، لكن الكلام ما زال صعبًا عليّ.
+Kannst du bitte langsam sprechen? Und korrigiere mich bitte immer! || هل يمكنك أن تتكلمي ببطء من فضلك؟ وصحّحي لي دائمًا من فضلك!
+Dann helfe ich dir mit Arabisch. Bis morgen! || وأنا أساعدك في العربية. إلى الغد!
+~~~
+
+**قيّم نفسك:** هل قلت [[seit]] مع Dativ ([[seit acht Monaten]])؟ هل قلت [[korrigiere mich]] لا [[mir]]؟ هل كل مخاطبة بـ [[du]]؟ هل ذكرت ما ستعطيها أنت في المقابل؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: 60 Sekunden ohne Pause.** (تكلّم ٦٠ ثانية بلا صمت) الموضوع: غرفتك أو مطبخك. اضبط المؤقت وسجّل. **القاعدة:** لا صمت أطول من ثانيتين، ولا كلمة إنجليزية أو عربية. كلما هربت كلمة استعمل حيلة من الثلاث.`,
+              done: R`٦٠ ثانية من الكلام، وفيها كسب وقت مرتين على الأقل ووصف مرة على الأقل`,
+              sol: R`**نموذج لبداية:** [[Also, das ist meine Küche. Sie ist klein, aber hell. Hier ist der Herd, und da ist der … Moment mal … Er ist innen kalt … der Kühlschrank! Und auf dem Tisch steht eine … wie heißt das noch? … Sie ist aus Glas, für Blumen …]]
+
+(الكلمة الأخيرة هي [[die Vase]].)
+
+**قيّم نفسك وأنت تستمع:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل كان أطول صمت ثانيتين أو أقل؟ | |
+| هل بقيت في الألمانية طوال الوقت؟ | |
+| هل كان الوصف واضحًا لمن لا يرى الغرفة؟ | |
+| هل كتبت بعد التسجيل الكلمات التي هربت، وبحثت عنها؟ | |` },
+          ],
+          ref: [
+            { t: "Goethe-Zertifikat A1: Kompensation و Selbstkorrektur (ص ٦٩)، و Verständnissicherung (ص ٦٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: E 1.1 (ص ٦٢): أن تسأل هل الكلمة صحيحة وتطلب التصحيح (A1)، وأن تصف الكلمة الناقصة (A2)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "CEFR Companion Volume 2020: Compensating (ص ٦٩)", url: "https://rm.coe.int/16809ea0d4" },
           ],
         },
         {

@@ -233,6 +233,9 @@ function rxFrame(msg){
   window.addEventListener('focusin', e => { if (e.isTrusted) played = null; }, true);
 
   /* --- the libraries, then the learner's modules --- */
+  // the checking frame has no size, and Chrome 159 dies (the whole tab) drawing its «Please fill out this field» bubble there when a condition
+  // submits a form with an empty required field. Cancelling the event drops the bubble only: the form still isn't sent, and onInvalid still runs
+  if (probe) addEventListener('invalid', e => e.preventDefault(), true);
   if (probe){   // the DevTools' own hook, to count how many times a component rendered (renders('Row'))
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount(){}, onPostCommitFiberRoot(){}, onScheduleFiberRoot(){}, onCommitFiberRoot(_, root){ walk(root.current); }};
   }

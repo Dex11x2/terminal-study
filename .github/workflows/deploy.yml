@@ -1,5 +1,5 @@
 # Upload the pages to the courses hosting after every push to main, once the content check passes.
-# Audio is not in git: it is uploaded from the owner's machine with `tools/deploy.sh audio`.
+# New recordings are not in git: they are uploaded from the owner's machine with `tools/deploy.sh audio`, before the pages.
 # Needs these repository secrets: DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_PATH, DEPLOY_KEY (private key), DEPLOY_KNOWN_HOSTS.
 name: deploy
 on:

@@ -17,6 +17,8 @@ AddType audio/mpeg .mp3
   # a recording never changes: its file name is a hash of the sentence
   <FilesMatch "\.mp3$">
     Header set Cache-Control "public, max-age=31536000, immutable"
+    # the page also runs on learnup.cloud, as an installed app and as one file on a computer, and there it fetches the recordings from here
+    Header set Access-Control-Allow-Origin "*"
   </FilesMatch>
   <FilesMatch "\.(svg|png|webmanifest|wasm|data)$">
     Header set Cache-Control "public, max-age=3600"

@@ -1,0 +1,15 @@
+@layer site{
+/* English courses: what differs from the shared look of the language courses (css/style.css, body.lang).
+   A quiet green with a navy–white–red rule, so it is told apart from German at a glance. */
+:root{--a-ena1:#0f6b4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--a-ena1:#63d3a6}}
+:root[data-theme="dark"]{--a-ena1:#63d3a6}
+body[data-shell="ena1"]{--accent:var(--a-ena1);--flag:linear-gradient(90deg,#1d2f6f 0 40%,#f4f4f4 40% 47%,#c8102e 47% 53%,#f4f4f4 53% 60%,#1d2f6f 60%);--t-bg:#0f1f1a;--t-fg:#e3f1ea;--t-pr:#63d3a6;--t-cm:#8fae9f;--t-bar:#173029}
+body[data-shell="ena1"] .lvl .n{background:var(--a-ena1)}
+body.lang [lang="en"]{font-family:var(--de)}
+:is(.hear-t [lang="en"] > p,.hq-q > [lang="en"]){cursor:pointer}
+.dtap-from [lang="en"]{font-family:var(--de);font-size:15px}
+/* a / an: the article in the course colour, and two wide buttons in the game */
+.art-a,.art-an{color:var(--a-ena1)}
+.pr-arts:has(.art-an){grid-template-columns:repeat(2,1fr)}
+}

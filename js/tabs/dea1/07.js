@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Rufen Sie bitte an!", "dea1/Können Sie mir helfen?"],
       n: R`تقول ما الذي يؤلمك وبماذا تشعر، وتحجز موعدًا عند الطبيب وتملأ بياناتك، وتفهم كلام الطبيب وتعليماته، وتشتري الدواء من الصيدلية وتفهم متى تتناوله، وتعيش حياة صحية، وتطلب الإسعاف إن حدث شيء. والقواعد هنا: [[mir]] و [[dir]] مع [[wehtun]] و [[es geht]]، و [[seit]] ([[seit drei Tagen]])، و [[sollen]] ([[Sie sollen viel trinken]])، وحروف الوقت [[nach]] و [[vor]] و [[für]] ([[nach dem Essen]]، [[für eine Woche]])، و [[gut]]/[[besser]]/[[am besten]]. وتنتهي الوحدة بتدريب على Hören Teil 1 و Lesen Teil 3 و Sprechen Teil 3 في موضوع الصحة.`,
       goal: [R`تقول بماذا تشعر وما الذي يؤلمك ([[Mir geht es nicht gut]]، [[Mein Kopf tut weh]]، [[Ich habe Fieber]])، وتسمّي أجزاء الجسم`, R`تحجز موعدًا عند الطبيب بالهاتف، وتعطي بياناتك في الاستقبال وتملأ الاستمارة`, R`تفهم أسئلة الطبيب وتجيب عنها ([[Seit wann?]] ← [[Seit drei Tagen]])، وتفهم المطلوب منك بـ [[sollen]]`, R`تشتري دواءً وتفهم متى وكيف تتناوله ([[dreimal am Tag nach dem Essen]]، [[für eine Woche]])، وتقرأ أهم ما في نشرة الدواء`, R`تتحدث عن عاداتك الصحية ([[oft]]، [[manchmal]]، [[nie]]، [[besser]])، وتطلب الإسعاف وتقول أين أنت وماذا حدث`, R`تحل Hören Teil 1 و Lesen Teil 3 و Sprechen Teil 3 في موضوع الصحة`],
-      time: "نحو ١٠ ساعات",
+      time: "نحو ١١ ساعة",
       projects: [
         { lvl: 'صغير', t: R`خريطة الجسم`, what: R`ارسم شكل إنسان بسيطًا واكتب عليه ١٢ جزءًا من الجسم مع أداتها وجمعها. ثم اكتب ٤ جمل بـ [[tut weh]] و [[tun weh]] عن أشياء تؤلم الناس كثيرًا.`,
           done: R`١٢ جزءًا بالأداة والجمع، وجملتان بـ [[tut weh]] (مفرد) وجملتان بـ [[tun weh]] (جمع)`,
@@ -966,7 +966,7 @@ Apotheker: Danke. Hier sind Ihre Tabletten. Nehmen Sie dreimal am Tag eine Table
 Mona: Vor oder nach dem Essen? || قبل الأكل أم بعده؟
 Apotheker: Nach dem Essen, mit einem Glas Wasser. Und nehmen Sie sie bitte für sieben Tage. || بعد الأكل، مع كوب ماء. وتناوليها لمدة ٧ أيام من فضلك.
 Mona: Und haben Sie auch etwas gegen Husten? || وهل لديك شيء للسعال أيضًا؟
-Apotheker: Ja, diesen Saft. Zweimal täglich einen Löffel, vor dem Schlafen. || نعم، هذا الشراب. ملعقة مرتين يوميًا، قبل النوم.
+Apotheker: Ja, diesen Saft. Zweimal täglich einen Löffel, morgens und abends. || نعم، هذا الشراب. ملعقة مرتين يوميًا، صباحًا ومساءً.
 Mona: Was kostet das? || كم ثمنه؟
 Apotheker: Mit Rezept zahlen Sie fünf Euro. Gute Besserung! || مع الوصفة تدفعين ٥ يورو. أتمنى لك الشفاء!
 ~~~
@@ -1541,6 +1541,304 @@ Und geh zum Arzt, wenn es nicht besser wird! || واذهب إلى الطبيب �
             { t: "DWDS: Notfall", url: "https://www.dwds.de/wb/Notfall" },
             { t: "DWDS: besser", url: "https://www.dwds.de/wb/besser" },
             { t: "DWDS: manchmal", url: "https://www.dwds.de/wb/manchmal" },
+          ],
+        },
+        {
+          cmd: "Echtes Gespräch: Oje, das tut mir leid!",
+          title: "محادثة حقيقية: تواسي صديقًا مريضًا وتعرض المساعدة",
+          pre: ["dea1/Mir geht es nicht gut", "dea1/Seit wann haben Sie das?"],
+          desc: R`في درس «Mir geht es nicht gut» تعلّمت كيف تقول ما يؤلمك، وأن تتمنى الشفاء بـ [[Gute Besserung!]] لكن ماذا تقول **قبلها**، حين يخبرك صديق أنه وقع على الدرج؟ هنا تسمع نورا وعمر في مكالمة ثم في زيارة، وتتعلم المواساة خطوةً خطوة: تأسف لما حدث، وتسأل، وتعرض المساعدة، وتتمنى الشفاء.
+
+الجمل الأهم: [[Oje, das tut mir leid!]] و [[Soll ich für dich einkaufen?]] و [[Das ist sehr lieb von dir!]]`,
+          teach: R`## الموقف
+
+نورا تريد أن تذهب مع عمر إلى المسبح، لكن عمر لا يستطيع أن يمشي. نورا صديقة حقيقية: لا تكتفي بكلمة واحدة. وفي المساء تحدث مفاجأة في بيت عمر. بعد الدرس ستستطيع أن تواسي مريضًا، وتعرض عليه مساعدة محددة، وتردّ أنت على من يواسيك.
+
+## المحادثة: على الهاتف
+
+استمع وانتبه: كم مرة تُظهر نورا أنها تهتم؟ وماذا تعرض على عمر؟
+
+~~~de Nora=f Omar=m Am Telefon
+Nora: Hallo Omar! Kommst du heute mit ins Schwimmbad? || أهلًا يا عمر! هل تأتي معي اليوم إلى المسبح؟
+Omar: Leider nicht. Mir geht es nicht gut. || للأسف لا. لست بخير.
+Nora: Oh nein! Was ist passiert? || أوه، لا! ماذا حدث؟
+Omar: Ich bin gestern auf der Treppe gefallen. Mein Fuß tut sehr weh. || وقعت أمس على الدرج. قدمي تؤلمني جدًا.
+Nora: Oje, das tut mir leid! Warst du schon beim Arzt? || يا إلهي، أنا آسفة لذلك! هل ذهبت إلى الطبيب؟
+Omar: Ja. Zum Glück ist der Fuß nicht gebrochen. Aber ich soll drei Tage zu Hause bleiben. || نعم. لحسن الحظ القدم ليست مكسورة. لكن عليّ أن أبقى في البيت ثلاثة أيام.
+Nora: Drei Tage? Du Armer! Soll ich für dich einkaufen? || ثلاثة أيام؟ مسكين! هل تريد أن أتسوّق لك؟
+Omar: Das ist sehr lieb von dir! Aber ich habe noch Brot und Käse. || هذا لطف كبير منك! لكن ما زال عندي خبز وجبن.
+Nora: Nur Brot und Käse? Nein, nein! Ich koche eine Suppe und komme um sechs zu dir. || خبز وجبن فقط؟ لا، لا! سأطبخ حساءً وآتي إليك في السادسة.
+Omar: Vielen Dank, Nora! || شكرًا جزيلًا يا نورا!
+Nora: Gern! Und bleib im Bett! Gute Besserung! || بكل سرور! وابقَ في السرير! أتمنى لك الشفاء!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Omar soll ___ || ماذا قال الطبيب لعمر؟
+- ins Krankenhaus gehen.
+- drei Tage zu Hause bleiben. *
+- viel schwimmen.
+> [[Ich soll …]] تنقل كلام الطبيب. والقدم ليست مكسورة، فلا مستشفى.
+? Wie hilft Nora? || كيف تساعد نورا؟
+- Sie geht mit Omar zum Arzt.
+- Sie kauft Brot und Käse.
+- Sie kocht eine Suppe. *
+> عرضت أولًا أن تتسوّق، فقال إن عنده خبزًا وجبنًا، فقررت أن تطبخ.
+~~~
+
+## المحادثة: الساعة السادسة عند عمر
+
+~~~de Nora=f Omar=m Bei Omar
+Nora: So, hier ist die Suppe. Wie geht es deinem Fuß? || تفضّل، هذا هو الحساء. كيف قدمك؟
+Omar: Ein bisschen besser, danke. Mmh, die Suppe ist lecker! || أفضل قليلًا، شكرًا. الحساء لذيذ!
+Nora: Das freut mich! Und was siehst du da? || يسعدني ذلك! وماذا تشاهد؟
+Omar: Fußball! Köln spielt gegen Hamburg. … Tor! Tor! || كرة القدم! كولونيا تلعب ضد هامبورغ. … هدف! هدف!
+Nora: Omar! Du stehst! Und dein Fuß? || عمر! أنت واقف! وقدمك؟
+Omar: Mein Fuß? Oh! Er tut nicht mehr weh! || قدمي؟ أوه! لم تعد تؤلمني!
+Nora: Meine Suppe hilft! … Hatschi! || حسائي نافع! … هاتشي!
+Omar: Gesundheit! Bist du erkältet? || صحة! هل أنتِ مصابة بالزكام؟
+Nora: Ich glaube, ja. Mein Hals tut auch weh. || أظن ذلك. وحلقي يؤلمني أيضًا.
+Omar: Oje, du Arme! Dann koche ich morgen für dich. || يا إلهي، مسكينة! إذن سأطبخ أنا لك غدًا.
+Nora: Du? Kannst du kochen? || أنت؟ هل تعرف الطبخ؟
+Omar: Nein. Aber ich habe noch Brot und Käse! || لا. لكن ما زال عندي خبز وجبن!
+~~~
+
+## هل فهمت؟
+
+~~~hear Nora=f Omar=m Richtig verstanden? (هل فهمت المحادثتين؟)
+Omar: Mein Fuß? Oh! Er tut nicht mehr weh! || قدمي؟ أوه! لم تعد تؤلمني!
+Nora: Ich glaube, ja. Mein Hals tut auch weh. || أظن ذلك. وحلقي يؤلمني أيضًا.
+? Wer ist am Ende krank? || من المريض في نهاية القصة؟
+- Omar || عمر
+- Nora * || نورا
+- der Arzt || الطبيب
+Omar: Ich bin gestern auf der Treppe gefallen. Mein Fuß tut sehr weh. || وقعت أمس على الدرج. قدمي تؤلمني جدًا.
+? Wo ist Omar gefallen? || أين وقع عمر؟
+- Im Schwimmbad. || في المسبح.
+- Auf der Straße. || في الشارع.
+- Auf der Treppe. * || على الدرج.
+Omar: Ja. Zum Glück ist der Fuß nicht gebrochen. Aber ich soll drei Tage zu Hause bleiben. || نعم. لحسن الحظ القدم ليست مكسورة. لكن عليّ أن أبقى في البيت ثلاثة أيام.
+? Ist der Fuß gebrochen? || هل القدم مكسورة؟
+- Ja. || نعم.
+- Nein. * || لا.
+Nora: Nur Brot und Käse? Nein, nein! Ich koche eine Suppe und komme um sechs zu dir. || خبز وجبن فقط؟ لا، لا! سأطبخ حساءً وآتي إليك في السادسة.
+? Wann kommt Nora? || متى تأتي نورا؟
+- Um sechs. * || في السادسة.
+- Um sieben. || في السابعة.
+- Morgen. || غدًا.
+~~~
+
+## المهارة: المواساة في أربع خطوات
+
+[[Gute Besserung!]] جملة **أخيرة** تودّع بها. فإذا قلتها فور سماع الخبر بدوتَ مستعجلًا. انظر ماذا تفعل نورا قبلها:
+
+| الخطوة | ماذا تقول؟ |
+|---|---|
+| ١. تأسف لما حدث | [[Oje, das tut mir leid!]] |
+| ٢. تسأل سؤالًا واحدًا أو سؤالين | [[Was ist passiert?]] و [[Warst du schon beim Arzt?]] |
+| ٣. تعرض شيئًا **محددًا** | [[Soll ich für dich einkaufen?]] |
+| ٤. تتمنى الشفاء | [[Gute Besserung!]] |
+
+في الخطوة الثالثة العرض المحدد أفضل من العام. من تقول له [[Brauchst du Hilfe?]] يجيبك غالبًا [[Nein, danke]] حياءً. ومن تقول له [[Soll ich für dich einkaufen?]] يعرف أنك تعني ما تقول.
+
+ولكل خبر جملته، من الخفيف إلى الثقيل:
+
+| الخبر | مع صديق | رسمي |
+|---|---|---|
+| عطس | [[Gesundheit!]] | [[Gesundheit!]] |
+| زكام أو صداع | [[Oje, du Armer! / du Arme!]] | [[Oh, das tut mir leid.]] |
+| حادث أو عملية | [[Das tut mir sehr leid! Kann ich etwas für dich tun?]] | [[Das tut mir sehr leid. Alles Gute für Sie!]] |
+| لم ينجح في امتحان | [[Schade! Das nächste Mal schaffst du es!]] | [[Das tut mir leid.]] |
+| وفاة | [[Das tut mir so leid.]] | [[Mein herzliches Beileid.]] |
+
+[[du Armer]] للرجل و [[du Arme]] للمرأة. وهي للأمور الخفيفة فقط، ولا تُقال لمديرك.
+
+**وكيف تردّ أنت؟** [[Danke, das ist sehr lieb von dir!]] أو [[Vielen Dank, das ist nett von Ihnen.]]
+
+**نغمة الصوت:** في [[Oje, das tut mir leid]] يهبط الصوت ويبطؤ، والضغط على [[leid]]. ولو قلتها بصوت سريع مرتفع لبدت مجاملة فارغة.
+
+~~~quiz Kreuzen Sie an. (اختر أفضل ردّ)
+? Ihre Kollegin sagt: „Mein Vater ist im Krankenhaus.“ || والد زميلتك في المستشفى. بماذا تردّ؟
+- Gesundheit!
+- Das tut mir sehr leid. Kann ich etwas für Sie tun? *
+- Du Arme!
+> خبر ثقيل مع زميلة تقول لها [[Sie]]: أسف حقيقي وعرض للمساعدة. و [[du Arme]] خفيفة جدًا هنا.
+? Ihr Freund sagt: „Ich habe Grippe.“ Welcher Satz hilft am besten? || أيّ عرض محدد؟
+- Brauchst du Hilfe?
+- Du musst viel Tee trinken.
+- Soll ich dir etwas aus der Apotheke bringen? *
+> فيها شيء محدد يستطيع أن يقول له نعم. أما الجملة الثانية فنصيحة، والمريض لا يطلب نصيحة دائمًا.
+~~~
+
+~~~fill Ergänzen Sie: leid, Besserung, Soll, passiert, lieb. (أكمل)
+Oh nein, dein Arm! Was ist [passiert]? || أوه، لا، ذراعك! ماذا حدث؟
+Du hast Fieber? Das tut mir [leid]! || عندك حرارة؟ أنا آسف لذلك!
+[Soll] ich dir einen Tee machen? || هل تريد أن أعدّ لك شايًا؟
+Danke für die Blumen! Das ist sehr [lieb] von dir. || شكرًا على الزهور! هذا لطف كبير منك.
+Tschüss, und gute [Besserung]! || مع السلامة، وأتمنى لك الشفاء!
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Soll / ich / für dich / kochen? || هل تريد أن أطبخ لك؟
+Zum Glück / ist / der Arm / nicht gebrochen. || لحسن الحظ الذراع ليست مكسورة.
+Das / tut / mir / sehr leid. || أنا آسف جدًا لذلك.
+~~~
+
+## مقارنة بالعربية
+
+- **[[Das tut mir leid]] لها معنيان:** «أعتذر» و «يؤسفني ما حدث لك». فلا تجب عن مواساة أحد بـ [[Kein Problem]] أو «ليس ذنبك»؛ الردّ هو [[Danke]].
+- **«سلامتك!»** أقرب شيء إليها [[Gute Besserung!]]، لكنها للمريض والمصاب فقط، ولا تُقال لمن هو متعب من العمل.
+- **الأدعية لا تُترجم حرفيًا.** بدل «شفاك الله» قل [[Gute Besserung!]]، وعند الوفاة [[Mein herzliches Beileid.]] ولا تُضف إليها شيئًا إن لم تجد كلمات: هي وحدها كافية.
+- **الزيارة باتفاق.** عندنا نزور المريض دون موعد، وهنا يسبق الزيارة اتصال: [[Ich komme um sechs zu dir.]]
+- **في العمل لا تسأل عن المرض نفسه.** المرض أمر خاص، فسؤال [[Was haben Sie?]] يُحرج زميلك. تكفي [[Gute Besserung!]]
+
+## الكلمات
+
+~~~words كلمات المواساة والمساعدة
+Oje! | يا إلهي! (أسف لخبر سيئ) | Oje, das tut mir leid! | يا إلهي، أنا آسفة لذلك!
+Du Armer! / Du Arme! | يا مسكين! / يا مسكينة! | m: Du Arme! Bist du sehr müde? | مسكينة! هل أنتِ متعبة جدًا؟
+Gesundheit! | صحة! (لمن يعطس) | Hatschi! – Gesundheit! | هاتشي! – صحة!
+gebrochen | مكسور | m: Mein Arm ist gebrochen. | ذراعي مكسورة.
+das Tor, die Tore | الهدف (في كرة القدم)، والبوابة | m: Tor! Köln hat ein Tor! | هدف! لكولونيا هدف!
+Herzliches Beileid! | أحرّ التعازي! | m: Mein herzliches Beileid, Frau Berger. | أحرّ التعازي يا سيدة بيرغر.
+~~~
+
+## اقرأ: عمر ونورا في اليوم التالي
+
+~~~read Nachrichten (رسائل)
+Omar: Guten Morgen, Nora! Wie geht es dir heute? || صباح الخير يا نورا! كيف حالك اليوم؟
+Nora: Nicht so gut. Ich habe Fieber und bleibe im Bett. || لست بخير كثيرًا. عندي حرارة وسأبقى في السرير.
+Omar: Oje, du Arme! Hast du schon etwas gegessen? || يا إلهي، مسكينة! هل أكلتِ شيئًا؟
+Nora: Nein, ich habe keinen Hunger. || لا، لست جائعة.
+Omar: Du musst aber viel trinken! Soll ich zur Apotheke gehen? || لكن يجب أن تشربي كثيرًا! هل أذهب إلى الصيدلية؟
+Nora: Das ist lieb von dir! Ja, bitte, ich brauche etwas gegen Halsschmerzen. || هذا لطف منك! نعم من فضلك، أحتاج إلى شيء لألم الحلق.
+Omar: Gut, ich bin um elf bei dir. Mein Fuß ist wieder gesund! || حسنًا، سأكون عندك في الحادية عشرة. قدمي شُفيت!
+Nora: Danke! Aber bitte kein Brot mit Käse! || شكرًا! لكن من فضلك لا تُحضر خبزًا بالجبن!
+? Nora hat heute Fieber. || عند نورا حرارة اليوم.
+- Richtig *
+- Falsch
+? Omar geht zum Supermarkt. || عمر يذهب إلى السوبرماركت.
+- Richtig
+- Falsch *
+? Omars Fuß tut noch weh. || قدم عمر ما زالت تؤلمه.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت نورا
+
+استمع إلى عمر في المكالمة، وقل أنت جمل نورا. أبطئ صوتك في جمل الأسف:
+
+~~~speak
+f: Oh nein! Was ist passiert? || أوه، لا! ماذا حدث؟
+f: Oje, das tut mir leid! Warst du schon beim Arzt? || يا إلهي، أنا آسفة لذلك! هل ذهبت إلى الطبيب؟
+f: Drei Tage? Du Armer! Soll ich für dich einkaufen? || ثلاثة أيام؟ مسكين! هل تريد أن أتسوّق لك؟
+f: Gern! Und bleib im Bett! Gute Besserung! || بكل سرور! وابقَ في السرير! أتمنى لك الشفاء!
+f: So, hier ist die Suppe. Wie geht es deinem Fuß? || تفضّل، هذا هو الحساء. كيف قدمك؟
+~~~
+
+ثم أعد المكالمة **بصديق حقيقي لك**: ماذا حدث له آخر مرة كان مريضًا؟ واسِه بالخطوات الأربع، واعرض عليه مساعدة تستطيع أن تقدّمها فعلًا.
+
+## إملاء
+
+~~~dictate
+Leider nicht. Mir geht es nicht gut.
+f: Oje, das tut mir leid! Warst du schon beim Arzt?
+Das ist sehr lieb von dir! Aber ich habe noch Brot und Käse.
+Gesundheit! Bist du erkältet?
+f: Ich glaube, ja. Mein Hals tut auch weh.
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «غرفة الطوارئ بألمانية بطيئة». الكلام فيه أبطأ من كلام المستشفى الحقيقي، لكنه أسرع من تسجيلات هذا الدرس، وفيه كلمات طبية لم تتعلمها بعد.
+
+~~~yt jpgku1_n2y4 Easy German: Emergency Room in Slow German (Super Easy German 293)
+- **قبل المشاهدة:** اكتب ٥ كلمات تتوقعها (أعضاء جسم وأمراض).
+- **أثناء المشاهدة:** ضع علامة إن سمعت [[weh]] أو [[Schmerzen]] أو [[Gute Besserung]] أو [[Was ist passiert]]. واكتب ٣ كلمات جديدة كما سمعتها.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة وصحّح الكلمات، ثم تخيّل أن المريض صديقك، وقل له بصوتك ثلاث جمل مواساة.
+~~~`,
+          deep: {
+            why: R`في قائمة Goethe A1 المواساة من أفعال الكلام التي يحتاج إليها المبتدئ ([[Das tut mir leid.]])، ومنهج دورات الاندماج يطلب أن تسأل عن حال الآخرين وتتفاعل مع الجواب (A1)، ثم أن تعبّر عن أسفك وتشجّعهم (A2). وفي الحياة هذه اللحظات تحوّل زميلًا إلى صديق.`,
+            how: R`أسف ([[Oje, das tut mir leid!]]) + سؤال ([[Was ist passiert?]]) + عرض محدد ([[Soll ich …?]]) + أمنية ([[Gute Besserung!]]).`,
+            when: R`[[du Armer / du Arme]] مع الأصدقاء ولأمور خفيفة. [[Das tut mir sehr leid]] مع الجميع. [[Herzliches Beileid]] عند الوفاة فقط، مكتوبةً أو مع مصافحة.`,
+            mistakes: R`- [[Ich bin leid.]] الصحيح [[Das tut mir leid.]] أو [[Es tut mir leid.]]
+- [[Du Arme!]] لرجل: للرجل [[Du Armer!]]
+- [[Soll ich kochen für dich?]] المصدر في الآخر: [[Soll ich für dich kochen?]]
+- [[Gute Besserung]] لمن تعب من العمل: قل [[Ruh dich aus!]] (استرح!).
+- نصائح كثيرة بدل المواساة: سؤال وعرض أفضل من خمس نصائح.`
+          },
+          try: R`هل تعرف شخصًا مريضًا أو متعبًا اليوم؟ اكتب له بالألمانية في دفترك رسالة من ثلاث جمل: أسف، وعرض محدد، وأمنية. ثم أرسل له الرسالة نفسها بلغته.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Was sagen Sie?** (اختر الجملة المناسبة لكل خبر) (أ) [[Gesundheit!]] (ب) [[Mein herzliches Beileid.]] (ج) [[Schade! Das nächste Mal schaffst du es!]] (د) [[Gute Besserung!]] (هـ) [[Zum Glück!]]. الأخبار: (١) [[Hatschi!]] (٢) [[Ich habe den Test nicht geschafft.]] (٣) [[Mein Großvater ist gestorben.]] (٤) [[Tschüss, ich gehe jetzt ins Bett. Ich habe Fieber.]] (٥) [[Der Arzt sagt, der Arm ist nicht gebrochen.]]`,
+              done: R`خمس مزاوجات صحيحة`,
+              sol: R`- (١) + أ: [[Hatschi!]] ← [[Gesundheit!]]
+- (٢) + ج: [[Ich habe den Test nicht geschafft.]] ← [[Schade! Das nächste Mal schaffst du es!]]
+- (٣) + ب: [[Mein Großvater ist gestorben.]] ← [[Mein herzliches Beileid.]]
+- (٤) + د: [[… Ich habe Fieber.]] ← [[Gute Besserung!]]
+- (٥) + هـ: [[Der Arm ist nicht gebrochen.]] ← [[Zum Glück!]]
+
+**لماذا:** كلها أخبار عن الصحة أو الحظ، لكن وزنها مختلف. وأخطر خلط هو (٣): لا [[schade]] ولا [[Gute Besserung]] عند الوفاة. و [[gestorben]] = توفّي.` },
+            { lvl: 'سريع', t: R`**Soll ich …?** (اعرض مساعدة محددة) مثال: Tee – machen ← [[Soll ich dir einen Tee machen?]] (١) Suppe – kochen (٢) für dich – einkaufen (٣) Arzt – anrufen (٤) das Fenster – zumachen (٥) dich – nach Hause bringen`,
+              done: R`خمسة أسئلة، والمصدر في آخر كل واحد منها`,
+              sol: R`- (١) [[Soll ich dir eine Suppe kochen?]]
+- (٢) [[Soll ich für dich einkaufen?]]
+- (٣) [[Soll ich den Arzt anrufen?]]
+- (٤) [[Soll ich das Fenster zumachen?]]
+- (٥) [[Soll ich dich nach Hause bringen?]]
+
+**لماذا:** [[sollen]] في المكان الأول والمصدر في الآخر. والمصدر المنفصل يعود هنا كلمة واحدة: [[einkaufen]] و [[anrufen]] و [[zumachen]]. ومع [[kochen]] و [[machen]] نقول [[dir]] (لك)، ومع [[bringen]] إلى مكان نقول [[dich]].` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Seit gestern. Ich habe auch Husten.]] (ب) [[Oh, das tut mir leid! Seit wann denn?]] (ج) [[Das ist lieb! Ja, bitte, einen Hustensaft.]] (د) [[Mir geht es nicht gut. Ich habe Fieber.]] (هـ) [[Kein Problem! Gute Besserung!]] (و) [[Soll ich dir etwas aus der Apotheke bringen?]]`,
+              done: R`ستة أسطر فيها الخطوات الأربع بالترتيب`,
+              sol: R`**الترتيب:** د ← ب ← أ ← و ← ج ← هـ
+
+- د: [[Mir geht es nicht gut. Ich habe Fieber.]]
+- ب: [[Oh, das tut mir leid! Seit wann denn?]]
+- أ: [[Seit gestern. Ich habe auch Husten.]]
+- و: [[Soll ich dir etwas aus der Apotheke bringen?]]
+- ج: [[Das ist lieb! Ja, bitte, einen Hustensaft.]]
+- هـ: [[Kein Problem! Gute Besserung!]]
+
+**لماذا:** أسف مع سؤال (ب)، ثم عرض محدد (و)، ثم أمنية (هـ). و [[denn]] في [[Seit wann denn?]] تُظهر الاهتمام: احفظها مع هذا السؤال.` },
+            { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح) (١) [[Ich tue leid, dass du krank bist.]] (اكتبها بجملتين) (٢) [[Du Arme, Omar!]] (٣) [[Soll ich gehen zur Apotheke für dich?]] (٤) جوابًا عن [[Das tut mir leid!]] حين تكون أنت المريض: [[Kein Problem.]] (٥) [[Guten Besserung!]]`,
+              done: R`خمسة تصحيحات مع السبب`,
+              sol: R`- (١) [[Du bist krank? Das tut mir leid!]] الفاعل هو الشيء ([[das]])، والشخص [[mir]].
+- (٢) [[Du Armer, Omar!]] للرجل [[-er]].
+- (٣) [[Soll ich für dich zur Apotheke gehen?]] المصدر في الآخر.
+- (٤) [[Danke, das ist lieb.]] هو يواسيك ولا يعتذر.
+- (٥) [[Gute Besserung!]] الكلمة مؤنثة: [[die Besserung]].` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) صديقتك ليا لم تأتِ اليوم إلى الدورة. كتبت لك: [[Ich bin krank. Ich habe eine Grippe.]] اكتب لها ٣٠ إلى ٤٠ كلمة: مواساة، وماذا حدث في الدورة اليوم (جملة بالـ Perfekt)، وعرض محدد، وأمنية.`,
+              done: R`بين ٣٠ و ٤٠ كلمة، وفيها النقاط الأربع`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Liebe Lea, oje, das tut mir leid! Eine Grippe ist nicht schön. || عزيزتي ليا، يا إلهي، أنا آسف لذلك! الإنفلونزا مزعجة.
+Wir haben heute das Perfekt gelernt. || تعلمنا اليوم الـ Perfekt.
+Soll ich dir meine Notizen schicken? Oder brauchst du etwas aus dem Supermarkt? || هل أرسل لك ملاحظاتي؟ أو هل تحتاجين إلى شيء من السوبرماركت؟
+Bleib im Bett und trink viel Tee. Gute Besserung! Sami || ابقي في السرير واشربي شايًا كثيرًا. أتمنى لك الشفاء! سامي
+~~~
+
+**قيّم نفسك:** هل بدأت بالأسف لا بالنصيحة؟ هل العرض محدد؟ هل في جملة الـ Perfekt [[haben]] ثانيًا والفعل في الآخر؟ هل ختمت بـ [[Gute Besserung!]]؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: drei Nachrichten, drei Reaktionen.** (تكلّم: ثلاثة أخبار وثلاثة ردود) سجّل ثلاث محادثات قصيرة (٤ أسطر لكل واحدة) بالدورين: (١) صديق عنده زكام. (٢) زميلة تقول لها [[Sie]] وقعت عن الدراجة. (٣) صديقة لم تنجح في امتحان القيادة. غيّر الجمل والنغمة حسب وزن الخبر.`,
+              done: R`ثلاثة تسجيلات، وفي كل منها أسف وسؤال وعرض أو تشجيع، ولا جملة مكررة فيها كلها إلا [[Das tut mir leid]]`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. الزكام: [[Hatschi!]] ← [[Gesundheit! Oje, du Armer! Soll ich dir einen Tee machen?]] ← [[Ja, gern, danke!]] ← [[Gute Besserung!]]
+2. الدراجة: [[Ich bin vom Fahrrad gefallen.]] ← [[Oh, das tut mir sehr leid! Waren Sie schon beim Arzt?]] ← [[Ja, zum Glück ist nichts gebrochen.]] ← [[Zum Glück! Gute Besserung, Frau …!]]
+3. الامتحان: [[Ich habe die Prüfung nicht geschafft.]] ← [[Oh, schade! Das tut mir leid.]] ← [[Ich bin so traurig.]] ← [[Das nächste Mal schaffst du es! Lernen wir zusammen?]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل كان صوتك أبطأ في جمل الأسف؟ | |
+| هل قلت [[Sie]] للزميلة في كل الجمل؟ | |
+| هل قلت [[du Armer]] للرجل و [[du Arme]] للمرأة؟ | |
+| هل كان عرضك محددًا؟ | |` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: 8.3.1 (ص ١٣٢): أن تسأل عن الحال وتتفاعل (A1)، و B 1.2 (ص ٤٠): الأسف والمواساة (A2)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Gefühlsausdruck، Mitleid (ص ٦٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "CEFR Companion Volume 2020: Conversation (ص ٧٤)، المستوى A1: أن تتفاعل مع الأخبار", url: "https://rm.coe.int/16809ea0d4" },
           ],
         },
         {

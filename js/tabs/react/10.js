@@ -14,7 +14,11 @@ MORE("react", [
       ],
       projects: [
         { lvl: "صغير", dir: "faq-accordion", t: R`Accordion بيتحط في أي صفحة`,
-          what: R`صفحة «قبل ما تيجي»: ٤ أسئلة، سؤال واحد بس مفتوح. وتحتها تفاصيل الفرع، ودي ينفع كلها تتفتح سوا. الاتنين من نفس [[Accordion]] و [[AccordionItem]]، والفرق كلمة [[single]]. ابنيهم على [[<details name>]]، من غير [[useState]] ولا كيبورد من عندك. المطلوب الصعب: فوق عدّاد «قريت 1 من 4»، فالـ component لازم يبلّغ إن سؤال اتفتح. من درس «compound components».`,
+          what: R`صفحة «قبل ما تيجي»: ٤ أسئلة، سؤال واحد بس مفتوح. وتحتها تفاصيل الفرع، ودي ينفع كلها تتفتح سوا.
+• الاتنين من نفس [[Accordion]] و [[AccordionItem]]، والفرق كلمة [[single]].
+• ابنيهم على [[<details name>]]، من غير [[useState]] ولا كيبورد من عندك.
+• الصعب: فوق عدّاد «قريت 1 من 4»، فالـ component لازم يبلّغ إن سؤال اتفتح.
+من درس «compound components».`,
           done: R`افتح سؤالين ورا بعض: الأول قفل لوحده، والعدّاد 2. والمواعيد فضلت مفتوحة. وبالكيبورد: Tab و Enter.`,
           ext: R`زرار «اقفل الكل». الفتح والقفل دلوقتي عند المتصفح، فالزرار هيوصلهم إزاي: ref، ولا الـ state تطلع للأب؟ جرّب الاتنين وقارن.`,
           ready: R`الأسئلة:
@@ -141,7 +145,11 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب** في Chrome مع StrictMode: سؤال واحد مفتوح دايمًا، والمواعيد مقفلتش، و Enter فتح من الكيبورد، ودوبل كليك فتح وقفل من غير ما يزوّد العدّاد. وعلى 320 من غير scroll بالعرض.` },
         { lvl: "صغير", dir: "form-field", t: R`حقل فورم: عنوان وغلط وتلميح`,
-          what: R`فورم حجز فيه ٣ خانات، وكل خانة محتاجة نفس الحاجات: عنوان مربوط بيها، وتلميح، ورسالة غلط بلون. اعمل [[Field]] واحد بياخد [[label]] و [[hint]] و [[error]]، وأي prop تاني يروح للـ [[<input>]]. المطلوب الصعب: لو الفورم فيها غلط، المؤشر يروح لأول خانة غلط، يبقى الـ ref لازم تعدّي من [[Field]]. من درس «ref كـ prop».`,
+          what: R`فورم حجز فيه ٣ خانات، وكل خانة محتاجة نفس الحاجات: عنوان مربوط بيها، وتلميح، ورسالة غلط بلون.
+• اعمل [[Field]] واحد بياخد [[label]] و [[hint]] و [[error]].
+• أي prop تاني يروح للـ [[<input>]].
+• الصعب: لو الفورم فيها غلط، المؤشر يروح لأول خانة غلط، يبقى الـ ref لازم تعدّي من [[Field]].
+من درس «ref كـ prop».`,
           done: R`دوس «احجز» والخانات فاضية: رسالتين، والمؤشر في الاسم. اكتب الاسم: رسالته راحت. واكتب الموبايل بأرقام عربي: يتقبل.`,
           ext: R`[[SelectField]] لاختيار الفرع بنفس الشكل. الـ label والغلط هيتكرروا: إيه اللي تطلّعه في component، وإيه اللي يفضل؟`,
           ready: R`الفحص، دالة عادية من غير React:
@@ -287,7 +295,11 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب** في Chrome: Enter وصّل لأول خانة غلط، والرسالة راحت مع أول حرف، و [[٠١٠٠ ١٢٣ ٤٥٦٧]] اتقبلت، واسم من ٤٠ حرف على 320 من غير scroll.` },
         { lvl: "متوسط", dir: "confirm-dialog", t: R`«متأكد؟» قبل ما الحجز يتلغي`,
-          what: R`قايمة حجوزات، وكل واحد له «الغي». الدوسة بتفتح [[<dialog>]] مكتوب فيه اسم صاحب الحجز وميعاده، وزرارين. اعمل [[Dialog]] عام ([[open]] و [[onClose]] و [[title]] و [[children]])، والتأكيد فوقيه. المطلوب الصعب: المؤشر. قفلت من غير إلغاء؟ يرجع للزرار اللي فتحت منه. لغيت؟ الزرار ده اختفى، فيروح فين؟ من درس «dialog».`,
+          what: R`قايمة حجوزات، وكل واحد له «الغي». الدوسة بتفتح [[<dialog>]] مكتوب فيه اسم صاحب الحجز وميعاده، وزرارين.
+• اعمل [[Dialog]] عام ([[open]] و [[onClose]] و [[title]] و [[children]])، والتأكيد فوقيه.
+• قفلت من غير إلغاء؟ المؤشر يرجع للزرار اللي فتحت منه.
+• الصعب: لغيت؟ الزرار ده اختفى، فالمؤشر يروح فين؟
+من درس «dialog».`,
           done: R`بالكيبورد بس: افتح، و Esc، والمؤشر رجع. افتح تاني، ولغي: الرسالة ظهرت، والمؤشر على العنوان. و ٤ اختبارات خضرا.`,
           ext: R`الإلغاء بيروح لسيرفر وممكن يفشل. الـ dialog يفضل مفتوح ويقول السبب، والزرار يتقفل وهو بيبعت، و Esc كمان ([[closedby]]). مين اللي هيمسك [[isPending]]: [[Dialog]] ولا [[App]]؟`,
           ready: R`الحجوزات:
@@ -501,7 +513,11 @@ npm test -- --run
 
 **اتجرّب.** الاختبارات ٤ من ٤، وكل واحد وقع لما كسرنا اللي بيحرسه. و Tab و Esc ورجوع المؤشر في Chrome بالكيبورد، لأن [[jsdom]] مبيعملهمش. ومن 320 لـ 1000 من غير scroll بالعرض.` },
         { lvl: "متوسط", dir: "branch-tabs", t: R`تابات الفروع، وفرع بياناته ناقصة`,
-          what: R`طابور كل فرع في تاب. الرد وصل من السيرفر، وفرع الواحة من غير دكتور. اعمل [[Tabs]] بأجزاءها، controlled: [[value]] و [[onValueChange]]، عشان زرار «أزحم فرع» اللي برّه يفتح تاب. المطلوب الصعب: الكيبورد في صفحة عربي، والفرع البايظ ميوقّعش الباقي. من دروس «compound components» و«controlled ولا uncontrolled API» و«ErrorBoundary».`,
+          what: R`طابور كل فرع في تاب. الرد وصل من السيرفر، وفرع الواحة من غير دكتور.
+• اعمل [[Tabs]] بأجزاءها، controlled: [[value]] و [[onValueChange]]، عشان زرار «أزحم فرع» اللي برّه يفتح تاب.
+• الأسهم بتمشي صح في صفحة عربي.
+• الصعب: الفرع البايظ ميوقّعش الباقي.
+من دروس «compound components» و«controlled ولا uncontrolled API» و«ErrorBoundary».`,
           done: R`بالسهم الشمال: النخيل، الواحة، الورد، وترجع للنخيل. والواحة فيها رسالة، والباقي شغال. ونادي مريض، وروح لفرع تاني وارجع: العدد زي ما سبته. و ٣ اختبارات خضرا.`,
           ext: R`الفرع المفتوح يتكتب في الـ URL: [[?branch=ward]]. [[Tabs]] هتتغير فيها إيه؟ لو الإجابة «ولا حاجة»، فالـ API بتاعك صح.`,
           ready: R`رد السيرفر، زي ما وصل:
@@ -795,26 +811,25 @@ it('الزرار اللي برّه بيفتح التاب، والنداء بيف
 
 **اتجرّب.** الاختبارات ٣ من ٣، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: الأسهم و Home و End، و Tab من التاب للـ panel للزرار، وآخر نداء ساب المؤشر على الزرار. وجوه فورم متبعتتش، ولما شلنا الفرع المفتوح اتفتح أول واحد. ومن 320 لـ 1000 من غير scroll بالعرض.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: مكونات تتعاد، ومعرض ليها`,
-          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. اللي بيتكرر في شاشة الاستقبال يطلع في فولدر [[src/ui]]، وتستخدمه في مكانه. زرار: دبل كليك بدوسة واحدة، و Enter المدوسة متتكررش، والمقفول يفضل المؤشر عليه. خانات: العنوان والتلميح والغلط مكتوبين مرة واحدة. نافذة: الإلغاء و«يوم جديد» يسألوا الأول، و«عدّل» يفتح فيها. تابات بالأسهم: للفروع. و [[ErrorBoundary]] فيه «حاول تاني»: الطابور أو الشات يقع لوحده. وفي آخر الموقع صفحة عرض: كل مكوّن شغال بحالاته، وتحته السطر اللي يستخدمه. والشرط: ولا ملف في [[ui]] يعرف كلمة فرع أو حجز.`,
-          done: R`افتح شاشة الاستقبال، ودوس «الغي» عند كريم: بيسأل باسمه، والمؤشر على «سيبه». Esc: الحجز مكانه، والمؤشر رجع على «الغي». دبل كليك على «الغي»: بيسأل بس. امسك Enter ثانيتين على «نادي اللي بعده»: نادى واحد. من الكيبورد: السهم بينقل الفرع، واللي كتبته في الفرع التاني مكانه. وفي صفحة العرض امسح قوس من «رد السيرفر»: السعر وقع وباقي الصفحة شغال، ورجّع القوس ودوس «حاول تاني». و [[npm run check]] أخضر.`,
-          ext: R`زوّد [[size="small"]] لـ [[Button]] واستخدمه في صفوف الطابور، وحطه في المعرض. أو «تراجع» بعد الإلغاء بدل السؤال: الحجز يختفي، ورسالة فيها زرار ٥ ثواني. أو [[Tabs]] تفتح فاضية لحد ما تدوس، بـ [[defaultValue]]: التابات تشيل الـ state بنفسها لو محدش بعت [[value]].`,
-          ready: R`~~~bash
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. اعمل فولدر [[src/ui]] فيه مكوّنات تنفع في أي مشروع، واستخدمها في شاشة الاستقبال.
+• **زرار:** دبل كليك بدوسة واحدة، و Enter المدوسة متتكررش، والمقفول يفضل المؤشر عليه.
+• **خانات:** العنوان والتلميح والغلط مكتوبين مرة واحدة.
+• **نافذة:** الإلغاء و«يوم جديد» يسألوا الأول، و«عدّل» يفتح فيها.
+• **تابات بالأسهم:** للفروع.
+• **[[ErrorBoundary]] فيه «حاول تاني»:** الطابور أو الشات يقع لوحده.
+• **صفحة عرض في آخر الموقع:** كل مكوّن شغال بحالاته، وتحته السطر اللي يستخدمه.
+والشرط: ولا ملف في [[ui]] يعرف كلمة فرع أو حجز.`,
+          done: R`افتح شاشة الاستقبال، ودوس «الغي» عند كريم: بيسأل باسمه، والمؤشر على «سيبه». Esc: الحجز مكانه، والمؤشر رجع على «الغي». دبل كليك على «الغي»: بيسأل بس. امسك Enter ثانيتين على «نادي اللي بعده»: نادى واحد. من الكيبورد: السهم بينقل الفرع، واللي كتبته في الفرع التاني مكانه. وفي صفحة العرض امسح قوس من «رد السيرفر»: السعر وقع وباقي الصفحة شغال، ورجّع القوس ودوس «حاول تاني». والشات: في [[server/chat.js]] خلّي [[room.messages]] في سطر [[history]] تبقى [[{ messages: room.messages }]]، وشغّل السيرفر من الأول. الشات بس يقع، والطابور شغال. رجّعها، وشغّل السيرفر، ودوس «حاول تاني»: الرسايل رجعت. و [[npm run check]] أخضر.`,
+          ext: R`زوّد [[size="small"]] لـ [[Button]] واستخدمه في صفوف الطابور، وحطه في المعرض. أو «تراجع» بعد الإلغاء بدل السؤال: الحجز يختفي، ورسالة فيها زرار ٥ ثواني. أو [[Tabs]] من غير state بره: [[<Tabs defaultValue="today">]]، والتابات تشيل الاختيار بنفسها لو محدش بعت [[value]].`,
+          ready: R`دول الأول، قبل ما تعمل أي ملف في [[src/ui]]:
+
+~~~bash
 git switch -c ui-kit
 mkdir src/ui
 git mv src/components/TextField.tsx src/components/SelectField.tsx src/ui/
 ~~~
 
-ونافذتين terminal في فولدر [[dork]]:
-
-~~~powershell
-npm run api
-~~~
-
-~~~powershell
-npm run dev
-~~~
-
-الـ CSS جاهز، انسخه وركّز في الـ components. الستايل بتاع الزراير والخانات اتنقل من [[App.css]] لملف في الفولدر الجديد:
+الـ CSS جاهز، انسخه وركّز في الـ components. ستايل الزراير والخانات اتنقل من [[App.css]] لملف في الفولدر الجديد:
 
 ~~~css src/ui/ui.css
 .button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
@@ -840,11 +855,16 @@ npm run dev
 
 .dialog { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); border: 0; border-radius: 16px; padding: 20px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
 .dialog[open] { display: grid; gap: 14px; }
+html:has(.dialog[open]) { overflow: hidden; }
 .dialog::backdrop { background: rgb(23 50 58 / 0.55); }
 
 .boundary { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; }
+.boundary:focus:not(:has(> .broken)) { outline: none; }
 .boundary:focus:not(:focus-visible) { outline: none; }
 .broken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border: 1px dashed currentColor; border-radius: 12px; padding: 14px 18px; }
+
+.dialog h2, .dialog p, .field p, .broken p { margin: 0; }
+.button:focus-visible, .tabs button:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 ~~~
 
 و [[App.css]] بعد ما اتشال منه. حطه مكان القديم كله:
@@ -997,7 +1017,41 @@ body { margin: 0; background: #fff; }
 .ui article { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .ui .states-grid { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: start; overflow-wrap: anywhere; }
 .ui pre { margin: 0; padding: 10px 14px; background: var(--ink); color: #fff8e8; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
-~~~`,
+~~~
+
+وعشان الصفحة تفضل شغالة وانت بتبني، عرّف الملفات القديمة مكان الخانات الجديد:
+
+~~~tsx src/components/BookingForm.tsx (اللي اتغير)
+// مكان import بتاع TextField
+import TextField from '../ui/TextField'
+~~~
+
+~~~tsx src/components/PersonStep.tsx (اللي اتغير)
+// امسح import بتاع TextField القديم، وده فوق سطر wizardContext
+import TextField from '../ui/TextField'
+~~~
+
+~~~tsx src/components/ServiceStep.tsx (اللي اتغير)
+// امسح import بتاع SelectField القديم، وده فوق سطر wizardContext
+import SelectField from '../ui/SelectField'
+~~~
+
+~~~tsx src/App.tsx (اللي اتغير)
+// فوق import بتاع App.css، عشان App.css تكسب
+import './ui/ui.css'
+~~~
+
+دلوقتي نافذتين terminal في فولدر [[dork]]، وسيبهم شغالين:
+
+~~~powershell
+npm run api
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+الموقع بيفتح، وشاشة الاستقبال شغالة زي ما كانت. الشكل ناقص في مكانين بس: خانة الملحوظات في الآخر صغيرة، وسؤال «يوم جديد» من غير برواز. الأولى بتتظبط في قسم ٣، والتاني في قسم ٧.`,
           sol: R`**الشكل النهائي.** دوس «شاشة الاستقبال»، وبعدها «معرض المكونات» في آخر الصفحة. الصندوق مفيهوش سيرفر، فبحث المواعيد والشات هنا بديل:
 
 ~~~reactview 900 App.tsx
@@ -1676,6 +1730,7 @@ export default function BranchStep({ desks, onPickSlot, load }: BranchStepProps)
 import { useRef, useState } from 'react'
 import type { beep } from '../beep'
 import { sendMessage, type openChat, type Reply } from '../chat'
+import Button from '../ui/Button'
 import ErrorBoundary from '../ui/ErrorBoundary'
 import ChatRoom from './ChatRoom'
 
@@ -1715,12 +1770,12 @@ export default function Chat({ branchId, branchName, isShown, connect, send = se
     <section className={isDark ? 'chat dark' : 'chat'} aria-label={'شات ' + branchName}>
       <div className="chat-head">
         <h2>شات {branchName}</h2>
-        <button className="button" aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+        <Button aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
           اكتم
-        </button>
-        <button className="button" aria-pressed={isDark} onClick={() => setIsDark(!isDark)}>
+        </Button>
+        <Button aria-pressed={isDark} onClick={() => setIsDark(!isDark)}>
           ليلي
-        </button>
+        </Button>
       </div>
       {isShown && (
         <ErrorBoundary key={branchId} title={'شات ' + branchName}>
@@ -1740,6 +1795,7 @@ export default function Chat({ branchId, branchName, isShown, connect, send = se
 }
 //// components/ChatForm.tsx
 import { useState, type SubmitEvent } from 'react'
+import Button from '../ui/Button'
 
 export default function ChatForm({ onSend }: { onSend: (text: string) => void }) {
   const [text, setText] = useState('')
@@ -1760,7 +1816,9 @@ export default function ChatForm({ onSend }: { onSend: (text: string) => void })
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="button strong">ابعت</button>
+      <Button type="submit" look="strong">
+        ابعت
+      </Button>
     </form>
   )
 }
@@ -1768,6 +1826,7 @@ export default function ChatForm({ onSend }: { onSend: (text: string) => void })
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { beep } from '../beep'
 import { addMessage, desk, openChat, type Line, type Message, type Reply } from '../chat'
+import Button from '../ui/Button'
 import ChatForm from './ChatForm'
 import MessageRow from './MessageRow'
 
@@ -1863,11 +1922,7 @@ export default function ChatRoom(props: ChatRoomProps) {
         <p role="status" tabIndex={-1} ref={lineRef} className={line === 'lost' ? 'error' : undefined}>
           {lineText[line]}
         </p>
-        {line === 'lost' && (
-          <button className="button" onClick={handleRetry}>
-            وصّل تاني
-          </button>
-        )}
+        {line === 'lost' && <Button onClick={handleRetry}>وصّل تاني</Button>}
       </div>
       {messages && (
         <div className="messages" role="log" aria-label="الرسايل" tabIndex={0} ref={boxRef} onScroll={handleScroll}>
@@ -1879,9 +1934,9 @@ export default function ChatRoom(props: ChatRoomProps) {
         </div>
       )}
       {hasUnseen && (
-        <button className="button strong" onClick={handleShowNew}>
+        <Button look="strong" onClick={handleShowNew}>
           رسايل جديدة ↓
-        </button>
+        </Button>
       )}
       {replies.map((r) => (
         <p key={r.id} className="reply">
@@ -1891,9 +1946,7 @@ export default function ChatRoom(props: ChatRoomProps) {
               <b className="error" role="alert">
                 موصلش.
               </b>{' '}
-              <button className="button" onClick={() => handleResend(r)}>
-                ابعت تاني
-              </button>
+              <Button onClick={() => handleResend(r)}>ابعت تاني</Button>
             </>
           ) : (
             'بيتبعت…'
@@ -2087,22 +2140,20 @@ export default function EditPatient({ patient, onSave, onCancel }: EditPatientPr
   )
 }
 //// components/Footer.tsx
+import Button from '../ui/Button'
 import type { Page } from './Header'
 
 export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
   return (
     <footer className="bottom">
       <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
-      <button className="button" onClick={() => onOpen('states')}>
-        حالات الفورم
-      </button>{' '}
-      <button className="button" onClick={() => onOpen('ui')}>
-        معرض المكونات
-      </button>
+      <Button onClick={() => onOpen('states')}>حالات الفورم</Button>{' '}
+      <Button onClick={() => onOpen('ui')}>معرض المكونات</Button>
     </footer>
   )
 }
 //// components/Header.tsx
+import Button from '../ui/Button'
 import Logo from './Logo'
 
 export type Page = 'site' | 'desk' | 'states' | 'ui'
@@ -2125,9 +2176,7 @@ export default function Header({ page, onOpen }: HeaderProps) {
             <a href="#book">احجز</a>
           </>
         )}
-        <button className="button" onClick={() => onOpen(isSite ? 'desk' : 'site')}>
-          {isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}
-        </button>
+        <Button onClick={() => onOpen(isSite ? 'desk' : 'site')}>{isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}</Button>
       </nav>
     </header>
   )
@@ -2651,6 +2700,7 @@ export default function Ticket({ number, ahead, place, service, label = 'تذك�
 import { useState, type ReactNode } from 'react'
 import Button from '../ui/Button'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import Dialog from '../ui/Dialog'
 import ErrorBoundary from '../ui/ErrorBoundary'
 import LongField from '../ui/LongField'
 import SelectField from '../ui/SelectField'
@@ -2681,6 +2731,9 @@ export default function UiPage() {
   const [note, setNote] = useState('')
   const [day, setDay] = useState('today')
   const [tomorrow, setTomorrow] = useState('')
+  const [isMuted, setIsMuted] = useState(false)
+  const [isWriting, setIsWriting] = useState(false)
+  const [client, setClient] = useState('')
   const [isAsking, setIsAsking] = useState(false)
   const [isDeleted, setIsDeleted] = useState(false)
   const [answer, setAnswer] = useState('{"price":300}')
@@ -2706,6 +2759,9 @@ export default function UiPage() {
             <Button isBlocked onClick={() => setClicks(clicks + 1)}>
               مقفول
             </Button>
+            <Button aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+              اكتم
+            </Button>
           </div>
           <p role="status">الدوسات: {clicks}</p>
         </Sample>
@@ -2722,7 +2778,13 @@ export default function UiPage() {
             hint="زي ما هو في البطاقة"
             error={/\d/.test(name) ? 'الاسم مفيهوش أرقام' : undefined}
           />
-          <SelectField label="الخدمة" value={service} onChange={setService} placeholder="اختار الخدمة">
+          <SelectField
+            label="الخدمة"
+            value={service}
+            onChange={setService}
+            placeholder="اختار الخدمة"
+            error={service === '' ? 'اختار الخدمة' : undefined}
+          >
             <option>كشف</option>
             <option>متابعة</option>
           </SelectField>
@@ -2732,6 +2794,7 @@ export default function UiPage() {
             onChange={setNote}
             maxLength={80}
             hint={'باقي ' + (80 - note.length)}
+            error={note.length === 80 ? 'وصلت لآخر الخانة' : undefined}
           />
         </Sample>
 
@@ -2766,8 +2829,13 @@ export default function UiPage() {
         >
           <div className="filters">
             <Button onClick={() => setIsAsking(true)}>امسح القايمة</Button>
+            <Button onClick={() => setIsWriting(true)}>اكتب اسم</Button>
             <p role="status">{isDeleted ? 'اتمسحت' : 'لسه موجودة'}</p>
           </div>
+          <Dialog open={isWriting} onClose={() => setIsWriting(false)} title="اسم للتجربة">
+            <TextField label="اسم العميل" value={client} onChange={setClient} />
+            <Button onClick={() => setIsWriting(false)}>تمام</Button>
+          </Dialog>
           <ConfirmDialog
             open={isAsking}
             title="نمسح القايمة؟"
@@ -3288,7 +3356,7 @@ type FieldProps = FieldTexts & { children: (control: Control) => ReactNode }
 export default function Field({ label, hint, error, children }: FieldProps) {
   const id = useId()
   const noteId = id + '-note'
-  const note = error ?? hint
+  const note = error || hint
 
   return (
     <div className="field">
@@ -3317,7 +3385,10 @@ export function ignoreHeldEnter(e: KeyboardEvent) {
 import type { ComponentProps } from 'react'
 import Field, { type FieldTexts } from './Field'
 
-type LongFieldProps = Omit<ComponentProps<'textarea'>, 'id' | 'value' | 'onChange'> &
+type LongFieldProps = Omit<
+  ComponentProps<'textarea'>,
+  'id' | 'value' | 'onChange' | 'aria-invalid' | 'aria-describedby'
+> &
   FieldTexts & { value: string; onChange: (value: string) => void }
 
 export default function LongField({ label, hint, error, onChange, ...props }: LongFieldProps) {
@@ -3331,7 +3402,10 @@ export default function LongField({ label, hint, error, onChange, ...props }: Lo
 import type { ComponentProps } from 'react'
 import Field, { type FieldTexts } from './Field'
 
-type SelectFieldProps = Omit<ComponentProps<'select'>, 'id' | 'value' | 'onChange'> &
+type SelectFieldProps = Omit<
+  ComponentProps<'select'>,
+  'id' | 'value' | 'onChange' | 'aria-invalid' | 'aria-describedby'
+> &
   FieldTexts & { value: string; onChange: (value: string) => void; placeholder: string }
 
 export default function SelectField(props: SelectFieldProps) {
@@ -3443,7 +3517,7 @@ export function TabPanel({ value, children }: { value: string; children: ReactNo
 import type { ComponentProps } from 'react'
 import Field, { type FieldTexts } from './Field'
 
-type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'value' | 'onChange'> &
+type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'value' | 'onChange' | 'aria-invalid' | 'aria-describedby'> &
   FieldTexts & { value: string; onChange: (value: string) => void }
 
 export default function TextField({ label, hint, error, onChange, ...props }: TextFieldProps) {
@@ -3484,11 +3558,16 @@ export default function TextField({ label, hint, error, onChange, ...props }: Te
 
 .dialog { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); border: 0; border-radius: 16px; padding: 20px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
 .dialog[open] { display: grid; gap: 14px; }
+html:has(.dialog[open]) { overflow: hidden; }
 .dialog::backdrop { background: rgb(23 50 58 / 0.55); }
 
 .boundary { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; }
+.boundary:focus:not(:has(> .broken)) { outline: none; }
 .boundary:focus:not(:focus-visible) { outline: none; }
 .broken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; border: 1px dashed currentColor; border-radius: 12px; padding: 14px 18px; }
+
+.dialog h2, .dialog p, .field p, .broken p { margin: 0; }
+.button:focus-visible, .tabs button:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 //// useLocalStorage.ts
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
@@ -3641,7 +3720,7 @@ export function useWizardDispatch() {
 
 جرّبنا النسخة القديمة في Chrome:
 
-- Enter مدوسة على «نادي اللي بعده» نادت الطابور كله.
+- Enter مدوسة على «نادي اللي بعده» نادت كل اللي وصلوا، ورا بعض.
 - «الغي» بيلغي من غير سؤال، والمؤشر بيضيع بعده.
 - «عدّل» وكتبت نص الاسم، وغيّرت الفلتر: اللي اتكتب راح.
 - الشات رجع بشكل تاني: الصفحة كلها بقت بيضا.
@@ -3649,6 +3728,8 @@ export function useWizardDispatch() {
 كل واحدة تتصلح بسطرين في مكانها. بس المكان الجاي هينساها. فالحل يتكتب مرة في component، واللي يستخدمه ياخده جاهز.
 
 **إيه اللي يدخل [[ui]]؟** اللي ينفع في مشروع تاني من غير ما تغيّر فيه سطر. [[Button]] آه. [[BookingRow]] لأ، ده يعرف يعني إيه حجز. العلامة سهلة: مفيش [[import]] من بره الفولدر غير React. والـ CSS بتاعه محتاج الألوان اللي في أول سطر من [[App.css]]، فانقلها معاه.
+
+ومش لازم يكون بيتكرر. التابات هنا في مكان واحد، بس صعب تتكتب صح: محدش عايز يكتب الأسهم مرتين.
 
 ## ٢. Button
 
@@ -3697,6 +3778,8 @@ export default function Button({ look = 'plain', isBlocked = false, onClick, ...
 - **[[preventDefault]] في الدوسة:** عشان زرار [[submit]]. من غيرها تاني دوسة بتبعت الفورم.
 - **[[type="button"]]:** زرار جوه فورم من غير [[type]] بيبعته.
 
+**شغّل وشوف:** نفس الشاشة. [[Button]] لسه محدش بيستخدمه، وده عادي لحد قسم ٧.
+
 ## ٣. الخانات
 
 **ليه [[Field]]؟** [[TextField]] و [[SelectField]] كان فيهم نفس العنوان ونفس سطر الغلط، ومكتوبين مرتين. وخانة الملحوظات كانت هتبقى التالتة.
@@ -3712,7 +3795,7 @@ type FieldProps = FieldTexts & { children: (control: Control) => ReactNode }
 export default function Field({ label, hint, error, children }: FieldProps) {
   const id = useId()
   const noteId = id + '-note'
-  const note = error ?? hint
+  const note = error || hint
 
   return (
     <div className="field">
@@ -3738,7 +3821,7 @@ export default function Field({ label, hint, error, children }: FieldProps) {
 import type { ComponentProps } from 'react'
 import Field, { type FieldTexts } from './Field'
 
-type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'value' | 'onChange'> &
+type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'value' | 'onChange' | 'aria-invalid' | 'aria-describedby'> &
   FieldTexts & { value: string; onChange: (value: string) => void }
 
 export default function TextField({ label, hint, error, onChange, ...props }: TextFieldProps) {
@@ -3761,7 +3844,10 @@ export default function TextField({ label, hint, error, onChange, ...props }: Te
 import type { ComponentProps } from 'react'
 import Field, { type FieldTexts } from './Field'
 
-type LongFieldProps = Omit<ComponentProps<'textarea'>, 'id' | 'value' | 'onChange'> &
+type LongFieldProps = Omit<
+  ComponentProps<'textarea'>,
+  'id' | 'value' | 'onChange' | 'aria-invalid' | 'aria-describedby'
+> &
   FieldTexts & { value: string; onChange: (value: string) => void }
 
 export default function LongField({ label, hint, error, onChange, ...props }: LongFieldProps) {
@@ -3777,7 +3863,10 @@ export default function LongField({ label, hint, error, onChange, ...props }: Lo
 import type { ComponentProps } from 'react'
 import Field, { type FieldTexts } from './Field'
 
-type SelectFieldProps = Omit<ComponentProps<'select'>, 'id' | 'value' | 'onChange'> &
+type SelectFieldProps = Omit<
+  ComponentProps<'select'>,
+  'id' | 'value' | 'onChange' | 'aria-invalid' | 'aria-describedby'
+> &
   FieldTexts & { value: string; onChange: (value: string) => void; placeholder: string }
 
 export default function SelectField(props: SelectFieldProps) {
@@ -3800,7 +3889,48 @@ export default function SelectField(props: SelectFieldProps) {
 
 - **[[ComponentProps<'input'>]]:** كل اللي الـ [[<input>]] بياخده، والـ [[ref]] معاهم. فـ [[autoComplete]] و [[maxLength]] و [[name]] عدّوا من غير ما نكتبهم.
 - **[[onChange]] بترجّع الكلام مش الـ event:** فـ [[onChange={setName}]] تكفي. وعشان كده شلنا القديمة بـ [[Omit]].
-- **[[{...control}]] آخر حاجة:** لو حد بعت [[aria-describedby]] بإيده، رسالة الغلط متضيعش.
+- **[[aria-describedby]] و [[aria-invalid]] اتشالوا من النوع**، زي [[disabled]] في [[Button]]: الوصف بييجي من [[hint]] و [[error]] بس.
+- **[[error || hint]] مش [[??]]:** فورم بيبعت غلط فاضي [[""]] يعني مفيش غلط، فالتلميح يفضل مكانه.
+
+وخانتين في المشروع ياخدوا [[LongField]]: ملحوظة الحجز، وملحوظات الفرع.
+
+~~~tsx src/components/PersonStep.tsx (خانة الملحوظة)
+// فوق import بتاع TextField
+import LongField from '../ui/LongField'
+
+// مكان خانة الملحوظة: isLong راحت
+      <LongField
+        label="ملحوظة (مش لازم)"
+        name="note"
+        value={draft.note}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'note', value })}
+      />
+~~~
+
+~~~tsx src/components/BranchNotes.tsx
+import { useState } from 'react'
+import LongField from '../ui/LongField'
+
+type BranchNotesProps = { branchId: string; name: string }
+
+export default function BranchNotes({ branchId, name }: BranchNotesProps) {
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  return (
+    <div className="notes">
+      <LongField
+        label={'ملحوظات ' + name}
+        hint="بتفضل بعد «يوم جديد»، وبتروح مع refresh"
+        rows={3}
+        value={notes[branchId] ?? ''}
+        onChange={(value) => setNotes({ ...notes, [branchId]: value })}
+      />
+    </div>
+  )
+}
+~~~
+
+**شغّل وشوف:** خانة «ملحوظات عيادة النخيل» خدت العرض كله، وتحتها التلميح. وفورم الحجز في الموقع زي ما هو.
 
 ## ٤. Dialog
 
@@ -3874,6 +4004,12 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
 ~~~
 
 **«سيبه» الأول عن قصد:** المتصفح بيحط المؤشر على أول زرار. واللي داس Enter مرتين بسرعة يقع على الآمن.
+
+**[[confirmText]] prop** لأن كل سؤال وفعله. «سيبه» واحدة في كل مكان، فمكتوبة جوه. احتجت غيرها؟ ساعتها تبقى prop.
+
+**و Esc في «عدّل» بترمي اللي اتكتب.** خانتين بس، فمش مستاهلة سؤال. فورم أطول؟ [[closedby="none"]] من الدرس.
+
+**شغّل وشوف:** نفس الشاشة. النافذة هتفتح أول مرة في قسم ٧.
 
 ## ٥. Tabs
 
@@ -3972,6 +4108,8 @@ export function TabPanel({ value, children }: { value: string; children: ReactNo
 
 نفس ملف مشروع «تابات الفروع»، وزاد [[e.repeat]]: كل فرع بيفتح خط شات. سهم مدوس ثانية كان بيفتح ٣٠ خط.
 
+**شغّل وشوف:** نفس الشاشة، والفروع لسه زراير.
+
 ## ٦. ErrorBoundary بـ «حاول تاني»
 
 **ليه «حاول تاني»؟** الشات وقع عشان السيرفر رد غلط، وبعد دقيقة رده اتصلح. من غير زرار مفيش غير refresh، وهو بيمسح الطابور كله.
@@ -4026,12 +4164,15 @@ export default class ErrorBoundary extends Component<Props, State> {
 ~~~
 
 - **[[handleRetry]]:** بيشيل العلامة، فـ React يرسم اللي جوه من جديد. لسه واقع؟ يرجع للرسالة في نفس اللحظة. عشان كده فيه عدد: من غيره الدوسة باينة كأنها معملتش حاجة.
+- **والعدد بيبان للي بيقع وهو بيترسم**، زي الطابور والسعر. الشات بيترسم سليم ويقع بعدها، لما رد السيرفر يوصل: فالـ boundary بيحسبه رجع، والعدد يبدأ من الأول.
 - **[[handleRetry = () => …]]:** دالة سهم جوه class، عشان [[this]] تفضل بتاعة الـ component لما الزرار يناديها.
 - **[[componentDidUpdate]]:** بيشتغل بعد كل تغيير على الصفحة، ومعاه الـ state القديمة. زي [[useEffect]]، بس للـ class.
 - **[[createRef]]:** هي [[useRef]] بتاعة الـ class.
 - **[[document.body]]:** لما العنصر اللي عليه المؤشر يتشال، المتصفح بيحطه هناك. لو المؤشر في خانة بره، مبنلمسوش.
 
 **وميمسكش إيه؟** غلط جوه [[onClick]] أو بعد [[await]]. الشات هناك بيمسك بنفسه وبيكتب «موصلش».
+
+**شغّل وشوف:** نفس الشاشة. كده الفولدر خلص، وفاضل نستخدمه.
 
 ## ٧. شاشة الاستقبال
 
@@ -4100,7 +4241,7 @@ export default function Reception({ isShown, desks, onDeskChange }: ReceptionPro
 }
 ~~~
 
-**ليه العنوان و«يوم جديد» بره الـ boundary؟** لسببين. لو الطابور وقع، «يوم جديد» هو اللي بيصلّحه. والـ [[key]] بيركّب الطابور من جديد: لو الزرار جواه كان هيتشال وهو مفتوح، والمؤشر يضيع.
+**ليه العنوان و«يوم جديد» بره الـ boundary؟** لسببين. لو الطابور وقع، «يوم جديد» هو اللي بيصلّحه. والتمن: الطابور كله بيتمسح، فهو آخر حل. والـ [[key]] بيركّب الطابور من جديد: لو الزرار جواه كان هيتشال وهو مفتوح، والمؤشر يضيع.
 
 الـ [[key={day}]] انتقل من [[Desk]] للـ boundary: اليوم الجديد بيشيل رسالة الغلط كمان.
 
@@ -4429,34 +4570,20 @@ export default function BookingForm({ services, onBook }: BookingFormProps) {
 
 [[ignoreHeldEnter]] على الفورم: Enter في الخانة بتبعت من غير ما تلمس الزرار. من غيرها المدوسة تحجز، وبعدها تكتب «اكتب الاسم الأول» على فورم لسه فاضي.
 
-~~~tsx src/components/BranchNotes.tsx
-import { useState } from 'react'
-import LongField from '../ui/LongField'
-
-type BranchNotesProps = { branchId: string; name: string }
-
-export default function BranchNotes({ branchId, name }: BranchNotesProps) {
-  const [notes, setNotes] = useState<Record<string, string>>({})
-
-  return (
-    <div className="notes">
-      <LongField
-        label={'ملحوظات ' + name}
-        hint="بتفضل بعد «يوم جديد»، وبتروح مع refresh"
-        rows={3}
-        value={notes[branchId] ?? ''}
-        onChange={(value) => setNotes({ ...notes, [branchId]: value })}
-      />
-    </div>
-  )
-}
-~~~
-
 والـ boundary التاني جوه [[Chat]] مش حواليه. كده الردود اللي لسه موصلتش و«اكتم» فاضلين:
 
 ~~~tsx src/components/Chat.tsx (اللي اتغير)
 // فوق import بتاع ChatRoom
+import Button from '../ui/Button'
 import ErrorBoundary from '../ui/ErrorBoundary'
+
+// مكان زرارين «اكتم» و«ليلي»
+        <Button aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+          اكتم
+        </Button>
+        <Button aria-pressed={isDark} onClick={() => setIsDark(!isDark)}>
+          ليلي
+        </Button>
 
 // مكان <ChatRoom …/> كله
         <ErrorBoundary key={branchId} title={'شات ' + branchName}>
@@ -4472,26 +4599,37 @@ import ErrorBoundary from '../ui/ErrorBoundary'
         </ErrorBoundary>
 ~~~
 
-وخطوات الحجز بتاخد الخانات من مكانها الجديد:
+وزراير الشات نفسها:
 
-~~~tsx src/components/PersonStep.tsx (اللي اتغير)
-// امسح import بتاع TextField القديم، ودول فوق سطر wizardContext
-import LongField from '../ui/LongField'
-import TextField from '../ui/TextField'
+~~~tsx src/components/ChatRoom.tsx (اللي اتغير)
+// فوق import بتاع ChatForm
+import Button from '../ui/Button'
 
-// مكان خانة الملحوظة: isLong راحت
-      <LongField
-        label="ملحوظة (مش لازم)"
-        name="note"
-        value={draft.note}
-        onChange={(value) => dispatch({ type: 'field_changed', field: 'note', value })}
-      />
+// مكان زرار «وصّل تاني» بشرطه
+        {line === 'lost' && <Button onClick={handleRetry}>وصّل تاني</Button>}
+
+// مكان زرار «رسايل جديدة»
+        <Button look="strong" onClick={handleShowNew}>
+          رسايل جديدة ↓
+        </Button>
+
+// مكان زرار «ابعت تاني»
+              <Button onClick={() => handleResend(r)}>ابعت تاني</Button>
 ~~~
 
-~~~tsx src/components/ServiceStep.tsx (اللي اتغير)
-// امسح import بتاع SelectField القديم، وده فوق سطر wizardContext
-import SelectField from '../ui/SelectField'
+~~~tsx src/components/ChatForm.tsx (اللي اتغير)
+// تحت import بتاع react
+import Button from '../ui/Button'
+
+// مكان زرار «ابعت»
+      <Button type="submit" look="strong">
+        ابعت
+      </Button>
 ~~~
+
+**وفين اللي لسه [[<button>]]؟** خطوات الحجز وبحث المواعيد. دي صفحة الزائر، والمشروع ده على شاشة الاستقبال. و«كمّل» و«احجز» حمايتهم مكتوبة جواهم من الوحدة اللي فاتت. انقلهم واحد واحد لما تلمسهم، والاختبارات تقولك لو حاجة اتكسرت.
+
+**شغّل وشوف:** الفروع بقت تابات، و«الغي» بيسأل، و«عدّل» بيفتح نافذة. وفي نص القسم الصفحة بتقع شوية: [[Desk]] بتستورد [[EditPatient]]، وده جاي بعدها. كمّل لآخر القسم.
 
 ## ٨. صفحة العرض
 
@@ -4501,6 +4639,7 @@ import SelectField from '../ui/SelectField'
 import { useState, type ReactNode } from 'react'
 import Button from '../ui/Button'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import Dialog from '../ui/Dialog'
 import ErrorBoundary from '../ui/ErrorBoundary'
 import LongField from '../ui/LongField'
 import SelectField from '../ui/SelectField'
@@ -4531,6 +4670,9 @@ export default function UiPage() {
   const [note, setNote] = useState('')
   const [day, setDay] = useState('today')
   const [tomorrow, setTomorrow] = useState('')
+  const [isMuted, setIsMuted] = useState(false)
+  const [isWriting, setIsWriting] = useState(false)
+  const [client, setClient] = useState('')
   const [isAsking, setIsAsking] = useState(false)
   const [isDeleted, setIsDeleted] = useState(false)
   const [answer, setAnswer] = useState('{"price":300}')
@@ -4556,6 +4698,9 @@ export default function UiPage() {
             <Button isBlocked onClick={() => setClicks(clicks + 1)}>
               مقفول
             </Button>
+            <Button aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+              اكتم
+            </Button>
           </div>
           <p role="status">الدوسات: {clicks}</p>
         </Sample>
@@ -4572,7 +4717,13 @@ export default function UiPage() {
             hint="زي ما هو في البطاقة"
             error={/\d/.test(name) ? 'الاسم مفيهوش أرقام' : undefined}
           />
-          <SelectField label="الخدمة" value={service} onChange={setService} placeholder="اختار الخدمة">
+          <SelectField
+            label="الخدمة"
+            value={service}
+            onChange={setService}
+            placeholder="اختار الخدمة"
+            error={service === '' ? 'اختار الخدمة' : undefined}
+          >
             <option>كشف</option>
             <option>متابعة</option>
           </SelectField>
@@ -4582,6 +4733,7 @@ export default function UiPage() {
             onChange={setNote}
             maxLength={80}
             hint={'باقي ' + (80 - note.length)}
+            error={note.length === 80 ? 'وصلت لآخر الخانة' : undefined}
           />
         </Sample>
 
@@ -4616,8 +4768,13 @@ export default function UiPage() {
         >
           <div className="filters">
             <Button onClick={() => setIsAsking(true)}>امسح القايمة</Button>
+            <Button onClick={() => setIsWriting(true)}>اكتب اسم</Button>
             <p role="status">{isDeleted ? 'اتمسحت' : 'لسه موجودة'}</p>
           </div>
+          <Dialog open={isWriting} onClose={() => setIsWriting(false)} title="اسم للتجربة">
+            <TextField label="اسم العميل" value={client} onChange={setClient} />
+            <Button onClick={() => setIsWriting(false)}>تمام</Button>
+          </Dialog>
           <ConfirmDialog
             open={isAsking}
             title="نمسح القايمة؟"
@@ -4648,26 +4805,31 @@ export default function UiPage() {
 }
 ~~~
 
-[[JSON.parse]] بترمي لو الكلام ناقص، وده غلط حقيقي وقت الرسم، مش زرار «وقّعها». رجّعت القوس والرسالة لسه مكانها؟ كده صح: الـ boundary ميعرفش إن السبب راح، ومبيجربش غير لما تدوس «حاول تاني». والمقفول والغلط والاسم الطويل كلهم في الصفحة: الحالات دي هي اللي بتتنسي.
+[[JSON.parse]] بترمي لو الكلام ناقص، وده غلط حقيقي وقت الرسم، مش زرار «وقّعها». رجّعت القوس والرسالة لسه مكانها؟ كده صح: الـ boundary ميعرفش إن السبب راح، ومبيجربش غير لما تدوس «حاول تاني». والمقفول والمتعلّم والغلط والكلام الطويل كلهم في الصفحة: الحالات دي هي اللي بتتنسي.
 
 ~~~tsx src/components/Header.tsx (اللي اتغير)
+// فوق import بتاع Logo
+import Button from '../ui/Button'
+
 // مكان سطر type Page
 export type Page = 'site' | 'desk' | 'states' | 'ui'
+
+// مكان الزرار
+        <Button onClick={() => onOpen(isSite ? 'desk' : 'site')}>{isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}</Button>
 ~~~
 
+الهيدر كمان: دبل كليك على «شاشة الاستقبال» كان بيفتحها ويرجع للموقع في نفس اللحظة.
+
 ~~~tsx src/components/Footer.tsx
+import Button from '../ui/Button'
 import type { Page } from './Header'
 
 export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
   return (
     <footer className="bottom">
       <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
-      <button className="button" onClick={() => onOpen('states')}>
-        حالات الفورم
-      </button>{' '}
-      <button className="button" onClick={() => onOpen('ui')}>
-        معرض المكونات
-      </button>
+      <Button onClick={() => onOpen('states')}>حالات الفورم</Button>{' '}
+      <Button onClick={() => onOpen('ui')}>معرض المكونات</Button>
     </footer>
   )
 }
@@ -4677,12 +4839,11 @@ export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
 // تحت import بتاع StatesPage
 import UiPage from './components/UiPage'
 
-// فوق import بتاع App.css، عشان App.css تكسب
-import './ui/ui.css'
-
 // تحت سطر StatesPage
         {page === 'ui' && <UiPage />}
 ~~~
+
+**شغّل وشوف:** زرار «معرض المكونات» ظهر في آخر الصفحة، وبيفتح ٥ مربعات.
 
 ## ٩. الاختبارات
 
@@ -4776,13 +4937,17 @@ it('التلميح وصف للخانة، والغلط بياخد مكانه', ()
 
 it('اللي الـ input بياخده بيعدّي: ref و type و maxLength', () => {
   const ref = createRef<HTMLInputElement>()
-  render(<TextField label="الموبايل" value="0100" onChange={ignore} ref={ref} type="tel" maxLength={11} />)
+  const { rerender } = render(
+    <TextField label="الموبايل" value="0100" onChange={ignore} ref={ref} type="tel" maxLength={11} />,
+  )
   const input = screen.getByRole('textbox', { name: 'الموبايل' })
 
   expect(ref.current).toBe(input)
   expect(input).toHaveAttribute('type', 'tel')
   expect(input).toHaveAttribute('dir', 'ltr')
   expect(input).toHaveAttribute('maxlength', '11')
+  rerender(<TextField label="الموبايل" value="0100" onChange={ignore} />)
+  expect(input).not.toHaveAttribute('dir')
 })
 
 it('التلات أنواع بيرجّعوا الكلام نفسه، مش الـ event', async () => {
@@ -4805,6 +4970,12 @@ it('التلات أنواع بيرجّعوا الكلام نفسه، مش الـ
   expect(calls.text).toHaveBeenCalledWith('م')
   expect(calls.long).toHaveBeenCalledWith('ن')
   expect(calls.select).toHaveBeenCalledWith('كشف')
+})
+
+it('غلط فاضي: التلميح مكانه', () => {
+  render(<TextField label="الموبايل" value="" onChange={ignore} hint="هنكلمك عليه" error="" />)
+
+  expect(screen.getByRole('textbox', { name: 'الموبايل' })).toHaveAccessibleDescription('هنكلمك عليه')
 })
 ~~~
 
@@ -4916,7 +5087,7 @@ function Days({ first = 'today' }: { first?: string }) {
         <TabPanel value="today">
           <input aria-label="ملحوظة" />
         </TabPanel>
-        <TabPanel value="بكرة الصبح">حجزين</TabPanel>
+        <TabPanel value="بكرة الصبح">ميعادين</TabPanel>
         <TabPanel value="week">فاضي</TabPanel>
       </Tabs>
     </div>
@@ -4935,7 +5106,7 @@ it('تاب واحدة ولوحتها، مربوطين ببعض', async () => {
 
   expect(screen.getAllByRole('tab', { selected: true })).toEqual([tab('بكرة')])
   const panel = screen.getByRole('tabpanel', { name: 'بكرة' })
-  expect(panel).toHaveTextContent('حجزين')
+  expect(panel).toHaveTextContent('ميعادين')
   expect(tab('بكرة')).toHaveAttribute('aria-controls', panel.id)
 })
 
@@ -4971,6 +5142,9 @@ it('الأسهم بتلف في اتجاه العربي، و Tab واحدة تخ�
   }
 
   await user.keyboard('{ArrowLeft>5/}') // سهم مدوس: نقلة واحدة
+  expect(tab('بكرة')).toHaveFocus()
+
+  await user.keyboard('{Control>}{ArrowLeft}{/Control}') // اختصار للمتصفح، مش لينا
   expect(tab('بكرة')).toHaveFocus()
 
   await user.tab()
@@ -5061,6 +5235,13 @@ it('وقع وهو بيكتب جواه: المؤشر على مكانه. بيكت�
     isBroken = false
     unmount()
   }
+})
+
+it('تغيير عادي جواه: المؤشر مبيتنقلش', () => {
+  isBroken = false
+  const { rerender } = render(page())
+  rerender(page())
+  expect(document.body).toHaveFocus()
 })
 
 it('المحاولة اللي نجحت: المحتوى والمؤشر رجعوا، والعدّ من الأول', async () => {
@@ -5237,6 +5418,32 @@ it('حجز من غير بيانات صاحبه: الفرع ده بس يقع، و
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(panel().getByText(/مفيش حجوزات/)).toBeInTheDocument()
 })
+
+it('الفرع التاني: يوم جديد بيفضّيه هو، والملحوظات بتاعته هو', async () => {
+  const user = userEvent.setup()
+  render(<Page />)
+  await user.type(screen.getByRole('textbox', { name: 'ملحوظات عيادة النخيل' }), 'نن')
+
+  await user.click(screen.getByRole('tab', { name: /صالون ورد/ }))
+  expect(screen.getByRole('textbox', { name: 'ملحوظات صالون ورد' })).toHaveValue('')
+  await user.click(button('ابدأ يوم جديد'))
+  await user.click(button('امسح وابدأ'))
+
+  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+    'عيادة النخيل (3)',
+    'صالون ورد (0)',
+    'مركز خطوة (0)',
+  ])
+})
+
+it('«أجّل» في قايمة متصفّية مقفول', async () => {
+  const user = userEvent.setup()
+  render(<Page />)
+
+  expect(button('أجّل سلمى')).not.toHaveAttribute('aria-disabled')
+  await user.click(button('وصلوا (2)'))
+  expect(button('أجّل سلمى')).toHaveAttribute('aria-disabled', 'true')
+})
 ~~~
 
 ~~~tsx src/components/BookingRow.test.tsx
@@ -5292,7 +5499,7 @@ it('آخر واحد: «أجّل» مقفول، والمؤشر يقف عليه ع
 ~~~
 
 ~~~tsx src/components/UiPage.test.tsx
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import UiPage from './UiPage'
@@ -5311,6 +5518,30 @@ it('المعرض: الرد البايظ بيوقّع السعر بس، وبير�
   await user.type(answer, '}')
   await user.click(screen.getByRole('button', { name: 'حاول تاني' }))
   expect(screen.getByText('السعر: 300.00 جنيه')).toBeInTheDocument()
+})
+
+it('المعرض: المقفول مبيعدّش، والغلط بيبان، والتابات والتأكيد شغالين', async () => {
+  const user = userEvent.setup()
+  render(<UiPage />)
+
+  await user.click(screen.getByRole('button', { name: 'مقفول' }))
+  expect(screen.getByText('الدوسات: 0')).toBeInTheDocument()
+
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), '1')
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toBeInvalid()
+
+  expect(screen.getByRole('combobox', { name: 'الخدمة' })).toBeInvalid()
+
+  await user.click(screen.getByRole('tab', { name: 'بكرة' }))
+  expect(screen.getByRole('textbox', { name: 'ملحوظة بكرة' })).toBeVisible()
+
+  await user.click(screen.getByRole('button', { name: 'اكتب اسم' }))
+  expect(within(screen.getByRole('dialog', { name: 'اسم للتجربة' })).getByRole('textbox')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'تمام' }))
+
+  await user.click(screen.getByRole('button', { name: 'امسح القايمة' }))
+  await user.click(screen.getByRole('button', { name: 'امسح' }))
+  expect(screen.getByText('اتمسحت')).toBeInTheDocument()
 })
 ~~~
 
@@ -5377,6 +5608,18 @@ it('رد بشكل تاني من السيرفر: الشات بس يقع، وال�
   await user.click(screen.getByRole('button', { name: 'الغي الحجز' }))
 ~~~
 
+~~~tsx src/App.test.tsx (في الآخر)
+it('معرض المكونات بيتفتح من آخر الصفحة', async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('button', { name: 'معرض المكونات' }))
+
+  expect(screen.getByRole('heading', { level: 1, name: 'معرض المكونات' })).toBeInTheDocument()
+})
+~~~
+
 ~~~bash
 npm run check
 git add .
@@ -5384,7 +5627,7 @@ git commit -m "Add a small UI kit and use it at the reception"
 git push -u origin ui-kit
 ~~~
 
-لازم تشوف [[150 passed]]: ١١٦ من اللي عندك، و ٣٤ جداد. اختبارات [[BookingRow]] الأربعة القديمة اتبدلت: التعديل مبقاش جواه.
+لازم تشوف [[156 passed]]: ١١٦ من اللي عندك، و ٤٠ جداد. اختبارات [[BookingRow]] الأربعة القديمة اتبدلت: التعديل مبقاش جواه.
 
 ## الملفات
 
@@ -5423,6 +5666,8 @@ src/App.tsx                           اتغير
 src/components/BookingForm.test.tsx   اتغير
 src/components/Chat.test.tsx          اتغير
 src/components/Chat.tsx               اتغير
+src/components/ChatForm.tsx           اتغير
+src/components/ChatRoom.tsx           اتغير
 src/components/Header.tsx             اتغير
 src/components/PersonStep.tsx         اتغير
 src/components/ServiceStep.tsx        اتغير
@@ -5433,35 +5678,40 @@ src/test/setup.ts                     اتغير
 
 ## اتجرّب
 
-**٥٦ كسرة، سطر في كل مرة.** أهمهم:
+**٧٥ كسرة، سطر في كل مرة.** أهمهم:
 
 | الكسرة | وقع |
 |---|---|
 | [[e.detail > 1]] اتشالت من [[Button]] | «دبل كليك دوسة واحدة» و ٥ غيره |
-| [[disabled]] مكان [[aria-disabled]] | «آخر واحد: أجّل مقفول، والمؤشر يقف عليه» |
+| [[disabled]] مكان [[aria-disabled]] | «آخر واحد: أجّل مقفول، والمؤشر يقف عليه» و ٣ غيره |
 | [[e.key === 'Enter']] اتشالت من [[held.ts]] | «Tab المدوسة ماشية» |
 | [[{open && …}]] بقت [[{true && …}]] | «محتواه بيبدأ من الأول كل مرة» |
 | شرط [[e.target]] اتشال من [[Dialog]] | «close جاي من حاجة جواه» |
 | السهم مبيسألش على الاتجاه | «الأسهم بتلف في اتجاه العربي» |
 | [[{...props}]] اتشالت من [[TextField]] | «اللي الـ input بياخده بيعدّي» |
 | شرط [[document.body]] اتشال | «بيكتب بره؟ محدش يلمسه» |
-| [[countRef.current?.focus()]] اتشالت | «الإلغاء بيسأل الأول» |
+| [[handleNewDay(b.id)]] بقت لأول فرع دايمًا | «الفرع التاني: يوم جديد بيفضّيه هو» |
 | [[key={desks[b.id].day}]] اتشالت | «حجز من غير بيانات صاحبه» |
 
-تلاتة منهم الاختبارات مبتمسكهمش:
+أربعة منهم الاختبارات مبتمسكهمش:
 
+- **[[flushSync]] اتشالت من الإلغاء:** في Chrome المؤشر بيضيع. النافذة الحقيقية بتمنع المؤشر يطلع بره وهي مفتوحة، والبديل اللي في [[setup.ts]] مبيمنعش.
 - **[[rows={2}]] بعد [[{...props}]]:** خانة الملحوظات بتبقى سطرين بدل تلاتة. ده شكل.
 - **[[preventScroll]] اتشالت:** jsdom مفيهوش scroll، فالصفحة اللي بتنط مبتبانش.
 - **[[<bdi>]] اتشالت:** النص هو هو، والفرق في مكان النقطة على الشاشة.
 
-**وفي Chrome مع StrictMode والسيرفر الحقيقي:**
+**فجرّب المؤشر بإيدك في Chrome.** البديل مبيحبسش الـ Tab ومبيرجّعش المؤشر للزرار: يعني الاختبار الأخضر مش دليل عليهم. افتح النافذة من الكيبورد، ولف بـ Tab، ودوس Esc، وشوف رجعت فين.
+
+**وده اللي شفناه في Chrome، مع StrictMode والسيرفر الحقيقي:**
 
 - **الكيبورد لوحده:** فرع تاني بالسهم، وعدّلنا اسم، ولغينا حجز. المؤشر رجع على «عدّل»، وبعد الإلغاء على عدد الطابور.
 - **دبل كليك على «الغي»، وزرار التأكيد تحت الماوس بالظبط:** النافذة فتحت، ومفيش حاجة اتلغت.
-- **دبل كليك على «الغي الحجز»:** حجز واحد اتلغى، والصف اللي تحت النافذة زي ما هو.
+- **دبل كليك على «الغي الحجز»:** حجز واحد اتلغى، والصف اللي تحت النافذة زي ما هو. وعلى «ابعت» في الشات: رسالة واحدة.
 - **Enter مدوسة:** على «نادي اللي بعده» نادت واحد. على «عدّل» و«الغي» و«ابدأ يوم جديد» النافذة فضلت مفتوحة.
+- **عجلة الماوس والنافذة مفتوحة:** الصفحة اللي وراها متحركتش.
 - **الشات رد بشكل تاني:** الشات بس وقع، والطابور شغال. السيرفر اتصلح و«حاول تاني»: الرسايل رجعت.
 - **اسم ٤٠ حرف من غير مسافة** على 320 و 390: مفيش scroll بالعرض، لا في الصفحة ولا في النافذة.
+- **فولدر [[ui]] لوحده في صفحة فاضية**، ومعاه سطر الألوان: نفس الشكل.
 
 المشروع ده مبيحفظش حاجة جديدة على الجهاز، فالمسودة القديمة والتابين زي ما سبناهم الوحدة اللي فاتت. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
 
@@ -5469,6 +5719,8 @@ src/test/setup.ts                     اتغير
 
 - **الإلغاء و«يوم جديد»:** النافذة بتمنع الغلطة، مش بتمنع حد مش مسموحله. السيرفر هو اللي يسأل: مين ده، وينفع يلغي؟ ويسجّل مين لغى وإمتى. ونفس الطلب مرتين نتيجته واحدة.
 - **الزرار وهو بيبعت:** هنا الإلغاء في نفس اللحظة. مع سيرفر النافذة تفضل مفتوحة و«الغي الحجز» [[isBlocked]] لحد الرد، ولو فشل الرسالة تطلع جواها.
+- **الطابور هييجي من بره**، وعدده مقري في التاب وفي الموقع، بره أي boundary. رد ناقص هناك بيبيّض الصفحة كلها. فافحص شكله أول ما يوصل، والـ boundary للي يفلت.
+- **حد تاني غيّر نفس الحجز:** النافذة ماسكة نسخة من وقت ما اتفتحت. احفظ الرقم بس في الـ state، وهات الحجز من الطابور مع كل رسمة. مبقاش موجود؟ قول «الحجز ده اتنادى أو اتلغى»، بدل ما التعديل يضيع في صمت.
 - **الاسم والموبايل** ظاهرين لأي حد يفتح شاشة الاستقبال، والمشروع مفيهوش تسجيل دخول. متحطش فيه بيانات ناس حقيقية. وصفحة العرض فيها كلام متألف بس، لأن أي زائر بيوصلها.
 - **الغلط اللي اتمسك** محدش من الفريق هيعرف بيه. [[onCaughtError]] في [[createRoot]] تبعته لمكان تشوفه، من غير أسماء ولا أرقام موبايل.
 
@@ -5476,7 +5728,10 @@ src/test/setup.ts                     اتغير
 
 **سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "doctor-combobox", t: R`Combobox: اكتب، واختار بالأسهم`,
-          what: R`خانة «الدكتور»: تكتب «احمد» وتلاقي «أحمد»، وتنزل بالأسهم، و Enter بيختار، و Esc بيرجّع اللي كان. والماوس شغال برضه. الفرق عن التابات: المؤشر بيفضل في الخانة، والاختيار الحالي بيتقال بـ [[aria-activedescendant]]. ابدأ من صفحة «Combobox» في APG، دليل W3C، وقرّر: إيه controlled، وإيه جوه؟`,
+          what: R`خانة «الدكتور»: تكتب «احمد» وتلاقي «أحمد»، وتختار من القايمة.
+• الأسهم بتنزل، و Enter بيختار، و Esc بيرجّع اللي كان. والماوس شغال برضه.
+• الفرق عن التابات: المؤشر بيفضل في الخانة، والاختيار الحالي بيتقال بـ [[aria-activedescendant]].
+ابدأ من صفحة «Combobox» في APG، دليل W3C، وقرّر: إيه controlled، وإيه جوه؟`,
           done: R`من غير ماوس: اكتب «سلم»، و Enter، وشوف «هنحجزلك مع د. سلمى حسن». افتح تاني، واكتب أي كلام، و Tab: الاسم رجع.`,
           ext: R`الدكاترة من السيرفر، والبحث هناك. الرد ممكن يتأخر أو يوصل متلخبط. أو اختيار أكتر من دكتور. وبعدها قارن بمكتبة جاهزة زي React Aria: إيه اللي نسيته؟`,
           ready: R`المرجع: [[https://www.w3.org/WAI/ARIA/apg/patterns/combobox/]]
