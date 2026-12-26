@@ -5627,6 +5627,2254 @@ export class ErrorBoundary extends Component {
             { t: "react.dev: error-boundaries (ESLint)", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/error-boundaries" },
             { t: "react.dev: browser", url: "https://react.dev/reference/react-dom/browser" }
           ]
+        },
+        {
+          cmd: "Suspense boundaries",
+          title: "فين تحط الـ boundary: حاجة تظهر الأول، والقديم يفضل ظاهر",
+          learn: R`تقرر إيه يظهر الأول وإيه يستنى إيه، وتنقل بين صفحات من غير ما القديم يختفي، وتعرف إمتى تختار إنه يختفي. ومن غير ما الشاشة تنط ولا المؤشر يضيع.`,
+          out: R`نفس الصفحة بـ ٣ ترتيبات، ونفس التنقل بـ ٣ طرق، وكل واحدة بخط زمني مكتوب بالمللي ثانية من تشغيل حقيقي.`,
+          pre: [{ to: "react/use(Promise)", why: R`البيانات هنا كلها بـ [[use]] و cache` }, { to: "react/useTransition و useDeferredValue", why: R`القديم يفضل، و [[isPending]]` }, { to: "react/reconciliation", why: R`[[key]] جديد يعني جزء جديد` }],
+          desc: R`كل [[<Suspense>]] بيقول: اللي جوايا يظهر سوا. فمكانها قرار عن المستخدم، مش عن الكود. هتجرّب تلات ترتيبات بوقت ثابت، وبعدها هتمنع أكتر حاجة بتضايق: محتوى كان ظاهر واتبدّل بـ «بيحمّل».`,
+          example: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Info({ id }) {
+  const branch = use(getBranch(id))
+  return <h3>{branch.name}</h3>
+}
+
+function Reviews({ id }) {
+  const reviews = use(getReviews(id))
+  return <p>{reviews}</p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [isPending, startTransition] = useTransition()
+
+  function open(next) {
+    getBranch(next)
+    getReviews(next)
+    startTransition(() => setId(next))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => open(id + 1)}>الفرع الجاي</button>
+      <p role="status">{isPending && 'بيفتح الفرع…'}</p>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Info id={id} />
+          <Suspense key={id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={id} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}`,
+          try: R`في صندوق قسم ١ خلّي [[reviews]] بـ 100 بدل 1800، واختار «تلاتة». توقّع: أول حاجة هتظهر إيه، وهيحصل إيه للي تحتها؟`,
+          flag: "script",
+          deep: {
+            why: R`[[if (isLoading)]] في كل component كان بيقرر لوحده، فالشاشة بتطلع حتت مالهاش ترتيب. هنا القرار في مكان واحد تشوفه: اللي حوالين إيه.`,
+            how: R`الـ component اللي مستني بيطلع لأقرب [[<Suspense>]]. لو الجزء ده جديد، الـ [[fallback]] يظهر. ولو كان ظاهر، React بتسأل: التغيير ده جه منين؟ من [[set]] عادي: خبّيه واعرض البديل. من transition أو [[useDeferredValue]]: سيبه، وجهّز الجديد ورا، وبدّلهم لما يخلص. وعشان كده [[key]] جديد بيرجّع البديل: ده جزء جديد، ومفيش قديم يتساب.`,
+            when: R`حدود الأجزاء اللي مصمم الصفحة رسم لها شكل انتظار: هيكل الصفحة، وقايمة، وتقييمات. مش حوالين كل component بيطلب بيانات.`,
+            mistakes: R`كل حتة ليها [[<Suspense>]]، فالصفحة بتبني نفسها قدام المستخدم (قسم ١). بديل سطر مكان قايمة طويلة (قسم ٢). [[set]] عادي في التنقل (قسم ٣). خانة البحث جوه الـ boundary (قسم ٥).`
+          },
+          teach: R`## المشكلة: كله مستني أبطأ واحد
+
+صفحة فرع فيها ٣ طلبات: البيانات 0.4 ثانية، والمواعيد 1، والتقييمات 1.8. دوس كل زرار، واقرا الـ Console:
+
+~~~react 250 App.jsx
+import { Suspense, use, useState } from 'react'
+import { ask } from './api'
+import { Show, watch } from './clock'
+
+const TIMES = { info: 400, slots: 1000, reviews: 1800 }
+
+function Part({ id, name, label }) {
+  use(ask(id + name, TIMES[name]))
+  return <Show>{label}</Show>
+}
+
+function Branch({ shape, id }) {
+  const info = <Part id={id} name="info" label="بيانات" />
+  const slots = <Part id={id} name="slots" label="مواعيد" />
+  const reviews = <Part id={id} name="reviews" label="تقييمات" />
+
+  if (shape === 'واحدة') {
+    return <Suspense fallback={<Show>…الصفحة</Show>}>{info}{slots}{reviews}</Suspense>
+  }
+
+  if (shape === 'تلاتة') {
+    return (
+      <>
+        <Suspense fallback={<Show>…البيانات</Show>}>{info}</Suspense>
+        <Suspense fallback={<Show>…المواعيد</Show>}>{slots}</Suspense>
+        <Suspense fallback={<Show>…التقييمات</Show>}>{reviews}</Suspense>
+      </>
+    )
+  }
+
+  return (
+    <Suspense fallback={<Show>…الصفحة</Show>}>
+      {info}
+      <Suspense fallback={<Show>…الباقي</Show>}>{slots}{reviews}</Suspense>
+    </Suspense>
+  )
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 0, shape: '' })
+
+  function open(shape) {
+    watch(shape)
+    setView({ id: view.id + 1, shape })
+  }
+
+  return (
+    <main>
+      {['واحدة', 'تلاتة', 'متداخلة'].map(shape => <button key={shape} onClick={() => open(shape)}>{shape}</button>)}
+      {view.shape && <Branch key={view.id} id={view.id} shape={view.shape} />}
+    </main>
+  )
+}
+//// api.js helper
+const cache = new Map()
+
+export function ask(key, ms) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(done, ms)))
+  return cache.get(key)
+}
+//// clock.jsx helper
+let start = 0
+let last = ''
+
+export function Show({ children }) {
+  return <p data-show>{children}</p>
+}
+
+export function watch(name) {
+  start = performance.now()
+  last = ''
+  console.log('— ' + name)
+}
+
+function look() {
+  const now = [...document.querySelectorAll('[data-show]')].filter(p => p.checkVisibility()).map(p => p.textContent).join(' + ')
+  if (now && now !== last) console.log(((performance.now() - start) / 1000).toFixed(1) + 's  ' + now)
+  last = now
+  requestAnimationFrame(look)
+}
+look()
+~~~
+
+~~~text
+— واحدة
+0.0s  …الصفحة
+1.8s  بيانات + مواعيد + تقييمات
+
+— تلاتة
+0.0s  …البيانات + …المواعيد + …التقييمات
+0.4s  بيانات + …المواعيد + …التقييمات
+1.0s  بيانات + مواعيد + …التقييمات
+1.8s  بيانات + مواعيد + تقييمات
+
+— متداخلة
+0.0s  …الصفحة
+0.4s  بيانات + …الباقي
+1.8s  بيانات + مواعيد + تقييمات
+~~~
+
+الطلبات خرجت كلها مع بعض في الـ ٣. اللي اتغير هو **إمتى تظهر**.
+
+---
+
+## ١. فين الـ boundary؟ اسأل عن المستخدم
+
+- **واحدة:** لما الأجزاء من غير بعضها تضلل. السعر والخصم يظهروا سوا.
+- **تلاتة:** كل جزء مفيد لوحده، ومكانه محجوز. بس لو السريع تحت، هيظهر الأول، والمستخدم هيبدأ يقرا من تحت.
+- **متداخلة:** ترتيب مقصود.
+
+### متداخلة: الأساس، وبعده الباقي
+
+اللي برّه بيظهر أول ما **حاجته هو** تجهز، من غير ما يستنى اللي جوه. وعمر الباقي ما هيظهر قبل الأساس: لو التقييمات خلصت الأول، بتستنى. ابدأ بالشكل ده: boundary للصفحة، وجواها واحدة للجزء البطيء اللي الصفحة تنفع من غيره.
+
+---
+
+## ٢. البديل بنفس المقاس
+
+دوس، وراقب زرار «احجز»:
+
+~~~react 330 App.jsx
+import { Suspense, use, useState } from 'react'
+import { ask } from './api'
+
+function Reviews({ id }) {
+  use(ask(id))
+  return <ul style={{ height: 120, margin: 0 }}><li>سلمى: الدور مشي بسرعة</li><li>كريم: المكان هادي</li></ul>
+}
+
+export default function App() {
+  const [id, setId] = useState(0)
+
+  return (
+    <main>
+      <button onClick={() => setId(id + 1)}>افتح</button>
+      {id > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <section>
+            <h4>سطر</h4>
+            <Suspense key={id} fallback={<div>بيحمّل…</div>}><Reviews id={id} /></Suspense>
+            <button>احجز</button>
+          </section>
+          <section>
+            <h4>نفس المقاس</h4>
+            <Suspense key={id} fallback={<div style={{ height: 120, background: '#8883' }}>بيحمّل…</div>}><Reviews id={id} /></Suspense>
+            <button>احجز</button>
+          </section>
+        </div>
+      )}
+    </main>
+  )
+}
+//// api.js helper
+const cache = new Map()
+
+export function ask(key) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(done, 1200)))
+  return cache.get(key)
+}
+~~~
+
+تحت «سطر»، الزرار نط 102 بكسل وانت رايح تدوسه. والتاني متحركش. مش عارف الطول؟ [[min-height]] بأقل حاجة متوقعة.
+
+---
+
+## ٣. التنقل: القديم يفضل ولا يختفي؟
+
+البيانات 0.5 ثانية، والتقييمات 1.2. كل زرار بيفتح الفرع اللي بعده بطريقة:
+
+~~~react 260 App.jsx
+import { startTransition, Suspense, use, useState } from 'react'
+import { ask } from './api'
+import { Show, watch } from './clock'
+
+function Info({ id }) {
+  use(ask('info' + id, 500))
+  return <Show>فرع {id}</Show>
+}
+
+function Reviews({ id }) {
+  use(ask('reviews' + id, 1200))
+  return <Show>تقييمات {id}</Show>
+}
+
+export default function App() {
+  const [page, setPage] = useState({ id: 1, key: 1 })
+  const next = page.id + 1
+
+  function plain() {
+    watch('set عادي')
+    setPage({ ...page, id: next })
+  }
+
+  function withTransition() {
+    watch('transition')
+    startTransition(() => setPage({ ...page, id: next }))
+  }
+
+  function withKey() {
+    watch('transition و key')
+    startTransition(() => setPage({ id: next, key: next }))
+  }
+
+  return (
+    <main>
+      <button onClick={plain}>set عادي</button>{' '}
+      <button onClick={withTransition}>transition</button>{' '}
+      <button onClick={withKey}>transition و key</button>
+      <Suspense fallback={<Show>…الفرع</Show>}>
+        <Info id={page.id} />
+        <Suspense key={page.key} fallback={<Show>…التقييمات</Show>}>
+          <Reviews id={page.id} />
+        </Suspense>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js helper
+const cache = new Map()
+
+export function ask(key, ms) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(done, ms)))
+  return cache.get(key)
+}
+//// clock.jsx helper
+let start = 0
+let last = ''
+
+export function Show({ children }) {
+  return <p data-show>{children}</p>
+}
+
+export function watch(name) {
+  start = performance.now()
+  last = ''
+  console.log('— ' + name)
+}
+
+function look() {
+  const now = [...document.querySelectorAll('[data-show]')].filter(p => p.checkVisibility()).map(p => p.textContent).join(' + ')
+  if (now && now !== last) console.log(((performance.now() - start) / 1000).toFixed(1) + 's  ' + now)
+  last = now
+  requestAnimationFrame(look)
+}
+look()
+~~~
+
+~~~text بعد أول تحميل
+— set عادي
+0.0s  …الفرع
+0.5s  فرع 2 + …التقييمات
+1.2s  فرع 2 + تقييمات 2
+
+— transition
+0.0s  فرع 2 + تقييمات 2
+1.2s  فرع 3 + تقييمات 3
+
+— transition و key
+0.0s  فرع 3 + تقييمات 3
+0.5s  فرع 4 + …التقييمات
+1.2s  فرع 4 + تقييمات 4
+~~~
+
+### [[set]] عادي: المحتوى اتمسح
+
+كان قدامك فرع كامل، واتبدّل بسطر. ده اللي لازم تمنعه.
+
+### [[startTransition]]: القديم يفضل
+
+React مبتخبّيش حاجة **ظاهرة** في transition. بس استنت الاتنين: الـ boundary بتاعة التقييمات كانت ظاهرة هي كمان.
+
+### قول إن فيه حاجة بتحصل: [[isPending]]
+
+القديم فاضل من غير علامة؟ المستخدم هيدوس تاني. [[const [isPending, startTransition] = useTransition()]]، و [[isPending]] تبهّت القديم وتكتب «بيفتح الفرع…». في مثال الدرس.
+
+### [[key]]: ده فرع تاني، ابدأ من جديد
+
+تقييمات فرع ١ تحت اسم فرع ٢ تضلل. [[key={id}]] على الـ boundary بتقول «جزء جديد»، فالبديل بيظهر حتى في transition. والبيانات ظهرت عند 0.5، من غير ما تستنى التقييمات.
+
+| السؤال | الكود |
+|---|---|
+| نفس الحاجة بتتحدّث (ترتيب، فلتر، «حدّث») | transition |
+| حاجة تانية خالص (مريض تاني، فرع تاني) | transition و [[key]] على الأجزاء البطيئة |
+
+---
+
+## ٤. بحث: [[useDeferredValue]]
+
+هنا مفيش [[set]] تلفّه: الكتابة لازم تظهر فورًا. فالخانة بتاخد الجديد، والنتايج بتاخد نسخة متأخرة. اكتب «س» وبعدها «سل»:
+
+~~~react 230 App.jsx
+import { Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={deferredQuery} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js helper
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    console.log('طلب «' + query + '»')
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 700)))
+  }
+  return cache.get(query)
+}
+~~~
+
+«بيدوّر…» ظهرت أول مرة بس. بعدها النتايج القديمة بتبهت لحد ما الجديدة توصل. وكل حرف لسه بيبعت طلب: اللي اتأجل هو العرض.
+
+---
+
+## ٥. اللي مش شايف الشاشة، واللي ماشي بالكيبورد
+
+- **المؤشر:** لو الزرار اللي عليه المؤشر جوه جزء رجع يستنى، بيستخبى، والمؤشر بيروح لأول الصفحة ومبيرجعش (جرّبناها في Chrome). عشان كده خانة البحث والتابات **برّه** الـ [[<Suspense>]]، والتحديث transition.
+- **[[role="status"]]:** سطر موجود من الأول برّه الـ boundary، وكلامه بيتغير: «بيفتح الفرع…». قارئ الشاشة بيقراه من غير ما المؤشر يتحرك.
+- **[[aria-busy]]:** على الجزء اللي بيتغير: لسه مش جاهز.
+
+---
+
+## الخلاصة
+
+- كل [[<Suspense>]] = حاجات تظهر سوا. واحدة للصفحة، وجواها واحدة للبطيء.
+- بديل بنفس المقاس.
+- نفس الحاجة بتتحدّث: transition. حاجة تانية: [[key]].
+- بحث: [[useDeferredValue]].
+- اللي في إيد المستخدم يفضل برّه الـ boundary.
+
+---
+
+## للرجوع: التوقيت والـ router
+
+### ليه حاجات بتظهر سوا ومواعيدها مختلفة: ٣٠٠ مللي ثانية
+
+React بتسيب ٣٠٠ مللي ثانية على الأقل بين كل ظهور والتاني (والـ [[fallback]] الأول محسوب). اللي يجهز جواهم يستنى ويظهر سوا. تلات boundaries جنب بعض:
+
+| الطلبات | ظهروا |
+|---|---|
+| 100 و 200 و 350 | الأول والتاني عند 310، والتالت عند 610 |
+| 400 و 500 و 600 | الأول عند 410، والباقي عند 710 |
+| 400 و 1000 و 1800 | كل واحد في وقته |
+
+### [[key]] على الـ boundary اللي برّه
+
+لو الـ [[key]] على كل الصفحة، البديل الكبير بيظهر من أول لحظة. وفي transition لقينا حاجة تانية: طلب التقييمات مخرجش غير بعد ما البيانات وصلت، فظهرت عند 1.7 بدل 1.2. الحل في الحالتين: ابدأ الطلبين في الـ handler قبل [[startTransition]]، زي [[open]] في مثال الدرس.
+
+### راوتر بيشتغل مع Suspense
+
+التنقل في أي router لازم يبقى transition:
+
+~~~jsx
+function Router() {
+  const [url, setUrl] = useState('/')
+  const [isPending, startTransition] = useTransition()
+
+  function navigate(next) {
+    startTransition(() => setUrl(next))
+  }
+
+  const page = url === '/' ? <Home navigate={navigate} /> : <Branch key={url} url={url} />
+  return <Layout isPending={isPending}>{page}</Layout>
+}
+~~~
+
+ليه؟ الصفحة القديمة تفضل لحد ما الجديدة تبقى مفيدة. والمستخدم يقدر يدوس لينك تاني قبل ما الأول يخلص. وأي action شغالة بتخلص قبل ما الصفحة تتبدّل. و React Router بيعمل كده لوحده.`,
+          lines: [
+            R`[[useTransition]] للتنقل، و [[Suspense]] لأول تحميل`,
+            R`دالتين فوق cache، زي الدرس اللي فات`,
+            R`الأساس اللي الصفحة قايمة عليه: اسم الفرع`,
+            R`بيستنى طلب البيانات بس`,
+            R`عنوان الصفحة أول ما يوصل`,
+            R`آخر الجزء الأساسي بتاع الصفحة`,
+            R`البطيء: الصفحة تنفع من غيره`,
+            R`بيستنى طلب التقييمات هو كمان`,
+            R`التقييمات نفسها في سطر`,
+            R`آخر الجزء البطيء بتاع الصفحة`,
+            R`الصفحة كلها: زرار، وحالة، وفرع`,
+            R`رقم الفرع اللي على الشاشة`,
+            R`[[isPending]] طول ما الجديد بيجهز`,
+            R`بتتنادى مع كل دوسة`,
+            R`الطلب يخرج دلوقتي، مش وقت الرسم`,
+            R`والتقييمات معاه، مش بعده`,
+            R`القديم يفضل لحد ما الأساس يجهز`,
+            R`آخر دالة التنقل [[open]]`,
+            R`الشكل اللي على الشاشة`,
+            R`العنصر اللي حوالين الكل`,
+            R`برّه الـ boundary، فالمؤشر عمره ما يضيع`,
+            R`السطر موجود دايمًا، وكلامه بيتغير`,
+            R`بديل الصفحة، لأول تحميل بس`,
+            R`باهت و«مشغول» وقت الانتظار`,
+            R`الاسم، ومن غيره مفيش صفحة`,
+            R`فرع جديد؟ التقييمات تبدأ من البديل`,
+            R`التقييمات بتاعة الفرع اللي على الشاشة`,
+            R`آخر الجزء البطيء وبديله`,
+            R`آخر الجزء اللي بيبهت`,
+            R`آخر boundary بتاعة الصفحة`,
+            R`آخر العنصر اللي حوالين الكل`,
+            R`آخر الـ JSX`,
+            R`آخر الـ component [[App]]`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اكتب الخط الزمني:** صندوق قسم ١، بأوقات تانية: البيانات 1 ثانية، والمواعيد 0.4، والتقييمات 0.7. إيه اللي هيظهر، وإمتى، في كل ترتيب من الـ ٣؟ اكتب توقّعك، وبعدها غيّر [[TIMES]] وشغّل. (من قسم ١ و«للرجوع»)`,
+              done: R`٣ خطوط زمنية، وسبب لكل سطر.`,
+              sol: R`شغّلناها:
+
+~~~text
+— واحدة
+0.0s  …الصفحة
+1.0s  بيانات + مواعيد + تقييمات
+
+— تلاتة
+0.0s  …البيانات + …المواعيد + …التقييمات
+0.4s  …البيانات + مواعيد + …التقييمات
+0.7s  …البيانات + مواعيد + تقييمات
+1.0s  بيانات + مواعيد + تقييمات
+
+— متداخلة
+0.0s  …الصفحة
+1.0s  بيانات + مواعيد + تقييمات
+~~~
+
+- **تلاتة:** الصفحة اتبنت من تحت لفوق. البيانات، أهم حاجة، ظهرت الأخيرة وزقّت اللي تحتها.
+- **متداخلة:** المواعيد والتقييمات خلصوا واستنوا البيانات. ومفيش «…الباقي» خالص: لما البيانات وصلت، كانوا جاهزين.
+- **واحدة** زي المتداخلة هنا بالظبط. الفرق بيبان لما البطيء يبقى جوه.` },
+            { lvl: "تطبيق", t: R`**الصفحة بمراحل:** كله دلوقتي مستني الخريطة. رتّبها: الاسم والسعر الأول. وبعدهم الخريطة والتقييمات، كل واحدة أول ما تجهز، وبديل باسمها. ومفيش حاجة تظهر قبل الاسم والسعر، حتى لو وصلت بدري. (من قسم ١)`,
+              done: R`0.5 ثانية: الاسم والسعر، وبديلين. ثانية: التقييمات. 1.5: الخريطة.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Map />
+          <Reviews />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')`,
+                checks: [
+                  { say: R`الاسم والسعر أول ما يوصلوا، ومعاهم بديل للخريطة وبديل للتقييمات`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const time = t => Object.assign(exports('data').ms, t), open = async t => { if (t) time(t); await click(btn('افتح')) }; await open(); await pass(300); if (has('فرع طنطا') || !page().includes('بيجيب')) return false; await pass(250); return await until(() => has('فرع طنطا', '250', 'بيجيب الخريطة', 'بيجيب التقييمات')) && !has('بيجيب الفرع') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`التقييمات تظهر لوحدها من غير ما تستنى الخريطة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const time = t => Object.assign(exports('data').ms, t), open = async t => { if (t) time(t); await click(btn('افتح')) }; await open(); await pass(550); await pass(500); return await until(() => has('4.6', 'بيجيب الخريطة')) && !has('شارع') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`والعكس: خريطة سريعة متستناش التقييمات`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const time = t => Object.assign(exports('data').ms, t), open = async t => { if (t) time(t); await click(btn('افتح')) }; await open({ map: 700, reviews: 1500 }); await pass(550); await pass(200); return await until(() => has('شارع', 'بيجيب التقييمات')) && !has('4.6') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`لو التقييمات وصلت قبل الاسم، تستنى`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const time = t => Object.assign(exports('data').ms, t), open = async t => { if (t) time(t); await click(btn('افتح')) }; await open({ branch: 1000, reviews: 200, map: 300 }); await pass(500); await until(() => has('بيجيب الفرع')); if (has('4.6') || has('شارع')) return false; await pass(600); return await until(() => has('فرع طنطا', '4.6', 'شارع')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "تلاتة جنب بعض: التقييمات ممكن تظهر قبل الاسم", code: R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+        </Suspense>
+      )}
+      {isOpen && (
+        <Suspense fallback={null}>
+          <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+            <Map />
+          </Suspense>
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews />
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')` },
+                  { why: "واحدة للاتنين البطيئين: التقييمات مستنية الخريطة", code: R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+            <Map />
+            <Reviews />
+            <p hidden>بيجيب التقييمات…</p>
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')` },
+                  { why: "الخريطة جوه boundary التقييمات: السريعة بتستنى البطيئة", code: R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Suspense fallback={<><p>بيجيب الخريطة…</p><p>بيجيب التقييمات…</p></>}>
+            <Reviews />
+            <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+              <Map />
+            </Suspense>
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')` },
+                  { why: "الاسم لوحده برّه، والصفحة من غير بديل ليه", code: R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={null}>
+          <Head />
+          <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+            <Map />
+          </Suspense>
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews />
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')` }
+                ],
+                also: [R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews />
+          </Suspense>
+          <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+            <Map />
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')`,
+                  R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Stage({ name, children }) {
+  return <Suspense fallback={<p>بيجيب {name}…</p>}>{children}</Suspense>
+}
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Stage name="الخريطة"><Map /></Stage>
+          <Stage name="التقييمات"><Reviews /></Stage>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')`,
+                  R`import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && getMap() && getReviews() && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+            <Map />
+          </Suspense>
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews />
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { Suspense, use, useState } from 'react'
+import { getBranch, getMap, getReviews } from './data'
+
+function Head() {
+  const branch = use(getBranch())
+  return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
+}
+
+function Map() {
+  return <p>الخريطة: {use(getMap())}</p>
+}
+
+function Reviews() {
+  return <p>التقييمات: {use(getReviews())}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>افتح الفرع</button>
+      {isOpen && (
+        <Suspense fallback={<p>بيجيب الفرع…</p>}>
+          <Head />
+          <Suspense fallback={<p>بيجيب الخريطة…</p>}>
+            <Map />
+          </Suspense>
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews />
+          </Suspense>
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// data.js
+// الوقت بتاع كل طلب، بالمللي ثانية
+export const ms = { branch: 500, map: 1500, reviews: 1000 }
+const cache = new Map()
+
+function ask(key, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms[key])))
+  return cache.get(key)
+}
+
+export const getBranch = () => ask('branch', { name: 'فرع طنطا', price: 250 })
+export const getMap = () => ask('map', 'شارع البحر، الدور التاني')
+export const getReviews = () => ask('reviews', '4.6 من 5')
+~~~
+
+- اللي برّه مستنية [[<Head />]] بس. اللي جوه boundary تانية مبيوقّفهاش.
+- الطلبات التلاتة بتخرج مع بعض: React بتبدأ اللي جوه بعد ما البديل يظهر.
+- **الغلطة الشائعة:** تلاتة جنب بعض. شكلها شغال على جهازك، لحد يوم ما طلب الاسم يتأخر، والتقييمات تظهر لوحدها من غير صاحب.` },
+            { lvl: "تطبيق", t: R`**البحث بيبلع الحروف:** مع أول حرف الخانة نفسها بتختفي، والمؤشر يضيع. صلّحها: الخانة تفضل، والنتايج القديمة تفضل لحد ما الجديدة توصل، وعلى [[#results]] [[aria-busy]] طول الانتظار. و«بيدوّر…» لأول تحميل بس. (من قسم ٤ و ٥)`,
+              done: R`اكتب «سل» ورا بعض: الخانة مكانها، والقايمة بتبهت وبعدها تتصفّى.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+
+  return (
+    <main>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+        <div id="results">
+          <Results query={query} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}`,
+                checks: [
+                  { say: R`أول تحميل: «بيدوّر…» والخانة ظاهرة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen).join(), ready = async () => { await remount(); await pass(550); return until(() => list().split(',').length === 4) }, box = () => $('main input'), busy = () => $('#results')?.getAttribute('aria-busy') === 'true'; await remount(); await pass(100); return has('بيدوّر') && !!box()?.checkVisibility() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`حرف: الخانة مكانها وفيها الحرف، والنتايج القديمة ظاهرة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen).join(), ready = async () => { await remount(); await pass(550); return until(() => list().split(',').length === 4) }, box = () => $('main input'), busy = () => $('#results')?.getAttribute('aria-busy') === 'true'; if (!await ready()) return false; const same = box(); await type(same, 'سل'); await pass(200); return box() === same && same.checkVisibility() && same.value === 'سل' && list().split(',').length === 4 && !has('بيدوّر') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`النتايج الجديدة وصلت، و aria-busy رجعت`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen).join(), ready = async () => { await remount(); await pass(550); return until(() => list().split(',').length === 4) }, box = () => $('main input'), busy = () => $('#results')?.getAttribute('aria-busy') === 'true'; if (!await ready() || busy()) return false; await type(box(), 'سل'); if (!busy()) return false; await pass(550); return await until(() => list() === 'سلمى حسن' && !busy()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`اسم مش موجود: رسالة، مش قايمة فاضية`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen).join(), ready = async () => { await remount(); await pass(550); return until(() => list().split(',').length === 4) }, box = () => $('main input'), busy = () => $('#results')?.getAttribute('aria-busy') === 'true'; if (!await ready()) return false; await type(box(), 'زز'); await pass(550); return await until(() => has('مفيش مريض') && !list()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "الخانة برّه بس: «بيدوّر» بتمسح النتايج مع كل حرف", code: R`import { Suspense, use, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = query
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div id="results" aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={deferredQuery} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}` },
+                  { why: "useDeferredValue بس: مفيش علامة إن فيه حاجة بتحصل", code: R`import { Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div id="results" style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={deferredQuery} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}` },
+                  { why: "transition حوالين setQuery: الخانة نفسها بتتأخر", code: R`import { startTransition, Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => startTransition(() => setQuery(e.target.value))} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div id="results" aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={deferredQuery} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}` },
+                  { why: "key بالكلمة: البديل بيرجع مع كل حرف", code: R`import { Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <Suspense key={deferredQuery} fallback={<p>بيدوّر…</p>}>
+        <div id="results" aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={deferredQuery} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}` },
+                  { why: "النتايج واخدة الكلمة الجديدة، والمتأخرة للشكل بس", code: R`import { Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div id="results" aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={query} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}` }
+                ],
+                also: [R`import { Suspense, use, useState, useTransition } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [shown, setShown] = useState('')
+  const [isStale, startTransition] = useTransition()
+
+  function handleChange(e) {
+    const next = e.target.value
+    setQuery(next)
+    startTransition(() => setShown(next))
+  }
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={handleChange} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div id="results" aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={shown} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}`,
+                  R`import { Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <div id="results" aria-busy={isStale}>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <Results query={deferredQuery} />
+      </Suspense>
+      </div>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { Suspense, use, useDeferredValue, useState } from 'react'
+import { search } from './api'
+
+function Results({ query }) {
+  const names = use(search(query))
+  if (names.length === 0) return <p>مفيش مريض بالاسم ده</p>
+  return <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const isStale = query !== deferredQuery
+
+  return (
+    <main>
+      <label>اسم المريض <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <Suspense fallback={<p>بيدوّر…</p>}>
+        <div id="results" aria-busy={isStale} style={{ opacity: isStale ? 0.5 : 1 }}>
+          <Results query={deferredQuery} />
+        </div>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+const names = ['سلمى حسن', 'سامي نادر', 'كريم علي', 'منى سامي']
+const cache = new Map()
+
+export function search(query) {
+  if (!cache.has(query)) {
+    const found = names.filter(name => name.includes(query))
+    cache.set(query, new Promise(done => setTimeout(() => done(found), 500)))
+  }
+  return cache.get(query)
+}
+~~~
+
+- الخانة برّه الـ [[<Suspense>]]: أي حاجة جوه ممكن تختفي، والمؤشر يروح معاها.
+- [[deferredQuery]] بتفضل على القديم لحد ما نتايج الجديد توصل. و [[query !== deferredQuery]] هي «لسه بيدوّر».
+- [[useTransition]] بـ state تانية بتعدّي برضه. المهم إن [[setQuery]] نفسها تفضل عادية: Transition على كلام الخانة بيأخّر الحروف.` },
+            { lvl: "تطبيق", t: R`**الزرار اللي بيهرب:** «اتصل بالفرع» بينزل لتحت أول ما المواعيد توصل. اعمل بديل بنفس طول المواعيد (٣ صفوف، كل واحد 44px)، ومعاه كلام يقول إن فيه تحميل. (من قسم ٢)`,
+              done: R`الزرار في نفس المكان قبل ما المواعيد توصل وبعدها.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}`,
+                checks: [
+                  { say: R`الزرار متحركش لما المواعيد وصلت`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const top = () => btn('اتصل').getBoundingClientRect().top; await click(btn('المواعيد')); await pass(300); if (has('5:00')) return false; const a = top(); await pass(600); if (!await until(() => has('5:00', '7:00'))) return false; return Math.abs(top() - a) < 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وقت الانتظار فيه كلام ظاهر`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const top = () => btn('اتصل').getBoundingClientRect().top; await click(btn('المواعيد')); await pass(300); return /بيجيب|بيحمّل|لحظة|انتظر|جاري/.test(page()) && !has('5:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الـ ٣ مواعيد ظهرت، والبديل راح`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const top = () => btn('اتصل').getBoundingClientRect().top; await click(btn('المواعيد')); await pass(850); return await until(() => has('5:00', '5:30', '7:00')) && !/بيجيب|بيحمّل|لحظة…/.test(page()) && btn('اتصل').getBoundingClientRect().top - $$('main div').find(x => x.checkVisibility() && x.seen === '5:00').getBoundingClientRect().top >= 130 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "صفين بدل تلاتة", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      {[1, 2].map(n => <div key={n} style={row}>{n === 1 && 'بيجيب المواعيد…'}</div>)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<SlotsSkeleton />}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}` },
+                  { why: "بديل من غير كلام", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      {[1, 2, 3].map(n => <div key={n} style={row}>{null}</div>)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<SlotsSkeleton />}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}` },
+                  { why: "الكلام زيادة فوق الصفوف", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      <p>بيجيب المواعيد…</p>
+      {[1, 2, 3].map(n => <div key={n} style={row} />)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<SlotsSkeleton />}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}` },
+                  { why: "المواعيد نفسها اتقصّت عشان الزرار ميتحركش", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div style={{ height: 24, overflow: 'hidden' }}>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      {[1, 2, 3].map(n => <div key={n} style={row}>{n === 1 && 'بيجيب المواعيد…'}</div>)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<div style={{ height: 24 }}>بيجيب المواعيد…</div>}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}` }
+                ],
+                also: [R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      <div style={{ height: 44 * 3 }}>بيجيب المواعيد…</div>
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<SlotsSkeleton />}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}`,
+                  R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      {[1, 2, 3].map(n => <div key={n} style={row}>{n === 1 && 'بيجيب المواعيد…'}</div>)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <div style={{ minHeight: 132 }}>
+          <Suspense fallback={<p>لحظة…</p>}>
+            <Slots />
+          </Suspense>
+          </div>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}`]
+              },
+              sol: R`~~~react 240 الحل App.jsx
+import { Suspense, use, useState } from 'react'
+import { getSlots } from './data'
+
+const row = { boxSizing: 'border-box', height: 44, padding: 10 }
+
+function Slots() {
+  return <div>{use(getSlots()).map(time => <div key={time} style={row}>{time}</div>)}</div>
+}
+
+function SlotsSkeleton() {
+  return (
+    <div role="status">
+      {[1, 2, 3].map(n => <div key={n} style={row}>{n === 1 && 'بيجيب المواعيد…'}</div>)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setIsOpen(!isOpen)}>المواعيد</button>
+      {isOpen && (
+        <section>
+          <Suspense fallback={<SlotsSkeleton />}>
+            <Slots />
+          </Suspense>
+          <button type="button">اتصل بالفرع</button>
+        </section>
+      )}
+    </main>
+  )
+}
+//// data.js
+let promise
+
+// ٣ مواعيد دايمًا
+export function getSlots() {
+  promise ??= new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 800))
+  return promise
+}
+~~~
+
+- الصف في البديل واخد نفس [[row]] بتاعة المواعيد. لو الطول اتغير بكرة، الاتنين يتغيروا سوا.
+- الكلام جوه أول صف، مش فوقهم: سطر زيادة هيزق الزرار لتحت، وبعدها يرجّعه.
+- عدد الصفوف مش معروف؟ اختار المعتاد، وحط اللي ممكن يتحرك (زي الزرار ده) **فوق** القايمة.` },
+            { lvl: "تحدي", t: R`**زرارين، وانتظارين مختلفين:** أي دوسة دلوقتي بتمسح الصفحة. المطلوب:
+
+- «اقلب الترتيب»: نفس الفرع، فالتقييمات القديمة تفضل لحد ما الجديدة توصل، و [[<section>]] عليها [[aria-busy]].
+- «الفرع التاني»: القديم يفضل لحد ما اسم الجديد يوصل. ساعتها الاسم يظهر، ومعاه «بيجيب التقييمات…»: مينفعش تقييمات طنطا تحت اسم المنصورة، ولا الاسم يستنى التقييمات. (من قسم ٣)`,
+              done: R`الترتيب: مفيش «بيجيب» خالص. الفرع: 0.4 ثانية والاسم اتغير، وثانية والتقييمات.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+
+  function change(next) {
+    setView({ ...view, ...next })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section>
+          <Head id={view.id} />
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())`,
+                checks: [
+                  { say: R`الترتيب: التقييمات القديمة تفضل، ومفيش «بيجيب»`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('اقلب')); await pass(500); if (!has('فرع طنطا', 'الدور سريع') || page().includes('بيجيب') || $('main section').getAttribute('aria-busy') !== 'true') return false; await pass(600); return await until(() => { const l = $$('main li').filter(x => x.checkVisibility()); return l[0]?.seen.includes('كريم') && $('main section').getAttribute('aria-busy') !== 'true' }) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الفرع: القديم كله ظاهر لحد ما الاسم يوصل`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('الفرع التاني')); await pass(200); return has('فرع طنطا', 'الدور سريع') && !page().includes('بيجيب') && $('main section').getAttribute('aria-busy') === 'true' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الاسم وصل: ظهر، ومعاه بديل التقييمات، من غير تقييمات طنطا`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('الفرع التاني')); await pass(450); return await until(() => has('فرع المنصورة', 'بيجيب التقييمات')) && !has('الدور سريع') && !has('شاطرة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وبعدها تقييمات الفرع الجديد`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('الفرع التاني')); await pass(450); await pass(1050); return await until(() => has('فرع المنصورة', 'شاطرة')) && !page().includes('بيجيب') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`ترتيب بعد تغيير الفرع: برضه من غير بديل`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('الفرع التاني')); await pass(450); await pass(1050); if (!await until(() => has('شاطرة'))) return false; await click(btn('اقلب')); await pass(500); if (!has('شاطرة') || page().includes('بيجيب')) return false; await pass(600); return await until(() => { const l = $$('main li').filter(x => x.checkVisibility()); return l[0]?.seen.includes('نادر') }) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "transition من غير key: الاسم مستني التقييمات", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    startTransition(() => setView({ ...view, ...next }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())` },
+                  { why: "key فيه الترتيب كمان: القلب بيرجّع البديل", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    startTransition(() => setView({ ...view, ...next }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id + view.order} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())` },
+                  { why: "key من غير transition: الصفحة بتتمسح", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    setView({ ...view, ...next })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())` },
+                  { why: "key على الـ boundary اللي برّه: الاسم القديم بيختفي على طول", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    startTransition(() => setView({ ...view, ...next }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense key={view.id} fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())` },
+                  { why: "مفيش aria-busy", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    startTransition(() => setView({ ...view, ...next }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())` }
+                ],
+                also: [R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    startTransition(() => setView({ ...view, ...next }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <div key={view.id}><Suspense fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense></div>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())`,
+                  R`import { Suspense, use, useDeferredValue, useState } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const shown = useDeferredValue(view)
+  const isPending = shown !== view
+
+  function change(next) {
+    setView({ ...view, ...next })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={shown.id} />
+          <Suspense key={shown.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={shown.id} order={shown.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())`,
+                  R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    const wanted = { ...view, ...next }
+    getBranch(wanted.id)
+    getReviews(wanted.id, wanted.order)
+    startTransition(() => setView(wanted))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function change(next) {
+    startTransition(() => setView({ ...view, ...next }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
+      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())
+~~~
+
+- transition للاتنين: مفيش حاجة ظاهرة تتمسح.
+- [[key={view.id}]] على التقييمات بس، وبرقم الفرع بس. الفرع اتغير؟ جزء جديد، والبديل يظهر. الترتيب اتغير؟ نفس الجزء، والقديم يفضل.
+- **الغلطة الشائعة:** الـ [[key]] على الـ boundary الكبيرة. الاسم القديم بيختفي من أول لحظة، وده اللي كنت بتهرب منه.` }
+          ],
+          sol: R`«تقييمات» ظهرت الأول، وفوقيها لسه «…البيانات» و«…المواعيد». وكل واحد من دول لما يوصل بمقاس مختلف بيزق اللي تحته، والمستخدم بيقرا سطر بيتحرك. ومظهرتش عند 0.1: الـ [[fallback]] ليه ٣٠٠ مللي ثانية على الأقل. والبيانات نفسها اتأخرت لـ 0.6 بدل 0.4، لنفس السبب. لو الترتيب مهم، حطها جوه boundary البيانات.`,
+          ref: [
+            { t: "react.dev: Suspense", url: "https://react.dev/reference/react/Suspense" },
+            { t: "react.dev: useTransition", url: "https://react.dev/reference/react/useTransition" },
+            { t: "react.dev: useDeferredValue", url: "https://react.dev/reference/react/useDeferredValue" }
+          ]
         }
       ]
     }
