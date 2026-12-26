@@ -351,8 +351,10 @@ export default function App() {
       <Dialog open={isAsking} onClose={handleClose} title={'نلغي حجز ' + asked.name + '؟'}>
         <p>ميعاد {asked.time} هيبقى متاح لحد تاني، ومش هترجّعه.</p>
         <div className="tools">
-          <button onClick={() => setIsAsking(false)}>سيبه</button>
-          <button className="danger" onClick={handleConfirm}>
+          <button type="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+          <button type="button" className="danger" onClick={handleConfirm}>
             الغي الحجز
           </button>
         </div>
@@ -490,6 +492,7 @@ npm test -- --run
 - **[[<Dialog>]] مرسوم دايمًا، و [[open]] بتفتحه:** لو كتبت [[{isAsking && <Dialog />}]]، العنصر بيتشال قبل ما المتصفح يرجّع المؤشر.
 - **[[asked]] لوحدها، و [[isAsking]] لوحدها:** بعد القفل [[asked]] لسه فيها الحجز، فالكلام مبيختفيش من الـ dialog وهو بيقفل. وبتقولنا هو اتلغى ولا لأ.
 - **[[if (!bookings.includes(asked))]]:** الحجز راح، وزراره راح معاه. من غير السطر ده المؤشر بيضيع، واللي على الكيبورد يبدأ الصفحة من أولها. و [[tabIndex={-1}]] بتخلي العنوان ياخد المؤشر بالكود بس.
+- **[[type="button"]] على زراير السؤال:** لو حد حط الـ [[<Dialog>]] جوه [[<form>]]، «سيبه» متبعتهاش.
 - **[[e.target === e.currentTarget]] في [[Dialog]]:** لو حطيت جواه dialog تاني، قفلته متقفلش الكبير (قسم ٤ في الدرس).
 - **«سيبه» الأول:** [[showModal]] بيحط المؤشر على أول زرار، فـ Enter بالغلط مبيلغيش.
 - **[[filter]] بالـ id:** دوبل كليك بيشيل نفس الحجز، مش اللي بعده.
@@ -986,7 +989,7 @@ body { margin: 0; background: #fff; }
 - **[[scrollIntoView]] في effect:** السطر الحالي ممكن يكون تحت، والقايمة ليها scroll.
 - **[[open(chosen)]] و [[open(0)]]:** فتحت بالدوسة أو بالسهم؟ بيبدأ من الدكتور المختار، فـ Enter بالغلط ميغيّرهوش. كتبت حرف؟ من أول القايمة.
 - **[[current]] مش [[active]]:** الـ [[options]] جاية من الأب، وممكن تقصر والقايمة مفتوحة. [[Math.min]] بيخلّي السطر الحالي موجود دايمًا.
-- **الاختيار إجباري:** تمسح الخانة وتخرج، الاسم بيرجع. عايزه اختياري؟ في [[close]]: لو [[typed === '']]، نادي [[onValueChange(null)]].
+- **الاختيار إجباري:** تمسح الخانة وتخرج، الاسم بيرجع. عايزه اختياري؟ في [[close]]: لو [[typed === '']]، نادي [[onValueChange(null)]]، ووسّع نوعها لـ [[Option | null]].
 - **[[simple]]:** بتوحّد أ إ آ، و ى ي، و ة ه، وتشيل التشكيل. من الناحيتين: الاسم والمكتوب.
 
 **امتى متستخدموش:** ٥ اختيارات؟ [[<select>]] أسرع، وشغال على الموبايل بشكل النظام.
@@ -7255,7 +7258,11 @@ export default function App() {
             { lvl: "سريع", t: R`**ماشي مع الكود ولا مع الـ DOM؟** ده الكود:
 
 ~~~jsx
-<form className="card" onSubmit={save} onClick={open}>
+<form
+  className="card"
+  onSubmit={save}
+  onClick={open}
+>
   {createPortal(
     <div id="box">
       <p>متأكد؟</p>
@@ -11916,9 +11923,9 @@ export class ErrorBoundary extends Component {
 }`,
                 checks: [
                   { say: R`أول وقعة: زرار وعليه 3`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; return num() === 3` },
-                  { say: R`كل محاولة بتنقّص واحدة`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; await click(btn()); const a = num(); await click(btn()); return a === 2 && num() === 1` },
+                  { say: R`كل محاولة بتنقّص واحدة`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; if (!btn()) return false; await click(btn()); const a = num(); await click(btn()); return a === 2 && num() === 1` },
                   { say: R`بعد التالتة: الدعم، من غير زرار`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; for (let i = 0; i < 3 && btn(); i++) await click(btn()); return !btn() && al().includes('الدعم')` },
-                  { say: R`البيانات وصلت: المحاولة بتنجح`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; await click(btn()); await click('#fix'); const a = !!btn(); await click(btn()); return a && $('main').textContent.includes('4 - 7 - 5') && al() === ''` }
+                  { say: R`البيانات وصلت: المحاولة بتنجح`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; if (!btn()) return false; await click(btn()); await click('#fix'); const a = !!btn(); await click(btn()); return a && $('main').textContent.includes('4 - 7 - 5') && al() === ''` }
                 ],
                 bad: [
                   { why: "العدّاد في متغير برّه: كل الـ boundaries بيشاركوا فيه", code: R`import { useState } from 'react'
