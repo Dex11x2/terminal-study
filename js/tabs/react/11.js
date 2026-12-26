@@ -6999,7 +6999,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الصورة وصلت: باينة، ومن غير «بتحمّل»`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; return await until(() => cap() === '' && seen(), 3000)` },
-                  { say: R`التبديل بيبدأ بـ «بتحمّل…»، وبعدها الصورة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; await until(() => cap() === '', 3000); let a = false; const mo = new MutationObserver(() => { if ($('img') && $('img').alt === 'كريم' && cap().includes('بتحمّل')) a = !($('img').loading === 'lazy' && !$('img').getClientRects().length) }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); btn(1).click(); await until(() => a, 1500); mo.disconnect(); return a && await until(() => cap() === '' && seen(), 3000)` },
+                  { say: R`التبديل بيبدأ بـ «بتحمّل…»، وبعدها الصورة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; await until(() => cap() === '', 3000); let a = false, hid = false; const mo = new MutationObserver(() => { if ($('img') && $('img').alt === 'كريم' && cap().includes('بتحمّل')) { a = true; hid = hid || $('img').loading === 'lazy' && !$('img').getClientRects().length } }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); btn(1).click(); await until(() => a, 1500); mo.disconnect(); if (hid) throw Error('الصورة lazy ومخفية بـ display: none، والمتصفح مش بيطلبها كده أول مرة'); return a && await until(() => cap() === '' && seen(), 3000)` },
                   { say: R`اللينك البايظ: «الصورة مش موجودة»، والمربع المكسور مش باين`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; btn(2).click(); return await until(() => cap().includes('مش موجودة') && !cap().includes('بتحمّل') && (!$('img') || !seen()), 3000)` },
                   { say: R`بعد البايظ، سلمى بترجع سليمة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; btn(2).click(); await until(() => cap().includes('مش موجودة'), 3000); btn(0).click(); return await until(() => cap() === '' && seen(), 3000)` }
                 ],
@@ -7080,7 +7080,7 @@ export default function App() {
     </main>
   )
 }` },
-                  { why: "[[display: none]] مع [[lazy]]: المتصفح مبيطلبهاش أصلًا", code: R`import { useState } from 'react'
+                  { why: "[[display: none]] مع [[lazy]]: المتصفح مبيطلبهاش أول مرة", code: R`import { useState } from 'react'
 
 const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
@@ -7340,7 +7340,7 @@ export default function App() {
 - الـ [[<img>]] موجودة من الأول وشفافة. لازم تبقى في الصفحة عشان المتصفح يطلبها.
 - [[key]] باللينك: دكتور جديد يعني Photo جديدة، والـ state بتبدأ من «loading».
 - **الغلطة الشائعة:** [[{done && <img />}]]. مستنيها توصل عشان ترسمها، وهي مش هتوصل غير لما تترسم.
-- و [[display: none]] مع [[loading="lazy"]] نفس الفخ: مش باينة، يعني مش قريبة من الشاشة.` },
+- و [[display: none]] مع [[loading="lazy"]] نفس الفخ: مش باينة، فالمتصفح مبيطلبهاش. وممكن تشتغل عندك بالصدفة لو نفس اللينك اتحمّل قبل كده في الصفحة، وتقع عند أول زائر.` },
             { lvl: "تطبيق", t: R`**العدّاد اللي بينسى.** أربع صور أشعة، واللي فوق بيعدّ اللي وصل. ساعات بيقف على ١ أو ٢ والصور كلها قدامك، واللي وقعت مش محسوبة. (من قسم ١)`,
               done: R`«وصلت 3، ووقعت 1، من 4»، كل مرة تحمّل فيها الصفحة.`,
               work: { react: true, h: 150, file: "App.jsx",
