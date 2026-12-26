@@ -2059,7 +2059,7 @@ export default function ChatRoom(props: ChatRoomProps) {
   )
 }
 //// components/DayBoard.tsx
-import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { moveTo } from '../board'
 import { hourText } from '../format'
@@ -2114,6 +2114,11 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
     buttonOf(number)?.focus({ preventScroll: true })
   }
 
+  // تاني دوسة في دبل كليك: الصفوف ممكن تكون طلعت، فوقعت بره الحجز وخدت المؤشر معاها
+  function handleClick(e: MouseEvent) {
+    if (e.detail > 1 && picked) buttonOf(picked.number)?.focus({ preventScroll: true })
+  }
+
   function handleKeyDown(e: KeyboardEvent) {
     if (!moving) return
     if (e.key === 'Escape') {
@@ -2130,7 +2135,13 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
   }
 
   return (
-    <section className="board" aria-label="مواعيد النهارده" tabIndex={-1} onKeyDown={handleKeyDown}>
+    <section
+      className="board"
+      aria-label="مواعيد النهارده"
+      tabIndex={-1}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+    >
       <h2>مواعيد النهارده</h2>
       <p role="status">
         {!picked?.isMoving && !booking && 'اسحب الحجز على ميعاده، أو دوس «انقل».'}
@@ -4215,7 +4226,7 @@ export default function HourRow({ title, dragType, target, onPlace, children }: 
 **والصفحة متتحركش وقت بداية السحب.** صف «من غير ميعاد» فيه كروت، ولما سلمى تتمسك بينوّر وينزل فيه زرار «هنا». لو الصف كبر، كل اللي تحته هيتزحلق من تحت الماوس، وسلمى تنزل في ساعة محدش اختارها. عشان كده الـ CSS حاجز مكان الزرار من الأول، وسطر الرسالة طوله ثابت، وزراير الكارت بعرض واحد.
 
 ~~~tsx src/components/DayBoard.tsx
-import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { moveTo } from '../board'
 import { hourText } from '../format'
@@ -4270,6 +4281,11 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
     buttonOf(number)?.focus({ preventScroll: true })
   }
 
+  // تاني دوسة في دبل كليك: الصفوف ممكن تكون طلعت، فوقعت بره الحجز وخدت المؤشر معاها
+  function handleClick(e: MouseEvent) {
+    if (e.detail > 1 && picked) buttonOf(picked.number)?.focus({ preventScroll: true })
+  }
+
   function handleKeyDown(e: KeyboardEvent) {
     if (!moving) return
     if (e.key === 'Escape') {
@@ -4286,7 +4302,13 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
   }
 
   return (
-    <section className="board" aria-label="مواعيد النهارده" tabIndex={-1} onKeyDown={handleKeyDown}>
+    <section
+      className="board"
+      aria-label="مواعيد النهارده"
+      tabIndex={-1}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+    >
       <h2>مواعيد النهارده</h2>
       <p role="status">
         {!picked?.isMoving && !booking && 'اسحب الحجز على ميعاده، أو دوس «انقل».'}
@@ -4341,6 +4363,7 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
 - **[[flushSync]] مرتين لنفس السبب:** المؤشر رايح لزرار لسه مترسمش. مرة لـ «هنا»، ومرة للحجز في مكانه الجديد.
 - **[[stops]]:** زراير «هنا» ومعاهم «سيبه»، بترتيب الصفحة. السهم بيمشي فيهم، و«انقل» بتبدأ من اللي بعد الحجز. فـ Enter مرتين تأجّله لأول ساعة فاضية بعده. مفيش بعده؟ بتقف على اللي قبله، فاقرا الزرار قبل Enter التانية.
 - **الأسهم على الـ [[<section>]]:** [[Button]] مبياخدش [[onKeyDown]]، والحدث بيطلع للأب. و [[tabIndex]] عشان الدوسة على صف متطلّعش المؤشر بره اللوحة، و Esc تفضل مسموعة. دوست بره اللوحة خالص؟ «سيبه» هي اللي بترجّع.
+- **[[handleClick]]:** كريم خرج من «من غير ميعاد»، فالصف قصر، واللي تحته طلع. تاني دوسة في الدبل كليك وقعت على صف تاني، وخدت المؤشر معاها. [[e.detail]] أكبر من ١ يعني تاني دوسة، فالمؤشر يرجع للحجز.
 - **[[<table>]]:** ساعة وقدامها حجز. و [[scope="row"]] بتقول إن الساعة عنوان الصف، فقارئ الشاشة يعرف الحجز ده بتاع إمتى.
 
 وصّلها، والساعات الأول، من بيانات الفرع. TypeScript هيعترض لحد ما تعمل اللي بعدها، والشاشة شغالة:
@@ -4502,6 +4525,18 @@ it('Esc بترجّع المؤشر على «انقل»، ومفيش حاجة ات
   await user.click(button('انقل كريم'))
   await user.click(screen.getByText('11 الصبح')) // داس على الصف مش على الزرار: Esc لسه مسموعة
   await user.keyboard('{Escape}')
+  expect(button('انقل كريم')).toHaveFocus()
+})
+
+it('دبل كليك على «هنا»، وتاني دوسة وقعت على صف تاني: المؤشر على الحجز', async () => {
+  const user = userEvent.setup()
+  render(<Page />)
+  await user.click(button('انقل كريم'))
+  await user.click(button('حط كريم في «10 الصبح»'))
+
+  await user.click(screen.getByText('11 الصبح'))
+  expect(button('انقل كريم')).not.toHaveFocus()
+  fireEvent.click(screen.getByText('11 الصبح'), { detail: 2 })
   expect(button('انقل كريم')).toHaveFocus()
 })
 
@@ -4758,7 +4793,7 @@ npx vitest run
 npm run check
 ~~~
 
-لازم تشوف [[183 passed]]: ١٥٦ من اللي عندك، و ٢٧ جداد.
+لازم تشوف [[184 passed]]: ١٥٦ من اللي عندك، و ٢٨ جداد.
 
 ## الملفات
 
@@ -4784,7 +4819,7 @@ src/queue.ts                         اتغير
 
 ## اتجرّب
 
-**٥٩ كسرة، سطر في كل مرة.** أهمهم:
+**٦١ كسرة، سطر في كل مرة.** أهمهم:
 
 | الكسرة | وقع |
 |---|---|
@@ -4818,7 +4853,7 @@ src/queue.ts                         اتغير
 - **نزل فوق زرار «هنا» نفسه:** زي الصف بالظبط.
 - **عنوان متظلل اتسحب وانت بتنقل كريم:** الصف مانوّرش، ومفيش حاجة اتنقلت. وكارت من شباك تاني جرّبناه بنوعه بس، مش بشباكين.
 - **سلمى اتنادت وكارتها في النص:** منزلتش، والسحب اللي بعده اشتغل عادي.
-- **دبل كليك على «انقل» وعلى «هنا»:** نقلة واحدة، والمؤشر على الحجز. زرار «هنا» واقف مكان «انقل» بالظبط، فتاني دوسة بتقع على زرار بيتجاهلها.
+- **دبل كليك على «انقل» وعلى «هنا»:** نقلة واحدة، والمؤشر على الحجز. تاني دوسة وقعت على صف تاني، و [[handleClick]] رجّعته.
 - **Enter مدوسة على «انقل»:** فتحت المواعيد بس، ومحطتهوش في أول واحد.
 - **تاب فرع تاني في نص النقل:** لوحته هادية. ترجع تلاقي كريم لسه بيتنقل.
 - **اللمس** (محاكاة موبايل): دوستين. السحب باللمس متجرّبش، وعشان كده «انقل» مش زيادة.
