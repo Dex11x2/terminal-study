@@ -19,1025 +19,1272 @@ MORE("css", [
         R`تفهم [[@import]] بكل أشكاله وليه بيبطّأ الصفحة، و [[@charset]] و [[@namespace]].`
       ],
       projects: [
-        { lvl: 'صغير', dir: "hessa-pricing", t: R`جدول باقات «حصّة» بالـ selectors بالترتيب`, what: R`أول صفحة لـ «حصّة» (منصة دروس أونلاين متخيلة): جدول بيقارن الباقات لأولياء الأمور والطلبة. [[index.html]] فيه [[<h1>]] «باقات حصّة»، وفقرة [[<p class="lead">]] بجملة تعريف، و [[<table class="plans">]] فيه [[<thead>]] بصف عناوين (الميزة، تجربة، شهري، سنوي)، و [[<tbody>]] فيه خمس صفوف (عدد المواد، حصص مباشرة، أسئلة للمدرّس، امتحانات تجريبية، السعر)، وأول خانة في كل صف [[<th>]]. وفي [[style.css]]، **من غير ولا class على الصفوف أو الخانات**: الصفوف الزوجية رمادي فاتح، وعمود «شهري» (التالت) كله أصفر وعنوانه بني لأنه الأكتر طلبًا، وصف السعر (الأخير) تقيل ومن غير خط تحته. من دروس «:nth-child و :first-child» و «:is و :where و :not».`, done: R`في Computed: [[.plans tbody tr:nth-child(2)]] خلفيته [[rgb(245, 245, 244)]] والصف الأول شفاف، وأي خانة في العمود التالت [[rgb(254, 243, 199)]] وعنوانه [[rgb(180, 83, 9)]]، وآخر صف [[font-weight: 700]] وخاناته [[border-bottom-width: 0px]]. ولو زوّدت صف جديد قبل السعر، الألوان بتتظبط لوحدها.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-</body>
-</html>
-~~~
-
-~~~css style.css
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-~~~
-
-~~~view 380 380 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<style>
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-</style>
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** عنوان أخضر وتحته جملة رمادي، وجدول أبيض: صف العناوين أخضر وعنوان «شهري» بني، والعمود بتاع «شهري» كله أصفر فاتح، والصفين «حصص مباشرة» و «امتحانات تجريبية» رمادي فاتح، وصف «السعر» تقيل وخطه أكبر.
-
-**ليه كده:**
-- [[tbody tr:nth-child(even)]]: العد جوه [[tbody]] بس، فصف العناوين مش داخل في الـ zebra.
-- [[:is(th, td):nth-child(3)]]: الخانة التالتة في كل صف، سواء [[th]] ولا [[td]]، بسطر واحد بدل اتنين. وبعدها قاعدة أتقل لعنوان العمود في الـ [[thead]].
-- [[tr:last-child > *]]: كل خانات آخر صف، مهما كان نوعها.
-- ([[border-collapse]] من درس «table»، و [[text-align]] بيوسّط الكلام في الخانة: وحدة الخطوط. و [[font-family]] بسطر واحد عشان الشكل، ليها درس في وحدة الخطوط.)
-
-**الغلطة الشائعة:** [[tr:nth-child(even)]] من غير [[tbody]]: الـ [[thead]] ليه عد لوحده، وممكن الألوان تلخبط لو الجدول اتقسم. و [[td:nth-child(3)]] من غير [[th]]: لو أول خانة في الصف [[th]] العد مبيتأثرش (الـ th أخ برضه)، بس عنوان العمود في الـ thead مش هيتلوّن.
-
-~~~text القياس من Chrome
-.plans tbody tr:nth-child(2)                  background-color: rgb(245, 245, 244)
-.plans tbody tr:nth-child(1)                  background-color: rgba(0, 0, 0, 0)
-.plans tbody tr:nth-child(1) td:nth-child(3)  background-color: rgb(254, 243, 199)
-.plans thead th:nth-child(3)                  background-color: rgb(180, 83, 9)
-.plans tbody tr:last-child                    font-weight: 700    خاناته border-bottom-width: 0px
-~~~` },
-        { lvl: 'صغير', dir: "hessa-pricing", cont: true, t: R`أسئلة شائعة بتنوّر بـ :target و :open`, what: R`زي المشروع اللي فات (نفس الفولدر والملفين)، وزوّد تحت الجدول [[<section class="faq" id="faq">]] فيه [[<h2>]] «أسئلة شائعة»، وفقرة [[<p class="jump">]] فيها لينك [[<a href="#q-student">]] «خصم الطلبة»، وتلات [[<details>]] (كل واحد بـ [[id]]: [[q-cancel]] مفتوح من الأول بـ [[open]]، و [[q-pay]]، و [[q-student]])، وكل واحد فيه [[<summary>]] بالسؤال و [[<p>]] بالإجابة. وفي الـ CSS: السؤال المفتوح خلفيته كريمي وعنوانه تقيل بني، والأسئلة لازقة في بعض بخط واحد بينهم ([[details + details]] من غير الحد اللي فوق)، والسؤال اللي الـ URL بيشاور عليه ([[:target]]) حده بني أتخن. من دروس «:target و :focus-within» و «[attr] و combinators».`, done: R`في Computed: [[#q-cancel]] (مفتوح) خلفيته [[rgb(255, 251, 235)]] وعنوانه [[font-weight: 700]]، و [[#q-pay]] أبيض و [[border-top-width: 0px]]. ولما تدوس «خصم الطلبة» في ملف حقيقي، الـ URL بيبقى [[#q-student]] والسؤال ده حده بني 2px.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-</body>
-</html>
-~~~
-
-~~~css style.css
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-~~~
-
-~~~view 640 700 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<style>
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-</style>
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** نفس الجدول، وتحته «أسئلة شائعة» بالأخضر، وسطر «طالب؟ اقرا خصم الطلبة»، وتلات أسئلة لازقة في بعض: الأول مفتوح بخلفية كريمي وعنوانه بني تقيل، والاتنين التانيين مقفولين أبيض. دوس على سؤال يفتح وياخد نفس الشكل.
-
-**ليه كده:**
-- [[details:is(:open, [open])]]: [[:open]] الجديدة، و [[[open]]] للمتصفحات اللي مبتعرفهاش، و [[:is()]] متسامحة فلو واحدة مش مفهومة التانية بتشتغل.
-- [[details + details { border-top: 0 }]]: كل سؤال قبله سؤال بيشيل حده اللي فوق، فبين كل اتنين خط واحد مش اتنين.
-- [[details:target]]: بيشتغل لما الـ URL آخره [[#q-student]] (من اللينك اللي فوق، أو من لينك حد بعتهولك). المعاينة هنا مبتغيّرش الـ URL، فجرّبه في ملفك.
-
-**الغلطة اللي وقعت فيها وانا بكتبه:** [[details:target { border-color: ...; border-width: 2px }]] والسؤال اللي قبله بيشيل الحد اللي فوق بـ [[border-top: 0]]. [[border-top: 0]] مختصرة بتخلّي الـ style كمان [[none]]، فالحد فضل 0px رغم الـ 2px (اتقاس). الحل [[border: 2px solid]] كاملة في [[:target]]. **وغلطة تانية شائعة:** [[.faq details:open]] لوحدها: في متصفح قديم القاعدة كلها بتترمي. و [[border-top: 0]] على كل الأسئلة: الأول هيبقى من غير خط فوق.
-
-~~~text القياس من Chrome
-#q-cancel            background-color: rgb(255, 251, 235)
-#q-cancel > summary  font-weight: 700
-#q-pay               background-color: rgb(255, 255, 255)   border-top-width: 0px
-(الملف مفتوح بـ index.html#q-student)   #q-student  border-top: 2px rgb(180, 83, 9)
-~~~` },
-        { lvl: 'متوسط', dir: "hessa-pricing", cont: true, t: R`فورم الاشتراك بكل حالاته`, what: R`زي المشروع اللي فات، وزوّد تحت الأسئلة [[<section class="signup" id="signup">]] فيه [[<h2>]] «اشترك» و [[<form>]] جواه: [[<fieldset class="pick">]] بـ [[<legend>]] «الباقة» واتنين radio («شهري» متعلّم من الأول بـ [[checked]] و «سنوي»)، وكل radio بعده على طول الـ [[<label>]] بتاعه. وبعدها تلات [[<label class="field">]]، كل واحد فيه [[<span>]] بالاسم و [[<input>]]: الاسم ([[required]] و placeholder)، والإيميل ([[type="email" required]])، والسنة الدراسية ([[type="number" min="1" max="12"]]). وفي الآخر [[<button>]] «ابدأ الاشتراك». في الـ CSS: الصندوق كله حده يخضر لما أي خانة فيها focus، والباقة المتعلّمة label بتاعها أصفر وتقيل، والخانة الفاضية اللي ظاهر فيها placeholder حدها متقطّع، والغلط يحمر **بعد** ما الزائر يكتب بس (ومعاه السنة البرّه الحدود)، والصح يخضر. ده بيكمّل على الدرسين اللي فاتوا: دروس «:checked و :invalid» و «:target و :focus-within».`, done: R`في Computed: الـ label بتاع «شهري» [[background-color: rgb(254, 243, 199)]] و «سنوي» شفاف، وخانة الاسم الفاضية [[border-top-style: dashed]] وخانة السنة (من غير placeholder) [[solid]]، ومفيش أي خانة حمرا وانت فاتح الصفحة. ولو كتبت إيميل ناقص وخرجت تحمر، ولو كتبت 15 في السنة تحمر.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-<section class="signup" id="signup">
-  <h2>اشترك</h2>
-  <form>
-    <fieldset class="pick">
-      <legend>الباقة</legend>
-      <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
-      <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
-    </fieldset>
-    <label class="field"><span class="req">الاسم</span><input required placeholder="زي ما في البطاقة"></label>
-    <label class="field"><span class="req">الإيميل</span><input type="email" required placeholder="name@example.test"></label>
-    <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" min="1" max="12"></label>
-    <button>ابدأ الاشتراك</button>
-  </form>
-</section>
-</body>
-</html>
-~~~
-
-~~~css style.css
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-
-.signup { margin-top: 24px; padding: 16px; background: white; border: 2px solid #e7e5e4; }
-.signup:focus-within { border-color: #0f766e; }
-.pick { margin: 0 0 12px; border: 0; padding: 0; }
-.pick input:checked + label { background: #fef3c7; border-color: #b45309; font-weight: 700; }
-.pick label { display: inline-block; padding: 6px 12px; margin-left: 8px; border: 1px solid #d6d3d1; }
-.field { display: block; margin-bottom: 10px; }
-.field span { display: block; margin-bottom: 4px; }
-.field input { padding: 8px; border: 2px solid #d6d3d1; font: inherit; }
-.field input:required { border-color: #a8a29e; }
-.field input:placeholder-shown { border-style: dashed; }
-.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fee2e2; }
-.field input:user-valid { border-color: #0f766e; }
-.signup button { padding: 10px 20px; border: 0; background: #0f766e; color: white; font: inherit; font-weight: 700; }
-~~~
-
-~~~view 1000 1150 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<style>
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-
-.signup { margin-top: 24px; padding: 16px; background: white; border: 2px solid #e7e5e4; }
-.signup:focus-within { border-color: #0f766e; }
-.pick { margin: 0 0 12px; border: 0; padding: 0; }
-.pick input:checked + label { background: #fef3c7; border-color: #b45309; font-weight: 700; }
-.pick label { display: inline-block; padding: 6px 12px; margin-left: 8px; border: 1px solid #d6d3d1; }
-.field { display: block; margin-bottom: 10px; }
-.field span { display: block; margin-bottom: 4px; }
-.field input { padding: 8px; border: 2px solid #d6d3d1; font: inherit; }
-.field input:required { border-color: #a8a29e; }
-.field input:placeholder-shown { border-style: dashed; }
-.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fee2e2; }
-.field input:user-valid { border-color: #0f766e; }
-.signup button { padding: 10px 20px; border: 0; background: #0f766e; color: white; font: inherit; font-weight: 700; }
-</style>
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-<section class="signup" id="signup">
-  <h2>اشترك</h2>
-  <form>
-    <fieldset class="pick">
-      <legend>الباقة</legend>
-      <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
-      <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
-    </fieldset>
-    <label class="field"><span class="req">الاسم</span><input required placeholder="زي ما في البطاقة"></label>
-    <label class="field"><span class="req">الإيميل</span><input type="email" required placeholder="name@example.test"></label>
-    <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" min="1" max="12"></label>
-    <button>ابدأ الاشتراك</button>
-  </form>
-</section>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** تحت الأسئلة صندوق أبيض «اشترك»: اختيارين للباقة جنب بعض و «شهري ٩٠ جنيه» أصفر بحد بني، وتحتهم خانة الاسم وخانة الإيميل بحد متقطّع، وخانة السنة بحد متصل، وزرار أخضر. دوس في أي خانة: حد الصندوق يخضر. اكتب «ali» في الإيميل وTab: الخانة تحمر. اكتب 15 في السنة: تحمر.
-
-**ليه كده:**
-- [[input:checked + label]]: الـ label بعد الـ radio على طول في الـ HTML، فـ [[+]] بيوصله.
-- [[:placeholder-shown]] بيشتغل بس على الخانات اللي ليها placeholder، فخانة السنة فضلت متصلة.
-- [[:user-invalid]] مش [[:invalid]]: الفورم ميفتحش أحمر. و [[:out-of-range]] معاها في نفس القاعدة بفاصلة.
-- [[.signup:focus-within]] على الصندوق كله، مش على الخانة.
-- [[font: inherit]] على الخانات والزرار عشان ياخدوا خط الصفحة (درس «inherit و initial و revert»).
-
-**الغلطة الشائعة:** الـ label قبل الـ radio في الـ HTML: [[+]] مبيرجعش لورا. و [[:invalid]] بدل [[:user-invalid]]: الاسم والإيميل حمر من أول لحظة.
-
-~~~text القياس من Chrome
-label[for=p-month]          background-color: rgb(254, 243, 199)
-label[for=p-year]           background-color: rgba(0, 0, 0, 0)
-.field input[required]      border-top-style: dashed     (فاضية وفيها placeholder)
-.field input[type=number]   border-top-style: solid
-~~~` },
-        { lvl: 'متوسط', dir: "hessa-pricing", cont: true, t: R`علامات وأيقونات بـ ::before و ::after والـ attribute selectors`, what: R`زي المشروع اللي فات، وزوّد علامات من الـ CSS بس من غير ما تكتبها في الـ HTML. في الـ HTML: الـ [[<span>]] بتاع الاسم والإيميل عليه [[class="req"]]، وتحت الفورم [[<blockquote class="review">]] برأي ولي أمر **من غير** علامات تنصيص، وفي الآخر [[<footer class="more">]] فيه تلات لينكات: دليل الأسعار ([[/files/prices.PDF]])، وصفحة على موقع تاني ([[https://example.test/hessa]])، و [[mailto:]]. في الـ CSS: نجمة حمرا بعد الخانات الإجبارية، ونجمة «★» قبل عنوان عمود «شهري»، وعلامات تنصيص «» حوالين الرأي بـ [[quotes]]، وقبل لينك الـ PDF أيقونة 📄 (حتى لو الامتداد كبير)، وبعد اللينك الخارجي سهم ↗ (وقارئ الشاشة يقول «موقع تاني»)، وقبل لينك الإيميل ✉. كل أيقونة زينة ليها نص بديل فاضي. من دروس «::before و ::after» و «[attr] و combinators».`, done: R`في Computed › الـ pseudo-elements: [[.req::after]] ‏[[content: " *" / ""]]، و [[th:nth-child(3)::before]] ‏[["★ " / ""]]، و [[.review::before]] ‏[[open-quote]]، ولينك الـ PDF ‏[["📄 " / ""]] رغم إن الامتداد [[.PDF]]، واللينك الخارجي [[" ↗" / " (موقع تاني)"]]. ولو حددت الصفحة ونسختها، النجوم والأيقونات مش هتتنسخ.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-<section class="signup" id="signup">
-  <h2>اشترك</h2>
-  <form>
-    <fieldset class="pick">
-      <legend>الباقة</legend>
-      <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
-      <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
-    </fieldset>
-    <label class="field"><span class="req">الاسم</span><input required placeholder="زي ما في البطاقة"></label>
-    <label class="field"><span class="req">الإيميل</span><input type="email" required placeholder="name@example.test"></label>
-    <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" min="1" max="12"></label>
-    <button>ابدأ الاشتراك</button>
-  </form>
-</section>
-<blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
-<footer class="more">
-  <a href="/files/prices.PDF">دليل الأسعار</a>
-  <a href="https://example.test/hessa">صفحتنا على example.test</a>
-  <a href="mailto:help@example.test">ابعتلنا</a>
-</footer>
-</body>
-</html>
-~~~
-
-~~~css style.css
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-
-.signup { margin-top: 24px; padding: 16px; background: white; border: 2px solid #e7e5e4; }
-.signup:focus-within { border-color: #0f766e; }
-.pick { margin: 0 0 12px; border: 0; padding: 0; }
-.pick input:checked + label { background: #fef3c7; border-color: #b45309; font-weight: 700; }
-.pick label { display: inline-block; padding: 6px 12px; margin-left: 8px; border: 1px solid #d6d3d1; }
-.field { display: block; margin-bottom: 10px; }
-.field span { display: block; margin-bottom: 4px; }
-.field input { padding: 8px; border: 2px solid #d6d3d1; font: inherit; }
-.field input:required { border-color: #a8a29e; }
-.field input:placeholder-shown { border-style: dashed; }
-.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fee2e2; }
-.field input:user-valid { border-color: #0f766e; }
-.signup button { padding: 10px 20px; border: 0; background: #0f766e; color: white; font: inherit; font-weight: 700; }
-
-.req::after { content: " *" / ""; color: #b91c1c; }
-.plans thead th:nth-child(3)::before { content: "★ " / ""; }
-.review { margin: 24px 0 0; padding: 12px 16px; background: #f0fdfa; color: #134e4a; quotes: "«" "»"; }
-.review::before { content: open-quote; }
-.review::after { content: close-quote; }
-.more { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e7e5e4; }
-.more a { margin-left: 16px; color: #0f766e; }
-.more a[href^="https://"]::after { content: " ↗" / " (موقع تاني)"; }
-.more a[href$=".pdf" i]::before { content: "📄 " / ""; }
-.more a[href^="mailto:"]::before { content: "✉ " / ""; }
-~~~
-
-~~~view 1150 1350 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصّة: الباقات</title>
-<style>
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-
-.signup { margin-top: 24px; padding: 16px; background: white; border: 2px solid #e7e5e4; }
-.signup:focus-within { border-color: #0f766e; }
-.pick { margin: 0 0 12px; border: 0; padding: 0; }
-.pick input:checked + label { background: #fef3c7; border-color: #b45309; font-weight: 700; }
-.pick label { display: inline-block; padding: 6px 12px; margin-left: 8px; border: 1px solid #d6d3d1; }
-.field { display: block; margin-bottom: 10px; }
-.field span { display: block; margin-bottom: 4px; }
-.field input { padding: 8px; border: 2px solid #d6d3d1; font: inherit; }
-.field input:required { border-color: #a8a29e; }
-.field input:placeholder-shown { border-style: dashed; }
-.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fee2e2; }
-.field input:user-valid { border-color: #0f766e; }
-.signup button { padding: 10px 20px; border: 0; background: #0f766e; color: white; font: inherit; font-weight: 700; }
-
-.req::after { content: " *" / ""; color: #b91c1c; }
-.plans thead th:nth-child(3)::before { content: "★ " / ""; }
-.review { margin: 24px 0 0; padding: 12px 16px; background: #f0fdfa; color: #134e4a; quotes: "«" "»"; }
-.review::before { content: open-quote; }
-.review::after { content: close-quote; }
-.more { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e7e5e4; }
-.more a { margin-left: 16px; color: #0f766e; }
-.more a[href^="https://"]::after { content: " ↗" / " (موقع تاني)"; }
-.more a[href$=".pdf" i]::before { content: "📄 " / ""; }
-.more a[href^="mailto:"]::before { content: "✉ " / ""; }
-</style>
-</head>
-<body>
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-<section class="signup" id="signup">
-  <h2>اشترك</h2>
-  <form>
-    <fieldset class="pick">
-      <legend>الباقة</legend>
-      <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
-      <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
-    </fieldset>
-    <label class="field"><span class="req">الاسم</span><input required placeholder="زي ما في البطاقة"></label>
-    <label class="field"><span class="req">الإيميل</span><input type="email" required placeholder="name@example.test"></label>
-    <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" min="1" max="12"></label>
-    <button>ابدأ الاشتراك</button>
-  </form>
-</section>
-<blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
-<footer class="more">
-  <a href="/files/prices.PDF">دليل الأسعار</a>
-  <a href="https://example.test/hessa">صفحتنا على example.test</a>
-  <a href="mailto:help@example.test">ابعتلنا</a>
-</footer>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** عنوان عمود «شهري» بقى «★ شهري». بعد «الاسم» و «الإيميل» نجمة حمرا. تحت الفورم صندوق أخضر فاتح فيه الرأي بين «». وفي الآخر خط رفيع وتحته تلات لينكات: «📄 دليل الأسعار» و «صفحتنا على example.test ↗» و «✉ ابعتلنا».
-
-**ليه كده:**
-- [[a[href$=".pdf" i]]]: [[i]] عشان [[.PDF]] الكبيرة. و [[a[href^="https://"]]] للخارجي، و [[a[href^="mailto:"]]] للإيميل.
-- [[content: "📄 " / ""]]: الأيقونة زينة، فالنص البديل فاضي وقارئ الشاشة مبيقولش «صفحة». أما السهم فمعناه مهم (اللينك هيوديك برّه)، فبديله «(موقع تاني)».
-- [[quotes]] و [[open-quote]]: لو الرأي اتغيّر أو اتزوّد رأي تاني بنفس الـ class، العلامات بتيجي لوحدها.
-
-**الغلطة الشائعة:** [[input:required::after]]: الـ input مالوش أولاد فالنجمة مش هتظهر، عشان كده حطيناها على الـ [[span]]. والسعر أو أي معلومة مهمة متتحطش في [[content]].
-
-~~~text القياس من Chrome
-.req::after                       content: " *" / ""
-thead th:nth-child(3)::before     content: "★ " / ""
-.review::before                   content: open-quote
-a[href$=".PDF"]::before           content: "📄 " / ""
-a[href^="https://"]::after        content: " ↗" / " (موقع تاني)"
-~~~` },
-        { lvl: 'كبير', dir: "hessa-pricing", cont: true, t: R`صفحة «حصّة» كاملة: reset ووحدات ومقاسات محسوبة`, what: R`المشروع اللي بيقفل الوحدة: نفس الصفحة بكل اللي فات (الجدول من المشروع الأول، والأسئلة من التاني، والفورم من التالت، والعلامات من الرابع)، وزوّد عليها تلات حاجات. **(١) reset:** ملف [[reset.css]] (box-sizing و margin صفر و line-height 1.5 و [[font: inherit]] للفورم) بيتجاب في أول [[style.css]] بـ [[@import url("reset.css") layer(reset);]] عشان أي قاعدة منك تغلبه. **(٢) الصفحة في عمود:** الـ HTML كله جوه [[<main class="page">]] أقصى عرضه [[72ch]] وفي النص، والمقدمة أقصاها [[60ch]]. **(٣) مقاسات محسوبة:** العناوين من سلّم [[pow(1.25, n)]]، والمسافة بين الأقسام [[2lh]] بـ [[.page > * + *]]، وخانات الجدول padding نص سطر و [[1ch]]، واختيارات الباقة أقل عرض ليها [[round(up, 12ch, 8px)]]، والمسافة تحت الصفحة [[max(1rem, env(safe-area-inset-bottom))]] مع [[viewport-fit=cover]]. من دروس «inherit و initial و revert» و «الوحدات كلها» و «round() و sin() و pow()» و «@import و @charset».`, done: R`في Computed: [[h1]] ‏31.25px و [[h2]] ‏25px، و [[.page]] ‏[[max-width: 621px]] (72ch بخط الصفحة)، و [[.faq]] ‏[[margin-top: 48px]] (2lh)، وخانات الجدول [[padding-top: 12px]]، والـ label بتاع الباقة [[min-width: 112px]]، و [[body]] ‏[[padding-bottom: 16px]] على الكمبيوتر و [[line-height: 24px]]. وكل شكل المشاريع اللي فاتت لسه زي ما هو.`, ext: R`زوّد [[@media print]] (درس «@media print») يخبّي الفورم ويطبع الجدول بالـ [[pt]]. وجرّب [[@import "print.css" print;]] بدل الـ media جوه الملف، وقارن في Network إمتى اتطلب. وحوّل سلّم الخطوط لمتغيّر [[--ratio]] (درس «CSS variables») وجرّب 1.2 و 1.333.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حصّة: الباقات</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main class="page">
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-<section class="signup" id="signup">
-  <h2>اشترك</h2>
-  <form>
-    <fieldset class="pick">
-      <legend>الباقة</legend>
-      <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
-      <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
-    </fieldset>
-    <label class="field"><span class="req">الاسم</span><input required placeholder="زي ما في البطاقة"></label>
-    <label class="field"><span class="req">الإيميل</span><input type="email" required placeholder="name@example.test"></label>
-    <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" min="1" max="12"></label>
-    <button>ابدأ الاشتراك</button>
-  </form>
-</section>
-<blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
-<footer class="more">
-  <a href="/files/prices.PDF">دليل الأسعار</a>
-  <a href="https://example.test/hessa">صفحتنا على example.test</a>
-  <a href="mailto:help@example.test">ابعتلنا</a>
-</footer>
-</main>
-</body>
-</html>
-~~~
-
-~~~css reset.css
-*, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; }
-body { line-height: 1.5; }
-input, button { font: inherit; }
-~~~
-
-~~~css style.css
-@import url("reset.css") layer(reset);
-
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-
-.signup { margin-top: 24px; padding: 16px; background: white; border: 2px solid #e7e5e4; }
-.signup:focus-within { border-color: #0f766e; }
-.pick { margin: 0 0 12px; border: 0; padding: 0; }
-.pick input:checked + label { background: #fef3c7; border-color: #b45309; font-weight: 700; }
-.pick label { display: inline-block; padding: 6px 12px; margin-left: 8px; border: 1px solid #d6d3d1; }
-.field { display: block; margin-bottom: 10px; }
-.field span { display: block; margin-bottom: 4px; }
-.field input { padding: 8px; border: 2px solid #d6d3d1; font: inherit; }
-.field input:required { border-color: #a8a29e; }
-.field input:placeholder-shown { border-style: dashed; }
-.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fee2e2; }
-.field input:user-valid { border-color: #0f766e; }
-.signup button { padding: 10px 20px; border: 0; background: #0f766e; color: white; font: inherit; font-weight: 700; }
-
-.req::after { content: " *" / ""; color: #b91c1c; }
-.plans thead th:nth-child(3)::before { content: "★ " / ""; }
-.review { margin: 24px 0 0; padding: 12px 16px; background: #f0fdfa; color: #134e4a; quotes: "«" "»"; }
-.review::before { content: open-quote; }
-.review::after { content: close-quote; }
-.more { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e7e5e4; }
-.more a { margin-left: 16px; color: #0f766e; }
-.more a[href^="https://"]::after { content: " ↗" / " (موقع تاني)"; }
-.more a[href$=".pdf" i]::before { content: "📄 " / ""; }
-.more a[href^="mailto:"]::before { content: "✉ " / ""; }
-
-.page { max-width: 72ch; margin-inline: auto; }
-body { padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-h1 { font-size: calc(1rem * pow(1.25, 3)); }
-h2 { font-size: calc(1rem * pow(1.25, 2)); }
-.lead { max-width: 60ch; }
-.page > * + * { margin-top: 2lh; }
-.page > .lead { margin-top: 0.25lh; }
-.faq .jump { margin-bottom: 0.5lh; }
-.plans th, .plans td { padding: 0.5lh 1ch; }
-.pick label { min-width: round(up, 12ch, 8px); }
-~~~
-
-ترتيب البناء: (١) اعمل [[reset.css]] وضيف سطر الـ [[@import]] في أول [[style.css]]، وافتح الصفحة: هتلاقي كل حاجة لزقت في بعض (الـ margins اتمسحت). (٢) لفّ الـ HTML في [[<main class="page">]]. (٣) زوّد قواعد المقاسات في آخر [[style.css]] واحدة واحدة، وبص في Computed بعد كل واحدة.
-
-(المعاينة تحت فيها الـ reset جوه [[@layer reset { }]] بدل الـ [[@import]]، لأن المعاينة مبتقراش ملفات من جهازك. النتيجة واحدة: الاتنين بيحطوا القواعد في طبقة اسمها reset.)
-
-~~~view 1250 1500 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حصّة: الباقات</title>
-<style>
-@layer reset {
-*, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; }
-body { line-height: 1.5; }
-input, button { font: inherit; }
-}
-
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 4px; color: #0f766e; }
-.lead { margin: 0 0 16px; color: #57534e; }
-
-.plans { border-collapse: collapse; width: 100%; background: white; }
-.plans th, .plans td { padding: 10px 12px; border-bottom: 1px solid #e7e5e4; text-align: center; }
-.plans thead th { background: #0f766e; color: white; }
-.plans tbody tr:nth-child(even) { background: #f5f5f4; }
-.plans tbody th:first-child { text-align: start; }
-.plans :is(th, td):nth-child(3) { background: #fef3c7; }
-.plans thead th:nth-child(3) { background: #b45309; }
-.plans tbody tr:last-child { font-weight: 700; font-size: 18px; }
-.plans tbody tr:last-child > * { border-bottom: 0; }
-
-.faq { margin-top: 24px; }
-.faq h2, .signup h2 { margin: 0 0 8px; color: #0f766e; }
-.faq details { padding: 10px 12px; background: white; border: 1px solid #e7e5e4; }
-.faq details + details { border-top: 0; }
-.faq details:is(:open, [open]) { background: #fffbeb; }
-.faq details:is(:open, [open]) > summary { font-weight: 700; color: #78350f; }
-.faq details:target { border: 2px solid #b45309; }
-.faq details p { margin: 8px 0 0; }
-
-.signup { margin-top: 24px; padding: 16px; background: white; border: 2px solid #e7e5e4; }
-.signup:focus-within { border-color: #0f766e; }
-.pick { margin: 0 0 12px; border: 0; padding: 0; }
-.pick input:checked + label { background: #fef3c7; border-color: #b45309; font-weight: 700; }
-.pick label { display: inline-block; padding: 6px 12px; margin-left: 8px; border: 1px solid #d6d3d1; }
-.field { display: block; margin-bottom: 10px; }
-.field span { display: block; margin-bottom: 4px; }
-.field input { padding: 8px; border: 2px solid #d6d3d1; font: inherit; }
-.field input:required { border-color: #a8a29e; }
-.field input:placeholder-shown { border-style: dashed; }
-.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fee2e2; }
-.field input:user-valid { border-color: #0f766e; }
-.signup button { padding: 10px 20px; border: 0; background: #0f766e; color: white; font: inherit; font-weight: 700; }
-
-.req::after { content: " *" / ""; color: #b91c1c; }
-.plans thead th:nth-child(3)::before { content: "★ " / ""; }
-.review { margin: 24px 0 0; padding: 12px 16px; background: #f0fdfa; color: #134e4a; quotes: "«" "»"; }
-.review::before { content: open-quote; }
-.review::after { content: close-quote; }
-.more { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e7e5e4; }
-.more a { margin-left: 16px; color: #0f766e; }
-.more a[href^="https://"]::after { content: " ↗" / " (موقع تاني)"; }
-.more a[href$=".pdf" i]::before { content: "📄 " / ""; }
-.more a[href^="mailto:"]::before { content: "✉ " / ""; }
-
-.page { max-width: 72ch; margin-inline: auto; }
-body { padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-h1 { font-size: calc(1rem * pow(1.25, 3)); }
-h2 { font-size: calc(1rem * pow(1.25, 2)); }
-.lead { max-width: 60ch; }
-.page > * + * { margin-top: 2lh; }
-.page > .lead { margin-top: 0.25lh; }
-.faq .jump { margin-bottom: 0.5lh; }
-.plans th, .plans td { padding: 0.5lh 1ch; }
-.pick label { min-width: round(up, 12ch, 8px); }
-</style>
-</head>
-<body>
-<main class="page">
-<h1>باقات حصّة</h1>
-<p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
-<table class="plans">
-  <thead>
-    <tr><th>الميزة</th><th>تجربة</th><th>شهري</th><th>سنوي</th></tr>
-  </thead>
-  <tbody>
-    <tr><th>عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
-    <tr><th>حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
-    <tr><th>أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th>امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
-    <tr><th>السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
-  </tbody>
-</table>
-<section class="faq" id="faq">
-  <h2>أسئلة شائعة</h2>
-  <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
-  <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
-  <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
-  <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
-</section>
-<section class="signup" id="signup">
-  <h2>اشترك</h2>
-  <form>
-    <fieldset class="pick">
-      <legend>الباقة</legend>
-      <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
-      <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
-    </fieldset>
-    <label class="field"><span class="req">الاسم</span><input required placeholder="زي ما في البطاقة"></label>
-    <label class="field"><span class="req">الإيميل</span><input type="email" required placeholder="name@example.test"></label>
-    <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" min="1" max="12"></label>
-    <button>ابدأ الاشتراك</button>
-  </form>
-</section>
-<blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
-<footer class="more">
-  <a href="/files/prices.PDF">دليل الأسعار</a>
-  <a href="https://example.test/hessa">صفحتنا على example.test</a>
-  <a href="mailto:help@example.test">ابعتلنا</a>
-</footer>
-</main>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** نفس الصفحة بس «متظبطة»: كلها في عمود في النص بمسافات متساوية بين الأقسام، والعنوان أكبر شوية (31.25px)، وعناوين الأقسام 25px، والجدول خاناته مريحة، والفورم والأسئلة والرأي واللينكات في مكانهم. لو صغّرت المعاينة لموبايل العمود بيملا الشاشة.
-
-**ليه كده:**
-- [[@import ... layer(reset)]] في أول سطر: لازم قبل أي قاعدة، والطبقة بتخلّي أي قاعدة منك تكسب الـ reset من غير ما تفكر في الوزن.
-- [[72ch]] و [[60ch]]: عرض بيتبع حجم الخط، فلو الزائر كبّر الخط العمود بيكبر معاه.
-- [[.page > * + *]] بـ [[2lh]]: مسافة بين كل قسمين بس (مش فوق أولهم)، ومحسوبة بالسطر فالإيقاع واحد.
-- [[pow()]] للعناوين: سلّم واحد بنِسبة واحدة. و [[round(up, 12ch, 8px)]]: أقل عرض للاختيار مقفول على شبكة 8.
-- [[max(1rem, env(safe-area-inset-bottom))]]: على الكمبيوتر 16px، وعلى موبايل فيه شريط home المسافة بتكبر لوحدها.
-
-**الغلطة الشائعة:** [[@import]] بعد أي قاعدة: الـ reset مش هيتطبق ومش هتعرف ليه. و [[env(safe-area-inset-bottom, 1rem)]]: على الكمبيوتر بتطلع 0.
-
-~~~text القياس من Chrome
-h1   font-size: 31.25px        h2   font-size: 25px
-.page   max-width: 621px        body   line-height: 24px   padding-bottom: 16px
-.faq   margin-top: 48px         .plans td   padding-top: 12px
-.pick label   min-width: 112px
-~~~` },
-        { lvl: 'فكرة', dir: "css-quiz", t: R`سؤال اليوم: كويز من غير JavaScript`, what: R`فولدر جديد: كارت «سؤال اليوم» تحطه «حصّة» في أول الصفحة كل يوم. [[index.html]] فيه [[<section class="quiz">]] فيه عنوان، والسؤال، وتلات اختيارات (كل واحد [[<input type="radio" name="a">]] وبعده [[<label>]] فيه [[<code dir="ltr">]] بالإجابة، والصح عليه [[class="right"]])، وفقرتين: [[<p class="fb ok">]] للصح و [[<p class="fb no">]] للغلط. في الـ CSS: الفقرتين مستخبيين، ولما الزائر يختار الصح فقرة «صح» تظهر بالأخضر والاختيار يخضر، ولما يختار غلط فقرة الغلط تظهر بالأحمر والاختيار يحمر. كله بـ [[:checked]] و [[+]] و [[~]] و [[:not()]]، والصندوق ينوّر بـ [[:focus-within]] لما تتنقل بالكيبورد. فكّر في الشكل بنفسك.`, done: R`لما تختار الإجابة الصح، الاختيار خلفيته خضرا فاتحة و «✓ صح!» ظاهرة، و «مش دي» مستخبية. ولما تختار غلط يحصل العكس. وبالكيبورد (Tab ثم الأسهم) الاختيار اللي واقف عليه ليه حلقة بني.`, ext: R`زوّد سؤال تاني تحته بنفس الـ classes (اسم [[name]] مختلف للـ radios). وجرّب ترقيم الاختيارات بعدّاد [[counter()]] جوه [[label::before]] (درس «list-style و ::marker»).`, sol: R`~~~view 420 الشكل النهائي (اختار إجابة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سؤال اليوم</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.5; }
-.quiz { max-width: 46ch; margin-inline: auto; padding: 1lh 1rem; background: white; border: 2px solid #e7e5e4; border-radius: 12px; }
-.quiz:focus-within { border-color: #0f766e; }
-.quiz h2 { margin: 0; font-size: calc(1rem * pow(1.25, 2)); color: #0f766e; }
-.quiz .q { margin: 0.5lh 0 1lh; }
-.quiz input { position: absolute; opacity: 0; }
-.quiz label { display: block; margin-top: 0.5lh; padding: 0.5lh 1ch; border: 1px solid #d6d3d1; border-radius: 8px; cursor: pointer; }
-.quiz input:focus-visible + label { outline: 3px solid #b45309; outline-offset: 2px; }
-.quiz input:checked + label { background: #f5f5f4; border-color: #78716c; }
-.quiz .right:checked + label { background: #f0fdfa; border-color: #0f766e; color: #134e4a; font-weight: 700; }
-.quiz input:not(.right):checked + label { background: #fee2e2; border-color: #b91c1c; }
-.quiz .fb { display: none; margin: 1lh 0 0; padding: 0.5lh 1ch; border-radius: 8px; }
-.quiz .right:checked ~ .ok { display: block; background: #f0fdfa; color: #134e4a; }
-.quiz input:not(.right):checked ~ .no { display: block; background: #fee2e2; color: #7f1d1d; }
-.quiz .ok::before { content: "✓ " / ""; }
-.quiz .no::before { content: "✗ " / ""; }
-</style>
-</head>
-<body>
-<section class="quiz">
-  <h2>سؤال اليوم</h2>
-  <p class="q">أنهي selector بيمسك <b>أول تلات بنود بس</b> في القايمة؟</p>
-  <input type="radio" name="a" id="a1"><label for="a1"><code dir="ltr">li:nth-child(3)</code></label>
-  <input type="radio" name="a" id="a2" class="right"><label for="a2"><code dir="ltr">li:nth-child(-n+3)</code></label>
-  <input type="radio" name="a" id="a3"><label for="a3"><code dir="ltr">li:nth-child(n+3)</code></label>
-  <p class="fb ok">صح! n = 0 و 1 و 2 بيطلّعوا 3 و 2 و 1.</p>
-  <p class="fb no">مش دي. جرّب تعوّض عن n بـ 0 و 1 و 2 وشوف بتطلّع إيه.</p>
-</section>
-</body>
-</html>
-~~~
+        { lvl: "صغير",
+          dir: "hessa-pricing",
+          t: R`جدول باقات «حصّة» بالـ selectors بالترتيب`,
+          site: 1,
+          pic: "hessa-pricing-table",
+          what: R`«حصّة» منصة دروس أونلاين (متخيلة)، ودي صفحة باقاتها: مقدمة، وجدول مقارنة، وأسئلة، وفورم اشتراك. الـ HTML والرسومات والهيدر جاهزين، والباقي **لسه من غير ألوان**. هتلوّنه قسم قسم على خمس مشاريع، وفي كل مرة بنوع selectors جديد. النهارده الجدول، **ومن غير ولا class على أي صف أو خانة**:
+• العناوين [[h1]] و [[h2]] نبيتي [[#8a1c4a]]، و [[.lead]] لونها [[#5b3a48]] وحجمها 20px.
+• صف العناوين أخضر سبورة [[#1f5c4a]] وكلامه أبيض، وخط رفيع [[#d5e5dc]] تحت كل خانة، وأول خانة في كل صف كلامها من أول السطر.
+• الصفوف الزوجية خلفيتها [[#eef6f1]].
+• عمود «شهري» (التالت) كله أصفر [[#fff0c2]] لأنه الأكتر طلبًا، وعنوانه أصفر أغمق [[#ffd166]] وكلامه [[#3a1024]].
+• صف السعر (الأخير) تقيل 20px ومن غير خط تحته.
+من دروس «:nth-child و :first-child» و «:is و :where و :not».`,
+          tree: R`hessa-pricing/ | فولدر الموقع
+  index.html | الصفحة كلها. جاهزة | مفيش فيها class على أي صف أو سؤال، عشان الـ CSS هو اللي يوصلهم
+  css/ | ملفات الشكل، في ملفين | ملف للمكان وملف للّون والحالات: لما تغيّر لون الباقة المميزة، متفتحش الملف اللي ماسك أماكن الصفحة
+    page.css | الهيدر والمقدمة والفوتر، ومكان كل قسم. جاهز ومتلمسهوش
+    style.css | الجدول والأسئلة والفورم والعلامات. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    bell.svg | جرس الحصة: اللوجو
+    lesson.svg | مدرّسة وتلات طلبة على الشاشة`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سؤال اليوم</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; background: #faf7f2; color: #292524; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.5; }
-.quiz { max-width: 46ch; margin-inline: auto; padding: 1lh 1rem; background: white; border: 2px solid #e7e5e4; border-radius: 12px; }
-.quiz:focus-within { border-color: #0f766e; }
-.quiz h2 { margin: 0; font-size: calc(1rem * pow(1.25, 2)); color: #0f766e; }
-.quiz .q { margin: 0.5lh 0 1lh; }
-.quiz input { position: absolute; opacity: 0; }
-.quiz label { display: block; margin-top: 0.5lh; padding: 0.5lh 1ch; border: 1px solid #d6d3d1; border-radius: 8px; cursor: pointer; }
-.quiz input:focus-visible + label { outline: 3px solid #b45309; outline-offset: 2px; }
-.quiz input:checked + label { background: #f5f5f4; border-color: #78716c; }
-.quiz .right:checked + label { background: #f0fdfa; border-color: #0f766e; color: #134e4a; font-weight: 700; }
-.quiz input:not(.right):checked + label { background: #fee2e2; border-color: #b91c1c; }
-.quiz .fb { display: none; margin: 1lh 0 0; padding: 0.5lh 1ch; border-radius: 8px; }
-.quiz .right:checked ~ .ok { display: block; background: #f0fdfa; color: #134e4a; }
-.quiz input:not(.right):checked ~ .no { display: block; background: #fee2e2; color: #7f1d1d; }
-.quiz .ok::before { content: "✓ " / ""; }
-.quiz .no::before { content: "✗ " / ""; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصّة: الباقات</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<section class="quiz">
-  <h2>سؤال اليوم</h2>
-  <p class="q">أنهي selector بيمسك <b>أول تلات بنود بس</b> في القايمة؟</p>
-  <input type="radio" name="a" id="a1"><label for="a1"><code dir="ltr">li:nth-child(3)</code></label>
-  <input type="radio" name="a" id="a2" class="right"><label for="a2"><code dir="ltr">li:nth-child(-n+3)</code></label>
-  <input type="radio" name="a" id="a3"><label for="a3"><code dir="ltr">li:nth-child(n+3)</code></label>
-  <p class="fb ok">صح! n = 0 و 1 و 2 بيطلّعوا 3 و 2 و 1.</p>
-  <p class="fb no">مش دي. جرّب تعوّض عن n بـ 0 و 1 و 2 وشوف بتطلّع إيه.</p>
-</section>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="images/bell.svg" alt="" width="40" height="40"> حصّة</a>
+  <nav aria-label="أقسام الصفحة"><a href="#plans">الباقات</a> <a href="#faq">أسئلة</a> <a href="#signup">اشترك</a></nav>
+</header>
+
+<main class="page" id="top">
+  <section class="intro">
+    <div>
+      <h1>باقات حصّة</h1>
+      <p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
+      <a class="start" href="#signup">ابدأ بأول حصة ببلاش</a>
+    </div>
+    <img src="images/lesson.svg" alt="مدرّسة على شاشة لابتوب بتشرح المثلث، وتلات طلبة رافعين إيدهم" width="640" height="460">
+  </section>
+
+  <section id="plans">
+    <h2>الباقات جنب بعض</h2>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">الميزة</th><th scope="col">تجربة</th><th scope="col">شهري</th><th scope="col">سنوي</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
+        <tr><th scope="row">حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
+        <tr><th scope="row">أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
+        <tr><th scope="row">السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" id="faq">
+    <div>
+      <h2>أسئلة شائعة</h2>
+      <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
+    </div>
+    <div>
+      <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
+      <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
+      <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
+    </div>
+  </section>
+
+  <section class="signup" id="signup">
+    <div>
+      <h2>اشترك</h2>
+      <p>أول حصة علينا. ولو معجبتكش، مش هندفّعك حاجة.</p>
+      <blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
+    </div>
+    <form>
+      <fieldset class="pick">
+        <legend>الباقة</legend>
+        <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
+        <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
+      </fieldset>
+      <label class="field"><span class="req">الاسم</span><input name="name" autocomplete="name" required placeholder="زي ما في البطاقة"></label>
+      <label class="field"><span class="req">الإيميل</span><input type="email" name="email" autocomplete="email" required placeholder="name@example.test"></label>
+      <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" name="year" min="1" max="12"></label>
+      <button>ابدأ الاشتراك</button>
+    </form>
+  </section>
+
+  <footer class="more">
+    <a href="https://example.test/files/prices.PDF">دليل الأسعار</a>
+    <a href="https://example.test/hessa">صفحتنا على example.test</a>
+    <a href="mailto:help@example.test">ابعتلنا</a>
+  </footer>
+</main>
+
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** كارت أبيض في النص فيه «سؤال اليوم» أخضر، والسؤال، وتلات اختيارات في صناديق. دوس على [[li:nth-child(n+3)]]: يحمر وتظهر تحته «✗ مش دي…». دوس على [[li:nth-child(-n+3)]]: يخضر وتظهر «✓ صح!».
+~~~css css/page.css
+/* جاهز، ومتلمسهوش: الهيدر والمقدمة والفوتر، ومكان كل حاجة في الأقسام.
+   مفيش هنا أي لون لصفوف الجدول ولا الأسئلة ولا حالات الفورم: دول شغلك في style.css */
+
+body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fff; color: #3a1024; }
+img { display: block; max-width: 100%; height: auto; }
+.page > *, .top { padding: 48px max(20px, (100% - 1080px) / 2); }
+
+/* الهيدر والمقدمة */
+.top { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; justify-content: space-between; padding-block: 12px; background: #8a1c4a; color: #fff; }
+.top a { color: inherit; }
+.brand { display: flex; gap: 10px; align-items: center; font-size: 24px; font-weight: 800; text-decoration: none; }
+.top nav a { margin-inline-start: 18px; }
+.intro { display: grid; grid-template-columns: 5fr 6fr; gap: 24px 56px; align-items: center; background: #d9f0e3; }
+.start { display: inline-block; margin-top: 12px; padding: 12px 24px; border-radius: 6px; background: #8a1c4a; color: #fff; font-weight: 700; text-decoration: none; }
+.start:hover { background: #6b1238; }
+:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+.top :focus-visible { outline-color: #ffd166; }
+
+/* الجدول: المكان بس */
+.plans { width: 100%; border-collapse: collapse; }
+.plans th, .plans td { padding: 10px 6px; text-align: center; }
+
+/* الأسئلة: المكان بس */
+.faq { display: grid; grid-template-columns: 2fr 5fr; gap: 16px 56px; padding-top: 0; }
+.faq details { padding: 12px 16px; }
+.faq summary { cursor: pointer; }
+
+/* الاشتراك: المكان بس */
+.signup { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 56px; align-items: center; }
+.signup form { box-sizing: border-box; padding: 24px; }
+.pick { margin: 0 0 16px; padding: 0; border: 0; }
+.pick legend { margin-bottom: 6px; padding: 0; }
+.pick label { display: inline-block; margin: 0 4px 8px 14px; padding: 6px 12px; }
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; margin-bottom: 4px; }
+.field input { box-sizing: border-box; width: 100%; padding: 9px 10px; }
+.signup button { padding: 12px 24px; cursor: pointer; }
+.review { margin: 24px 0 0; font-size: 22px; line-height: 1.6; }
+
+.more { display: flex; flex-wrap: wrap; gap: 8px 32px; padding-block: 24px; background: #3a1024; color: #fff; }
+.more a { color: inherit; }
+
+@media (max-width: 760px) {
+  .intro, .faq, .signup { grid-template-columns: 1fr; }
+  .page > * { padding-block: 32px; }
+  .intro img { order: -1; }
+  .pick { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+  .pick label { margin: 0; }
+  .plans { font-size: 14px; }
+  .plans th, .plans td { padding: 9px 4px; }
+}
+~~~
+
+~~~svg images/bell.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#ffd166"/><path fill="#8a1c4a" d="M20 7q9 1 9 12v6l4 5H7l4-5v-6q0-11 9-12zM16 32h8q-1 4-4 4t-4-4z"/><path fill="none" stroke="#8a1c4a" stroke-width="2.4" stroke-linecap="round" d="M7 11q-3 3-3 8M33 11q3 3 3 8"/></svg>
+~~~
+
+~~~svg images/lesson.svg
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 460">
+<path fill="#bfe5d0" d="M70 70q90-70 230-50t250 30q80 60 50 190t-60 160H60Q-10 190 70 70z"/>
+<path fill="#4a1029" d="M118 78q0-16 16-16h372q16 0 16 16v254H118z"/><path fill="#1f5c4a" d="M134 78h372v238H134z"/>
+<g stroke="#e9f7ef" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M176 260h130L176 142z"/><path d="M176 244h16v16M288 260q-4-16 6-22"/></g><g fill="#ffd166" font-family="Georgia,serif" font-size="26" font-style="italic" font-weight="700"><text x="150" y="210">a</text><text x="232" y="290">b</text><text x="250" y="190">c</text></g><text x="160" y="118" fill="#e9f7ef" font-family="Georgia,serif" font-size="24">a² + b² = c²</text>
+<g><path fill="#8a1c4a" d="M352 316q-2-88 58-92 64 4 62 92z"/><path fill="#e7b48f" d="M394 202h32v34q-16 14-32 0z"/><path fill="#ffd166" d="M364 176q-2-58 46-60 50 2 46 62 4 34-8 60-38 16-76 0-10-30-8-62z"/><ellipse cx="410" cy="178" rx="29" ry="34" fill="#efc3a1"/><path fill="none" stroke="#4a1029" stroke-width="3" stroke-linecap="round" d="M399 194q11 9 22 0"/><circle cx="399" cy="176" r="3.5" fill="#4a1029"/><circle cx="421" cy="176" r="3.5" fill="#4a1029"/><path fill="none" stroke="#8a1c4a" stroke-width="22" stroke-linecap="round" d="M368 270l-38-34"/><circle cx="322" cy="228" r="11" fill="#efc3a1"/><path stroke="#fff4d6" stroke-width="5" stroke-linecap="round" d="M318 224l-26-18"/></g>
+<path fill="#6b2443" d="M70 332h500l20 24q0 12-14 12H64q-14 0-14-12z"/><path fill="#4a1029" d="M270 332h100q0 12-12 12h-76q-12 0-12-12z"/>
+<path fill="#e2a33b" d="M0 368h640v20H0z"/><path fill="#c98826" d="M40 388h40v72H40zM560 388h40v72h-40z"/>
+<g transform="translate(24 128)"><path fill="#fff" d="M12 0h74q12 0 12 12v72q0 12-12 12H12Q0 96 0 84V12Q0 0 12 0z"/><path fill="#3f7fb5" d="M18 96q0-34 28-34t28 34z"/><circle cx="46" cy="44" r="18" fill="#c98a5e"/><path fill="#2b1b24" d="M27 42q-2-22 19-22t19 22q-8-10-19-9t-19 9z"/><path stroke="#c98a5e" stroke-width="9" stroke-linecap="round" d="M74 74V36"/></g>
+<g transform="translate(540 96)"><path fill="#fff" d="M12 0h74q12 0 12 12v72q0 12-12 12H12Q0 96 0 84V12Q0 0 12 0z"/><path fill="#e2703a" d="M18 96q0-34 28-34t28 34z"/><circle cx="46" cy="44" r="18" fill="#efc3a1"/><path fill="#7a3b1d" d="M26 56q-6-38 20-38t20 38q-4-20-12-24-14 8-28 24z"/><path stroke="#efc3a1" stroke-width="9" stroke-linecap="round" d="M20 74V36"/></g>
+<g transform="translate(534 214)"><path fill="#fff" d="M12 0h74q12 0 12 12v72q0 12-12 12H12Q0 96 0 84V12Q0 0 12 0z"/><path fill="#1f5c4a" d="M18 96q0-34 28-34t28 34z"/><circle cx="46" cy="44" r="18" fill="#a86a43"/><path fill="#2b1b24" d="M28 40q0-20 18-20t18 20q-18-8-36 0z"/><g fill="none" stroke="#2b1b24" stroke-width="2"><circle cx="39" cy="46" r="6"/><circle cx="53" cy="46" r="6"/></g><path stroke="#a86a43" stroke-width="9" stroke-linecap="round" d="M74 74V36"/></g>
+<path fill="#8a1c4a" d="M96 346h92v22H96z"/><path fill="#fff4d6" d="M100 350h84v14h-84z"/><path fill="#3f7fb5" d="M104 324h80v22h-80z"/><path fill="#fff4d6" d="M104 328h76v14h-76z"/><path fill="#ffd166" d="M470 326h44v34q0 8-8 8h-28q-8 0-8-8z"/><path fill="none" stroke="#ffd166" stroke-width="6" d="M514 334q16 0 14 11t-16 8"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[hessa-pricing.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[hessa-pricing]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd hessa-pricing
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd hessa-pricing
+touch css/style.css
+code .
+~~~
+
+**٣. افتح [[index.html]] قبل ما تكتب حاجة.** دبل كليك عليه: المقدمة ملوّنة، والجدول تحتها كلام في صفوف ملوش حدود. وافتح [[F12]] وعِدّ: صف السعر رقم كام جوه [[<tbody>]]؟ وعمود «شهري» الخانة الكام في الصف؟
+
+**٤. اكتب في [[css/style.css]]** قاعدة قاعدة، واحفظ، وارجع للمتصفح ودوس [[Ctrl+R]].
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed: [[.plans tbody tr:nth-child(2)]] خلفيته [[rgb(238, 246, 241)]] والصف الأول شفاف، وأي خانة في العمود التالت [[rgb(255, 240, 194)]] وعنوانه [[rgb(255, 209, 102)]]، وآخر صف [[font-weight: 700]] وخاناته [[border-bottom-width: 0px]]. ولو نسخت أي صف في الـ HTML وحطيته قبل السعر، الألوان بتتظبط لوحدها والسعر يفضل هو التقيل.`,
+          sol: R`~~~css css/style.css
+/* العناوين والجملة الأولى */
+h1, h2 { color: #8a1c4a; }
+.lead { color: #5b3a48; font-size: 20px; }
+
+/* الجدول: مفيش class على أي صف ولا خانة */
+.plans th, .plans td { border-bottom: 1px solid #d5e5dc; }
+.plans thead th { background: #1f5c4a; color: #fff; }
+.plans th:first-child { text-align: start; }
+.plans tbody tr:nth-child(even) { background: #eef6f1; }
+.plans :is(th, td):nth-child(3) { background: #fff0c2; }
+.plans thead th:nth-child(3) { background: #ffd166; color: #3a1024; }
+.plans tbody tr:last-child { font-weight: 700; font-size: 20px; }
+.plans tbody tr:last-child > * { border-bottom: 0; }
+~~~
+
+~~~view 900 900 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصّة: الباقات</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="images/bell.svg" alt="" width="40" height="40"> حصّة</a>
+  <nav aria-label="أقسام الصفحة"><a href="#plans">الباقات</a> <a href="#faq">أسئلة</a> <a href="#signup">اشترك</a></nav>
+</header>
+
+<main class="page" id="top">
+  <section class="intro">
+    <div>
+      <h1>باقات حصّة</h1>
+      <p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
+      <a class="start" href="#signup">ابدأ بأول حصة ببلاش</a>
+    </div>
+    <img src="images/lesson.svg" alt="مدرّسة على شاشة لابتوب بتشرح المثلث، وتلات طلبة رافعين إيدهم" width="640" height="460">
+  </section>
+
+  <section id="plans">
+    <h2>الباقات جنب بعض</h2>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">الميزة</th><th scope="col">تجربة</th><th scope="col">شهري</th><th scope="col">سنوي</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
+        <tr><th scope="row">حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
+        <tr><th scope="row">أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
+        <tr><th scope="row">السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" id="faq">
+    <div>
+      <h2>أسئلة شائعة</h2>
+      <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
+    </div>
+    <div>
+      <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
+      <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
+      <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
+    </div>
+  </section>
+
+  <section class="signup" id="signup">
+    <div>
+      <h2>اشترك</h2>
+      <p>أول حصة علينا. ولو معجبتكش، مش هندفّعك حاجة.</p>
+      <blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
+    </div>
+    <form>
+      <fieldset class="pick">
+        <legend>الباقة</legend>
+        <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
+        <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
+      </fieldset>
+      <label class="field"><span class="req">الاسم</span><input name="name" autocomplete="name" required placeholder="زي ما في البطاقة"></label>
+      <label class="field"><span class="req">الإيميل</span><input type="email" name="email" autocomplete="email" required placeholder="name@example.test"></label>
+      <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" name="year" min="1" max="12"></label>
+      <button>ابدأ الاشتراك</button>
+    </form>
+  </section>
+
+  <footer class="more">
+    <a href="https://example.test/files/prices.PDF">دليل الأسعار</a>
+    <a href="https://example.test/hessa">صفحتنا على example.test</a>
+    <a href="mailto:help@example.test">ابعتلنا</a>
+  </footer>
+</main>
+
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- صف عناوين أخضر غامق، و «شهري» وسطه أصفر.
+- عمود «شهري» كله أصفر فاتح من فوق لتحت.
+- صف «حصص مباشرة» وصف «امتحانات تجريبية» أخضر باهت، والباقي أبيض.
+- «السعر» في الآخر أكبر وأتقل من الكل.
+- الأسئلة والفورم لسه بشكل المتصفح: دول المشاريع الجاية.
+
+**ليه كده:**
+
+- **[[tbody tr:nth-child(even)]]:** العد جوه [[tbody]] بس، فصف العناوين مش داخل فيه.
+- **[[:is(th, td):nth-child(3)]]:** الخانة التالتة في كل صف، سواء [[th]] ولا [[td]]، بسطر واحد بدل اتنين. وبعدها قاعدة أتقل لعنوان العمود في الـ [[thead]].
+- **الأصفر كسب الأخضر الباهت** في الصفوف الزوجية، من غير حساب specificity: الأخضر على الصف [[tr]]، والأصفر على الخانة، والخانة مرسومة فوق الصف.
+- **[[tr:last-child > *]]:** كل خانات آخر صف مهما كان نوعها.
+- [[border-collapse]] والمسافات جوه الخانات جاهزين في [[page.css]] (درس «table»).
+
+**الغلطة الشايعة:** [[tr:nth-child(3)]] بدل [[:nth-child(3)]] على الخانات: ده بيلوّن الصف التالت بالعرض مش العمود. و [[td:nth-child(3)]] من غير [[th]] بيلوّن العمود ويسيب عنوانه أخضر.
+
+~~~text القياس من Chrome
+.plans tbody tr:nth-child(2)                  background-color: rgb(238, 246, 241)
+.plans tbody tr:nth-child(1)                  background-color: rgba(0, 0, 0, 0)
+.plans tbody tr:nth-child(1) td:nth-child(3)  background-color: rgb(255, 240, 194)
+.plans thead th:nth-child(3)                  background-color: rgb(255, 209, 102)
+.plans tbody tr:last-child                    font-weight: 700    font-size: 20px    خاناته border-bottom-width: 0px
+بعد صف زيادة قبل السعر: 6 صفوف، والتقيل لسه الأخير
+~~~` },
+        { lvl: "صغير",
+          dir: "hessa-pricing",
+          cont: true,
+          t: R`أسئلة شائعة بتنوّر بـ :target و :open`,
+          site: 1,
+          pic: "hessa-pricing-faq",
+          what: R`قسم «أسئلة شائعة» فيه تلات [[<details>]]، والأول مفتوح. خلّي شكل كل سؤال يتبع حالته:
+• كل سؤال أبيض وحده [[1px]] لونه [[#a9c9b8]]، والأسئلة لازقة في بعض **بخط واحد** بينهم مش اتنين.
+• السؤال المفتوح خلفيته [[#fff8e3]] وعنوانه تقيل ونبيتي.
+• السؤال اللي الـ URL بيشاور عليه (دوس «خصم الطلبة») حده نبيتي [[2px]] من الأربع جهات.
+• لينك «خصم الطلبة» نبيتي.
+من دروس «:target و :focus-within» و «[attr] و combinators».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hessa-pricing]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. جرّب الحالات قبل ما تلوّنها.** افتح وأقفل سؤال، وبص في تاب Elements: كلمة [[open]] بتظهر وتختفي على [[<details>]]. ودوس «خصم الطلبة» وبص على آخر الـ URL.
+
+**٣. اكتب قاعدة لكل حالة** في آخر [[css/style.css]]: العادي، وبعده المفتوح، وبعده الـ target.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed: [[#q-cancel]] (مفتوح) خلفيته [[rgb(255, 248, 227)]] وعنوانه [[font-weight: 700]]، و [[#q-pay]] أبيض و [[border-top-width: 0px]]. ولما تدوس «خصم الطلبة» الـ URL يبقى آخره [[#q-student]]، والسؤال ده حده [[2px]] من فوق كمان.`,
+          sol: R`~~~css css/style.css
+/* العناوين والجملة الأولى */
+h1, h2 { color: #8a1c4a; }
+.lead { color: #5b3a48; font-size: 20px; }
+
+/* الجدول: مفيش class على أي صف ولا خانة */
+.plans th, .plans td { border-bottom: 1px solid #d5e5dc; }
+.plans thead th { background: #1f5c4a; color: #fff; }
+.plans th:first-child { text-align: start; }
+.plans tbody tr:nth-child(even) { background: #eef6f1; }
+.plans :is(th, td):nth-child(3) { background: #fff0c2; }
+.plans thead th:nth-child(3) { background: #ffd166; color: #3a1024; }
+.plans tbody tr:last-child { font-weight: 700; font-size: 20px; }
+.plans tbody tr:last-child > * { border-bottom: 0; }
+
+/* الأسئلة */
+.jump a { color: #8a1c4a; }
+.faq details { background: #fff; border: 1px solid #a9c9b8; }
+.faq details + details { border-top: 0; }
+.faq details:is(:open, [open]) { background: #fff8e3; }
+.faq details:is(:open, [open]) > summary { font-weight: 700; color: #8a1c4a; }
+.faq details:target { border: 2px solid #8a1c4a; }
+~~~
+
+~~~view 900 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصّة: الباقات</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="images/bell.svg" alt="" width="40" height="40"> حصّة</a>
+  <nav aria-label="أقسام الصفحة"><a href="#plans">الباقات</a> <a href="#faq">أسئلة</a> <a href="#signup">اشترك</a></nav>
+</header>
+
+<main class="page" id="top">
+  <section class="intro">
+    <div>
+      <h1>باقات حصّة</h1>
+      <p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
+      <a class="start" href="#signup">ابدأ بأول حصة ببلاش</a>
+    </div>
+    <img src="images/lesson.svg" alt="مدرّسة على شاشة لابتوب بتشرح المثلث، وتلات طلبة رافعين إيدهم" width="640" height="460">
+  </section>
+
+  <section id="plans">
+    <h2>الباقات جنب بعض</h2>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">الميزة</th><th scope="col">تجربة</th><th scope="col">شهري</th><th scope="col">سنوي</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
+        <tr><th scope="row">حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
+        <tr><th scope="row">أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
+        <tr><th scope="row">السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" id="faq">
+    <div>
+      <h2>أسئلة شائعة</h2>
+      <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
+    </div>
+    <div>
+      <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
+      <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
+      <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
+    </div>
+  </section>
+
+  <section class="signup" id="signup">
+    <div>
+      <h2>اشترك</h2>
+      <p>أول حصة علينا. ولو معجبتكش، مش هندفّعك حاجة.</p>
+      <blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
+    </div>
+    <form>
+      <fieldset class="pick">
+        <legend>الباقة</legend>
+        <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
+        <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
+      </fieldset>
+      <label class="field"><span class="req">الاسم</span><input name="name" autocomplete="name" required placeholder="زي ما في البطاقة"></label>
+      <label class="field"><span class="req">الإيميل</span><input type="email" name="email" autocomplete="email" required placeholder="name@example.test"></label>
+      <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" name="year" min="1" max="12"></label>
+      <button>ابدأ الاشتراك</button>
+    </form>
+  </section>
+
+  <footer class="more">
+    <a href="https://example.test/files/prices.PDF">دليل الأسعار</a>
+    <a href="https://example.test/hessa">صفحتنا على example.test</a>
+    <a href="mailto:help@example.test">ابعتلنا</a>
+  </footer>
+</main>
+
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- تلات أسئلة لازقين في بعض، بين كل اتنين خط واحد.
+- الأول مفتوح بخلفية كريمي وعنوانه نبيتي تقيل. دوس على أي سؤال تاني يفتح وياخد نفس الشكل.
+- دوس «خصم الطلبة»: السؤال الأخير يتحوّط بحد نبيتي.
+
+**ليه كده:**
+
+- **[[details:is(:open, [open])]]:** [[:open]] الجديدة، و [[[open]]] للمتصفحات اللي مبتعرفهاش. و [[:is()]] متسامحة، فلو واحدة مش مفهومة التانية بتشتغل.
+- **[[details + details { border-top: 0 }]]:** كل سؤال قبله سؤال بيشيل حده اللي فوق.
+- **[[details:target]]** بيشتغل كمان لما حد يبعتلك لينك آخره [[#q-student]]: الصفحة تفتح على السؤال وهو متعلّم.
+- السؤال اتعلّم بس مفتحش لوحده: [[:target]] بيغيّر الشكل، مش بيفتح الـ [[details]].
+
+**الغلطة اللي وقعت فيها وانا بكتبه:** كتبت في الـ target [[border-color]] و [[border-width: 2px]] بس، والحد اللي فوق فضل 0px. السبب إن [[border-top: 0]] مختصرة بتخلّي الـ style كمان [[none]]، والعرض من غير style مبيبانش. الحل [[border: 2px solid]] كاملة. **وغلطة شايعة:** [[details:open]] لوحدها من غير [[:is()]]: في متصفح قديم القاعدة كلها بتترمي.
+
+~~~text القياس من Chrome
+#q-cancel            background-color: rgb(255, 248, 227)
+#q-cancel > summary  font-weight: 700     color: rgb(138, 28, 74)
+#q-pay               background-color: rgb(255, 255, 255)   border-top-width: 0px
+بعد الضغط على «خصم الطلبة» (index.html#q-student)
+#q-student           border-top: 2px solid rgb(138, 28, 74)
+~~~` },
+        { lvl: "متوسط",
+          dir: "hessa-pricing",
+          cont: true,
+          t: R`فورم الاشتراك بكل حالاته`,
+          site: 1,
+          pic: "hessa-pricing-form",
+          what: R`قسم الاشتراك يبقى سبورة خضرا وعليها ورقة الفورم. والفورم لازم يرد على الزائر وهو بيكتب، من غير JavaScript:
+• القسم خلفيته [[#1f5c4a]] وكلامه أبيض وعنوانه [[#ffd166]]. والفورم أبيض وكلامه [[#3a1024]] وحده [[4px]] لونه [[#a9c9b8]].
+• حد الفورم كله يبقى أصفر [[#ffd166]] لما أي خانة جواه فيها focus.
+• الباقة المتعلّمة: الـ label بتاعها خلفيته [[#fff0c2]] وحده نبيتي وكلامه تقيل.
+• خانات الكتابة حدها [[2px]]، وبخط الصفحة، والخانة الفاضية اللي ظاهر فيها placeholder حدها **متقطّع**.
+• الغلط يحمر ([[#b91c1c]] على [[#fdecec]]) **بعد** ما الزائر يكتب بس، ومعاه السنة البرّه الحدود، والصح يخضر.
+• الزرار نبيتي وبخط الصفحة.
+من دروس «:checked و :invalid» و «:target و :focus-within» و «inherit و initial و revert».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hessa-pricing]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. بص على الـ HTML الأول:** كل [[<input type="radio">]] وراه على طول الـ [[<label>]] بتاعه. الترتيب ده هو اللي هيخلّي [[+]] تشتغل.
+
+**٣. ابدأ بالألوان، وبعدها حالة حالة.** ومع كل حالة ارجع للصفحة واعملها بإيدك: دوس في خانة، واختار «سنوي»، واكتب إيميل ناقص واخرج منه بـ [[Tab]].
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`وانت فاتح الصفحة مفيش أي خانة حمرا، وفي Computed: label «شهري» خلفيته [[rgb(255, 240, 194)]] و «سنوي» شفاف، وخانة الاسم [[border-top-style: dashed]] وخانة السنة [[solid]]. واكتب «ali» في الإيميل: طول ما انت جواه مش أحمر، وأول ما تخرج [[rgb(185, 28, 28)]]. و 15 في السنة تحمر على طول.`,
+          sol: R`~~~css css/style.css
+/* العناوين والجملة الأولى */
+h1, h2 { color: #8a1c4a; }
+.lead { color: #5b3a48; font-size: 20px; }
+
+/* الجدول: مفيش class على أي صف ولا خانة */
+.plans th, .plans td { border-bottom: 1px solid #d5e5dc; }
+.plans thead th { background: #1f5c4a; color: #fff; }
+.plans th:first-child { text-align: start; }
+.plans tbody tr:nth-child(even) { background: #eef6f1; }
+.plans :is(th, td):nth-child(3) { background: #fff0c2; }
+.plans thead th:nth-child(3) { background: #ffd166; color: #3a1024; }
+.plans tbody tr:last-child { font-weight: 700; font-size: 20px; }
+.plans tbody tr:last-child > * { border-bottom: 0; }
+
+/* الأسئلة */
+.jump a { color: #8a1c4a; }
+.faq details { background: #fff; border: 1px solid #a9c9b8; }
+.faq details + details { border-top: 0; }
+.faq details:is(:open, [open]) { background: #fff8e3; }
+.faq details:is(:open, [open]) > summary { font-weight: 700; color: #8a1c4a; }
+.faq details:target { border: 2px solid #8a1c4a; }
+
+/* الاشتراك */
+.signup { background: #1f5c4a; color: #fff; }
+.signup h2 { color: #ffd166; }
+.signup form { background: #fff; color: #3a1024; border: 4px solid #a9c9b8; }
+.signup form:focus-within { border-color: #ffd166; }
+
+.pick label { border: 1px solid #a9c9b8; }
+.pick input:checked + label { background: #fff0c2; border-color: #8a1c4a; font-weight: 700; }
+
+.field input { border: 2px solid #7d978a; font: inherit; }
+.field input:placeholder-shown { border-style: dashed; }
+.field input:user-valid { border-color: #1f5c4a; }
+.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fdecec; }
+
+.signup button { border: 0; background: #8a1c4a; color: #fff; font: inherit; font-weight: 700; }
+.signup button:hover { background: #6b1238; }
+~~~
+
+~~~view 1000 1100 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصّة: الباقات</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="images/bell.svg" alt="" width="40" height="40"> حصّة</a>
+  <nav aria-label="أقسام الصفحة"><a href="#plans">الباقات</a> <a href="#faq">أسئلة</a> <a href="#signup">اشترك</a></nav>
+</header>
+
+<main class="page" id="top">
+  <section class="intro">
+    <div>
+      <h1>باقات حصّة</h1>
+      <p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
+      <a class="start" href="#signup">ابدأ بأول حصة ببلاش</a>
+    </div>
+    <img src="images/lesson.svg" alt="مدرّسة على شاشة لابتوب بتشرح المثلث، وتلات طلبة رافعين إيدهم" width="640" height="460">
+  </section>
+
+  <section id="plans">
+    <h2>الباقات جنب بعض</h2>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">الميزة</th><th scope="col">تجربة</th><th scope="col">شهري</th><th scope="col">سنوي</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
+        <tr><th scope="row">حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
+        <tr><th scope="row">أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
+        <tr><th scope="row">السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" id="faq">
+    <div>
+      <h2>أسئلة شائعة</h2>
+      <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
+    </div>
+    <div>
+      <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
+      <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
+      <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
+    </div>
+  </section>
+
+  <section class="signup" id="signup">
+    <div>
+      <h2>اشترك</h2>
+      <p>أول حصة علينا. ولو معجبتكش، مش هندفّعك حاجة.</p>
+      <blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
+    </div>
+    <form>
+      <fieldset class="pick">
+        <legend>الباقة</legend>
+        <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
+        <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
+      </fieldset>
+      <label class="field"><span class="req">الاسم</span><input name="name" autocomplete="name" required placeholder="زي ما في البطاقة"></label>
+      <label class="field"><span class="req">الإيميل</span><input type="email" name="email" autocomplete="email" required placeholder="name@example.test"></label>
+      <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" name="year" min="1" max="12"></label>
+      <button>ابدأ الاشتراك</button>
+    </form>
+  </section>
+
+  <footer class="more">
+    <a href="https://example.test/files/prices.PDF">دليل الأسعار</a>
+    <a href="https://example.test/hessa">صفحتنا على example.test</a>
+    <a href="mailto:help@example.test">ابعتلنا</a>
+  </footer>
+</main>
+
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- قسم أخضر غامق، وعليه ورقة بيضا فيها الفورم.
+- «شهري ٩٠ جنيه» أصفر بحد نبيتي. دوس على «سنوي» والأصفر ينتقل.
+- الاسم والإيميل حدهم متقطّع، والسنة متصل.
+- دوس في أي خانة: إطار الورقة كله يصفرّ. اكتب «ali» في الإيميل واخرج: الخانة تحمر. اكتب 15 في السنة: تحمر.
+
+**ليه كده:**
+
+- **[[input:checked + label]]:** الـ label بعد الـ radio على طول، فـ [[+]] بتوصله.
+- **[[:placeholder-shown]]** بتمسك الخانات اللي ليها placeholder بس، فخانة السنة فضلت متصلة.
+- **[[:user-invalid]] مش [[:invalid]]:** الفورم ميفتحش أحمر في وش حد لسه مكتبش حرف. و [[:out-of-range]] معاها بفاصلة عشان السنة تحمر وهو لسه بيكتب.
+- **[[form:focus-within]]** على الورقة كلها، فالعين تعرف مكانها في الصفحة.
+- **[[font: inherit]]:** الخانات والزرار مبياخدوش خط الصفحة لوحدهم.
+- **الترتيب:** [[:user-invalid]] مكتوبة بعد [[:placeholder-shown]] و [[:user-valid]]، ونفس الوزن، فالأخيرة تكسب.
+
+**الغلطة الشايعة:** الـ label قبل الـ radio في الـ HTML: [[+]] مبترجعش لورا. و [[:invalid]] بدل [[:user-invalid]]: الاسم والإيميل حمر من أول لحظة.
+
+~~~text القياس من Chrome
+label[for=p-month]   background-color: rgb(255, 240, 194)   font-weight: 700
+label[for=p-year]    background-color: rgba(0, 0, 0, 0)
+input[name=name]     border-top-style: dashed     (فاضية وفيها placeholder)
+input[name=year]     border-top-style: solid
+الإيميل «ali» وانت لسه جواه      border-top-color: rgb(125, 151, 138)   والفورم rgb(255, 209, 102)
+بعد Tab                          border-top-color: rgb(185, 28, 28)
+السنة 15 وانت لسه جواها          border-top-color: rgb(185, 28, 28)
+~~~` },
+        { lvl: "متوسط",
+          dir: "hessa-pricing",
+          cont: true,
+          t: R`علامات وأيقونات بـ ::before و ::after والـ attribute selectors`,
+          site: 1,
+          pic: "hessa-pricing-marks",
+          what: R`الصفحة ناقصها العلامات الصغيرة اللي بتشرح من غير كلام. كلها من الـ CSS، ومن غير ما تلمس [[index.html]]:
+• نجمة حمرا بعد اسم كل خانة إجبارية ([[.req]]).
+• [[★]] قبل عنوان عمود «شهري».
+• رأي ولي الأمر ([[.review]]) بلون الطباشير [[#ffe9ad]]، وحواليه «» بـ [[quotes]].
+• في الفوتر: 📄 قبل لينك الـ PDF (حتى لو الامتداد مكتوب كبير)، و ✉ قبل لينك الإيميل، و ↗ بعد اللينك اللي بيطلّع برّه الموقع، **ومن غير** ما السهم يظهر على ملف الـ PDF.
+• كل علامة زينة نصها البديل فاضي. السهم بس اللي قارئ الشاشة يقراه «موقع تاني».
+من دروس «::before و ::after» و «[attr] و combinators».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hessa-pricing]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. اقرا الـ [[href]] بتاع التلات لينكات** في آخر [[index.html]]: واحد آخره [[.PDF]]، وواحد أوله [[https://]] بس، وواحد أوله [[mailto:]]. وخد بالك إن الـ PDF كمان أوله [[https://]].
+
+**٣. اكتب قاعدة لكل علامة،** وبعد كل واحدة احفظ وشوف مكانها.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed › الـ pseudo-elements: [[.req::after]] ‏[[content: " *" / ""]]، و [[th:nth-child(3)::before]] ‏[["★ " / ""]]، و [[.review::before]] ‏[[open-quote]]، ولينك الـ PDF ‏[["📄 " / ""]] وملوش [[::after]]، واللينك الخارجي [[" ↗" / " (موقع تاني)"]]. ولو حددت الصفحة كلها ونسختها، ولا علامة هتتنسخ.`,
+          sol: R`~~~css css/style.css
+/* العناوين والجملة الأولى */
+h1, h2 { color: #8a1c4a; }
+.lead { color: #5b3a48; font-size: 20px; }
+
+/* الجدول: مفيش class على أي صف ولا خانة */
+.plans th, .plans td { border-bottom: 1px solid #d5e5dc; }
+.plans thead th { background: #1f5c4a; color: #fff; }
+.plans th:first-child { text-align: start; }
+.plans tbody tr:nth-child(even) { background: #eef6f1; }
+.plans :is(th, td):nth-child(3) { background: #fff0c2; }
+.plans thead th:nth-child(3) { background: #ffd166; color: #3a1024; }
+.plans tbody tr:last-child { font-weight: 700; font-size: 20px; }
+.plans tbody tr:last-child > * { border-bottom: 0; }
+
+/* الأسئلة */
+.jump a { color: #8a1c4a; }
+.faq details { background: #fff; border: 1px solid #a9c9b8; }
+.faq details + details { border-top: 0; }
+.faq details:is(:open, [open]) { background: #fff8e3; }
+.faq details:is(:open, [open]) > summary { font-weight: 700; color: #8a1c4a; }
+.faq details:target { border: 2px solid #8a1c4a; }
+
+/* الاشتراك */
+.signup { background: #1f5c4a; color: #fff; }
+.signup h2 { color: #ffd166; }
+.signup form { background: #fff; color: #3a1024; border: 4px solid #a9c9b8; }
+.signup form:focus-within { border-color: #ffd166; }
+
+.pick label { border: 1px solid #a9c9b8; }
+.pick input:checked + label { background: #fff0c2; border-color: #8a1c4a; font-weight: 700; }
+
+.field input { border: 2px solid #7d978a; font: inherit; }
+.field input:placeholder-shown { border-style: dashed; }
+.field input:user-valid { border-color: #1f5c4a; }
+.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fdecec; }
+
+.signup button { border: 0; background: #8a1c4a; color: #fff; font: inherit; font-weight: 700; }
+.signup button:hover { background: #6b1238; }
+
+/* علامات من الـ CSS بس */
+.req::after { content: " *" / ""; color: #b91c1c; }
+.plans thead th:nth-child(3)::before { content: "★ " / ""; }
+
+.review { color: #ffe9ad; quotes: "«" "»"; }
+.review::before { content: open-quote; }
+.review::after { content: close-quote; }
+
+.more a[href$=".pdf" i]::before { content: "📄 " / ""; }
+.more a[href^="https://"]:not([href$=".pdf" i])::after { content: " ↗" / " (موقع تاني)"; }
+.more a[href^="mailto:"]::before { content: "✉ " / ""; }
+~~~
+
+~~~view 1000 1300 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصّة: الباقات</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="images/bell.svg" alt="" width="40" height="40"> حصّة</a>
+  <nav aria-label="أقسام الصفحة"><a href="#plans">الباقات</a> <a href="#faq">أسئلة</a> <a href="#signup">اشترك</a></nav>
+</header>
+
+<main class="page" id="top">
+  <section class="intro">
+    <div>
+      <h1>باقات حصّة</h1>
+      <p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
+      <a class="start" href="#signup">ابدأ بأول حصة ببلاش</a>
+    </div>
+    <img src="images/lesson.svg" alt="مدرّسة على شاشة لابتوب بتشرح المثلث، وتلات طلبة رافعين إيدهم" width="640" height="460">
+  </section>
+
+  <section id="plans">
+    <h2>الباقات جنب بعض</h2>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">الميزة</th><th scope="col">تجربة</th><th scope="col">شهري</th><th scope="col">سنوي</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
+        <tr><th scope="row">حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
+        <tr><th scope="row">أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
+        <tr><th scope="row">السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" id="faq">
+    <div>
+      <h2>أسئلة شائعة</h2>
+      <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
+    </div>
+    <div>
+      <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
+      <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
+      <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
+    </div>
+  </section>
+
+  <section class="signup" id="signup">
+    <div>
+      <h2>اشترك</h2>
+      <p>أول حصة علينا. ولو معجبتكش، مش هندفّعك حاجة.</p>
+      <blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
+    </div>
+    <form>
+      <fieldset class="pick">
+        <legend>الباقة</legend>
+        <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
+        <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
+      </fieldset>
+      <label class="field"><span class="req">الاسم</span><input name="name" autocomplete="name" required placeholder="زي ما في البطاقة"></label>
+      <label class="field"><span class="req">الإيميل</span><input type="email" name="email" autocomplete="email" required placeholder="name@example.test"></label>
+      <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" name="year" min="1" max="12"></label>
+      <button>ابدأ الاشتراك</button>
+    </form>
+  </section>
+
+  <footer class="more">
+    <a href="https://example.test/files/prices.PDF">دليل الأسعار</a>
+    <a href="https://example.test/hessa">صفحتنا على example.test</a>
+    <a href="mailto:help@example.test">ابعتلنا</a>
+  </footer>
+</main>
+
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- عنوان العمود الأصفر بقى «★ شهري».
+- بعد «الاسم» و «الإيميل» نجمة حمرا، و «السنة الدراسية» من غيرها.
+- الرأي على السبورة أصفر فاتح وبين «».
+- في الفوتر: «📄 دليل الأسعار» و «صفحتنا على example.test ↗» و «✉ ابعتلنا».
+
+**ليه كده:**
+
+- **[[[href$=".pdf" i]]]:** [[i]] عشان [[.PDF]] الكبيرة.
+- **[[[href^="https://"]:not([href$=".pdf" i])]]:** لينك الـ PDF كمان بيبدأ بـ [[https://]]، فمن غير [[:not()]] كان هياخد الأيقونتين.
+- **[[content: "📄 " / ""]]:** اللي بعد الشرطة هو اللي بيتقري. الأيقونة زينة فنصها فاضي. السهم معناه مهم، فنصه «(موقع تاني)».
+- **[[quotes]] و [[open-quote]]:** لو زوّدت رأي تاني بنفس الـ class، العلامات بتيجي لوحدها.
+
+**الغلطة الشايعة:** [[input:required::after]]: الـ input مالوش محتوى جواه، فالنجمة مش هتظهر، وعشان كده هي على الـ [[span]]. ومتحطش سعر أو أي معلومة مهمة في [[content]]: مبتتنسخش ومبتتترجمش.
+
+~~~text القياس من Chrome
+.req::after                              content: " *" / ""
+.plans thead th:nth-child(3)::before     content: "★ " / ""
+.review::before                          content: open-quote      quotes: "«" "»"
+.more a[href$=".PDF"]::before            content: "📄 " / ""      ::after  content: none
+.more a[href="https://example.test/hessa"]::after   content: " ↗" / " (موقع تاني)"
+Ctrl+A وبعدها النص المتحدّد              مفيهوش ولا علامة منهم
+~~~` },
+        { lvl: "كبير",
+          dir: "hessa-pricing",
+          cont: true,
+          t: R`صفحة «حصّة» كاملة: reset ووحدات ومقاسات محسوبة`,
+          site: 1,
+          pic: "hessa-pricing",
+          what: R`كل قسم بقى ملوّن وبيرد على الزائر. اللي ناقص إن المقاسات تبقى **نظام واحد**: كل رقم في الصفحة محسوب من حجم الخط.
+**(١) reset:** ملف جديد [[css/reset.css]] (box-sizing، و margin صفر، و line-height 1.5، و [[font: inherit]] للفورم)، بيتجاب في **أول سطر** في [[style.css]] بـ [[@import url("reset.css") layer(reset);]] عشان أي قاعدة منك تكسبه.
+**(٢) سلّم العناوين:** [[pow(1.25, n)]]: ‏[[h1]] بـ n = 5، و [[h2]] بـ 3، و [[.lead]] بـ 1.
+**(٣) عرض الكلام:** محتوى الصفحة والهيدر أقصاه [[120ch]] وفي النص وليه [[1rem]] على الأقل من الجنب، بـ [[max()]] واحدة. والمقدمة والإجابات أقصاهم [[60ch]].
+**(٤) المسافات بالسطر:** كل قسم [[2lh]] من فوق وتحت، وخانات الجدول [[0.5lh 1ch]]، وبين السؤال وإجابته [[0.5lh]].
+**(٥) تفصيلتين:** اختيار الباقة أقل عرض ليه [[round(up, 12ch, 8px)]]، والفوتر تحته [[max(1lh, env(safe-area-inset-bottom))]].
+من دروس «inherit و initial و revert» و «الوحدات كلها» و «round() و sin() و pow()» و «@import و @charset».`,
+          tree: R`hessa-pricing/ | فولدر الموقع
+  index.html | الصفحة، زي ما هي من أول مشروع
+  css/ | ملفات الشكل، وبقوا تلاتة | الـ reset بيشيل عادات المتصفح، و page.css بيحط كل قسم مكانه، و style.css هو شكل «حصّة». كل واحد يتغيّر لوحده
+    reset.css | جديد: نقطة بداية واحدة لكل المتصفحات | تقدر تاخده زي ما هو لأي موقع تاني، لأن مفيهوش ولا لون ولا اسم من «حصّة»
+    page.css | أماكن الأقسام. جاهز ومتلمسهوش
+    style.css | شغلك: الجدول والأسئلة والفورم والعلامات والمقاسات
+  images/ | الرسومات
+    bell.svg | اللوجو
+    lesson.svg | رسمة المقدمة`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hessa-pricing]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. اعمل [[css/reset.css]] وضيف سطر الـ [[@import]]** فوق أي حاجة في [[style.css]]، وافتح الصفحة: الكلام هيلزق في بعضه لأن الـ margins اتمسحت. ده المطلوب.
+
+**٣. زوّد قواعد المقاسات في آخر [[style.css]]** واحدة واحدة، وبعد كل واحدة بص في Computed على الرقم اللي طلع بالـ px.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed: [[h1]] ‏48.83px و [[h2]] ‏31.25px و [[.lead]] ‏20px، والجدول عرضه 1035px على شاشة 1200 (120ch بخط Segoe UI، وبخط تاني الرقم يفرق شوية)، والأقسام [[padding-top: 48px]]، وخانات الجدول [[12px]]، و label «شهري» [[min-width: 112px]] و «سنوي» 104px، و [[body]] ‏[[line-height: 24px]]. وعلى 390 و 360 و 320 الجنب 16px ومفيش سكرول بالعرض. وكل ألوان وحالات المشاريع اللي فاتت زي ما هي.`,
+          ext: R`زوّد [[@media print]] (درس «@media print») يخبّي الفورم ويطبع الجدول بالـ [[pt]]. وجرّب [[@import "print.css" print;]] بدل الـ media جوه الملف، وقارن في Network إمتى اتطلب. وحوّل نسبة السلّم لمتغيّر [[--ratio]] (درس «CSS variables») وجرّب 1.2 و 1.333.`,
+          sol: R`~~~css css/reset.css
+/* بيتجاب في طبقة، فأي قاعدة برّه الطبقة تكسبه */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+body { line-height: 1.5; }
+input, button { font: inherit; }
+~~~
+
+~~~css css/style.css
+@import url("reset.css") layer(reset);
+
+/* العناوين والجملة الأولى */
+h1, h2 { color: #8a1c4a; }
+.lead { color: #5b3a48; font-size: 20px; }
+
+/* الجدول: مفيش class على أي صف ولا خانة */
+.plans th, .plans td { border-bottom: 1px solid #d5e5dc; }
+.plans thead th { background: #1f5c4a; color: #fff; }
+.plans th:first-child { text-align: start; }
+.plans tbody tr:nth-child(even) { background: #eef6f1; }
+.plans :is(th, td):nth-child(3) { background: #fff0c2; }
+.plans thead th:nth-child(3) { background: #ffd166; color: #3a1024; }
+.plans tbody tr:last-child { font-weight: 700; font-size: 20px; }
+.plans tbody tr:last-child > * { border-bottom: 0; }
+
+/* الأسئلة */
+.jump a { color: #8a1c4a; }
+.faq details { background: #fff; border: 1px solid #a9c9b8; }
+.faq details + details { border-top: 0; }
+.faq details:is(:open, [open]) { background: #fff8e3; }
+.faq details:is(:open, [open]) > summary { font-weight: 700; color: #8a1c4a; }
+.faq details:target { border: 2px solid #8a1c4a; }
+
+/* الاشتراك */
+.signup { background: #1f5c4a; color: #fff; }
+.signup h2 { color: #ffd166; }
+.signup form { background: #fff; color: #3a1024; border: 4px solid #a9c9b8; }
+.signup form:focus-within { border-color: #ffd166; }
+
+.pick label { border: 1px solid #a9c9b8; }
+.pick input:checked + label { background: #fff0c2; border-color: #8a1c4a; font-weight: 700; }
+
+.field input { border: 2px solid #7d978a; font: inherit; }
+.field input:placeholder-shown { border-style: dashed; }
+.field input:user-valid { border-color: #1f5c4a; }
+.field input:user-invalid, .field input:out-of-range { border-color: #b91c1c; background: #fdecec; }
+
+.signup button { border: 0; background: #8a1c4a; color: #fff; font: inherit; font-weight: 700; }
+.signup button:hover { background: #6b1238; }
+
+/* علامات من الـ CSS بس */
+.req::after { content: " *" / ""; color: #b91c1c; }
+.plans thead th:nth-child(3)::before { content: "★ " / ""; }
+
+.review { color: #ffe9ad; quotes: "«" "»"; }
+.review::before { content: open-quote; }
+.review::after { content: close-quote; }
+
+.more a[href$=".pdf" i]::before { content: "📄 " / ""; }
+.more a[href^="https://"]:not([href$=".pdf" i])::after { content: " ↗" / " (موقع تاني)"; }
+.more a[href^="mailto:"]::before { content: "✉ " / ""; }
+
+/* المقاسات: كلها محسوبة من حجم الخط */
+h1 { font-size: calc(1rem * pow(1.25, 5)); }
+h2 { font-size: calc(1rem * pow(1.25, 3)); }
+.lead { font-size: calc(1rem * pow(1.25, 1)); }
+.lead, .faq p { max-width: 60ch; }
+
+.top, .page > * { padding-inline: max(1rem, (100% - 120ch) / 2); }
+.page > * { padding-block: 2lh; }
+.page h2 { margin-bottom: 0.5lh; }
+.faq details > * + * { margin-top: 0.5lh; }
+
+.plans th, .plans td { padding: 0.5lh 1ch; }
+.pick label { min-width: round(up, 12ch, 8px); }
+.page > .more { padding-block: 1lh max(1lh, env(safe-area-inset-bottom)); }
+~~~
+
+~~~view 1100 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصّة: الباقات</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="images/bell.svg" alt="" width="40" height="40"> حصّة</a>
+  <nav aria-label="أقسام الصفحة"><a href="#plans">الباقات</a> <a href="#faq">أسئلة</a> <a href="#signup">اشترك</a></nav>
+</header>
+
+<main class="page" id="top">
+  <section class="intro">
+    <div>
+      <h1>باقات حصّة</h1>
+      <p class="lead">دروس أونلاين لكل المراحل، مع مدرّسين بيردّوا على أسئلتك.</p>
+      <a class="start" href="#signup">ابدأ بأول حصة ببلاش</a>
+    </div>
+    <img src="images/lesson.svg" alt="مدرّسة على شاشة لابتوب بتشرح المثلث، وتلات طلبة رافعين إيدهم" width="640" height="460">
+  </section>
+
+  <section id="plans">
+    <h2>الباقات جنب بعض</h2>
+    <table class="plans">
+      <thead>
+        <tr><th scope="col">الميزة</th><th scope="col">تجربة</th><th scope="col">شهري</th><th scope="col">سنوي</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">عدد المواد</th><td>١</td><td>كل المواد</td><td>كل المواد</td></tr>
+        <tr><th scope="row">حصص مباشرة</th><td>٢</td><td>٨ في الشهر</td><td>١٠ في الشهر</td></tr>
+        <tr><th scope="row">أسئلة للمدرّس</th><td>لأ</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">امتحانات تجريبية</th><td>١</td><td>كل أسبوع</td><td>كل أسبوع</td></tr>
+        <tr><th scope="row">السعر</th><td>ببلاش</td><td>٩٠ جنيه</td><td>٩٠٠ جنيه</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" id="faq">
+    <div>
+      <h2>أسئلة شائعة</h2>
+      <p class="jump">طالب؟ اقرا <a href="#q-student">خصم الطلبة</a>.</p>
+    </div>
+    <div>
+      <details id="q-cancel" open><summary>أقدر ألغي في أي وقت؟</summary><p>أيوه، من صفحة حسابك، ومفيش أي رسوم.</p></details>
+      <details id="q-pay"><summary>بدفع إزاي؟</summary><p>بالكارت أو المحفظة، والفاتورة بتوصلك على الإيميل.</p></details>
+      <details id="q-student"><summary>فيه خصم للطلبة؟</summary><p>أيوه، ٣٠٪ على الشهري بكارنيه الجامعة أو المدرسة.</p></details>
+    </div>
+  </section>
+
+  <section class="signup" id="signup">
+    <div>
+      <h2>اشترك</h2>
+      <p>أول حصة علينا. ولو معجبتكش، مش هندفّعك حاجة.</p>
+      <blockquote class="review">ابني ذاكر الفيزيا معاهم وجاب الدرجة النهائية</blockquote>
+    </div>
+    <form>
+      <fieldset class="pick">
+        <legend>الباقة</legend>
+        <input type="radio" name="plan" id="p-month" checked><label for="p-month">شهري ٩٠ جنيه</label>
+        <input type="radio" name="plan" id="p-year"><label for="p-year">سنوي ٩٠٠ جنيه</label>
+      </fieldset>
+      <label class="field"><span class="req">الاسم</span><input name="name" autocomplete="name" required placeholder="زي ما في البطاقة"></label>
+      <label class="field"><span class="req">الإيميل</span><input type="email" name="email" autocomplete="email" required placeholder="name@example.test"></label>
+      <label class="field"><span>السنة الدراسية (١ لـ ١٢)</span><input type="number" name="year" min="1" max="12"></label>
+      <button>ابدأ الاشتراك</button>
+    </form>
+  </section>
+
+  <footer class="more">
+    <a href="https://example.test/files/prices.PDF">دليل الأسعار</a>
+    <a href="https://example.test/hessa">صفحتنا على example.test</a>
+    <a href="mailto:help@example.test">ابعتلنا</a>
+  </footer>
+</main>
+
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- عنوان المقدمة أكبر بكتير، وعناوين الأقسام أصغر منه بدرجتين واضحين.
+- المسافة فوق وتحت كل قسم واحدة، وخانات الجدول أوسع.
+- محتوى الهيدر والأقسام كله بادئ من نفس الحافة.
+- صغّر الشاشة لعرض موبايل: الكلام بيقرّب من الحافة لحد 16px ويقف.
+
+**ليه كده:**
+
+- **[[@import ... layer(reset)]] في أول سطر:** لازم قبل أي قاعدة. والطبقة بتخلّي أي قاعدة برّاها تكسب، حتى لو أخف منها، فـ [[* { margin: 0 }]] متقدرش تبوّظ مسافة انت كاتبها.
+- **[[max(1rem, (100% - 120ch) / 2)]]:** على الشاشة الواسعة بتقسم الفاضي على الناحيتين (82.5px على شاشة 1200)، وعلى الموبايل الطرح يطلع بالسالب فـ [[1rem]] هي اللي تكسب. سطر واحد بدل [[max-width]] و [[margin]]، ولون القسم بيفضل من أول الشاشة لآخرها.
+- **[[ch]] و [[lh]]:** بيتبعوا الخط. لو الزائر كبّر الخط في متصفحه، العمود والمسافات يكبروا معاه.
+- **[[pow()]]:** ‏1.25 أس 5 يعني 3.05، يعني 48.8px. النسبة مكتوبة في مكان واضح، بدل أرقام محفوظة.
+- **[[round(up, 12ch, 8px)]]:** بتقفل المقاس على أقرب مضاعف 8 لفوق. «سنوي» 12ch عنده 103.5px فبقى 104px. و «شهري» المتعلّم خطه تقيل، والـ [[ch]] في الخط التقيل أعرض: 110.4px فبقى 112px.
+- **[[max(1lh, env(safe-area-inset-bottom))]]:** على الكمبيوتر سطر واحد، وعلى موبايل فيه شريط تحت المسافة تكبر لوحدها ([[viewport-fit=cover]] في الـ HTML هي اللي بتشغّلها).
+
+**الغلطة الشايعة:** [[@import]] بعد أي قاعدة: المتصفح بيتجاهله من غير ما يقول. و [[env(safe-area-inset-bottom, 1rem)]] مش بديل للـ [[max()]]: على الكمبيوتر القيمة موجودة وبصفر، فالـ [[1rem]] مبتتستخدمش.
+
+~~~text القياس من Chrome (شاشة 1200)
+h1        font-size: 48.8281px      h2      font-size: 31.25px      .lead   font-size: 20px
+.plans    width: 1035px             .plans td   padding-top: 12px
+#plans    padding-top: 48px         padding-left: 82.5px
+label[for=p-month]   min-width: 112px      label[for=p-year]   min-width: 104px
+body      line-height: 24px         .more   padding-bottom: 24px
+شاشة 390 و 360 و 320:   padding-left: 16px    وعرض الصفحة = عرض الشاشة
+~~~` },
+        { lvl: "فكرة",
+          dir: "css-quiz",
+          t: R`سؤال اليوم: كويز من غير JavaScript`,
+          site: 1,
+          pic: "css-quiz",
+          what: R`كويز من سؤال واحد عن الـ selectors، يتفتح من لينك ويتلعب في عشر ثواني، ومن غير ولا سطر JavaScript. **انت بتكتبه كله:** الـ HTML والـ CSS والفكرة.
+• سؤال وتلات إجابات: كل واحدة [[<input type="radio" name="a">]] وبعدها [[<label>]] بتاعها، والصح عليها [[class="right"]].
+• لما الزائر يختار: الإجابة نفسها يتغيّر لونها، ويظهر رد مختلف للصح وللغلط، وقبل ما يختار ميبانش ولا رد منهم.
+• الاختيار **بيغيّر حاجة في الصفحة** مش بس لون زرار: رسمة تنوّر، حاجة تطلع، عدّاد يتملي. دي الحتة اللي هتخلّي حد يبعته لصاحبه.
+• يتلعب بالكيبورد كله، والاختيار اللي واقف عليه باين.
+الحل نسخة واحدة: عمارة بالليل، وكل إجابة بتنوّر الشبابيك اللي الـ selector بيمسكها فعلًا.`,
+          tree: R`css-quiz/ | فولدر الكويز
+  index.html | السؤال والإجابات والردود والشبابيك
+  css/ | الشكل
+    style.css | السما والعمارة، وقواعد النور | مفيش ملف تاني جنبه: صفحة واحدة وسؤال واحد، والتقسيم هنا هيزوّد ملفات من غير فايدة
+  images/ | جوه كل شباك حد
+    cat.svg | قطة
+    reader.svg | بنت بتقرا
+    plant.svg | زرعة
+    guitar.svg | ولد بيعزف
+    cook.svg | حلة بتغلي
+    lamp.svg | مكتب وأباجورة`,
+          start: R`**١. اكتب الفكرة قبل الكود.** السؤال إيه؟ وإيه اللي بيحصل في الصفحة لما أختار أ، ولما أختار ب؟
+
+**٢. اعمل الفولدر:**
+
+~~~powershell
+mkdir css-quiz, css-quiz/css, css-quiz/images
+cd css-quiz
+ni index.html, css/style.css
+code .
+~~~
+
+~~~bash
+mkdir -p css-quiz/css css-quiz/images
+cd css-quiz
+touch index.html css/style.css
+code .
+~~~
+
+**٣. الـ HTML الأول، وبالترتيب ده:** الإجابات، وبعدها الحاجة اللي بتتغيّر، وبعدها الردود، وكلهم إخوات جوه نفس العنصر. لو الردود جت قبل الإجابات، [[~]] مش هتوصلها.
+
+**٤. شغّل المنطق قبل الشكل:** خبّي الردين، وأظهر الصح بـ [[:checked ~ .ok]]، وجرّب التلات إجابات. بعدها لوّن وارسم.
+
+**٥. سيب الماوس.** [[Tab]] لحد الإجابات، وبعدها الأسهم. لو مش عارف انت واقف فين، ناقصك [[:focus-visible + label]].`,
+          done: R`لما تختار الصح: الإجابة تخضر ورد الصح يظهر لوحده. ولما تختار غلط: تحمر ورد الغلط يظهر لوحده. وقبل أي اختيار مفيش رد صح ولا غلط. وبالكيبورد (Tab ثم الأسهم) الإجابة اللي واقف عليها ليها حلقة. ومفيش [[<script>]] ولا [[onclick]] في الملف.`,
+          ext: R`اعمل سؤال تاني تحته لدور تاني في العمارة ([[name]] مختلف للـ radios، وإلا اختيار واحد هيلغي التاني). وجرّب ترقيم الإجابات بعدّاد [[counter()]] جوه [[label::before]] (درس «list-style و ::marker»).`,
+          sol: R`~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سؤال اليوم: نوّر العمارة</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="quiz">
+  <h1>نوّر العمارة</h1>
+  <p class="q">ست شبابيك في الدور التالت، وكل شباك <code dir="ltr">&lt;li&gt;</code>. أنهي selector ينوّر <b>أول تلاتة بس</b>؟</p>
+
+  <input type="radio" name="a" id="a1"><label for="a1"><code dir="ltr">li:nth-child(3)</code></label>
+  <input type="radio" name="a" id="a2" class="right"><label for="a2"><code dir="ltr">li:nth-child(-n+3)</code></label>
+  <input type="radio" name="a" id="a3"><label for="a3"><code dir="ltr">li:nth-child(n+3)</code></label>
+
+  <ol class="windows" aria-label="شبابيك الدور التالت">
+    <li><img src="images/cat.svg" alt="قطة على الشباك"></li>
+    <li><img src="images/reader.svg" alt="بنت بتقرا"></li>
+    <li><img src="images/plant.svg" alt="زرعة"></li>
+    <li><img src="images/guitar.svg" alt="ولد بيعزف جيتار"></li>
+    <li><img src="images/cook.svg" alt="حلة بتغلي"></li>
+    <li><img src="images/lamp.svg" alt="مكتب عليه أباجورة"></li>
+  </ol>
+
+  <p class="fb wait">دوس على إجابة وشوف أنهي شبابيك هتنوّر.</p>
+  <p class="fb ok">صح! n = 0 و 1 و 2 بيطلّعوا 3 و 2 و 1.</p>
+  <p class="fb no">مش دي. بصّ على اللي نوّر، وعوّض عن n بـ 0 و 1 و 2.</p>
+</main>
+</body>
+</html>
+~~~
+
+~~~css css/style.css
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; background: #17404a; color: #fff; font: 18px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+.quiz { text-align: center; }
+
+/* السؤال: في السما */
+h1 { margin: 0; padding-top: 1lh; font-size: calc(1rem * pow(1.25, 5)); line-height: 1.2; color: #ffd97a; }
+.q { max-width: 46ch; margin: 0.5lh auto; padding: 0 1rem; font-size: calc(1rem * pow(1.25, 1.5)); }
+.q code { font-size: 0.85em; }
+
+/* الاختيارات: الـ radio موجود بس مش باين */
+.quiz input { position: absolute; opacity: 0; }
+.quiz label { display: inline-block; min-width: 24ch; margin: 0 4px 10px; padding: 0.4lh 1.5ch; border: 2px solid #8fb8bd; border-radius: 6px; cursor: pointer; }
+.quiz label:hover { border-color: #fff; }
+.quiz input:focus-visible + label { outline: 3px solid #ffd97a; outline-offset: 3px; }
+.quiz input:checked + label { background: #fbe0da; border-color: #fbe0da; color: #7f1d1d; }
+.quiz .right:checked + label { background: #d8f3e3; border-color: #d8f3e3; color: #14532d; }
+
+/* العمارة */
+.windows { max-width: 1000px; margin: 1lh auto 0; padding: 1.5lh 1%; border-top: 18px solid #7a3324; background: #c65f46; list-style: none; }
+.windows li { display: inline-block; width: 13%; margin: 0 1%; border: 4px solid #f4efe2; background: #2f4353; }
+.windows img { display: block; width: 100%; opacity: 0.25; }
+
+/* كل إجابة بتنوّر اللي هي بتمسكه فعلًا */
+#a1:checked ~ .windows li:nth-child(3),
+#a2:checked ~ .windows li:nth-child(-n+3),
+#a3:checked ~ .windows li:nth-child(n+3) { background: #ffd97a; }
+#a1:checked ~ .windows li:nth-child(3) img,
+#a2:checked ~ .windows li:nth-child(-n+3) img,
+#a3:checked ~ .windows li:nth-child(n+3) img { opacity: 1; }
+
+/* اليافطة تحت الشبابيك: واحدة بس من التلاتة بتبان */
+.fb { max-width: 1000px; min-height: 4lh; margin: 0 auto; padding: 1lh 1rem; border-top: 10px solid #26313f; background: #f4efe2; color: #26313f; }
+.fb.ok, .fb.no { display: none; }
+.quiz input:checked ~ .wait { display: none; }
+.quiz .right:checked ~ .ok { display: block; color: #14532d; }
+.quiz input:not(.right):checked ~ .no { display: block; color: #7f1d1d; }
+.ok::before { content: "✓ " / ""; }
+.no::before { content: "✗ " / ""; }
+~~~
+
+~~~svg images/cat.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M0 118h100v12H0z" fill="#7a3324"/><path fill="#26313f" d="M34 118q-6-34 14-46l-2-24 11 10h12l11-10-2 26q10 20 2 44z"/><path fill="none" stroke="#26313f" stroke-width="7" stroke-linecap="round" d="M38 112q-24 2-22-20 0-10 8-10"/><circle cx="58" cy="67" r="2.5" fill="#ffd97a"/><circle cx="70" cy="67" r="2.5" fill="#ffd97a"/></svg>
+~~~
+
+~~~svg images/reader.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M0 118h100v12H0z" fill="#7a3324"/><path fill="#26313f" d="M22 118q0-42 28-42t28 42z"/><circle cx="50" cy="54" r="17" fill="#26313f"/><path fill="#26313f" d="M62 40q20 4 14 34l-14-10z"/><path fill="#f4efe2" d="M50 92q-12-8-26-4v24q14-4 26 4 12-8 26-4V88q-14-4-26 4z"/><path fill="none" stroke="#26313f" stroke-width="2" d="M50 92v24"/></svg>
+~~~
+
+~~~svg images/plant.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M0 118h100v12H0z" fill="#7a3324"/><path fill="#c65f46" d="M32 88h36l-5 30H37z"/><path fill="none" stroke="#26313f" stroke-width="4" d="M50 90V38"/><path fill="#2f7d5b" d="M50 72q-34 2-36-28 32-2 36 28zM50 60q30 0 34-28-32 0-34 28zM50 42q-14-12-6-30 16 10 6 30z"/></svg>
+~~~
+
+~~~svg images/guitar.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M0 118h100v12H0z" fill="#7a3324"/><path fill="#26313f" d="M20 118q0-44 28-44t28 44z"/><circle cx="48" cy="54" r="17" fill="#26313f"/><path fill="#c65f46" d="M26 104q-4-16 10-16 8 0 12-4 10-2 10 8 0 6-4 10-2 14-16 12-10 0-12-10z"/><circle cx="42" cy="101" r="5" fill="#26313f"/><path stroke="#7a3324" stroke-width="5" stroke-linecap="round" d="M54 90l34-24"/></svg>
+~~~
+
+~~~svg images/cook.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M0 118h100v12H0z" fill="#7a3324"/><path fill="#26313f" d="M20 78h60v30q0 10-10 10H30q-10 0-10-10z"/><path fill="#26313f" d="M10 84h12v8H10zM78 84h12v8H78zM16 70h68v6H16zM44 62h12v8H44z"/><path fill="none" stroke="#f4efe2" stroke-width="4" stroke-linecap="round" d="M34 54q-8-8 0-16t0-16M50 50q-8-8 0-16t0-16M66 54q-8-8 0-16t0-16"/></svg>
+~~~
+
+~~~svg images/lamp.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M0 118h100v12H0z" fill="#7a3324"/><path fill="#26313f" d="M10 106h80v12H10z"/><path fill="none" stroke="#26313f" stroke-width="5" stroke-linejoin="round" d="M66 106L54 74l18-28"/><path fill="#c65f46" d="M74 30L42 44l16 20z"/><path fill="#f4efe2" d="M18 98h28v8H18zM22 90h26v8H22z"/><path fill="#26313f" d="M56 100h22v6H56z"/></svg>
+~~~
+
+~~~view 760 640 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سؤال اليوم: نوّر العمارة</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="quiz">
+  <h1>نوّر العمارة</h1>
+  <p class="q">ست شبابيك في الدور التالت، وكل شباك <code dir="ltr">&lt;li&gt;</code>. أنهي selector ينوّر <b>أول تلاتة بس</b>؟</p>
+
+  <input type="radio" name="a" id="a1"><label for="a1"><code dir="ltr">li:nth-child(3)</code></label>
+  <input type="radio" name="a" id="a2" class="right"><label for="a2"><code dir="ltr">li:nth-child(-n+3)</code></label>
+  <input type="radio" name="a" id="a3"><label for="a3"><code dir="ltr">li:nth-child(n+3)</code></label>
+
+  <ol class="windows" aria-label="شبابيك الدور التالت">
+    <li><img src="images/cat.svg" alt="قطة على الشباك"></li>
+    <li><img src="images/reader.svg" alt="بنت بتقرا"></li>
+    <li><img src="images/plant.svg" alt="زرعة"></li>
+    <li><img src="images/guitar.svg" alt="ولد بيعزف جيتار"></li>
+    <li><img src="images/cook.svg" alt="حلة بتغلي"></li>
+    <li><img src="images/lamp.svg" alt="مكتب عليه أباجورة"></li>
+  </ol>
+
+  <p class="fb wait">دوس على إجابة وشوف أنهي شبابيك هتنوّر.</p>
+  <p class="fb ok">صح! n = 0 و 1 و 2 بيطلّعوا 3 و 2 و 1.</p>
+  <p class="fb no">مش دي. بصّ على اللي نوّر، وعوّض عن n بـ 0 و 1 و 2.</p>
+</main>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- سما بترولي غامقة، وعليها السؤال وتلات إجابات، وتحتهم عمارة بست شبابيك ضلمة، وتحتها يافطة.
+- دوس [[li:nth-child(3)]]: شباك واحد بس بينوّر (التالت من اليمين)، والإجابة تحمر.
+- دوس [[li:nth-child(-n+3)]]: أول تلاتة من اليمين ينوّروا، والإجابة تخضر، واليافطة تقول «✓ صح!».
+- دوس [[li:nth-child(n+3)]]: من التالت لآخر شباك. قريبة، بس غلط.
 
 **ليه التصميم ده:**
-- الـ radio نفسه مستخبي ([[opacity: 0]] و [[position: absolute]] عشان ميحجزش مكان، وحدة الـ layout)، بس لسه موجود وبياخد focus، فالكيبورد وقارئ الشاشة شغالين. وحلقة [[:focus-visible + label]] بتوري مكانك.
-- [[.right:checked ~ .ok]]: [[~]] بيوصل للفقرة اللي بعد الاختيارات كلها، لأنهم إخوات في نفس الـ section.
-- [[input:not(.right):checked ~ .no]]: أي اختيار مش الصح ومتعلّم.
-- [[<code dir="ltr">]] عشان الـ selector الإنجليزي جوه صفحة عربي ميتلخبطش ترتيبه (درس «lang و dir»).
-- القيم بالـ [[lh]] و [[ch]] و [[pow()]] من الوحدة دي.
 
-**الغلطة الشائعة:** [[display: none]] على الـ radio: بيختفي من الكيبورد وقارئ الشاشة كمان. وفقرة الرد قبل الاختيارات في الـ HTML: [[~]] مبيرجعش لورا.
+- **الإجابة بتشرح نفسها:** الـ selector المكتوب على الزرار هو نفسه المكتوب في الـ CSS بعد [[.windows]]. فاللي غلط بيشوف غلطته بعينه، مش بيقرا «غلط» وخلاص.
+- **[[#a2:checked ~ .windows li:nth-child(-n+3)]]:** [[~]] بتوصل للقايمة لأنها أخت الـ radio وجاية بعده، وبعدها مسافة عادية بتنزل جوه القايمة.
+- **الـ radio مستخبي بـ [[opacity: 0]] و [[position: absolute]]** مش [[display: none]]: لسه موجود للكيبورد وقارئ الشاشة، ومبياخدش مكان. والحلقة الصفرا على الـ label بتوري مكانك.
+- **[[input:not(.right):checked ~ .no]]:** أي إجابة متعلّمة ومش الصح، من غير ما تكتب قاعدة لكل واحدة.
+- **الشبابيك من اليمين:** الصفحة [[rtl]]، فأول [[<li>]] على اليمين. ده نفس ترتيب القراية.
+- **[[<code dir="ltr">]]** عشان الـ selector ميتلخبطش ترتيب أقواسه جوه كلام عربي (درس «lang و dir»).
+- **[[min-height: 4lh]] لليافطة:** الردود طولهم مختلف، والمكان محجوز، فالعمارة مبتتهزّش وانت بتختار.
 
-~~~text القياس من Chrome (بعد ما الإجابة التالتة اتعلّمت)
-label[for=a3]   background-color: rgb(254, 226, 226)
-.fb.no          display: block        .fb.ok   display: none
-~~~` },
+**الغلطة الشايعة:** اللون لوحده يقول صح وغلط: اللي مبيفرّقش بين الأحمر والأخضر مش هيعرف، فالرد مكتوب كمان ومعاه ✓ أو ✗. و [[#a1]] و [[#a2]] مقبولين هنا لأنهم إجابات بعينها، بس في صفحة فيها عشرين سؤال هتكتب قاعدة لكل واحد، وساعتها ده شغل JavaScript.
+
+~~~text القياس من Chrome (1 = شباك منوّر، من اليمين)
+قبل أي اختيار    000000    الظاهر: .wait
+#a1              001000    الظاهر: .no     label  rgb(251, 224, 218)
+#a2              111000    الظاهر: .ok     label  rgb(216, 243, 227)
+#a3              001111    الظاهر: .no     label  rgb(251, 224, 218)
+Tab ثم سهم لتحت   الإجابة التانية متعلّمة، وحواليها outline 3px
+~~~` }
       ],
       items: [
         {
