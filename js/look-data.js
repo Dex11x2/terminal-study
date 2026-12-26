@@ -99,7 +99,7 @@ const LOOK = {
      w two sentences · x lines numbered as steps · r a file and the address it makes · h a chart · i a message and its label */
   cover: {
     js: ['p', 'c-js'], css: ['p', 'c-css'],
-    git: ['g', [['d31494b', 'main'], ['a987d1e', ''], ['bcb4820', 'release/1.1'], ['1f4195e', 'v1.1.0']]],
+    git: ['g', [[58, 132, '1f4195e', 'v1.1.0'], [178, 62, 'bcb4820', 'release/1.1', 1], [178, 132, 'a987d1e', ''], [286, 132, 'd31494b', 'main']]],
     node: ['f', 'package.json', ['{{"dev"}}: "vite",', '"build": "vite build",', '"preview": "vite preview"']],
     react: ['n', ['<App />', '<Counter />'], '0'],
     api: ['m', [['GET', '/api/tasks', '401'], ['POST', '/api/tasks', '201'], ['GET', '/health', '200']]],
@@ -161,6 +161,8 @@ const LOOK = {
     web: ['t', '> ', ['document.{{title}}', '$$("img:not([alt])").{{length}}', 'res.{{status}}']],
     zsh: ['t', '% ', ['echo $SHELL', '{{zsh}} --version', 'ls {{**/*.js}}']]
   },
+  /* whose recorded voice says each line of a talking cover (m, f), so a tap on it in the course's header plays it */
+  voice: { dea1: ['m', 'f'], ena1: ['m', 'f'] },
   /* the six units a course page opens with (indexes into the course's units); a course without a list shows its first six */
   can: { css: [0, 5, 15, 16, 20, 25], js: [0, 9, 10, 18, 30, 31], git: [0, 1, 4, 14, 18, 19], node: [0, 1, 4, 5, 8, 12], react: [0, 1, 3, 5, 9, 10], api: [0, 1, 5, 7, 9, 10],
     ps: [0, 5, 6, 7, 14, 16], cmd: [0, 1, 2, 4, 5, 12], bash: [0, 2, 3, 4, 5, 7], vps: [0, 1, 5, 7, 8, 14], docker: [0, 1, 2, 4, 5, 9], nginx: [0, 1, 2, 3, 4, 5], dea1: [0, 1, 2, 3, 4, 5], ena1: [0, 3, 4, 7, 11, 12] },

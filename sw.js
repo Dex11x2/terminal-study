@@ -13,7 +13,7 @@ const isClip = url => /\/audio\/[a-z]{2}\/(slow\/)?[0-9a-f]{8}\.mp3$/.test(url.p
 // the site's own fonts (css/look.css). Only two are named in index.html (preload); the rest are reached from the CSS alone,
 // so the list is written out here, or the page would open offline in the fallback fonts. Add a file here when you add one to fonts/.
 const FONTS = ['noto-sans-arabic-arabic-wght-normal', 'source-sans-3-latin-wght-normal', 'source-sans-3-latin-ext-wght-normal',
-  'jetbrains-mono-latin-wght-normal'].map(f => './fonts/' + f + '.woff2');
+  'jetbrains-mono-latin-wght-normal', 'alexandria-arabic-wght-normal', 'alexandria-latin-wght-normal'].map(f => './fonts/' + f + '.woff2');
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
