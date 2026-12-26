@@ -963,7 +963,7 @@ function TimePicker({ children }) {
 
 function Time({ value }) {
   const { picked, setPicked } = useContext(Picker)
-  return <button aria-pressed={picked === value} onClick={() => setPicked(value)}>{value}</button>
+  return <button type="button" aria-pressed={picked === value} onClick={() => setPicked(value)}>{value}</button>
 }
 
 function PickedTime() {
@@ -986,8 +986,8 @@ export default function App() {
           try: R`كرّر [[<TimePicker>]] كله مرتين تحت بعض، واختار من كل واحد. وبعدها انقل [[<PickedTime />]] لآخر الصفحة، برّه الاتنين. توقّع الأول.`,
           flag: "script",
           deep: {
-            why: R`component بـ ٢٠ prop صعب يتقري، وكل طلب جديد بيزوّده واحدة. الأجزاء بتسيب الترتيب والشكل للي بيستخدمها، وبتحتفظ بالمنطق. مكتبات زي Radix و shadcn مبنية بالشكل ده.`,
-            how: R`الأب بيعرض [[{ active, setActive, id }]] في context. كل جزء بيقراها ويقارن الـ [[value]] بتاعته بالمختار، فيعرف حالته لوحده، ومفيش prop بتعدّي بينهم. الدوسة على جزء بتغيّر الـ state عند الأب، فكل اللي بيقرا الـ context بيترسم تاني بالاختيار الجديد. و [[useId]] بيدّي كل نسخة بادئة، فالـ ids مبتتكررش.`,
+            why: R`component بـ ٢٠ prop صعب يتقري، وكل طلب جديد بيزوّده واحدة. الأجزاء بتسيب الترتيب والشكل للي بيستخدمها، وبتحتفظ بالمنطق. ومكتبات الأجزاء الجاهزة مبنية كده: Radix بتدّيك أجزاء من غير شكل، و shadcn نفس الأجزاء بشكل، وبتتنسخ في مشروعك.`,
+            how: R`الأب بيعرض [[{ active, setActive, idOf }]] في context. كل جزء بيقراها ويقارن الـ [[value]] بتاعته بالمختار، فيعرف حالته لوحده، ومفيش prop بتعدّي بينهم. الدوسة على جزء بتغيّر الـ state عند الأب، فكل اللي بيقرا الـ context بيترسم تاني بالاختيار الجديد. و [[useId]] بيدّي كل نسخة بادئة، فالـ ids مبتتكررش.`,
             when: R`حاجة من كذا جزء مربوطين ببعض، وبتتستخدم في أماكن بترتيب مختلف: تابات، وقايمة أوامر، وخطوات. لو بتتستخدم في مكان واحد، component عادي كفاية.`,
             mistakes: R`تبعت كل حاجة في array واحدة (المشكلة فوق). تسيب جزء برّه الأب يقع برسالة مش مفهومة (قسم ٣). تنسى الأسهم، أو تعكسها في صفحة عربي (قسم ٤). تكتب Accordion والمتصفح عنده واحد (قسم ٥).`
           },
@@ -1057,7 +1057,8 @@ const TabsContext = createContext(null)
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const id = useId()
-  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }) {
@@ -1065,13 +1066,14 @@ export function TabList({ label, children }) {
 }
 
 export function Tab({ value, children }) {
-  const { active, setActive, id } = useContext(TabsContext)
+  const { active, setActive, idOf } = useContext(TabsContext)
   return (
     <button
+      type="button"
       role="tab"
-      id={id + '-tab-' + value}
+      id={idOf('tab', value)}
       aria-selected={active === value}
-      aria-controls={id + '-panel-' + value}
+      aria-controls={idOf('panel', value)}
       onClick={() => setActive(value)}
       style={{ fontWeight: active === value ? 'bold' : 'normal' }}
     >
@@ -1081,9 +1083,9 @@ export function Tab({ value, children }) {
 }
 
 export function TabPanel({ value, children }) {
-  const { active, id } = useContext(TabsContext)
+  const { active, idOf } = useContext(TabsContext)
   return (
-    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={idOf('tab', value)} hidden={active !== value}>
       {children}
     </div>
   )
@@ -1104,7 +1106,9 @@ export function TabPanel({ value, children }) {
 
 ### [[id]] واحد بيطلّع الباقي
 
-التاب بيشاور على المحتوى بتاعه بـ [[aria-controls]]، والمحتوى بياخد اسمه من التاب بـ [[aria-labelledby]]. الاتنين محتاجين ids، فالأب بينادي [[useId]] مرة، وكل جزء يزوّد عليها [[value]]. لو حطيت [[<Tabs>]] مرتين في الصفحة، كل واحدة ليها بادئتها.
+التاب بيشاور على المحتوى بتاعه بـ [[aria-controls]]، والمحتوى بياخد اسمه من التاب بـ [[aria-labelledby]]. الاتنين محتاجين ids، فالأب بينادي [[useId]] مرة، و [[idOf]] بتزوّد عليها الجزء والـ [[value]]. لو حطيت [[<Tabs>]] مرتين في الصفحة، كل واحدة ليها بادئتها.
+
+وليه [[encodeURIComponent]]؟ [[aria-labelledby]] بتاخد **كذا** id بينهم مسافة. لو الـ [[value]] «د. سلمى»، المتصفح هيدوّر على اتنين: واحد آخره «د.»، وواحد اسمه «سلمى»، ومش هيلاقي ولا واحد. هي بتقلب المسافة لـ [[%20]].
 
 ---
 
@@ -1145,7 +1149,7 @@ export default function App() {
 
 ## ٤. الكيبورد: وقفة واحدة، والباقي بالأسهم
 
-في التابات، دليل W3C بيقول: زرار Tab بيقف على التاب المختار بس، والأسهم بتتنقل بين التابات وبتلف من الآخر للأول. فمن ٨ تابات للمحتوى دوسة واحدة، مش ٨.
+W3C عندها دليل للأجزاء دي اسمه APG (اللينك تحت الدرس). في التابات بيقول: زرار Tab بيقف على التاب المختار بس، والأسهم بتتنقل بين التابات وبتلف من الآخر للأول. فمن ٨ تابات للمحتوى دوسة واحدة، مش ٨.
 
 في صفحة عربي التاب اللي بعده على **الشمال**. يعني السهم الشمال هو «اللي بعده»، والعكس في الإنجليزي. الدليل مبيتكلمش عن الاتجاه، والمكتبات بتاخده منك. اسأل الصفحة:
 
@@ -1169,7 +1173,7 @@ export default function App() {
   )
 }
 //// Tabs.jsx
-import { createContext, useContext, useId, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 
 const TabsContext = createContext(null)
 
@@ -1182,13 +1186,21 @@ function useTabs(part) {
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const id = useId()
-  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const isAnyActive = ref.current.querySelector('[aria-selected="true"]')
+    if (!isAnyActive) ref.current.querySelector('[role="tab"]:not(:disabled)')?.click()
+  })
+
   function handleKeyDown(e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return
-    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]:not(:disabled)')]
     const i = tabs.indexOf(e.target)
     const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
     const next = { ArrowRight: i + step, ArrowLeft: i - step, Home: 0, End: -1 }[e.key]
@@ -1199,18 +1211,19 @@ export function TabList({ label, children }) {
     tab.click()
   }
 
-  return <div role="tablist" aria-label={label} onKeyDown={handleKeyDown}>{children}</div>
+  return <div ref={ref} role="tablist" aria-label={label} onKeyDown={handleKeyDown}>{children}</div>
 }
 
 export function Tab({ value, children }) {
-  const { active, setActive, id } = useTabs('Tab')
+  const { active, setActive, idOf } = useTabs('Tab')
   const isActive = active === value
   return (
     <button
+      type="button"
       role="tab"
-      id={id + '-tab-' + value}
+      id={idOf('tab', value)}
       aria-selected={isActive}
-      aria-controls={id + '-panel-' + value}
+      aria-controls={idOf('panel', value)}
       tabIndex={isActive ? 0 : -1}
       onClick={() => setActive(value)}
       style={{ fontWeight: isActive ? 'bold' : 'normal' }}
@@ -1221,9 +1234,9 @@ export function Tab({ value, children }) {
 }
 
 export function TabPanel({ value, children }) {
-  const { active, id } = useTabs('TabPanel')
+  const { active, idOf } = useTabs('TabPanel')
   return (
-    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} tabIndex={0} hidden={active !== value}>
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={idOf('tab', value)} tabIndex={0} hidden={active !== value}>
       {children}
     </div>
   )
@@ -1234,6 +1247,8 @@ export function TabPanel({ value, children }) {
 - [[tabs.at(next % tabs.length)]]: ‏[[at(-1)]] آخر واحد، و [[3 % 3]] بترجع للأول.
 - أول سطر بيسيب اختصارات المتصفح: [[Alt]] مع سهم بترجّع الصفحة.
 - [[tabIndex={0}]] على المحتوى: لو كله كلام، الكيبورد لازم يعرف يقف عليه.
+- الـ [[useEffect]] من غير array، فبيشتغل بعد كل رسمة: لو التاب المختار اتشال من الصفحة، كل الباقي [[-1]]، وزرار Tab مش هيوصل لحد فيهم. فبيدوس على أول واحد. و [[:not(:disabled)]] بتعدّي التاب المقفول.
+- [[type="button"]]: زرار من غيرها جوه [[<form>]] بيبعت الفورم. وانت مش عارف الناس هتحط أجزاءك فين.
 
 ---
 
@@ -1257,6 +1272,32 @@ export default function App() {
 ~~~
 
 [[<details>]] بيفتح ويقفل، وبالكيبورد، من غير state. ونفس الـ [[name]] معناها واحدة بس مفتوحة. و [[<select>]] قايمة كاملة. اكتب بتاعك لما تعوز اللي هم مبيعملوهوش: بحث جوه القايمة، أو state في الأب، أو تابات (مفيش عنصر ليها).
+
+عايز تعرف إن واحد اتفتح؟ [[onToggle]]. بتيجي في الفتح **وفي القفل**، وبعد ما يخلص، فاسأل [[open]]:
+
+~~~react 150 افتح واقفل كذا مرة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [reads, setReads] = useState(0)
+
+  function handleToggle(e) {
+    if (e.currentTarget.open) setReads(reads + 1)
+  }
+
+  return (
+    <main>
+      <details onToggle={handleToggle}>
+        <summary>أقدر ألغي؟</summary>
+        <p>أيوه، لحد ساعتين قبل الميعاد.</p>
+      </details>
+      <p>اتقرا {reads} مرة</p>
+    </main>
+  )
+}
+~~~
+
+ولو مكتوب [[<details open>]]، بتيجي مرة في أول الصفحة كمان.
 
 ---
 
@@ -1309,7 +1350,8 @@ it('في صفحة عربي، السهم الشمال بيروح للي بعده'
 - الأب: state و [[useId]] في context. والأجزاء بتقرا، واللي بيستخدمها بيرتّب.
 - hook داخلي بيرمي رسالة فيها اسم الجزء والحل.
 - تابات: [[role]]، ووقفة Tab واحدة، وأسهم بتمشي مع اتجاه الصفحة.
-- [[<details>]] و [[<select>]] الأول، وبتاعك بعدهم.
+- [[<details>]] و [[onToggle]]، و [[<select>]] الأول، وبتاعك بعدهم.
+- الجزء هيتحط جوه فورم، وبقيم فيها مسافات، وفي لستة بتتغيّر: [[type="button"]]، و [[idOf]]، ومختار موجود دايمًا.
 
 ---
 
@@ -1322,6 +1364,10 @@ it('في صفحة عربي، السهم الشمال بيروح للي بعده'
 ### محتوى تقيل؟
 
 [[hidden]] بترسم كل المحتويات من الأول. لو واحد منهم تقرير كبير، رجّع [[null]] بدل [[hidden]] وهو مش مختار: مش هيترسم غير لما يتفتح، بس اللي اتكتب جواه بيروح لما تسيبه.
+
+### [[<details>]] جوه [[<details>]]
+
+في React الـ [[onToggle]] بتاعة الجوّاني بتوصل للبرّاني كمان. شرط واحد يفرّقهم: [[e.target === e.currentTarget]]، يعني «ده أنا اللي اتفتحت، مش حاجة جوايا».
 
 ### [[cloneElement]] في كود قديم
 
@@ -1369,7 +1415,9 @@ it('في صفحة عربي، السهم الشمال بيروح للي بعده'
 | 2 | [[<select>]] | قايمة قصيرة، والموبايل بيفتحها بطريقته |
 | 3 | component بـ props | شكل واحد، ومفيش أجزاء بتتكلم مع بعض |
 | 4 | compound | مفيش عنصر تابات، والترتيب بيتغير من شاشة لشاشة |
-| 5 | compound (Combobox) | [[<select>]] مفيهاش خانة بحث |
+| 5 | component بـ props | [[<select>]] مفيهاش خانة بحث، والشكل واحد في كل شاشة. لو كل شاشة هترتّب أجزاءه، compound |
+
+رقم 5 اسمه combobox، وهتكتبه في مشروع آخر الوحدة.
 
 **الغلطة الشائعة:** رقم 3 compound «عشان المرونة». لو الترتيب ثابت، انت بتطلب من كل شاشة تكتب نفس الـ ٥ سطور.` },
             { lvl: "تطبيق", t: R`**الأجزاء جاهزة، ومحدش سامع التاني.** علّم على مريض: العدد واقف على 0. وصّل [[PickList]] و [[PickItem]] و [[PickCount]] ببعض من غير ما تلمس [[App.jsx]]. ولو حد حط جزء برّه، الرسالة تقوله يحطه جوه إيه. (من قسم ١ و ٣)`,
@@ -1822,6 +1870,7 @@ export function PickCount() {
 
 - [[App]] زي ما هو: «متأخرة» جنب سلمى بس، والعدد في العنوان. الأجزاء مش فارق معاها.
 - [[toggle]] عند الأب، والجزء بيقوله اسمه بس.
+- القايمة هنا ثابتة. لو المرضى بيتغيّروا، اسم اتشال من الشاشة لسه في [[picked]] والعدد بيحسبه: شيله من [[picked]] في نفس الـ event اللي شال المريض.
 - **الغلطة الشائعة:** [[createContext({ picked: [], toggle() {} })]] عشان متقعش. الجزء اللي برّه هيترسم، وتدوس عليه، ومفيش حاجة بتحصل ولا حد يقولك ليه.` },
             { lvl: "تطبيق", t: R`**فرعين، وقارئ الشاشة بيقرا فرع واحد.** الـ ids في [[Tabs.jsx]] مكتوبة من [[value]] بس، والفرعين عندهم «النهارده». خلّي كل تاب مربوط بالمحتوى **بتاعه**، من غير ما تلمس [[App.jsx]]. (من قسم ٢)`,
               done: R`٨ ids، ومفيش اتنين زي بعض، ومبتتغيرش لما تدوس «حدّث».`,
@@ -1880,6 +1929,7 @@ export function Tab({ value, children }) {
   const { active, setActive } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
       id={'tab-' + value}
       aria-selected={active === value}
@@ -1953,7 +2003,8 @@ function useTabs(part) {
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const id = Math.random()
-  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }) {
@@ -1961,13 +2012,14 @@ export function TabList({ label, children }) {
 }
 
 export function Tab({ value, children }) {
-  const { active, setActive, id } = useTabs('Tab')
+  const { active, setActive, idOf } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
-      id={id + '-tab-' + value}
+      id={idOf('tab', value)}
       aria-selected={active === value}
-      aria-controls={id + '-panel-' + value}
+      aria-controls={idOf('panel', value)}
       onClick={() => setActive(value)}
       style={{ fontWeight: active === value ? 'bold' : 'normal' }}
     >
@@ -1977,9 +2029,9 @@ export function Tab({ value, children }) {
 }
 
 export function TabPanel({ value, children }) {
-  const { active, id } = useTabs('TabPanel')
+  const { active, idOf } = useTabs('TabPanel')
   return (
-    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={idOf('tab', value)} hidden={active !== value}>
       {children}
     </div>
   )
@@ -2040,6 +2092,7 @@ export function Tab({ value, children }) {
   const id = useId()
   return (
     <button
+      type="button"
       role="tab"
       id={id + '-tab-' + value}
       aria-selected={active === value}
@@ -2104,7 +2157,8 @@ function useTabs(part) {
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const id = useId()
-  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }) {
@@ -2112,13 +2166,14 @@ export function TabList({ label, children }) {
 }
 
 export function Tab({ value, children }) {
-  const { active, setActive, id } = useTabs('Tab')
+  const { active, setActive, idOf } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
-      id={id + '-tab-' + value}
+      id={idOf('tab', value)}
       aria-selected={active === value}
-      aria-controls={id + '-panel-' + value}
+      aria-controls={idOf('panel', value)}
       onClick={() => setActive(value)}
       style={{ fontWeight: active === value ? 'bold' : 'normal' }}
     >
@@ -2128,9 +2183,9 @@ export function Tab({ value, children }) {
 }
 
 export function TabPanel({ value, children }) {
-  const { active, id } = useTabs('TabPanel')
+  const { active, idOf } = useTabs('TabPanel')
   return (
-    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={'tab-' + value} hidden={active !== value}>
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={'tab-' + value} hidden={active !== value}>
       {children}
     </div>
   )
@@ -2179,6 +2234,84 @@ function useTabs(part) {
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const id = defaultValue
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
+}
+
+export function TabList({ label, children }) {
+  return <div role="tablist" aria-label={label}>{children}</div>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive, idOf } = useTabs('Tab')
+  return (
+    <button
+      type="button"
+      role="tab"
+      id={idOf('tab', value)}
+      aria-selected={active === value}
+      aria-controls={idOf('panel', value)}
+      onClick={() => setActive(value)}
+      style={{ fontWeight: active === value ? 'bold' : 'normal' }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function TabPanel({ value, children }) {
+  const { active, idOf } = useTabs('TabPanel')
+  return (
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={idOf('tab', value)} hidden={active !== value}>
+      {children}
+    </div>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { Tab, TabList, TabPanel, Tabs } from './Tabs'
+
+function BranchTabs({ name, today, tomorrow }) {
+  return (
+    <section>
+      <h3>{name}</h3>
+      <Tabs defaultValue="today">
+        <TabList label={'حجوزات ' + name}>
+          <Tab value="today">النهارده</Tab>
+          <Tab value="tomorrow">بكرة</Tab>
+        </TabList>
+        <TabPanel value="today"><p>{today} حجوزات</p></TabPanel>
+        <TabPanel value="tomorrow"><p>{tomorrow} حجوزات</p></TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
+export default function App() {
+  const [refreshes, setRefreshes] = useState(0)
+
+  return (
+    <main>
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <BranchTabs name="النخيل" today={8} tomorrow={3} />
+      <BranchTabs name="الواحة" today={5} tomorrow={9} />
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useId, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+function useTabs(part) {
+  const tabs = useContext(TabsContext)
+  if (tabs === null) throw new Error('<' + part + '> لازم يبقى جوه <Tabs>')
+  return tabs
+}
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+  const id = useId()
   return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
 }
 
@@ -2190,6 +2323,7 @@ export function Tab({ value, children }) {
   const { active, setActive, id } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
       id={id + '-tab-' + value}
       aria-selected={active === value}
@@ -2209,9 +2343,8 @@ export function TabPanel({ value, children }) {
       {children}
     </div>
   )
-}` }
-                ],
-                also: [R`import { useState } from 'react'
+}`,
+                  R`import { useState } from 'react'
 import { Tab, TabList, TabPanel, Tabs } from './Tabs'
 
 function BranchTabs({ name, today, tomorrow }) {
@@ -2267,6 +2400,7 @@ export function Tab({ value, children }) {
   const { active, setActive, idOf } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
       id={idOf('t', value)}
       aria-selected={active === value}
@@ -2331,7 +2465,8 @@ function useTabs(part) {
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const [id] = useState(() => crypto.randomUUID())
-  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }) {
@@ -2339,13 +2474,14 @@ export function TabList({ label, children }) {
 }
 
 export function Tab({ value, children }) {
-  const { active, setActive, id } = useTabs('Tab')
+  const { active, setActive, idOf } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
-      id={id + '-tab-' + value}
+      id={idOf('tab', value)}
       aria-selected={active === value}
-      aria-controls={id + '-panel-' + value}
+      aria-controls={idOf('panel', value)}
       onClick={() => setActive(value)}
       style={{ fontWeight: active === value ? 'bold' : 'normal' }}
     >
@@ -2355,9 +2491,9 @@ export function Tab({ value, children }) {
 }
 
 export function TabPanel({ value, children }) {
-  const { active, id } = useTabs('TabPanel')
+  const { active, idOf } = useTabs('TabPanel')
   return (
-    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={idOf('tab', value)} hidden={active !== value}>
       {children}
     </div>
   )
@@ -2408,7 +2544,8 @@ function useTabs(part) {
 export function Tabs({ defaultValue, children }) {
   const [active, setActive] = useState(defaultValue)
   const id = useId()
-  return <TabsContext value={{ active, setActive, id }}>{children}</TabsContext>
+  const idOf = (part, value) => id + part + encodeURIComponent(value)
+  return <TabsContext value={{ active, setActive, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }) {
@@ -2416,13 +2553,14 @@ export function TabList({ label, children }) {
 }
 
 export function Tab({ value, children }) {
-  const { active, setActive, id } = useTabs('Tab')
+  const { active, setActive, idOf } = useTabs('Tab')
   return (
     <button
+      type="button"
       role="tab"
-      id={id + '-tab-' + value}
+      id={idOf('tab', value)}
       aria-selected={active === value}
-      aria-controls={id + '-panel-' + value}
+      aria-controls={idOf('panel', value)}
       onClick={() => setActive(value)}
       style={{ fontWeight: active === value ? 'bold' : 'normal' }}
     >
@@ -2432,9 +2570,9 @@ export function Tab({ value, children }) {
 }
 
 export function TabPanel({ value, children }) {
-  const { active, id } = useTabs('TabPanel')
+  const { active, idOf } = useTabs('TabPanel')
   return (
-    <div role="tabpanel" id={id + '-panel-' + value} aria-labelledby={id + '-tab-' + value} hidden={active !== value}>
+    <div role="tabpanel" id={idOf('panel', value)} aria-labelledby={idOf('tab', value)} hidden={active !== value}>
       {children}
     </div>
   )
@@ -2442,17 +2580,22 @@ export function TabPanel({ value, children }) {
 ~~~
 
 - الـ [[id]] لازم يبقى فريد في **الصفحة**، مش في الـ component. [[document.getElementById]] بترجّع أول واحد، فتاب «الواحة» كان بيودّي لمحتوى «النخيل».
-- [[useId]] مرة عند الأب. لو كل جزء نادى بتاعته، الـ id بتاع التاب مش هيبقى معروف للمحتوى.
+- [[useId]] مرة عند الأب، وفي [[idOf]] واحدة بينادوها الاتنين، فالكلمة مبتتكتبش مرتين بشكلين. لو كل جزء نادى [[useId]] بتاعته، الـ id بتاع التاب مش هيبقى معروف للمحتوى.
 - **الغلطة الشائعة:** [[Math.random()]] في الـ body. id جديد مع كل رسمة، والعناصر كلها بتتعدّل من غير سبب.` },
             { lvl: "تطبيق", t: R`**تابات بتقع من الكيبورد.** الأسهم معكوسة في صفحة عربي، وأول وآخر تاب بيرموا خطأ، والمؤشر بيفضل ورا، وزرار Tab بيقف ٤ مرات. صلّح الأربعة. (من قسم ٤)`,
               done: R`دوس على أول تاب، والسهم الشمال ٤ مرات: ترجع لأول واحد. وزرار Tab بعدها يروح للمحتوى على طول.`,
               work: { react: true, h: 180, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2466,18 +2609,19 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            onClick={() => setActive(d)}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }`,
@@ -2487,15 +2631,21 @@ export default function App() {
                   { say: R`بيلف من الناحيتين من غير خطأ`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; tabs()[0].focus(); await go('ArrowRight'); const a = [on(), at()].join(); await go('ArrowLeft'); return a === '3,3' && on() === 0 && at() === 0 && errors().length === 0` },
                   { say: R`تاب واحد بس بيقف عنده زرار Tab، وهو المختار`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; const stops = () => tabs().map(t => t.tabIndex).join(); const a = stops(); tabs()[0].focus(); await go('ArrowLeft'); await go('ArrowLeft'); return a === '0,-1,-1,-1' && stops() === '-1,-1,0,-1'` },
                   { say: R`صفحة إنجليزي: الأسهم بالعكس`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; $('main').dir = 'ltr'; tabs()[0].focus(); await go('ArrowRight'); return on() === 1 && at() === 1` },
+                  { say: R`والمحتوى لسه اسمه من التاب المختار`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; tabs()[0].focus(); await go('ArrowLeft'); const p = $('[role=tabpanel]'), ids = (p.getAttribute('aria-labelledby') || '-').split(/\s+/), t = document.getElementById(ids[0]); return ids.length === 1 && t === tabs()[1] && t.getAttribute('aria-controls') === p.id && p.textContent.includes('كريم')` },
                   { say: R`أي زرار تاني ملوش أثر`, run: R`const tabs = () => $$('[role=tab]'), on = () => tabs().findIndex(t => t.getAttribute('aria-selected') === 'true'), at = () => tabs().indexOf(document.activeElement); const go = async k => { await press(document.activeElement, k) }; await click(tabs()[2]); tabs()[2].focus(); await go('a'); await go('ArrowDown'); return on() === 2 && at() === 2 && errors().length === 0` }
                 ],
                 bad: [
                   { why: "مكتوبة للعربي بس", code: R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2514,28 +2664,34 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            tabIndex={active === d ? 0 : -1}
-            onClick={() => setActive(d)}
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }` },
                   { why: "المختار اتغير، والمؤشر لسه مكانه", code: R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2553,28 +2709,34 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            tabIndex={active === d ? 0 : -1}
-            onClick={() => setActive(d)}
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }` },
                   { why: "بيقف عند الآخر بدل ما يلف", code: R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2593,28 +2755,34 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            tabIndex={active === d ? 0 : -1}
-            onClick={() => setActive(d)}
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }` },
                   { why: "كل التابات لسه بتوقّف زرار Tab", code: R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2633,27 +2801,79 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            onClick={() => setActive(d)}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
+    </main>
+  )
+}` },
+                  { why: "الـ id من الاسم، وفيه مسافة: محدش بيلاقيه", code: R`import { useState } from 'react'
+
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
+
+export default function App() {
+  const [active, setActive] = useState('salma')
+
+  function handleKeyDown(e) {
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const i = tabs.indexOf(e.target)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const tab = tabs.at(next % tabs.length)
+    tab.focus()
+    tab.click()
+  }
+
+  return (
+    <main dir="rtl">
+      <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
+        {doctors.map(d => (
+          <button
+            key={d.id}
+            type="button"
+            role="tab"
+            id={'tab-' + d.name}
+            aria-selected={active === d.id}
+            aria-controls="day"
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
+          >
+            {d.name}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + doctors.find(d => d.id === active).name} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }` },
                   { why: "أول تاب هو اللي بيقف على طول", code: R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2672,40 +2892,46 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
             tabIndex={d === doctors[0] ? 0 : -1}
-            onClick={() => setActive(d)}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }` }
                 ],
                 also: [R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = e.currentTarget.children
-    const i = doctors.indexOf(active)
+    const i = doctors.findIndex(d => d.id === active)
     const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
     const next = { ArrowRight: i + step, ArrowLeft: i - step }[e.key]
     if (next === undefined) return
     e.preventDefault()
     const k = (next + doctors.length) % doctors.length
     tabs[k].focus()
-    setActive(doctors[k])
+    setActive(doctors[k].id)
   }
 
   return (
@@ -2713,28 +2939,34 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            tabIndex={active === d ? 0 : -1}
-            onClick={() => setActive(d)}
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }`,
                   R`import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2753,19 +2985,20 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            tabIndex={active === d ? 0 : -1}
-            onClick={() => setActive(d)}
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }`]
@@ -2773,10 +3006,15 @@ export default function App() {
               sol: R`~~~react 180 الحل App.jsx
 import { useState } from 'react'
 
-const doctors = ['د. سلمى', 'د. كريم', 'د. منى', 'د. عمر']
+const doctors = [
+  { id: 'salma', name: 'د. سلمى' },
+  { id: 'karim', name: 'د. كريم' },
+  { id: 'mona', name: 'د. منى' },
+  { id: 'omar', name: 'د. عمر' },
+]
 
 export default function App() {
-  const [active, setActive] = useState(doctors[0])
+  const [active, setActive] = useState('salma')
 
   function handleKeyDown(e) {
     const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
@@ -2795,19 +3033,20 @@ export default function App() {
       <div role="tablist" aria-label="الدكاترة" onKeyDown={handleKeyDown}>
         {doctors.map(d => (
           <button
-            key={d}
+            key={d.id}
+            type="button"
             role="tab"
-            id={'tab-' + d}
-            aria-selected={active === d}
+            id={'tab-' + d.id}
+            aria-selected={active === d.id}
             aria-controls="day"
-            tabIndex={active === d ? 0 : -1}
-            onClick={() => setActive(d)}
+            tabIndex={active === d.id ? 0 : -1}
+            onClick={() => setActive(d.id)}
           >
-            {d}
+            {d.name}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {active}</div>
+      <div role="tabpanel" id="day" aria-labelledby={'tab-' + active} tabIndex={0}>يوم {doctors.find(d => d.id === active).name}</div>
     </main>
   )
 }
@@ -2815,6 +3054,7 @@ export default function App() {
 
 - [[step]] سطر واحد بيقلب الاتجاهين. من غيره كنت هتكتب ٤ شروط.
 - [[tab.focus()]] على [[tabIndex={-1}]] شغالة: الـ [[-1]] بتعدّيه من زرار Tab بس.
+- الـ id من [[d.id]]، مش من [[d.name]]: «د. سلمى» فيها مسافة، و [[aria-labelledby]] هتقراها اتنين.
 - **الغلطة الشائعة:** تعكس الاسمين وخلاص. نفس الـ component في صفحة إنجليزي هيبقى معكوس، ومحدش عندك هيلاحظ.` },
             { lvl: "سريع", t: R`**امسح الـ Accordion ده.** عنوان عليه [[onClick]]: الكيبورد مبيوصلوش، وقارئ الشاشة مبيقولش إنه بيفتح. اعمله بعناصر المتصفح، ومن غير state: الأول مفتوح، وواحد بس في نفس الوقت. (من قسم ٥)`,
               done: R`افتح التاني: الأول اتقفل. ومفيش [[useState]] في الملف. وزرار Tab بيقف على كل سؤال.`,
@@ -2967,7 +3207,7 @@ export default function App() {
 ~~~
 
 - [[open]] مبتتغيرش بين الرسمات، فـ React مبتلمسهاش تاني، والمتصفح بيفتح ويقفل على راحته.
-- محتاج تعرف إن واحد اتفتح؟ [[onToggle]]، في درس «createPortal».
+- محتاج تعرف إن واحد اتفتح؟ [[onToggle]]، زي آخر قسم ٥.
 - **الغلطة الشائعة:** تسيب الـ [[useState]] وتزوّد [[role]] و [[tabIndex]] و [[onKeyDown]] على الـ [[<h4>]]. بتكتب بإيدك زرار المتصفح عامله.` },
             { lvl: "تحدي", t: R`**٣ اختبارات لـ [[Tabs.jsx]].** الاختبار اللي في الدرس مبيمسكش الأعطال دي. اكتب اختبار لكل واحد، واكسر الكود بنفسك وشوفه أحمر: (من قسم ٢ و ٣ و ٦)
 
@@ -3032,7 +3272,7 @@ null           → اللي اتكتب بيفضل لما تروح وترجع
 - **الغلطة الشائعة:** [[toThrow()]] فاضية. من غير الـ [[throw]] بتاعك الصفحة برضه بترمي، بس [[Cannot destructure…]]، والاختبار أخضر.` }
           ],
           sol: R`كل [[<TimePicker>]] ليه اختياره: كل واحد [[useState]] و provider لوحده. و [[<PickedTime />]] برّه الاتنين بيوقّع الصفحة بـ [[Cannot destructure property 'picked' of '…' as it is null]]، لأن مفيش provider فوقه. رسالة قسم ٣ كانت هتقولك تحطه فين.`,
-          ref: [{ t: "W3C: Tabs Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" }, { t: "W3C: Accordion Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/" }, { t: "React: useId", url: "https://react.dev/reference/react/useId" }, { t: "MDN: <details name>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details" }]
+          ref: [{ t: "W3C APG: Tabs Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" }, { t: "W3C APG: Accordion Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/" }, { t: "React: useId", url: "https://react.dev/reference/react/useId" }, { t: "MDN: <details name>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details" }]
         },
         {
           cmd: "controlled ولا uncontrolled API",
@@ -3052,7 +3292,11 @@ function Toggle({ label, checked, defaultChecked = false, onCheckedChange }) {
     onCheckedChange?.(!on)
   }
 
-  return <button role="switch" aria-checked={on} onClick={handleClick}>{label}: {on ? 'شغال' : 'مقفول'}</button>
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={handleClick}>
+      {label} <span aria-hidden="true">{on ? 'شغال' : 'مقفول'}</span>
+    </button>
+  )
 }
 
 export default function App() {
@@ -3190,7 +3434,7 @@ import { useControllable } from './useControllable'
 
 function Counter({ value, defaultValue = 1, onValueChange }) {
   const [count, setCount] = useControllable(value, defaultValue, onValueChange)
-  return <button onClick={() => setCount(count + 1)}>{count} أفراد</button>
+  return <button type="button" onClick={() => setCount(count + 1)}>{count} أفراد</button>
 }
 
 export default function App() {
@@ -3246,7 +3490,12 @@ function Mood({ value, defaultValue = null, onValueChange }) {
     onValueChange?.(next)
   }
 
-  return <p>{[1, 2, 3].map(n => <button key={n} aria-pressed={mood === n} onClick={() => pick(n)}>{n}</button>)} المختار: {mood ?? 'لسه'}</p>
+  return (
+    <p>
+      {[1, 2, 3].map(n => <button key={n} type="button" aria-pressed={mood === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}المختار: {mood ?? 'لسه'}
+    </p>
+  )
 }
 
 export default function App() {
@@ -3287,7 +3536,7 @@ export default function App() {
 | آه أو لأ | [[checked]] | [[defaultChecked]] | [[onCheckedChange]] |
 | مفتوح أو مقفول | [[open]] | [[defaultOpen]] | [[onOpenChange]] |
 
-دي أسامي Radix، واللي بعدك هيعرفها من غير ما يفتح ملفك. [[onValueChange]] بتاخد **القيمة**، فـ [[onValueChange={setStars}]] شغالة على طول. و [[onChange]] الناس متوقعة منها event.
+دي أسامي Radix (مكتبة أجزاء جاهزة)، واللي بعدك هيعرفها من غير ما يفتح ملفك. [[onValueChange]] بتاخد **القيمة**، فـ [[onValueChange={setStars}]] شغالة على طول. و [[onChange]] الناس متوقعة منها event.
 
 ولو كل اللي جواك [[<input>]] واحد، مفيش hook: مرّر الـ props بـ [[{...props}]]، والـ input بيعرف الطريقتين.
 
@@ -3340,7 +3589,11 @@ export function useControllable<T>(value: T | undefined, defaultValue: T, onChan
             R`الداخلية بتتغيّر لما الأب مش ماسك بس.`,
             R`قول للأب القيمة الجديدة، لو مستني يعرف.`,
             R`قفلة [[handleClick]].`,
+            R`من هنا شكل المفتاح نفسه.`,
             R`زرار نوعه مفتاح، وحالته بتتقال في [[aria-checked]].`,
+            R`الاسم ثابت. والكلمة للعين بس، عشان الحالة متتقالش مرتين.`,
+            R`قفلة الزرار، وهنا بينتهي المفتاح.`,
+            R`قفلة القوس بتاع الـ return.`,
             R`قفلة [[Toggle]].`,
             R`الشاشة اللي بتستخدمه مرتين.`,
             R`الرسايل عند الأب، عشان زرار تاني بيقفلها.`,
@@ -3368,7 +3621,7 @@ export function useControllable<T>(value: T | undefined, defaultValue: T, onChan
 | 2 | [[value]] | الجدول بيقراها دلوقتي |
 | 3 | [[defaultOpen]] أو ولا حاجة | كل سؤال في حاله |
 | 4 | [[open]] | زرار برّه بيغيّرها |
-| 5 | [[value={patient?.name ?? '']]، أو [[defaultValue]] بعد ما البيانات توصل | المهم إنها متبدأش [[undefined]] وبعدين تبقى قيمة |
+| 5 | [[value={patient?.name ?? ''}]]، أو [[defaultValue]] بعد ما البيانات توصل | المهم إنها متبدأش [[undefined]] وبعدين تبقى قيمة |
 
 **الغلطة الشائعة:** كله [[value]] «عشان أضمن». كل حرف هيرسم الأب، وهتكتب state لحاجة محدش بيقراها.` },
             { lvl: "تطبيق", t: R`**[[Stepper]] ماسك قيمته لوحده.** الأب بيبعتله [[value={chairs}]] ومش سامع. خلّيه يشتغل بالطريقتين من غير ما تلمس [[App.jsx]]. (من قسم ١)`,
@@ -3396,9 +3649,9 @@ export function Stepper({ label, defaultValue = 0 }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => setCount(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => setCount(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => setCount(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => setCount(count + 1)}>+</button>
     </p>
   )
 }`,
@@ -3438,9 +3691,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }` },
@@ -3473,9 +3726,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }` },
@@ -3508,9 +3761,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }` },
@@ -3543,9 +3796,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }` },
@@ -3577,9 +3830,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }` }
@@ -3612,9 +3865,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }`,
@@ -3647,9 +3900,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }`]
@@ -3684,9 +3937,9 @@ export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      {label}: <button type="button" aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
       <output>{count}</output>{' '}
-      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+      <button type="button" aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
     </p>
   )
 }
@@ -3711,7 +3964,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3732,6 +3985,7 @@ export default function App() {
                   { say: R`بتفتح بدوسة، وبتقفل من زرارها`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); if (ex() !== 'false,true') return false; await click($$('main [aria-expanded]')[0]); const a = ex(); await click($$('main [aria-expanded]')[0]); return a === 'true,true' && ex() === 'false,true'` },
                   { say: R`«اقفل الملاحظات» بتقفلها`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); await click($$('main [aria-expanded]')[0]); const a = ex(); await click('#close'); return a === 'true,true' && ex() === 'false,true' && !text().includes('الأشعة')` },
                   { say: R`«الحساسية» لوحدها`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); await click($$('main [aria-expanded]')[1]); const a = ex(); await click($$('main [aria-expanded]')[1]); return a === 'false,false' && ex() === 'false,true'` },
+                  { say: R`الأب رافض يفتحها: بتفضل مقفولة`, run: R`const got = [], r = await render(el('Notes', { title: 'ملاحظة', open: false, onOpenChange: v => got.push(v) }, 'سر')); const b = r.querySelector('button'); await click(b); await click(b); return b.getAttribute('aria-expanded') === 'false' && !r.textContent.includes('سر') && got.join() === 'true,true'` },
                   { say: R`وبتفتح تاني بعد ما اتقفلت من برّه`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); const b = () => $$('main [aria-expanded]')[0]; await click(b()); await click('#close'); await click(b()); return ex() === 'true,true' && text().includes('الأشعة')` }
                 ],
                 bad: [
@@ -3749,7 +4003,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3780,7 +4034,68 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}` },
+                  { why: "[[key]] بيعيد الـ component لما الأب يغيّر: ولما الأب يرفض، بتفتح لوحدها", code: R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(open ?? defaultOpen)
+  const isOpen = inner
+
+  function toggle() {
+    setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes key={String(open)} title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}` },
+                  { why: "نسخة بـ effect في الاتجاهين: برضه بتفتح والأب رافض", code: R`import { useEffect, useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  useEffect(() => { if (open !== undefined) setInner(open) }, [open])
+  const isOpen = inner
+
+  function toggle() {
+    setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3811,7 +4126,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3841,7 +4156,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3872,7 +4187,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3903,7 +4218,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen ? <p>{children}</p> : null}
     </section>
   )
@@ -3936,7 +4251,7 @@ function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
 
   return (
     <section>
-      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>{title}</button>
       {isOpen && <p>{children}</p>}
     </section>
   )
@@ -3957,7 +4272,7 @@ export default function App() {
 
 - أول دوسة حطت [[true]] في الاتنين: الأب، و [[inner]]. الزرار رجّع الأب [[false]]، و [[false || true]] بتطلع [[true]].
 - [[open ?? inner]] كانت هتنفع هنا كمان: [[false]] مش [[null]]. بس لو القيمة ممكن تبقى [[null]]، زي نجمة لسه متختارتش، هتقع في نفس العطل. [[!== undefined]] بتنفع في الاتنين.
-- **الغلطة الشائعة:** تصلّحها بـ [[useEffect]] تنسخ [[open]] في [[inner]]. قيمتين لنفس الحاجة، ورسمة زيادة، ولازم تفتكر كل اتجاه.` },
+- **الغلطة الشائعة:** تصلّحها بـ [[useEffect]] تنسخ [[open]] في [[inner]]. قيمتين لنفس الحاجة، ورسمة زيادة. ولو الأب رفض يفتحها، هتفتح برضه. [[key={String(open)}]] نفس الكلام.` },
             { lvl: "تطبيق", t: R`**اختيار المريض بيختفي.** افتح الشاشة، واختار 2، وبعدها دوس «التقييم القديم وصل»: الـ 2 راحت، و «هيتبعت» مكنتش شايفاها أصلًا. صلّح [[App]] بس: اختيار المريض يكسب، ولو مختارش تظهر القديمة. (من قسم ٤)`,
               done: R`اختار 2 وحمّل: لسه 2 في المكانين. ومن غير اختيار، التحميل بيجيب 5.`,
               work: { react: true, h: 180, file: "App.jsx",
@@ -3975,7 +4290,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4014,7 +4329,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4045,7 +4360,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4077,7 +4392,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4109,7 +4424,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4142,7 +4457,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4175,7 +4490,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4209,7 +4524,7 @@ function Rating({ value, defaultValue = 0, onValueChange }) {
 
   return (
     <p>
-      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
       {' '}<output>{stars}</output>
     </p>
   )
@@ -4273,7 +4588,11 @@ export function Tabs({ defaultValue, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4343,7 +4662,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4403,7 +4726,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4463,7 +4790,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4524,7 +4855,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4591,7 +4926,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4652,7 +4991,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4715,7 +5058,11 @@ export function Tabs({ value, defaultValue, onValueChange, children }) {
 
 export function Tab({ value, children }) {
   const { active, setActive } = useContext(TabsContext)
-  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+  return (
+    <button type="button" role="tab" aria-selected={active === value} onClick={() => setActive(value)}>
+      {children}
+    </button>
+  )
 }
 
 export function TabPanel({ value, children }) {
@@ -4881,7 +5228,8 @@ function Board({ ref }) {
   useImperativeHandle(ref, () => {
     return {
       jumpTo(turn) {
-        const row = listRef.current.children[turn - 1]
+        const row = listRef.current.children[turns.indexOf(turn)]
+        if (!row) return
         row.scrollIntoView({ block: 'nearest' })
         row.focus()
       },
@@ -4911,7 +5259,7 @@ export default function App() {
 ["jumpTo"] undefined
 ~~~
 
-[[boardRef.current]] مش عنصر. ده الـ object اللي انت رجّعته، ومفيهوش [[style]] ولا [[remove]]. بكرة تبدّل الـ [[<ul>]] بجدول، والأب مش هيحس.
+[[boardRef.current]] مش عنصر. ده الـ object اللي انت رجّعته، ومفيهوش [[style]] ولا [[remove]]. دور خلص ومبقاش في القايمة؟ الأمر بيرجع من غير ما يوقّع الشاشة. وبكرة تبدّل الـ [[<ul>]] بجدول، والأب مش هيحس.
 
 ### [[useImperativeHandle(ref, createHandle, dependencies?)]]
 
@@ -4936,7 +5284,7 @@ function Counter({ ref }) {
     return { read: () => people }
   })
 
-  return <button onClick={() => setPeople(people + 1)}>+ ({people})</button>
+  return <button type="button" onClick={() => setPeople(people + 1)}>+ ({people})</button>
 }
 
 export default function App() {
@@ -4951,7 +5299,7 @@ export default function App() {
 | [[[]]] | مرة | 0: قيمة أول رسمة |
 | [[[people]]] | 3: مع كل تغيير | 2 |
 
-جرّب التلاتة. الـ linter بيمسك التانية: [[React Hook useImperativeHandle has a missing dependency: 'people']]. و [[jumpTo]] فوق بتقرا من ref بس، فـ [[[]]] صح هناك.
+جرّب التلاتة. في مشروعك StrictMode بتزوّد واحدة في الأول، فهتلاقيهم 4 و 2 و 4. والـ linter بيمسك التانية: [[React Hook useImperativeHandle has a missing dependency: 'people']]. و [[jumpTo]] فوق بتقرا من ref بس، فـ [[[]]] صح هناك.
 
 ---
 
@@ -4997,7 +5345,13 @@ export default function App() {
 }
 ~~~
 
-الاتنين شغالين زي بعض في 19. الوثائق بتقول [[forwardRef]] مبقاش لازم، وهيتعلّم عليه deprecated في نسخة جاية. قابلته؟ سيبه لحد ما تعدّل في الملف، وساعتها شيل اللفة وانقل [[ref]] جوه الأقواس.
+الاتنين شغالين زي بعض في 19. وفي القديم خد بالك من تلاتة:
+
+- الأب مبعتش ref؟ الـ argument التاني [[null]]، مش [[undefined]].
+- ممكن يوصلك دالة بدل object، فمتقراش [[ref.current]] من اللي جالك. عدّيه وخلاص.
+- StrictMode بينادي الدالة اللي جوه [[forwardRef]] مرتين في التطوير، زي أي component.
+
+الوثائق بتقول [[forwardRef]] مبقاش لازم، وهيتعلّم عليه deprecated في نسخة جاية. قابلته؟ سيبه لحد ما تعدّل في الملف، وساعتها شيل اللفة وانقل [[ref]] جوه الأقواس.
 
 ### كذا طبقة
 
@@ -5048,6 +5402,20 @@ useImperativeHandle(ref, () => inputRef.current, [])
 ~~~
 
 ### بالأنواع
+
+خانة بتاخد كل اللي [[<input>]] بياخده، ومعاه [[label]]:
+
+~~~tsx src/Field.tsx
+import type { ComponentProps } from 'react'
+
+type FieldProps = ComponentProps<'input'> & { label: string }
+
+export function Field({ label, ...props }: FieldProps) {
+  return <label>{label} <input {...props} /></label>
+}
+~~~
+
+[[ComponentProps<'input'>]] نوع فيه كل props الـ [[<input>]]، والـ [[ref]] منهم. و [[&]] بتزوّد عليه [[label]]. والأمر ليه نوع بتكتبه انت:
 
 ~~~tsx src/Board.tsx
 import { useImperativeHandle, useRef, type Ref } from 'react'
@@ -5457,6 +5825,7 @@ export default function App() {
                   { say: R`البحث لسه شغال`, run: R`const inp = () => $('main input'), rows = () => $$('main li').length, next = () => click('main > button, main div > button'); await type(inp(), 'سلمى'); return rows() === 2` },
                   { say: R`الزرار بيفضّي الخانة ويرجّع القايمة`, run: R`const inp = () => $('main input'), rows = () => $$('main li').length, next = () => click('main > button, main div > button'); await type(inp(), 'سلمى'); await next(); return inp().value === '' && rows() === 4 && errors().length === 0` },
                   { say: R`والمؤشر في الخانة، كل مرة`, run: R`const inp = () => $('main input'), rows = () => $$('main li').length, next = () => click('main > button, main div > button'); await next(); const a = document.activeElement === inp(); inp().blur(); await type(inp(), 'منى'); $('main > button, main div > button').focus(); await next(); return a && document.activeElement === inp() && $('main > button, main div > button').textContent.includes('2')` },
+                  { say: R`والأب ممكن يبعت دالة بدل object`, run: R`let h = null; await render(el('PatientSearch', { ref: x => { if (x) h = x } })); return typeof h?.startOver === 'function'` },
                   { say: R`الأب ماسك أمر، مش العنصر`, run: R`const r = { current: null }; await render(el('PatientSearch', { ref: r })); const seen = r.current; return !!seen && !(seen instanceof Node) && typeof seen.startOver === 'function' && Object.keys(seen).length === 1` }
                 ],
                 bad: [
@@ -5476,6 +5845,45 @@ function PatientSearch({ ref }) {
       },
     }
   }, [])
+
+  return (
+    <section>
+      <label>دوّر <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ul>{patients.filter(p => p.includes(query)).map(p => <li key={p}>{p}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const searchRef = useRef(null)
+  const [served, setServed] = useState(0)
+
+  function handleNext() {
+    setServed(served + 1)
+    searchRef.current.startOver()
+  }
+
+  return (
+    <main>
+      <PatientSearch ref={searchRef} />
+      <button onClick={handleNext}>اللي بعده ({served})</button>
+    </main>
+  )
+}` },
+                  { why: "مكتوبة في الـ ref بإيدك وقت الرسم", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const patients = ['سلمى حسن', 'كريم علي', 'منى فؤاد', 'سلمى رؤوف']
+
+function PatientSearch({ ref }) {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef(null)
+
+  ref.current = {
+    startOver() {
+      setQuery('')
+      inputRef.current.focus()
+    },
+  }
 
   return (
     <section>
@@ -5747,6 +6155,7 @@ export default function App() {
 
 - الأمر واحد، وبيعمل حاجتين: لو الأب ماسك الخانة، كان هيقف عليها، والنص مش هيعرف يفضّيه.
 - [[[]]] صح: [[setQuery]] والـ ref ثابتين، والـ linter عارف.
+- ليه مش [[ref.current = { startOver() {} }]]؟ كتابة وقت الرسم، ولو الأب بعت دالة بدل object، مش هيوصله حاجة. [[useImperativeHandle]] عاملة حسابها في الاتنين.
 - **الغلطة الشائعة:** [[inputRef.current.value = '']]. الـ state لسه «سلمى»، فالقايمة على اسمين، والخانة بترجع تتكتب مع أول رسمة.` },
             { lvl: "تطبيق", t: R`**الزرار بيكدب.** افتح التفاصيل، واقفلها من زرار «اقفل» اللي جواها: الزرار اللي فوق لسه «اخفي التفاصيل». الحالة متسجّلة مرتين، والأوامر بتحاول تجمعهم. شيل الأوامر، وخلّيها prop. (من قسم ٣)`,
               done: R`الاتنين متفقين دايمًا، من أي زرار. ومفيش [[useImperativeHandle]] ولا [[ref]].`,
@@ -5973,9 +6382,38 @@ export default function App() {
                 checks: [
                   { say: R`خدمتين: المجموع بتاعهم`, run: R`await click($$('main button')[0]); await click($$('main button')[1]); await click('#print'); return $('output').textContent.includes('750')` },
                   { say: R`والخصم كمان بيتحسب`, run: R`await click($$('main button')[0]); await click($$('main button')[1]); await click('#off'); await click('#print'); return $('output').textContent.includes('700')` },
+                  { say: R`من غير ما تكتب في [[.current]] بإيدك`, run: R`return !/\.current\s*=[^=]/.test(src)` },
                   { say: R`الطباعة بتاخد وقتها: خدمة بعد أول طباعة`, run: R`await click($$('main button')[2]); await click('#print'); const a = $('output').textContent; await click($$('main button')[0]); const b = $('output').textContent; await click('#print'); return a.includes('150') && b === a && $('output').textContent.includes('450')` }
                 ],
                 bad: [
+                  { why: "مكتوبة في الـ ref وقت الرسم", code: R`import { useImperativeHandle, useRef, useState } from 'react'
+
+const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
+
+function Bill({ discount, ref }) {
+  const [picked, setPicked] = useState([])
+  const total = picked.reduce((sum, s) => sum + s.price, 0) - discount
+
+  ref.current = { total: () => total }
+
+  return services.map(s => (
+    <button key={s.name} disabled={picked.includes(s)} onClick={() => setPicked([...picked, s])}>{s.name}</button>
+  ))
+}
+
+export default function App() {
+  const billRef = useRef(null)
+  const [discount, setDiscount] = useState(0)
+  const [printed, setPrinted] = useState('')
+
+  return (
+    <main>
+      <Bill discount={discount} ref={billRef} />
+      <p><button id="off" onClick={() => setDiscount(50)}>خصم 50</button></p>
+      <button id="print" onClick={() => setPrinted(billRef.current.total() + ' جنيه')}>اطبع</button> <output>{printed}</output>
+    </main>
+  )
+}` },
                   { why: "الخصم اتنسى", code: R`import { useImperativeHandle, useRef, useState } from 'react'
 
 const services = [{ name: 'كشف', price: 300 }, { name: 'أشعة', price: 450 }, { name: 'تحليل', price: 150 }]
@@ -7944,7 +8382,7 @@ export class ErrorBoundary extends Component {
 
 ### [[componentDidCatch(error, info)]]
 
-بعد ما البديل يظهر. هنا بتبعت الخطأ لسجل الأخطاء. و [[info.componentStack]] فيها اسم الـ component اللي وقع، وكل اللي فوقه. اختيارية.
+بعد ما البديل يظهر. هنا بتبعت الخطأ لسجل الأخطاء. و [[info.componentStack]] فيها اسم الـ component اللي وقع، وكل اللي فوقه. بس في الـ build الأسامي بتتصغّر لحروف زي [[at g]]، فالسجل الحقيقي محتاج source maps. اختيارية.
 
 ---
 
@@ -8055,7 +8493,8 @@ class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children
     return (
       <p role="alert">
-        الحساب مش متاح. <button onClick={() => this.setState({ hasError: false })}>حاول تاني</button>
+        الحساب مش متاح.{' '}
+        <button type="button" onClick={() => this.setState({ hasError: false })}>حاول تاني</button>
       </p>
     )
   }
@@ -8092,7 +8531,7 @@ import { useState } from 'react'
 import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary'
 
 function Fallback({ resetErrorBoundary }) {
-  return <p role="alert">الجزء ده وقع. <button onClick={resetErrorBoundary}>حاول تاني</button></p>
+  return <p role="alert">الجزء ده وقع. <button type="button" onClick={resetErrorBoundary}>حاول تاني</button></p>
 }
 
 function Report() {
@@ -8155,6 +8594,12 @@ React will try to recreate this component tree from scratch using the error boun
 ~~~
 
 ده طبيعي. لو عايز كل الأخطاء تعدّي من مكان واحد: [[createRoot(root, { onCaughtError, onUncaughtError })]].
+
+### [[componentDidCatch]] في كود قديم
+
+ممكن تلاقي [[setState]] جواها، من غير [[getDerivedStateFromError]]. لسه شغالة، والوثائق بتقول هتتشال. انقلها لـ [[getDerivedStateFromError]].
+
+ولو عندك [[window.onerror]] بيجمع الأخطاء: الوثائق بتقول اللي الـ boundary مسكه بيوصله في التطوير. جرّبناها في 19.3.1: موصلش، لا في التطوير ولا في الـ build. ابعته من هنا.
 
 ### ليه [[hasError]] مش [[error]]؟
 
@@ -8982,7 +9427,7 @@ export class ErrorBoundary extends Component {
 - المستخدم بياخد «يعمل إيه»، والسجل بياخد [[error.message]].
 - **الغلطة الشائعة:** [[catch]] فاضية. الـ Console نضف، والعطل بقى مش باين لحد.` },
             { lvl: "تطبيق", t: R`**الخطأ لزق.** افتح «كريم»: فاتورته ناقصة، والرسالة ظهرت. افتح «منى»: فاتورتها سليمة، والرسالة لسه مكانها. (من قسم ٤)`,
-              done: R`كريم رسالة، ومنى 450، وسلمى 300. و «اتدفع» عند سلمى متظهرش عند منى.`,
+              done: R`كريم رسالة، ومنى 450، وسلمى 300. و «اتدفع» عند سلمى بتفضل مع «حدّث»، ومتظهرش عند منى.`,
               work: { react: true, h: 200, file: "App.jsx",
                 start: R`import { useState } from 'react'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -9000,11 +9445,13 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice invoice={patient.invoice} />
@@ -9028,10 +9475,10 @@ export class ErrorBoundary extends Component {
   }
 }`,
                 checks: [
-                  { say: R`كريم: رسالة، والزراير شغالة`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); return t().includes('مش متاحة') && $$('main button').length === 3` },
+                  { say: R`كريم: رسالة، والزراير شغالة`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); return t().includes('مش متاحة') && $$('main button').length === 4` },
                   { say: R`منى بعد كريم: فاتورتها`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); await go('منى'); return t().includes('450') && !t().includes('مش متاحة')` },
                   { say: R`وترجع لكريم: الرسالة تاني، وسلمى بعدها سليمة`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('كريم'); await go('منى'); await go('كريم'); const a = t().includes('مش متاحة'); await go('سلمى'); return a && t().includes('300')` },
-                  { say: R`«اتدفع» بتاعة صاحبها بس`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('ادفع'); const a = t().includes('اتدفع'); await go('منى'); return a && t().includes('450') && !t().includes('اتدفع')` }
+                  { say: R`«اتدفع» بتاعة صاحبها بس، ومبتضيعش مع «حدّث»`, run: R`const go = n => click($$('main button').find(b => b.textContent.trim() === n)), t = () => $('main').textContent; await go('ادفع'); await click('#refresh'); await click('#refresh'); const a = t().includes('اتدفع') && t().includes('300'); await go('منى'); return a && t().includes('450') && !t().includes('اتدفع')` }
                 ],
                 bad: [
                   { why: "[[key]] من حالة الفاتورة: سلمى ومنى نفس الـ key، و «اتدفع» بتتنقل", code: R`import { useState } from 'react'
@@ -9050,11 +9497,13 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary key={patient.invoice === null} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice invoice={patient.invoice} />
@@ -9093,14 +9542,61 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice key={patient.id} invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// ErrorBoundary.jsx
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}` },
+                  { why: "[[key]] عشوائية: مع كل رسمة boundary جديد، و «اتدفع» بتضيع", code: R`import { useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  const [paid, setPaid] = useState(false)
+  return <p>{invoice.total} جنيه <button onClick={() => setPaid(true)}>{paid ? 'اتدفع' : 'ادفع'}</button></p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
+      <h3>{patient.name}</h3>
+      <ErrorBoundary key={Math.random()} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
       </ErrorBoundary>
     </main>
   )
@@ -9136,11 +9632,13 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary key={'x'} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice invoice={patient.invoice} />
@@ -9180,11 +9678,13 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary resetKey={patient.id} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice key={patient.id} invoice={patient.invoice} />
@@ -9227,11 +9727,13 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary key={patient.name} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice invoice={patient.invoice} />
@@ -9272,11 +9774,13 @@ function Invoice({ invoice }) {
 
 export default function App() {
   const [id, setId] = useState(1)
+  const [refreshes, setRefreshes] = useState(0)
   const patient = patients.find(p => p.id === id)
 
   return (
     <main>
       {patients.map(p => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <button id="refresh" onClick={() => setRefreshes(refreshes + 1)}>حدّث ({refreshes})</button>
       <h3>{patient.name}</h3>
       <ErrorBoundary key={patient.id} fallback={<p role="alert">الفاتورة مش متاحة</p>}>
         <Invoice invoice={patient.invoice} />
@@ -9388,7 +9892,8 @@ export class ErrorBoundary extends Component {
     if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
       </p>
     )
   }
@@ -9430,7 +9935,8 @@ export class ErrorBoundary extends Component {
     if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
       </p>
     )
   }
@@ -9472,7 +9978,8 @@ export class ErrorBoundary extends Component {
     if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
       </p>
     )
   }
@@ -9514,7 +10021,8 @@ export class ErrorBoundary extends Component {
     if (this.state.tries > 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
       </p>
     )
   }
@@ -9557,7 +10065,8 @@ export class ErrorBoundary extends Component {
     if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={() => this.retry()}>حاول تاني ({3 - this.state.tries})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={() => this.retry()}>حاول تاني ({3 - this.state.tries})</button>
       </p>
     )
   }
@@ -9599,7 +10108,8 @@ export class ErrorBoundary extends Component {
     if (this.state.left === 0) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({this.state.left})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={this.retry}>حاول تاني ({this.state.left})</button>
       </p>
     )
   }
@@ -9643,7 +10153,8 @@ export class ErrorBoundary extends Component {
     if (this.state.tries >= 3) return <p role="alert">لسه مش شغال. كلّم الدعم.</p>
     return (
       <p role="alert">
-        الجزء ده وقع. <button onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
+        الجزء ده وقع.{' '}
+        <button type="button" onClick={this.retry}>حاول تاني ({3 - this.state.tries})</button>
       </p>
     )
   }
@@ -9652,6 +10163,8 @@ export class ErrorBoundary extends Component {
 
 - [[getDerivedStateFromError]] بترجّع [[hasError]] بس. اللي مرجعتوش بيفضل زي ما هو، فالعدّاد مبيضيعش مع كل وقعة.
 - [[retry = () => …]] دالة سهمية، فـ [[this]] جواها هو الـ boundary. لو كتبتها [[retry() {…}]] وبعتّها كده، [[this]] هتبقى [[undefined]].
+- العدّاد لعمر الـ boundary كله، حتى لو المحاولة نجحت. شاشة مفتوحة طول اليوم ووقعت ٣ مرات متباعدة هتقول «كلّم الدعم» على طول. عايزه يبدأ من جديد؟ غيّر الـ [[key]] مع البيانات الجديدة، زي قسم ٤.
+- [[type="button"]] في زرار الـ boundary: ممكن يتحط حوالين جزء من فورم، والدوسة كانت هتبعتها.
 - **الغلطة الشائعة:** محاولات من غير حد. المستخدم بيدوس ٢٠ مرة، وكل مرة بتطلب من السيرفر الواقع.` },
             { lvl: "تطبيق", t: R`**اختبر الـ boundary.** [[ErrorBoundary.jsx]] بتاع قسم ١ في [[react-lab/src]]. اكتب اختبار بـ component بيرمي: البديل ظهر، واللي برّه لسه موجود. وامنع الـ [[console.error]] يملا الـ terminal. (من قسم ١)`,
               done: R`أخضر. وشيل [[return { hasError: true }]]: أحمر.`,
@@ -9797,8 +10310,9 @@ export default function App() {
 - [[focus()]]: أول حاجة ينفع نقف عليها. ولو الخانة جوه [[<label>]] جوه [[<fieldset>]]، بينزل لحد ما يلاقيها.
 - [[focusLast()]]: نفس الكلام، من الآخر.
 - [[blur()]]: بيسيب الخانة لو المؤشر جوه المجموعة. برّه؟ مبيعملش حاجة.
+- [[focus({ preventScroll: true })]]: نفس اللي العنصر العادي بياخده. بيقف من غير ما الصفحة تتحرك.
 
-والاختصار [[<>]] مبيقبلش ref. لازم [[<Fragment>]] بالاسم. ومفيش غير [[key]] و [[ref]] و [[children]]:
+والاختصار [[<>]] مبيقبلش ref. لازم [[<Fragment>]] بالاسم. ومفيش غير [[key]] و [[ref]] و [[children]]. كتبت [[className]]؟ مش هتشتغل، والتحذير ده في التطوير بس:
 
 ~~~text الـ Console
 Invalid prop $__btclassName$__bt supplied to $__btReact.Fragment$__bt. React.Fragment can only have $__btkey$__bt, $__btref$__bt, and $__btchildren$__bt props.
@@ -9897,7 +10411,7 @@ export default function App() {
 ~~~react 200 انزل جوه المربع App.jsx
 import { Fragment, useEffect, useRef } from 'react'
 
-function SeenOnce({ onSeen, children }) {
+function SeenGroup({ onSeen, children }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -9918,10 +10432,10 @@ export default function App() {
   return (
     <main style={{ height: 120, overflow: 'auto' }}>
       <p style={{ height: 200 }}>انزل…</p>
-      <SeenOnce onSeen={report}>
+      <SeenGroup onSeen={report}>
         <h4 id="offer">عرض التحاليل</h4>
         <div id="card">الكارت <b id="price">450 جنيه</b></div>
-      </SeenOnce>
+      </SeenGroup>
     </main>
   )
 }
@@ -9932,7 +10446,7 @@ export default function App() {
 ظهر: card
 ~~~
 
-[[price]] متذكرش: جوه [[card]]، مش أول مستوى. و [[ResizeObserver]] بيتبعت بنفس الطريقة. ولو اللي جوه الـ Fragment كلام بس، مفيش عنصر يتراقب، و React بتحذّر.
+[[price]] متذكرش: جوه [[card]]، مش أول مستوى. اطلع وانزل تاني: بيتكتبوا تاني، مرة مع كل ظهور. بتعدّ مشاهدات ومحتاج مرة واحدة؟ نادي [[observer.unobserve(entry.target)]] بعد [[onSeen]]. و [[ResizeObserver]] بيتبعت بنفس الطريقة. ولو اللي جوه الـ Fragment كلام بس، مفيش عنصر يتراقب، و React بتحذّر.
 
 ---
 
@@ -9945,6 +10459,8 @@ FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions. Use th
 ~~~
 
 محتاج حركة ناعمة؟ [[scroll-behavior: smooth]] في CSS على الصندوق.
+
+والمجموعة الفاضية؟ مفيش عنصر يتجاب، فبتجيب أقرب واحد ليها: اللي بعدها، أو العنصر اللي حواليها.
 
 ---
 
@@ -9965,11 +10481,20 @@ FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions. Use th
 
 ### [[getRootNode()]]
 
-الـ [[document]] اللي المجموعة فيه، أو الـ [[ShadowRoot]] لو جوه web component.
+الـ [[document]] اللي المجموعة فيه، أو الـ [[ShadowRoot]] لو جوه web component. و [[getRootNode({ composed: true })]] بتطلع برّه الـ [[ShadowRoot]] لحد الـ [[document]]. ومن الوثائق: لو المجموعة ملهاش أب في الصفحة، بترجّع نفسها.
 
 ### [[compareDocumentPosition(node)]]
 
-المجموعة قبل العنصر ده ولا بعده؟ بترجّع رقم زي بتاع المتصفح: [[4]] يعني [[node]] بعدها، و [[2]] يعني قبلها. بس جرّبناها في 19.3.1: بعد رسمة جديدة رجّعت [[32]] لكل العناصر، والرسمة اللي بعدها رجعت صح. متبنيش عليها دلوقتي.
+المجموعة قبل العنصر ده ولا بعده؟ بترجّع رقم زي بتاع المتصفح:
+
+| الرقم | [[node]] فين؟ |
+|---|---|
+| [[2]] | قبل أول عنصر في المجموعة |
+| [[4]] | بعد آخر عنصر في المجموعة |
+| [[16]] | جوه المجموعة، أو جوه عنصر منها |
+| [[32]] | React مش قادرة تحكم بالترتيب: [[node]] في portal تبعها، أو المجموعة فاضية (ساعتها 34 قبلها، و 36 بعدها) |
+
+في 19.3.1 جرّبناها مع كل رسمة: اللي برّه المجموعة رسمة بيطلع صح ([[2]] و [[4]])، ورسمة بيطلع [[32]]. و [[16]] ثابتة على طول. اسألها «جوه ولا لأ؟»، ومتبنيش على الترتيب دلوقتي.
 
 ### observer واحد لكذا مجموعة
 
@@ -9991,7 +10516,7 @@ const observer = new IntersectionObserver(entries => {
 
 - [[createPortal]] جوه الـ Fragment: المحتوى محسوب من المجموعة، حتى لو في [[<body>]].
 - [[getClientRects]] عدّت النص المكتوب مباشرة جوه الـ Fragment كمان. الوثائق بتقول العناصر بس (React 19.3.1).
-- جوه [[<Activity>]] متخبية، الـ listeners بتقف وبترجع لما تظهر. درس «Activity».`,
+- جوه [[<Activity>]] متخبية، الـ listeners بتقف وبترجع لما تظهر. وفي 19.3.1 لو كانت متخبية من أول رسمة، بتتركّب وبتسمع عادي. درس «Activity».`,
           lines: [
             R`[[Fragment]] بالاسم، عشان ياخد ref.`,
             R`خانتين في كل خطوة.`,
@@ -10038,39 +10563,53 @@ const observer = new IntersectionObserver(entries => {
 | 5 | خطأ: [[Cannot set properties of undefined (setting 'color')]] | مش عنصر، ومفيش [[style]] |
 
 **الغلطة الشائعة:** في ٣، «لأ، عشان [[c]] مش أول مستوى». الـ listener مش عليه، بس الـ events بتطلع لفوق زي كل مرة.` },
-            { lvl: "تطبيق", t: R`**زوّد مرافق، واكتب على طول.** كل مرافق خانتين في شبكة. لما تزوّد واحد، المؤشر يقف على اسمه. من غير عنصر زيادة، وأول ما الصفحة تفتح المؤشر ميتحركش. (من قسم ١)`,
-              done: R`دوس «زوّد مرافق» مرتين: المؤشر على «اسم المرافق 3». والشبكة عمودين زي ما هي.`,
+            { lvl: "تطبيق", t: R`**زوّد مرافق، واكتب على طول.** كل مرافق خانتين في شبكة. لما تزوّد واحد، المؤشر يقف على اسمه. [[CompanionFields.jsx]] زميلك كاتبه وبيتستخدم في كذا شاشة، فمتلمسوش. من غير عنصر زيادة، وأول ما الصفحة تفتح المؤشر ميتحركش. (من قسم ١)`,
+              done: R`دوس «زوّد مرافق» مرتين: المؤشر على «اسم المرافق 3». علّم «معايا تأمين»: المؤشر عليها. والشبكة عمودين زي ما هي.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { Fragment, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastId = companions.at(-1).id
 
   return (
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }`,
                 checks: [
-                  { say: R`الصفحة فتحت: المؤشر مكانه`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); return ins().length === 2 && at() === -1` },
-                  { say: R`بعد الزيادة: على اسم الجديد`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); const a = at(); await add(); return a === 2 && at() === 4` },
-                  { say: R`اللي اتكتب في الأول لسه موجود`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await type(ins()[0], 'كريم'); await add(); return ins()[0].value === 'كريم' && at() === 2` },
-                  { say: R`مفيش عنصر زيادة: كله أبناء الفورم مباشرة`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); return [...$('form').children].map(x => x.tagName).join() === 'LABEL,LABEL,LABEL,LABEL,BUTTON'` },
-                  { say: R`والكتابة مبتنقلش المؤشر`, run: R`const ins = () => $$('form input'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); ins()[1].focus(); await type(ins()[1], '0100'); return at() === 1` }
+                  { say: R`الصفحة فتحت: المؤشر مكانه`, run: R`const ins = () => $$('form input:not([type=checkbox])'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); return ins().length === 2 && at() === -1` },
+                  { say: R`بعد الزيادة: على اسم الجديد`, run: R`const ins = () => $$('form input:not([type=checkbox])'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); const a = at(); await add(); return a === 2 && at() === 4` },
+                  { say: R`اللي اتكتب في الأول لسه موجود`, run: R`const ins = () => $$('form input:not([type=checkbox])'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await type(ins()[0], 'كريم'); await add(); return ins()[0].value === 'كريم' && at() === 2` },
+                  { say: R`مفيش عنصر زيادة: كله أبناء الفورم مباشرة`, run: R`const ins = () => $$('form input:not([type=checkbox])'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); return [...$('form').children].map(x => x.tagName).join() === 'LABEL,LABEL,LABEL,LABEL,BUTTON,LABEL'` },
+                  { say: R`رسمة تانية ملهاش دعوة مبتنقلش المؤشر`, run: R`const ins = () => $$('form input:not([type=checkbox])'), at = () => ins().indexOf(document.activeElement), add = () => click('form button'); await add(); const box = $('form [type=checkbox]'); box.focus(); await click(box); return box.checked && document.activeElement === box` },
+                  { say: R`[[CompanionFields.jsx]] زي ما هو، ومفيش تدوير في [[document]]`, run: R`return !/autoFocus|querySelector|getElementById/.test(src) && (src.split('CompanionFields.jsx')[1] || '').replace(/[\s;]/g, '') === "exportfunctionCompanionFields({id}){return(<><label>اسمالمرافق{id}<inputsize={8}/></label><label>الموبايل<inputsize={8}/></label></>)}"` }
                 ],
                 bad: [
                   { why: "ملفوفين في [[<div>]]", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10082,18 +10621,128 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <div key={c.id} ref={el => { if (el && c.id === lastId) lastRef.current = { focus: () => el.querySelector('input').focus() } }}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </div>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
   )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
+  )
 }` },
-                  { why: "بيقف على آخر خانة", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+                  { why: "[[autoFocus]] في ملف زميلك: كل شاشة بتستخدمه هتتأثر", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id}>
+          <CompanionFields id={c.id} />
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
+    </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} autoFocus={id > 1} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
+  )
+}` },
+                  { why: "بيدوّر على الخانة في الصفحة كلها", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (lastId > 1) document.querySelectorAll('form label input:not([type=checkbox])')[lastId * 2 - 2].focus()
+  }, [lastId])
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <CompanionFields id={c.id} />
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
+    </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
+  )
+}` },
+                  { why: "الـ effect من غير dependencies: أي رسمة بتسحب المؤشر", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
+  const lastRef = useRef(null)
+  const lastId = companions.at(-1).id
+
+  useEffect(() => {
+    if (lastId > 1) lastRef.current.focus()
+  })
+
+  return (
+    <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      {companions.map(c => (
+        <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
+          <CompanionFields id={c.id} />
+        </Fragment>
+      ))}
+      <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
+    </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
+  )
+}` },
+                  { why: "بيقف على آخر خانة", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
+
+export default function App() {
+  const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10105,18 +10754,29 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }` },
                   { why: "بيقف من أول ما الصفحة تفتح", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10128,18 +10788,29 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }` },
                   { why: "الـ ref على أول مرافق", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10151,18 +10822,29 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === 1 ? lastRef : null}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }` },
                   { why: "بيقف جوه [[onClick]]، والجديد لسه متترسمش", code: R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10171,20 +10853,31 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => { setCompanions([...companions, { id: lastId + 1 }]); lastRef.current.focus() }}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }` }
                 ],
                 also: [R`import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10197,18 +10890,29 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={handleAdd}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }`,
                   R`import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10220,20 +10924,31 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === lastId ? lastRef : undefined}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }`]
               },
               sol: R`~~~react 230 الحل App.jsx
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { CompanionFields } from './CompanionFields'
 
 export default function App() {
   const [companions, setCompanions] = useState([{ id: 1 }])
+  const [insured, setInsured] = useState(false)
   const lastRef = useRef(null)
   const lastId = companions.at(-1).id
 
@@ -10245,18 +10960,28 @@ export default function App() {
     <form style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {companions.map(c => (
         <Fragment key={c.id} ref={c.id === lastId ? lastRef : null}>
-          <label>اسم المرافق {c.id} <input size={8} /></label>
-          <label>الموبايل <input size={8} /></label>
+          <CompanionFields id={c.id} />
         </Fragment>
       ))}
       <button type="button" onClick={() => setCompanions([...companions, { id: lastId + 1 }])}>زوّد مرافق</button>
+      <label><input type="checkbox" checked={insured} onChange={e => setInsured(e.target.checked)} /> معايا تأمين</label>
     </form>
+  )
+}
+//// CompanionFields.jsx
+export function CompanionFields({ id }) {
+  return (
+    <>
+      <label>اسم المرافق {id} <input size={8} /></label>
+      <label>الموبايل <input size={8} /></label>
+    </>
   )
 }
 ~~~
 
 - [[ref]] على آخر Fragment بس. لما مرافق جديد ييجي، الـ ref بتتنقل له، والـ effect يقف على أول خانة فيه.
-- [[[lastId]]] مش [[[companions]]]: لو بكرة الخانات بقت في الـ state، كل حرف هيعمل array جديدة ويرجّع المؤشر.
+- [[[lastId]]]: من غيرها «معايا تأمين» كانت هترسم، والمؤشر يرجع لاسم المرافق.
+- لو الخانات في ملفك انت، [[autoFocus]] على اسم أي مرافق جديد كلمة واحدة وتكفي. هنا هي عند زميلك، ومبتاخدش [[ref]] ولا [[autoFocus]].
 - **الغلطة الشائعة:** [[focus()]] في [[onClick]] بعد الـ [[set]] على طول. الـ ref لسه على المرافق القديم.` },
             { lvl: "تطبيق", t: R`**دوسة واحدة، واتسجّلت مرتين.** دوس «كريم»، وبعدها «كريم» تاني. [[Tracked]] بيركّب listener مع كل رسمة ومبيشيلش القديم. وكمان دوس على كلمة «قلب»: اتسجّلت «قلب» بدل الدكتور. (من قسم ٣)`,
               done: R`كل دوسة مرة، باسم الدكتور كامل. و «وقّف» بيوقف التسجيل. و «اخفي» مبيرميش خطأ.`,
@@ -10636,8 +11361,7 @@ export default function App() {
               done: R`«فاتورة 9» أول سطر باين في المربع، والمؤشر في الملحوظة اللي تحتها.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { Fragment } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   function handleClick() {
@@ -10661,17 +11385,96 @@ export default function App() {
       </div>
     </main>
   )
-}`,
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))`,
                 checks: [
                   { say: R`المؤشر على ملحوظة فاتورة 9`, run: R`const box = () => $('#box'), row = $('#bill-9'), top = () => Math.abs(row.getBoundingClientRect().top - box().getBoundingClientRect().top); await click('#go'); return document.activeElement === row.nextElementSibling.querySelector('input')` },
                   { say: R`وفاتورة 9 فوق في المربع`, run: R`const box = () => $('#box'), row = $('#bill-9'), top = () => Math.abs(row.getBoundingClientRect().top - box().getBoundingClientRect().top); await click('#go'); await wait(50); return top() < 6 && box().scrollTop > 0` },
                   { say: R`وبترجع لها من أي مكان`, run: R`const box = () => $('#box'), row = $('#bill-9'), top = () => Math.abs(row.getBoundingClientRect().top - box().getBoundingClientRect().top); await click('#go'); box().scrollTop = 0; await wait(20); await click('#go'); await wait(50); return top() < 6 && document.activeElement === row.nextElementSibling.querySelector('input')` },
+                  { say: R`فاتورة تانية ناقصة؟ بيروح لها هي`, run: R`const list = exports('bills').bills, was = list.map(b => b.paid); list.forEach(b => { b.paid = b.id !== 6 }); try { const r = await render('App'), row = r.querySelector('#bill-6'); if (!row) return false; await click(r.querySelector('#go')); return document.activeElement === row.nextElementSibling.querySelector('input') } finally { list.forEach((b, i) => { b.paid = was[i] }) }` },
+                  { say: R`من غير ما تدوّر في [[document]]`, run: R`return !/getElementById|querySelector/.test(src)` },
                   { say: R`الجدول زي ما هو: [[<tbody>]] واحدة، وكل السطور جواها`, run: R`const b = $$('tbody'); return b.length === 1 && [...b[0].children].length === 28 && [...b[0].children].every(x => x.tagName === 'TR')` }
                 ],
                 bad: [
-                  { why: "بيروح ومبيقفش", code: R`import { Fragment, useRef } from 'react'
+                  { why: "رقم 9 مكتوب بالإيد", code: R`import { Fragment, useRef } from 'react'
+import { bills } from './bills'
 
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const group = rowsRef.current.get(9)
+    group.scrollIntoView()
+    group.focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` },
+                  { why: "بيدوّر بالـ id في الصفحة كلها", code: R`import { Fragment, useRef } from 'react'
+import { bills } from './bills'
+
+export default function App() {
+  const rowsRef = useRef(new Map())
+
+  function handleClick() {
+    const row = document.getElementById('bill-' + bills.find(b => !b.paid).id)
+    row.scrollIntoView()
+    row.nextElementSibling.querySelector('input').focus({ preventScroll: true })
+  }
+
+  return (
+    <main>
+      <button id="go" onClick={handleClick}>أول فاتورة ناقصة</button>
+      <div id="box" style={{ height: 130, overflow: 'auto', position: 'relative' }}>
+        <table>
+          <tbody>
+            {bills.map(b => (
+              <Fragment
+                key={b.id}
+                ref={group => {
+                  rowsRef.current.set(b.id, group)
+                  return () => rowsRef.current.delete(b.id)
+                }}
+              >
+                <tr id={'bill-' + b.id}><th>فاتورة {b.id}</th><td>{b.paid ? 'اتدفعت' : 'ناقصة'}</td></tr>
+                <tr><td colSpan={2}>ملحوظة <input size={10} /></td></tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  )
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` },
+                  { why: "بيروح ومبيقفش", code: R`import { Fragment, useRef } from 'react'
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10704,10 +11507,11 @@ export default function App() {
       </div>
     </main>
   )
-}` },
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` },
                   { why: "بيقف بس: السطر الأول ممكن يفضل متغطي", code: R`import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10740,10 +11544,11 @@ export default function App() {
       </div>
     </main>
   )
-}` },
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` },
                   { why: "[[scrollIntoView(false)]]: بتيجي تحت", code: R`import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10777,10 +11582,11 @@ export default function App() {
       </div>
     </main>
   )
-}` },
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` },
                   { why: "options زي العنصر العادي: خطأ", code: R`import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10814,10 +11620,11 @@ export default function App() {
       </div>
     </main>
   )
-}` },
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` },
                   { why: "[[<tbody>]] لكل فاتورة: المطلوب واحدة", code: R`import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10851,11 +11658,12 @@ export default function App() {
       </div>
     </main>
   )
-}` }
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))` }
                 ],
                 also: [R`import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const firstRef = useRef(null)
@@ -10887,10 +11695,11 @@ export default function App() {
       </div>
     </main>
   )
-}`,
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))`,
                   R`import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10924,12 +11733,13 @@ export default function App() {
       </div>
     </main>
   )
-}`]
+}
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))`]
               },
               sol: R`~~~react 230 الحل App.jsx
 import { Fragment, useRef } from 'react'
-
-const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
+import { bills } from './bills'
 
 export default function App() {
   const rowsRef = useRef(new Map())
@@ -10964,6 +11774,8 @@ export default function App() {
     </main>
   )
 }
+//// bills.js
+export const bills = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, paid: i !== 8 && i !== 11 }))
 ~~~
 
 - [[Map]] من درس «DOM refs»، بس اللي جواها مجموعات بدل عناصر.
@@ -11079,7 +11891,7 @@ import { useMemo } from 'react'
 
 const allowed = {
   USE_PROFILES: { html: true },
-  FORBID_TAGS: ['style', 'form'],
+  FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'option'],
   FORBID_ATTR: ['style'],
 }
 
@@ -11100,7 +11912,8 @@ export function ArticleBody({ html }) {
 ~~~
 
 - DOMPurify بيشتغل بقايمة **المسموح**، مش الممنوع. أي حاجة مش عارفها بتتشال.
-- لوحده بيسيب [[<style>]] و [[<form>]] و [[style="…"]]. مش بتشغّل كود، بس [[<style>]] تقدر تخبّي الصفحة، و [[<form>]] تقدر تعمل خانة باسورد مزيّفة. فمنعناهم.
+- لوحده بيسيب [[<style>]] و [[style="…"]] وخانات الفورم. مش بتشغّل كود، بس [[<style>]] تقدر تخبّي الصفحة، وخانة مزيّفة تقدر تطلب الباسورد. فمنعناهم.
+- منع [[<form>]] لوحدها مش كفاية. الممنوع علامته بتتشال، و**اللي جواه بيفضل**: الخانة كانت هتبان من غير الفورم. فمنعنا كل واحدة بالاسم.
 - [[{ __html }]] بتتعمل في [[toMarkup]]، جنب التنضيف. فأي [[__html]] في الكود تلاقي جنبها [[sanitize]]. لو اتكتبت في الـ JSX، حد هيبعت فيها string من أي مكان.
 - آخر خطوة. لو زوّدت على الـ string بعد التنضيف، فتحت الباب تاني.
 
@@ -11128,7 +11941,9 @@ DOMPurify بيعرف يرجّع النوع ده. سطر في [[allowed]]:
   RETURN_TRUSTED_TYPE: true,
 ~~~
 
-[[ArticleBody]] رجعت، واللي نسي بيقع قدامك في التطوير، مش عند الناس. React بتعدّي القيمة زي ما هي من 19.3. قبلها كانت بتحوّلها string، فالمتصفح كان بيرفضها.
+[[ArticleBody]] رجعت، واللي نسي بيقع قدامك في التطوير، مش عند الناس. و [[useMemo]] بقت لازمة: [[sanitize]] بقت بترجّع object، وكل رسمة object جديد، فمن غيرها React بتكتب المقال من الأول، والفيديو اللي شغال جواه بيقف.
+
+React بتعدّي القيمة زي ما هي من 19.3. قبلها كانت بتحوّلها string، فالمتصفح كان بيرفضها.
 
 جرّبت؟ شيل سطر الـ [[<meta>]]. في موقع حقيقي بيتبعت header من السيرفر، ولازم كل مكتبة عندك تكون جاهزة له.
 
@@ -11199,13 +12014,13 @@ Can only set one of $__btchildren$__bt or $__btprops.dangerouslySetInnerHTML$__b
 4. [[{ __html: DOMPurify.sanitize(article) + '<p>' + author + '</p>' }]]
 5. [[<input value={comment} />]]`,
               done: R`٥ إجابات، واتنين منهم «لأ».`,
-              sol: R`| | | ليه، والحل |
+              sol: R`| | آمن؟ | ليه، والحل |
 |---|---|---|
-| 1 | آمن | React بتعرضه نص |
+| 1 | أيوه | React بتعرضه نص |
 | 2 | لأ | [[onerror]] لسه موجود. لو تعليق عادي: [[{comment}]] |
-| 3 | آمن | متنضّف، وآخر خطوة |
+| 3 | أيوه | متنضّف، وآخر خطوة |
 | 4 | لأ | [[author]] دخل بعد التنضيف. حطه في JSX جنب المقال: [[<p>{author}</p>]] |
-| 5 | آمن | قيمة خانة، مش HTML |
+| 5 | أيوه | قيمة خانة، مش HTML |
 
 **الغلطة الشائعة:** تشوف [[DOMPurify]] في السطر فتقول آمن. بص على اللي بعد القوس.` },
             { lvl: "تطبيق", t: R`**لوّن كلمة البحث من غير HTML.** [[Highlight]] بتبني string وتحطها في [[dangerouslySetInnerHTML]]. وفيه مريض «اسمه» فيه [[onerror]]، وبيشتغل أول ما الصفحة تفتح. اعملها بـ JSX. (من قسم ٤)`,
@@ -11237,6 +12052,7 @@ export default function App() {
                   { say: R`كلمة البحث متعلّمة`, run: R`const li = () => $$('main li').map(x => x.textContent), marks = () => $$('main mark').map(x => x.textContent); await type($('main input'), 'سلم'); return marks().join() === 'سلم,سلم' && li()[1] === 'كريم سلمان'` },
                   { say: R`وكل مرة تظهر فيها في نفس الاسم`, run: R`const r = await render(el('main', {}, el('Highlight', { text: 'حسن حسن علي', word: 'حسن' }))); return r.querySelectorAll('mark').length === 2 && r.textContent === 'حسن حسن علي'` },
                   { say: R`حروف خاصة في البحث: الاسم مبيبوظش`, run: R`const li = () => $$('main li').map(x => x.textContent), marks = () => $$('main mark').map(x => x.textContent); await type($('main input'), '<'); const a = marks().join() === '<' && $$('main li img').length === 0; await type($('main input'), '('); return a && marks().length === 0 && li()[0] === 'سلمى حسن' && errors().length === 0` },
+                  { say: R`ومن غير [[innerHTML]] خالص`, run: R`return !/innerHTML/i.test(src)` },
                   { say: R`والبحث فاضي: ولا علامة`, run: R`const li = () => $$('main li').map(x => x.textContent), marks = () => $$('main mark').map(x => x.textContent); await type($('main input'), 'سلم'); await type($('main input'), ''); return marks().length === 0 && li()[0] === 'سلمى حسن'` }
                 ],
                 bad: [
@@ -11268,6 +12084,28 @@ const names = ['سلمى حسن', 'كريم سلمان', 'منى <img src="" one
 function Highlight({ text, word }) {
   const safe = text.replaceAll('<', '&lt;')
   const html = word === '' ? safe : safe.replaceAll(word, '<mark>' + word + '</mark>')
+  return <span dangerouslySetInnerHTML={{ __html: html }} />
+}
+
+export default function App() {
+  const [word, setWord] = useState('')
+
+  return (
+    <main>
+      <input aria-label="دوّر" value={word} onChange={e => setWord(e.target.value)} />
+      <ul>
+        {names.map(n => <li key={n}><Highlight text={n} word={word} /></li>)}
+      </ul>
+    </main>
+  )
+}` },
+                  { why: "لسه [[innerHTML]]، وبيهرّب الاتنين بإيده: شغالة النهارده", code: R`import { useState } from 'react'
+
+const names = ['سلمى حسن', 'كريم سلمان', 'منى <img src="" onerror="document.title = \'اتغيّر\'">']
+
+function Highlight({ text, word }) {
+  const safe = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  const html = word === '' ? safe(text) : safe(text).replaceAll(safe(word), '<mark>' + safe(word) + '</mark>')
   return <span dangerouslySetInnerHTML={{ __html: html }} />
 }
 
@@ -11641,8 +12479,9 @@ export default function App({ blocks = article }) {
 - البيانات بتقول «إيه»، والـ components بتقول «إزاي». مفيش مكان يدخل منه HTML.
 - الرابط هو الباب اللي فاضل حتى في JSX، فقايمة **مسموح**: [[http]] و [[https]].
 - [[new URL]] بتنضّف المسافات والحروف الكبيرة زي المتصفح. فاللي بيعدّي منها هو اللي المتصفح هيفتحه.
+- React 19 بتمسك [[javascript:]] في [[href]] لوحدها، وبتبدّله بخطأ: [[React has blocked a javascript: URL as a security precaution.]] دي شبكة أمان. القايمة أحسن: القارئ بيشوف كلام، مش رابط بيدوس عليه وميفتحش.
 - **الغلطة الشائعة:** تمنع [[javascript:]] بالاسم. فيه [[data:]]، ومسافة قبلها، وحروف كبيرة.` },
-            { lvl: "تطبيق", t: R`**اختبر التنضيف.** [[ArticleBody.jsx]] بتاع قسم ٢ في [[react-lab/src]] (من غير [[RETURN_TRUSTED_TYPE]]). اختبار يبعت مقال فيه التنسيق المسموح، ومعاه [[onerror]]، ورابط [[javascript:]]، و [[<form>]]، ويتأكد مين فضل ومين راح. (من قسم ٢)`,
+            { lvl: "تطبيق", t: R`**اختبر التنضيف.** [[ArticleBody.jsx]] بتاع قسم ٢ في [[react-lab/src]] (من غير [[RETURN_TRUSTED_TYPE]]). اختبار يبعت مقال فيه التنسيق المسموح، ومعاه [[onerror]]، ورابط [[javascript:]]، و [[<form>]] فيها خانة باسورد، ويتأكد مين فضل ومين راح. (من قسم ٢)`,
               done: R`أخضر. وبدّل [[DOMPurify.sanitize(html, allowed)]] بـ [[html]]: أحمر. وشيل [[allowed]] بس: أحمر برضه.`,
               sol: R`~~~jsx src/ArticleBody.test.jsx
 import { render, screen } from '@testing-library/react'
@@ -11654,7 +12493,7 @@ const dirty = $__bt
   <p>صيام <strong>8 ساعات</strong></p>
   <img alt="المعمل" src="lab.png" onerror="document.title = 'اتغيّر'">
   <a href="javascript:document.title = 'اتغيّر'">هدية</a>
-  <form><input type="password"></form>
+  <form><input type="password"><button>ادخل</button></form>
 $__bt
 
 it('التنسيق بيفضل، واللي بيشغّل كود بيروح', () => {
@@ -11664,12 +12503,12 @@ it('التنسيق بيفضل، واللي بيشغّل كود بيروح', () =
   expect(screen.getByText('8 ساعات').tagName).toBe('STRONG')
   expect(screen.getByAltText('المعمل')).not.toHaveAttribute('onerror')
   expect(screen.getByText('هدية')).not.toHaveAttribute('href')
-  expect(container.querySelector('form')).toBeNull()
+  expect(container.querySelector('form, input, button')).toBeNull()
 })
 ~~~
 
 - نص الاختبار عن اللي **فضل**. من غيره، [[sanitize]] بترجّع string فاضية كانت هتعدّي.
-- [[<form>]] هو اللي بيمسك نسيان [[allowed]]: DOMPurify لوحدها بتسيبه.
+- آخر سطر بيمسك نسيان [[allowed]]: DOMPurify لوحدها بتسيب التلاتة. وبيمسك قايمة فيها [[form]] بس: الخانة والزرار بيفضلوا.
 - **الغلطة الشائعة:** تختبر إن [[<script>]] اتشال. هو أصلًا مكانش هيشتغل.` },
             { lvl: "سريع", t: R`**كل روابط المقال في تاب جديد.** DOMPurify بتشيل [[target]] من الروابط. زوّد في [[ArticleBody.jsx]] hook بتاعها اسمه [[afterSanitizeAttributes]]، يحط [[target="_blank"]] و [[rel="noopener noreferrer"]] على كل [[<a>]] ليه [[href]]. (من قسم ٢)`,
               done: R`[[<a href="https://lab.example.com">]] خرج ومعاه الاتنين. و [[<a href="javascript:1">]] خرج [[<a>]] من غير حاجة.`,
