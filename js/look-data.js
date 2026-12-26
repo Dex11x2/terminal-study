@@ -122,7 +122,7 @@ const LOOK = {
     real: ['f', 'compose.yml', ['{{services:}}', '  db:', '    image: postgres:16-alpine', '    restart: unless-stopped']],
     dea1: ['d', ['Guten Abend!', 'Wie heißen Sie?']],
     ena1: ['d', ['How are you?', 'I\'m fine, thank you.']],
-    ena2: ['d', ['Really? What is she like?', 'She\'s a bit shy, but very polite.']],
+    ena2: ['d', ['Can you keep a secret?', 'Of course. What is it?']],
     english: ['w', ['The function {{returns}} a Promise.', 'These functions {{return}} strings.']],
     speak: ['d', ['Can you hear me OK?', 'You\'re on mute.']],
     python: ['t', '$ ', ['python3 -m venv .venv', 'source .venv/bin/activate', '{{pip}} install httpx']],
