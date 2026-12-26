@@ -5067,7 +5067,7 @@ This is probably not intentional.
 | [[onDragStart]] | المسحوب | أول ما الماوس يتحرك وهو دايس. املا الشنطة هنا |
 | [[onDrag]] | المسحوب | كل شوية طول السحب. نادرًا ما تحتاجها |
 | [[onDragEnter]] | المكان | دخل فوقه أو فوق حاجة جواه |
-| [[onDragOver]] | المكان | بتتكرر حتى لو الماوس واقف. متعملش فيها شغل تقيل |
+| [[onDragOver]] | المكان | بتتكرر، حتى لو الماوس واقف (من MDN). متعملش فيها شغل تقيل |
 | [[onDragLeave]] | المكان | خرج منه أو من حاجة جواه |
 | [[onDrop]] | المكان | نزل، والمكان كان قابل |
 | [[onDragEnd]] | المسحوب | خلص بأي نتيجة، إلا لو العنصر نفسه اتشال من الصفحة |
@@ -6999,7 +6999,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الصورة وصلت: باينة، ومن غير «بتحمّل»`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; return await until(() => cap() === '' && seen(), 3000)` },
-                  { say: R`التبديل بيبدأ بـ «بتحمّل…»، وبعدها الصورة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; await until(() => cap() === '', 3000); let a = false; const mo = new MutationObserver(() => { if ($('img') && $('img').alt === 'كريم' && cap().includes('بتحمّل')) a = true }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); btn(1).click(); await until(() => a, 1500); mo.disconnect(); return a && await until(() => cap() === '' && seen(), 3000)` },
+                  { say: R`التبديل بيبدأ بـ «بتحمّل…»، وبعدها الصورة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; await until(() => cap() === '', 3000); let a = false; const mo = new MutationObserver(() => { if ($('img') && $('img').alt === 'كريم' && cap().includes('بتحمّل')) a = !($('img').loading === 'lazy' && !$('img').getClientRects().length) }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); btn(1).click(); await until(() => a, 1500); mo.disconnect(); return a && await until(() => cap() === '' && seen(), 3000)` },
                   { say: R`اللينك البايظ: «الصورة مش موجودة»، والمربع المكسور مش باين`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; btn(2).click(); return await until(() => cap().includes('مش موجودة') && !cap().includes('بتحمّل') && (!$('img') || !seen()), 3000)` },
                   { say: R`بعد البايظ، سلمى بترجع سليمة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; btn(2).click(); await until(() => cap().includes('مش موجودة'), 3000); btn(0).click(); return await until(() => cap() === '' && seen(), 3000)` }
                 ],
@@ -8015,7 +8015,7 @@ export default function App() {
 NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
 ~~~
 
-React راحت تشيل «سلمى» من الـ [[<div>]] بتاعها، لقيتها جوه صندوق. والـ error ده متلاقيش في كودك سطر غلط، فادوّر على **مين غيرك لمس الـ DOM**: مكتبة، أو إضافة في المتصفح، أو ترجمة الصفحة (بتلف الكلام في عناصر جديدة).
+React راحت تشيل «سلمى» من الـ [[<div>]] بتاعها، لقيتها جوه صندوق. والـ error ده ملوش سطر غلط في كودك. دوّر على **مين غيرك لمس الـ DOM**: مكتبة، أو إضافة في المتصفح، أو ترجمة الصفحة (بتلف الكلام في عناصر جديدة).
 
 جرّبنا كل نوع لوحده:
 
