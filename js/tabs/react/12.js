@@ -5846,6 +5846,2201 @@ setInterval(() => console.log(document.activeElement.tagName), 500)
             { t: "react.dev: useFormStatus", url: "https://react.dev/reference/react-dom/hooks/useFormStatus" },
             { t: "react.dev: requestFormReset", url: "https://react.dev/reference/react-dom/requestFormReset" }
           ]
+        },
+        {
+          cmd: "useActionState",
+          title: "نتيجة الـ action، وانتظارها، وطابور الضغطات في hook واحد",
+          learn: R`تمسك رد السيرفر في state واحدة: خطأ كل خانة، واللي اتكتب، ورسالة النجاح. وتعرف ليه ٣ ضغطات سريعة بيتنفذوا واحدة واحدة، وإمتى ده بيضايق.`,
+          out: R`فورم حجز كل خطأ فيه تحت خانته والمؤشر بيروحله، وجدول تختار بيه بين [[useReducer]] و [[useActionState]].`,
+          pre: [{ to: "react/form actions", why: R`الـ reset، و [[defaultValue]] من الـ state` }, { to: "react/async transitions", why: R`[[isPending]]، ومين بيمسك الخطأ` }, { to: "react/useReducer", why: R`state جديدة من القديمة وحدث` }],
+          desc: R`في الدرس اللي فات كل فورم كان محتاج [[typed]] و [[error]] ولفّة [[startTransition]]. [[useActionState]] بتخلّيهم حاجة واحدة: اللي الدالة **ترجّعه** هو الـ state الجديدة. ومعاها [[isPending]]، وطابور: كل ضغطة بتستنى اللي قبلها وتاخد نتيجتها.`,
+          example: R`import { useActionState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function bookAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  if (!/^01\d{9}$/.test(typed.phone)) {
+    return { ...empty, ...typed, errors: { phone: '11 رقم، وأوله 01' } }
+  }
+  const { errors } = await bookSlot(typed)
+  if (errors) return { ...empty, ...typed, errors }
+  return { ...empty, done: 'اتحجز باسم ' + typed.name }
+}
+
+export default function BookingForm() {
+  const [state, sendBooking, isPending] = useActionState(bookAction, empty)
+  const { errors } = state
+
+  return (
+    <form action={sendBooking}>
+      <label htmlFor="name">المريض</label>
+      <input id="name" name="name" defaultValue={state.name}
+        aria-invalid={!!errors.name} aria-describedby="name-error" />
+      <p id="name-error">{errors.name}</p>
+      <label htmlFor="phone">الموبايل</label>
+      <input id="phone" name="phone" defaultValue={state.phone}
+        aria-invalid={!!errors.phone} aria-describedby="phone-error" />
+      <p id="phone-error">{errors.phone}</p>
+      <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+        {isPending ? 'بيحجز…' : 'احجز'}
+      </button>
+      <p role="status">{isPending ? '' : state.done}</p>
+    </form>
+  )
+}`,
+          try: R`شيل [[...typed]] من سطر الموبايل الغلط وجرّب رقم ناقص: إيه اللي ضاع؟ وبعدها رجّعها، وشيل [[...empty]] من آخر [[return]] وابعت صح.`,
+          flag: "script",
+          deep: {
+            why: R`نتيجة الإرسال حاجة واحدة، وكنا بنفرّقها على كذا [[useState]] ونفتكر نظبطهم كلهم في كل فرع. هنا كل فرع بيرجّع object كامل، ومفيش [[set]] بعد [[await]] عشان نلفّها.`,
+            how: R`الدالة اللي بترجع من الـ hook بتحط اللي بعته في طابور. React بتشغّل أول واحد بالـ state الحالية، وتستنى الـ promise، وتشغّل اللي بعده **باللي رجع**. والشاشة بتترسم مرة واحدة لما الطابور يفضى، لأن الكل transition.`,
+            when: R`فورم بيرجّع أخطاء من السيرفر، أو ضغطات كل واحدة مبنية على اللي قبلها. ضغطات مستقلة؟ [[useTransition]] و [[useState]]. منطق شاشة من غير سيرفر؟ [[useReducer]] (قسم ٥).`,
+            mistakes: R`[[formData]] أول argument (قسم ١). فرع من غير [[return]]: الـ state بقت [[undefined]] والرسمة اللي بعدها بتقع. تناديها من [[onClick]] من غير [[startTransition]] (قسم ٣). [[throw]] لخطأ متوقع، فباقي الطابور بيتلغي (قسم ٤).`
+          },
+          teach: R`## المشكلة: تلات حتت لحاجة واحدة
+
+~~~jsx
+const [typed, setTyped] = useState(empty)
+const [error, setError] = useState('')
+
+async function saveAction(formData) {
+  const result = await saveVisit(Object.fromEntries(formData))
+  startTransition(() => {
+    setError(result.error ?? '')
+    setTyped(result.error ? visit : empty)
+  })
+}
+~~~
+
+[[typed]] و [[error]] بيتغيروا سوا دايمًا، وكل فرع لازم يفتكر الاتنين واللفّة. وهما في الحقيقة حاجة واحدة: **آخر الإرسال ده قال إيه**.
+
+---
+
+## ١. اللي بترجّعه هو الـ state
+
+~~~react 270 App.jsx
+import { useActionState, useEffect, useRef } from 'react'
+import { bookSlot } from './api'
+
+const empty = { phone: '', error: '', done: '' }
+
+async function bookAction(previous, formData) {
+  const phone = formData.get('phone')
+  if (!/^01\d{9}$/.test(phone)) return { ...empty, phone, error: '11 رقم، وأوله 01' }
+  const result = await bookSlot(phone)
+  if (result.error) return { ...empty, phone, error: result.error }
+  return { ...empty, done: 'اتحجز، رقمك ' + result.number }
+}
+
+export default function App() {
+  const [state, sendBooking, isPending] = useActionState(bookAction, empty)
+  const phoneRef = useRef(null)
+
+  useEffect(() => {
+    if (state.error) phoneRef.current.focus()
+  }, [state])
+
+  return (
+    <form action={sendBooking}>
+      <label htmlFor="phone">الموبايل </label>
+      <input id="phone" name="phone" ref={phoneRef} defaultValue={state.phone}
+        aria-invalid={!!state.error} aria-describedby="phone-error" />
+      <p id="phone-error">{state.error}</p>
+      <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+        {isPending ? 'بيحجز…' : 'احجز'}
+      </button>
+      <p role="status">{isPending ? '' : state.done}</p>
+    </form>
+  )
+}
+//// api.js
+export async function bookSlot(phone) {
+  await new Promise(done => setTimeout(done, 700))
+  return phone.endsWith('0') ? { error: 'الرقم ده عنده حجز النهارده' } : { number: 14 }
+}
+~~~
+
+جرّب ٣ أرقام: [[0100]]، وبعدها [[01012345670]]، وبعدها [[01012345678]].
+
+- **[[previous]]** أول argument: آخر حاجة رجعت. [[formData]] بقت **التاني**. لو كتبت [[bookAction(formData)]] هتلاقي [[formData.get is not a function]].
+- **كل فرع بيرجّع object كامل.** [[...empty]] بتمسح القديم، وبعدها حط الجديد.
+- **الـ reset لسه بيحصل** (الدرس اللي فات)، و [[defaultValue={state.phone}]] هي اللي بترجّع الرقم.
+- **الرد في الآخر هو الحكم.** فحص المتصفح بيسرّع بس. السيرفر لازم يفحص كل حاجة تاني.
+
+### الخطأ على خانته
+
+[[aria-describedby]] بتخلي قارئ الشاشة يقول الرسالة مع الخانة، زي ما عملنا في درس «useId». والمؤشر بيروح للخانة الغلط من [[useEffect]]. اعتمادها [[state]] كلها مش [[state.error]]: نفس الغلطة مرتين بترجّع object جديد، فالمؤشر بيروح تاني.
+
+---
+
+## ٢. ٣ ضغطات = طابور
+
+كل ضغطة محتاجة نتيجة اللي قبلها، فـ React بتشغّلهم واحدة واحدة. السيرفر هنا بيسرع كل مرة: 0.6، وبعدها 0.3، وبعدها 0.1. دوس ٣ مرات بسرعة:
+
+~~~react 190 App.jsx
+import { startTransition, useActionState } from 'react'
+import { addPerson } from './api'
+import { at } from './clock'
+
+async function addAction(people) {
+  at('بدأت، ومعاها ' + people)
+  const next = await addPerson(people)
+  at('خلصت: ' + next)
+  return next
+}
+
+export default function App() {
+  const [people, add, isPending] = useActionState(addAction, 0)
+
+  return (
+    <main>
+      <button onClick={() => { at('دوسة'); startTransition(() => add()) }}>زوّد فرد</button>
+      <p>{people} أفراد {isPending && '(بيحسب…)'}</p>
+    </main>
+  )
+}
+//// api.js
+const delays = [600, 300, 100]
+let calls = 0
+
+export async function addPerson(people) {
+  const ms = delays[calls++ % 3]
+  await new Promise(done => setTimeout(done, ms))
+  return people + 1
+}
+//// clock.js helper
+let start = -Infinity
+
+export function at(text) {
+  const now = performance.now()
+  if (now - start > 3000) start = now
+  console.log(((now - start) / 1000).toFixed(1) + 's  ' + text)
+}
+~~~
+
+~~~text
+0.0s  دوسة
+0.0s  بدأت، ومعاها 0
+0.1s  دوسة
+0.2s  دوسة
+0.6s  خلصت: 1
+0.6s  بدأت، ومعاها 1
+0.9s  خلصت: 2
+0.9s  بدأت، ومعاها 2
+1.0s  خلصت: 3
+~~~
+
+الرد السريع مسبقش البطيء، والنهاية 3 صح. قارنها بـ «الردود بالمقلوب» في «async transitions».
+
+التمن وقت: ٣ × وقت الطلب، والشاشة فضلت على 0 لحد ما الطابور كله خلص. 1 و 2 **مترسموش خالص**. عايز الرقم يتغير مع الدوسة؟ «useOptimistic».
+
+---
+
+## ٣. من زرار مش فورم
+
+الفورم و [[ActionButton]] بيلفّوا لوحدهم. من [[onClick]] اللفّة عليك. وممكن تبعت أي قيمة، زي [[dispatch]] بتاعة [[useReducer]]:
+
+~~~react 220 App.jsx
+import { startTransition, useActionState } from 'react'
+import { priceOf } from './api'
+
+async function billAction(bill, action) {
+  switch (action.type) {
+    case 'added':
+      return { ...bill, total: bill.total + (await priceOf(action.service)) }
+    case 'cleared':
+      return { total: 0 }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+
+export default function App() {
+  const [bill, send, isPending] = useActionState(billAction, { total: 0 })
+
+  return (
+    <main>
+      <button onClick={() => startTransition(() => send({ type: 'added', service: 'كشف' }))}>كشف</button>{' '}
+      <button onClick={() => send({ type: 'added', service: 'أشعة' })}>أشعة، من غير لفّة</button>{' '}
+      <button onClick={() => startTransition(() => send({ type: 'cleared' }))}>فضّي</button>
+      <p>الحساب: {bill.total} {isPending && '(بيحسب…)'}</p>
+    </main>
+  )
+}
+//// api.js
+const prices = { 'كشف': 200, 'أشعة': 350 }
+
+export async function priceOf(service) {
+  await new Promise(done => setTimeout(done, 1000))
+  return prices[service]
+}
+~~~
+
+«أشعة» بتزوّد الحساب، بس «بيحسب…» مبتظهرش، والـ Console فيه:
+
+~~~text
+An async function with useActionState was called outside of a transition. This is likely not what you intended (for example, isPending will not update correctly). Either call the returned function inside startTransition, or pass it to an $__btaction$__bt or $__btformAction$__bt prop.
+~~~
+
+الرسالة بتطلع للدالة الـ [[async]] بس. العادية ساكتة.
+
+---
+
+## ٤. رجّع الخطأ، ولا ارميه؟
+
+الأول بيرجّع الخطأ، والتاني بيرميه. دوس كل واحد ٤ مرات بسرعة. المرة التانية بتفشل:
+
+~~~react 280 App.jsx
+import { Component, startTransition, useActionState } from 'react'
+import { makeServer } from './api'
+
+class Boundary extends Component {
+  state = { hasError: false }
+  static getDerivedStateFromError() { return { hasError: true } }
+  render() { return this.state.hasError ? <p>وقع، والـ boundary مكانه</p> : this.props.children }
+}
+
+const forReturn = makeServer('رجّع')
+const forThrow = makeServer('ارمي')
+
+async function returnAction(state) {
+  try {
+    await forReturn()
+    return { ...state, done: state.done + 1 }
+  } catch (reason) {
+    return { ...state, errors: [...state.errors, reason.message] }
+  }
+}
+
+async function throwAction(state) {
+  await forThrow()
+  return { ...state, done: state.done + 1 }
+}
+
+function Counter({ label, action }) {
+  const [state, run] = useActionState(action, { done: 0, errors: [] })
+  return (
+    <p>
+      <button onClick={() => startTransition(() => run())}>{label}</button>{' '}
+      نجح {state.done} <span role="alert">{state.errors.join('، ')}</span>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Boundary><Counter label="رجّع" action={returnAction} /></Boundary>
+      <Boundary><Counter label="ارمي" action={throwAction} /></Boundary>
+    </main>
+  )
+}
+//// api.js
+export function makeServer(name) {
+  let calls = 0
+  return async () => {
+    calls += 1
+    const turn = calls
+    console.log(name + ': طلب ' + turn + ' وصل السيرفر')
+    await new Promise(done => setTimeout(done, 200))
+    if (turn === 2) throw new Error('الطلب 2 اترفض')
+  }
+}
+~~~
+
+| | وصل السيرفر | الشاشة |
+|---|---|---|
+| رجّع | 1، 2، 3، 4 | نجح 3، و«الطلب 2 اترفض» |
+| ارمي | 1، 2 | «وقع، والـ boundary مكانه» |
+
+مع الرمي، 3 و 4 **موصلوش السيرفر أصلًا**، والـ boundary شال العدّاد. وفيه أسوأ: الطلب 1 نجح عند السيرفر، و«حاول تاني» بترجّع الـ state من الأول، يعني 0.
+
+- **متوقع** (محجوز، ونت قطع): [[try/catch]] ورجّعه.
+- **مش متوقع** (باج): ارمي.
+
+وليه [[errors]] قايمة مش رسالة واحدة؟ لأن اللي في نص الطابور مبيترسمش. رسالة الطلب 2 كان الطلب 3 هيمسحها قبل ما حد يشوفها.
+
+---
+
+## ٥. [[useReducer]] ولا [[useActionState]]؟
+
+| | [[useReducer]] | [[useActionState]] |
+|---|---|---|
+| الدالة | نقية، ومن غير [[await]] | [[async]] وتكلم السيرفر |
+| بتشتغل إمتى | وقت الرسم، ومرتين في Strict Mode | مرة واحدة، برّه الرسم |
+| ضغطات ورا بعض | كلها في نفس اللحظة | طابور، كل واحدة بتستنى |
+| مين يناديها | أي handler | فورم، أو جوه [[startTransition]] |
+| الشاشة بتتغير | فورًا | لما الطابور يخلص |
+| مثال | تابات، وفلاتر، وخطوات فورم | حجز، وحفظ، ودفع |
+
+---
+
+## الخلاصة
+
+- [[const [state, send, isPending] = useActionState(action, first)]].
+- [[action(previous, value)]]: اللي ترجّعه هو الـ state. كل فرع يرجّع object كامل.
+- طابور بالترتيب: صح دايمًا، وبطيء أحيانًا.
+- المتوقع يرجع، والباج يترمي.
+
+---
+
+## للرجوع: التفاصيل
+
+### [[useActionState(action, first, permalink?)]]
+
+- [[first]]: لأول رسمة بس. لو اتغيرت بعدها React مبتبصّش عليها.
+- [[send]]: نفس الدالة في كل رسمة، فينفع تتساب من اعتماديات [[useEffect]].
+- [[permalink]]: رابط، لفورم بيتبعت قبل ما الـ JavaScript يحمّل. محتاج سيرفر: «Server Functions».
+- الوثائق بتسمّي الدالة [[reducerAction]]: reducer لأنها بتاخد القديم وترجّع الجديد، و Action لأنها جوه transition ومسموح لها تكلم السيرفر.
+- الـ component اتشال؟ الطابور بيكمّل عند السيرفر للآخر.
+
+### الطابور بطيء: الغي القديم
+
+لو بتسأل بس، ومش بتغيّر حاجة على السيرفر، القديم ملوش لازمة. [[AbortController]] بيخلّصه فورًا، فالجديد يبدأ:
+
+~~~react 170 App.jsx
+import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { people, signal }) {
+  try {
+    return { people, total: await askPrice(people, signal) }
+  } catch (reason) {
+    if (signal.aborted) return old
+    throw reason
+  }
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, { people: 0, total: 0 })
+  const lastRef = useRef(null)
+
+  function pick(people) {
+    lastRef.current?.abort()
+    const control = new AbortController()
+    lastRef.current = control
+    startTransition(() => ask({ people, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {[1, 2, 3].map(n => <button key={n} onClick={() => pick(n)}>{n}</button>)}
+      <p>{isPending ? 'بيحسب…' : price.people + ' أفراد: ' + price.total}</p>
+    </main>
+  )
+}
+//// api.js
+export function askPrice(people, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(people * 100), 1000)
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      fail(signal.reason)
+    })
+  })
+}
+~~~
+
+٣ دوسات ورا بعض: السعر ظهر بعد ثانية من **آخر** دوسة. شيل سطر [[abort()]]، وكل دوسة بتزوّد ثانية: دوستين خدوا 2.0 ثانية.
+
+حجز أو دفع؟ متلغيش. إلغاء الطلب مبيرجّعش اللي السيرفر عمله.
+
+### ادّيها لـ component فيه [[action]] prop
+
+[[<ActionButton action={send}>]]: الزرار بيلفّ لوحده، فمفيش [[startTransition]] عندك. ده الفرق بين prop اسمها [[action]] و prop اسمها [[onClick]].
+
+### ترجّع الـ state للأول
+
+مفيش [[reset]] جاهز. إما قيمة متفق عليها: [[if (value === null) return first]]، أو [[key]] جديدة على الـ component.
+
+### رسايل تانية
+
+| الرسالة | السبب |
+|---|---|
+| [[Cannot update action state while rendering.]] | ناديت [[send()]] وقت الرسم. مكانها handler |
+| [[Cannot read properties of null (reading 'get')]] | [[formData]] أول argument، والـ state الأولى [[null]] |
+| [[Cannot read properties of undefined]] بعد إرسال | فرع من غير [[return]] |`,
+          lines: [
+            R`[[useActionState]] من [[react]]، مش من [[react-dom]]`,
+            R`الطلب. بيرجّع [[{}]]، أو [[{ errors }]] باسم كل خانة`,
+            R`شكل الـ state كله في مكان واحد. كل فرع هيبدأ منه`,
+            R`الدالة برّه الـ component: مش محتاجة منه حاجة. [[previous]] الأول، و [[formData]] التاني`,
+            R`object فيه [[name]] و [[phone]] زي ما اتكتبوا`,
+            R`فحص سريع قبل ما نكلم السيرفر`,
+            R`نبدأ من [[empty]]، ونرجّع اللي اتكتب، ونحط الخطأ على اسم الخانة`,
+            R`آخر الفرع`,
+            R`السيرفر بيفحص بنفسه، وهو الحكم`,
+            R`السيرفر رفض: نفس الشكل بالظبط، فالشاشة مش محتاجة كود تاني`,
+            R`نجح: الخانات فاضية، والأخطاء فاضية، ومعاها رسالة`,
+            R`آخر الـ action`,
+            R`الفورم`,
+            R`[[state]] آخر حاجة رجعت، و [[sendBooking]] للفورم، و [[isPending]] طول الطابور`,
+            R`أخطاء كل الخانات`,
+            R`الشكل`,
+            R`الفورم بيلفّ لوحده، فمفيش [[startTransition]]`,
+            R`اسم الخانة`,
+            R`الـ reset بيرجع للي في الـ state`,
+            R`الخانة غلط؟ ورسالتها فين`,
+            R`الرسالة تحت خانتها، وفاضية لو مفيش`,
+            R`نفس الكلام للموبايل`,
+            R`[[defaultValue]] من نفس الـ state`,
+            R`نفس الربط`,
+            R`رسالة الموبايل`,
+            R`مشغول؟ الـ click بيتلغي، والمؤشر مكانه`,
+            R`الكلام طول الانتظار`,
+            R`آخر الزرار`,
+            R`رسالة النجاح، وبتستخبى لما إرسال جديد يبدأ`,
+            R`آخر الفورم`,
+            R`آخر الـ JSX`,
+            R`آخر الـ component`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**طابور من ٤:** الدالة دي على زرار، والسيرفر بيرد بعد 0.2 ثانية، والطلب التاني بيترفض. دوست ٤ مرات ورا بعض في لحظتها. (من أقسام ٢ و ٤)
+
+~~~jsx
+const [state, add, isPending] = useActionState(async (old) => {
+  const result = await addPerson()
+  if (result.error) return { ...old, error: result.error }
+  return { count: old.count + 1, error: '' }
+}, { count: 0, error: '' })
+~~~
+
+1. الشاشة فيها إيه بعد 0.5 ثانية؟
+2. النهاية بعد كام ثانية؟ و [[count]] بكام؟
+3. المستخدم شاف رسالة الرفض إمتى؟`,
+              done: R`٣ إجابات، والتالتة بتقول إيه اللي محتاج يتغير في الكود.`,
+              sol: R`شغّلناها:
+
+1. 0، و [[isPending]] بـ [[true]]. نتيجة 1 و 2 رجعت، بس مترسمتش.
+2. 0.8 ثانية (٤ × 0.2)، و [[count]] بـ 3.
+3. **مشافهاش خالص.** الطلب 3 نجح ورجّع [[error: '']]، والرسمة الوحيدة جت بعد 4.
+
+الحل: الأخطاء تتجمع في قايمة، [[errors: [...old.errors, result.error]]]، والنجاح ميمسحهاش.
+
+**الغلطة الشائعة:** تجرّب بدوسة واحدة، تشوف الرسالة، وتقول «شغالة».` },
+            { lvl: "تطبيق", t: R`**فورم فيه ٣ أعطال:** ابعته زي ما هو ويقع. صلّحه لحد ما كل الشروط تمشي: الرسالة مربوطة بخانتها، واللي اتكتب بيفضل مع الخطأ، والنجاح بيفضّي وميكسرش الصفحة. [[api.js]] هي السيرفر، متلمسهاش. (من قسم ١)`,
+              done: R`فاضي وابعت: رسالتين. اسم صح ورقم ناقص: رسالة واحدة والاتنين مكانهم. صح: «اتفتح ملف» والخانات فاضية.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, errors }
+  return { done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name} />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone} />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}`,
+                checks: [
+                  { say: R`فاضي: كل خانة معاها رسالتها، مربوطة بـ [[aria-describedby]]`, run: R`const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; const N = () => $('#name'), P = () => $('#phone'), said = i => { const n = $('#' + (i.getAttribute('aria-describedby') || 'zz').split(' ')[0]); return n ? n.textContent.trim() : '' }, fill = async (a, b) => { put(N(), a); put(P(), b); await click('main form button') }; await fill('', ''); return await until(() => said(N()) === 'اكتب الاسم' && said(P()).includes('11 رقم') && N().getAttribute('aria-invalid') === 'true' && P().getAttribute('aria-invalid') === 'true')` },
+                  { say: R`اسم صح ورقم ناقص: رسالة واحدة، والكلام مكانه`, run: R`const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; const N = () => $('#name'), P = () => $('#phone'), said = i => { const n = $('#' + (i.getAttribute('aria-describedby') || 'zz').split(' ')[0]); return n ? n.textContent.trim() : '' }, fill = async (a, b) => { put(N(), a); put(P(), b); await click('main form button') }; await fill('سلمى', '0100'); if (!await until(() => said(P()).includes('11 رقم'))) return false; return await until(() => N().value === 'سلمى' && P().value === '0100') && said(N()) === '' && N().getAttribute('aria-invalid') !== 'true'` },
+                  { say: R`القاعدة من السيرفر، مش مكتوبة في الصفحة`, run: R`const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; const N = () => $('#name'), P = () => $('#phone'), said = i => { const n = $('#' + (i.getAttribute('aria-describedby') || 'zz').split(' ')[0]); return n ? n.textContent.trim() : '' }, fill = async (a, b) => { put(N(), a); put(P(), b); await click('main form button') }; await remount(); exports('api').rules.name = v => v.length > 9 ? 'الاسم طويل' : ''; await fill('عبد الرحمن محمود', '01012345678'); return await until(() => said(N()) === 'الاسم طويل' && N().value === 'عبد الرحمن محمود')` },
+                  { say: R`صح: «اتفتح ملف»، والخانات والرسايل فضيت، والصفحة شغالة`, run: R`const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; const N = () => $('#name'), P = () => $('#phone'), said = i => { const n = $('#' + (i.getAttribute('aria-describedby') || 'zz').split(' ')[0]); return n ? n.textContent.trim() : '' }, fill = async (a, b) => { put(N(), a); put(P(), b); await click('main form button') }; await fill('', '01'); if (!await until(() => said(N()) === 'اكتب الاسم')) return false; await fill('منى', '01012345678'); return await until(() => $('main [role=status]')?.textContent.includes('اتفتح ملف منى') && N().value === '' && P().value === '' && said(N()) === '' && said(P()) === '')` }
+                ],
+                bad: [
+                  { why: "صلّح ترتيب الـ arguments بس", code: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, errors }
+  return { done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name} />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone} />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}` },
+                  { why: "الخطأ من غير اللي اتكتب", code: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, errors }
+  return { ...empty, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}` },
+                  { why: "النجاح من غير [[...empty]]: الصفحة بتقع بعد الحفظ", code: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, ...typed, errors }
+  return { done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}` },
+                  { why: "النجاح بيبني على القديم: الأخطاء فاضلة", code: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, ...typed, errors }
+  return { ...previous, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}` },
+                  { why: "الرسايل مش مربوطة بالخانات", code: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, ...typed, errors }
+  return { ...empty, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}` },
+                  { why: "الخطأ بيترمي", code: R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) throw new Error('بيانات غلط')
+  return { ...empty, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}` }
+                ],
+                also: [R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(_, formData) {
+  const typed = { name: formData.get('name'), phone: formData.get('phone') }
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, ...typed, errors }
+  return { ...empty, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}`,
+                  R`import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...previous, ...typed, errors, done: '' }
+  return { ...empty, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useActionState } from 'react'
+import { saveCard } from './api'
+
+const empty = { name: '', phone: '', errors: {}, done: '' }
+
+async function cardAction(previous, formData) {
+  const typed = Object.fromEntries(formData)
+  const { errors } = await saveCard(typed)
+  if (errors) return { ...empty, ...typed, errors }
+  return { ...empty, done: 'اتفتح ملف ' + typed.name }
+}
+
+export default function App() {
+  const [state, sendCard, isPending] = useActionState(cardAction, empty)
+
+  return (
+    <main>
+      <form action={sendCard}>
+        <p>
+          <label htmlFor="name">المريض </label>
+          <input id="name" name="name" defaultValue={state.name}
+            aria-invalid={!!state.errors.name} aria-describedby="name-error" />{' '}
+          <span id="name-error">{state.errors.name}</span>
+        </p>
+        <p>
+          <label htmlFor="phone">الموبايل </label>
+          <input id="phone" name="phone" defaultValue={state.phone}
+            aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
+          <span id="phone-error">{state.errors.phone}</span>
+        </p>
+        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <p role="status">{state.done}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const rules = {
+  name: value => (value.trim() ? '' : 'اكتب الاسم'),
+  phone: value => (/^01\d{9}$/.test(value) ? '' : '11 رقم، وأوله 01'),
+}
+
+export async function saveCard(card) {
+  await new Promise(done => setTimeout(done, 100))
+  const errors = {}
+  for (const field in rules) {
+    const error = rules[field](card[field])
+    if (error) errors[field] = error
+  }
+  return Object.keys(errors).length > 0 ? { errors } : {}
+}
+~~~
+
+الأعطال التلاتة:
+
+1. [[cardAction(formData)]]: أول argument هو الـ state القديمة، فـ [[Object.fromEntries]] مسكت الحاجة الغلط.
+2. الخطأ رجع من غير [[...typed]]: الـ reset رجّع الخانات لفاضي.
+3. النجاح رجع من غير [[errors]]: الرسمة وقعت على [[state.errors.name]]، **بعد** ما الملف اتفتح عند السيرفر.
+
+**الغلطة الشائعة:** تنسى خانة في فرع واحد. ابدأ كل فرع بـ [[...empty]].` },
+            { lvl: "تطبيق", t: R`**٣ دوسات زوّدوا فرد واحد:** كل دوسة بتقرا [[people]] القديمة، فالسيرفر بيستلم 0 و 0 و 0. خلّي كل دوسة تستنى اللي قبلها وتاخد نتيجتها، من غير ما تقفل الزرار. (من أقسام ٢ و ٣)`,
+              done: R`٣ دوسات سريعة: السيرفر استلم 0، 1، 2، والشاشة «3 أفراد»، و«بيحسب…» طول المدة.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { addPerson } from './api'
+
+export default function App() {
+  const [people, setPeople] = useState(0)
+  const [error, setError] = useState('')
+  const [isPending, setIsPending] = useState(false)
+
+  async function add() {
+    setIsPending(true)
+    const result = await addPerson(people)
+    setIsPending(false)
+    if (result.error) setError(result.error)
+    else setPeople(result.people)
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={add}>زوّد فرد</button>{' '}
+      <span id="people">{people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}`,
+                checks: [
+                  { say: R`٣ دوسات بسرعة: 3 أفراد`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { asked, limit } = exports('api'); asked.length = 0; const b = () => $('main button'), people = () => $('#people').textContent.trim(), busy = () => $('#busy').textContent.trim() !== '', err = () => $('main [role=alert]').textContent.trim(); for (let i = 0; i < 3; i++) await click(b()); for (let i = 0; i < 4; i++) await pass(420); return await until(() => people() === '3 أفراد' && !busy()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`السيرفر استلم 0 وبعدها 1 وبعدها 2`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { asked, limit } = exports('api'); asked.length = 0; const b = () => $('main button'), people = () => $('#people').textContent.trim(), busy = () => $('#busy').textContent.trim() !== '', err = () => $('main [role=alert]').textContent.trim(); for (let i = 0; i < 3; i++) await click(b()); for (let i = 0; i < 4; i++) await pass(420); return await until(() => asked.join() === '0,1,2') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«بيحسب…» من أول دوسة لآخر رد`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { asked, limit } = exports('api'); asked.length = 0; const b = () => $('main button'), people = () => $('#people').textContent.trim(), busy = () => $('#busy').textContent.trim() !== '', err = () => $('main [role=alert]').textContent.trim(); if (busy()) return false; await click(b()); await click(b()); if (!await until(busy)) return false; await pass(420); await wait(20); if (!busy()) return false; await pass(420); await pass(420); return await until(() => !busy()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`العدد الأقصى: رسالة السيرفر ظهرت، والعدد زي ما هو`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { asked, limit } = exports('api'); asked.length = 0; const b = () => $('main button'), people = () => $('#people').textContent.trim(), busy = () => $('#busy').textContent.trim() !== '', err = () => $('main [role=alert]').textContent.trim(); limit.max = 2; for (let i = 0; i < 3; i++) await click(b()); for (let i = 0; i < 4; i++) await pass(420); return await until(() => err().includes('2 بس') && people() === '2 أفراد') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "من غير startTransition: «بيحسب…» مبتظهرش", code: R`import { startTransition, useActionState } from 'react'
+import { addPerson } from './api'
+
+const first = { people: 0, error: '' }
+
+async function addAction(state) {
+  const result = await addPerson(state.people)
+  return result.error ? { ...state, error: result.error } : { people: result.people, error: '' }
+}
+
+export default function App() {
+  const [state, add, isPending] = useActionState(addAction, first)
+
+  return (
+    <main>
+      <button type="button" onClick={() => add()}>زوّد فرد</button>{' '}
+      <span id="people">{state.people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{state.error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}` },
+                  { why: "قفل الزرار: الدوسات بتضيع", code: R`import { startTransition, useActionState } from 'react'
+import { addPerson } from './api'
+
+const first = { people: 0, error: '' }
+
+async function addAction(state) {
+  const result = await addPerson(state.people)
+  return result.error ? { ...state, error: result.error } : { people: result.people, error: '' }
+}
+
+export default function App() {
+  const [state, add, isPending] = useActionState(addAction, first)
+
+  return (
+    <main>
+      <button type="button" disabled={isPending} onClick={() => startTransition(() => add())}>زوّد فرد</button>{' '}
+      <span id="people">{state.people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{state.error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}` },
+                  { why: "setPeople(p => p + 1): العدد 3، والسيرفر لسه استلم 0 و 0 و 0", code: R`import { useState } from 'react'
+import { addPerson } from './api'
+
+export default function App() {
+  const [people, setPeople] = useState(0)
+  const [error, setError] = useState('')
+  const [isPending, setIsPending] = useState(false)
+
+  async function add() {
+    setIsPending(true)
+    const result = await addPerson(people)
+    setIsPending(false)
+    if (result.error) setError(result.error)
+    else setPeople(p => p + 1)
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={add}>زوّد فرد</button>{' '}
+      <span id="people">{people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}` },
+                  { why: "الرسالة مع مسح العدد", code: R`import { startTransition, useActionState } from 'react'
+import { addPerson } from './api'
+
+const first = { people: 0, error: '' }
+
+async function addAction(state) {
+  const result = await addPerson(state.people)
+  return result.error ? { ...first, error: result.error } : { people: result.people, error: '' }
+}
+
+export default function App() {
+  const [state, add, isPending] = useActionState(addAction, first)
+
+  return (
+    <main>
+      <button type="button" onClick={() => startTransition(() => add())}>زوّد فرد</button>{' '}
+      <span id="people">{state.people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{state.error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}` },
+                  { why: "useTransition من غير طابور", code: R`import { startTransition, useState, useTransition } from 'react'
+import { addPerson } from './api'
+
+export default function App() {
+  const [people, setPeople] = useState(0)
+  const [error, setError] = useState('')
+  const [isPending, start] = useTransition()
+
+  function add() {
+    start(async () => {
+      const result = await addPerson(people)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setPeople(result.people)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={add}>زوّد فرد</button>{' '}
+      <span id="people">{people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}` }
+                ],
+                also: [R`import { startTransition, useActionState } from 'react'
+import { addPerson } from './api'
+
+const first = { people: 0, error: '' }
+
+async function addAction(state) {
+  const { people = state.people, error = '' } = await addPerson(state.people)
+  return { people, error }
+}
+
+export default function App() {
+  const [state, add, isPending] = useActionState(addAction, first)
+
+  return (
+    <main>
+      <button type="button" onClick={() => startTransition(() => add())}>زوّد فرد</button>{' '}
+      <span id="people">{state.people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{state.error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { startTransition, useActionState } from 'react'
+import { addPerson } from './api'
+
+const first = { people: 0, error: '' }
+
+async function addAction(state) {
+  const result = await addPerson(state.people)
+  return result.error ? { ...state, error: result.error } : { people: result.people, error: '' }
+}
+
+export default function App() {
+  const [state, add, isPending] = useActionState(addAction, first)
+
+  return (
+    <main>
+      <button type="button" onClick={() => startTransition(() => add())}>زوّد فرد</button>{' '}
+      <span id="people">{state.people} أفراد</span> <span id="busy">{isPending ? 'بيحسب…' : ''}</span>
+      <p role="alert">{state.error}</p>
+    </main>
+  )
+}
+//// api.js
+export const limit = { max: 4 }
+export const asked = []
+
+export async function addPerson(people) {
+  asked.push(people)
+  await new Promise(done => setTimeout(done, asked.length % 2 ? 400 : 100))
+  if (people >= limit.max) return { error: 'العربية فيها ' + limit.max + ' بس' }
+  return { people: people + 1 }
+}
+~~~
+
+- الدالة بتاخد [[state]] من React، مش من الرسمة. فالدوسة التانية معاها نتيجة الأولى حتى لو الشاشة لسه مترسمتش.
+- [[startTransition]] من [[onClick]]، وإلا [[isPending]] مبتتغيرش.
+- [[setPeople(p => p + 1)]] بيصلّح **الشاشة** بس: السيرفر لسه استلم 0 تلات مرات.
+- **الغلطة الشائعة:** [[disabled={isPending}]]. الأرقام اتظبطت، والمستخدم بقى يستنى بين كل دوسة والتانية.` },
+            { lvl: "تطبيق", t: R`**كريم وقّف التذكيرات كلها:** دوس على الأربعة ورا بعض. كريم ملوش رقم، والسيرفر بيرمي خطأ [[status]] بتاعه 422، فمنى وعمر موصلهمش حاجة. خلّي 422 رسالة في القايمة والباقي يكمّل. وأي خطأ تاني يروح للـ boundary. (من قسم ٤)`,
+              done: R`«اتبعت 3»، و«كريم: مفيش رقم موبايل» ظاهرة، ومنى وعمر وصلوا السيرفر.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  await sendReminder(name)
+  return { ...state, sent: state.sent + 1 }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}`,
+                checks: [
+                  { say: R`الأربعة وصلوا السيرفر بالترتيب، واتبعت 3`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { people, reached } = exports('api'); reached.length = 0; const hit = async n => click($$('main section button').find(x => x.textContent.includes(n))), sent = () => $('#sent')?.textContent || '', errs = () => $$('main ul[role=alert] li').map(x => x.textContent), all = async () => { for (const n of ['سلمى', 'كريم', 'منى', 'عمر']) await hit(n); for (let i = 0; i < 5; i++) await pass(110) }; await all(); return await until(() => reached.join() === 'سلمى,كريم,منى,عمر' && sent().includes('اتبعت 3') && !sent().includes('بيبعت')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`رسالة كريم ظاهرة في الآخر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { people, reached } = exports('api'); reached.length = 0; const hit = async n => click($$('main section button').find(x => x.textContent.includes(n))), sent = () => $('#sent')?.textContent || '', errs = () => $$('main ul[role=alert] li').map(x => x.textContent), all = async () => { for (const n of ['سلمى', 'كريم', 'منى', 'عمر']) await hit(n); for (let i = 0; i < 5; i++) await pass(110) }; await all(); return await until(() => errs().join() === 'كريم: مفيش رقم موبايل') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`اتنين فشلوا: الرسالتين موجودين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { people, reached } = exports('api'); reached.length = 0; const hit = async n => click($$('main section button').find(x => x.textContent.includes(n))), sent = () => $('#sent')?.textContent || '', errs = () => $$('main ul[role=alert] li').map(x => x.textContent), all = async () => { for (const n of ['سلمى', 'كريم', 'منى', 'عمر']) await hit(n); for (let i = 0; i < 5; i++) await pass(110) }; people['سلمى'] = { status: 422, message: 'سلمى: الرقم ناقص' }; await all(); return await until(() => errs().length === 2 && errs()[0].includes('سلمى') && errs()[1].includes('كريم') && sent().includes('اتبعت 2')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`خطأ مش متوقع: الـ boundary`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { people, reached } = exports('api'); reached.length = 0; const hit = async n => click($$('main section button').find(x => x.textContent.includes(n))), sent = () => $('#sent')?.textContent || '', errs = () => $$('main ul[role=alert] li').map(x => x.textContent), all = async () => { for (const n of ['سلمى', 'كريم', 'منى', 'عمر']) await hit(n); for (let i = 0; i < 5; i++) await pass(110) }; people['منى'] = { status: 500, message: 'السيرفر وقع' }; await hit('منى'); await pass(120); return await until(() => !!$('#broken')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "رسالة واحدة: كريم اتمسح", code: R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+
+async function remindAction(state, name) {
+  try {
+    await sendReminder(name)
+    return { errors: [], sent: state.sent + 1 }
+  } catch (reason) {
+    if (reason.status !== 422) throw reason
+    return { ...state, errors: [...state.errors, reason.message] }
+  }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}` },
+                  { why: "catch بيبلع كل حاجة", code: R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  try {
+    await sendReminder(name)
+    return { ...state, sent: state.sent + 1 }
+  } catch (reason) {
+    return { ...state, errors: [...state.errors, reason.message] }
+  }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}` },
+                  { why: "بيعدّ الفاشل كأنه اتبعت", code: R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  try {
+    await sendReminder(name)
+    return { ...state, sent: state.sent + 1 }
+  } catch (reason) {
+    if (reason.status !== 422) throw reason
+    return { sent: state.sent + 1, errors: [...state.errors, reason.message] }
+  }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}` },
+                  { why: "آخر خطأ بس", code: R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  try {
+    await sendReminder(name)
+    return { ...state, sent: state.sent + 1 }
+  } catch (reason) {
+    if (reason.status !== 422) throw reason
+    return { ...state, errors: [reason.message] }
+  }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}` },
+                  { why: "الخطأ اتبلع من غير رسالة", code: R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  try {
+    await sendReminder(name)
+    return { ...state, sent: state.sent + 1 }
+  } catch (reason) {
+    if (reason.status !== 422) throw reason
+    return state
+  }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}` }
+                ],
+                also: [R`import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  const failed = await sendReminder(name).then(() => null, reason => reason)
+  if (!failed) return { ...state, sent: state.sent + 1 }
+  if (failed.status === 422) return { ...state, errors: state.errors.concat(failed.message) }
+  throw failed
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { startTransition, useActionState } from 'react'
+import { Boundary } from './Boundary'
+import { sendReminder } from './api'
+
+const first = { sent: 0, errors: [] }
+
+async function remindAction(state, name) {
+  try {
+    await sendReminder(name)
+    return { ...state, sent: state.sent + 1 }
+  } catch (reason) {
+    if (reason.status !== 422) throw reason
+    return { ...state, errors: [...state.errors, reason.message] }
+  }
+}
+
+function Reminders() {
+  const [state, remind, isPending] = useActionState(remindAction, first)
+
+  return (
+    <section>
+      {['سلمى', 'كريم', 'منى', 'عمر'].map(name => (
+        <button type="button" key={name} onClick={() => startTransition(() => remind(name))}>{name}</button>
+      ))}
+      <p id="sent">اتبعت {state.sent} {isPending && '(بيبعت…)'}</p>
+      <ul role="alert">{state.errors.map(error => <li key={error}>{error}</li>)}</ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Boundary><Reminders /></Boundary></main>
+}
+//// api.js
+export const people = {
+  'سلمى': {},
+  'كريم': { status: 422, message: 'كريم: مفيش رقم موبايل' },
+  'منى': {},
+  'عمر': {},
+}
+export const reached = []
+
+export async function sendReminder(name) {
+  reached.push(name)
+  await new Promise(done => setTimeout(done, 100))
+  const { status, message } = people[name]
+  if (status) throw Object.assign(new Error(message), { status })
+}
+//// Boundary.jsx helper
+import { Component } from 'react'
+
+export class Boundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? <p id="broken" role="alert">التذكيرات وقعت</p> : this.props.children
+  }
+}
+~~~
+
+- [[throw]] بيلغي كل اللي في الطابور بعده. منى وعمر موصلوش السيرفر، ومفيش رسالة قالت كده.
+- الأخطاء بتتجمع في [[errors]]، لأن الشاشة بتترسم مرة واحدة في الآخر.
+- 422 متوقع. 500 مش متوقع، فـ [[throw reason]].
+- **الغلطة الشائعة:** [[error: '']] في فرع النجاح. منى نجحت بعد كريم، ومسحت رسالته.` },
+            { lvl: "تطبيق", t: R`**بيغيّر رأيه ٣ مرات:** السعر بيرد بعد نص ثانية. دوسة على «كشف» و«أشعة» و«تحليل» ورا بعض، والمستخدم بيستنى ثانية ونص. خلّيه يستنى آخر واحدة بس، والقديم يتلغي عند السيرفر. (من «للرجوع»)`,
+              done: R`٣ دوسات: السعر بعد نص ثانية من آخر واحدة، و [[stopped]] فيها «كشف» و«أشعة».`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { startTransition, useActionState } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, service) {
+  return await askPrice(service)
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+
+  function pick(service) {
+    startTransition(() => ask(service))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}`,
+                checks: [
+                  { say: R`دوسة واحدة: السعر بعد نص ثانية، ومفيش حاجة اتلغت`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { stopped } = exports('api'); stopped.length = 0; const b = $$('main button'), price = () => $('#price').textContent; await click(b[1]); if (!await until(() => price().includes('بيحسب'))) return false; await pass(520); return await until(() => price() === 'أشعة: 350') && stopped.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`٣ دوسات: سعر آخر واحدة بعد نص ثانية بس`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { stopped } = exports('api'); stopped.length = 0; const b = $$('main button'), price = () => $('#price').textContent; for (const x of b) await click(x); await pass(520); return await until(() => price() === 'تحليل: 120') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`القديمين اتلغوا عند السيرفر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { stopped } = exports('api'); stopped.length = 0; const b = $$('main button'), price = () => $('#price').textContent; for (const x of b) await click(x); await pass(520); return await until(() => stopped.join() === 'كشف,أشعة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`بعد ما خلصت: دوسة جديدة شغالة عادي`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { stopped } = exports('api'); stopped.length = 0; const b = $$('main button'), price = () => $('#price').textContent; await click(b[0]); await click(b[2]); await pass(520); if (!await until(() => price() === 'تحليل: 120')) return false; await click(b[0]); await pass(520); return await until(() => price() === 'كشف: 200') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "الإلغاء من غير catch: الـ boundary أو الصفحة بتقع", code: R`import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { service, signal }) {
+  return await askPrice(service, signal)
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+  const lastRef = useRef(null)
+
+  function pick(service) {
+    lastRef.current?.abort()
+    const control = new AbortController()
+    lastRef.current = control
+    startTransition(() => ask({ service, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "controller واحد للأبد: بعد أول إلغاء كله ملغي", code: R`import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { service, signal }) {
+  try {
+    return await askPrice(service, signal)
+  } catch (reason) {
+    if (signal.aborted) return old
+    throw reason
+  }
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+  const lastRef = useRef(new AbortController())
+
+  function pick(service) {
+    const control = lastRef.current
+    if (isPending) control.abort()
+    startTransition(() => ask({ service, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "الـ signal موصلتش للطلب", code: R`import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { service, signal }) {
+  try {
+    return await askPrice(service)
+  } catch (reason) {
+    if (signal.aborted) return old
+    throw reason
+  }
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+  const lastRef = useRef(null)
+
+  function pick(service) {
+    lastRef.current?.abort()
+    const control = new AbortController()
+    lastRef.current = control
+    startTransition(() => ask({ service, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيلغي الجديد مش القديم", code: R`import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { service, signal }) {
+  try {
+    return await askPrice(service, signal)
+  } catch (reason) {
+    if (signal.aborted) return old
+    throw reason
+  }
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+  const lastRef = useRef(null)
+
+  function pick(service) {
+    const control = new AbortController()
+    lastRef.current = control
+    if (isPending) lastRef.current.abort()
+    startTransition(() => ask({ service, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}` }
+                ],
+                also: [R`import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { service, signal }) {
+  try {
+    return await askPrice(service, signal)
+  } catch (reason) {
+    if (reason.name === 'AbortError') return old
+    throw reason
+  }
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+  const lastRef = useRef(null)
+
+  function pick(service) {
+    lastRef.current?.abort()
+    const control = new AbortController()
+    lastRef.current = control
+    startTransition(() => ask({ service, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { startTransition, useActionState, useRef } from 'react'
+import { askPrice } from './api'
+
+async function priceAction(old, { service, signal }) {
+  try {
+    return await askPrice(service, signal)
+  } catch (reason) {
+    if (signal.aborted) return old
+    throw reason
+  }
+}
+
+export default function App() {
+  const [price, ask, isPending] = useActionState(priceAction, 'اختار خدمة')
+  const lastRef = useRef(null)
+
+  function pick(service) {
+    lastRef.current?.abort()
+    const control = new AbortController()
+    lastRef.current = control
+    startTransition(() => ask({ service, signal: control.signal }))
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(service => (
+        <button type="button" key={service} onClick={() => pick(service)}>{service}</button>
+      ))}
+      <p id="price">{isPending ? 'بيحسب…' : price}</p>
+    </main>
+  )
+}
+//// api.js
+export const prices = { 'كشف': 200, 'أشعة': 350, 'تحليل': 120 }
+export const stopped = []
+
+export function askPrice(service, signal) {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => done(service + ': ' + prices[service]), 500)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      stopped.push(service)
+      fail(signal.reason)
+    })
+  })
+}
+~~~
+
+- [[abort()]] بيخلّي الطلب القديم يفشل فورًا، فالطابور بيمشي.
+- الفشل ده مقصود، فبنرجّع القديم: [[if (signal.aborted) return old]]. أي فشل تاني بيترمي.
+- [[AbortController]] بيتستخدم مرة واحدة، فكل دوسة ليها واحد جديد.
+- **الغلطة الشائعة:** تعمل كده على «احجز» أو «ادفع». الطلب وصل السيرفر واتنفذ، والإلغاء سكّت الرد بس.` },
+            { lvl: "سريع", t: R`**أنهي أداة؟** اختار لكل حالة: [[useState]]، أو [[useReducer]]، أو [[useTransition]]، أو [[useActionState]]. (من قسم ٥)
+
+1. فورم حجز، والسيرفر ممكن يرجّع خطأ على كل خانة.
+2. خطوات فورم: «التالي» و«السابق»، ومفيش سيرفر.
+3. زرار «انسخ الرابط» بيسجّل النسخ عند السيرفر، ومش محتاج يعرض نتيجة.
+4. «زوّد» و«نقّص» على عدد، وكل طلب مبني على رد اللي قبله.
+5. ٥ صور بتترفع مع بعض، وكل واحدة لوحدها.
+6. قايمة مفتوحة ولا مقفولة.`,
+              done: R`٦ إجابات، والخامسة معاها سبب.`,
+              sol: R`| | الأداة | ليه |
+|---|---|---|
+| 1 | [[useActionState]] | نتيجة الإرسال هي الـ state |
+| 2 | [[useReducer]] | قواعد انتقال من غير سيرفر |
+| 3 | [[useTransition]] | محتاج [[isPending]] بس |
+| 4 | [[useActionState]] | الطابور هو المطلوب هنا |
+| 5 | [[useTransition]] لكل صورة | الطابور هيرفعهم واحدة واحدة: ٥ صور × ثانيتين = ١٠ ثواني بدل ثانيتين |
+| 6 | [[useState]] | [[true]] و [[false]] |
+
+**الغلطة الشائعة:** 5 بـ [[useActionState]] واحدة. شغالة صح، وأبطأ ٥ مرات، ومحدش عارف ليه.` }
+          ],
+          sol: R`من غير [[...typed]]: الرسالة ظهرت، والاسم والرقم الاتنين اتمسحوا، لأن [[defaultValue]] بقت فاضية والـ reset رجّعلها. ومن غير [[...empty]] في النجاح: [[errors]] بقت [[undefined]]، والرسمة وقعت على [[errors.name]] بعد ما الحجز نجح فعلًا.`,
+          ref: [
+            { t: "react.dev: useActionState", url: "https://react.dev/reference/react/useActionState" }
+          ]
         }
       ]
     }
