@@ -351,8 +351,10 @@ export default function App() {
       <Dialog open={isAsking} onClose={handleClose} title={'نلغي حجز ' + asked.name + '؟'}>
         <p>ميعاد {asked.time} هيبقى متاح لحد تاني، ومش هترجّعه.</p>
         <div className="tools">
-          <button onClick={() => setIsAsking(false)}>سيبه</button>
-          <button className="danger" onClick={handleConfirm}>
+          <button type="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+          <button type="button" className="danger" onClick={handleConfirm}>
             الغي الحجز
           </button>
         </div>
@@ -490,6 +492,7 @@ npm test -- --run
 - **[[<Dialog>]] مرسوم دايمًا، و [[open]] بتفتحه:** لو كتبت [[{isAsking && <Dialog />}]]، العنصر بيتشال قبل ما المتصفح يرجّع المؤشر.
 - **[[asked]] لوحدها، و [[isAsking]] لوحدها:** بعد القفل [[asked]] لسه فيها الحجز، فالكلام مبيختفيش من الـ dialog وهو بيقفل. وبتقولنا هو اتلغى ولا لأ.
 - **[[if (!bookings.includes(asked))]]:** الحجز راح، وزراره راح معاه. من غير السطر ده المؤشر بيضيع، واللي على الكيبورد يبدأ الصفحة من أولها. و [[tabIndex={-1}]] بتخلي العنوان ياخد المؤشر بالكود بس.
+- **[[type="button"]] على زراير السؤال:** لو حد حط الـ [[<Dialog>]] جوه [[<form>]]، «سيبه» متبعتهاش.
 - **[[e.target === e.currentTarget]] في [[Dialog]]:** لو حطيت جواه dialog تاني، قفلته متقفلش الكبير (قسم ٤ في الدرس).
 - **«سيبه» الأول:** [[showModal]] بيحط المؤشر على أول زرار، فـ Enter بالغلط مبيلغيش.
 - **[[filter]] بالـ id:** دوبل كليك بيشيل نفس الحجز، مش اللي بعده.
@@ -986,7 +989,7 @@ body { margin: 0; background: #fff; }
 - **[[scrollIntoView]] في effect:** السطر الحالي ممكن يكون تحت، والقايمة ليها scroll.
 - **[[open(chosen)]] و [[open(0)]]:** فتحت بالدوسة أو بالسهم؟ بيبدأ من الدكتور المختار، فـ Enter بالغلط ميغيّرهوش. كتبت حرف؟ من أول القايمة.
 - **[[current]] مش [[active]]:** الـ [[options]] جاية من الأب، وممكن تقصر والقايمة مفتوحة. [[Math.min]] بيخلّي السطر الحالي موجود دايمًا.
-- **الاختيار إجباري:** تمسح الخانة وتخرج، الاسم بيرجع. عايزه اختياري؟ في [[close]]: لو [[typed === '']]، نادي [[onValueChange(null)]].
+- **الاختيار إجباري:** تمسح الخانة وتخرج، الاسم بيرجع. عايزه اختياري؟ في [[close]]: لو [[typed === '']]، نادي [[onValueChange(null)]]، ووسّع نوعها لـ [[Option | null]].
 - **[[simple]]:** بتوحّد أ إ آ، و ى ي، و ة ه، وتشيل التشكيل. من الناحيتين: الاسم والمكتوب.
 
 **امتى متستخدموش:** ٥ اختيارات؟ [[<select>]] أسرع، وشغال على الموبايل بشكل النظام.
@@ -7255,7 +7258,11 @@ export default function App() {
             { lvl: "سريع", t: R`**ماشي مع الكود ولا مع الـ DOM؟** ده الكود:
 
 ~~~jsx
-<form className="card" onSubmit={save} onClick={open}>
+<form
+  className="card"
+  onSubmit={save}
+  onClick={open}
+>
   {createPortal(
     <div id="box">
       <p>متأكد؟</p>
@@ -8090,8 +8097,8 @@ export function ToastProvider({ children }) {
                   { say: R`أول ما الصفحة تفتح: ولا رسالة`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); return items().length === 0 && $$('main .save').length === 2` },
                   { say: R`الرسالة بتظهر برّه الصندوق`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); return said() === 'اتحفظ ملف سلمى' && !main().contains(items()[0])` },
                   { say: R`وكل حفظ رسالة، بالترتيب`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await save(0); return said() === 'اتحفظ ملف سلمى / اتحفظ ملف كريم / اتحفظ ملف سلمى'` },
-                  { say: R`«تمام» بيشيل رسالته بس، حتى لو فيه واحدة زيها`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await save(0); await click(items()[0].querySelector('button')); const a = said(); await click(items()[0].querySelector('button')); return a === 'اتحفظ ملف كريم / اتحفظ ملف سلمى' && said() === 'اتحفظ ملف سلمى'` },
-                  { say: R`ورسالة جديدة بعد المسح شغالة`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await click(items()[0].querySelector('button')); await save(0); await click(items()[1].querySelector('button')); return said() === 'اتحفظ ملف كريم' && errors().length === 0` }
+                  { say: R`«تمام» بيشيل رسالته بس، حتى لو فيه واحدة زيها`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await save(0); if (items().length !== 3) return false; await click(items()[0].querySelector('button')); const a = said(); await click(items()[0].querySelector('button')); return a === 'اتحفظ ملف كريم / اتحفظ ملف سلمى' && said() === 'اتحفظ ملف سلمى'` },
+                  { say: R`ورسالة جديدة بعد المسح شغالة`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); if (items().length !== 2) return false; await click(items()[0].querySelector('button')); await save(0); await click(items()[1].querySelector('button')); return said() === 'اتحفظ ملف كريم' && errors().length === 0` }
                 ],
                 bad: [
                   { why: "من غير portal: جوه الصندوق ومقصوصة", code: R`import { ToastProvider, useToast } from './toast'
@@ -8607,7 +8614,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`modal من [[<div>]] شكله صح، واللي بيستخدم الكيبورد بيتوه ورا. كتابة الحبس والرجوع و Esc بإيدك كود كتير وبيتنسي منه حاجة. المتصفح كاتبه ومجرّبه.`,
-            how: R`[[showModal()]] بتحط الـ [[<dialog>]] في طبقة فوق الصفحة اسمها top layer، فمفيش [[overflow]] ولا [[z-index]] بيأثر عليه. الأب ماسك [[open]]، والـ effect بيترجمها لأمر: [[showModal()]] أو [[close()]]. وفي الاتجاه التاني المتصفح بيقفل لوحده مع Esc، وبيبعت [[close]]، فـ [[onClose]] ترجّع الـ state. الاتنين لازم يتفقوا.`,
+            how: R`[[showModal()]] بتحط الـ [[<dialog>]] في طبقة فوق الصفحة اسمها top layer، فمفيش [[overflow]] ولا [[z-index]] بيأثر عليه. الأب ماسك [[open]]، والـ effect بيترجمها لأمر: [[showModal()]] أو [[close()]]. وفي الاتجاه التاني المتصفح بيقفل لوحده مع Esc، وبيبعت [[close]]، فـ [[onClose]] ترجّع الـ state. الاتنين لازم يتفقوا، وإلا الزرار اللي بيفتحه يبطّل يفتح.`,
             when: R`سؤال لازم رد قبل ما يكمل، أو فورم فوق الصفحة. رسالة «اتحفظ» مش modal: متوقفش حد عشانها. وقايمة أو tooltip: [[popover]].`,
             mistakes: R`تنسى [[onClose]] فالـ state تفضل [[true]] بعد Esc (قسم ٢). [[{open && <Dialog />}]] فالمؤشر ميرجعش (قسم ١). تمنع Esc بـ [[preventDefault()]] وتفتكر إنه مقفول (قسم ٣). dialog جوه dialog، وقفلة الصغير تقفل الكبير (قسم ٤).`
           },
@@ -11916,9 +11923,9 @@ export class ErrorBoundary extends Component {
 }`,
                 checks: [
                   { say: R`أول وقعة: زرار وعليه 3`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; return num() === 3` },
-                  { say: R`كل محاولة بتنقّص واحدة`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; await click(btn()); const a = num(); await click(btn()); return a === 2 && num() === 1` },
+                  { say: R`كل محاولة بتنقّص واحدة`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; if (!btn()) return false; await click(btn()); const a = num(); await click(btn()); return a === 2 && num() === 1` },
                   { say: R`بعد التالتة: الدعم، من غير زرار`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; for (let i = 0; i < 3 && btn(); i++) await click(btn()); return !btn() && al().includes('الدعم')` },
-                  { say: R`البيانات وصلت: المحاولة بتنجح`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; await click(btn()); await click('#fix'); const a = !!btn(); await click(btn()); return a && $('main').textContent.includes('4 - 7 - 5') && al() === ''` }
+                  { say: R`البيانات وصلت: المحاولة بتنجح`, run: R`const btn = () => $('[role=alert] button'), al = () => $('[role=alert]')?.textContent || '', num = () => +(btn()?.textContent.match(/\d+/) || [NaN])[0]; if (!btn()) return false; await click(btn()); await click('#fix'); const a = !!btn(); await click(btn()); return a && $('main').textContent.includes('4 - 7 - 5') && al() === ''` }
                 ],
                 bad: [
                   { why: "العدّاد في متغير برّه: كل الـ boundaries بيشاركوا فيه", code: R`import { useState } from 'react'
@@ -13934,14 +13941,12 @@ export default function App() {
 
 ## ١. إيه اللي بيشتغل؟
 
-حطينا كل واحدة من دول جوه [[__html]]، في Chrome 159:
+حطينا كل واحدة من دول جوه [[__html]]، في Chrome 159. اشتغلت؟
 
-| اللي جوه الـ HTML | اشتغل؟ |
-|---|---|
-| [[<script>…</script>]] | لأ. المتصفح مبيشغّلش scripts جاية من [[innerHTML]] |
-| [[<img src="" onerror="…">]] | أيوه، من غير ما حد يلمس حاجة |
-| [[<a href="javascript:…">]] | أيوه، مع الدوسة |
-| [[<iframe srcdoc="<script>…">]] | أيوه |
+- [[<script>…</script>]]: لأ. المتصفح مبيشغّلش scripts جاية من [[innerHTML]].
+- [[<img src="" onerror="…">]]: أيوه، من غير ما حد يلمس حاجة.
+- [[<a href="javascript:…">]]: أيوه، مع الدوسة.
+- [[<iframe srcdoc="<script>…">]]: أيوه، لوحده.
 
 يعني اللي بيشيل [[<script>]] بـ [[replace]] شال الوحيدة اللي مكانتش بتشتغل. فيه عشرات الطرق غير دول، ومحدش بيعدّهم بإيده.
 
