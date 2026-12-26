@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !/(app|look)\.js$/.test(f)); // these two need the page
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !/(app|look|people)\.js$/.test(f)); // these need the page
 // afterEvaluate: the promises of runJsCheck settle inside runInContext, so its timeout also stops a test that never ends
 const ctx = vm.createContext({ console }, { microtaskMode: 'afterEvaluate' });
 const tabOrigin = {};
@@ -31,7 +31,7 @@ for (const f of files) {
 // It used to be found only in GitHub Actions, after the push
 for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')))
   if (/<\/script/i.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))) { console.error('✗ js/' + f + ': فيه </script> جوه الكود، هيكسر الملف الواحد: اكتبها <\\/script>'); process.exit(1); }
-for (const f of ['js/app.js', 'js/look.js']) {
+for (const f of ["js/app.js", "js/look.js", "js/people.js"]) {
   try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
