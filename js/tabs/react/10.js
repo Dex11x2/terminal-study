@@ -1135,7 +1135,7 @@ function useTabs(part) {
 
 function Tab({ value, children }) {
   const { active } = useTabs('Tab')
-  return <button role="tab" aria-selected={active === value}>{children}</button>
+  return <button type="button" role="tab" aria-selected={active === value}>{children}</button>
 }
 
 export default function App() {
@@ -6974,44 +6974,37 @@ export default function App() {
         {
           cmd: "createPortal",
           title: "ارسم modal أو tooltip برا مكانه في الـ DOM",
-          learn: R`تطلّع modal من كارت بيقصّه، وتعرف ليه الضغطة جواه لسه بتوصل للكارت. وبعدها تعمله بـ [[<dialog>]]، فالـ focus و Esc يشتغلوا من غير كودك.`,
-          out: R`component اسمه [[Dialog]] بـ [[open]] و [[onClose]]: بيحبس الكيبورد، وبيرجّع المؤشر للزرار اللي فتحه.`,
-          pre: [{ to: "react/انتشار الـ events", why: R`الضغطة بتطلع من الابن للأب` }, { to: "react/DOM refs", why: R`[[showModal()]] بتتنادى على عنصر` }, { to: "react/useEffect", why: R`الـ [[open]] بيتزامن مع المتصفح` }],
-          desc: R`[[createPortal(jsx, node)]] بترسم الـ JSX جوه عنصر تاني في الصفحة، زي [[document.body]]. المكان في الـ DOM بس هو اللي بيتغيّر: الـ context والـ events لسه ماشيين على شجرة React. وللـ modal نفسه، [[<dialog>]] بتاع المتصفح بيعمل أكتر.`,
-          example: R`import { useEffect, useRef, useState } from 'react'
+          learn: R`تطلّع عنصر من كارت بيقصّه، أو تحطه في header مكتوب في ملف تاني، والـ state تفضل مكانها. وتعرف ليه الضغطة جواه لسه بتوصل للكارت.`,
+          out: R`رسايل «اتحفظ» بتطلع فوق الصفحة من أي component، وزرار بيظهر في الـ header والـ state بتاعته في الصفحة.`,
+          pre: [{ to: "react/انتشار الـ events", why: R`الضغطة بتطلع من الابن للأب` }, { to: "react/DOM refs", why: R`[[ref]] ممكن تبقى دالة بتاخد العنصر` }],
+          desc: R`[[createPortal(jsx, node)]] بترسم الـ JSX جوه عنصر تاني في الصفحة، زي [[document.body]]. المكان في الـ DOM بس هو اللي بيتغيّر: الـ state والـ context والـ events لسه ماشيين على شجرة React، كأنه متحركش من مكانه في الكود.`,
+          example: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
 
-function Dialog({ open, onClose, label, children }) {
-  const ref = useRef(null)
-
-  useEffect(() => {
-    if (open) ref.current.showModal()
-    else ref.current.close()
-  }, [open])
-
-  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
-}
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, padding: 8, border: '2px solid', background: 'Canvas' }
 
 export default function App() {
-  const [asking, setAsking] = useState(false)
+  const [saved, setSaved] = useState(false)
 
   return (
-    <main>
-      <button onClick={() => setAsking(true)}>الغي الحجز</button>
-      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد الإلغاء">
-        <p>نلغي حجز سلمى؟</p>
-        <button onClick={() => setAsking(false)}>ارجع</button>
-        <button onClick={() => setAsking(false)}>الغي</button>
-      </Dialog>
+    <main style={{ height: 60, overflow: 'hidden', transform: 'translateY(2px)' }}>
+      <button onClick={() => setSaved(true)}>احفظ ملف سلمى</button>
+      {saved && createPortal(
+        <div style={corner}>
+          اتحفظ <button onClick={() => setSaved(false)}>تمام</button>
+        </div>,
+        document.body,
+      )}
     </main>
   )
 }`,
-          try: R`افتحها ودوس [[Esc]]، وبعدها افتحها تاني. وبعدين شيل [[onClose={onClose}]] من الـ [[<dialog>]] وكرّر نفس الخطوتين. توقّع الأول.`,
+          try: R`احفظ وشوف الرسالة فين. وبعدها بدّل [[document.body]] بـ [[document.querySelector('main')]] وشغّل تاني: توقّع هتظهر فين، وليه.`,
           flag: "script",
           deep: {
-            why: R`الـ modal تبع الزرار اللي فتحه: نفس البيانات ونفس الـ state. وفي الشاشة لازم يبقى فوق الكل. الـ portal بيفصل المكانين، و [[<dialog>]] بيحط العنصر في طبقة فوق الصفحة كلها.`,
-            how: R`[[createPortal]] بتخلّي React تحط العناصر جوه [[node]]، وبتفضل فاكرة مين أبوهم في الكود، فالضغطة والـ context ماشيين مع الأب ده. و [[showModal()]] حاجة تانية، من المتصفح: بتحط الـ [[<dialog>]] في طبقة فوق الصفحة، وتوقف اللي وراه، وتحبس الكيبورد، وتسمع Esc، ولما يتقفل المؤشر بيرجع للي فتحه.`,
-            when: R`تأكيد أو فورم فوق الصفحة: [[<dialog>]]. و portal لما المكان نفسه برّه React: عنصر في صفحة عاملها سيرفر، أو جوه خريطة.`,
-            mistakes: R`modal من [[<div>]] من غير إدارة focus (قسم ٣). تنسى [[onClose]] فالـ state تفضل [[true]] بعد Esc (قسم ٤). [[{open && <Dialog />}]] فالمؤشر ميرجعش (قسم ٤). تستغرب إن الضغطة وصلت للأب (قسم ٢).`
+            why: R`الرسالة تبع الزرار اللي طلّعها: نفس البيانات ونفس الـ state. وفي الشاشة لازم تبقى برّه الصندوق اللي بيقص. الـ portal بيفصل المكانين.`,
+            how: R`[[createPortal]] بتخلّي React تحط العناصر جوه [[node]]، وبتفضل فاكرة مين أبوهم في الكود. فاللي React بتعمله ماشي مع الأب ده: الضغطة، والـ context، والشيل لما الأب يخرج. واللي المتصفح بيعمله ماشي مع المكان الجديد: الـ CSS، وترتيب زرار Tab، والفورم اللي العنصر جواه.`,
+            when: R`لما المكان مش بتاع الـ component: عنصر في صفحة عاملها سيرفر، أو header في ملف تاني، أو رسايل فوق الصفحة كلها، أو جوه خريطة. للـ modal نفسه: [[<dialog>]]، الدرس الجاي.`,
+            mistakes: R`تستغرب إن الضغطة وصلت للأب (قسم ٢). تبعت عنصر لسه متعملش: [[null]] (قسم ١ و ٣). تمسك المكان بـ [[useRef]]، فالمحتوى ميظهرش غير بعد رسمة تانية (قسم ٣). تعمل بيه modal وتنسى الكيبورد (قسم ٤).`
           },
           teach: R`## المشكلة: الـ modal اتقص
 
@@ -7100,19 +7093,1503 @@ export default function App() {
 
 طلّع الـ modal من الكارت: حط [[{open && …}]] بعد الـ [[</div>]]. ولو مش هينفع، وقّفها عنده: [[<div style={modal} onClick={e => e.stopPropagation()}>]].
 
-نفس القاعدة بتخدمك: الـ context بيوصل جوه الـ portal من غير ما تعمل حاجة.
+### مين ماشي مع مين؟
+
+| الحاجة | ماشية مع |
+|---|---|
+| [[onClick]] وباقي الـ events، والـ context، والـ state | مكانه في الكود: لسه ابن الكارت |
+| CSS زي [[.card p]] | مكانه في الـ DOM: مش جوه [[.card]]، فمبياخدش اللون |
+| زرار Tab | مكانه في الـ DOM: بييجي بعد كل اللي في الصفحة |
+| زرار submit | مكانه في الـ DOM: مبيبعتش الفورم اللي حواليه في الكود |
+
+القاعدة: اللي React بتعمله ماشي مع الكود، واللي المتصفح بيعمله ماشي مع الـ DOM.
 
 ---
 
-## ٣. باين فوق، بس الكيبورد ورا
+## ٣. المكان في component تاني: امسكه بـ state
 
-الـ portal بينقل عناصر وبس. جرّب الـ modal اللي فوق بالكيبورد، وبعده [[<dialog>]] اللي تحت. ده اللي حصل عندنا في Chrome:
+الـ header عند [[App]]، وزرار «اطبع» والعدّاد بتوعه جوه [[Patient]]:
+
+~~~react 190 App.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Patient({ name, slot }) {
+  const [printed, setPrinted] = useState(0)
+
+  return (
+    <section>
+      <h3>{name}</h3>
+      <p>اتطبع {printed} مرة</p>
+      {slot && createPortal(<button onClick={() => setPrinted(printed + 1)}>اطبع</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [slot, setSlot] = useState(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>عيادة النخيل <span ref={setSlot} /></header>
+      <Patient name="سلمى حسن" slot={slot} />
+    </main>
+  )
+}
+~~~
+
+الزرار فوق، والعدّاد تحت، ومفيش state اتنقلت لـ [[App]].
+
+ليه [[useState]] مش [[useRef]]؟ في أول رسمة الـ [[<span>]] لسه متعملش، فالمكان [[null]] في الحالتين. [[ref={setSlot}]] بتنادي [[setSlot]] بالعنصر أول ما يتعمل، فـ React بترسم تاني، والزرار يظهر. الـ ref العادية بتتملي من غير ما حد يعرف، والزرار يستنى أي رسمة تانية.
+
+و [[slot && …]] عشان أول رسمة دي.
+
+---
+
+## ٤. يبقى portal إمتى؟
+
+- المكان مش بتاع React: صفحة عاملها سيرفر وفيها [[<div id="cart-count">]]، أو فقاعة جوه خريطة.
+- المكان في component تاني: header أو شريط جانبي، زي قسم ٣.
+- رسايل فوق الصفحة كلها، من أي component.
+- مكتبة tooltips أو toasts بتعمل كده لوحدها. هتشوفه في Elements، ودلوقتي عارف ليه.
+
+ومش portal:
+
+- **modal بيسأل المستخدم**: الـ portal نقل الشكل بس. المؤشر لسه ورا، و [[Esc]] مبيعملش حاجة. [[<dialog>]] بيعمل الاتنين، ومن غير portal. الدرس الجاي.
+- **قايمة أو tooltip بتاعك**: خاصية [[popover]] في HTML بتطلّعهم فوق أي قص، وبيتقفلوا بدوسة برّه.
+
+---
+
+## الخلاصة
+
+- portal: مكان تاني في الـ DOM، ونفس المكان في الكود.
+- React ماشية مع الكود: الـ context والـ events. والمتصفح مع الـ DOM: الـ CSS و Tab والفورم.
+- المكان لازم يبقى موجود. في component تاني: [[ref={setSlot}]] مع [[useState]].
+
+---
+
+## للرجوع
+
+### في الاختبار
+
+[[container]] بتاع [[render]] مفيهوش اللي في الـ portal. [[screen]] بتدوّر في الـ [[<body>]] كله، فبتلاقيه. وبعد كل اختبار، [[cleanup]] بتشيله مع الـ component.
+
+### فورم فوق فورم
+
+[[<form>]] جوه [[<form>]] ممنوعة في HTML، والـ portal بيحلها في الـ DOM. بس الـ [[onSubmit]] بتاعة الجوّانية بتوصل للبرّانية في React. وقّفها في الجوّانية: [[e.stopPropagation()]].
+
+### السيرفر
+
+[[createPortal(…, document.body)]] في أول رسمة هناك بتقع بـ [[document is not defined]]. مع [[{open && createPortal(…)}]] و [[open]] بتبدأ [[false]] مبتوصلهاش.`,
+          lines: [
+            R`الـ state اللي بتقول الرسالة ظاهرة ولا لأ.`,
+            R`الـ portal من [[react-dom]]، مش من [[react]].`,
+            R`شكل الرسالة: ثابتة في ركن الشاشة.`,
+            R`الشاشة اللي فيها الزرار والرسالة.`,
+            R`لسه محدش حفظ حاجة، فبتبدأ [[false]].`,
+            R`من هنا شكل الصفحة.`,
+            R`صندوق بيقص أي حاجة تطلع برّه الـ 60.`,
+            R`الدوسة بتظهر الرسالة، من نفس الـ component.`,
+            R`[[saved]] بقت [[true]]؟ ارسم اللي جوه في مكان تاني.`,
+            R`أول argument: الـ JSX اللي هيتعرض.`,
+            R`زرار جوه الرسالة بيغيّر نفس الـ state.`,
+            R`قفلة الرسالة، وهنا بينتهي أول argument.`,
+            R`التاني: المكان في الصفحة. آخر الـ [[<body>]].`,
+            R`قفلة القوس بتاع [[createPortal]].`,
+            R`قفلة [[<main>]]، وهنا بينتهي اللي على الشاشة.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**ماشي مع الكود ولا مع الـ DOM؟** ده الكود:
+
+~~~jsx
+<form className="card" onSubmit={save} onClick={open}>
+  {createPortal(<div id="box"><p>متأكد؟</p><button>احفظ</button></div>, document.body)}
+</form>
+~~~
+
+قول بيحصل إيه: (من قسم ٢)
+
+1. دوسة على «متأكد؟»: [[open]] بتتنادى؟
+2. CSS فيها [[.card p { color: red }]]: «متأكد؟» لونها أحمر؟
+3. دوسة على «احفظ»: [[save]] بتتنادى؟
+4. [[useContext]] جوه الـ [[<div id="box">]]، والـ provider حوالين الـ [[<form>]]: بيوصل؟
+5. الـ [[<form>]] كلها خرجت من الشاشة: [[#box]] بيفضل في الـ [[<body>]]؟`,
+              done: R`٥ إجابات. واتنين منهم المتصفح هو اللي بيقرر.`,
+              sol: R`| | النتيجة | ليه |
+|---|---|---|
+| 1 | أيوه | الـ events بتاعة React بتطلع في الكود |
+| 2 | لأ | الـ CSS بيبص على الـ DOM، و [[<p>]] مش جوه [[.card]] |
+| 3 | لأ | الزرار مش جوه الفورم في الـ DOM، فالمتصفح مبيبعتهاش |
+| 4 | أيوه | الـ context ماشي مع الكود |
+| 5 | لأ | React بتشيل اللي رسمته، في أي مكان كان |
+
+**الغلطة الشائعة:** ٣. الزرار باين جوه الـ [[<form>]] في ملفك، والدوسة مبتعملش حاجة، ومفيش خطأ. حط الـ [[<form>]] نفسها جوه الـ portal، أو اديه [[form="id"]].` },
+            { lvl: "تطبيق", t: R`**بيمسح الموبايل، والملف بيتفتح.** الكارت كله بيتداس عشان يفتح ملف المريض. وكل دوسة في التأكيد بتتحسب فتح، مع إنه في [[<body>]]. (من قسم ٢)`,
+              done: R`امسح الموبايل وأكّد: «0 مرة». ودوس على الاسم: «1 مرة».`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={() => setAsking(true)}>امسح الموبايل</button>
+        {asking && createPortal(
+          <div role="dialog" aria-label="تأكيد" style={modal}>
+            <p>متأكد؟</p>
+            <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
+            <button id="no" onClick={() => setAsking(false)}>ارجع</button>
+          </div>,
+          document.body,
+        )}
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الدوسة على الكارت بتفتح الملف`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('main article h3'); return n() === 1` },
+                  { say: R`«امسح الموبايل» بيسأل ومبيفتحش الملف`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); const a = !dlg(); await click('#ask'); return a && !!dlg() && n() === 0` },
+                  { say: R`التأكيد بيمسح ومبيفتحش الملف`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('#ask'); await click('#yes'); return n() === 0 && !dlg() && $('main').textContent.includes('من غير موبايل')` },
+                  { say: R`ولا «ارجع»، ولا الكلام اللي جواه`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('#ask'); await click(dlg().querySelector('p')); const a = n(); await click('#no'); return a === 0 && n() === 0 && !dlg() && $('main').textContent.includes('0100')` },
+                  { say: R`وبعدها الكارت لسه بيفتح`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('#ask'); await click('#no'); await click('main article h3'); return n() === 1` }
+                ],
+                bad: [
+                  { why: "التأكيد طلع برّه، والزرار نفسه لسه بيفتح", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={() => setAsking(true)}>امسح الموبايل</button>
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      {asking && createPortal(
+        <div role="dialog" aria-label="تأكيد" style={modal}>
+          <p>متأكد؟</p>
+          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
+          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
+        </div>,
+        document.body,
+      )}
+    </main>
+  )
+}` },
+                  { why: "زراير التأكيد بس: الكلام اللي جواه لسه بيفتح", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
+        {asking && createPortal(
+          <div role="dialog" aria-label="تأكيد" style={modal}>
+            <p>متأكد؟</p>
+            <button id="yes" onClick={e => { e.stopPropagation(); setPhone(false); setAsking(false) }}>امسح</button>{' '}
+            <button id="no" onClick={e => { e.stopPropagation(); setAsking(false) }}>ارجع</button>
+          </div>,
+          document.body,
+        )}
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+    </main>
+  )
+}` },
+                  { why: "الكارت مبقاش بيفتح خالص", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      {asking && createPortal(
+        <div role="dialog" aria-label="تأكيد" style={modal}>
+          <p>متأكد؟</p>
+          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
+          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
+        </div>,
+        document.body,
+      )}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
+        {asking && createPortal(
+          <div role="dialog" aria-label="تأكيد" style={modal} onClick={e => e.stopPropagation()}>
+            <p>متأكد؟</p>
+            <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
+            <button id="no" onClick={() => setAsking(false)}>ارجع</button>
+          </div>,
+          document.body,
+        )}
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article onClick={e => { if (!e.target.closest('button')) setVisits(visits + 1) }} style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={() => setAsking(true)}>امسح الموبايل</button>
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      {asking && createPortal(
+        <div role="dialog" aria-label="تأكيد" style={modal}>
+          <p>متأكد؟</p>
+          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
+          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
+        </div>,
+        document.body,
+      )}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 260 الحل App.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [visits, setVisits] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [phone, setPhone] = useState(true)
+
+  return (
+    <main>
+      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
+        <h3>سلمى حسن</h3>
+        {phone ? '0100' : 'من غير موبايل'}{' '}
+        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
+      </article>
+      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      {asking && createPortal(
+        <div role="dialog" aria-label="تأكيد" style={modal}>
+          <p>متأكد؟</p>
+          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
+          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
+        </div>,
+        document.body,
+      )}
+    </main>
+  )
+}
+~~~
+
+- [[createPortal]] طلع من الـ [[<article>]] في الـ JSX، فبقى ابن [[<main>]] عند React.
+- الزرار جوه الكارت فعلًا، فمحتاج [[stopPropagation]] مهما عملت في التأكيد.
+- **الغلطة الشائعة:** [[stopPropagation]] على كل زرار في التأكيد. الدوسة على الكلام أو الهامش بتعدّي، وبكرة زرار جديد ينساها.` },
+            { lvl: "تطبيق", t: R`**العدد في header مش بتاعك.** الـ header كاتبه السيرفر، و [[<span id="cart-count">]] فاضي. الكود بيكتب فيه بإيده، و «فضّي» مبتشيلش الرقم. خلّي React هي اللي ترسم جواه: [[<b>]] فيها «2 في السلة»، ولما السلة تفضى ميبقاش فيه حاجة. (من قسم ١ و ٤)`,
+              done: R`زوّد مرتين: «2 في السلة» فوق. فضّي: المكان فاضي. والـ header زي ما هو.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { cartCount } from './server-page'
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  useEffect(() => {
+    if (items > 0) cartCount.textContent = items
+  }, [items])
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')`,
+                checks: [
+                  { say: R`العدد بيظهر في الـ header`, run: R`const c = () => document.querySelector('#cart-count'); if (c().textContent.trim()) return false; await click('#add'); await click('#add'); return !!c().querySelector('b') && c().querySelector('b').textContent.replace(/\s+/g, ' ').trim() === '2 في السلة'` },
+                  { say: R`«فضّي» بتشيله`, run: R`const c = () => document.querySelector('#cart-count'); await click('#add'); const a = !!c().querySelector('b'); await click('#clear'); return a && c().childNodes.length === 0` },
+                  { say: R`ويرجع تاني من 1`, run: R`const c = () => document.querySelector('#cart-count'); await click('#add'); await click('#clear'); await click('#add'); return c().textContent.includes('1 في السلة') && c().querySelectorAll('b').length === 1` },
+                  { say: R`الـ header زي ما السيرفر كتبه`, run: R`const c = () => document.querySelector('#cart-count'); await click('#add'); return $$('header').length === 1 && $('header').textContent.startsWith('معمل الواحة') && errors().length === 0` },
+                  { say: R`React هي اللي بترسم`, run: R`return !/innerHTML *=|textContent *=|innerText *=|append\(|createElement\(/.test(src.split('server-page.js')[0])` },
+                  { say: R`تطبيق React واحد: من غير [[createRoot]] تاني`, run: R`return !/createRoot/.test(src.split('server-page.js')[0])` }
+                ],
+                bad: [
+                  { why: "[[createRoot]] تاني جوه الـ header", code: R`import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { cartCount } from './server-page'
+
+let root = null
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  useEffect(() => {
+    root ??= createRoot(cartCount)
+    root.render(items > 0 ? <b>{items} في السلة</b> : null)
+  }, [items])
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')` },
+                  { why: "لسه بالإيد، بس بيفضّي", code: R`import { useEffect, useState } from 'react'
+import { cartCount } from './server-page'
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  useEffect(() => {
+    cartCount.innerHTML = items > 0 ? '<b>' + items + ' في السلة</b>' : ''
+  }, [items])
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')` },
+                  { why: "بيكتب صفر بدل ما يشيل", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { cartCount } from './server-page'
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+      {createPortal(<b>{items} في السلة</b>, cartCount)}
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')` },
+                  { why: "في [[<body>]] مش في مكانه", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { cartCount } from './server-page'
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+      {items > 0 && createPortal(<b>{items} في السلة</b>, document.body)}
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')` }
+                ],
+                also: [R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { cartCount } from './server-page'
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+      {createPortal(items ? <b>{items} في السلة</b> : null, cartCount)}
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')`,
+                  R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import './server-page'
+
+function CartCount({ items }) {
+  if (items === 0) return null
+  return createPortal(<b>{items} في السلة</b>, document.getElementById('cart-count'))
+}
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+      <CartCount items={items} />
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { cartCount } from './server-page'
+
+export default function App() {
+  const [items, setItems] = useState(0)
+
+  return (
+    <main>
+      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
+      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+      {items > 0 && createPortal(<b>{items} في السلة</b>, cartCount)}
+    </main>
+  )
+}
+//// server-page.js
+// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
+document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+
+export const cartCount = document.querySelector('#cart-count')
+~~~
+
+- الـ state في [[App]]، والرسم فوق. مفيش effect، ومفيش «افتكر تفضّيه».
+- المكان لازم يبقى موجود قبل أول رسمة. [[getElementById]] على اسم غلط بيرجّع [[null]]، والرسالة [[Target container is not a DOM element.]]
+- **الغلطة الشائعة:** [[createRoot]] تاني على الـ [[<span>]]. هيشتغل، بس بقى تطبيق لوحده: ولا state مشتركة، ولا context.` },
+            { lvl: "تطبيق", t: R`**«نادي» مبيظهرش غير بعد أول دوسة على أي حاجة.** كل صفحة بتحط زرارها في الـ header، والمكان متمسك بـ [[useRef]]. خلّيه يظهر من أول ما الشاشة تفتح. (من قسم ٣)`,
+              done: R`افتح: «نادي» فوق. دوسه: العدد 1. روح «الفواتير»: مكانه «ابعت» وبس.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {slot && createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {slot && createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const slotRef = useRef(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={slotRef} />
+      </header>
+      {page === 'queue' ? <Queue slot={slotRef.current} /> : <Bills slot={slotRef.current} />}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«نادي» في الـ header من أول رسمة`, run: R`const tools = () => $$('#tools button').map(b => b.textContent.trim()).join(), press = () => click('#tools button'); return tools() === 'نادي'` },
+                  { say: R`والدوسة عليه بتغيّر العدد اللي في الصفحة`, run: R`const tools = () => $$('#tools button').map(b => b.textContent.trim()).join(), press = () => click('#tools button'); await press(); await press(); return text('main output').trim() === '2'` },
+                  { say: R`صفحة الفواتير: زرارها هي بس`, run: R`const tools = () => $$('#tools button').map(b => b.textContent.trim()).join(), press = () => click('#tools button'); await click('#bills'); const a = tools(); await press(); return a === 'ابعت' && text('main section').includes('اتبعتت') && !text('main section').includes('لسه')` },
+                  { say: R`وترجع: «نادي» تاني، من غير تكرار`, run: R`const tools = () => $$('#tools button').map(b => b.textContent.trim()).join(), press = () => click('#tools button'); await click('#bills'); await click('#queue'); await click('#bills'); await click('#queue'); return tools() === 'نادي' && errors().length === 0` }
+                ],
+                bad: [
+                  { why: "بيدوّر على المكان وقت الرسم: لسه متعملش", code: R`import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {slot && createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {slot && createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const slotRef = useRef(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={slotRef} />
+      </header>
+      {page === 'queue' ? <Queue slot={document.getElementById('tools')} /> : <Bills slot={document.getElementById('tools')} />}
+    </main>
+  )
+}` },
+                  { why: "شال السؤال على الـ [[null]]: خطأ من أول رسمة", code: R`import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const slotRef = useRef(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={slotRef} />
+      </header>
+      {page === 'queue' ? <Queue slot={slotRef.current} /> : <Bills slot={slotRef.current} />}
+    </main>
+  )
+}` },
+                  { why: "في الـ [[<body>]] بدل الـ header", code: R`import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {slot && createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {slot && createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const slotRef = useRef(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={slotRef} />
+      </header>
+      {page === 'queue' ? <Queue slot={document.body} /> : <Bills slot={document.body} />}
+    </main>
+  )
+}` },
+                  { why: "الزراير جوه الصفحة نفسها", code: R`import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {(<button onClick={() => setCalled(called + 1)}>نادي</button>)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {(<button onClick={() => setSent(true)}>ابعت</button>)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const slotRef = useRef(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={slotRef} />
+      </header>
+      {page === 'queue' ? <Queue slot={slotRef.current} /> : <Bills slot={slotRef.current} />}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {slot && createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {slot && createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const [toolsBox, setToolsBox] = useState()
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={el => setToolsBox(el)} />
+      </header>
+      {page === 'queue' ? <Queue slot={toolsBox} /> : <Bills slot={toolsBox} />}
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {slot && createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {slot && createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const [slot, setSlot] = useState(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={setSlot} />
+      </header>
+      {slot && page === 'queue' && <Queue slot={slot} />}
+      {slot && page === 'bills' && <Bills slot={slot} />}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+function Queue({ slot }) {
+  const [called, setCalled] = useState(0)
+
+  return (
+    <section>
+      <h3>الطابور</h3>
+      <p>اتنادى على <output>{called}</output></p>
+      {slot && createPortal(<button onClick={() => setCalled(called + 1)}>نادي</button>, slot)}
+    </section>
+  )
+}
+
+function Bills({ slot }) {
+  const [sent, setSent] = useState(false)
+
+  return (
+    <section>
+      <h3>الفواتير</h3>
+      <p>{sent ? 'اتبعتت' : 'لسه متبعتتش'}</p>
+      {slot && createPortal(<button onClick={() => setSent(true)}>ابعت</button>, slot)}
+    </section>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState('queue')
+  const [slot, setSlot] = useState(null)
+
+  return (
+    <main>
+      <header style={{ borderBottom: '1px solid', padding: 8 }}>
+        <button id="queue" onClick={() => setPage('queue')}>الطابور</button>{' '}
+        <button id="bills" onClick={() => setPage('bills')}>الفواتير</button>{' '}
+        <span id="tools" ref={setSlot} />
+      </header>
+      {page === 'queue' ? <Queue slot={slot} /> : <Bills slot={slot} />}
+    </main>
+  )
+}
+~~~
+
+- سطرين بس اتغيّروا في [[App]]: الـ [[useState]]، و [[ref={setSlot}]].
+- [[setSlot]] ثابتة بين الرسمات، فـ React بتناديها مرة لما الـ [[<span>]] يتعمل، ومرة بـ [[null]] لما يتشال. مفيش لفة رسم من غير آخر.
+- كل صفحة بتشيل زرارها معاها لما تخرج: الـ portal ابنها هي.
+- **الغلطة الشائعة:** تسيب [[slotRef.current]] وتقول «شغال بعد أول دوسة». الـ linter كان هيقولك: [[Cannot access refs during render]].` },
+            { lvl: "تحدي", t: R`**رسايل من أي component.** [[App]] جاهز ومتلمسوش: كل مريض بينادي [[toast('اتحفظ …')]]، والصندوق اللي حواليهم بيقص. اكتب [[toast.jsx]]: الرسايل في [[<ul>]] آخر الـ [[<body>]]، وكل واحدة [[<li>]] جنبها «تمام» بيشيلها هي بس. (من قسم ١ و ٤)`,
+              done: R`احفظ سلمى، وكريم، وسلمى تاني: ٣ رسايل برّه الصندوق. «تمام» على الأولى: الاتنين التانيين مكانهم.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+export function useToast() {
+  return text => console.log(text)
+}
+
+export function ToastProvider({ children }) {
+  return children
+}`,
+                checks: [
+                  { say: R`أول ما الصفحة تفتح: ولا رسالة`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); return items().length === 0 && $$('main .save').length === 2` },
+                  { say: R`الرسالة بتظهر برّه الصندوق`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); return said() === 'اتحفظ ملف سلمى' && !main().contains(items()[0])` },
+                  { say: R`وكل حفظ رسالة، بالترتيب`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await save(0); return said() === 'اتحفظ ملف سلمى / اتحفظ ملف كريم / اتحفظ ملف سلمى'` },
+                  { say: R`«تمام» بيشيل رسالته بس، حتى لو فيه واحدة زيها`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await save(0); await click(items()[0].querySelector('button')); const a = said(); await click(items()[0].querySelector('button')); return a === 'اتحفظ ملف كريم / اتحفظ ملف سلمى' && said() === 'اتحفظ ملف سلمى'` },
+                  { say: R`ورسالة جديدة بعد المسح شغالة`, run: R`const main = () => $('main'), save = i => click($$('main .save')[i]), items = () => [...document.querySelectorAll('li')].filter(l => /اتحفظ/.test(l.textContent)), said = () => items().map(l => l.textContent.replace('تمام', '').trim()).join(' / '); await save(0); await save(1); await click(items()[0].querySelector('button')); await save(0); await click(items()[1].querySelector('button')); return said() === 'اتحفظ ملف كريم' && errors().length === 0` }
+                ],
+                bad: [
+                  { why: "من غير portal: جوه الصندوق ومقصوصة", code: R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [...old, { id: old.length ? old.at(-1).id + 1 : 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.id !== id))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>
+      )}
+    </ToastContext>
+  )
+}` },
+                  { why: "رسالة واحدة بس: الجديدة بتمسح القديمة", code: R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [{ id: 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.id !== id))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}` },
+                  { why: "بيشيل بالنص: الاتنين اللي زي بعض بيروحوا", code: R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [...old, { id: old.length ? old.at(-1).id + 1 : 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.text !== old.find(x => x.id === id).text))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}` },
+                  { why: "بيشيل آخر واحدة دايمًا", code: R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [...old, { id: old.length ? old.at(-1).id + 1 : 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.slice(0, -1))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}` },
+                  { why: "الـ id هو العدد: بعد المسح بيتكرر، و «تمام» بيشيل اتنين", code: R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [...old, { id: old.length + 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.id !== id))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}` }
+                ],
+                also: [R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+  const nextId = useRef(1)
+
+  function toast(text) {
+    const id = nextId.current++
+    setToasts(old => [...old, { id, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.id !== id))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}`,
+                  R`import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [...old, { id: old.length ? old.at(-1).id + 1 : 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.id !== id))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {toasts.length > 0 && createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}`]
+              },
+              sol: R`~~~react 240 الحل App.jsx
+import { ToastProvider, useToast } from './toast'
+
+const frame = { height: 90, overflow: 'hidden', transform: 'translateY(2px)', border: '1px solid', padding: 8 }
+
+function Patient({ name }) {
+  const toast = useToast()
+  return <p>{name} <button className="save" onClick={() => toast('اتحفظ ملف ' + name)}>احفظ</button></p>
+}
+
+export default function App() {
+  return (
+    <main style={frame}>
+      <ToastProvider>
+        <Patient name="سلمى" />
+        <Patient name="كريم" />
+      </ToastProvider>
+    </main>
+  )
+}
+//// toast.jsx
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const corner = { position: 'fixed', bottom: 8, insetInlineStart: 8, margin: 0, padding: 0, listStyle: 'none' }
+const ToastContext = createContext(null)
+
+export function useToast() {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([])
+
+  function toast(text) {
+    setToasts(old => [...old, { id: old.length ? old.at(-1).id + 1 : 1, text }])
+  }
+
+  function close(id) {
+    setToasts(old => old.filter(t => t.id !== id))
+  }
+
+  return (
+    <ToastContext value={toast}>
+      {children}
+      {createPortal(
+        <ul style={corner}>
+          {toasts.map(t => <li key={t.id}>{t.text} <button type="button" onClick={() => close(t.id)}>تمام</button></li>)}
+        </ul>,
+        document.body,
+      )}
+    </ToastContext>
+  )
+}
+~~~
+
+- الـ context بيوصّل [[toast]] لأي component، والـ portal بيطلّع الرسمة. كل واحد بيحل نص المشكلة.
+- الـ [[<ul>]] في [[<body>]] وابن [[ToastProvider]] في نفس الوقت، فـ [[close]] و [[toasts]] قدامها عادي.
+- الـ id أكبر واحد موجود زائد واحد. [[old.length + 1]] بتكرر رقم بعد أول مسح، و «تمام» بيشيل اتنين.
+- **الغلطة الشائعة:** [[old.filter(t => t.text !== …)]]. شغالة لحد ما نفس المريض يتحفظ مرتين.` },
+            { lvl: "تطبيق", t: R`**اختبر اللي في الـ portal.** حط حل «بيمسح الموبايل، والملف بيتفتح» في [[react-lab/src/App.jsx]]. اكتب اختبارين: التأكيد مش جوه [[container]]، والدوسة على كلامه مبتفتحش الملف. وبعد «ارجع» مفيش حاجة فاضلة. (من «للرجوع» وقسم ٢)`,
+              done: R`[[Tests  2 passed (2)]]. رجّع الـ portal جوه الـ [[<article>]]: التاني أحمر. وشيل [[createPortal]] وسيب اللي جواها: الأول أحمر.`,
+              sol: R`~~~jsx src/App.test.jsx
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import App from './App'
+
+it('التأكيد برّه الـ container، و «ارجع» بيشيله', async () => {
+  const user = userEvent.setup()
+  const { container } = render(<App />)
+
+  await user.click(screen.getByRole('button', { name: 'امسح الموبايل' }))
+  expect(container).not.toContainElement(screen.getByRole('dialog', { name: 'تأكيد' }))
+
+  await user.click(screen.getByRole('button', { name: 'ارجع' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('الدوسة على كلام التأكيد مبتفتحش الملف', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('button', { name: 'امسح الموبايل' }))
+  await user.click(within(screen.getByRole('dialog')).getByText('متأكد؟'))
+
+  expect(screen.getByText(/الملف اتفتح/)).toHaveTextContent('الملف اتفتح 0 مرة')
+})
+~~~
+
+- [[screen]] بتدوّر في الـ [[<body>]]، و [[container]] الـ [[<div>]] اللي React رسمت فيه بس. لو كتبت [[container.querySelector('[role=dialog]')]] هترجّع [[null]] والتأكيد قدامك.
+- [[within(dialog)]] بتدوّر جوه العنصر ده، فـ «متأكد؟» في مكان تاني متلخبطكش.
+- **الغلطة الشائعة:** تختبر بـ «ارجع» بس. الزرار ممكن يكون بيوقّف الضغطة، والكلام اللي جنبه لأ.` }
+          ],
+          sol: R`بتظهر جوه [[<main>]] ومقصوصة: رجعت جوه الصندوق اللي عليه [[overflow]] و [[transform]]. وملاحظة: [[document.querySelector('main')]] شغالة هنا عشان [[<main>]] كانت موجودة قبل الدوسة. في أول رسمة كانت هتبقى [[null]].`,
+          ref: [
+            { t: "react.dev: createPortal", url: "https://react.dev/reference/react-dom/createPortal" },
+            { t: "react.dev: Rendering React components into non-React server markup", url: "https://react.dev/reference/react-dom/createPortal#rendering-react-components-into-non-react-server-markup" },
+            { t: "MDN: popover", url: "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API" }
+          ]
+        },
+        {
+          cmd: "dialog",
+          title: "modal بـ <dialog>: focus و Esc والقفل من غير كودك",
+          learn: R`تعمل modal بالـ [[<dialog>]] بتاع المتصفح، فالكيبورد والمؤشر يشتغلوا لوحدهم. وتربطه بـ state من غير ما يختلفوا، وتقرر إمتى Esc يقفل.`,
+          out: R`component اسمه [[Dialog]] بـ [[open]] و [[onClose]]: بيرجّع المؤشر للزرار اللي فتحه، ومبيضيّعش كلام مكتوب.`,
+          pre: [{ to: "react/createPortal", why: R`الـ modal اللي هنبدأ منه` }, { to: "react/useEffect", why: R`الـ [[open]] بيتزامن مع المتصفح` }, { to: "react/ref كـ prop", why: R`مفتوح حالة، يعني prop مش أمر` }],
+          desc: R`[[<dialog>]] عنصر من المتصفح. تفتحه بـ [[showModal()]] فيطلع فوق الصفحة كلها، ويقفل اللي وراه، ويحبس زرار Tab، ويسمع Esc، ولما يتقفل المؤشر يرجع للي فتحه. شغلك انت تربط الـ state بيه.`,
+          example: R`import { useEffect, useRef, useState } from 'react'
+
+function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}
+
+export default function App() {
+  const [asking, setAsking] = useState(false)
+
+  return (
+    <main>
+      <button onClick={() => setAsking(true)}>الغي الحجز</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد الإلغاء">
+        <p>نلغي حجز سلمى؟</p>
+        <button onClick={() => setAsking(false)}>ارجع</button>
+        <button onClick={() => setAsking(false)}>الغي</button>
+      </Dialog>
+    </main>
+  )
+}`,
+          try: R`افتحها ودوس [[Esc]]، وبعدها افتحها تاني. وبعدين شيل [[onClose={onClose}]] من الـ [[<dialog>]] وكرّر نفس الخطوتين. توقّع الأول.`,
+          flag: "script",
+          deep: {
+            why: R`modal من [[<div>]] شكله صح، واللي بيستخدم الكيبورد بيتوه ورا. كتابة الحبس والرجوع و Esc بإيدك كود كتير وبيتنسي منه حاجة. المتصفح كاتبه ومجرّبه.`,
+            how: R`[[showModal()]] بتحط الـ [[<dialog>]] في طبقة فوق الصفحة اسمها top layer، فمفيش [[overflow]] ولا [[z-index]] بيأثر عليه. الأب ماسك [[open]]، والـ effect بيترجمها لأمر: [[showModal()]] أو [[close()]]. وفي الاتجاه التاني المتصفح بيقفل لوحده مع Esc، وبيبعت [[close]]، فـ [[onClose]] ترجّع الـ state. الاتنين لازم يتفقوا.`,
+            when: R`سؤال لازم رد قبل ما يكمل، أو فورم فوق الصفحة. رسالة «اتحفظ» مش modal: متوقفش حد عشانها. وقايمة أو tooltip: [[popover]].`,
+            mistakes: R`تنسى [[onClose]] فالـ state تفضل [[true]] بعد Esc (قسم ٢). [[{open && <Dialog />}]] فالمؤشر ميرجعش (قسم ١). تمنع Esc بـ [[preventDefault()]] وتفتكر إنه مقفول (قسم ٣). dialog جوه dialog، وقفلة الصغير تقفل الكبير (قسم ٤).`
+          },
+          teach: R`## المشكلة: باين فوق، والكيبورد ورا
+
+التأكيد ده portal من الدرس اللي فات. افتحه، وسيب الماوس: دوس Tab كام مرة، وبعدها [[Esc]]:
+
+~~~react 220 App.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const modal = { position: 'fixed', top: 80, insetInlineStart: 20, width: 220, padding: 12, background: 'Canvas', border: '2px solid' }
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      سلمى، ٤ العصر <button onClick={() => setOpen(true)}>الغي</button>
+      <p><button>مريض جديد</button></p>
+      {open && createPortal(
+        <div role="dialog" aria-label="تأكيد الإلغاء" style={modal}>
+          <p>متأكد؟</p>
+          <button onClick={() => setOpen(false)}>ارجع</button>
+        </div>,
+        document.body,
+      )}
+    </main>
+  )
+}
+~~~
+
+جرّبناه هو و [[<dialog>]] اللي تحت، في Chrome 159:
 
 | | [[<div>]] في portal | [[<dialog>]] بـ [[showModal()]] |
 |---|---|---|
 | أول ما يفتح، المؤشر فين؟ | لسه على «الغي» اللي ورا | على أول زرار جواه |
-| زرار Tab | بيلف على الصفحة اللي ورا الأول | بين زرايره وشريط المتصفح |
-| الصفحة اللي ورا | بتتداس | مقفولة |
+| زرار Tab | «مريض جديد» اللي ورا الأول، وبعده جواه | بين زرايره وشريط المتصفح |
+| الصفحة اللي ورا | بتتداس | مبتتداسش، بس لسه بتتسكرول |
 | [[Esc]] | ولا حاجة | بيقفل |
 | بعد القفل، المؤشر فين؟ | ضاع: [[document.activeElement]] هو [[<body>]] | رجع للزرار اللي فتحه |
 
@@ -7120,7 +8597,7 @@ export default function App() {
 
 ---
 
-## ٤. [[<dialog>]]: افتحه بأمر، واسمعه لما يتقفل
+## ١. [[<dialog>]]: افتحه بأمر
 
 ~~~react 260 افتح، وجرّب Tab و Esc App.jsx
 import { useEffect, useRef, useState } from 'react'
@@ -7133,11 +8610,7 @@ function Dialog({ open, onClose, label, children }) {
     else ref.current.close()
   }, [open])
 
-  return (
-    <dialog ref={ref} aria-label={label} onCancel={() => console.log('Esc')} onClose={onClose}>
-      {children}
-    </dialog>
-  )
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }
 
 export default function App() {
@@ -7152,72 +8625,106 @@ export default function App() {
           <button onClick={() => setOpen(false)}>ارجع</button> <button onClick={() => setOpen(false)}>الغي الحجز</button>
         </Dialog>
       </div>
+      <p><button>مريض جديد</button></p>
     </main>
   )
 }
 ~~~
 
-جوه نفس الكارت، ومتقصّش، ومن غير portal. [[showModal()]] بتحطه في طبقة فوق الصفحة اسمها top layer.
+جوه كارت بيقص، ومتقصّش، ومن غير portal. [[showModal()]] بتحطه في طبقة فوق الصفحة.
 
 الأب ماسك [[open]]، والـ effect بيترجمها لأمر. و [[<dialog open>]] من غير [[showModal()]] بتظهر، بس من غير ولا حاجة من الجدول.
-
-### [[onCancel]]: المستخدم عايز يقفل
-
-بتيجي مع Esc، **قبل** القفل. فورم فيها كلام متحفظش؟ [[e.preventDefault()]] بتسيبه مفتوح.
-
-### [[onClose]]: اتقفل خلاص
-
-من Esc أو من [[close()]]. لازم تحدّث الـ state هنا، وإلا المتصفح قافله وانت فاكره مفتوح: الدوسة الجاية [[setOpen(true)]] على [[true]]، ومفيش حاجة بتحصل.
-
-### [[onToggle]]: فتح أو قفل
-
-على [[<details>]]: [[onToggle={e => setOpen(e.currentTarget.open)}]] لو الأب عايز يعرف. والتلاتة دول في React بيطلعوا للأب، وفي المتصفح لأ (في «للرجوع» مشكلة منها).
 
 ### سيبه مرسوم
 
 [[{open && <Dialog open … />}]] بيشيل العنصر قبل ما المتصفح يقفله، فالمؤشر بيضيع على [[<body>]]. خلّي [[<Dialog>]] مرسوم على طول، و [[open]] هي اللي بتتغير. والـ state اللي جوه الفورم؟ حطها في component بيترسم مع [[open]] بس.
 
----
+### المؤشر يبدأ فين؟
 
-## ٥. يبقى portal إمتى؟
-
-- المكان مش بتاع React: صفحة عاملها سيرفر وفيها [[<div id="cart-count">]]، أو فقاعة جوه خريطة.
-- مكتبة tooltips أو toasts بتعمل كده لوحدها. هتشوفه في Elements، ودلوقتي عارف ليه.
-- قايمة أو tooltip بتاعك: خاصية [[popover]] في HTML بتحطهم في نفس الطبقة من غير portal.
+على أول حاجة ينفع يقف عليها. فلو أول زرار «امسح»، Enter بالغلط بيمسح. حط «ارجع» الأول، أو نادي [[focus()]] عليه بعد [[showModal()]]. و [[autoFocus]] مش هتغيّرها: React بتنفّذها أول ما العنصر يترسم، والـ dialog لسه مقفول.
 
 ---
 
-## الخلاصة
+## ٢. [[onClose]]: اتقفل خلاص
 
-- portal: مكان تاني في الـ DOM، ونفس المكان في React. الـ context والـ events زي ما هم.
-- شكل modal مش كفاية: focus، و Tab، و Esc، والرجوع.
-- [[<dialog>]] مع [[showModal()]]، و [[onClose]] بتحدّث الـ state، والعنصر مرسوم على طول.
+بتيجي بعد القفل، من Esc أو من [[close()]]. لازم تحدّث الـ state هنا، وإلا المتصفح قافله وانت فاكره مفتوح: الدوسة الجاية [[setOpen(true)]] على [[true]]، ومفيش حاجة بتحصل.
+
+وهي **بتبلّغك، مش بتستأذنك**. [[open]] هنا مش زي [[value]] في درس «controlled ولا uncontrolled API»: لو الأب رفض ومغيّرش الـ state، الـ dialog اتقفل برضه. عايز تمنع القفل؟ قبلها.
 
 ---
 
-## للرجوع
+## ٣. Esc: تسمعه، أو تقفله
 
-### dialog جوه dialog
+فيه كلام متحفظش، و Esc هيضيّعه. اكتب حرف، ودوس Esc كذا مرة:
 
-قفلت الصغير، والكبير اتقفل معاه: [[close]] بتطلع في React للأب، ومعاها [[onClose]] بتاعته. اسأل الـ event بتاع مين:
+~~~react 250 اكتب حرف، ودوس Esc كذا مرة App.jsx
+import { useEffect, useRef, useState } from 'react'
+
+function Dialog({ open, onClose, canClose = true, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return (
+    <dialog ref={ref} aria-label={label} closedby={canClose ? 'closerequest' : 'none'} onClose={onClose}>
+      {children}
+    </dialog>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const [note, setNote] = useState('')
+
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>ملحوظة جديدة</button>
+      <Dialog open={open} onClose={() => setOpen(false)} canClose={note === ''} label="ملحوظة جديدة">
+        <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+        <button onClick={() => setOpen(false)}>اقفل</button>
+        <p>{note && 'فيه كلام: Esc واقف، و «اقفل» شغال'}</p>
+      </Dialog>
+    </main>
+  )
+}
+~~~
+
+[[closedby]] (كلها small letters) بتقول مين من حقه يقفل: [[closerequest]] يعني Esc وده العادي، و [[none]] يعني كودك بس، و [[any]] يعني Esc ودوسة برّه.
+
+### [[onCancel]]: المستخدم طلب القفل
+
+بتيجي مع Esc **قبل** القفل، و [[e.preventDefault()]] بيسيبه مفتوح. بس مش كل مرة:
+
+| الـ dialog عليه | دوسات Esc ورا بعض |
+|---|---|
+| [[onCancel]] فيها [[preventDefault()]] | اتنين اتمنعوا، والتالتة **قفلته** |
+| نفس الكلام، واتكتب فيه حرف الأول | واحدة اتمنعت، والتانية **قفلته** |
+| [[closedby="none"]] | خمسة، ولسه مفتوح |
+
+المتصفح بيدّيك فرصة، ولو المستخدم مصمم بيطلّعه. فـ [[onCancel]] للي عايز يعمل حاجة لما المستخدم يطلب القفل: يعرض «احفظ الأول». والمنع لـ [[closedby]].
+
+### متصفح مفيهوش [[closedby]]
+
+حسب MDN: موجودة من Chrome و Edge 134، و Firefox 141، و Safari 27.3. في الأقدم الكلمة كأنها مش مكتوبة: Esc بيقفل، و [[onClose]] بتيجي. فخلّي [[note]] عند الأب زي هنا: لما يفتحها تاني يلاقي كلامه.
+
+---
+
+## ٤. dialog جوه dialog
+
+قفلت الصغير، والكبير اتقفل معاه. في المتصفح [[close]] مبتطلعش لحد. في React [[onClose]] و [[onCancel]] بيطلعوا للأب زي أي event. اسأل: ده بتاعي أنا؟
 
 ~~~jsx
 onClose={e => { if (e.target === e.currentTarget) onClose() }}
 ~~~
 
-### المؤشر يبدأ فين؟
+[[currentTarget]] الـ dialog اللي عليه الـ handler، و [[target]] اللي اتقفل. [[Dialog]] بتستخدمه في كذا شاشة؟ حط السؤال ده من الأول.
 
-على أول حاجة ينفع يقف عليها. [[autoFocus]] مش هتغيّرها: React بتنفّذها أول ما العنصر يترسم، والـ dialog لسه مقفول. حط «ارجع» قبل «الغي»، أو نادي [[focus()]] بعد [[showModal()]].
+---
 
-### يتقفل من الخلفية
-
-[[<dialog closedby="any">]]: دوسة برّه بتقفله وبتيجي [[onClose]]. الاسم كله small letters. مش كل المتصفحات عندها دي، راجع MDN.
-
-### السيرفر
-
-[[createPortal(…, document.body)]] في أول رسمة هناك بتقع بـ [[document is not defined]]. مع [[{open && createPortal(…)}]] و [[open]] بتبدأ [[false]] مبتوصلهاش.
-
-### في الاختبار
+## ٥. في الاختبار
 
 [[jsdom]] (نسخة 31) مفيهاش [[showModal]]، فالاختبار بيقع بـ [[ref.current.showModal is not a function]]. زوّد الشكل البسيط في [[src/test/setup.ts]]:
 
@@ -7233,7 +8740,60 @@ HTMLDialogElement.prototype.close = function () {
 }
 ~~~
 
-كده تختبر إنه بيفتح ويقفل وبيرجّع الـ state. أما الحبس و Esc ورجوع المؤشر فدي شغل المتصفح: جرّبها بإيدك في Chrome.`,
+كده تختبر إنه بيفتح ويقفل وبيرجّع الـ state. أما الحبس و Esc ورجوع المؤشر فدي شغل المتصفح: جرّبها بإيدك في Chrome.
+
+---
+
+## الخلاصة
+
+- [[<dialog>]] مع [[showModal()]]، والعنصر مرسوم على طول.
+- [[onClose]] بتحدّث الـ state، وبتسأل [[e.target === e.currentTarget]].
+- تمنع Esc: [[closedby="none"]]. تعمل حاجة مع Esc: [[onCancel]].
+
+---
+
+## للرجوع
+
+### الصفحة اللي ورا متتسكرولش
+
+سطر في CSS بيقفل السكرول طول ما فيه modal مفتوح:
+
+~~~css
+html:has(dialog[open]) { overflow: hidden }
+~~~
+
+### يتقفل بدوسة برّه
+
+[[<dialog closedby="any">]]: دوسة على الخلفية بتقفله وبتيجي [[onClose]]. متحطهاش على فورم فيها كلام.
+
+### جوه فورم الصفحة
+
+الـ [[<dialog>]] بيترفع في الشكل بس، ومكانه في الـ DOM زي ما هو. لو هو جوه [[<form>]]، أي زرار جواه من غير [[type="button"]] بيبعتها، وكمان [[<form>]] جواه بقت فورم جوه فورم. حط الـ [[<Dialog>]] برّه الـ [[<form>]].
+
+### بالأنواع
+
+~~~tsx src/Dialog.tsx
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from 'react'
+
+type DialogProps = { open: boolean; onClose: () => void; label: string; children: ReactNode }
+
+export function Dialog({ open, onClose, label, children }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    if (open) ref.current?.showModal()
+    else ref.current?.close()
+  }, [open])
+
+  function handleClose(e: SyntheticEvent<HTMLDialogElement>) {
+    if (e.target === e.currentTarget) onClose()
+  }
+
+  return <dialog ref={ref} aria-label={label} onClose={handleClose}>{children}</dialog>
+}
+~~~
+
+[[close]] و [[cancel]] ملهمش نوع خاص بيهم، فـ [[SyntheticEvent]] العام، وبين القوسين العنصر.`,
           lines: [
             R`الـ state للقرار، والـ ref للعنصر، والـ effect بينهم.`,
             R`الأب ماسك [[open]]، وعايز يعرف لما يتقفل.`,
@@ -7259,7 +8819,7 @@ HTMLDialogElement.prototype.close = function () {
             R`قفلة [[App]].`
           ],
           practice: [
-            { lvl: "سريع", t: R`**حطه فين؟** لكل واحدة اختار: [[<dialog>]] بـ [[showModal()]]، أو [[popover]]، أو [[createPortal]]، أو مكانه عادي. (من قسم ٣ و ٥)
+            { lvl: "سريع", t: R`**حطه فين؟** لكل واحدة اختار: [[<dialog>]] بـ [[showModal()]]، أو [[popover]]، أو [[createPortal]]، أو مكانه عادي. (من المشكلة، ودرس «createPortal»)
 
 1. «متأكد إنك عايز تمسح؟»
 2. قايمة «تعديل / مسح» في آخر سطر من جدول عليه [[overflow: auto]].
@@ -7276,7 +8836,7 @@ HTMLDialogElement.prototype.close = function () {
 | 5 | [[<dialog>]] | نفس ١، بفورم |
 
 **الغلطة الشائعة:** 3 في portal «عشان تبان». الرسالة بتبعد عن الخانة في الـ DOM، وقارئ الشاشة بيقراها في آخر الصفحة.` },
-            { lvl: "تطبيق", t: R`**حوّلها لـ [[<dialog>]].** التأكيد ده [[<div>]] في portal: Esc مبيقفلوش، والصفحة وراه بتتداس. غيّر [[Dialog.jsx]] بس، وسيب الـ [[<dialog>]] مرسوم وهو مقفول. (من قسم ٤)`,
+            { lvl: "تطبيق", t: R`**حوّلها لـ [[<dialog>]].** التأكيد ده [[<div>]] في portal: Esc مبيقفلوش، والصفحة وراه بتتداس. غيّر [[Dialog.jsx]] بس، وسيب الـ [[<dialog>]] مرسوم وهو مقفول. (من قسم ١ و ٢)`,
               done: R`Esc بيقفله والكلمة بتبقى «مقفول»، ويفتح تاني. وبعد القفل المؤشر على «امسح المريض».`,
               work: { react: true, h: 220, file: "App.jsx",
                 start: R`import { useState } from 'react'
@@ -7524,398 +9084,672 @@ export function Dialog({ open, onClose, label, children }) {
 - [[App.jsx]] متلمسش: الـ props زي ما هي، والـ portal اختفى لأن [[showModal()]] بترفعه لوحدها.
 - [[onClose]] كانت مبعوتة من الأول، و [[Dialog]] القديم سايبها.
 - **الغلطة الشائعة:** [[if (!open) return null]] تفضل من الكود القديم. كل حاجة شغالة، غير إن المؤشر بيقع على [[<body>]] بعد القفل. واللي بيستخدم الكيبورد يبدأ الصفحة من الأول.` },
-            { lvl: "تطبيق", t: R`**بيمسح الموبايل، والملف بيتفتح.** الكارت كله بيتداس عشان يفتح ملف المريض. وكل دوسة في التأكيد بتتحسب فتح، مع إنه في [[<body>]]. (من قسم ٢)`,
-              done: R`امسح الموبايل وأكّد: «0 مرة». ودوس على الاسم: «1 مرة».`,
-              work: { react: true, h: 260, file: "App.jsx",
+            { lvl: "تطبيق", t: R`**تفتحها تلاقي كلام اللي قبله.** اكتب «كريم»، ودوس Esc، وافتح تاني: لسه مكتوب. والمطلوب خانة فاضية كل مرة، بعد Esc وبعد «احفظ». وعنصر الـ [[<dialog>]] نفسه يفضل مرسوم. (من قسم ١)`,
+              done: R`اكتب واقفل وافتح: فاضية، والمؤشر فيها. واحفظ «كريم»: اتزوّد في القايمة، والمؤشر رجع لـ «مريض جديد».`,
+              work: { react: true, h: 220, file: "App.jsx",
                 start: R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ onSave }) {
+  const [name, setName] = useState('')
+
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => onSave(name)}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={() => setAsking(true)}>امسح الموبايل</button>
-        {asking && createPortal(
-          <div role="dialog" aria-label="تأكيد" style={modal}>
-            <p>متأكد؟</p>
-            <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
-            <button id="no" onClick={() => setAsking(false)}>ارجع</button>
-          </div>,
-          document.body,
-        )}
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      <Dialog open={open} onClose={() => setOpen(false)} label="مريض جديد">
+        <PatientForm onSave={handleSave} />
+      </Dialog>
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }`,
                 checks: [
-                  { say: R`الدوسة على الكارت بتفتح الملف`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('main article h3'); return n() === 1` },
-                  { say: R`«امسح الموبايل» بيسأل ومبيفتحش الملف`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); const a = !dlg(); await click('#ask'); return a && !!dlg() && n() === 0` },
-                  { say: R`التأكيد بيمسح ومبيفتحش الملف`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('#ask'); await click('#yes'); return n() === 0 && !dlg() && $('main').textContent.includes('من غير موبايل')` },
-                  { say: R`ولا «ارجع»، ولا الكلام اللي جواه`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('#ask'); await click(dlg().querySelector('p')); const a = n(); await click('#no'); return a === 0 && n() === 0 && !dlg() && $('main').textContent.includes('0100')` },
-                  { say: R`وبعدها الكارت لسه بيفتح`, run: R`const n = () => +$('main output').textContent, dlg = () => $('[role=dialog]'); await click('#ask'); await click('#no'); await click('main article h3'); return n() === 1` }
+                  { say: R`بعد Esc: خانة فاضية`, run: R`const d = () => $('dialog'), inp = () => $('dialog input'), open = async () => { await click('#new'); await wait(30) }, esc = async () => { d().requestClose(); await wait(40) }, list = () => text('main p').trim(); await open(); await type(inp(), 'كريم'); await esc(); await open(); return d().matches(':modal') && inp().value === '' && list() === 'سلمى'` },
+                  { say: R`بعد «احفظ»: الاسم اتزوّد، والخانة فاضية`, run: R`const d = () => $('dialog'), inp = () => $('dialog input'), open = async () => { await click('#new'); await wait(30) }, esc = async () => { d().requestClose(); await wait(40) }, list = () => text('main p').trim(); await open(); await type(inp(), 'كريم'); await click('#save'); await wait(40); const a = list(), b = d().open; await open(); return a === 'سلمى، كريم' && !b && inp().value === ''` },
+                  { say: R`واللي بيتكتب مبيضيعش وهي مفتوحة`, run: R`const d = () => $('dialog'), inp = () => $('dialog input'), open = async () => { await click('#new'); await wait(30) }, esc = async () => { d().requestClose(); await wait(40) }, list = () => text('main p').trim(); await open(); await type(inp(), 'كر'); await type(inp(), 'كريم'); return inp().value === 'كريم' && d().open` },
+                  { say: R`والـ [[<dialog>]] هو هو قبل وبعد`, run: R`const d = () => $('dialog'), inp = () => $('dialog input'), open = async () => { await click('#new'); await wait(30) }, esc = async () => { d().requestClose(); await wait(40) }, list = () => text('main p').trim(); const was = d(); if (!was) return false; await open(); await esc(); await open(); await click('#save'); await wait(40); return d() === was && !was.open` }
                 ],
                 bad: [
-                  { why: "التأكيد طلع برّه، والزرار نفسه لسه بيفتح", code: R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
+                  { why: "الـ [[<dialog>]] نفسه بيتشال: المؤشر بيضيع بعد القفل", code: R`import { useState } from 'react'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ onSave }) {
+  const [name, setName] = useState('')
+
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => onSave(name)}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={() => setAsking(true)}>امسح الموبايل</button>
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
-      {asking && createPortal(
-        <div role="dialog" aria-label="تأكيد" style={modal}>
-          <p>متأكد؟</p>
-          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
-          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
-        </div>,
-        document.body,
-      )}
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      {open && <Dialog open={open} onClose={() => setOpen(false)} label="مريض جديد">
+        <PatientForm onSave={handleSave} />
+      </Dialog>}
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }` },
-                  { why: "زراير التأكيد بس: الكلام اللي جواه لسه بيفتح", code: R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
+                  { why: "بيفضّي مع «احفظ» بس: Esc لأ", code: R`import { useState } from 'react'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ onSave }) {
+  const [name, setName] = useState('')
+
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => { onSave(name); setName('') }}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
-        {asking && createPortal(
-          <div role="dialog" aria-label="تأكيد" style={modal}>
-            <p>متأكد؟</p>
-            <button id="yes" onClick={e => { e.stopPropagation(); setPhone(false); setAsking(false) }}>امسح</button>{' '}
-            <button id="no" onClick={e => { e.stopPropagation(); setAsking(false) }}>ارجع</button>
-          </div>,
-          document.body,
-        )}
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      <Dialog open={open} onClose={() => setOpen(false)} label="مريض جديد">
+        <PatientForm onSave={handleSave} />
+      </Dialog>
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }` },
-                  { why: "الكارت مبقاش بيفتح خالص", code: R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
+                  { why: "بيفضّي العنصر، والـ state لسه فيها الكلام", code: R`import { useState } from 'react'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ onSave }) {
+  const [name, setName] = useState('')
+
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => onSave(name)}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
-      {asking && createPortal(
-        <div role="dialog" aria-label="تأكيد" style={modal}>
-          <p>متأكد؟</p>
-          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
-          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
-        </div>,
-        document.body,
-      )}
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      <Dialog open={open} onClose={() => { setOpen(false); document.querySelector('dialog input').value = '' }} label="مريض جديد">
+        <PatientForm onSave={handleSave} />
+      </Dialog>
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ onSave }) {
+  const [name, setName] = useState('')
+
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => onSave(name)}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
-        {asking && createPortal(
-          <div role="dialog" aria-label="تأكيد" style={modal} onClick={e => e.stopPropagation()}>
-            <p>متأكد؟</p>
-            <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
-            <button id="no" onClick={() => setAsking(false)}>ارجع</button>
-          </div>,
-          document.body,
-        )}
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      <Dialog open={open} onClose={() => setOpen(false)} label="مريض جديد">
+        <PatientForm key={String(open)} onSave={handleSave} />
+      </Dialog>
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }`,
                   R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ name, setName, onSave }) {
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => onSave(name)}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article onClick={e => { if (!e.target.closest('button')) setVisits(visits + 1) }} style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={() => setAsking(true)}>امسح الموبايل</button>
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
-      {asking && createPortal(
-        <div role="dialog" aria-label="تأكيد" style={modal}>
-          <p>متأكد؟</p>
-          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
-          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
-        </div>,
-        document.body,
-      )}
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      <Dialog open={open} onClose={() => { setOpen(false); setName('') }} label="مريض جديد">
+        <PatientForm name={name} setName={setName} onSave={handleSave} />
+      </Dialog>
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }`]
               },
-              sol: R`~~~react 260 الحل App.jsx
+              sol: R`~~~react 220 الحل App.jsx
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
+import { Dialog } from './Dialog'
 
-const modal = { position: 'fixed', top: 90, insetInlineStart: 20, padding: 12, background: 'Canvas', border: '2px solid' }
+function PatientForm({ onSave }) {
+  const [name, setName] = useState('')
+
+  return (
+    <>
+      <input aria-label="اسم المريض" value={name} onChange={e => setName(e.target.value)} />{' '}
+      <button id="save" onClick={() => onSave(name)}>احفظ</button>
+    </>
+  )
+}
 
 export default function App() {
-  const [visits, setVisits] = useState(0)
-  const [asking, setAsking] = useState(false)
-  const [phone, setPhone] = useState(true)
+  const [patients, setPatients] = useState(['سلمى'])
+  const [open, setOpen] = useState(false)
+
+  function handleSave(name) {
+    setPatients([...patients, name])
+    setOpen(false)
+  }
 
   return (
     <main>
-      <article onClick={() => setVisits(visits + 1)} style={{ border: '1px solid', padding: 8 }}>
-        <h3>سلمى حسن</h3>
-        {phone ? '0100' : 'من غير موبايل'}{' '}
-        <button id="ask" onClick={e => { e.stopPropagation(); setAsking(true) }}>امسح الموبايل</button>
-      </article>
-      <p>الملف اتفتح <output>{visits}</output> مرة</p>
-      {asking && createPortal(
-        <div role="dialog" aria-label="تأكيد" style={modal}>
-          <p>متأكد؟</p>
-          <button id="yes" onClick={() => { setPhone(false); setAsking(false) }}>امسح</button>{' '}
-          <button id="no" onClick={() => setAsking(false)}>ارجع</button>
-        </div>,
-        document.body,
-      )}
+      <button id="new" onClick={() => setOpen(true)}>مريض جديد</button>
+      <p>{patients.join('، ')}</p>
+      <Dialog open={open} onClose={() => setOpen(false)} label="مريض جديد">
+        {open && <PatientForm onSave={handleSave} />}
+      </Dialog>
     </main>
   )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
 }
 ~~~
 
-- [[createPortal]] طلع من الـ [[<article>]] في الـ JSX، فبقى ابن [[<main>]] عند React.
-- الزرار جوه الكارت فعلًا، فمحتاج [[stopPropagation]] مهما عملت في التأكيد.
-- **الغلطة الشائعة:** [[stopPropagation]] على كل زرار في التأكيد. الدوسة على الكلام أو الهامش بتعدّي، وبكرة زرار جديد ينساها.` },
-            { lvl: "تطبيق", t: R`**العدد في header مش بتاعك.** الـ header كاتبه السيرفر، و [[<span id="cart-count">]] فاضي. الكود بيكتب فيه بإيده، و «فضّي» مبتشيلش الرقم. خلّي React هي اللي ترسم جواه: [[<b>]] فيها «2 في السلة»، ولما السلة تفضى ميبقاش فيه حاجة. (من قسم ١ و ٥)`,
-              done: R`زوّد مرتين: «2 في السلة» فوق. فضّي: المكان فاضي. والـ header زي ما هو.`,
-              work: { react: true, h: 180, file: "App.jsx",
-                start: R`import { useEffect, useState } from 'react'
-import { cartCount } from './server-page'
+- الفورم بتخرج مع القفل، فالـ state بتاعتها بتروح معاها. والـ [[<dialog>]] مكانه، فالمتصفح بيقفله بنفسه ويرجّع المؤشر.
+- الفورم بتترسم قبل الـ effect، فلما [[showModal()]] تشتغل، الخانة موجودة والمؤشر بيقف فيها.
+- **الغلطة الشائعة:** [[{open && <Dialog …>}]]. الخانة فاضية فعلًا، والمؤشر بعد القفل ضاع على [[<body>]].` },
+            { lvl: "تطبيق", t: R`**Enter بالغلط بيمسح الملف.** المؤشر بيبدأ على «امسح» لأنه أول زرار. الترتيب ده مطلوب من المصمم ومبيتغيّرش. خلّي [[Dialog]] ياخد [[startRef]]: لو مبعوت، يبدأ من العنصر ده. و «مساعدة» من غيره تفضل زي ما هي. (من قسم ١)`,
+              done: R`افتح «امسح الملف»: المؤشر على «ارجع»، كل مرة. و «مساعدة»: على «فهمت».`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
-
-  useEffect(() => {
-    if (items > 0) cartCount.textContent = items
-  }, [items])
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
 
   return (
     <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح">
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
     </main>
   )
 }
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
 
-export const cartCount = document.querySelector('#cart-count')`,
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}`,
                 checks: [
-                  { say: R`العدد بيظهر في الـ header`, run: R`const c = () => document.querySelector('#cart-count'); if (c().textContent.trim()) return false; await click('#add'); await click('#add'); return !!c().querySelector('b') && c().querySelector('b').textContent.replace(/\s+/g, ' ').trim() === '2 في السلة'` },
-                  { say: R`«فضّي» بتشيله`, run: R`const c = () => document.querySelector('#cart-count'); await click('#add'); const a = !!c().querySelector('b'); await click('#clear'); return a && c().childNodes.length === 0` },
-                  { say: R`ويرجع تاني من 1`, run: R`const c = () => document.querySelector('#cart-count'); await click('#add'); await click('#clear'); await click('#add'); return c().textContent.includes('1 في السلة') && c().querySelectorAll('b').length === 1` },
-                  { say: R`الـ header زي ما السيرفر كتبه`, run: R`const c = () => document.querySelector('#cart-count'); await click('#add'); return $$('header').length === 1 && $('header').textContent.startsWith('معمل الواحة') && errors().length === 0` },
-                  { say: R`React هي اللي بترسم`, run: R`return !/innerHTML *=|textContent *=|innerText *=|append\(|createElement\(/.test(src.split('server-page.js')[0])` }
+                  { say: R`المؤشر على «ارجع» أول ما تفتح`, run: R`const at = () => document.activeElement?.id, open = async id => { await click(id); await wait(30) }; let late = false; $('#back').addEventListener('focus', () => { late = $('dialog').matches(':modal') }); await open('#ask'); return late && at() === 'back'` },
+                  { say: R`وكل مرة، مش أول مرة بس`, run: R`const at = () => document.activeElement?.id, open = async id => { await click(id); await wait(30) }; await open('#ask'); await click('#back'); await wait(40); await open('#ask'); return at() === 'back'` },
+                  { say: R`«مساعدة» من غير [[startRef]] بتفتح وتقفل عادي`, run: R`const at = () => document.activeElement?.id, open = async id => { await click(id); await wait(30) }; await open('#help'); const a = $$('dialog')[1].matches(':modal'); await click('#ok'); await wait(40); return a && !$$('dialog')[1].open && errors().length === 0` },
+                  { say: R`ترتيب الزراير زي ما هو`, run: R`return $$('dialog')[0].querySelectorAll('button')[0].id === 'yes'` },
+                  { say: R`ولسه بيقفل ويفتح`, run: R`const at = () => document.activeElement?.id, open = async id => { await click(id); await wait(30) }; await open('#ask'); $('dialog').requestClose(); await wait(40); const a = $('dialog').open; await open('#ask'); return !a && $('dialog').open` }
                 ],
                 bad: [
-                  { why: "لسه بالإيد، بس بيفضّي", code: R`import { useEffect, useState } from 'react'
-import { cartCount } from './server-page'
+                  { why: "[[autoFocus]] على «ارجع»: بيتنفّذ والـ dialog لسه مقفول", code: R`import { useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+
+  return (
+    <main>
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح">
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" autoFocus onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
+    </main>
+  )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
 
   useEffect(() => {
-    cartCount.innerHTML = items > 0 ? '<b>' + items + ' في السلة</b>' : ''
-  }, [items])
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
 
-  return (
-    <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
-    </main>
-  )
-}
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
-
-export const cartCount = document.querySelector('#cart-count')` },
-                  { why: "بيكتب صفر بدل ما يشيل", code: R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { cartCount } from './server-page'
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}` },
+                  { why: "[[focus()]] قبل [[showModal()]]: هي اللي بتنقله تاني", code: R`import { useRef, useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+  const backRef = useRef(null)
 
   return (
     <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
-      {createPortal(<b>{items} في السلة</b>, cartCount)}
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح" startRef={backRef}>
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" ref={backRef} onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
     </main>
   )
 }
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
 
-export const cartCount = document.querySelector('#cart-count')` },
-                  { why: "في [[<body>]] مش في مكانه", code: R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { cartCount } from './server-page'
+export function Dialog({ open, onClose, label, startRef, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) {
+      startRef?.current.focus()
+      ref.current.showModal()
+    } else {
+      ref.current.close()
+    }
+  }, [open, startRef])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}` },
+                  { why: "من غير [[?.]]: «مساعدة» بتقع", code: R`import { useRef, useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+  const backRef = useRef(null)
 
   return (
     <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
-      {items > 0 && createPortal(<b>{items} في السلة</b>, document.body)}
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح" startRef={backRef}>
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" ref={backRef} onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
     </main>
   )
 }
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
 
-export const cartCount = document.querySelector('#cart-count')` }
+export function Dialog({ open, onClose, label, startRef, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) {
+      ref.current.showModal()
+      startRef.current.focus()
+    } else {
+      ref.current.close()
+    }
+  }, [open, startRef])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}` },
+                  { why: "الترتيب اتغيّر", code: R`import { useState } from 'react'
+import { Dialog } from './Dialog'
+
+export default function App() {
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+
+  return (
+    <main>
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح">
+        <p>نمسح ملف كريم؟</p>
+        <button id="back" onClick={() => setAsking(false)}>ارجع</button>{' '}
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
+    </main>
+  )
+}
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
+
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}` }
                 ],
-                also: [R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { cartCount } from './server-page'
+                also: [R`import { useEffect, useRef, useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+  const backRef = useRef(null)
+
+  useEffect(() => {
+    if (asking) backRef.current.focus()
+  }, [asking])
 
   return (
     <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
-      {createPortal(items ? <b>{items} في السلة</b> : null, cartCount)}
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح">
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" ref={backRef} onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
     </main>
   )
 }
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
 
-export const cartCount = document.querySelector('#cart-count')`,
-                  R`import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import './server-page'
+export function Dialog({ open, onClose, label, children }) {
+  const ref = useRef(null)
 
-function CartCount({ items }) {
-  if (items === 0) return null
-  return createPortal(<b>{items} في السلة</b>, document.getElementById('cart-count'))
-}
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}`,
+                  R`import { useRef, useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+  const backRef = useRef(null)
 
   return (
     <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
-      <CartCount items={items} />
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح" startRef={backRef}>
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" ref={backRef} onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
     </main>
   )
 }
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
 
-export const cartCount = document.querySelector('#cart-count')`]
+export function Dialog({ open, onClose, label, startRef, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) {
+      ref.current.showModal()
+      if (startRef) startRef.current.focus()
+    } else {
+      ref.current.close()
+    }
+  }, [open, startRef])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}`]
               },
-              sol: R`~~~react 180 الحل App.jsx
-import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { cartCount } from './server-page'
+              sol: R`~~~react 200 الحل App.jsx
+import { useRef, useState } from 'react'
+import { Dialog } from './Dialog'
 
 export default function App() {
-  const [items, setItems] = useState(0)
+  const [asking, setAsking] = useState(false)
+  const [help, setHelp] = useState(false)
+  const backRef = useRef(null)
 
   return (
     <main>
-      <button id="add" onClick={() => setItems(items + 1)}>زوّد تحليل</button>{' '}
-      <button id="clear" onClick={() => setItems(0)}>فضّي</button>
-      {items > 0 && createPortal(<b>{items} في السلة</b>, cartCount)}
+      <button id="ask" onClick={() => setAsking(true)}>امسح الملف</button>{' '}
+      <button id="help" onClick={() => setHelp(true)}>مساعدة</button>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="تأكيد المسح" startRef={backRef}>
+        <p>نمسح ملف كريم؟</p>
+        <button id="yes" onClick={() => setAsking(false)}>امسح</button>{' '}
+        <button id="back" ref={backRef} onClick={() => setAsking(false)}>ارجع</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} label="مساعدة">
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+      </Dialog>
     </main>
   )
 }
-//// server-page.js
-// الجزء ده السيرفر كتبه قبل React: header فيه مكان فاضي
-document.body.insertAdjacentHTML('afterbegin', '<header>معمل الواحة <span id="cart-count"></span></header>')
+//// Dialog.jsx
+import { useEffect, useRef } from 'react'
 
-export const cartCount = document.querySelector('#cart-count')
+export function Dialog({ open, onClose, label, startRef, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) {
+      ref.current.showModal()
+      startRef?.current.focus()
+    } else {
+      ref.current.close()
+    }
+  }, [open, startRef])
+
+  return <dialog ref={ref} aria-label={label} onClose={onClose}>{children}</dialog>
+}
 ~~~
 
-- الـ state في [[App]]، والرسم فوق. مفيش effect، ومفيش «افتكر تفضّيه».
-- المكان لازم يبقى موجود قبل أول رسمة. [[getElementById]] على اسم غلط بيرجّع [[null]]، والرسالة [[Target container is not a DOM element.]]
-- **الغلطة الشائعة:** [[createRoot]] تاني على الـ [[<span>]]. هيشتغل، بس بقى تطبيق لوحده: ولا state مشتركة، ولا context.` },
-            { lvl: "تحدي", t: R`**متضيّعش الملحوظة.** اكتب ملحوظة ودوس Esc: اختفى كله. وافتح «أكتب إيه؟» واقفلها: الكبير قفل معاها. صلّح الاتنين: وفيه كلام مكتوب، Esc ميقفلش. (من قسم ٤ و «للرجوع»)`,
-              done: R`بكلام: Esc مبيعملش حاجة، و «احفظ» بيقفل. فاضية: Esc بيقفل. والمساعدة بتقفل لوحدها.`,
+- [[showModal()]] بتحط المؤشر على أول زرار. فـ [[focus()]] بعدها، مش قبلها.
+- [[backRef]] ثابتة بين الرسمات، فوجودها في الـ dependencies مبيعيدش الـ effect.
+- الأب بيبعت **ref**، مش اسم ولا id: [[Dialog]] مش عارف جواه إيه.
+- **الغلطة الشائعة:** [[autoFocus]]. شكلها الحل، ومبتغيّرش حاجة هنا: React بتنفّذها والـ [[<dialog>]] لسه مقفول.` },
+            { lvl: "تحدي", t: R`**متضيّعش الملحوظة.** اكتب ملحوظة ودوس Esc: اختفى كله. وافتح «أكتب إيه؟» واقفلها: الكبير قفل معاها. صلّح الاتنين: وفيه كلام مكتوب، Esc ميقفلش. (من قسم ٣ و ٤)`,
+              done: R`بكلام: دوس Esc خمس مرات، ولسه مفتوح. و «احفظ» بيقفل. فاضية: Esc بيقفل. والمساعدة بتقفل لوحدها.`,
               work: { react: true, h: 240, file: "App.jsx",
                 start: R`import { useEffect, useRef, useState } from 'react'
 
@@ -7951,11 +9785,11 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`فاضية: Esc بيقفل، ويفتح تاني`, run: R`const big = () => $('dialog'), small = () => $('dialog dialog'), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await esc(big()); const a = big().open; await click('#open'); await wait(20); return !a && big().open` },
-                  { say: R`فيها كلام: Esc مبيقفلش، والكلام مكانه`, run: R`const big = () => $('dialog'), small = () => $('dialog dialog'), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await type($('dialog input'), 'صداع'); await esc(big()); await esc(big()); return big().open && $('dialog input').value === 'صداع'` },
-                  { say: R`«احفظ» بيقفل`, run: R`const big = () => $('dialog'), small = () => $('dialog dialog'), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await type($('dialog input'), 'صداع'); await click('#save'); await wait(40); return !big().open && $('dialog input').value === ''` },
-                  { say: R`المساعدة بتقفل لوحدها، من الزرار ومن Esc`, run: R`const big = () => $('dialog'), small = () => $('dialog dialog'), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await click('#help'); await wait(20); const a = small().open; await click('#ok'); await wait(40); const b = small().open || !big().open; await click('#help'); await wait(20); await esc(small()); return a && !b && !small().open && big().open` },
-                  { say: R`والمساعدة بـ Esc بتقفل حتى وفيه كلام`, run: R`const big = () => $('dialog'), small = () => $('dialog dialog'), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await type($('dialog input'), 'صداع'); await click('#help'); await wait(20); await esc(small()); return !small().open && big().open && $('dialog input').value === 'صداع'` }
+                  { say: R`فاضية: Esc بيقفل، ويفتح تاني`, run: R`const big = () => $('dialog'), small = () => $$('dialog').find(d => d.textContent.includes('الشكوى') && !d.querySelector('input')), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); if (big().getAttribute('closedby') === 'none') return false; await esc(big()); const a = big().open; await click('#open'); await wait(20); return !a && big().open` },
+                  { say: R`فيها كلام: Esc مبيقفلش، والكلام مكانه`, run: R`const big = () => $('dialog'), small = () => $$('dialog').find(d => d.textContent.includes('الشكوى') && !d.querySelector('input')), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await type($('dialog input'), 'صداع'); if (big().getAttribute('closedby') !== 'none') await esc(big()); return big().open && $('dialog input').value === 'صداع'` },
+                  { say: R`«احفظ» بيقفل`, run: R`const big = () => $('dialog'), small = () => $$('dialog').find(d => d.textContent.includes('الشكوى') && !d.querySelector('input')), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await type($('dialog input'), 'صداع'); await click('#save'); await wait(40); return !big().open && $('dialog input').value === ''` },
+                  { say: R`المساعدة بتقفل لوحدها، من الزرار ومن Esc`, run: R`const big = () => $('dialog'), small = () => $$('dialog').find(d => d.textContent.includes('الشكوى') && !d.querySelector('input')), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await click('#help'); await wait(20); const a = small().open; await click('#ok'); await wait(40); const b = small().open || !big().open; await click('#help'); await wait(20); if (small().getAttribute('closedby') === 'none') return false; await esc(small()); return a && !b && !small().open && big().open` },
+                  { say: R`والمساعدة بـ Esc بتقفل حتى وفيه كلام`, run: R`const big = () => $('dialog'), small = () => $$('dialog').find(d => d.textContent.includes('الشكوى') && !d.querySelector('input')), esc = async d => { d.requestClose(); await wait(40) }; await click('#open'); await wait(20); await type($('dialog input'), 'صداع'); await click('#help'); await wait(20); if (small().getAttribute('closedby') === 'none') return false; await esc(small()); return !small().open && big().open && $('dialog input').value === 'صداع'` }
                 ],
                 bad: [
                   { why: "الكبير لسه بيقفل مع الصغير", code: R`import { useEffect, useRef, useState } from 'react'
@@ -7968,15 +9802,15 @@ function Dialog({ open, onClose, canClose, label, children }) {
     else ref.current.close()
   }, [open])
 
-  function handleCancel(e) {
-    if (e.target === e.currentTarget && !canClose) e.preventDefault()
-  }
-
   function handleClose(e) {
     onClose()
   }
 
-  return <dialog ref={ref} aria-label={label} onCancel={handleCancel} onClose={handleClose}>{children}</dialog>
+  return (
+    <dialog ref={ref} aria-label={label} closedby={canClose ? 'closerequest' : 'none'} onClose={handleClose}>
+      {children}
+    </dialog>
+  )
 }
 
 export default function App() {
@@ -7999,7 +9833,7 @@ export default function App() {
     </main>
   )
 }` },
-                  { why: "Esc في الصغير بيتمنع عشان الكبير فيه كلام", code: R`import { useEffect, useRef, useState } from 'react'
+                  { why: "[[onCancel]] من غير السؤال: Esc في الصغير بيتمنع عشان الكبير فيه كلام", code: R`import { useEffect, useRef, useState } from 'react'
 
 function Dialog({ open, onClose, canClose, label, children }) {
   const ref = useRef(null)
@@ -8040,7 +9874,7 @@ export default function App() {
     </main>
   )
 }` },
-                  { why: "بيمنع كل مرة", code: R`import { useEffect, useRef, useState } from 'react'
+                  { why: "مقفول على طول، حتى وهي فاضية", code: R`import { useEffect, useRef, useState } from 'react'
 
 function Dialog({ open, onClose, canClose, label, children }) {
   const ref = useRef(null)
@@ -8050,15 +9884,56 @@ function Dialog({ open, onClose, canClose, label, children }) {
     else ref.current.close()
   }, [open])
 
-  function handleCancel(e) {
-    if (e.target === e.currentTarget) e.preventDefault()
+  function handleClose(e) {
+    if (e.target === e.currentTarget) onClose()
   }
+
+  return (
+    <dialog ref={ref} aria-label={label} closedby={'none'} onClose={handleClose}>
+      {children}
+    </dialog>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const [help, setHelp] = useState(false)
+  const [note, setNote] = useState('')
+
+  return (
+    <main>
+      <button id="open" onClick={() => setOpen(true)}>ملحوظة جديدة</button>
+      <Dialog open={open} onClose={() => setOpen(false)} canClose={note === ''} label="ملحوظة">
+        <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+        <button id="help" onClick={() => setHelp(true)}>أكتب إيه؟</button>
+        <button id="save" onClick={() => { setNote(''); setOpen(false) }}>احفظ</button>
+        <Dialog open={help} onClose={() => setHelp(false)} canClose label="مساعدة">
+          <p>الشكوى، ومن إمتى.</p>
+          <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+        </Dialog>
+      </Dialog>
+    </main>
+  )
+}` },
+                  { why: "بيمنع زرار Esc من الكيبورد: زرار الرجوع في الموبايل لسه بيقفل", code: R`import { useEffect, useRef, useState } from 'react'
+
+function Dialog({ open, onClose, canClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
 
   function handleClose(e) {
     if (e.target === e.currentTarget) onClose()
   }
 
-  return <dialog ref={ref} aria-label={label} onCancel={handleCancel} onClose={handleClose}>{children}</dialog>
+  return (
+    <dialog ref={ref} aria-label={label} onKeyDown={e => { if (e.key === 'Escape' && !canClose) e.preventDefault() }} onClose={handleClose}>
+      {children}
+    </dialog>
+  )
 }
 
 export default function App() {
@@ -8091,11 +9966,54 @@ function Dialog({ open, onClose, canClose, label, children }) {
     else ref.current.close()
   }, [open])
 
+  function handleClose(e) {
+    if (e.target === e.currentTarget && !canClose) return e.preventDefault()
+    if (e.target === e.currentTarget) onClose()
+  }
+
+  return (
+    <dialog ref={ref} aria-label={label} onClose={handleClose}>
+      {children}
+    </dialog>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const [help, setHelp] = useState(false)
+  const [note, setNote] = useState('')
+
+  return (
+    <main>
+      <button id="open" onClick={() => setOpen(true)}>ملحوظة جديدة</button>
+      <Dialog open={open} onClose={() => setOpen(false)} canClose={note === ''} label="ملحوظة">
+        <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+        <button id="help" onClick={() => setHelp(true)}>أكتب إيه؟</button>
+        <button id="save" onClick={() => { setNote(''); setOpen(false) }}>احفظ</button>
+        <Dialog open={help} onClose={() => setHelp(false)} canClose label="مساعدة">
+          <p>الشكوى، ومن إمتى.</p>
+          <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
+        </Dialog>
+      </Dialog>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+
+function Dialog({ open, onClose, canClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
   function handleCancel(e) {
+    if (e.target === e.currentTarget && !canClose) e.preventDefault()
   }
 
   function handleClose(e) {
-    if (e.target === e.currentTarget && !canClose) return e.preventDefault()
     if (e.target === e.currentTarget) onClose()
   }
 
@@ -8121,9 +10039,8 @@ export default function App() {
       </Dialog>
     </main>
   )
-}` }
-                ],
-                also: [R`import { useEffect, useRef, useState } from 'react'
+}`,
+                  R`import { useEffect, useRef, useState } from 'react'
 
 function Dialog({ open, onClose, onCancel, label, children }) {
   const ref = useRef(null)
@@ -8160,6 +10077,47 @@ export default function App() {
           <p>الشكوى، ومن إمتى.</p>
           <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
         </Dialog>
+      </Dialog>
+    </main>
+  )
+}`,
+                  R`import { useEffect, useRef, useState } from 'react'
+
+function Dialog({ open, onClose, canClose, label, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (open) ref.current.showModal()
+    else ref.current.close()
+  }, [open])
+
+  function handleClose(e) {
+    if (e.target === e.currentTarget) onClose()
+  }
+
+  return (
+    <dialog ref={ref} aria-label={label} closedby={canClose ? 'closerequest' : 'none'} onClose={handleClose}>
+      {children}
+    </dialog>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const [help, setHelp] = useState(false)
+  const [note, setNote] = useState('')
+
+  return (
+    <main>
+      <button id="open" onClick={() => setOpen(true)}>ملحوظة جديدة</button>
+      <Dialog open={open} onClose={() => setOpen(false)} canClose={note === ''} label="ملحوظة">
+        <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+        <button id="help" onClick={() => setHelp(true)}>أكتب إيه؟</button>
+        <button id="save" onClick={() => { setNote(''); setOpen(false) }}>احفظ</button>
+      </Dialog>
+      <Dialog open={help} onClose={() => setHelp(false)} canClose label="مساعدة">
+        <p>الشكوى، ومن إمتى.</p>
+        <button id="ok" onClick={() => setHelp(false)}>فهمت</button>
       </Dialog>
     </main>
   )
@@ -8219,15 +10177,15 @@ function Dialog({ open, onClose, canClose, label, children }) {
     else ref.current.close()
   }, [open])
 
-  function handleCancel(e) {
-    if (e.target === e.currentTarget && !canClose) e.preventDefault()
-  }
-
   function handleClose(e) {
     if (e.target === e.currentTarget) onClose()
   }
 
-  return <dialog ref={ref} aria-label={label} onCancel={handleCancel} onClose={handleClose}>{children}</dialog>
+  return (
+    <dialog ref={ref} aria-label={label} closedby={canClose ? 'closerequest' : 'none'} onClose={handleClose}>
+      {children}
+    </dialog>
+  )
 }
 
 export default function App() {
@@ -8252,16 +10210,71 @@ export default function App() {
 }
 ~~~
 
-- [[onCancel]] قبل القفل، فينفع تمنعه. [[onClose]] بعده، ومبيتمنعش.
-- الاتنين بيطلعوا في React من الـ dialog الصغير للكبير. السؤال [[e.target === e.currentTarget]] معناه: ده بتاعي أنا؟
-- **الغلطة الشائعة:** تصلّح [[onClose]] وتنسى [[onCancel]]. اكتب كلام، وافتح المساعدة، ودوس Esc: مش بتقفل، لأن الكبير منعها.` }
+- [[closedby="none"]]: المتصفح نفسه مبيقفلش، فاضل كودك بس. و [[closerequest]] ترجّع Esc لما الخانة تفضى.
+- [[onClose]] بتطلع في React من الصغير للكبير. السؤال [[e.target === e.currentTarget]] معناه: ده بتاعي أنا؟ وممكن تحط المساعدة **جنب** الكبير في الـ JSX بدل ما هي جواه: مفيش أب تطلع له.
+- [[note]] عند [[App]]، فلو متصفح قديم وقفلها، الكلام لسه موجود لما تفتح.
+- **الغلطة الشائعة:** [[onCancel]] فيها [[preventDefault()]] وبس. الشروط هنا بتدوس Esc مرة، فهتعدّي. جرّبها بإيدك: اكتب حرف ودوس Esc مرتين، والتانية بتقفل.` },
+            { lvl: "تطبيق", t: R`**اختبر الاتفاق بين الـ state والمتصفح.** [[Dialog.tsx]] بتاع «للرجوع» في [[react-lab/src]]، ومعاه [[setup.ts]] بتاع قسم ٥. اكتب اختبارين: المتصفح قفله لوحده (زي Esc)، والزرار لازم يفتحه تاني. وقفلة dialog صغير جواه متقفلوش. (من قسم ٢ و ٤ و ٥)`,
+              done: R`[[Tests  2 passed (2)]]. شيل [[onClose={handleClose}]]: الأول أحمر. وشيل الـ [[if]] من [[handleClose]]: التاني أحمر.`,
+              sol: R`~~~jsx src/Dialog.test.jsx
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { expect, it } from 'vitest'
+import { Dialog } from './Dialog'
+
+function Screen() {
+  const [open, setOpen] = useState(false)
+  const [help, setHelp] = useState(false)
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>ملحوظة</button>
+      <Dialog open={open} onClose={() => setOpen(false)} label="الملحوظة">
+        <button onClick={() => setHelp(true)}>مساعدة</button>
+        <Dialog open={help} onClose={() => setHelp(false)} label="المساعدة">
+          <button onClick={() => setHelp(false)}>فهمت</button>
+        </Dialog>
+      </Dialog>
+    </>
+  )
+}
+
+it('المتصفح قفله: الزرار بيفتحه تاني', async () => {
+  const user = userEvent.setup()
+  render(<Screen />)
+  await user.click(screen.getByRole('button', { name: 'ملحوظة' }))
+
+  act(() => screen.getByRole('dialog', { name: 'الملحوظة' }).close())
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'ملحوظة' }))
+  expect(screen.getByRole('dialog', { name: 'الملحوظة' })).toBeVisible()
+})
+
+it('قفلة الصغير مبتقفلش الكبير', async () => {
+  const user = userEvent.setup()
+  render(<Screen />)
+  await user.click(screen.getByRole('button', { name: 'ملحوظة' }))
+  await user.click(screen.getByRole('button', { name: 'مساعدة' }))
+
+  await user.click(screen.getByRole('button', { name: 'فهمت' }))
+
+  expect(screen.queryByRole('dialog', { name: 'المساعدة' })).not.toBeInTheDocument()
+  expect(screen.getByRole('dialog', { name: 'الملحوظة' })).toBeVisible()
+})
+~~~
+
+- [[.close()]] من الاختبار مباشرة: بتقفل العنصر من غير ما الأب يعرف، وده اللي Esc بيعمله. و [[act]] عشان الـ state تتحدّث قبل السطر اللي بعده.
+- نص الاختبار الأول في آخره: إنه اتقفل مش كفاية، لازم **يفتح تاني**.
+- **الغلطة الشائعة:** [[user.keyboard('{Escape}')]]. في jsdom مفيش حاجة بتحصل، وهتفتكر العطل في كودك.` }
           ],
           sol: R`Esc بيقفلها، و [[onClose]] بترجّع [[asking]] لـ [[false]]، فبتفتح تاني عادي. من غير [[onClose]]: Esc بيقفلها، و [[asking]] لسه [[true]]، والزرار بيقول [[setAsking(true)]] على حاجة [[true]]. مفيش رسمة، ومفيش effect، ومش بتفتح تاني.`,
           ref: [
-            { t: "react.dev: createPortal", url: "https://react.dev/reference/react-dom/createPortal" },
             { t: "MDN: <dialog>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog" },
-            { t: "W3C: Dialog (Modal) Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" },
-            { t: "MDN: popover", url: "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API" }
+            { t: "MDN: closedby", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/closedBy" },
+            { t: "react.dev: onCancel و onClose على <dialog>", url: "https://react.dev/reference/react-dom/components/common" },
+            { t: "W3C APG: Dialog (Modal) Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" }
           ]
         },
         {
