@@ -130,7 +130,7 @@ body { margin: 0; background: #fff; }
 **اتجرّب** في Chrome مع StrictMode: كارت واحد فتح والباقي مقفول، وفضل مفتوح مع تغيير المسافات والأرقام. دوبل كليك رجّع الزرار لأصله. وعلى 320 و 390 من غير scroll بالعرض.` },
         { lvl: "صغير", dir: "use-online", t: R`رسايل بتستنى النت`,
           what: R`رسايل للدكتور، والموبايل بيدخل ويخرج من الشبكة. شريط بيقول الحالة، والزرار بيبقى «احفظها» من غير نت، واللي اتكتب يستنى لحد ما ترجع. ٣ أماكن محتاجين يعرفوا متصل ولا لأ، من [[useOnline]] واحد. المطلوب الصعب: لو الصفحة رسمت والنت مقطوع أصلًا، تقولها من **أول** رسمة. من درس «useSyncExternalStore».`,
-          done: R`DevTools، تاب Network، واختار Offline بدل No throttling: الشريط والزرار اتغيروا سوا. اكتب رسالتين، ورجّع النت، وابعتهم.`,
+          done: R`DevTools، تاب Network، واختار Offline بدل No throttling: الشريط والزرار اتغيروا سوا. اكتب رسالتين، ورجّع النت، وابعتهم. وبعدها المطلوب الصعب: اقفل الواي فاي نفسه (واسحب الكابل لو فيه)، واعمل refresh. الصفحة جاية من جهازك فهتفتح عادي، وأول حاجة تتكتب «مفيش نت».`,
           ext: R`احفظ الرسايل بـ [[useLocalStorage]]، عشان لو الصفحة اتقفلت والنت مقطوع متضيعش. أو تتبعت لوحدها أول ما النت يرجع: مين بيبدأ الإرسال ساعتها، دوسة ولا حدث؟`,
           sol: R`**الشكل النهائي.** الصندوق هنا متصل، فقطع النت جرّبه في المشروع على جهازك، بـ Offline من DevTools:
 
@@ -249,10 +249,12 @@ body { margin: 0; background: #fff; }
 
 **خلّي بالك:** [[navigator.onLine]] بـ [[true]] معناها «فيه شبكة»، مش «السيرفر بيرد». واي فاي من غير نت بيقول [[true]]. الإرسال الحقيقي لازم يمسك الغلط برضه.
 
-**اتجرّب** في Chrome بقطع النت من المتصفح: الشريط والزرار اتغيروا سوا، و«ابعت» مقفول لحد ما رجع، ودوبل كليك بعتهم مرة. وفتحنا الصفحة و [[onLine]] بـ [[false]]: أول نص اترسم كان «مفيش نت». ورسالة ٤٠ حرف من غير مسافة على 320 من غير scroll.` },
+**ليه مش Offline من DevTools في الـ refresh؟** دي بتمنع المتصفح من جهازك نفسه، فالصفحة مش هتفتح أصلًا. ولو قفلت الواي فاي ولسه «متصل»: Docker أو WSL أو VirtualBox بيعملوا كارت شبكة وهمي، والمتصفح بيعتبره شبكة (من الـ docs).
+
+**اتجرّب** في Chrome بقطع النت من المتصفح: الشريط والزرار اتغيروا سوا، و«ابعت» مقفول لحد ما رجع، ودوبل كليك بعتهم مرة. وفتحنا الصفحة على جهاز شبكته مقطوعة فعلًا: أول نص اترسم كان «مفيش نت». ورسالة ٤٠ حرف من غير مسافة على 320 من غير scroll.` },
         { lvl: "متوسط", dir: "service-cart", t: R`سلة خدمات بقواعد، ومتختبرة`,
           what: R`اختار خدمات للزيارة: زوّد، وقلل، وشيل، و«رجّعها». القواعد: اليوم فيه ٩٠ دقيقة بس، والخدمة اللي مش مكفّية تترفض برسالة فيها الأرقام. والعدد ميقلش عن 1. والتراجع بيرجّع السطر بعدده، وأي حركة تانية بتلغيه. القواعد كلها في [[cartReducer]]، والـ components تبعت أحداث. **اكتب الاختبارات قبل الشاشة.** من دروس «useReducer» و«reducer + context».`,
-          done: R`٦ اختبارات خضرا من غير ما ترسم ولا component. وكشف + تنضيف + تبييض: التالتة اترفضت بـ «محتاج 60 دقيقة، والفاضل 30».`,
+          done: R`٧ اختبارات خضرا من غير ما ترسم ولا component. وكشف + تنضيف + تبييض: التالتة اترفضت بـ «محتاج 60 دقيقة، والفاضل 30».`,
           ext: R`كوبون بيخصم ١٠%، ومينفعش مع التبييض. كام ملف اتلمس؟ أو احفظ السلة: إيه من [[Cart]] يتحفظ، وإيه لأ؟`,
           ready: R`الخدمات، بالسعر والمدة:
 
@@ -321,7 +323,7 @@ export function cartReducer(cart: Cart, action: Action): Cart {
       const { service } = action
       const left = DAY_MINUTES - minutesOf(cart)
       if (service.minutes > left) {
-        return { ...cart, message: $__bt$__{service.name} محتاج $__{service.minutes} دقيقة، والفاضل $__{left}.$__bt }
+        return { ...cart, removed: null, message: $__bt$__{service.name} محتاج $__{service.minutes} دقيقة، والفاضل $__{left}.$__bt }
       }
       return { lines: withService(cart.lines, service, 1), removed: null, message: '' }
     }
@@ -489,6 +491,17 @@ test('خدمة أطول من الفاضل بتترفض برسالة، والسل
   expect(after.message).toBe('تبييض محتاج 60 دقيقة، والفاضل 50.')
 })
 
+test('الرفض كمان بيلغي التراجع', () => {
+  const cart = run(
+    { type: 'added', service: white },
+    { type: 'added', service: check },
+    { type: 'removed', id: 'check' },
+    { type: 'added', service: clean },
+  )
+  expect(cart.message).toBe('تنضيف محتاج 40 دقيقة، والفاضل 30.')
+  expect(cart.removed).toBeNull()
+})
+
 test('خدمة على قد الفاضل بالظبط بتتقبل', () => {
   const cart = run(
     { type: 'added', service: white },
@@ -529,13 +542,13 @@ test('إضافة بعد المسح بتلغي التراجع', () => {
 npx vitest run
 ~~~
 
-لازم تشوف [[6 passed]].
+لازم تشوف [[7 passed]].
 
 **ليه كده:**
 
 - **الأنواع في [[contexts.ts]]:** [[createContext<Cart | null>(null)]] يعني «سلة، أو مفيش provider فوقي»، و [[useCart]] بترمي في التانية. و [[Dispatch<Action>]] نوع دالة بتاخد [[Action]] ومبترجّعش حاجة، زي اللي [[useReducer]] بترجّعها.
 - **[[actions.reduce(cartReducer, emptyCart)]]:** الـ reducer دالة، فالاختبار بيبعت أحداث ويبص على النتيجة. من غير صفحة ولا دوسات.
-- **[[removed]] و [[message]] جوه الـ state:** بيتغيروا مع الأحداث، ولازم يتفضّوا مع اللي بعدها. لو كل واحدة [[useState]] لوحدها، واحد من الأزرار هينسى.
+- **[[removed]] و [[message]] جوه الـ state:** بيتغيروا مع الأحداث، ولازم يتفضّوا مع اللي بعدها، حتى مع الرفض: من غير [[removed: null]] هناك، الرسالة بتتكلم عن خدمة والزرار اللي جنبها بيرجّع خدمة تانية. ولو كل واحدة [[useState]] لوحدها، واحد من الأزرار هينسى.
 - **[[minutesOf]] و [[totalOf]] بيتحسبوا.** الـ reducer بيستخدم نفس [[minutesOf]] اللي الشاشة بتعرضها، فمستحيل يختلفوا.
 - **[[ServiceList]] بيقرا قناة [[dispatch]] بس:** مبيترسمش مع كل تغيير في السلة.
 - **الزرار مش [[disabled]] لما الوقت يخلص:** بيترفض برسالة. المستخدم يعرف السبب، والقاعدة في مكان واحد.
@@ -543,7 +556,7 @@ npx vitest run
 
 **الغلطات اللي هتقابلك:** [[l.count++]] جوه الـ reducer: مع StrictMode بتزيد اتنين. وتبعت [[{ type: 'set_lines', lines }]]: القواعد رجعت للـ components تاني.
 
-**اتجرّب:** الاختبارات ٦ من ٦. وفي Chrome مع StrictMode: الرفض برسالته، و 90 بالظبط بتتقبل، ودوبل كليك على «−» وقف عند 1، والتراجع رجّع السطر. ومن 320 لـ 1000 من غير scroll بالعرض.` },
+**اتجرّب:** الاختبارات ٧ من ٧. وفي Chrome مع StrictMode: الرفض برسالته، و 90 بالظبط بتتقبل، ودوبل كليك على «−» وقف عند 1، والتراجع رجّع السطر. ومن 320 لـ 1000 من غير scroll بالعرض.` },
         { lvl: "متوسط", dir: "desk-settings", t: R`إعدادات بتفضل، في كل التابات`,
           what: R`إعدادات شاشة الاستقبال: الفرع، وحجم الخط، والوضع الليلي، والصوت، ومعاهم معاينة. كله محفوظ في مفتاح واحد، وأي تاب مفتوح بيمشي مع التاني. المطلوب الصعب: الجهاز ممكن يكون عليه حاجة قديمة أو بايظة، فاكتب [[isSettings]] بتفحص كل خانة، واختبرها. من درس «useLocalStorage».`,
           done: R`تابين جنب بعض: غيّر الخط في واحد، والتاني بيكبر معاه. وفي DevTools (Application، وبعدها Local Storage) اكتب [[{"dark":true}]] واعمل refresh: الإعدادات الأصلية، ومفيش وقوع.`,
@@ -551,15 +564,13 @@ npx vitest run
           sol: R`**الشكل النهائي.** غيّر، ودوس «شغّل» كأنه refresh:
 
 ~~~react 470 App.tsx
-import { useState } from 'react'
 import { branches, firstSettings, isSettings } from './settings'
 import type { Settings } from './settings'
-import { canSave, useLocalStorage } from './useLocalStorage'
+import { isSaved, useLocalStorage } from './useLocalStorage'
 import './App.css'
 
 export default function App() {
   const [settings, setSettings] = useLocalStorage<Settings>('desk-settings', firstSettings, isSettings)
-  const [isSaved] = useState(canSave)
   const { theme, branch, size, hasSound } = settings
 
   function change(part: Partial<Settings>) {
@@ -624,6 +635,7 @@ export function isSettings(value: unknown) {
   const s = value as Settings
   return (
     typeof s === 'object' &&
+    s !== null &&
     (s.theme === 'light' || s.theme === 'dark') &&
     branches.includes(s.branch) &&
     Number.isFinite(s.size) &&
@@ -633,7 +645,7 @@ export function isSettings(value: unknown) {
   )
 }
 //// useLocalStorage.ts
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean): T {
   try {
@@ -646,8 +658,11 @@ function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean):
 
 export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unknown) => boolean) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -656,7 +671,10 @@ export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unk
   }, [key, value])
 
   const onStorage = useEffectEvent((event: StorageEvent) => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -668,7 +686,7 @@ export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unk
   return [value, setValue] as const
 }
 
-export function canSave() {
+function canSave() {
   try {
     localStorage.setItem('can-save', '1')
     localStorage.removeItem('can-save')
@@ -677,6 +695,8 @@ export function canSave() {
     return false
   }
 }
+
+export const isSaved = canSave()
 //// App.css
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
@@ -716,24 +736,3349 @@ test.each([
   ['رقم اتحفظ نص', { ...firstSettings, size: '18' }],
   ['array', []],
   ['نص', 'dark'],
+  ['null', null],
 ])('بيترفض: %s', (_, value) => {
   expect(isSettings(value)).toBe(false)
 })
 ~~~
 
-شغّلها بـ [[npx vitest run]]. لازم تشوف [[8 passed]].
+شغّلها بـ [[npx vitest run]]. لازم تشوف [[9 passed]].
 
 **ليه كده:**
 
 - **object واحد، ومفتاح واحد:** الأربع خانات بيتحفظوا ويتفحصوا سوا. و [[change({ size: 20 })]] بتغيّر اللي اتبعت بس.
 - **[[isSettings]] بتقول إيه السليم،** مش إيه الغلط. فرع اتقفل من سنة أو خط 900 مبيعدّوش، من غير ما تفكر فيهم واحد واحد.
 - **[[<T>]] في الـ hook:** نوع القيمة بيتاخد من اللي بينادي، فـ [[settings.branch]] نص و [[settings.size]] رقم.
-- **[[canSave()]]:** بيجرّب يكتب مرة أول ما الصفحة تفتح. لو التخزين مقفول، المستخدم يعرف من دلوقتي إن اختياراته مؤقتة.
+- **[[isSaved]]:** تجربة كتابة واحدة أول ما الملف يتحمّل، برّه الـ component، لأن الرسم مبيكتبش في التخزين. لو التخزين مقفول، المستخدم يعرف من دلوقتي إن اختياراته مؤقتة.
+- **[[saved]] في الـ hook:** بنكتب لما القيمة تتغير بس. تاب فاتح نسخة قديمة من البرنامج ومش فاهم المحفوظ يعرض الأصلي، ويسيب اللي في التخزين زي ما هو لحد ما حد يغيّر فيه.
 - **المعاينة لونها ثابت في الوضعين:** بتوري شاشة الصالة، مش الصفحة دي.
 
-**الغلطات اللي هتقابلك:** [[typeof value === 'object']] لوحدها: [[{"dark":true}]] و [[[]]] بيعدّوا، و [[branch]] بتبقى [[undefined]]. و [[setIsSaved(…)]] جوه effect الكتابة: الـ lint بيرفضها، رسمة زيادة مع كل تغيير.
+**الغلطات اللي هتقابلك:** [[typeof value === 'object']] لوحدها: [[{"dark":true}]] و [[[]]] بيعدّوا، و [[branch]] بتبقى [[undefined]]. و [[typeof null]] كمان بترجّع [[object]]، فمن غير [[s !== null]] الدالة نفسها بتقع. و [[setIsSaved(…)]] جوه effect الكتابة: الـ lint بيرفضها، رسمة زيادة مع كل تغيير.
 
 **اتجرّب** في Chrome بتابين حقيقيين: الفرع والوضع والصوت والخط وصلوا للتاني، و [[clear()]] في واحد رجّع الأصلي في التاني. ٥ قيم بايظة ولا واحدة وقّعت الصفحة. و [[setItem]] بترمي: «مش هتتحفظ»، والصفحة شغالة. وخط 28 على عرض 320 من غير scroll.` },
+        { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: الحجز ٤ خطوات، وبتكمّل من مكانك`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. فورم الحجز طويل على الموبايل، واللي بيقفل الصفحة في النص بيبدأ من الأول. قسّمه ٤ خطوات بشريط تقدم: الفرع، والخدمة، والبيانات، والمراجعة. المطلوب: القواعد كلها في reducer واحد متختبر، والخطوات بتقراه من context. «كمّل» وفيه ناقص تكتب الغلط عند الخانة. «عدّل» في المراجعة تفتح خطوتها. الميعاد اللي بيتختار من البحث يفتح «بياناتك» على طول. الصفحة اتقفلت واتفتحت: نفس الخطوة ونفس الكلام. والمسودة ممكن تكون من امبارح: فرعها اتملى، يبدأ من الفرع والاسم لسه مكتوب. ولو المحفوظ من نسخة تانية من البرنامج، ابدأ من الأول ومتمسحش اللي مش فاهمه. وحجز تم، بياناته متفضلش على الجهاز. دبل كليك على «كمّل» ميحجزش. والمسودة على الجهاز ده بس: لو عايزها على سيرفر، ده شغل درس «useQuery». من كل دروس الوحدة.`,
+          done: R`اكتب نص اسمك واعمل refresh: خطوة 3، والنص مكتوب. كمّل للمراجعة، وافتح الصفحة في تاب تاني: بيفتح على المراجعة برضه. احجز من الأول (أول محاولة بتفشل عن قصد، دوس «ابعت تاني»): التاب التاني رجع للفرع لوحده، و [[dork-visit]] في DevTools مفيهاش اسمك. دبل كليك على «كمّل» في «بياناتك»: واقف عند المراجعة. واكتب في [[dork-visit]] كلمة [[{"version":2}]] واعمل refresh: خطوة 1، والكلمة زي ما هي. و [[npm run check]] أخضر.`,
+          ext: R`«اكتم» و«ليلي» في الشات يفضلوا بعد القفل: سطرين بـ [[useLocalStorage]]. أو طوابير الاستقبال في reducer: «وصل» و«الغي» و«نادي اللي بعده» أحداث، والـ [[onDeskChange]] اللي نازلة من [[App]] لـ [[Landing]] لـ [[BookVisit]] تختفي. أو مسودة عدّى عليها يوم تتمسح: إيه اللي هتزوّده في [[Wizard]]، وفي [[isWizard]]؟`,
+          ready: R`~~~bash
+git switch -c booking-wizard
+~~~
+
+ونافذتين terminal في فولدر [[dork]]:
+
+~~~powershell
+npm run api
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+الفورم القديم بيروح، ومكانه خطوات. في الآخر امسح ملفه:
+
+~~~bash
+git rm src/components/BookingPanel.tsx
+~~~
+
+و [[TextField]] و [[SelectField]] و [[BranchPicker]] و [[SlotSearch]] و [[Ticket]] موجودين عندك. الشغل كله في مين يشيل الـ state، ومين يبعت الأحداث.`,
+          sol: R`**الشكل النهائي.** انزل لـ «احجز دورك»، واكتب نص حجز، ودوس «شغّل» كأنه refresh. الصندوق مفيهوش سيرفر، فبحث المواعيد والشات هنا بديل:
+
+~~~reactview 900 App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
+          <Reception isShown={page === 'desk'} desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
+//// App.css
+:root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; }
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--ink); line-height: 1.6; }
+.page h1, .page h2, .page h3, .page p, .page ol { margin: 0; padding: 0; }
+.page a:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; max-width: 1000px; margin: 0 auto; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
+.hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
+.cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
+.page .cta:focus-visible { outline-color: #fff; }
+
+.ticket { justify-self: center; background: var(--sun); color: var(--ink); text-align: center; padding: 22px 46px; border-inline: 9px dotted var(--ink); rotate: -4deg; }
+.ticket strong { display: block; font-size: 92px; line-height: 1.05; }
+
+.section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
+.section h2 { font-size: 27px; }
+.section-note { color: var(--soft); }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.section > .grid, .section > .steps { margin-top: 18px; }
+
+.steps { counter-reset: step; list-style: none; }
+.steps li { counter-increment: step; border-top: 3px solid var(--sun); padding-top: 12px; }
+.steps li::before { content: counter(step); font-size: 30px; font-weight: 800; color: var(--clay); line-height: 1.2; }
+.steps p { color: var(--soft); }
+
+.service, .branch { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3, .branch h3 { font-size: 19px; }
+.about, .kind, .hours { color: var(--soft); }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.service.popular { border: 2px solid var(--clay); }
+.flag { justify-self: start; background: var(--clay); color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--clay); }
+.free { font-weight: 700; }
+.branch.full { background: #f3f4f3; }
+.branch.full .fill { background: var(--soft); }
+
+.bottom { margin-top: 56px; border-top: 1px solid var(--line); text-align: center; color: var(--soft); font-size: 14px; }
+.page .bottom p { padding: 22px; }
+
+.button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button:hover { background: #fdf3da; }
+.button.strong { background: var(--sun); border-color: var(--sun); font-weight: 800; }
+.button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page button:focus-visible, .page input:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.top nav { align-items: center; }
+
+.desk { max-width: 952px; margin: 0 auto; padding: 24px; display: grid; gap: 18px; }
+.desk h1 { font-size: 27px; }
+.desk h2 { font-size: 19px; }
+.desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.booking-form label { display: grid; gap: 4px; }
+.booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form input[aria-invalid='true'] { border-color: #b3261e; }
+.booking-form .strong { justify-self: start; padding-inline: 32px; }
+.error { color: #b3261e; font-weight: 700; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filters p { margin-inline-start: auto; color: var(--soft); }
+.page .empty { text-align: center; border: 1px dashed #b9a77f; border-radius: 12px; padding: 24px; }
+
+.queue { list-style: none; display: grid; gap: 8px; }
+.queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
+.queue small { display: block; color: var(--soft); text-align: end; }
+.edit { flex: 1; }
+.edit input { flex: 1; min-width: 130px; width: auto; }
+
+.reception { overflow-wrap: anywhere; max-width: 1000px; margin: 0 auto; padding: 24px 0; }
+.reception > .filters, .notes { margin-inline: 24px; }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.desk-head > p { color: var(--soft); margin-inline-end: auto; }
+.ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fdf3da; border: 1px solid var(--sun); border-radius: 12px; padding: 8px 14px; }
+.notes { display: grid; gap: 6px; }
+.notes textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.notes textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+
+.booking-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.booking-form fieldset:disabled { opacity: 0.6; }
+.booking-form select, .booking-form textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form textarea { resize: vertical; }
+.booking-form select:focus-visible, .booking-form textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.booking-form [aria-invalid='true'] { border-color: #b3261e; }
+.field { display: grid; gap: 4px; }
+.hint { color: var(--soft); font-size: 14px; }
+.section .booking-form { max-width: 440px; margin-top: 18px; box-sizing: border-box; }
+.booked { justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.booked .ticket { rotate: none; box-sizing: border-box; max-width: 100%; padding-inline: 24px; }
+
+.states { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.states h2 { font-size: 19px; }
+.states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 28px 18px; margin-top: 18px; }
+.states-grid .booking-form { margin-top: 8px; }
+.bottom .button { margin-bottom: 22px; }
+
+.picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.picker legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.picker > input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.picker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.picker:disabled { opacity: 0.6; }
+.option { font: inherit; color: var(--ink); text-align: start; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 12px 18px; cursor: pointer; }
+.option:hover { background: #fdf3da; }
+.option small { color: var(--soft); font-size: 14px; }
+.option[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.option[aria-pressed='true'] small { color: #c9d6d3; }
+.option:disabled { cursor: not-allowed; }
+.option:disabled[aria-pressed='false'] { background: #f3f4f3; color: var(--soft); }
+.page .summary { background: #fdf3da; border-inline-start: 4px solid var(--sun); border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+
+.section .wide { margin-top: 18px; }
+.page .slots { min-height: 44px; border-radius: 8px; }
+.page .slots:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.slot span { color: var(--soft); }
+.slot .button { margin-inline-start: auto; }
+
+.chat { --button: #fff; --hover: #fdf3da; --focus: var(--clay); margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; --hover: #31565f; --focus: var(--sun); }
+.chat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chat h2 { font-size: 19px; margin-inline-end: auto; }
+.chat .button { background: var(--button); }
+.chat .button:hover { background: var(--hover); }
+.chat .button.strong { background: var(--sun); color: #17323a; }
+.chat .button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: #17323a; }
+.chat.dark .error { color: #ffb4a9; }
+.chat .filters p { margin-inline: 0; }
+.messages { height: 320px; overflow-y: auto; border-block: 1px solid var(--line); }
+.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page .chat button:focus-visible, .page .chat input:focus-visible { outline-color: var(--focus); }
+.messages ol { list-style: none; display: grid; gap: 8px; padding-block: 12px; }
+.messages li { justify-self: start; max-width: 80%; border: 1px solid var(--line); border-radius: 12px; padding: 6px 14px; }
+.messages li.mine { justify-self: end; background: var(--button); }
+.messages time { color: var(--soft); font-size: 14px; }
+.chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-form input { flex: 1; min-width: 160px; font: inherit; color: var(--ink); background: var(--button); border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.chat-form input::placeholder { color: var(--soft); opacity: 1; }
+.reply { overflow-wrap: anywhere; }
+
+.wizard { max-width: 560px; margin-top: 18px; display: grid; gap: 14px; overflow-wrap: anywhere; }
+.wizard h3 { font-size: 21px; }
+.wizard h3:focus { outline: none; }
+.wizard h3:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+.wizard progress { width: 100%; height: 12px; accent-color: var(--clay); }
+.section .wizard .booking-form { max-width: none; margin-top: 0; }
+.section .wizard .wide { margin-top: 0; }
+.wizard fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.review { margin: 0; display: grid; }
+.review div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; border-bottom: 1px solid var(--line); padding-block: 8px; }
+.review dt { color: var(--soft); font-size: 14px; }
+.review dd { grid-column: 1; margin: 0; min-width: 0; font-weight: 700; }
+.review .button { grid-area: 1 / 2 / 3; }
+//// beep.ts
+let audio: AudioContext | undefined
+
+export function beep() {
+  audio ??= new AudioContext() // واحد للصفحة كلها، مش واحد لكل رسالة
+  const tone = audio.createOscillator()
+  const volume = audio.createGain()
+  tone.frequency.value = 660
+  volume.gain.value = 0.1
+  tone.connect(volume).connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime + 0.15)
+}
+//// booking.ts
+import { branches, deskServices } from './data'
+
+export type Draft = { branchId: string; service: string; name: string; phone: string; note: string }
+export type Answer = { number: number; ahead: number | null } // null: مبقاش في الطابور
+export type Status = 'typing' | 'sending' | 'failed'
+
+export const emptyDraft: Draft = { branchId: '', service: '', name: '', phone: '', note: '' }
+
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function cleanPhone(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/[^\d+]/g, '')
+    .replace(/^(\+|00)20/, '0')
+}
+
+export function findErrors(draft: Draft) {
+  const errors: Partial<Draft> = {}
+  const branch = branches.find((b) => b.id === draft.branchId)
+  // المسودة ممكن تكون من امبارح: فرع اتملى، أو خدمة اتشالت
+  if (!branch || branch.booked === branch.slots) errors.branchId = 'اختار الفرع'
+  else if (!deskServices[branch.id].includes(draft.service)) errors.service = 'اختار الخدمة'
+  if (draft.name.trim() === '') errors.name = 'اكتب اسمك'
+  if (draft.phone.trim() === '') errors.phone = 'اكتب رقم موبايلك'
+  else if (!/^01\d{9}$/.test(cleanPhone(draft.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  return errors
+}
+
+export function focusField(form: HTMLFormElement, name: string) {
+  const field = form.elements.namedItem(name)
+  if (field instanceof HTMLElement) field.focus()
+}
+//// chat.ts helper
+// بديل chat.ts جوه الصفحة دي بس: مفيش سيرفر، فالرسايل من timer
+export type Message = { id: string; from: string; text: string; at: string }
+export type Line = 'connecting' | 'open' | 'lost'
+
+export type Reply = { id: number; branchId: string; branchName: string; text: string; hasFailed: boolean }
+
+export const desk = 'الاستقبال'
+
+type Handlers = {
+  onHistory: (messages: Message[]) => void
+  onMessage: (message: Message) => void
+  onLine: (line: Line) => void
+}
+
+const people = ['سلمى', 'كريم', 'هبة', 'طارق', 'منى']
+const texts = ['أنا قدامي 10 دقايق', 'الدور وصل كام؟', 'ينفع أجي بعد العصر؟', 'وصلت، أدخل على طول؟', 'شكرًا']
+const rooms: Record<string, Message[]> = {}
+let lastId = 0
+let turn = 0
+let hasCut = false
+let tell: ((message: Message) => void) | null = null
+
+function write(from: string, text: string, minutesAgo = 0): Message {
+  lastId += 1
+  return { id: String(lastId), from, text, at: new Date(Date.now() - minutesAgo * 60_000).toISOString() }
+}
+
+function add(branchId: string, message: Message) {
+  rooms[branchId].push(message)
+  tell?.(message)
+}
+
+export function openChat(branchId: string, { onHistory, onMessage, onLine }: Handlers) {
+  rooms[branchId] ??= Array.from({ length: 600 }, (_, i) =>
+    i % 3 === 2 ? write(desk, 'تمام، مستنيينك', 600 - i) : write(people[i % 5], texts[i % 5], 600 - i),
+  )
+  const opening = setTimeout(() => {
+    console.log('خط اتفتح', branchId)
+    onLine('open')
+    onHistory([...rooms[branchId]])
+    tell = onMessage
+  }, 300)
+  const customers = setInterval(() => {
+    turn += 1
+    if (tell) add(branchId, write(people[turn % 5], texts[turn % 5]))
+  }, 6000)
+
+  return () => {
+    clearTimeout(opening)
+    clearInterval(customers)
+    if (tell === onMessage) console.log('خط اتقفل', branchId)
+    tell = null
+  }
+}
+
+export function addMessage(messages: Message[] | null, message: Message) {
+  if (messages?.some((m) => m.id === message.id)) return messages
+  return [...(messages ?? []), message]
+}
+
+export async function sendMessage(branchId: string, text: string) {
+  const hasFailed = text === 'النت' && !hasCut
+  if (hasFailed) hasCut = true
+  await new Promise((resolve) => setTimeout(resolve, hasFailed ? 2000 : 300))
+  if (hasFailed) throw new Error('السيرفر رد بـ 502')
+  const message = write(desk, text)
+  add(branchId, message)
+  return message
+}
+//// components/BookedTicket.tsx
+import { useId } from 'react'
+import type { Answer, Draft } from '../booking'
+import { branches } from '../data'
+import Ticket from './Ticket'
+
+type BookedTicketProps = { answer: Answer; draft: Draft; onAgain: () => void }
+
+export default function BookedTicket({ answer, draft, onAgain }: BookedTicketProps) {
+  const { number, ahead } = answer
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+
+  return (
+    <div className="booking-form booked">
+      {ahead !== null && <Ticket number={number} ahead={ahead} place={branch?.name ?? ''} service={draft.service} />}
+      <p id={id}>
+        {ahead === null && 'رقم ' + number + ' مبقاش في الطابور: دوره عدّى أو اتلغى.'}
+        {ahead !== null && 'حجزك تم يا ' + draft.name.trim() + '. رقمك ' + number + '، '}
+        {ahead !== null && (ahead === 0 ? 'ودورك دلوقتي.' : 'وقدّامك ' + ahead + '.')}
+      </p>
+      <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+        حجز تاني
+      </button>
+    </div>
+  )
+}
+//// components/BookingForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { focusField } from '../booking'
+import TextField from './TextField'
+
+type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
+
+export default function BookingForm({ services, onBook }: BookingFormProps) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [service, setService] = useState(services[0])
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isNameMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      flushSync(() => setHasTried(true))
+      focusField(e.currentTarget, 'name')
+      return
+    }
+    onBook(service, cleanName, phone.trim())
+    setName('')
+    setPhone('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="booking-form" onSubmit={handleSubmit}>
+      <h2>حجز جديد</h2>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={name}
+        onChange={setName}
+        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
+      />
+      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
+      <div className="filters">
+        {services.map((s) => (
+          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
+    </form>
+  )
+}
+//// components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button
+            className="button strong"
+            disabled={draft.name.trim() === ''}
+            onClick={(e) => {
+              if (e.detail > 1) e.preventDefault()
+            }}
+          >
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={(e) => e.detail < 2 && setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button
+        className="button"
+        aria-label={'أجّل ' + patient.name}
+        disabled={!canDelay}
+        onClick={(e) => e.detail < 2 && onDelay()}
+      >
+        أجّل
+      </button>
+      <button className="button" aria-label={'عدّل ' + patient.name} onClick={(e) => e.detail < 2 && setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" aria-label={'الغي ' + patient.name} onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
+  )
+}
+//// components/BookVisit.tsx
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { cleanPhone, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import type { loadSlots } from '../slots'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import BookedTicket from './BookedTicket'
+import WizardPanel from './WizardPanel'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: typeof sendBooking
+  load?: typeof loadSlots
+}
+
+type Booked = { number: number; day: number; draft: Draft }
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking, load }: BookVisitProps) {
+  const { draft } = useWizard()
+  const dispatch = useWizardDispatch()
+  const [isSending, setIsSending] = useState(false)
+  const [failedDraft, setFailedDraft] = useState<Draft | null>(null)
+  const [booked, setBooked] = useState<Booked | null>(null)
+
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  let status: Status = 'typing'
+  if (failedDraft === draft) status = 'failed' // أي تعديل بيعمل draft جديدة، فالرسالة بتروح لوحدها
+  if (isSending) status = 'sending'
+
+  async function handleSend() {
+    setIsSending(true)
+    try {
+      const { number, day } = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day, draft })
+      dispatch({ type: 'booked' }) // الحجز تم: بياناته متفضلش على الجهاز
+    } catch {
+      setFailedDraft(draft)
+    }
+    setIsSending(false)
+  }
+
+  function handleAgain({ name, phone }: Draft) {
+    flushSync(() => {
+      setBooked(null)
+      dispatch({ type: 'restarted', name, phone })
+    })
+    titleRef.current?.focus() // الزرار اختفى
+  }
+
+  if (booked) {
+    const { number, day, draft: visit } = booked
+    const ahead = aheadOf(desks[visit.branchId], day, number)
+    return <BookedTicket answer={{ number, ahead }} draft={visit} onAgain={() => handleAgain(visit)} />
+  }
+
+  return <WizardPanel desks={desks} status={status} titleRef={titleRef} onSend={handleSend} load={load} />
+}
+//// components/BranchCard.tsx
+import { hourText } from '../format'
+
+type BranchCardProps = {
+  name: string
+  kind: string
+  area: string
+  from: number
+  to: number
+  booked: number
+  slots: number
+}
+
+function slotsText(free: number) {
+  if (free === 0) return 'اتملى النهارده'
+  if (free === 1) return 'فاضل ميعاد واحد'
+  if (free === 2) return 'فاضل ميعادين'
+  return 'فاضل ' + free + (free <= 10 ? ' مواعيد' : ' ميعاد')
+}
+
+export default function BranchCard({ name, kind, area, from, to, booked, slots }: BranchCardProps) {
+  const free = slots - booked
+  return (
+    <article className={free === 0 ? 'branch full' : 'branch'}>
+      <p className="kind">
+        {kind} · {area}
+      </p>
+      <h3>{name}</h3>
+      <p className="hours">
+        {hourText(from)} لـ {hourText(to)}
+      </p>
+      <div className="track">
+        <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
+      </div>
+      <p className="free">{slotsText(free)}</p>
+    </article>
+  )
+}
+//// components/BranchNotes.tsx
+import { useState } from 'react'
+
+type BranchNotesProps = { branchId: string; name: string }
+
+export default function BranchNotes({ branchId, name }: BranchNotesProps) {
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  return (
+    <label className="notes">
+      ملحوظات {name} (بتفضل بعد «يوم جديد»)
+      <textarea
+        rows={3}
+        value={notes[branchId] ?? ''}
+        onChange={(e) => setNotes({ ...notes, [branchId]: e.target.value })}
+      />
+    </label>
+  )
+}
+//// components/BranchOption.tsx
+import { peopleText } from '../queue'
+
+type BranchOptionProps = {
+  name: string
+  about: string
+  ahead: number
+  isFull: boolean
+  isSelected: boolean
+  onSelect: () => void
+}
+
+export default function BranchOption({ name, about, ahead, isFull, isSelected, onSelect }: BranchOptionProps) {
+  return (
+    <li>
+      <button type="button" className="option" disabled={isFull} aria-pressed={isSelected} onClick={onSelect}>
+        <strong>{name}</strong>
+        <span>{isFull ? 'اتملى النهارده' : 'قدّامك ' + peopleText(ahead)}</span>
+        <small>{about}</small>
+      </button>
+    </li>
+  )
+}
+//// components/BranchPicker.tsx
+import { useState } from 'react'
+import { branches } from '../data'
+import { simplify } from '../format'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, onSelect }: BranchPickerProps) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  const shown = branches.filter((b) => {
+    const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+    return isFound && (!onlyOpen || b.booked < b.slots)
+  })
+
+  return (
+    <fieldset className="picker">
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+//// components/BranchStep.tsx
+import type { DeskData } from '../queue'
+import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import BranchPicker from './BranchPicker'
+import SlotSearch from './SlotSearch'
+
+type BranchStepProps = {
+  desks: Record<string, DeskData>
+  onPickSlot: (slot: Slot) => void
+  load?: typeof loadSlots
+}
+
+export default function BranchStep({ desks, onPickSlot, load }: BranchStepProps) {
+  const { draft, hasTried } = useWizard()
+  const dispatch = useWizardDispatch()
+
+  return (
+    <>
+      <BranchPicker
+        desks={desks}
+        selectedId={draft.branchId}
+        onSelect={(branchId) => dispatch({ type: 'branch_picked', branchId })}
+      />
+      {hasSlotsServer && <SlotSearch onPick={onPickSlot} load={load} />}
+      {hasTried && (
+        <p className="error" role="alert">
+          اختار الفرع
+        </p>
+      )}
+    </>
+  )
+}
+//// components/Chat.tsx
+import { useRef, useState } from 'react'
+import type { beep } from '../beep'
+import { sendMessage, type openChat, type Reply } from '../chat'
+import ChatRoom from './ChatRoom'
+
+type ChatProps = {
+  branchId: string
+  branchName: string
+  isShown: boolean
+  connect?: typeof openChat
+  send?: typeof sendMessage
+  play?: typeof beep
+}
+
+export default function Chat({ branchId, branchName, isShown, connect, send = sendMessage, play }: ChatProps) {
+  const [isMuted, setIsMuted] = useState(false)
+  const [isDark, setIsDark] = useState(false)
+  const [replies, setReplies] = useState<Reply[]>([]) // في السكة أو وقعت، لكل الفروع
+  const lastIdRef = useRef(0)
+
+  async function deliver(reply: Reply) {
+    setReplies((all) => [...all.filter((r) => r.id !== reply.id), reply])
+    try {
+      const message = await send(reply.branchId, reply.text)
+      setReplies((all) => all.filter((r) => r.id !== reply.id))
+      return message
+    } catch {
+      setReplies((all) => all.map((r) => (r.id === reply.id ? { ...r, hasFailed: true } : r)))
+      return null
+    }
+  }
+
+  function handleSend(text: string) {
+    lastIdRef.current += 1
+    return deliver({ id: lastIdRef.current, branchId, branchName, text, hasFailed: false })
+  }
+
+  return (
+    <section className={isDark ? 'chat dark' : 'chat'} aria-label={'شات ' + branchName}>
+      <div className="chat-head">
+        <h2>شات {branchName}</h2>
+        <button className="button" aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+          اكتم
+        </button>
+        <button className="button" aria-pressed={isDark} onClick={() => setIsDark(!isDark)}>
+          ليلي
+        </button>
+      </div>
+      {isShown && (
+        <ChatRoom
+          key={branchId}
+          branchId={branchId}
+          isMuted={isMuted}
+          replies={replies}
+          onSend={handleSend}
+          onResend={(reply) => deliver({ ...reply, hasFailed: false })}
+          connect={connect}
+          play={play}
+        />
+      )}
+    </section>
+  )
+}
+//// components/ChatForm.tsx
+import { useState, type SubmitEvent } from 'react'
+
+export default function ChatForm({ onSend }: { onSend: (text: string) => void }) {
+  const [text, setText] = useState('')
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (text.trim() === '') return
+    onSend(text.trim())
+    setText('')
+  }
+
+  return (
+    <form className="chat-form" onSubmit={handleSubmit}>
+      <input
+        aria-label="رسالة"
+        placeholder="اكتب رد"
+        maxLength={500}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button className="button strong">ابعت</button>
+    </form>
+  )
+}
+//// components/ChatRoom.tsx
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { beep } from '../beep'
+import { addMessage, desk, openChat, type Line, type Message, type Reply } from '../chat'
+import ChatForm from './ChatForm'
+import MessageRow from './MessageRow'
+
+type ChatRoomProps = {
+  branchId: string
+  isMuted: boolean
+  replies: Reply[]
+  onSend: (text: string) => Promise<Message | null>
+  onResend: (reply: Reply) => Promise<Message | null>
+  connect?: typeof openChat
+  play?: typeof beep
+}
+
+const lineText: Record<Line, string> = { connecting: 'بيوصّل…', open: 'متصل', lost: 'الخط اتقطع' }
+
+export default function ChatRoom(props: ChatRoomProps) {
+  const { branchId, isMuted, replies, onSend, onResend, connect = openChat, play = beep } = props
+  const [messages, setMessages] = useState<Message[] | null>(null) // null: القديم لسه موصلش
+  const [line, setLine] = useState<Line>('connecting')
+  const [attempt, setAttempt] = useState(1)
+  const [hasUnseen, setHasUnseen] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const lineRef = useRef<HTMLParagraphElement>(null)
+  const isAtEndRef = useRef(true)
+
+  const onArrive = useEffectEvent((message: Message) => {
+    if (message.from !== desk && !isMuted) play()
+    if (!isAtEndRef.current) setHasUnseen(true)
+  })
+
+  const onHistory = useEffectEvent((all: Message[]) => {
+    const hasMissed = messages !== null && all.length > messages.length // كلام وصل والخط مقطوع
+    if (hasMissed && !isAtEndRef.current) setHasUnseen(true)
+    setMessages(all)
+  })
+
+  useEffect(() => {
+    return connect(branchId, {
+      onHistory: (all) => onHistory(all),
+      onMessage: (message) => {
+        setMessages((old) => addMessage(old, message))
+        onArrive(message)
+      },
+      onLine: setLine,
+    })
+  }, [branchId, attempt, connect])
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (box && isAtEndRef.current) box.scrollTop = box.scrollHeight
+  }, [messages])
+
+  function handleScroll() {
+    const box = boxRef.current
+    if (!box) return
+    isAtEndRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40
+    if (isAtEndRef.current) setHasUnseen(false)
+  }
+
+  function goToEnd() {
+    const box = boxRef.current
+    if (!box) return
+    isAtEndRef.current = true
+    box.scrollTop = box.scrollHeight
+  }
+
+  function handleShowNew() {
+    goToEnd()
+    boxRef.current?.focus() // الزرار هيختفي
+  }
+
+  function handleRetry() {
+    setLine('connecting')
+    setAttempt(attempt + 1)
+    lineRef.current?.focus() // الزرار هيختفي
+  }
+
+  async function handleSend(text: string) {
+    goToEnd()
+    const message = await onSend(text)
+    if (message) setMessages((old) => addMessage(old, message)) // الخط ممكن يكون ميت
+  }
+
+  async function handleResend(reply: Reply) {
+    handleShowNew()
+    const message = await onResend(reply)
+    if (message && reply.branchId === branchId) setMessages((old) => addMessage(old, message))
+  }
+
+  return (
+    <>
+      <div className="filters">
+        <p role="status" tabIndex={-1} ref={lineRef} className={line === 'lost' ? 'error' : undefined}>
+          {lineText[line]}
+        </p>
+        {line === 'lost' && (
+          <button className="button" onClick={handleRetry}>
+            وصّل تاني
+          </button>
+        )}
+      </div>
+      {messages && (
+        <div className="messages" role="log" aria-label="الرسايل" tabIndex={0} ref={boxRef} onScroll={handleScroll}>
+          <ol>
+            {messages.map((m) => (
+              <MessageRow key={m.id} message={m} />
+            ))}
+          </ol>
+        </div>
+      )}
+      {hasUnseen && (
+        <button className="button strong" onClick={handleShowNew}>
+          رسايل جديدة ↓
+        </button>
+      )}
+      {replies.map((r) => (
+        <p key={r.id} className="reply">
+          ردّك على {r.branchName}: «{r.text}»{' '}
+          {r.hasFailed ? (
+            <>
+              <b className="error" role="alert">
+                موصلش.
+              </b>{' '}
+              <button className="button" onClick={() => handleResend(r)}>
+                ابعت تاني
+              </button>
+            </>
+          ) : (
+            'بيتبعت…'
+          )}
+        </p>
+      ))}
+      <ChatForm onSend={handleSend} />
+    </>
+  )
+}
+//// components/Desk.tsx
+import { useState } from 'react'
+import { timeText } from '../format'
+import { callNext, delay, peopleText, type Booking, type DeskData } from '../queue'
+import { takeNumber } from '../server'
+import BookingForm from './BookingForm'
+import BookingRow from './BookingRow'
+import NewDay from './NewDay'
+import Ticket from './Ticket'
+
+const filters = [
+  { id: 'all', label: 'الكل' },
+  { id: 'arrived', label: 'وصلوا' },
+  { id: 'missing', label: 'لسه' },
+]
+
+type DeskProps = {
+  branchId: string
+  branchName: string
+  services: string[]
+  desk: DeskData
+  onChange: (change: (desk: DeskData) => DeskData) => void
+  onNewDay: () => void
+}
+
+export default function Desk({ branchId, branchName, services, desk, onChange, onNewDay }: DeskProps) {
+  const [filter, setFilter] = useState('all')
+  const [startedAt] = useState(() => new Date())
+
+  const { queue, current } = desk
+  const arrived = queue.filter((b) => b.hasArrived)
+  const missing = queue.filter((b) => !b.hasArrived)
+  const lists = [queue, arrived, missing]
+  const shown = lists[filters.findIndex((f) => f.id === filter)]
+
+  function changeQueue(change: (queue: Booking[]) => Booking[]) {
+    onChange((old) => ({ ...old, queue: change(old.queue) }))
+  }
+
+  function handleBook(service: string, name: string, phone: string) {
+    const booking = { number: takeNumber(branchId), service, hasArrived: false, patient: { name, phone } }
+    changeQueue((old) => [...old, booking])
+  }
+
+  function handleArrive(number: number) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, hasArrived: !b.hasArrived } : b)))
+  }
+
+  function handleSavePatient(number: number, name: string, phone: string) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, patient: { name, phone } } : b)))
+  }
+
+  return (
+    <section className="desk">
+      <div className="desk-head">
+        <h1>استقبال {branchName}</h1>
+        <p>اليوم بدأ {timeText(startedAt)}</p>
+        <NewDay waiting={queue.length} onStart={onNewDay} />
+      </div>
+
+      <div className="desk-top">
+        <div className="now">
+          {current ? (
+            <Ticket number={current.number} ahead={0} place={current.patient.name} service={current.service} />
+          ) : (
+            <p className="empty">لسه محدش اتنادى</p>
+          )}
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && onChange(callNext)}
+          >
+            نادي اللي بعده
+          </button>
+          {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
+        </div>
+        <BookingForm services={services} onBook={handleBook} />
+      </div>
+
+      <div className="filters">
+        {filters.map((f, i) => (
+          <button key={f.id} className="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+            {f.label} ({lists[i].length})
+          </button>
+        ))}
+        <p role="status">في الطابور: {peopleText(queue.length)}</p>
+      </div>
+
+      {queue.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+
+      <ol className="queue">
+        {shown.map((b) => (
+          <BookingRow
+            key={b.number}
+            booking={b}
+            canDelay={filter === 'all' && b !== queue[queue.length - 1]}
+            onArrive={() => handleArrive(b.number)}
+            onDelay={() => changeQueue((old) => delay(old, b.number))}
+            onCancel={() => changeQueue((old) => old.filter((x) => x.number !== b.number))}
+            onSave={(name, phone) => handleSavePatient(b.number, name, phone)}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+//// components/Footer.tsx
+import type { Page } from './Header'
+
+export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
+  return (
+    <footer className="bottom">
+      <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
+      <button className="button" onClick={() => onOpen('states')}>
+        حالات الفورم
+      </button>
+    </footer>
+  )
+}
+//// components/Header.tsx
+import Logo from './Logo'
+
+export type Page = 'site' | 'desk' | 'states'
+
+type HeaderProps = { page: Page; onOpen: (page: Page) => void }
+
+export default function Header({ page, onOpen }: HeaderProps) {
+  const isSite = page === 'site'
+  return (
+    <header className="top">
+      <p className="brand">
+        <Logo /> دورك
+      </p>
+      <nav aria-label="أقسام الصفحة">
+        {isSite && (
+          <>
+            <a href="#how">بيشتغل إزاي</a>
+            <a href="#services">الخدمات</a>
+            <a href="#branches">الفروع</a>
+            <a href="#book">احجز</a>
+          </>
+        )}
+        <button className="button" onClick={() => onOpen(isSite ? 'desk' : 'site')}>
+          {isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}
+        </button>
+      </nav>
+    </header>
+  )
+}
+//// components/Landing.tsx
+import { branches, services } from '../data'
+import type { DeskData } from '../queue'
+import BookVisit from './BookVisit'
+import BranchCard from './BranchCard'
+import Section from './Section'
+import ServiceCard from './ServiceCard'
+import Step from './Step'
+import Ticket from './Ticket'
+import WizardProvider from './WizardProvider'
+
+type LandingProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Landing({ desks, onDeskChange }: LandingProps) {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>استنى دورك في البيت، مش في العيادة</h1>
+          <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+          <a className="cta" href="#book">
+            احجز دورك
+          </a>
+        </div>
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+      </section>
+
+      <Section id="how" title="بيشتغل إزاي">
+        <ol className="steps">
+          <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+          <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+          <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+        </ol>
+      </Section>
+
+      <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+        <div className="grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} name={s.name} minutes={s.minutes} price={s.price} popular={s.isPopular}>
+              {s.about}
+            </ServiceCard>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="branches" title="الفروع">
+        <div className="grid">
+          {branches.map(({ id, ...branch }) => (
+            <BranchCard key={id} {...branch} />
+          ))}
+        </div>
+      </Section>
+
+      <Section id="book" title="احجز دورك" note="4 خطوات. ولو قفلت الصفحة، هتكمّل من مكانك.">
+        <WizardProvider>
+          <BookVisit desks={desks} onDeskChange={onDeskChange} />
+        </WizardProvider>
+      </Section>
+    </>
+  )
+}
+//// components/Logo.tsx
+export default function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z" />
+      <path fill="none" stroke="#17323a" strokeWidth="2.6" strokeLinecap="round" d="M12 12v8M17 12v8M22 12v8" />
+    </svg>
+  )
+}
+//// components/MessageRow.tsx
+import { memo } from 'react'
+import { desk, type Message } from '../chat'
+import { timeText } from '../format'
+
+function MessageRow({ message }: { message: Message }) {
+  const { from, text, at } = message
+  return (
+    <li className={from === desk ? 'mine' : undefined}>
+      <b>{from}</b> <time dateTime={at}>{timeText(new Date(at))}</time>
+      <p dir="auto">{text}</p>
+    </li>
+  )
+}
+
+export default memo(MessageRow)
+//// components/NewDay.tsx
+import { useState } from 'react'
+import { peopleText } from '../queue'
+
+type NewDayProps = { waiting: number; onStart: () => void }
+
+export default function NewDay({ waiting, onStart }: NewDayProps) {
+  const [isAsking, setIsAsking] = useState(false)
+
+  return (
+    <>
+      <button className="button" disabled={isAsking} onClick={() => setIsAsking(true)}>
+        ابدأ يوم جديد
+      </button>
+      {isAsking && (
+        <div className="ask" role="group" aria-label="تأكيد يوم جديد">
+          <p role="alert">الطابور هيتمسح (فيه {peopleText(waiting)}). متأكد؟</p>
+          <button className="button strong" onClick={onStart}>
+            امسح وابدأ
+          </button>
+          <button className="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+//// components/PersonStep.tsx
+import { findErrors } from '../booking'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import TextField from './TextField'
+
+export default function PersonStep() {
+  const { draft, hasTried } = useWizard()
+  const dispatch = useWizardDispatch()
+  const errors = hasTried ? findErrors(draft) : {}
+
+  return (
+    <>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={draft.name}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'name', value })}
+        error={errors.name}
+        autoComplete="name"
+      />
+      <TextField
+        label="الموبايل"
+        name="phone"
+        type="tel"
+        value={draft.phone}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'phone', value })}
+        error={errors.phone}
+        hint="هنكلمك عليه لما دورك يقرّب"
+        autoComplete="tel"
+      />
+      <TextField
+        label="ملحوظة (مش لازم)"
+        name="note"
+        isLong
+        value={draft.note}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'note', value })}
+      />
+    </>
+  )
+}
+//// components/Reception.tsx
+import { useState } from 'react'
+import { branches, deskServices } from '../data'
+import type { DeskData } from '../queue'
+import { restartNumbers } from '../server'
+import { hasSlotsServer } from '../slots'
+import BranchNotes from './BranchNotes'
+import Chat from './Chat'
+import Desk from './Desk'
+
+type ReceptionProps = {
+  isShown: boolean
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Reception({ isShown, desks, onDeskChange }: ReceptionProps) {
+  const [openId, setOpenId] = useState(branches[0].id)
+  const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
+
+  function handleNewDay(id: string) {
+    const day = restartNumbers(id)
+    onDeskChange(id, () => ({ day, queue: [], current: null }))
+  }
+
+  return (
+    <div className="reception">
+      <nav className="filters" aria-label="الفروع">
+        {branches.map((b) => (
+          <button key={b.id} className="button" aria-pressed={b.id === openId} onClick={() => setOpenId(b.id)}>
+            {b.name} ({desks[b.id].queue.length})
+          </button>
+        ))}
+      </nav>
+
+      {branches.map((b) => (
+        <div key={b.id} hidden={b.id !== openId}>
+          <Desk
+            key={desks[b.id].day}
+            branchId={b.id}
+            branchName={b.name}
+            services={deskServices[b.id]}
+            desk={desks[b.id]}
+            onChange={(change) => onDeskChange(b.id, change)}
+            onNewDay={() => handleNewDay(b.id)}
+          />
+        </div>
+      ))}
+
+      {hasSlotsServer && <Chat branchId={openBranch.id} branchName={openBranch.name} isShown={isShown} />}
+
+      <BranchNotes branchId={openBranch.id} name={openBranch.name} />
+    </div>
+  )
+}
+//// components/ReviewStep.tsx
+import { cleanPhone } from '../booking'
+import { branches } from '../data'
+import { useWizard } from '../wizardContext'
+
+export default function ReviewStep({ onEdit }: { onEdit: (step: number) => void }) {
+  const { draft } = useWizard()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const rows = [
+    { label: 'الفرع', text: branch?.name, step: 1 },
+    { label: 'الخدمة', text: draft.service, step: 2 },
+    { label: 'الاسم', text: draft.name.trim(), step: 3 },
+    { label: 'الموبايل', text: cleanPhone(draft.phone), step: 3 },
+    { label: 'ملحوظة', text: draft.note.trim() || 'مفيش', step: 3 },
+  ]
+
+  return (
+    <dl className="review">
+      {rows.map(({ label, text, step }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{text}</dd>
+          <button type="button" className="button" aria-label={'عدّل ' + label} onClick={() => onEdit(step)}>
+            عدّل
+          </button>
+        </div>
+      ))}
+    </dl>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/SelectField.tsx
+import { useId, type ReactNode } from 'react'
+
+type SelectFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  children: ReactNode
+  error?: string
+  disabled?: boolean
+  autoFocus?: boolean
+}
+
+export default function SelectField(props: SelectFieldProps) {
+  const { label, name, value, onChange, placeholder, children, error, disabled, autoFocus } = props
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        aria-invalid={error !== undefined}
+        aria-describedby={error ? id + '-note' : undefined}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {children}
+      </select>
+      {error && (
+        <p id={id + '-note'} className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
+    </article>
+  )
+}
+//// components/ServiceStep.tsx
+import { findErrors } from '../booking'
+import { deskServices } from '../data'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import SelectField from './SelectField'
+
+export default function ServiceStep() {
+  const { draft, hasTried } = useWizard()
+  const dispatch = useWizardDispatch()
+
+  return (
+    <SelectField
+      label="الخدمة"
+      name="service"
+      placeholder="اختار الخدمة"
+      value={draft.service}
+      onChange={(value) => dispatch({ type: 'field_changed', field: 'service', value })}
+      error={hasTried ? findErrors(draft).service : undefined}
+    >
+      {deskServices[draft.branchId].map((s) => (
+        <option key={s}>{s}</option>
+      ))}
+    </SelectField>
+  )
+}
+//// components/SlotRow.tsx
+import { branches } from '../data'
+import { hourText } from '../format'
+import type { Slot } from '../slots'
+
+export default function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
+  const branch = branches.find((b) => b.id === slot.branchId)
+  if (!branch) return null
+
+  return (
+    <li className="slot">
+      <strong>{slot.service}</strong>
+      <span>
+        {branch.name}، {branch.area}
+      </span>
+      <span>{slot.hours.map(hourText).join('، ')}</span>
+      <button
+        type="button"
+        className="button"
+        aria-label={'اختار ' + slot.service + ' في ' + branch.name}
+        onClick={onPick}
+      >
+        اختار
+      </button>
+    </li>
+  )
+}
+//// components/SlotSearch.tsx
+import { useEffect, useRef, useState } from 'react'
+import { simplify } from '../format'
+import { loadSlots, type Slot } from '../slots'
+import SlotRow from './SlotRow'
+
+type SlotSearchProps = { onPick: (slot: Slot) => void; load?: typeof loadSlots }
+type Result = { search: string; slots: Slot[] | null } // null: الطلب وقع
+
+export default function SlotSearch({ onPick, load = loadSlots }: SlotSearchProps) {
+  const [text, setText] = useState('')
+  const [result, setResult] = useState<Result | null>(null)
+  const [attempt, setAttempt] = useState(1)
+  const answerRef = useRef<HTMLDivElement>(null)
+
+  const search = simplify(text)
+  const slots = result?.search === search ? result.slots : undefined // undefined: مفيش رد على الكلام ده لسه
+
+  useEffect(() => {
+    if (search === '') return
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    function save(found: Slot[] | null) {
+      if (!signal.aborted) setResult({ search, slots: found })
+    }
+
+    const timer = setTimeout(() => {
+      load(search, signal).then(save, () => save(null))
+    }, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+      setResult(null) // رجع لنفس الكلمة بعد خطأ: يبدأ من «بندوّر…»
+    }
+  }, [search, attempt, load])
+
+  function handleRetry() {
+    setAttempt(attempt + 1)
+    answerRef.current?.focus() // الزرار هيختفي، والكيبورد محتاج مكان يقف فيه
+  }
+
+  let message = ''
+  if (search === '') message = 'اكتب خدمة أو فرع أو منطقة.'
+  else if (slots === undefined) message = 'بندوّر…'
+  else if (slots?.length === 0) message = 'مفيش ميعاد فاضي لـ «' + text.trim() + '» النهارده.'
+
+  return (
+    <fieldset className="picker wide">
+      <legend>دوّر على ميعاد فاضي النهارده</legend>
+      <input
+        type="search"
+        aria-label="دوّر على ميعاد"
+        placeholder="كشف، أو صبغة، أو المعادي"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="slots" role="group" aria-label="نتيجة البحث" ref={answerRef} tabIndex={-1} aria-live="polite">
+        {message && <p className="hint">{message}</p>}
+        {slots === null && (
+          <p className="error">
+            مقدرناش نوصل للمواعيد.{' '}
+            <button type="button" className="button" onClick={handleRetry}>
+              جرّب تاني
+            </button>
+          </p>
+        )}
+        {slots && slots.length > 0 && (
+          <ul>
+            {slots.map((s) => (
+              <SlotRow key={s.branchId + s.service} slot={s} onPick={() => onPick(s)} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+//// components/StatesPage.tsx
+import { useRef } from 'react'
+import { emptyDraft, type Draft, type Status } from '../booking'
+import { firstDesks } from '../queue'
+import type { Wizard } from '../wizard'
+import { WizardContext, WizardDispatchContext } from '../wizardContext'
+import BookedTicket from './BookedTicket'
+import WizardPanel from './WizardPanel'
+
+type State = { title: string; when: string; wizard: Wizard; status?: Status }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+const half: Draft = { ...emptyDraft, branchId: 'ward', service: 'صبغة', phone: '0100' }
+
+const states: State[] = [
+  { title: 'الفرع', when: 'أول ما الصفحة تفتح', wizard: { step: 1, draft: emptyDraft, hasTried: false } },
+  { title: 'الخدمة', when: 'اختار صالون ورد', wizard: { step: 2, draft: half, hasTried: false } },
+  { title: 'ناقص', when: 'داس «كمّل» بدري', wizard: { step: 3, draft: half, hasTried: true } },
+  { title: 'مراجعة', when: 'كله تمام', wizard: { step: 4, draft: full, hasTried: false } },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', wizard: { step: 4, draft: full, hasTried: false }, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', wizard: { step: 4, draft: full, hasTried: false }, status: 'failed' },
+]
+
+const answers = [
+  { title: 'تم', when: 'السيرفر رد برقم', ahead: 3 },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', ahead: null },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  return (
+    <section className="states">
+      <h1>حالات الحجز</h1>
+      <p className="section-note">نفس الخطوات في 8 حالات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <WizardContext value={s.wizard}>
+                <WizardDispatchContext value={ignore}>
+                  <WizardPanel desks={firstDesks} status={s.status ?? 'typing'} titleRef={titleRef} onSend={ignore} />
+                </WizardDispatchContext>
+              </WizardContext>
+            </div>
+          </article>
+        ))}
+        {answers.map(({ title, when, ahead }) => (
+          <article key={title}>
+            <h2>{title}</h2>
+            <p className="section-note">{when}</p>
+            <div inert>
+              <BookedTicket answer={{ number: 27, ahead }} draft={full} onAgain={ignore} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+//// components/Step.tsx
+import type { ReactNode } from 'react'
+
+export default function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// components/TextField.tsx
+import { useId } from 'react'
+
+type TextFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
+  hint?: string
+  type?: 'text' | 'tel'
+  autoComplete?: string
+  isLong?: boolean
+}
+
+export default function TextField(props: TextFieldProps) {
+  const { label, name, value, onChange, error, hint, type = 'text', autoComplete, isLong = false } = props
+  const id = useId()
+  const shared = {
+    id,
+    name,
+    value,
+    autoComplete,
+    'aria-invalid': error !== undefined,
+    'aria-describedby': error || hint ? id + '-note' : undefined,
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {isLong ? (
+        <textarea rows={2} {...shared} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input
+          type={type}
+          dir={type === 'tel' ? 'ltr' : undefined}
+          {...shared}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {(error || hint) && (
+        <p id={id + '-note'} className={error ? 'error' : 'hint'}>
+          {error ?? hint}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
+
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={label}>
+      <p>
+        {place}، {service}
+      </p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
+  )
+}
+//// components/VisitSummary.tsx
+import { serviceMinutes } from '../data'
+import { waitText } from '../format'
+import { lineOf, peopleText, type DeskData } from '../queue'
+
+export default function VisitSummary({ desk }: { desk: DeskData | undefined }) {
+  const line = desk ? lineOf(desk) : []
+  const minutes = line.reduce((sum, b) => sum + serviceMinutes[b.service], 0)
+
+  return (
+    <p className="summary" role="status">
+      {!desk && 'اختار فرع، وهنقولك قدّامك كام.'}
+      {desk && line.length === 0 && 'محدش قدّامك. احجز وانزل على طول.'}
+      {line.length > 0 && 'قدّامك دلوقتي ' + peopleText(line.length) + '، حوالي ' + waitText(minutes) + '.'}
+    </p>
+  )
+}
+//// components/WizardPanel.tsx
+import { useId, type RefObject, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { findErrors, focusField, type Status } from '../booking'
+import type { DeskData } from '../queue'
+import type { loadSlots } from '../slots'
+import { stepOf, steps, type WizardAction } from '../wizard'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import BranchStep from './BranchStep'
+import PersonStep from './PersonStep'
+import ReviewStep from './ReviewStep'
+import ServiceStep from './ServiceStep'
+import VisitSummary from './VisitSummary'
+
+type WizardPanelProps = {
+  desks: Record<string, DeskData>
+  status: Status
+  titleRef: RefObject<HTMLHeadingElement | null>
+  onSend: () => void
+  load?: typeof loadSlots
+}
+
+export default function WizardPanel({ desks, status, titleRef, onSend, load }: WizardPanelProps) {
+  const wizard = useWizard()
+  const dispatch = useWizardDispatch()
+  const id = useId()
+
+  const step = stepOf(wizard)
+  const isLast = step === steps.length
+
+  // الخطوة الجديدة تترسم الأول، وبعدها المؤشر على عنوانها
+  function go(action: WizardAction) {
+    flushSync(() => dispatch(action))
+    titleRef.current?.focus()
+  }
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (isLast) return onSend()
+    const errors = findErrors(wizard.draft)
+    const wrong = steps[step - 1].fields.find((f) => errors[f])
+    if (!wrong) return go({ type: 'next_pressed' })
+    flushSync(() => dispatch({ type: 'next_pressed' })) // الغلط يتكتب الأول، وبعده المؤشر
+    focusField(e.currentTarget, wrong)
+  }
+
+  return (
+    <div className="wizard">
+      <h3 id={id} ref={titleRef} tabIndex={-1}>
+        خطوة {step} من {steps.length}: {steps[step - 1].name}
+      </h3>
+      <progress value={step} max={steps.length} aria-labelledby={id} />
+      <VisitSummary desk={desks[wizard.draft.branchId]} />
+
+      {/* برّه الـ form: Enter في خانات البحث مش «كمّل» */}
+      {step === 1 && <BranchStep desks={desks} load={load} onPickSlot={(slot) => go({ type: 'slot_picked', slot })} />}
+
+      <form className={step === 1 ? undefined : 'booking-form'} onSubmit={handleSubmit} noValidate>
+        <fieldset disabled={status === 'sending'}>
+          {step === 2 && <ServiceStep />}
+          {step === 3 && <PersonStep />}
+          {isLast && <ReviewStep onEdit={(to) => go({ type: 'step_opened', step: to })} />}
+          {isLast && status === 'failed' && (
+            <p className="error" role="alert">
+              النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+            </p>
+          )}
+          <div className="filters">
+            <button
+              key={isLast ? status : 'next'}
+              className="button strong"
+              autoFocus={isLast && status === 'failed'}
+              onClick={(e) => {
+                if (e.detail > 1) e.preventDefault() // تاني دوسة من الدبل كليك كانت هتقع على زرار الخطوة الجديدة
+              }}
+            >
+              {!isLast && 'كمّل'}
+              {isLast && status === 'typing' && 'احجز'}
+              {isLast && status === 'sending' && 'بنبعت…'}
+              {isLast && status === 'failed' && 'ابعت تاني'}
+            </button>
+            {step > 1 && (
+              <button type="button" className="button" onClick={() => go({ type: 'step_opened', step: step - 1 })}>
+                ارجع
+              </button>
+            )}
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  )
+}
+//// components/WizardProvider.tsx
+import type { ReactNode } from 'react'
+import { useSavedReducer } from '../useSavedReducer'
+import { firstWizard, isWizard, wizardReducer } from '../wizard'
+import { WizardContext, WizardDispatchContext } from '../wizardContext'
+
+export default function WizardProvider({ children }: { children: ReactNode }) {
+  const [wizard, dispatch] = useSavedReducer('dork-visit', wizardReducer, firstWizard, isWizard)
+
+  return (
+    <WizardContext value={wizard}>
+      <WizardDispatchContext value={dispatch}>{children}</WizardDispatchContext>
+    </WizardContext>
+  )
+}
+//// data.ts
+export type Service = {
+  id: string
+  name: string
+  minutes: number
+  price: number | null
+  isPopular: boolean
+  about: string
+}
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف أسنان', minutes: 20, price: 300, isPopular: false, about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { id: 'cut', name: 'قص وتصفيف', minutes: 45, price: 250, isPopular: true, about: 'غسيل وقص وسشوار.' },
+  { id: 'therapy', name: 'جلسة علاج طبيعي', minutes: 50, price: 400, isPopular: false, about: 'تمارين مع أخصائي.' },
+  { id: 'color', name: 'صبغة', minutes: 120, price: null, isPopular: false, about: 'السعر حسب الطول واللون.' },
+]
+
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', kind: 'أسنان', area: 'المعادي', from: 9, to: 21, booked: 14, slots: 20 },
+  { id: 'ward', name: 'صالون ورد', kind: 'صالون', area: 'المعادي', from: 10, to: 22, booked: 9, slots: 12 },
+  { id: 'khatwa', name: 'مركز خطوة', kind: 'علاج طبيعي', area: 'سموحة', from: 12, to: 20, booked: 10, slots: 10 },
+]
+
+export const deskServices: Record<string, string[]> = {
+  nakheel: ['كشف', 'تنضيف', 'متابعة'],
+  ward: ['قص وتصفيف', 'صبغة'],
+  khatwa: ['جلسة علاج طبيعي', 'متابعة'],
+}
+
+export const serviceMinutes: Record<string, number> = {
+  كشف: 20,
+  تنضيف: 30,
+  متابعة: 10,
+  'قص وتصفيف': 45,
+  صبغة: 120,
+  'جلسة علاج طبيعي': 50,
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
+}
+
+// واحد لكل النداءات: عمله هو الغالي، مش استخدامه
+const clock = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+
+export function timeText(date: Date) {
+  return clock.format(date)
+}
+
+function minutesText(minutes: number) {
+  return minutes + (minutes > 2 && minutes <= 10 ? ' دقايق' : ' دقيقة')
+}
+
+export function waitText(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return minutesText(rest)
+  let text = 'ساعة'
+  if (hours === 2) text = 'ساعتين'
+  if (hours > 2) text = hours + (hours <= 10 ? ' ساعات' : ' ساعة')
+  return rest === 0 ? text : text + ' و ' + minutesText(rest)
+}
+
+export function simplify(text: string) {
+  return text
+    .replace(/[\u064b-\u0652]/g, '') // التشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+}
+//// queue.ts
+export type Booking = {
+  number: number
+  service: string
+  hasArrived: boolean
+  patient: { name: string; phone: string }
+}
+
+export type DeskData = { day: number; queue: Booking[]; current: Booking | null }
+
+export const firstDesks: Record<string, DeskData> = {
+  nakheel: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 24, service: 'كشف', hasArrived: true, patient: { name: 'سلمى', phone: '0100 000 0001' } },
+      { number: 25, service: 'متابعة', hasArrived: false, patient: { name: 'كريم', phone: '' } },
+      { number: 26, service: 'تنضيف', hasArrived: true, patient: { name: 'هبة', phone: '0100 000 0003' } },
+    ],
+  },
+  ward: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 11, service: 'صبغة', hasArrived: true, patient: { name: 'نهى', phone: '0100 000 0011' } },
+      { number: 12, service: 'قص وتصفيف', hasArrived: false, patient: { name: 'منة', phone: '' } },
+    ],
+  },
+  khatwa: { day: 0, current: null, queue: [] },
+}
+
+// اللي جوه الأول، وبعده المستنيين بالترتيب
+export function lineOf({ current, queue }: DeskData) {
+  return current ? [current, ...queue] : queue
+}
+
+// null: الحجز مش في الطابور، خلص أو اتلغى أو بدأ يوم جديد
+export function aheadOf(desk: DeskData, day: number, number: number) {
+  const index = lineOf(desk).findIndex((b) => b.number === number)
+  return desk.day !== day || index === -1 ? null : index
+}
+
+export function callNext(desk: DeskData): DeskData {
+  const next = desk.queue.find((b) => b.hasArrived)
+  if (!next) return desk
+  return { ...desk, current: next, queue: desk.queue.filter((b) => b !== next) }
+}
+
+export function delay(queue: Booking[], number: number) {
+  const index = queue.findIndex((b) => b.number === number)
+  if (index === -1 || index === queue.length - 1) return queue
+  return [...queue.slice(0, index), queue[index + 1], queue[index], ...queue.slice(index + 2)]
+}
+
+export function peopleText(count: number) {
+  if (count === 0) return 'محدش'
+  if (count === 1) return 'واحد'
+  if (count === 2) return 'اتنين'
+  return count + (count <= 10 ? ' أفراد' : ' فرد')
+}
+//// server.ts
+import type { Draft } from './booking'
+
+// سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
+let tries = 0
+const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+const days: Record<string, number> = { nakheel: 0, ward: 0, khatwa: 0 }
+
+export function takeNumber(branchId: string) {
+  lastNumbers[branchId] += 1
+  return lastNumbers[branchId]
+}
+
+export function restartNumbers(branchId: string) {
+  lastNumbers[branchId] = 0
+  days[branchId] += 1
+  return days[branchId]
+}
+
+export async function sendBooking({ branchId }: Draft) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  return { number: takeNumber(branchId), day: days[branchId] }
+}
+//// slots.ts helper
+// بديل slots.ts جوه الصفحة دي بس: مفيش سيرفر، فالرد من timer
+import { simplify } from './format'
+
+export type Slot = { branchId: string; service: string; hours: number[] }
+export const hasSlotsServer = true
+
+const places: Record<string, string> = { nakheel: 'عيادة النخيل أسنان المعادي', ward: 'صالون ورد المعادي' }
+const slots: Slot[] = [
+  { branchId: 'nakheel', service: 'كشف', hours: [17, 18, 20] },
+  { branchId: 'nakheel', service: 'تنضيف', hours: [19] },
+  { branchId: 'nakheel', service: 'متابعة', hours: [16, 18] },
+  { branchId: 'ward', service: 'قص وتصفيف', hours: [13, 18] },
+  { branchId: 'ward', service: 'صبغة', hours: [15] },
+]
+let hasFailed = false
+
+export function loadSlots(search: string, signal: AbortSignal) {
+  console.log('طلب', search)
+  return new Promise<Slot[]>((done, fail) => {
+    const timer = setTimeout(
+      () => {
+        if (search === 'صبغه' && !hasFailed) {
+          hasFailed = true
+          fail(new Error('السيرفر واقع'))
+          return
+        }
+        console.log('رد', search)
+        done(
+          slots.filter((s) =>
+            search.split(/\s+/).every((w) => simplify(s.service + ' ' + places[s.branchId]).includes(w)),
+          ),
+        )
+      },
+      search.length < 3 ? 2500 : 600,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      console.log('اتلغى', search)
+      fail(signal.reason)
+    })
+  })
+}
+//// useLocalStorage.ts
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean): T {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return value !== null && isValid(value) ? (value as T) : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unknown) => boolean) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // مليان أو ممنوع: الصفحة تكمّل من غير حفظ
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent((event: StorageEvent) => {
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
+  })
+
+  useEffect(() => {
+    const handle = (event: StorageEvent) => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue] as const
+}
+//// useSavedReducer.ts
+import { useCallback } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+// زي useReducer، والـ state بتفضل لو الصفحة اتقفلت
+export function useSavedReducer<State, Action>(
+  key: string,
+  reducer: (state: State, action: Action) => State,
+  first: State,
+  isValid: (value: unknown) => boolean,
+) {
+  const [state, setState] = useLocalStorage(key, first, isValid)
+  const dispatch = useCallback((action: Action) => setState((old) => reducer(old, action)), [reducer, setState])
+  return [state, dispatch] as const
+}
+//// wizard.ts
+import { emptyDraft, findErrors, type Draft } from './booking'
+import type { Slot } from './slots'
+
+export type Wizard = { step: number; draft: Draft; hasTried: boolean }
+export type WizardAction =
+  | { type: 'branch_picked'; branchId: string }
+  | { type: 'slot_picked'; slot: Slot }
+  | { type: 'field_changed'; field: 'service' | 'name' | 'phone' | 'note'; value: string }
+  | { type: 'next_pressed' }
+  | { type: 'step_opened'; step: number }
+  | { type: 'booked' }
+  | { type: 'restarted'; name: string; phone: string }
+
+export const steps: { name: string; fields: (keyof Draft)[] }[] = [
+  { name: 'الفرع', fields: ['branchId'] },
+  { name: 'الخدمة', fields: ['service'] },
+  { name: 'بياناتك', fields: ['name', 'phone', 'note'] },
+  { name: 'راجع واحجز', fields: [] },
+]
+
+export const firstWizard: Wizard = { step: 1, draft: emptyDraft, hasTried: false }
+
+// الخطوة المعروضة: اللي وقف عندها، أو أول خطوة قبلها فيها ناقص
+export function stepOf({ step, draft }: Wizard) {
+  const errors = findErrors(draft)
+  const missing = steps.findIndex(({ fields }) => fields.some((f) => errors[f]))
+  return missing === -1 ? step : Math.min(step, missing + 1)
+}
+
+export function wizardReducer(wizard: Wizard, action: WizardAction): Wizard {
+  const { draft } = wizard
+  const step = stepOf(wizard)
+  switch (action.type) {
+    case 'branch_picked':
+      if (action.branchId === draft.branchId) return wizard
+      return { ...wizard, step, draft: { ...draft, branchId: action.branchId, service: '' } }
+    case 'slot_picked': {
+      const { branchId, service } = action.slot
+      return { step: 3, draft: { ...draft, branchId, service }, hasTried: false }
+    }
+    case 'field_changed':
+      return { ...wizard, step, draft: { ...draft, [action.field]: action.value } }
+    case 'next_pressed': {
+      if (step === steps.length) return wizard
+      const next = stepOf({ ...wizard, step: step + 1 })
+      return { ...wizard, step: next, hasTried: next === step }
+    }
+    case 'step_opened':
+      return { ...wizard, step: action.step, hasTried: false }
+    case 'booked':
+      return firstWizard
+    case 'restarted':
+      return { ...firstWizard, draft: { ...emptyDraft, name: action.name, phone: action.phone } }
+  }
+}
+
+// الشكل بس. القيم نفسها (فرع اتملى، خدمة اتشالت) شغلانة stepOf
+export function isWizard(value: unknown) {
+  const w = value as Wizard
+  return (
+    typeof w === 'object' &&
+    w !== null &&
+    Number.isInteger(w.step) &&
+    w.step >= 1 &&
+    w.step <= steps.length &&
+    typeof w.hasTried === 'boolean' &&
+    typeof w.draft === 'object' &&
+    w.draft !== null &&
+    Object.keys(emptyDraft).every((field) => typeof w.draft[field as keyof Draft] === 'string')
+  )
+}
+//// wizardContext.ts
+import { createContext, useContext } from 'react'
+import type { Wizard, WizardAction } from './wizard'
+
+export const WizardContext = createContext<Wizard | null>(null)
+export const WizardDispatchContext = createContext<((action: WizardAction) => void) | null>(null)
+
+export function useWizard() {
+  const wizard = useContext(WizardContext)
+  if (!wizard) throw new Error('useWizard محتاجة <WizardProvider> فوقيها')
+  return wizard
+}
+
+export function useWizardDispatch() {
+  const dispatch = useContext(WizardDispatchContext)
+  if (!dispatch) throw new Error('useWizardDispatch محتاجة <WizardProvider> فوقيها')
+  return dispatch
+}
+~~~
+
+## ١. القواعد الأول، من غير صفحة
+
+~~~ts src/wizard.ts
+import { emptyDraft, findErrors, type Draft } from './booking'
+import type { Slot } from './slots'
+
+export type Wizard = { step: number; draft: Draft; hasTried: boolean }
+export type WizardAction =
+  | { type: 'branch_picked'; branchId: string }
+  | { type: 'slot_picked'; slot: Slot }
+  | { type: 'field_changed'; field: 'service' | 'name' | 'phone' | 'note'; value: string }
+  | { type: 'next_pressed' }
+  | { type: 'step_opened'; step: number }
+  | { type: 'booked' }
+  | { type: 'restarted'; name: string; phone: string }
+
+export const steps: { name: string; fields: (keyof Draft)[] }[] = [
+  { name: 'الفرع', fields: ['branchId'] },
+  { name: 'الخدمة', fields: ['service'] },
+  { name: 'بياناتك', fields: ['name', 'phone', 'note'] },
+  { name: 'راجع واحجز', fields: [] },
+]
+
+export const firstWizard: Wizard = { step: 1, draft: emptyDraft, hasTried: false }
+
+// الخطوة المعروضة: اللي وقف عندها، أو أول خطوة قبلها فيها ناقص
+export function stepOf({ step, draft }: Wizard) {
+  const errors = findErrors(draft)
+  const missing = steps.findIndex(({ fields }) => fields.some((f) => errors[f]))
+  return missing === -1 ? step : Math.min(step, missing + 1)
+}
+
+export function wizardReducer(wizard: Wizard, action: WizardAction): Wizard {
+  const { draft } = wizard
+  const step = stepOf(wizard)
+  switch (action.type) {
+    case 'branch_picked':
+      if (action.branchId === draft.branchId) return wizard
+      return { ...wizard, step, draft: { ...draft, branchId: action.branchId, service: '' } }
+    case 'slot_picked': {
+      const { branchId, service } = action.slot
+      return { step: 3, draft: { ...draft, branchId, service }, hasTried: false }
+    }
+    case 'field_changed':
+      return { ...wizard, step, draft: { ...draft, [action.field]: action.value } }
+    case 'next_pressed': {
+      if (step === steps.length) return wizard
+      const next = stepOf({ ...wizard, step: step + 1 })
+      return { ...wizard, step: next, hasTried: next === step }
+    }
+    case 'step_opened':
+      return { ...wizard, step: action.step, hasTried: false }
+    case 'booked':
+      return firstWizard
+    case 'restarted':
+      return { ...firstWizard, draft: { ...emptyDraft, name: action.name, phone: action.phone } }
+  }
+}
+
+// الشكل بس. القيم نفسها (فرع اتملى، خدمة اتشالت) شغلانة stepOf
+export function isWizard(value: unknown) {
+  const w = value as Wizard
+  return (
+    typeof w === 'object' &&
+    w !== null &&
+    Number.isInteger(w.step) &&
+    w.step >= 1 &&
+    w.step <= steps.length &&
+    typeof w.hasTried === 'boolean' &&
+    typeof w.draft === 'object' &&
+    w.draft !== null &&
+    Object.keys(emptyDraft).every((field) => typeof w.draft[field as keyof Draft] === 'string')
+  )
+}
+~~~
+
+**[[stepOf]] هي قلب المشروع.** الـ state فيها الخطوة اللي وقف عندها. الخطوة اللي بتتعرض محسوبة: أول خطوة فيها ناقص بتوقفه. فمفيش طريق لشاشة مراجعة وفيها فرع اتملى، مهما كان اللي محفوظ.
+
+- **[[branch_picked]]:** فرع تاني يفضّي الخدمة. نفس الفرع يرجّع نفس الـ object، فمفيش حفظ.
+- **[[next_pressed]]:** فيه ناقص؟ نفس الخطوة، و [[hasTried]] بتظهر الغلط.
+- **[[field_changed]]:** بيثبّت الخطوة المعروضة. من غيرها: مسودة واقفة عند المراجعة وناقصها الموبايل، آخر رقم يتكتب ينقلك وانت بتكتب.
+- **[[booked]]:** كله يرجع فاضي، فالتخزين كمان.
+
+والتحقق في [[booking.ts]] بقى يسأل الفرع نفسه. زمان كان بيبص على الخانة فاضية ولا لأ، والمسودة القديمة خانتها مليانة:
+
+~~~ts src/booking.ts (اللي اتغير)
+import { branches, deskServices } from './data'
+
+// أول سطرين في findErrors بقوا
+  const branch = branches.find((b) => b.id === draft.branchId)
+  // المسودة ممكن تكون من امبارح: فرع اتملى، أو خدمة اتشالت
+  if (!branch || branch.booked === branch.slots) errors.branchId = 'اختار الفرع'
+  else if (!deskServices[branch.id].includes(draft.service)) errors.service = 'اختار الخدمة'
+~~~
+
+## ٢. الحفظ: hook فوق hook
+
+~~~ts src/useLocalStorage.ts
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean): T {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return value !== null && isValid(value) ? (value as T) : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unknown) => boolean) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // مليان أو ممنوع: الصفحة تكمّل من غير حفظ
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent((event: StorageEvent) => {
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
+  })
+
+  useEffect(() => {
+    const handle = (event: StorageEvent) => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue] as const
+}
+~~~
+
+ده بتاع «إعدادات بتفضل، في كل التابات»، من غير [[canSave]]. وفوقه:
+
+~~~ts src/useSavedReducer.ts
+import { useCallback } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+
+// زي useReducer، والـ state بتفضل لو الصفحة اتقفلت
+export function useSavedReducer<State, Action>(
+  key: string,
+  reducer: (state: State, action: Action) => State,
+  first: State,
+  isValid: (value: unknown) => boolean,
+) {
+  const [state, setState] = useLocalStorage(key, first, isValid)
+  const dispatch = useCallback((action: Action) => setState((old) => reducer(old, action)), [reducer, setState])
+  return [state, dispatch] as const
+}
+~~~
+
+[[setState]] بتاخد دالة، والـ reducer دالة بتاخد القديم وترجّع الجديد. فالاتنين بيركبوا على بعض في سطر، والـ [[dispatch]] ثابتة زي بتاعة [[useReducer]].
+
+**إيه اللي ميتحفظش؟** «بيتبعت» و«النت قطع» ورقم التذكرة. لو «بيتبعت» اتحفظت والصفحة اتقفلت في النص، هتفتح تاني يوم مقفولة على «بنبعت…». دول [[useState]] في [[BookVisit]].
+
+## ٣. الـ context
+
+~~~ts src/wizardContext.ts
+import { createContext, useContext } from 'react'
+import type { Wizard, WizardAction } from './wizard'
+
+export const WizardContext = createContext<Wizard | null>(null)
+export const WizardDispatchContext = createContext<((action: WizardAction) => void) | null>(null)
+
+export function useWizard() {
+  const wizard = useContext(WizardContext)
+  if (!wizard) throw new Error('useWizard محتاجة <WizardProvider> فوقيها')
+  return wizard
+}
+
+export function useWizardDispatch() {
+  const dispatch = useContext(WizardDispatchContext)
+  if (!dispatch) throw new Error('useWizardDispatch محتاجة <WizardProvider> فوقيها')
+  return dispatch
+}
+~~~
+
+~~~tsx src/components/WizardProvider.tsx
+import type { ReactNode } from 'react'
+import { useSavedReducer } from '../useSavedReducer'
+import { firstWizard, isWizard, wizardReducer } from '../wizard'
+import { WizardContext, WizardDispatchContext } from '../wizardContext'
+
+export default function WizardProvider({ children }: { children: ReactNode }) {
+  const [wizard, dispatch] = useSavedReducer('dork-visit', wizardReducer, firstWizard, isWizard)
+
+  return (
+    <WizardContext value={wizard}>
+      <WizardDispatchContext value={dispatch}>{children}</WizardDispatchContext>
+    </WizardContext>
+  )
+}
+~~~
+
+و [[Landing]] بتلف [[BookVisit]] بس. الـ provider على قد اللي محتاجينه:
+
+~~~tsx src/components/Landing.tsx (اللي اتغير)
+import WizardProvider from './WizardProvider'
+
+// آخر Section
+      <Section id="book" title="احجز دورك" note="4 خطوات. ولو قفلت الصفحة، هتكمّل من مكانك.">
+        <WizardProvider>
+          <BookVisit desks={desks} onDeskChange={onDeskChange} />
+        </WizardProvider>
+      </Section>
+~~~
+
+## ٤. الخطوات
+
+كل خطوة بتقرا اللي يخصها وتبعت حدث. ولا واحدة تعرف مين قبلها ولا مين بعدها:
+
+~~~tsx src/components/BranchStep.tsx
+import type { DeskData } from '../queue'
+import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import BranchPicker from './BranchPicker'
+import SlotSearch from './SlotSearch'
+
+type BranchStepProps = {
+  desks: Record<string, DeskData>
+  onPickSlot: (slot: Slot) => void
+  load?: typeof loadSlots
+}
+
+export default function BranchStep({ desks, onPickSlot, load }: BranchStepProps) {
+  const { draft, hasTried } = useWizard()
+  const dispatch = useWizardDispatch()
+
+  return (
+    <>
+      <BranchPicker
+        desks={desks}
+        selectedId={draft.branchId}
+        onSelect={(branchId) => dispatch({ type: 'branch_picked', branchId })}
+      />
+      {hasSlotsServer && <SlotSearch onPick={onPickSlot} load={load} />}
+      {hasTried && (
+        <p className="error" role="alert">
+          اختار الفرع
+        </p>
+      )}
+    </>
+  )
+}
+~~~
+
+~~~tsx src/components/ServiceStep.tsx
+import { findErrors } from '../booking'
+import { deskServices } from '../data'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import SelectField from './SelectField'
+
+export default function ServiceStep() {
+  const { draft, hasTried } = useWizard()
+  const dispatch = useWizardDispatch()
+
+  return (
+    <SelectField
+      label="الخدمة"
+      name="service"
+      placeholder="اختار الخدمة"
+      value={draft.service}
+      onChange={(value) => dispatch({ type: 'field_changed', field: 'service', value })}
+      error={hasTried ? findErrors(draft).service : undefined}
+    >
+      {deskServices[draft.branchId].map((s) => (
+        <option key={s}>{s}</option>
+      ))}
+    </SelectField>
+  )
+}
+~~~
+
+~~~tsx src/components/PersonStep.tsx
+import { findErrors } from '../booking'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import TextField from './TextField'
+
+export default function PersonStep() {
+  const { draft, hasTried } = useWizard()
+  const dispatch = useWizardDispatch()
+  const errors = hasTried ? findErrors(draft) : {}
+
+  return (
+    <>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={draft.name}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'name', value })}
+        error={errors.name}
+        autoComplete="name"
+      />
+      <TextField
+        label="الموبايل"
+        name="phone"
+        type="tel"
+        value={draft.phone}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'phone', value })}
+        error={errors.phone}
+        hint="هنكلمك عليه لما دورك يقرّب"
+        autoComplete="tel"
+      />
+      <TextField
+        label="ملحوظة (مش لازم)"
+        name="note"
+        isLong
+        value={draft.note}
+        onChange={(value) => dispatch({ type: 'field_changed', field: 'note', value })}
+      />
+    </>
+  )
+}
+~~~
+
+~~~tsx src/components/ReviewStep.tsx
+import { cleanPhone } from '../booking'
+import { branches } from '../data'
+import { useWizard } from '../wizardContext'
+
+export default function ReviewStep({ onEdit }: { onEdit: (step: number) => void }) {
+  const { draft } = useWizard()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const rows = [
+    { label: 'الفرع', text: branch?.name, step: 1 },
+    { label: 'الخدمة', text: draft.service, step: 2 },
+    { label: 'الاسم', text: draft.name.trim(), step: 3 },
+    { label: 'الموبايل', text: cleanPhone(draft.phone), step: 3 },
+    { label: 'ملحوظة', text: draft.note.trim() || 'مفيش', step: 3 },
+  ]
+
+  return (
+    <dl className="review">
+      {rows.map(({ label, text, step }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{text}</dd>
+          <button type="button" className="button" aria-label={'عدّل ' + label} onClick={() => onEdit(step)}>
+            عدّل
+          </button>
+        </div>
+      ))}
+    </dl>
+  )
+}
+~~~
+
+[[BranchPicker]] و [[SlotSearch]] مبقوش محتاجين [[isLocked]]: وقت الإرسال هما مش على الشاشة أصلًا. شيل الـ prop من الاتنين، ومعاها [[disabled]] من الـ [[<fieldset>]]:
+
+~~~tsx src/components/BranchPicker.tsx (اللي اتغير)
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, onSelect }: BranchPickerProps) {
+
+    <fieldset className="picker">
+~~~
+
+~~~tsx src/components/SlotSearch.tsx (اللي اتغير)
+type SlotSearchProps = { onPick: (slot: Slot) => void; load?: typeof loadSlots }
+
+export default function SlotSearch({ onPick, load = loadSlots }: SlotSearchProps) {
+
+    <fieldset className="picker wide">
+~~~
+
+و [[isLocked={false}]] تتشال من [[SlotSearch.test.tsx]].
+
+## ٥. البرواز اللي حواليهم
+
+~~~tsx src/components/WizardPanel.tsx
+import { useId, type RefObject, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { findErrors, focusField, type Status } from '../booking'
+import type { DeskData } from '../queue'
+import type { loadSlots } from '../slots'
+import { stepOf, steps, type WizardAction } from '../wizard'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import BranchStep from './BranchStep'
+import PersonStep from './PersonStep'
+import ReviewStep from './ReviewStep'
+import ServiceStep from './ServiceStep'
+import VisitSummary from './VisitSummary'
+
+type WizardPanelProps = {
+  desks: Record<string, DeskData>
+  status: Status
+  titleRef: RefObject<HTMLHeadingElement | null>
+  onSend: () => void
+  load?: typeof loadSlots
+}
+
+export default function WizardPanel({ desks, status, titleRef, onSend, load }: WizardPanelProps) {
+  const wizard = useWizard()
+  const dispatch = useWizardDispatch()
+  const id = useId()
+
+  const step = stepOf(wizard)
+  const isLast = step === steps.length
+
+  // الخطوة الجديدة تترسم الأول، وبعدها المؤشر على عنوانها
+  function go(action: WizardAction) {
+    flushSync(() => dispatch(action))
+    titleRef.current?.focus()
+  }
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (isLast) return onSend()
+    const errors = findErrors(wizard.draft)
+    const wrong = steps[step - 1].fields.find((f) => errors[f])
+    if (!wrong) return go({ type: 'next_pressed' })
+    flushSync(() => dispatch({ type: 'next_pressed' })) // الغلط يتكتب الأول، وبعده المؤشر
+    focusField(e.currentTarget, wrong)
+  }
+
+  return (
+    <div className="wizard">
+      <h3 id={id} ref={titleRef} tabIndex={-1}>
+        خطوة {step} من {steps.length}: {steps[step - 1].name}
+      </h3>
+      <progress value={step} max={steps.length} aria-labelledby={id} />
+      <VisitSummary desk={desks[wizard.draft.branchId]} />
+
+      {/* برّه الـ form: Enter في خانات البحث مش «كمّل» */}
+      {step === 1 && <BranchStep desks={desks} load={load} onPickSlot={(slot) => go({ type: 'slot_picked', slot })} />}
+
+      <form className={step === 1 ? undefined : 'booking-form'} onSubmit={handleSubmit} noValidate>
+        <fieldset disabled={status === 'sending'}>
+          {step === 2 && <ServiceStep />}
+          {step === 3 && <PersonStep />}
+          {isLast && <ReviewStep onEdit={(to) => go({ type: 'step_opened', step: to })} />}
+          {isLast && status === 'failed' && (
+            <p className="error" role="alert">
+              النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+            </p>
+          )}
+          <div className="filters">
+            <button
+              key={isLast ? status : 'next'}
+              className="button strong"
+              autoFocus={isLast && status === 'failed'}
+              onClick={(e) => {
+                if (e.detail > 1) e.preventDefault() // تاني دوسة من الدبل كليك كانت هتقع على زرار الخطوة الجديدة
+              }}
+            >
+              {!isLast && 'كمّل'}
+              {isLast && status === 'typing' && 'احجز'}
+              {isLast && status === 'sending' && 'بنبعت…'}
+              {isLast && status === 'failed' && 'ابعت تاني'}
+            </button>
+            {step > 1 && (
+              <button type="button" className="button" onClick={() => go({ type: 'step_opened', step: step - 1 })}>
+                ارجع
+              </button>
+            )}
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  )
+}
+~~~
+
+- **[[go]]:** كل نقلة بتشيل الزرار اللي اتداس أو الخانة اللي كان فيها المؤشر. فالخطوة الجديدة تترسم ([[flushSync]])، وبعدها المؤشر على عنوانها، وقارئ الشاشة يقول «خطوة 2 من 4: الخدمة».
+- **[[e.detail > 1]]:** «احجز» بيطلع في نفس مكان «كمّل». من غير السطر ده، دبل كليك في «بياناتك» يحجز من غير مراجعة.
+- **خطوة الفرع برّه الـ [[<form>]]:** Enter في خانة بحث جوه form يدوس «كمّل».
+- **[[key]] على الزرار:** وهو [[disabled]] المتصفح بيشيل المؤشر منه، و [[autoFocus]] بيشتغل أول ما العنصر يتركّب بس. الـ [[key]] الجديد بيركّب زرار جديد، فالمؤشر يرجع على «ابعت تاني».
+- **[[<progress>]]:** اسمه من العنوان بـ [[aria-labelledby]]، فمش بيتكتب مرتين.
+
+## ٦. الإرسال والتذكرة
+
+~~~tsx src/components/BookVisit.tsx
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { cleanPhone, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import type { loadSlots } from '../slots'
+import { useWizard, useWizardDispatch } from '../wizardContext'
+import BookedTicket from './BookedTicket'
+import WizardPanel from './WizardPanel'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: typeof sendBooking
+  load?: typeof loadSlots
+}
+
+type Booked = { number: number; day: number; draft: Draft }
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking, load }: BookVisitProps) {
+  const { draft } = useWizard()
+  const dispatch = useWizardDispatch()
+  const [isSending, setIsSending] = useState(false)
+  const [failedDraft, setFailedDraft] = useState<Draft | null>(null)
+  const [booked, setBooked] = useState<Booked | null>(null)
+
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  let status: Status = 'typing'
+  if (failedDraft === draft) status = 'failed' // أي تعديل بيعمل draft جديدة، فالرسالة بتروح لوحدها
+  if (isSending) status = 'sending'
+
+  async function handleSend() {
+    setIsSending(true)
+    try {
+      const { number, day } = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day, draft })
+      dispatch({ type: 'booked' }) // الحجز تم: بياناته متفضلش على الجهاز
+    } catch {
+      setFailedDraft(draft)
+    }
+    setIsSending(false)
+  }
+
+  function handleAgain({ name, phone }: Draft) {
+    flushSync(() => {
+      setBooked(null)
+      dispatch({ type: 'restarted', name, phone })
+    })
+    titleRef.current?.focus() // الزرار اختفى
+  }
+
+  if (booked) {
+    const { number, day, draft: visit } = booked
+    const ahead = aheadOf(desks[visit.branchId], day, number)
+    return <BookedTicket answer={{ number, ahead }} draft={visit} onAgain={() => handleAgain(visit)} />
+  }
+
+  return <WizardPanel desks={desks} status={status} titleRef={titleRef} onSend={handleSend} load={load} />
+}
+~~~
+
+**[[failedDraft === draft]]:** أي تعديل في الـ reducer بيرجّع [[draft]] جديدة، فالرسالة بتروح لوحدها، ومفيش حد لازم يفتكر يصفّرها. رجع للمراجعة من غير ما يغيّر حاجة؟ لسه «ابعت تاني».
+
+**والـ [[draft]] بتتنسخ في [[booked]]** قبل ما المسودة تتمسح: التذكرة محتاجة الفرع والخدمة، و«حجز تاني» محتاج الاسم.
+
+~~~tsx src/components/BookedTicket.tsx
+import { useId } from 'react'
+import type { Answer, Draft } from '../booking'
+import { branches } from '../data'
+import Ticket from './Ticket'
+
+type BookedTicketProps = { answer: Answer; draft: Draft; onAgain: () => void }
+
+export default function BookedTicket({ answer, draft, onAgain }: BookedTicketProps) {
+  const { number, ahead } = answer
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+
+  return (
+    <div className="booking-form booked">
+      {ahead !== null && <Ticket number={number} ahead={ahead} place={branch?.name ?? ''} service={draft.service} />}
+      <p id={id}>
+        {ahead === null && 'رقم ' + number + ' مبقاش في الطابور: دوره عدّى أو اتلغى.'}
+        {ahead !== null && 'حجزك تم يا ' + draft.name.trim() + '. رقمك ' + number + '، '}
+        {ahead !== null && (ahead === 0 ? 'ودورك دلوقتي.' : 'وقدّامك ' + ahead + '.')}
+      </p>
+      <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+        حجز تاني
+      </button>
+    </div>
+  )
+}
+~~~
+
+## ٧. صفحة الحالات: نفس الـ context، بقيمة تانية
+
+~~~tsx src/components/StatesPage.tsx
+import { useRef } from 'react'
+import { emptyDraft, type Draft, type Status } from '../booking'
+import { firstDesks } from '../queue'
+import type { Wizard } from '../wizard'
+import { WizardContext, WizardDispatchContext } from '../wizardContext'
+import BookedTicket from './BookedTicket'
+import WizardPanel from './WizardPanel'
+
+type State = { title: string; when: string; wizard: Wizard; status?: Status }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+const half: Draft = { ...emptyDraft, branchId: 'ward', service: 'صبغة', phone: '0100' }
+
+const states: State[] = [
+  { title: 'الفرع', when: 'أول ما الصفحة تفتح', wizard: { step: 1, draft: emptyDraft, hasTried: false } },
+  { title: 'الخدمة', when: 'اختار صالون ورد', wizard: { step: 2, draft: half, hasTried: false } },
+  { title: 'ناقص', when: 'داس «كمّل» بدري', wizard: { step: 3, draft: half, hasTried: true } },
+  { title: 'مراجعة', when: 'كله تمام', wizard: { step: 4, draft: full, hasTried: false } },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', wizard: { step: 4, draft: full, hasTried: false }, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', wizard: { step: 4, draft: full, hasTried: false }, status: 'failed' },
+]
+
+const answers = [
+  { title: 'تم', when: 'السيرفر رد برقم', ahead: 3 },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', ahead: null },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  return (
+    <section className="states">
+      <h1>حالات الحجز</h1>
+      <p className="section-note">نفس الخطوات في 8 حالات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <WizardContext value={s.wizard}>
+                <WizardDispatchContext value={ignore}>
+                  <WizardPanel desks={firstDesks} status={s.status ?? 'typing'} titleRef={titleRef} onSend={ignore} />
+                </WizardDispatchContext>
+              </WizardContext>
+            </div>
+          </article>
+        ))}
+        {answers.map(({ title, when, ahead }) => (
+          <article key={title}>
+            <h2>{title}</h2>
+            <p className="section-note">{when}</p>
+            <div inert>
+              <BookedTicket answer={{ number: 27, ahead }} draft={full} onAgain={ignore} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+~~~
+
+من غير [[WizardProvider]]: بنحط الـ state بإيدنا في [[<WizardContext>]]، و [[dispatch]] مبتعملش حاجة. كل خطوة بتشتغل، لأنها بتسأل على القيمة ومش فارقة معاها جاية منين.
+
+~~~css src/App.css (في الآخر)
+.wizard { max-width: 560px; margin-top: 18px; display: grid; gap: 14px; overflow-wrap: anywhere; }
+.wizard h3 { font-size: 21px; }
+.wizard h3:focus { outline: none; }
+.wizard h3:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+.wizard progress { width: 100%; height: 12px; accent-color: var(--clay); }
+.section .wizard .booking-form { max-width: none; margin-top: 0; }
+.section .wizard .wide { margin-top: 0; }
+.wizard fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.review { margin: 0; display: grid; }
+.review div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; border-bottom: 1px solid var(--line); padding-block: 8px; }
+.review dt { color: var(--soft); font-size: 14px; }
+.review dd { grid-column: 1; margin: 0; min-width: 0; font-weight: 700; }
+.review .button { grid-area: 1 / 2 / 3; }
+~~~
+
+وامسح سطرين [[.book]] و [[.section .book .booking-form]]: محدش بيستخدمهم.
+
+## ٨. الاختبارات
+
+~~~ts src/wizard.test.ts
+import { expect, it } from 'vitest'
+import { emptyDraft, type Draft } from './booking'
+import { firstWizard, isWizard, stepOf, wizardReducer, type Wizard, type WizardAction } from './wizard'
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+const run = (start: Wizard, ...actions: WizardAction[]) => actions.reduce(wizardReducer, start)
+const next: WizardAction = { type: 'next_pressed' }
+
+it('الـ 4 خطوات بالترتيب، و«كمّل» في الآخر مبتعملش حاجة', () => {
+  const review = run(
+    firstWizard,
+    { type: 'branch_picked', branchId: 'nakheel' },
+    next,
+    { type: 'field_changed', field: 'service', value: 'كشف' },
+    next,
+    { type: 'field_changed', field: 'name', value: 'منى' },
+    { type: 'field_changed', field: 'phone', value: '0100 000 0009' },
+    next,
+  )
+  expect(review).toEqual({ step: 4, draft: full, hasTried: false })
+  expect(wizardReducer(review, next)).toBe(review)
+})
+
+it('«كمّل» وفيه ناقص: نفس الخطوة، والغلط يبان', () => {
+  expect(run(firstWizard, next)).toEqual({ ...firstWizard, hasTried: true })
+  expect(run(firstWizard, next, { type: 'branch_picked', branchId: 'ward' }, next)).toMatchObject({
+    step: 2,
+    hasTried: false,
+  })
+})
+
+it('رجع بعد غلط: الخطوة اللي اتفتحت من غير رسايل', () => {
+  const wrong = { step: 3, draft: { ...full, name: '' }, hasTried: true }
+  expect(wizardReducer(wrong, { type: 'step_opened', step: 2 })).toEqual({ ...wrong, step: 2, hasTried: false })
+})
+
+it('فرع تاني بيفضّي الخدمة، ونفس الفرع لأ', () => {
+  const start = { step: 1, draft: full, hasTried: false }
+  expect(wizardReducer(start, { type: 'branch_picked', branchId: 'nakheel' })).toBe(start)
+  expect(wizardReducer(start, { type: 'branch_picked', branchId: 'ward' }).draft).toEqual({
+    ...full,
+    branchId: 'ward',
+    service: '',
+  })
+})
+
+it('ميعاد من البحث: على «بياناتك» على طول', () => {
+  const slot = { branchId: 'ward', service: 'صبغة', hours: [16] }
+  expect(run(firstWizard, next, { type: 'slot_picked', slot })).toEqual({
+    step: 3,
+    draft: { ...emptyDraft, branchId: 'ward', service: 'صبغة' },
+    hasTried: false,
+  })
+})
+
+it.each([
+  ['كله تمام', 4, full],
+  ['الموبايل ناقص', 3, { ...full, phone: '0100' }],
+  ['خدمة اتشالت من الفرع', 2, { ...full, service: 'أشعة' }],
+  ['فرع اتملى', 1, { ...full, branchId: 'khatwa', service: 'متابعة' }],
+  ['فرع مبقاش موجود', 1, { ...full, branchId: 'old' }],
+])('محفوظة وواقفة عند المراجعة، و%s: تفتح على خطوة %i', (_, step, draft) => {
+  expect(stepOf({ step: 4, draft, hasTried: false })).toBe(step)
+})
+
+it('بيكتب في خطوة رجع لها: ميتنقلش لوحده', () => {
+  const back = { step: 4, draft: { ...full, phone: '' }, hasTried: true }
+  expect(stepOf(back)).toBe(3)
+  expect(stepOf(wizardReducer(back, { type: 'field_changed', field: 'phone', value: full.phone }))).toBe(3)
+})
+
+it('السليم بيعدّي', () => {
+  expect(isWizard(JSON.parse(JSON.stringify({ step: 4, draft: full, hasTried: true })))).toBe(true)
+})
+
+it.each([
+  null,
+  'نص',
+  [],
+  {},
+  { ...firstWizard, step: 0 },
+  { ...firstWizard, step: 5 },
+  { ...firstWizard, step: '1' },
+  { ...firstWizard, hasTried: undefined },
+  { ...firstWizard, draft: null },
+  { ...firstWizard, draft: { ...emptyDraft, phone: 100 } },
+  { ...firstWizard, draft: { branchId: 'ward' } },
+])('شكل تاني بيترفض: %j', (value) => {
+  expect(isWizard(value)).toBe(false)
+})
+~~~
+
+~~~tsx src/components/BookVisit.test.tsx
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
+import { useState } from 'react'
+import { expect, it, vi } from 'vitest'
+import { emptyDraft } from '../booking'
+import { firstDesks } from '../queue'
+import type { sendBooking } from '../server'
+import type { loadSlots } from '../slots'
+import { firstWizard } from '../wizard'
+import BookVisit from './BookVisit'
+import WizardProvider from './WizardProvider'
+
+// مكان App: شايل الطوابير، زي الصفحة الحقيقية
+function TestPage({ send, load }: { send: typeof sendBooking; load?: typeof loadSlots }) {
+  const [desks, setDesks] = useState(firstDesks)
+
+  return (
+    <WizardProvider>
+      <BookVisit
+        desks={desks}
+        send={send}
+        load={load}
+        onDeskChange={(id, change) => setDesks((all) => ({ ...all, [id]: change(all[id]) }))}
+      />
+    </WizardProvider>
+  )
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name })
+const title = (text: string) => screen.getByRole('heading', { name: text })
+
+async function goToPerson(user: UserEvent) {
+  await user.click(button(/عيادة النخيل/))
+  await user.click(button('كمّل'))
+  await user.selectOptions(screen.getByRole('combobox', { name: 'الخدمة' }), 'كشف')
+  await user.click(button('كمّل'))
+}
+
+async function goToReview(user: UserEvent) {
+  await goToPerson(user)
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), 'منى')
+  await user.type(screen.getByRole('textbox', { name: 'الموبايل' }), '0100 000 0009')
+  await user.type(screen.getByRole('textbox', { name: 'ملحوظة (مش لازم)' }), 'بعد العصر')
+  await user.click(button('كمّل'))
+}
+
+const mona = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: 'بعد العصر' }
+
+it('حجز كامل: طلب واحد باللي اتكتب، وتذكرة، والمسودة اتمسحت من الجهاز', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn().mockResolvedValue({ number: 27, day: 0 })
+  render(<TestPage send={send} />)
+
+  await goToReview(user)
+  expect(screen.getByRole('progressbar', { name: 'خطوة 4 من 4: راجع واحجز' })).toHaveValue(4)
+  expect(screen.getByRole('status')).toHaveTextContent('قدّامك دلوقتي 3 أفراد، حوالي ساعة.')
+  expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual([
+    'عيادة النخيل',
+    'كشف',
+    'منى',
+    '01000000009',
+    'بعد العصر',
+  ])
+  await user.click(button('احجز'))
+
+  expect(await screen.findByRole('complementary', { name: 'تذكرة رقم 27' })).toHaveTextContent('قدّامك 3')
+  expect(button('حجز تاني')).toHaveFocus()
+  expect(send.mock.calls).toEqual([[mona]])
+  expect(JSON.stringify(localStorage)).not.toContain('منى')
+})
+
+it('الصفحة اتقفلت واتفتحت: نفس الخطوة ونفس الكلام', async () => {
+  const user = userEvent.setup()
+  const { unmount } = render(<TestPage send={vi.fn()} />)
+  await goToPerson(user)
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), 'منى')
+  unmount()
+
+  render(<TestPage send={vi.fn()} />)
+
+  expect(title('خطوة 3 من 4: بياناتك')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveValue('منى')
+})
+
+it('مسودة من امبارح والفرع اتملى: يبدأ من الفرع، والاسم لسه موجود', async () => {
+  const user = userEvent.setup()
+  const draft = { ...mona, branchId: 'khatwa', service: 'متابعة' }
+  localStorage.setItem('dork-visit', JSON.stringify({ step: 4, draft, hasTried: false }))
+  render(<TestPage send={vi.fn()} />)
+
+  expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
+  await goToPerson(user)
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveValue('منى')
+})
+
+it('محفوظ من نسخة تانية: يبدأ من الأول، ومبيمسحش اللي مش فاهمه', () => {
+  localStorage.setItem('dork-visit', '{"version":2}')
+  render(<TestPage send={vi.fn()} />)
+
+  expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
+  expect(localStorage.getItem('dork-visit')).toBe('{"version":2}')
+})
+
+it('تاب تاني حجز بنفس المسودة: التاب ده بيرجع للأول', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn()} />)
+  await goToReview(user)
+
+  localStorage.setItem('dork-visit', JSON.stringify(firstWizard))
+  act(() => window.dispatchEvent(new StorageEvent('storage', { key: 'dork-visit' })))
+
+  expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
+})
+
+it('«كمّل» وفيه ناقص: رسالة عند كل خانة، والمؤشر في أول واحدة، ومفيش طلب', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn()
+  render(<TestPage send={send} />)
+
+  await user.click(button('كمّل'))
+  expect(screen.getByRole('alert')).toHaveTextContent('اختار الفرع')
+  await user.click(button(/عيادة النخيل/))
+  await user.click(button('كمّل'))
+  await user.click(button('كمّل'))
+  const service = screen.getByRole('combobox', { name: 'الخدمة' })
+  expect(service).toHaveAccessibleDescription('اختار الخدمة')
+  expect(service).toHaveFocus()
+  await user.selectOptions(service, 'كشف')
+  await user.click(button('كمّل'))
+
+  const name = screen.getByRole('textbox', { name: 'الاسم' })
+  expect(name).toBeValid()
+  const invalidOnFocus: (string | null)[] = []
+  name.addEventListener('focus', () => invalidOnFocus.push(name.getAttribute('aria-invalid')))
+  await user.click(button('كمّل'))
+
+  expect(invalidOnFocus).toEqual(['true']) // الغلط اتكتب قبل ما المؤشر يوصل
+  expect(name).toHaveFocus()
+  expect(name).toHaveAccessibleDescription('اكتب اسمك')
+  expect(screen.getByRole('textbox', { name: 'الموبايل' })).toHaveAccessibleDescription('اكتب رقم موبايلك')
+  expect(send).not.toHaveBeenCalled()
+})
+
+it('كل نقلة بتودّي المؤشر لعنوان الخطوة، و«عدّل» بتفتح خطوتها', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn()} />)
+
+  await goToReview(user)
+  expect(title('خطوة 4 من 4: راجع واحجز')).toHaveFocus()
+  const heard: (string | null)[] = []
+  const heading = screen.getByRole('heading')
+  heading.addEventListener('focus', () => heard.push(heading.textContent))
+  await user.click(button('عدّل الخدمة'))
+  expect(heard).toEqual(['خطوة 2 من 4: الخدمة']) // العنوان الجديد اتكتب قبل ما المؤشر يوصل
+  await user.click(button('ارجع'))
+  expect(title('خطوة 1 من 4: الفرع')).toHaveFocus()
+  expect(button(/عيادة النخيل/)).toHaveAttribute('aria-pressed', 'true')
+  expect(button(/مركز خطوة/)).toBeDisabled()
+})
+
+it('دبل كليك على «كمّل» في بياناتك: يقف عند المراجعة، ومفيش حجز', () => {
+  const send = vi.fn()
+  localStorage.setItem('dork-visit', JSON.stringify({ step: 3, draft: mona, hasTried: false }))
+  render(<TestPage send={send} />)
+
+  fireEvent.click(button('كمّل'), { detail: 1 })
+  fireEvent.click(button('احجز'), { detail: 2 }) // نفس المكان على الشاشة، والزرار بقى «احجز»
+
+  expect(title('خطوة 4 من 4: راجع واحجز')).toBeInTheDocument()
+  expect(send).not.toHaveBeenCalled()
+})
+
+it('Enter في البحث عن فرع: مش «كمّل»', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn()} />)
+
+  await user.type(screen.getByRole('searchbox', { name: 'دوّر على فرع' }), 'ورد{Enter}')
+
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('وقت الإرسال: كله مقفول، ودوستين بطلب واحد', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn(() => new Promise<never>(() => {})) // سيرفر مبيردّش
+  render(<TestPage send={send} />)
+
+  await goToReview(user)
+  await user.dblClick(button('احجز'))
+
+  expect(button('بنبعت…')).toBeDisabled()
+  expect(button('ارجع')).toBeDisabled()
+  expect(button('عدّل الفرع')).toBeDisabled()
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('النت قطع: المؤشر على «ابعت تاني»، وبتبعت نفس الحجز', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn().mockRejectedValueOnce(new Error('النت قطع')).mockResolvedValueOnce({ number: 27, day: 0 })
+  render(<TestPage send={send} />)
+
+  await goToReview(user)
+  await user.click(button('احجز'))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('النت قطع')
+  expect(button('ابعت تاني')).toHaveFocus()
+  await user.click(button('ابعت تاني'))
+  expect(await screen.findByRole('complementary', { name: 'تذكرة رقم 27' })).toBeInTheDocument()
+  expect(send.mock.calls).toEqual([[mona], [mona]])
+})
+
+it('أول تعديل بعد الفشل بيشيل «النت قطع»', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn().mockRejectedValue(new Error('النت قطع'))} />)
+
+  await goToReview(user)
+  await user.click(button('احجز'))
+  await user.click(await screen.findByRole('button', { name: 'عدّل الاسم' }))
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), ' علي')
+  await user.click(button('كمّل'))
+
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(button('احجز')).toBeEnabled()
+})
+
+it('«حجز تاني»: من الفرع، والاسم والموبايل بيفضلوا', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn().mockResolvedValue({ number: 27, day: 0 })} />)
+
+  await goToReview(user)
+  await user.click(button('احجز'))
+  await user.click(await screen.findByRole('button', { name: 'حجز تاني' }))
+
+  expect(title('خطوة 1 من 4: الفرع')).toHaveFocus()
+  expect(button(/عيادة النخيل/)).toHaveAttribute('aria-pressed', 'false')
+  expect(JSON.parse(localStorage.getItem('dork-visit') ?? '')).toEqual({
+    ...firstWizard,
+    draft: { ...emptyDraft, name: 'منى', phone: '0100 000 0009' },
+  })
+})
+
+it('ميعاد من البحث: على «بياناتك» على طول', async () => {
+  const user = userEvent.setup()
+  const load = vi.fn().mockResolvedValue([{ branchId: 'nakheel', service: 'متابعة', hours: [16] }])
+  render(<TestPage send={vi.fn()} load={load} />)
+
+  await user.type(screen.getByRole('searchbox', { name: 'دوّر على ميعاد' }), 'متابعة')
+  await user.click(await screen.findByRole('button', { name: 'اختار متابعة في عيادة النخيل' }, { timeout: 2000 }))
+
+  expect(title('خطوة 3 من 4: بياناتك')).toHaveFocus()
+  await user.click(button('ارجع'))
+  expect(screen.getByRole('combobox', { name: 'الخدمة' })).toHaveValue('متابعة')
+})
+
+it('الإرسال مبيحمّلش الصفحة', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn()} />)
+  await goToPerson(user)
+
+  expect(fireEvent.submit(screen.getByRole('textbox', { name: 'الاسم' }))).toBe(false)
+})
+~~~
+
+- الـ reducer بيتختبر بأحداث وبس. ولا component بيترسم، ولا دوسة.
+- «التاب التاني» في jsdom: بنكتب في [[localStorage]] ونبعت الحدث بإيدنا. التابات الحقيقية اتجرّبت في Chrome.
+- دبل كليك بـ [[fireEvent]]: محتاجين تاني دوسة تقع على الزرار الجديد، و [[user.dblClick]] بتدوس على القديم مرتين.
+
+والمحفوظ بقى حاجة بتعدّي من اختبار للي بعده، فامسحه:
+
+~~~ts src/test/setup.ts (اللي اتغير)
+afterEach(() => {
+  cleanup()
+  localStorage.clear() // المسودة المحفوظة متعدّيش للاختبار اللي بعده
+})
+~~~
+
+وفي [[App.test.tsx]] الحجز بقى بخطوات:
+
+~~~tsx src/App.test.tsx (اللي اتغير)
+  await user.click(screen.getByRole('button', { name: /عيادة النخيل/ }))
+  await user.click(screen.getByRole('button', { name: 'كمّل' }))
+  await user.selectOptions(screen.getByRole('combobox', { name: 'الخدمة' }), 'كشف')
+  await user.click(screen.getByRole('button', { name: 'كمّل' }))
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), ' منى ')
+  await user.type(screen.getByRole('textbox', { name: 'الموبايل' }), '0100 000 0009{Enter}')
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+~~~
+
+~~~bash
+npm run check
+git add .
+git commit -m "Split the booking into four saved steps"
+git push -u origin booking-wizard
+~~~
+
+لازم تشوف [[107 passed]]: ٦٩ من اللي عندك زي ما هم، و ٣٨ جداد.
+
+## الملفات
+
+~~~text dork
+src/wizard.ts                          جديد
+src/wizard.test.ts                     جديد
+src/wizardContext.ts                   جديد
+src/useLocalStorage.ts                 جديد
+src/useSavedReducer.ts                 جديد
+src/components/WizardProvider.tsx      جديد
+src/components/WizardPanel.tsx         جديد
+src/components/BranchStep.tsx          جديد
+src/components/ServiceStep.tsx         جديد
+src/components/PersonStep.tsx          جديد
+src/components/ReviewStep.tsx          جديد
+src/components/BookedTicket.tsx        جديد
+src/components/BookVisit.tsx           اتكتب من الأول
+src/components/BookVisit.test.tsx      اتكتب من الأول
+src/components/StatesPage.tsx          اتكتب من الأول
+src/components/BookingPanel.tsx        اتمسح
+src/components/Landing.tsx             اتغير
+src/components/BranchPicker.tsx        اتغير
+src/components/SlotSearch.tsx          اتغير
+src/components/SlotSearch.test.tsx     سطر
+src/booking.ts                         اتغير
+src/App.test.tsx                       اتغير
+src/App.css                            اتغير
+src/test/setup.ts                      اتغير
+~~~
+
+وباقي الملفات زي ما هي.
+
+## اتجرّب
+
+**٥٠ كسرة، سطر في كل مرة.** أهمهم:
+
+| الكسرة | وقع |
+|---|---|
+| [[stepOf]] بترجّع [[step]] زي ما هي | «فرع اتملى» و ٧ غيره |
+| [[step]] اتشالت من [[field_changed]] | «ميتنقلش لوحده» |
+| [[value === saved.current]] اتشالت | «محفوظ من نسخة تانية» |
+| [[dispatch({ type: 'booked' })]] اتشالت | «حجز كامل»: الاسم لسه على الجهاز |
+| [[if (failedDraft)]] من غير مقارنة | «أول تعديل بعد الفشل» |
+| [[e.detail > 1]] اتشالت | «دبل كليك» |
+| [[flushSync]] اتشالت من [[go]] | «كل نقلة بتودّي المؤشر» |
+
+اتنين الاختبارات مبتمسكهمش:
+
+- **[[key]] اتشالت من زرار «احجز»:** jsdom بيسيب المؤشر على زرار [[disabled]]. في Chrome راح لـ [[<body>]].
+- **الـ [[throw]] في [[useWizard]]:** رسالة للمبرمج، وكل الشاشات فيها provider.
+
+**وفي Chrome مع StrictMode والسيرفر الحقيقي:** فتح الصفحة مكتبش ولا مرة في التخزين. refresh في «بياناتك» رجع لنفس الخطوة والاسم مكتوب. دبل كليك على «كمّل» وقف عند المراجعة. تابين على نفس المسودة: الأول حجز، والتاني رجع للفرع من غير ما يكتب حاجة. تنضيف من بحث المواعيد فتح «بياناتك». من الكيبورد لوحده وصلنا للخطوة التانية. والتخزين بيرمي: الخطوات شغالة من غير حفظ. و ٨٠ حرف من غير مسافة على 320 من غير scroll بالعرض. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
+
+**الغلطات اللي هتقابلك:** تحفظ [[status]] مع الباقي: صفحة بتفتح مقفولة. وتفحص المحفوظ بـ [[isWizard]] بس: شكله سليم، والفرع اتملى من امبارح. وتحط الـ provider حوالين [[App]] كله: شاشة الاستقبال مالهاش دعوة بالمسودة.
+
+**سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "mini-store", t: R`store صغير بتاعك`,
           what: R`[[createStore(first)]] بترجّع [[get]] و [[set]] و [[subscribe]]، و [[useStore(store, pick)]] بتاخد حتة من الـ state. ٣٠ سطر، من غير مكتبة ولا provider. وبعدها طابور عليه: العدد، وآخر نداء، وملحوظة. كل component يترسم لما **حتته** تتغير بس. من درس «useSyncExternalStore».`,
           done: R`اكتب في الملحوظة وبص على الـ Console: ولا «رسمة» للعدد ولا لآخر نداء. (في مشروعك كل «رسمة» بتتكتب مرتين: StrictMode.)`,
@@ -1057,7 +4402,7 @@ export default function App() {
 
 ## ٣. ٣ أعطال، وسببهم
 
-الـ reducer ده فيه التلاتة. دوس كل زرار، وبص على السطر اللي تحت:
+الـ reducer ده فيه التلاتة. دوس الزراير بالترتيب، وبص على السطر اللي تحت:
 
 ~~~react 190 App.jsx
 import { useReducer } from 'react'
@@ -1101,7 +4446,7 @@ export default function App() {
 
 ### الـ state كلها بقت [[undefined]]
 
-دوس ٣. [[case]] من غير [[return]]، فالدالة رجّعت [[undefined]]. واسم حدث مكتوب غلط بيعمل نفس الشكل. في صفحة بتعرض [[visit.service]] الشاشة بتفضى:
+دوس ٣. [[case]] من غير [[return]]، فالدالة رجّعت [[undefined]]. واسم حدث مكتوب غلط بيعمل نفس الشكل. (بعدها أي زرار بيوقّع الصندوق، لأن مبقاش فيه state: دوس «شغّل من الأول».) في صفحة بتعرض [[visit.service]] الشاشة بتفضى:
 
 ~~~text الـ Console
 TypeError: Cannot read properties of undefined (reading 'service')
@@ -1139,7 +4484,7 @@ case 'sent':
 ## الخلاصة
 
 - الـ handler يقول حصل إيه. الـ reducer يقرر النتيجة.
-- نسخة جديدة فيها [[...]] و [[return]] في كل [[case]]، و [[throw]] في الآخر.
+- [[return]] في كل [[case]]، ونسخة فيها [[...]] لو بتغيّر جزء. ([[reset]] بترجّع الأولى كلها.) و [[throw]] في الآخر.
 - قواعد بين كذا خانة؟ reducer. قيمة لوحدها؟ [[useState]].
 
 ---
@@ -1159,7 +4504,8 @@ const [visit, dispatch] = useReducer(visitReducer, createVisit(branch))   // م�
 
 ### [[dispatch(action)]]
 
-- ثابتة: نفس الدالة في كل رسمة.
+- ثابتة: نفس الدالة في كل رسمة، فمش لازم تتكتب في array الـ effect.
+- الـ reducer رجّع نفس الـ state؟ مفيش تغيير على الصفحة. ممكن React تنادي الـ component نفسه مرة وتقف، من غير ما تنادي ولاده.
 - مش بترجّع حاجة. وكذا [[dispatch]] في نفس الدوسة رسمة واحدة.
 - الـ action أي قيمة، والعادة object فيه [[type]].
 
@@ -1284,7 +4630,7 @@ closed { waiting: 0, last: 21 }
 joined { waiting: 1, last: 21 }
 ~~~
 
-التاني هو اللي مفيش بعده تغيير: القايمة فاضية، فالـ reducer رجّع [[hall]] نفسها. لو كتبت [[{ ...hall }]] بدلها، الأرقام هي هي، بس React هتشوف object جديد وترسم من غير لازمة.
+التاني هو اللي مفيش بعده تغيير: القايمة فاضية، فالـ reducer رجّع [[hall]] نفسها. لو كتبت [[{ ...hall }]] بدلها، الأرقام هي هي، بس React هتشوف object جديد وترسم من غير لازمة. (مع نفس الـ object ممكن تنادي الـ component مرة وتقف: لا ولاده بيتنادوا ولا الصفحة بتتغير.)
 
 **الغلطة الشائعة:** تحسب [[last]] من الأول مع كل حدث. الـ reducer بياخد اللي وصلنا له، مش [[first]].` },
             { lvl: "تطبيق", t: R`**٣ [[useState]]، وقاعدة اتنست.** قفل الشباك بيفضّي المستنيين، و«استراحة الغدا» بتقفل وتسيبهم. و«خدمنا واحد» والقايمة فاضية بتطلع سالب. انقل القواعد لـ [[deskReducer]] في [[desk.js]]، بأربع أحداث: [[arrived]] و [[served]] و [[closed]] و [[opened]]. (من قسم ١)`,
@@ -1335,7 +4681,7 @@ export function deskReducer(desk, action) {
                   { say: R`«استراحة الغدا» بتقفل، وبتفضّي المستنيين`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('جه')); await click(b('جه')); await click(b('الغدا')); return line().includes('مقفول') && has(0, 0)` },
                   { say: R`والشباك مقفول محدش بيدخل، ولما يفتح يدخلوا`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('اقفل')); await click(b('جه')); if (!has(0, 0)) return false; await click(b('افتح')); await click(b('جه')); return line().includes('مفتوح') && has(1, 0)` },
                   { say: R`«خدمنا واحد» والقايمة فاضية: مفيش حاجة تتغير`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('خدمنا')); return has(0, 0)` },
-                  { say: R`[[deskReducer]] بترجّع نسخة، ومبتعدّلش في القديم`, run: R`const { deskReducer: r } = exports('desk'); const old = { isOpen: true, waiting: 5, served: 2 }; const all = ['arrived', 'served', 'closed'].map(type => r(old, { type })); return JSON.stringify(old) === '{"isOpen":true,"waiting":5,"served":2}' && all[0]?.waiting === 6 && all[1]?.waiting === 4 && all[1]?.served === 3 && all[2]?.waiting === 0 && all[2]?.served === 2` },
+                  { say: R`الأحداث الأربعة بترجّع نسخة، والقديم زي ما هو`, run: R`const { deskReducer: r } = exports('desk'); const [a, s, c, o] = ['arrived', 'served', 'closed', 'opened'].map(type => { const old = { isOpen: type !== 'opened', waiting: 5, served: 2 }, was = JSON.stringify(old), next = r(old, { type }); if (JSON.stringify(old) !== was) throw new Error(type + ' عدّلت في الـ object القديم'); return next }); return a?.waiting === 6 && s?.waiting === 4 && s?.served === 3 && c?.waiting === 0 && c?.served === 2 && o?.isOpen === true && o?.served === 2` },
                   { say: R`زراير الصفحة بتشتغل من [[deskReducer]]`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); const m = exports('desk'), real = m.deskReducer, seen = []; m.deskReducer = (s, a) => { seen.push(a.type); return real(s, a) }; await click(b('افتح')); await click(b('جه')); await click(b('خدمنا')); await click(b('الغدا')); return ['arrived', 'served', 'closed'].every(t => seen.includes(t))` }
                 ],
                 bad: [
@@ -1489,6 +4835,41 @@ export function deskReducer(desk, action) {
       return { ...desk, isOpen: false, waiting: 0 }
     case 'opened':
       return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "[[opened]] بتعدّل في القديم وترجّعه", code: R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      desk.isOpen = true
+      return desk
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }` }
@@ -2105,6 +5486,7 @@ export function draftReducer(state, action) {
                   { say: R`ارجع للنخيل: كلامه موجود`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'أهلًا يا نخيل'); await go('ورد'); await type('input', 'أهلًا يا ورد'); await go('النخيل'); const a = val(); await go('ورد'); return a === 'أهلًا يا نخيل' && val() === 'أهلًا يا ورد'` },
                   { say: R`«ابعت» بتفضّي الفرع المفتوح بس`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'واحد'); await go('ورد'); await type('input', 'اتنين'); await go('ابعت'); const a = val(); await go('النخيل'); return a === '' && val() === 'واحد'` },
                   { say: R`الـ reducer مبيعدّلش في القديم`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; const m = exports('drafts'), real = m.draftReducer; let bad = false; m.draftReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) bad = true; return n }; await go('خطوة'); await type('input', 'ab'); await go('ورد'); await type('input', 'c'); await go('خطوة'); return !bad && val() === 'ab'` },
+                  { say: R`ولا «ابعت»، وصفحة جديدة بتبدأ من غير المسودات دي`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; const m = exports('drafts'), real = m.draftReducer; let bad = false; m.draftReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) bad = true; return n }; await type('input', 'ab'); await go('ابعت'); await type('input', 'c'); await go('ورد'); await type('input', 'd'); const r = await render(el('App')), q = () => r.querySelector('input'); const a = q().value; await type(q(), 'x'); await click([...r.querySelectorAll('button')].find(b => b.textContent === 'ورد')); return !bad && a === '' && q().value === ''` },
                   { say: R`مسح المسودة بيفضل ممسوح`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'واحد'); await type('input', ''); await go('ورد'); await go('النخيل'); return val() === ''` }
                 ],
                 bad: [
@@ -2246,6 +5628,80 @@ export function draftReducer(state, action) {
       return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
     case 'sent':
       return { ...state, drafts: {} }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "«ابعت» بتعدّل جوه [[drafts]] القديمة", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
+    case 'sent':
+      state.drafts[state.branch] = ''
+      return { ...state }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "المسودات في متغير برّه: كل الصفحات بتتشارك فيه", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+const all = {}
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      all[state.branch] = action.text
+      return { ...state, drafts: { ...all } }
+    case 'sent':
+      all[state.branch] = ''
+      return { ...state, drafts: { ...all } }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }` }
@@ -2397,6 +5853,8 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { ...state, status: 'sending', tryId: action.tryId }
@@ -2421,12 +5879,43 @@ export function bookNumber() {
   })
 }`,
                 checks: [
-                  { say: R`حجز عادي: «بنبعت…»، وبعدها الرقم لوحده`, run: R`await click('button'); const a = text().includes('بنبعت'); return a && await until(() => text('h3') === 'رقمك 27', 1200) && !text().includes('بنبعت')` },
-                  { say: R`احجز والغي: مفيش رقم بييجي بعد كده`, run: R`await click($$('button')[0]); await click($$('button')[1]); await wait(900); return !$('h3') && !$$('button')[0].disabled` },
-                  { say: R`احجز والغي واحجز: رقم التانية، والقديم مبيغطّيش`, run: R`await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await wait(1000); return text('h3') === 'رقمك 28'` },
-                  { say: R`ولو القديم وصل الأول: مستنيين التانية لسه`, run: R`const { answers } = exports('server'); answers[0].ms = 150; answers[1].ms = 500; await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await wait(300); const early = !!$('h3'), busy = text().includes('بنبعت'); return !early && busy && await until(() => text('h3') === 'رقمك 28', 900)` },
-                  { say: R`فشلت: الرسالة تظهر، ومحاولة جديدة تمسحها`, run: R`const { answers } = exports('server'); answers[0].ms = 60; answers[0].error = 'النت قطع'; await click($$('button')[0]); if (!await until(() => $('[role=alert]')?.textContent.includes('النت قطع'), 800)) return false; await click($$('button')[0]); const gone = !$('[role=alert]'); return gone && await until(() => text('h3') === 'رقمك 28', 900) && !$('[role=alert]')` },
-                  { say: R`فشل قديم بعد الإلغاء مبيظهرش`, run: R`const { answers } = exports('server'); answers[0].ms = 100; answers[0].error = 'النت قطع'; await click($$('button')[0]); await click($$('button')[1]); await wait(250); return !$('[role=alert]') && !text().includes('بنبعت')` }
+                  { say: R`حجز عادي: «بنبعت…»، وبعدها الرقم لوحده`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click('button'); const a = text().includes('بنبعت'); await pass(700); return a && text('h3') === 'رقمك 27' && !text().includes('بنبعت') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`احجز والغي: مفيش رقم بييجي بعد كده`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click($$('button')[0]); await click($$('button')[1]); await pass(900); return !$('h3') && !$$('button')[0].disabled } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`احجز والغي واحجز: رقم التانية، والقديم مبيغطّيش`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await pass(1000); return text('h3') === 'رقمك 28' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`ولو القديم وصل الأول: مستنيين التانية لسه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { answers } = exports('server'); answers[0].ms = 150; answers[1].ms = 500; await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await pass(300); const early = !!$('h3'), busy = text().includes('بنبعت'); await pass(300); return !early && busy && text('h3') === 'رقمك 28' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`فشلت: الرسالة تظهر، ومحاولة جديدة تمسحها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { answers } = exports('server'); answers[0].error = 'النت قطع'; await click($$('button')[0]); await pass(700); if (!$('[role=alert]')?.textContent.includes('النت قطع')) return false; await click($$('button')[0]); const gone = !$('[role=alert]'); await pass(700); return gone && text('h3') === 'رقمك 28' && !$('[role=alert]') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`فشل قديم بعد الإلغاء مبيظهرش`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { answers } = exports('server'); answers[0].error = 'النت قطع'; await click($$('button')[0]); await click($$('button')[1]); await pass(800); return !$('[role=alert]') && !text().includes('بنبعت') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`حدث اسمه غلط بيرمي في كل حالة، مش بيتبلع مع القديم`, run: R`const { sendReducer: r, firstTry } = exports('send'); return ['typing', 'sending', 'sent', 'failed'].every(status => { try { r({ ...firstTry, status, tryId: 1 }, { type: 'got_nmber', tryId: 1 }); return false } catch { return true } })` }
                 ],
                 bad: [
                   { why: "بيبص على الحالة بس: القديم بيعدّي وقت المحاولة التانية", code: R`import { useReducer } from 'react'
@@ -2460,19 +5949,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending'
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (state.status !== 'sending') return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2518,19 +6005,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2576,19 +6061,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { ...state, status: 'sending', tryId: action.tryId }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2634,19 +6117,75 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (action.type === 'got_number' && (state.status !== 'sending' || action.tryId !== state.tryId)) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
       return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}` },
+                  { why: "الفحص قبل الـ [[switch]]: بيبلع اسم الحدث الغلط كمان", code: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
+  if (isOld && action.type !== 'submitted' && action.type !== 'cancelled') return state
+
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+    case 'got_number':
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2693,19 +6232,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing', tryId: state.tryId + 1 }
-  }
-  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2806,19 +6343,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2837,7 +6372,7 @@ export function bookNumber() {
 
 - **[[status]] لوحدها مش كفاية:** بعد الإلغاء والحجز من جديد، الحالة [[sending]] فعلًا، والرد اللي وصل بتاع الطلب الأول.
 - **[[tryId]] لوحدها مش كفاية:** بعد الإلغاء مفيش محاولة جديدة، فالرقم لسه زي ما هو والرد بيعدّي.
-- السطر في مكان واحد، قبل الحدثين اللي بييجوا من السيرفر. لو زاد تالت، محمي.
+- [[isOld]] بتتحسب مرة، والفحص جوه كل [[case]] جاي من السيرفر. لو كان سطر واحد قبل الـ [[switch]]، حدث اسمه غلط هيتبلع معاه، والـ [[throw]] مش هتوصل.
 - **الغلطة الشائعة:** تعمل الفحص في [[handleSend]]. الدالة دي شايلة [[state]] بتاعة الرسمة اللي اتداست فيها، يعني قيمة قديمة.` }
           ],
           sol: R`القاعدة «مفيش زيادة بعد البداية» في الـ reducer: رجّع نفس الـ state، فالشاشة زي ما هي. ومع [['add']] الشاشة بتقف برسالة «حدث مش معروف: add». من غير [[throw]] كانت هتقف برضه، بس برسالة [[Cannot read properties of undefined]] من سطر تاني خالص.`,
@@ -2917,7 +6452,7 @@ export default function App() {
 }
 ~~~
 
-[[Hall]] و [[Row]] مش بيستخدموها. بيوصّلوها وبس. اسمها prop drilling، ومع ٦ مستويات أي نقلة بتبقى شغل نص يوم.
+[[Hall]] و [[Row]] مش بيستخدموها. بيوصّلوها وبس. اسمها prop drilling، ومع ٦ مستويات، prop جديدة تتكتب في ٦ أماكن.
 
 ---
 
@@ -3045,13 +6580,13 @@ export default function App() {
 }
 ~~~
 
-نفس [[Heading]]، وكل واحد عرف مستواه من مكانه. انقل [[Section]] جوه التانية، والعناوين تتظبط لوحدها.
+نفس [[Heading]]، وكل واحد عرف مستواه من مكانه. انقل قسم كامل جوه قسم تاني: عنوانه بينزل مستوى لوحده.
 
 ---
 
-## ٥. «مش شايف القيمة»: ٣ أسباب، و٣ نواتج
+## ٥. «مش شايف القيمة»: ٣ أسباب، ونتيجتين
 
-توقّع كل سطر هيكتب إيه، وبعدها شغّل:
+توقّع كل سطر هيكتب إيه، وبعدها شغّل. فيه سببين مختلفين بنفس النتيجة:
 
 ~~~react 200 App.jsx
 import { createContext, useContext } from 'react'
@@ -3238,7 +6773,8 @@ export default function App() {
                   { say: R`٣ صور، بعرض 90`, run: R`return $$('.photo').length === 3 && $$('.photo').every(p => p.style.width === '90px')` },
                   { say: R`العلامة بتخلّيهم 160، وشيلها بيرجّعهم`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); await click('input'); const a = w(); await click('input'); return a === '160px,160px,160px' && w() === '90px,90px,90px'` },
                   { say: R`[[Photo]] بتقرا من [[PhotoSize]]: أي قيمة فوقها بتبان`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); const p = await render(el(C, { value: 47 }, el('Photo', { name: 'تجربة' }))); return p.querySelector('.photo')?.style.width === '47px'` },
-                  { say: R`[[Gallery]] و [[Place]] مبيوصّلوش حاجة`, run: R`const all = [...made('App').filter(x => x.name === 'Gallery'), ...made('Gallery').filter(x => x.name === 'Place'), ...made('Place').filter(x => x.name === 'Photo')]; return all.length >= 3 && all.every(x => !Object.values(x.props).some(v => v === 90 || v === '90px'))` }
+                  { say: R`[[Gallery]] و [[Place]] مبيوصّلوش حاجة`, run: R`const all = [...made('App').filter(x => x.name === 'Gallery'), ...made('Gallery').filter(x => x.name === 'Place'), ...made('Place').filter(x => x.name === 'Photo')]; return all.length >= 3 && all.every(x => Object.keys(x.props).join() === (x.name === 'Gallery' ? '' : 'name'))` },
+                  { say: R`القيمة الجديدة بتبان من أول رسمة`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); const keep = component('useRef'), after = component('useLayoutEffect'); let drawn = ''; const T = ({ size }) => { const box = keep(null); after(() => { drawn = box.current.querySelector('.photo')?.style.width }); return el(C, { value: size }, el('div', { ref: box }, el('Photo', { name: 'تجربة' }))) }; const r = await render(el(T, { size: 47 })); const a = drawn; await r.set({ size: 63 }); return a === '47px' && drawn === '63px'` }
                 ],
                 bad: [
                   { why: "لسه بتتبعت prop، والـ context للزينة", code: R`import { useState } from 'react'
@@ -3379,6 +6915,82 @@ export default function App() {
     <main>
       <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
       <PhotoSize size={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` },
+                  { why: "الـ provider جوه [[Gallery]]: لسه بتاخد [[size]]", code: R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery({ size }) {
+  return <PhotoSize value={size}><ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul></PhotoSize>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize)
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <Gallery size={isLarge ? 160 : 90} />
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` },
+                  { why: "[[Photo]] بتنسخ القيمة في state وتظبطها بـ effect", code: R`import { useContext, useEffect, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const now = useContext(PhotoSize)
+  const [size, setSize] = useState(now)
+  useEffect(() => setSize(now), [now])
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize value={isLarge ? 160 : 90}>
         <Gallery />
       </PhotoSize>
     </main>
@@ -3970,7 +7582,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <PriceList title="للسياح" />
     </main>
   )
@@ -4010,7 +7622,7 @@ export default function App() {
 
   return (
     <main>
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="الأسعار" />
         <PriceList title="للسياح" />
@@ -4049,7 +7661,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4085,7 +7697,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: 0.02 }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4121,7 +7733,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4160,7 +7772,7 @@ export default function App() {
       <Money value={{ sign: 'جنيه', rate: 1 }}>
         <PriceList title="الأسعار" />
       </Money>
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4196,7 +7808,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={Number(rate)}>
         <PriceList title="للسياح" />
       </Money>
@@ -4234,7 +7846,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4295,8 +7907,10 @@ export const Notes = createContext(null)`,
                   { say: R`«احفظ» جنب سلمى بيكتب رسالة فيها اسمها`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); return notes().length === 1 && notes()[0].textContent.includes('سلمى')` },
                   { say: R`٣ دوسات، ٣ رسايل بالترتيب`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[1]); await click(saves()[0]); const t = notes().map(n => n.textContent); return t.length === 3 && t[0].includes('سلمى') && t[1].includes('كريم') && t[2].includes('سلمى')` },
                   { say: R`✕ بيمسح رسالته هي بس، والرسايل الجديدة لسه بتوصل`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); for (const i of [0, 1, 0, 1]) await click(saves()[i]); if (notes().length !== 4) throw new Error('بعد ٤ دوسات المفروض ٤ رسايل'); await click(notes()[1].querySelector('button')); const a = notes().map(n => n.textContent); await click(saves()[1]); return a.length === 3 && a[0].includes('سلمى') && a[1].includes('سلمى') && a[2].includes('كريم') && notes().length === 4 && logs('error').length === 0` },
-                  { say: R`الدالة جاية من [[Notes]]`, run: R`const C = exports('contexts').Notes, got = []; const r = await render(el(C, { value: new Proxy(t => got.push(t), { get: (f, k) => (k === 'notify' || k === 'add' ? f : f[k]) }) }, el('SaveButton', { name: 'ليلى' }))); await click(r.querySelector('button')); return got.length === 1 && String(got[0]).includes('ليلى')` },
-                  { say: R`ولا [[alert]]، ولا أحمر في الـ Console`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[0]); return notes().length === 2 && logs('error').length === 0 && !logs().some(l => l.includes('alert'))` }
+                  { say: R`الدالة جاية من [[Notes]]`, run: R`const C = exports('contexts').Notes, got = []; const r = await render(el(C, { value: new Proxy(t => got.push(t), { get: (f, k) => (typeof k === 'string' ? f : f[k]) }) }, el('SaveButton', { name: 'ليلى' }))); await click(r.querySelector('button')); return got.length === 1 && String(got[0]).includes('ليلى')` },
+                  { say: R`ولا [[alert]]، ولا أحمر في الـ Console`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[0]); return notes().length === 2 && logs('error').length === 0 && !logs().some(l => l.includes('alert'))` },
+                  { say: R`رسالتين من دوسة واحدة: الاتنين يبانوا، ومن غير أحمر`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); const C = exports('contexts').Notes; if (!component('NotesProvider')) throw new Error('مفيش NotesProvider في App.jsx'); const r = await render(el('NotesProvider', {}, el(C.Consumer, {}, v => el('button', { id: 'two', onClick: () => { const f = typeof v === 'function' ? v : Object.values(v ?? {}).find(x => typeof x === 'function'); f('واحد'); f('اتنين') } }, 'اتنين')))); await click(r.querySelector('#two')); await wait(30); const t = r.querySelector('#notes').textContent; return t.includes('واحد') && t.includes('اتنين') && logs('error').length === 0` },
+                  { say: R`رسالة جديدة مبتبنيش القديمة من الأول`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); const first = notes()[0]; await click(saves()[0]); return notes().length === 2 && notes()[0] === first` }
                 ],
                 bad: [
                   { why: "[[key]] مكرر: نفس النص مرتين", code: R`import { useContext, useState } from 'react'
@@ -4317,11 +7931,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4369,11 +7981,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4421,11 +8031,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [{ id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [{ id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4473,10 +8081,60 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
     setNotes(old => [...old, { id: old.length + 1, text }])
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "الـ id من state تانية: رسالتين من دوسة واحدة بنفس الرقم", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: nextId, text }])
     setNextId(nextId + 1)
   }
 
@@ -4486,6 +8144,56 @@ function NotesProvider({ children }) {
       <ul id="notes" role="status">
         {notes.map(n => (
           <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "[[key]] عشوائي: كل الرسايل بتتبني من الأول", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+
+  function notify(text) {
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={Math.random()}>
             {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
           </li>
         ))}
@@ -4576,15 +8284,63 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
     <Notes value={{ notify }}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)`,
+                  R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const { addNote: notify } = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+
+  function notify(text) {
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
+  }
+
+  return (
+    <Notes value={{ addNote: notify }}>
       {children}
       <ul id="notes" role="status">
         {notes.map(n => (
@@ -4630,11 +8386,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4668,7 +8422,8 @@ export const Notes = createContext(null)
 
 - القيمة في الـ context ممكن تبقى دالة. الزرار مش محتاج يعرف الرسايل فين ولا شكلها إيه.
 - الـ state في [[NotesProvider]]، و [[Hall]] جاي [[children]]: رسالة جديدة بترسم القايمة. [[SaveButton]] كمان بيترسم، لأن [[notify]] دالة جديدة كل رسمة. (الدرس الجاي بيقيس ده.)
-- **الغلطة الشائعة:** [[key={n.text}]]. نفس الرسالة مرتين يعني نفس الـ key، والـ Console بيشتكي. ونفس المشكلة لو الـ id هو [[old.length + 1]]: امسح واحدة، والجديدة هتاخد رقم موجود.` }
+- **الغلطة الشائعة:** [[key={n.text}]]. نفس الرسالة مرتين يعني نفس الـ key، والـ Console بيشتكي. ونفس المشكلة لو الـ id هو [[old.length + 1]]: امسح واحدة، والجديدة هتاخد رقم موجود.
+- الـ id بيتحسب من [[old]] جوه [[setNotes]]، مش من state تانية. لو كان [[useState(1)]] وبيزيد، رسالتين من دوسة واحدة هياخدوا نفس الرقم: الاتنين بيقروا قيمة نفس الرسمة.` }
           ],
           sol: R`«جوه» بس. «برّه» مفيش provider فوقه، فبيقرا [['light']] الافتراضية، ودي مبتتغيرش. ومن غير [[value]]: «برّه» لسه [[light]]، و«جوه» مكتوب جنبه فاضي: القيمة [[undefined]]، و React مبترسمش [[undefined]]. والـ Console بيقول إن [[value]] ناقصة.`,
           ref: [{ t: "React: useContext", url: "https://react.dev/reference/react/useContext" }, { t: "React: createContext", url: "https://react.dev/reference/react/createContext" }, { t: "React: Passing Data Deeply with Context", url: "https://react.dev/learn/passing-data-deeply-with-context" }]
@@ -5599,7 +9354,12 @@ export default function Checkout() {
                   { say: R`الخطوة الأولى ربع الشريط`, run: R`return $('progress').position === 0.25` },
                   { say: R`كل «التالي» بتزوّد ربع، و«رجوع» بينقّص`, run: R`const p = [], n = () => $$('button')[1]; for (let i = 0; i < 3; i++) { await click(n()); p.push($('progress').position) } await click($$('button')[0]); return p.join() === '0.5,0.75,1' && $('progress').position === 0.75` },
                   { say: R`وقت الإرسال مفيش نسبة`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return $('progress').position === -1` },
-                  { say: R`وبعدها «اتحجز»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); await wait(400); return text().includes('اتحجز') && !$('progress')` },
+                  { say: R`وبعدها «اتحجز»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { for (let i = 0; i < 4; i++) await click($$('button')[1]); await pass(400); return text().includes('اتحجز') && !$('progress') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الشريط ليه اسم`, run: R`const p = $('progress'); return !!(p.getAttribute('aria-label')?.trim() || p.labels?.[0]?.textContent.trim() || (p.getAttribute('aria-labelledby') && document.getElementById(p.getAttribute('aria-labelledby'))?.textContent.trim()))` },
                   { say: R`الـ Console من غير أحمر`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return $('progress')?.position === -1 && logs('error').length === 0` }
                 ],
@@ -5943,7 +9703,8 @@ export const useVisitDispatch = () => useContext(VisitDispatch)`,
                   { say: R`العدد بين ١ و ٤`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أقل')); const a = text().includes('1 فرد'); for (let i = 0; i < 6; i++) { if (!bt('أكتر').disabled) await click(bt('أكتر')) } return a && text().includes('4 فرد')` },
                   { say: R`المراجعة فيها التلاتة`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أكتر')); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); return text('#review').includes('كشف') && text('#review').includes('3 فرد') && text('#review').includes('11:00') && $('progress').position === 1` },
                   { say: R`«رجوع» خطوة خطوة، والعدد محفوظ`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); await click(bt('رجوع')); const a = !!bt('11:00'); await click(bt('رجوع')); return a && text().includes('2 فرد') && !!bt('تمام')` },
-                  { say: R`العدد في الـ state بتاعة الـ reducer`, run: R`return Object.entries(exports('visit').firstVisit).some(([k, v]) => k !== 'step' && v === 1)` }
+                  { say: R`العدد في الـ state بتاعة الـ reducer`, run: R`return Object.entries(exports('visit').firstVisit).some(([k, v]) => k !== 'step' && v === 1)` },
+                  { say: R`الحد من ١ لـ ٤ في الـ reducer، والخطوة بتقول حصل إيه بس`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; const m = exports('visit'), real = m.visitReducer; let last = null; m.visitReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) throw new Error('الـ reducer عدّل في الـ object القديم'); last = a; return n }; await click(bt('كشف')); await click(bt('أكتر')); const up = last; await click(bt('أقل')); const down = last, key = Object.keys(m.firstVisit).find(k => k !== 'step' && m.firstVisit[k] === 1); let v = { ...m.firstVisit, step: 2 }; v = real(real(v, up), up); const three = v[key] === 3; for (let i = 0; i < 6; i++) v = real(v, up); const top = v[key]; for (let i = 0; i < 9; i++) v = real(v, down); return three && top === 4 && v[key] === 1` }
                 ],
                 bad: [
                   { why: "العدد [[useState]] جوه الخطوة: المراجعة متشوفوش", code: R`import { useState } from 'react'
@@ -6350,6 +10111,308 @@ export const Visit = createContext(null)
 export const VisitDispatch = createContext(null)
 
 export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الحد في الزرار، والـ reducer بيقبل أي رقم", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })} disabled={people === 4}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: visit.people + 1 }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الخطوة بتحسب العدد، والـ reducer بيخزّنه بس", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'set_people', people: Math.max(1, people - 1) })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'set_people', people: Math.min(4, people + 1) })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'set_people':
+      return { ...visit, people: action.people }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الـ reducer بيعدّل في القديم وينسخه", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      visit.people = Math.min(4, visit.people + 1)
+      return { ...visit }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
 export const useVisitDispatch = () => useContext(VisitDispatch)` }
                 ],
                 also: [R`import { useVisit, useVisitDispatch } from './contexts'
@@ -6518,7 +10581,7 @@ export function visitReducer(visit, action) {
     case 'picked_service':
       return { ...visit, service: action.service, step: 2 }
     case 'added_person':
-      return { ...visit, people: visit.people + 1 }
+      return { ...visit, people: Math.min(4, visit.people + 1) }
     case 'removed_person':
       return { ...visit, people: Math.max(1, visit.people - 1) }
     case 'confirmed_people':
@@ -6658,6 +10721,8 @@ export const useVisitDispatch = () => useContext(VisitDispatch)
 ~~~
 
 اتغير: ٣ أحداث و [[people: 1]] في [[visit.js]]، والخطوة نفسها، وترتيب [[CurrentStep]]. [[ServiceStep]] و [[TimeStep]] و [[BackButton]] متلمسوش: محدش فيهم بيقول «روح للخطوة 3».
+
+[[added_person]] بتقول حصل إيه، والـ reducer هو اللي يعرف إن الآخر ٤. ممكن تزوّد [[disabled={people === 4}]] للزرار عشان الشكل، بس القاعدة نفسها مكانها [[visit.js]]: زرار تاني في شاشة تانية هيبقى محمي.
 
 **الغلطة الشائعة:** العدد في [[useState]] جوه [[PeopleStep]]. الخطوة بتتشال من الشاشة بعد «تمام»، والعدد بيروح معاها.` },
             { lvl: "تحدي", t: R`**حجزين في صفحة، والاتنين بيتغيروا مع بعض.** اختار «كشف» لسلمى، وكريم هياخدها كمان. وكل حاجة واصلة بـ props. انقلها لـ [[VisitProvider]] و [[useVisit]] و [[useVisitDispatch]] في [[visit.jsx]]، وكل كارت يبقى له حجزه. والـ hooks من غير provider ترمي رسالة فيها [[VisitProvider]]. (من قسم ٢ و ٥)`,
@@ -7204,7 +11269,7 @@ export default function Search() {
           deep: {
             why: R`نفس الـ effect في ٥ أماكن معناه إن الـ cleanup هيتنسي في واحد منهم. في مكان واحد، بيتصلّح مرة.`,
             how: R`React مبتعرفش إن فيه custom hook أصلًا. الدالة بتتنادى جوه الـ component، فالـ [[useState]] اللي جواها بتتسجّل للـ component ده، كأنك كتبتها فيه. ولما الـ state دي تتغير، الـ component كله بيترسم، والـ hook بيتنادى معاه من جديد. اتنين نادوا نفس الـ hook؟ كل واحد له state لوحده.`,
-            when: R`effect بيكلم حاجة برّه React، أو state و effect دايمًا مع بعض، وعندك مكانين محتاجينهم.`,
+            when: R`كل ما تكتب effect، اسأل: لو جوه hook باسم الشغلانة، الشاشة هتبقى أوضح؟ وكمان لما state و effect بيتكرروا مع بعض.`,
             mistakes: R`تفتكر إنه بيشارك الـ state (قسم ٢). دالة جاية من برّه في الـ array (قسم ٤). اسم [[useMount]]، أو [[use]] على دالة مفيهاش hooks (قسم ٥).`
           },
           teach: R`## المشكلة: نفس السطور في كارتين
@@ -7278,6 +11343,8 @@ export function useSeconds(isRunning) {
 
 [[Visit]] بقى يقول «عايز الثواني»، مش إزاي بتتعد.
 
+الكود اللي جوه الـ hook بيشتغل مع كل رسمة، فعليه نفس شرط الـ component: يحسب وبس. اللي بيغيّر حاجة برّه مكانه effect أو handler، زي [[setInterval]] هنا.
+
 ---
 
 ## ٢. بيشارك المنطق، مش الـ state
@@ -7347,7 +11414,7 @@ export function useInterval(onTick, ms) {
 
 | عندك | اعمل |
 |---|---|
-| effect بيكلم حاجة برّه (timer، اتصال، تخزين) في مكانين | hook |
+| effect بيكلم حاجة برّه (timer، اتصال، تخزين)، حتى لو في مكان واحد | غالبًا hook: الشاشة تقول عايزة إيه، والتفاصيل في ملفها |
 | حساب من غير hooks: [[formatPrice]] | دالة عادية، من غير [[use]] |
 | سطر [[useState]] واحد متكرر | سيبه. التكرار ده رخيص |
 | «يشتغل مرة أول ما يفتح»: [[useMount(fn)]] | لأ. بيخبّي الـ array من الـ lint |
@@ -7358,7 +11425,7 @@ export function useInterval(onTick, ms) {
 
 ## الخلاصة
 
-- دالة اسمها [[use…]]، جواها hooks. اللي بتقراه parameters، واللي محتاجينه [[return]].
+- دالة اسمها [[use]] وبعدها حرف كبير، جواها hooks. اللي بتقراه parameters، واللي محتاجينه [[return]].
 - كل نداء له state لوحده.
 - دالة جاية من برّه: [[useEffectEvent]] جوه الـ hook.
 - الاسم شغلانة محددة. ومفيش hooks جوه؟ مفيش [[use]].
@@ -7383,7 +11450,18 @@ export function useToggle(first = false) {
 
 ### ليه الاسم لازم [[use]]؟
 
-الـ lint بيعرف الـ hooks من الاسم. دالة اسمها [[getSeconds]] وجواها [[useState]]: الـ lint يوقّفك عندها. والعكس: [[useFormat]] من غير hooks بتمنع اللي بيناديها يحطها في [[if]] من غير سبب.
+الـ lint بيعرف الـ hooks من الاسم: [[use]] وبعدها حرف كبير. [[getSeconds]] أو [[usetoggle]] وجواها [[useState]]: بيوقّفك عندها.
+
+دالة من غير hooks تفضل باسم عادي، فتنفع في أي مكان، حتى جوه [[if]]:
+
+~~~js
+if (isOpen) {
+  list = sortByTime(visits)    // تمام
+  list = useSorted(visits)     // الـ lint بيرفض، حتى لو مفيش hooks جواها
+}
+~~~
+
+استثناء واحد: دالة ناوي تحط فيها hooks قريب. سمّيها [[use…]] من دلوقتي، عشان محدش يناديها في [[if]] وتتكسر يوم ما تتحط.
 
 ### [[useDebugValue(value, format?)]]
 
@@ -7473,12 +11551,63 @@ export default function App() {
 //// useFlash.js
 // اكتب useFlash(ms) هنا، ورجّع [isOn, flash]`,
                 checks: [
-                  { say: R`«انسخ» بتقول «اتنسخ» وترجع بعد 800`, run: R`const b = $$('button')[0]; await click(b); const a = b.textContent; await wait(500); const c = b.textContent; await wait(550); return a === 'اتنسخ' && c === 'اتنسخ' && b.textContent.includes('الرقم')` },
-                  { say: R`«احفظ» مدتها 1500، والتانية ساكتة`, run: R`await click($$('button')[1]); await wait(1100); const a = text('p'), b = text($$('button')[0]); await wait(650); return a.includes('اتحفظ') && b.includes('الرقم') && !text('p').includes('اتحفظ')` },
-                  { say: R`دوسة تانية بتبدأ المدة من الأول`, run: R`const b = $$('button')[0]; await click(b); await wait(550); await click(b); await wait(500); const a = b.textContent; await wait(600); return a === 'اتنسخ' && b.textContent.includes('الرقم')` },
-                  { say: R`الزرارين بياخدوا الكلمة من [[useFlash]]، كل واحد بمدته`, run: R`const m = exports('useFlash'); if (!m.useFlash) return false; m.useFlash = ms => [ms === 800, () => {}]; const a = await render(el('CopyPhone')), b = await render(el('SaveName')); m.useFlash = ms => [ms === 1500, () => {}]; const c = await render(el('CopyPhone')), d = await render(el('SaveName')); return text(a) === 'اتنسخ' && !text(b).includes('اتحفظ') && text(c).includes('الرقم') && text(d).includes('اتحفظ')` }
+                  { say: R`«انسخ» بتقول «اتنسخ» وترجع بعد 800`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = $$('button')[0]; await click(b); const a = b.textContent; await pass(700); const c = b.textContent; await pass(200); return a === 'اتنسخ' && c === 'اتنسخ' && b.textContent.includes('الرقم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«احفظ» مدتها 1500، والتانية ساكتة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click($$('button')[1]); await pass(1400); const a = text('p'), b = text($$('button')[0]); await pass(200); return a.includes('اتحفظ') && b.includes('الرقم') && !text('p').includes('اتحفظ') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`دوسة تانية بتبدأ المدة من الأول`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = $$('button')[0]; await click(b); await pass(500); await click(b); await pass(500); const a = b.textContent; await pass(400); return a === 'اتنسخ' && b.textContent.includes('الرقم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الزرارين بياخدوا الكلمة من [[useFlash]]، كل واحد بمدته`, run: R`const m = exports('useFlash'); if (!m.useFlash) return false; m.useFlash = ms => [ms === 800, () => {}]; const a = await render(el('CopyPhone')), b = await render(el('SaveName')); m.useFlash = ms => [ms === 1500, () => {}]; const c = await render(el('CopyPhone')), d = await render(el('SaveName')); return text(a) === 'اتنسخ' && !text(b).includes('اتحفظ') && text(c).includes('الرقم') && text(d).includes('اتحفظ')` },
+                  { say: R`مفيش [[useState]] ولا [[useEffect]] في [[App.jsx]]`, run: R`return !/\buse(State|Effect)\b/.test(src.split(/^\/\/\/\/ /m)[0].replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''))` }
                 ],
                 bad: [
+                  { why: "[[useState]] القديمة لسه في [[App.jsx]]", code: R`import { useState } from 'react'
+import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [clicks, setClicks] = useState(0)
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), ms)
+    return () => clearTimeout(id)
+  }, [clicks, ms])
+
+  function flash() {
+    setClicks(clicks + 1)
+  }
+
+  return [clicks > 0, flash]
+}` },
                   { why: "المدة ثابتة جوه الـ hook", code: R`import { useFlash } from './useFlash'
 
 function CopyPhone() {
@@ -7682,6 +11811,7 @@ export function useFlash(ms) {
 
 - اللي كان مختلف بين الاتنين (المدة) بقى parameter. اللي كان زي بعضه اتنقل.
 - اللي بينادي ميعرفش إن جوه [[clicks]]. لو غيّرتها لـ [[useRef]] بكرة، الزرارين مش هيحسوا.
+- [[flash]] من غير [[useCallback]]: الزرار مش في [[memo]]، ومحدش حاططها في array. hook هيستخدمه غيرك في مشروع كامل؟ لفّها.
 - **الغلطة الشائعة:** تبسّط [[clicks]] لـ [[true]] و [[false]] وانت بتنقل. الدوسة التانية مش هتغيّر حاجة، فالمدة مش هتبدأ من الأول. انقل الأول، وجرّب، وبعدها حسّن.` },
             { lvl: "تطبيق", t: R`**بحث بيبعت طلب مع كل حرف.** [[useDebounce]] بترجّع القيمة زي ما هي. خلّيها تستنى [[delay]] بعد آخر حرف، من غير ما تلمس [[App.jsx]]. (من قسم ٣)`,
               done: R`«سلمى» بسرعة: «طلب» واحدة في الـ Console. و«استنى أكتر» بتطوّل المدة.`,
@@ -7711,10 +11841,25 @@ export function useDebounce(value, delay = 400) {
   return value
 }`,
                 checks: [
-                  { say: R`٤ حروف بسرعة: طلب واحد، بالكلمة كلها`, run: R`for (const v of ['س', 'سل', 'سلم', 'سلمى']) { await type('input', v); await wait(40) } await wait(450); const l = logs().filter(x => x.includes('طلب')); return l.length === 1 && l[0].includes('سلمى')` },
+                  { say: R`٤ حروف بسرعة: طلب واحد، بالكلمة كلها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { for (const v of ['س', 'سل', 'سلم', 'سلمى']) { await type('input', v); await pass(40) } await pass(450); const l = logs().filter(x => x.includes('طلب')); return l.length === 1 && l[0].includes('سلمى') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الخانة نفسها مبتتأخرش`, run: R`await type('input', 'هب'); return $('input').value === 'هب' && !text('p').includes('هب')` },
-                  { say: R`قبل المدة مفيش طلب، وبعدها فيه`, run: R`await type('input', 'منى'); await wait(150); const a = logs().length; await wait(300); return a === 0 && logs().length === 1` },
-                  { say: R`المدة بتتغير وهي شغالة`, run: R`await click('button'); await type('input', 'عمر'); await wait(500); const a = text('p').includes('عمر'); await wait(600); return !a && text('p').includes('عمر')` },
+                  { say: R`قبل المدة مفيش طلب، وبعدها فيه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await type('input', 'منى'); await pass(150); const a = logs().length; await pass(300); return a === 0 && logs().length === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`المدة بتتغير وهي شغالة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click('button'); await type('input', 'عمر'); await pass(500); const a = text('p').includes('عمر'); await pass(600); return !a && text('p').includes('عمر') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`مفيش timer فاضل بعد ما الصفحة تتشال`, run: R`const st = window.setTimeout, ct = window.clearTimeout, open = new Set(); window.setTimeout = (f, ms, ...a) => { const id = st(() => { open.delete(id); f(...a) }, ms); if (ms >= 200) open.add(id); return id }; window.clearTimeout = id => { open.delete(id); ct(id) }; try { await type('input', 'كريم'); const had = open.size; await unmount(); return had > 0 && open.size === 0 } finally { window.setTimeout = st; window.clearTimeout = ct }` }
                 ],
                 bad: [
@@ -7987,10 +12132,42 @@ export function useInterval(onTick, ms) {
   }, [onTick, ms])
 }`,
                 checks: [
-                  { say: R`بيزيد كل ٦٠٠ms`, run: R`await wait(1500); return text('h3').includes('5')` },
-                  { say: R`والكتابة مش بتوقّفه`, run: R`for (let i = 0; i < 7; i++) { await type('input', 'م'.repeat(i + 1)); await wait(200) } return /[45]/.test(text('h3'))` },
-                  { say: R`الخطوة الجديدة بتشتغل`, run: R`await click('button'); await click('button'); await wait(750); return text('h3').includes('6')` },
-                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const si = window.setInterval, ci = window.clearInterval, open = new Set(); let made = 0; window.setInterval = (f, ms) => { const id = si(f, ms); if (ms === 200) { made++; open.add(id) } return id }; window.clearInterval = id => { open.delete(id); ci(id) }; try { const { useInterval: u } = exports('useInterval'); let n = 0; const T = () => { u(() => { n++ }, 200); return null }; const box = await render(el(T)), first = made; for (let i = 1; i < 5; i++) { await box.set({ i }); await wait(60) } await wait(250); const ok = made === first && open.size === 1 && n > 0; await box.unmount(); return ok && open.size === 0 } finally { window.setInterval = si; window.clearInterval = ci }` },
+                  { say: R`بيزيد كل ٦٠٠ms`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const n = () => +text('h3').match(/\d+/)[0]; await remount(); const a = n(); await pass(1500); return n() - a === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`والكتابة مش بتوقّفه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const n = () => +text('h3').match(/\d+/)[0]; await remount(); const a = n(); for (let i = 0; i < 7; i++) { await type('input', i % 2 ? 'م' : 'ن'); await pass(200) } return n() - a === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الخطوة الجديدة بتشتغل`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const n = () => +text('h3').match(/\d+/)[0]; await remount(); const a = n(); await click('button'); await click('button'); await pass(700); return n() - a === 3 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { useInterval: u } = exports('useInterval'); let c = 0; const D = () => { u(() => { c++ }, 200); return null }; const box = await render(el(D)), first = last; for (let i = 1; i < 5; i++) { await box.set({ i }); await pass(60) } await pass(250); const ok = last === first && jobs.size === 1 && c > 0; await box.unmount(); return ok && jobs.size === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`اتنين في نفس الصفحة: كل واحد بدالته`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { useInterval: u } = exports('useInterval'); let a = 0, b = 0; const D = () => { u(() => { a++ }, 100); u(() => { b++ }, 150); return null }; await render(el(D)); await pass(300); return a === 3 && b === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`المدة اتغيرت: الـ timer بيمشي على الجديدة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { useInterval: u } = exports('useInterval'); let c = 0; const D = ({ ms }) => { u(() => { c++ }, ms); return null }; const box = await render(el(D, { ms: 60000 })); await box.set({ ms: 60 }); await pass(100); return c === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
@@ -8075,6 +12252,68 @@ export function useInterval(onTick, ms) {
     const id = setInterval(onTick, ms)
     return () => clearInterval(id)
   }, [onTick, ms])
+}` },
+                  { why: "الدالة في متغير واحد برّه: التايمرين بينادوا آخر واحدة", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+let latest
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    latest = onTick
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => latest(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}` },
+                  { why: "[[ms]] ناقصة من الـ array: المدة الجديدة مبتوصلش", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInterval(onTick, ms) {
+  const tick = useEffectEvent(onTick)
+
+  useEffect(() => {
+    const id = setInterval(() => tick(), ms)
+    return () => clearInterval(id)
+  }, [])
 }` },
                   { why: "ref بيتكتب وقت الرسم", code: R`import { useState } from 'react'
 import { useInterval } from './useInterval'
@@ -8552,6 +12791,8 @@ export function useCart() {
 
 الـ state اتنقلت للـ provider، و [[useCart]] بقت بتقرا بس. الاسم زي ما هو، فالـ components متغيروش.
 
+الملف فيه component و hook مع بعض عشان التمرين قصير، والـ lint في مشروعك هيرفضه. اقسمه زي جدول الدرس اللي فات.
+
 **الغلطة الشائعة:** array برّه الـ component. القيمة بقت واحدة فعلًا، بس [[Header]] مبيترسمش لما تتغير. (الدرس بعد الجاي بيوصّل حاجة زي دي صح.)` }
           ],
           sol: R`مرة واحدة، بعد ٤٠٠ms من آخر حرف. كل حرف قبلها لغى timer اللي قبله. ومع 2000 وحرف كل ثانية السطر مبيتحركش خالص طول ما بتكتب: مفيش timer بيلحق يخلص. وبعد ما تقف بثانيتين، الاسم كله يظهر.`,
@@ -8564,7 +12805,7 @@ export function useCart() {
           out: R`ملحوظة الاستقبال موجودة بعد الـ refresh، ولو اتغيرت في تاب، التاني يتحدّث لوحده.`,
           pre: [{ to: "react/custom hook", why: R`هنا بنعمل واحد كامل` }, { to: "react/useEffect", why: R`الكتابة والاشتراك الاتنين effects` }, { to: "js/Web Storage: localStorage و sessionStorage", why: R`التخزين نفسه: نصوص بس، وبيرمي` }],
           desc: R`الـ state في الذاكرة، وبتروح مع الـ refresh. [[useLocalStorage]] hook بيبدأ من المحفوظ في المتصفح، ويكتب فيه كل تغيير. واللي بيناديه بياخد القيمة ودالة تغيّرها، زي [[useState]] بالظبط.`,
-          example: R`import { useEffect, useState } from 'react'
+          example: R`import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial) {
   try {
@@ -8577,8 +12818,11 @@ function read(key, initial) {
 
 function useLocalStorage(key, initial) {
   const [value, setValue] = useState(() => read(key, initial))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -8683,6 +12927,22 @@ const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
 
 [[setItem]] بترمي [[QuotaExceededError]] بعد حوالي ٥ مليون حرف للموقع كله. ولو التخزين ممنوع، حتى قراية [[localStorage]] بترمي [[SecurityError]]. (جربناها في [[<iframe sandbox>]]. والمستخدم اللي قافل التخزين من الإعدادات زيها، من الـ docs.) [[try]] حوالين الكتابة كمان: الصفحة تكمّل، والقيمة بس مبتتحفظش.
 
+### متكتبش فوق اللي مفهمتوش
+
+النسخة القديمة من موقعك لسه مفتوحة عند حد، والجديدة حفظت شكل جديد. القديمة تفتح، ترفض القيمة، تبدأ من [[initial]]، والـ effect يكتبها: بيانات الجديدة راحت، ومحدش داس حاجة. افتكر آخر قيمة في التخزين، واكتب لما القيمة تتغير **هنا** بس:
+
+~~~js
+const saved = useRef(value)
+
+useEffect(() => {
+  if (value === saved.current) return
+  saved.current = value
+  // وهنا try والكتابة، زي ما هي
+}, [key, value])
+~~~
+
+ولما تغيّر شكل القيمة، غيّر اسم المفتاح كمان: [[visits-2]]. كل نسخة تكتب في مكانها.
+
 ---
 
 ## ٣. تابين مفتوحين
@@ -8703,7 +12963,7 @@ export default function App() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -8716,8 +12976,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -8726,7 +12989,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -8745,9 +13011,11 @@ export function writeFromOtherTab(key, value) {
 }
 ~~~
 
-[[event.key]] المفتاح اللي اتغير، و [[null]] معناها [[clear()]]: كله اتمسح. جربناه بتابين حقيقيين في Chrome: التاني اتحدّث، ومفيش كتابة رايحة جاية بينهم، لأن كتابة نفس النص مبتبعتش حدث.
+[[event.key]] المفتاح اللي اتغير، و [[null]] معناها [[clear()]]: كله اتمسح. وقيمة التاب ده مش فاهمها؟ يكمّل باللي عنده، وميكتبش.
 
-دي النسخة الكاملة. خدها معاك.
+جربناه بتابين حقيقيين في Chrome. نفس النسخة: التاني اتحدّث، وكتابة واحدة بس. ونسختين كل واحدة بترفض شكل التانية: كل تاب فضل ببياناته. من غير [[saved]]، نفس التجربة كانت حوالي ٢٠٠٠ كتابة في الثانية من كل تاب، والمحفوظ ضاع.
+
+دي النسخة الكاملة. خدها معاك، ونادِيها في component واحد لكل مفتاح: اتنين في نفس الصفحة مش هيشوفوا بعض، لأن الحدث للتابات التانية بس. الدرس الجاي بيحلها.
 
 ---
 
@@ -8763,6 +13031,7 @@ export function writeFromOtherTab(key, value) {
 
 - اقرا في [[useState(() => …)]]، واكتب في effect.
 - [[try]] في الاتنين، وفحص لشكل القيمة.
+- اكتب لما القيمة تتغير هنا بس. اللي مفهمتوش سيبه مكانه.
 - التابات التانية: حدث [[storage]]، ومعاه cleanup.
 - تفضيلات ومسودات بس.
 
@@ -8772,7 +13041,7 @@ export function writeFromOtherTab(key, value) {
 
 ### المفتاح نفسه بيتغير
 
-[[useLocalStorage('draft-' + patientId, '')]]: المريض اتغير، والـ state لسه فيها مسودة اللي قبله، فالـ effect يكتبها تحت المفتاح الجديد. اعمل component جديد لكل مريض: [[<Draft key={patientId} />]]، والقراية تبدأ من الأول.
+[[useLocalStorage('draft-' + patientId, '')]]: المريض اتغير، والـ state لسه فيها مسودة اللي قبله. أول حرف بعدها يتكتب معاها تحت المفتاح الجديد، فوق مسودة المريض ده. اعمل component جديد لكل مريض: [[<Draft key={patientId} />]]، والقراية تبدأ من الأول.
 
 ### على السيرفر
 
@@ -8793,7 +13062,10 @@ export function writeFromOtherTab(key, value) {
             R`قفلة [[read]].`,
             R`نفس شكل [[useState]]، ومعاه اسم المفتاح.`,
             R`القراية مرة واحدة بس، قبل أول رسمة.`,
+            R`آخر قيمة موجودة في التخزين، على حد علمنا.`,
             R`بعد الرسم، ظبّط التخزين على القيمة.`,
+            R`محدش غيّرها هنا؟ يبقى متكتبش حاجة.`,
+            R`اتغيرت: افتكرها، عشان متتكتبش مرتين.`,
             R`الكتابة هي كمان ممكن ترمي.`,
             R`القيمة بتتحوّل لنص، وتتكتب تحت المفتاح.`,
             R`بنوصل هنا لو التخزين مليان أو ممنوع.`,
@@ -8860,7 +13132,8 @@ export function useLocalStorage(key, initial) {
                   { say: R`الملحوظة موجودة بعد الـ refresh`, run: R`await type('input', 'سلمى'); await remount(); return $('input').value === 'سلمى'` },
                   { say: R`العدد بيرجع رقم، مش نص`, run: R`await click('button'); await remount(); const a = text('p').includes('3 فرد'); await click('button'); return a && text('p').includes('5 فرد')` },
                   { say: R`كل قيمة تحت مفتاحها`, run: R`await type('input', 'هبة'); await click('button'); return JSON.parse(localStorage.getItem('note')) === 'هبة' && JSON.parse(localStorage.getItem('people')) === 3` },
-                  { say: R`الكتابة مبتقراش من التخزين تاني`, run: R`const g = localStorage.getItem; let n = 0; localStorage.getItem = k => { n++; return g(k) }; try { await type('input', 'منى'); return $('input').value === 'منى' && JSON.parse(g('note')) === 'منى' && n === 0 } finally { localStorage.getItem = g }` }
+                  { say: R`الكتابة مبتقراش من التخزين تاني`, run: R`const g = localStorage.getItem; let n = 0; localStorage.getItem = k => { n++; return g(k) }; try { await type('input', 'منى'); return $('input').value === 'منى' && JSON.parse(g('note')) === 'منى' && n === 0 } finally { localStorage.getItem = g }` },
+                  { say: R`الكتابة بعد الرسم، مش وقته`, run: R`const { useLocalStorage: u } = exports('useLocalStorage'), s = localStorage.setItem; let isDrawing = false, bad = false, set; localStorage.setItem = (k, v) => { if (isDrawing) bad = true; s(k, v) }; try { const T = () => { isDrawing = true; const [v, change] = u('zz', 1); isDrawing = false; set = change; return el('p', null, v) }; const r = await render(el(T)); set(5); await wait(40); return !bad && text(r) === '5' && JSON.parse(localStorage.getItem('zz')) === 5 } finally { localStorage.setItem = s }` }
                 ],
                 bad: [
                   { why: "من غير [[JSON]]: العدد بقى نص", code: R`import { useLocalStorage } from './useLocalStorage'
@@ -8957,6 +13230,37 @@ export function useLocalStorage(key, initial) {
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(value))
   }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "بيكتب وسط الـ hook، وقت الرسم", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  localStorage.setItem(key, JSON.stringify(value))
 
   return [value, setValue]
 }` },
@@ -9102,8 +13406,8 @@ export function useLocalStorage(key, initial) {
 - القراية في دالة جوه [[useState]]: قبل أول رسمة، ومرة واحدة.
 - «اتنين كمان» بتبعت updater مرتين وبتزوّد 2، عشان [[setValue]] هي بتاعة React زي ما هي.
 - **الغلطة الشائعة:** القراية في effect. الابتدائية بتتكتب فوق المحفوظ قبل ما تقراه.` },
-            { lvl: "تطبيق", t: R`**الصفحة بتقع عند ناس، وعندك شغالة.** المحفوظ عندهم مرة نص بايظ، ومرة [[{"a":1}]] من نسخة قديمة، وواحد التخزين عنده مليان. صلّح الـ hook، وخلّيه ياخد فحص تالت اختياري، و [[App.jsx]] تبعته. (من قسم ٢)`,
-              done: R`التلات حالات بيبدأوا بـ «0 كشف»، و«ضيف» شغالة. والمحفوظ السليم بيرجع زي ما هو.`,
+            { lvl: "تطبيق", t: R`**الصفحة بتقع عند ناس، وعندك شغالة.** المحفوظ عندهم مرة نص بايظ، ومرة [[{"a":1}]] من نسخة قديمة، وواحد التخزين عنده مليان. صلّح الـ hook، وخلّيه ياخد فحص تالت اختياري، و [[App.jsx]] تبعته. وفتح الصفحة لوحده ميكتبش حاجة: القديم يفضل مكانه لحد ما المستخدم يضيف. (من قسم ٢)`,
+              done: R`التلات حالات بيبدأوا بـ «0 كشف»، و«ضيف» شغالة. والمحفوظ السليم بيرجع زي ما هو. واللي مش مفهوم متمسحش لمجرد إن الصفحة اتفتحت.`,
               work: { react: true, h: 140, file: "App.jsx",
                 start: R`import { useLocalStorage } from './useLocalStorage'
 
@@ -9138,9 +13442,92 @@ export function useLocalStorage(key, initial) {
                   { say: R`نص بايظ: بيبدأ فاضي، و«ضيف» شغالة`, run: R`localStorage.setItem('visits', '["هبة"'); await remount(); const a = text('h3').includes('0'); await click('button'); return a && text('h3').includes('1')` },
                   { say: R`شكل قديم: نفس الكلام`, run: R`localStorage.setItem('visits', '{"a":1}'); await remount(); const a = text('h3').includes('0'); await click('button'); return a && text('p').includes('سلمى')` },
                   { say: R`التخزين مليان: الصفحة بتكمّل`, run: R`const s = localStorage.setItem; localStorage.setItem = () => { throw new DOMException('full', 'QuotaExceededError') }; try { await click('button'); await click('button'); return text('h3').includes('2') } finally { localStorage.setItem = s }` },
-                  { say: R`التخزين ممنوع من الأول: برضه`, run: R`const g = localStorage.getItem, s = localStorage.setItem, no = () => { throw new DOMException('no', 'SecurityError') }; localStorage.getItem = no; localStorage.setItem = no; try { await remount(); await click('button'); return text('h3').includes('1') } finally { localStorage.getItem = g; localStorage.setItem = s }` }
+                  { say: R`التخزين ممنوع من الأول: برضه`, run: R`const g = localStorage.getItem, s = localStorage.setItem, no = () => { throw new DOMException('no', 'SecurityError') }; localStorage.getItem = no; localStorage.setItem = no; try { await remount(); await click('button'); return text('h3').includes('1') } finally { localStorage.getItem = g; localStorage.setItem = s }` },
+                  { say: R`الـ hook نفسه بيرجّع الابتدائية، بالفحص اللي [[App]] بعتته`, run: R`const m = exports('useLocalStorage'), real = m.useLocalStorage, got = []; m.useLocalStorage = (...a) => { const r = real(...a); got.push([a.length, r[0]]); return r }; localStorage.setItem('visits', '{"a":1}'); await render(el('Desk')); return got.length > 0 && got.every(([n, v]) => n === 3 && Array.isArray(v))` },
+                  { say: R`فتح الصفحة مبيكتبش فوق القديم، و«ضيف» بتكتب`, run: R`localStorage.setItem('visits', '{"a":1}'); await remount(); await wait(40); const a = localStorage.getItem('visits'); await click('button'); await wait(40); return a === '{"a":1}' && localStorage.getItem('visits') === '["سلمى"]'` }
                 ],
                 bad: [
+                  { why: "بيكتب أول ما الصفحة تفتح: بيانات النسخة التانية راحت", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "الفحص في [[App]]، والـ hook لسه بيرجّع أي حاجة", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [])
+
+  const list = Array.isArray(visits) ? visits : []
+  return (
+    <main>
+      <h3>{list.length} كشف</h3>
+      <button onClick={() => setVisits([...list, 'سلمى'])}>ضيف</button>
+      <p>{list.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` },
                   { why: "[[try]] من غير فحص الشكل", code: R`import { useLocalStorage } from './useLocalStorage'
 
 export default function Desk() {
@@ -9155,7 +13542,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9168,8 +13555,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9193,7 +13583,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9206,8 +13596,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     localStorage.setItem(key, JSON.stringify(value))
   }, [key, value])
 
@@ -9227,7 +13620,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9240,8 +13633,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9265,7 +13661,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9278,8 +13674,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9304,7 +13703,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9317,8 +13716,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9342,7 +13744,48 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // الصفحة تكمّل من غير حفظ
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9356,15 +13799,16 @@ function read(key, initial, isValid) {
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
 
-  useEffect(() => {
+  function change(next) {
+    setValue(next)
     try {
-      localStorage.setItem(key, JSON.stringify(value))
+      localStorage.setItem(key, JSON.stringify(next))
     } catch {
-      // الصفحة تكمّل من غير حفظ
+      console.log('متحفظش')
     }
-  }, [key, value])
+  }
 
-  return [value, setValue]
+  return [value, change]
 }`]
               },
               sol: R`~~~react 140 الحل App.jsx
@@ -9382,7 +13826,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9395,8 +13839,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9410,6 +13857,7 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
 - كل اللي بيلمس التخزين جوه [[try]]: القراية، والتحويل، والكتابة.
 - الفحص عند اللي بينادي، لأنه هو اللي يعرف القيمة شكلها إيه.
+- [[saved]] آخر قيمة جت من التخزين أو راحت له. الصفحة فتحت ومحدش غيّر حاجة؟ القيمة هي هي، فمفيش كتابة. من غيرها الـ [[[]]] كانت هتتكتب فوق القديم من أول رسمة.
 - **الغلطة الشائعة:** [[typeof value === 'object']]. الـ array و [[{}]] و [[null]] التلاتة [['object']].
 - عشان تتأكد بنفسك: DevTools، تاب Application، Local Storage. غيّر القيمة واعمل refresh.` },
             { lvl: "تطبيق", t: R`**التاب التاني نايم.** الحفظ شغال، بس تغيير من تاب تاني مبيوصلش. زوّد الاشتراك في [[useLocalStorage]]: كل قيمة تسمع لمفتاحها بس، و [[clear()]] ترجّع الابتدائية. افتح الصفحة في تابين عندك لو بتجرب برّه الموقع. (من قسم ٣)`,
@@ -9430,7 +13878,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9443,8 +13891,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9460,7 +13911,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
                   { say: R`مفتاح ميخصناش مبيرسمش حاجة`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('note', 'م')); const a = renders('Desk'); await go(() => tab('theme', 'dark')); return $('input').value === 'م' && renders('Desk') === a` },
                   { say: R`[[clear()]] بترجّع الابتدائية`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('branch', 'ورد')); const a = text('h3'); await go(() => { localStorage.clear(); window.dispatchEvent(new StorageEvent('storage', { key: null })) }); return a.includes('ورد') && text('h3').includes('النخيل')` },
                   { say: R`التغيير من هنا لسه بيتحفظ`, run: R`await click('button'); await remount(); return text('h3').includes('ورد')` },
-                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') open.add(f); return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await click('button'); const m = open.size; await unmount(); return n > 0 && m === n && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
+                  { say: R`تاب تاني كتب حاجة بايظة: الصفحة شغالة، ومكتبتش فوقها`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('branch', 'ورد')); await go(() => { localStorage.setItem('branch', '{بايظ'); window.dispatchEvent(new StorageEvent('storage', { key: 'branch', newValue: '{بايظ' })) }); return !!$('h3') && errors().length === 0 && localStorage.getItem('branch') === '{بايظ'` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
+                  { say: R`المفتاح اتغير: بيسمع للجديد`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; const { useLocalStorage: u } = exports('useLocalStorage'); const T = ({ k }) => { const [v] = u(k, 'فاضي'); return el('p', null, v) }; const box = await render(el(T, { k: 'a1' })); await box.set({ k: 'a2' }); await go(() => tab('a2', 'وصلت')); return text(box) === 'وصلت'` },
+                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') { open.add(f); o?.signal?.addEventListener('abort', () => open.delete(f)) } return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await click('button'); const m = open.size; await unmount(); return n > 0 && m === n && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
                 ],
                 bad: [
                   { why: "أي مفتاح بياخد القيمة الجديدة", code: R`import { useLocalStorage } from './useLocalStorage'
@@ -9478,7 +13932,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9491,8 +13945,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9502,6 +13959,63 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
   const onStorage = useEffectEvent(event => {
     setValue(JSON.parse(localStorage.getItem(event.key)) ?? initial)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "ref بيتكتب وقت الرسم", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+  const latest = useRef(value)
+  latest.current = value
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -9527,7 +14041,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9540,8 +14054,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9550,13 +14067,178 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key) setValue(read(key, initial, isValid))
+    if (event.key !== key) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
     const handle = event => onStorage(event)
     window.addEventListener('storage', handle)
     return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "قيمة مش مفهومة: بيرجع للابتدائية ويكتبها فوق التاب التاني", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "[[JSON.parse]] من غير [[try]]: قيمة بايظة من التاب التاني بترمي", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    const next = event.newValue === null ? initial : JSON.parse(event.newValue)
+    saved.current = next
+    setValue(next)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "الـ array فاضية والـ lint متسكّت: لسه بيسمع للمفتاح القديم", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  useEffect(() => {
+    const handle = event => {
+      if (event.key !== key && event.key !== null) return
+      const next = localStorage.getItem(key) === null ? initial : read(key, saved.current, isValid)
+      saved.current = next
+      setValue(next)
+    }
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return [value, setValue]
@@ -9576,7 +14258,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9589,8 +14271,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9599,7 +14284,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -9624,7 +14312,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9637,8 +14325,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9669,7 +14360,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9682,8 +14373,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9693,11 +14387,14 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
   useEffect(() => {
     function handle(event) {
-      if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+      if (event.key !== key && event.key !== null) return
+      const next = localStorage.getItem(key) === null ? initial : read(key, saved.current, isValid)
+      saved.current = next
+      setValue(next)
     }
     window.addEventListener('storage', handle)
     return () => window.removeEventListener('storage', handle)
-  }, [key, initial])
+  }, [key, initial, isValid])
 
   return [value, setValue]
 }`,
@@ -9716,7 +14413,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9729,8 +14426,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9739,7 +14439,64 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(event.newValue === null ? read(key, initial, isValid) : JSON.parse(event.newValue))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    const stop = new AbortController()
+    window.addEventListener('storage', handle, { signal: stop.signal })
+    return () => stop.abort()
+  }, [])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    setValue(old => (localStorage.getItem(key) === null ? initial : read(key, old, isValid)))
   })
 
   useEffect(() => {
@@ -9767,7 +14524,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9780,8 +14537,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9790,7 +14550,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -9805,6 +14568,8 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
 - الحدث بيوصل للتابات التانية بس، فالتاب اللي كتب مبيسمعش نفسه.
 - [[event.key]] هو اللي بيخلّي تغيير الفرع ميمسحش ملحوظة بتتكتب دلوقتي.
+- [[read(key, value, isValid)]]: الاحتياطي هنا [[value]] اللي على الشاشة، مش [[initial]]. قيمة مش مفهومة؟ التاب ده يكمّل باللي عنده، والتاني محدش كتب فوقه.
+- [[saved.current = next]]: القيمة دي جت من التخزين، فمش محتاجة تتكتب فيه تاني.
 - **الغلطة الشائعة:** تبص على التخزين كل ثانية. شغل على الفاضي، والتغيير بيوصل متأخر.` },
             { lvl: "تحدي", t: R`**ملحوظة سلمى راحت لكريم.** اكتب لسلمى، ودوس «كريم»: نفس الكلام عنده، ومحفوظ تحت اسمه. كل مريض له مسودة، والرجوع ليه يلاقيها. وبعد «احفظ» المسودة تفضى. متغيّرش [[useLocalStorage.js]]. (من للرجوع: المفتاح نفسه بيتغير)`,
               done: R`سلمى «ضرس»، وكريم فاضي. اكتب لكريم، وارجع لسلمى: «ضرس». وبعد «شغّل» الاتنين موجودين.`,
@@ -10187,7 +14952,7 @@ export function useLocalStorage(key, initial) {
 
 **الغلطة الشائعة:** effect بيفضّي الخانة مع التبديل. المسودة نفسها بتتمسح من التخزين بعدها.` }
           ],
-          sol: R`بعد «شغّل» لسه 4. ومع [[{بايظ]] هتشوف 1: [[JSON.parse]] رمت، و [[catch]] رجّعت الابتدائية، والـ effect كتب [[1]] مكان البايظ. شيل السطر بعدها، وإلا هيبوّظها مع كل تشغيل.`,
+          sol: R`بعد «شغّل» لسه 4. ومع [[{بايظ]] هتشوف 1: [[JSON.parse]] رمت، و [[catch]] رجّعت الابتدائية. والبايظ لسه في التخزين لحد ما تدوس، وساعتها [[2]] تتكتب مكانه. شيل السطر بعدها، وإلا هيبوّظها مع كل تشغيل.`,
           ref: [{ t: "React: Reusing Logic with Custom Hooks", url: "https://react.dev/learn/reusing-logic-with-custom-hooks" }, { t: "React: useState (Avoiding recreating the initial state)", url: "https://react.dev/reference/react/useState#avoiding-recreating-the-initial-state" }, { t: "MDN: storage event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event" }, { t: "MDN: Storage quotas", url: "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" }]
         },
         {
@@ -10224,7 +14989,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`مكتبات الـ stores، والمتصفح نفسه، قيمهم برّه React. لازم طريقة تقول لـ React: القيمة دي اتغيرت، ارسم.`,
-            how: R`بعد أول رسمة React بتنادي [[subscribe]] وتديها دالة. كل ما الـ store ينادي الدالة دي، React بتنادي [[getSnapshot]]، وتقارن بـ [[Object.is]]: اتغيرت؟ ارسم. وبتنادي [[getSnapshot]] كمان وقت الرسم، فلو القيمة اتغيرت قبل ما الاشتراك يتركّب، مش بتفوتها. والمقارنة دي هي السبب إن نفس القيمة لازم ترجع نفس الـ object.`,
+            how: R`بعد أول رسمة React بتنادي [[subscribe]] وتديها دالة. كل ما الـ store ينادي الدالة دي، React بتنادي [[getSnapshot]]، وتقارن بـ [[Object.is]]: اتغيرت؟ ارسم. وبعد ما تشترك بتقرا مرة كمان: القيمة اتغيرت بين الرسمة والاشتراك؟ ترسم من جديد، ومفيش تغيير بيفوتها. والمقارنة دي هي السبب إن نفس القيمة لازم ترجع نفس الـ object.`,
             when: R`قيمة صاحبها مش React: متصفح، أو store، أو كود قديم جنب React.`,
             mistakes: R`object جديد في [[getSnapshot]]، و [[subscribe]] جوه الـ component (قسم ٣). store لحاجة [[useState]] بتكفيها (قسم ٤).`
           },
@@ -10443,13 +15208,13 @@ const subscribe = useCallback(listener => listenTo(room, listener), [room])
 ### [[useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)]]
 
 - بترجّع اللي [[getSnapshot]] رجّعته.
-- **[[getServerSnapshot]]:** القيمة وقت الرسم على السيرفر، لأن مفيش هناك [[window]]. درس «hydration mismatch».
+- **[[getServerSnapshot]]:** القيمة وقت الرسم على السيرفر، لأن مفيش هناك [[window]]. من غيرها السيرفر بيرمي [[Missing getServerSnapshot]] (جربناها بـ [[renderToString]]). ولازم ترجّع نفس القيمة على السيرفر وفي أول رسمة في المتصفح. درس «hydration mismatch».
 
 ### من الـ docs: ٣ حدود
 
 - القيمة متتعدّلش في مكانها: [[items.push()]] بترجّع نفس الـ array، فـ React تقول مفيش جديد.
 - رسمة جاية من store مبتتأجلش: حتى جوه Transition بتترسم على طول.
-- متخليهاش تقرر تحميل component بـ [[lazy]]: مع كل تغيير الجزء كله يختفي ويبان مكانه الـ fallback.`,
+- متخليهاش تقرر حاجة بتستنى تحميل، زي component بـ [[lazy]] أو [[use(promise)]] على حسب القيمة: مع كل تغيير الجزء اللي ظاهر يختفي ويبان مكانه الـ fallback.`,
           lines: [
             R`هات الـ hook ده لوحده، من غير [[useState]].`,
             R`القيمة، برّه أي component.`,
@@ -10537,6 +15302,7 @@ export const getWaiting = () => waiting`,
                   { say: R`«نادي اللي بعده» بيغيّر السطرين`, run: R`const n = () => +text('h3').match(/\d+/)[0], a = n(); await click($$('button')[1]); return n() === a - 1 && text('p').includes('كريم')` },
                   { say: R`ولما الطابور يفضى: «مفيش حد»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return text('h3').includes('0') && text('p').includes('مفيش حد')` },
                   { say: R`نداء من برّه React بيبان على طول`, run: R`const q = exports('queue'); q.callNext(); await wait(30); const a = text('p').includes('كريم'); q.join('منى'); await wait(30); return a && text('h3').includes('2')` },
+                  { say: R`تغيير حصل قبل ما الاشتراك يتركّب بيبان`, run: R`const q = exports('queue'); let done = false; const r = await render(el('div', null, el('Board'), el('i', { ref: n => { if (n && !done) { done = true; q.join('منى') } } }))); await wait(40); return done && text(r).includes('3')` },
                   { say: R`[[subscribe]] بترجّع إلغاء شغال`, run: R`const q = exports('queue'); let n = 0; if (!q.subscribe) throw new Error('مفيش subscribe طالعة من queue.js'); const stop = q.subscribe(() => n++); if (typeof stop !== 'function') throw new Error('subscribe المفروض ترجّع دالة تلغي'); q.join('أ'); const a = n; stop(); q.join('ب'); return a === 1 && n === 1` },
                   { say: R`محدش بيبص كل شوية`, run: R`const si = window.setInterval, raf = window.requestAnimationFrame; let n = 0; window.setInterval = (...a) => { n++; return si(...a) }; try { await remount(); return n === 0 && text('h3').includes('2') } finally { window.setInterval = si; window.requestAnimationFrame = raf }` }
                 ],
@@ -10611,6 +15377,51 @@ function change(next) {
 }
 
 export const join = name => { waiting.push(name); change(waiting) }
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "[[useState]] واشتراك في effect: اللي اتغير بين الرسمة والاشتراك بيضيع", code: R`import { useEffect, useState } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function useWaiting() {
+  const [waiting, setWaiting] = useState(getWaiting)
+  useEffect(() => subscribe(() => setWaiting(getWaiting())), [])
+  return waiting
+}
+
+function Board() {
+  const waiting = useWaiting()
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useWaiting()
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => change([...waiting, name])
 export const callNext = () => change(waiting.slice(1))
 export const getWaiting = () => waiting
 
@@ -10822,6 +15633,7 @@ export function subscribe(listener) {
 
 - [[change]] دالة واحدة بتغيّر وتبلّغ، فمحدش يقدر ينسى التبليغ.
 - الترتيب مهم: غيّر، وبعدها بلّغ. لو بلّغت الأول، React هتقرا القديم وتقول مفيش جديد.
+- [[useState]] و effect بيعمل [[subscribe]] شكلهم شغالين، بس تغيير حصل بين الرسمة والاشتراك بيضيع. [[useSyncExternalStore]] بتقرا تاني بعد ما تشترك.
 - **الغلطة الشائعة:** [[waiting.push(name)]]. بلّغت، و React قرت، ولقت نفس الـ array، فمرسمتش.` },
             { lvl: "تطبيق", t: R`**الصفحة بتقع أول ما تفتح.** اقرا الرسالة في الـ Console، وصلّح [[App.jsx]]. وبعد ما تفتح، «خلص» مش هتعمل حاجة: الغلطة التانية في [[finish]]. (من قسم ٣)`,
               done: R`«فاضل 2 من 3». و«خلص» عند سلمى: «فاضل 1 من 3».`,
@@ -11219,6 +16031,7 @@ export function setCount(branch, count) {
                 checks: [
                   { say: R`الكتابة مبتفتحش خط`, run: R`const a = logs().length; await type('input', 'سلمى'); return a > 0 && $('input').value === 'سلمى' && logs().length === a` },
                   { say: R`تغيير الفرع: قفل القديم وفتح الجديد`, run: R`const a = logs().length; await click('button'); const l = logs().slice(a); return text('h3').includes('9') && l.some(x => x.includes('قفل') && x.includes('النخيل')) && l.at(-1).includes('فتح') && l.at(-1).includes('ورد')` },
+                  { say: R`الفرع الجديد وعدده بيبانوا في نفس الرسمة`, run: R`const { useWaiting: u } = exports('useWaiting'), seen = []; const T = ({ b }) => { seen.push(b + ' ' + u(b)); return null }; const box = await render(el(T, { b: 'النخيل' })); await box.set({ b: 'ورد' }); const odd = seen.find(x => x !== 'النخيل 4' && x !== 'ورد 9'); if (odd) throw new Error('اترسمت مرة: ' + odd); return seen.includes('ورد 9')` },
                   { say: R`عدد الفرع المفتوح بيتحدّث`, run: R`exports('branches').setCount('النخيل', 6); await wait(30); const a = text('h3').includes('6'); await click('button'); exports('branches').setCount('ورد', 12); await wait(30); return a && text('h3').includes('12')` },
                   { say: R`مفيش خط بيفضل بعد ما الشاشة تتشال`, run: R`await click('button'); await unmount(); const l = logs(); return l.filter(x => x.includes('فتح')).length === l.filter(x => x.includes('قفل')).length && l.length > 1` }
                 ],
@@ -11291,6 +16104,57 @@ const subscribe = listener => listenTo('النخيل', listener)
 
 export function useWaiting(branch) {
   return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}` },
+                  { why: "[[useState]] و effect: أول رسمة فيها الفرع الجديد بعدد القديم", code: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useEffect, useState } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const [count, setCount] = useState(() => countOf(branch))
+
+  useEffect(() => {
+    const update = () => setCount(countOf(branch))
+    update()
+    return listenTo(branch, update)
+  }, [branch])
+
+  return count
 }
 //// branches.js helper
 const counts = { النخيل: 4, ورد: 9 }
@@ -11462,19 +16326,13 @@ export default function Screen() {
   )
 }
 //// useWaiting.js
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { countOf, listenTo } from './branches'
 
 export function useWaiting(branch) {
-  const [count, setCount] = useState(() => countOf(branch))
-
-  useEffect(() => {
-    const update = () => setCount(countOf(branch))
-    update()
-    return listenTo(branch, update)
-  }, [branch])
-
-  return count
+  const subscribe = useCallback(listener => listenTo(branch, listener), [branch])
+  const getSnapshot = useCallback(() => countOf(branch), [branch])
+  return useSyncExternalStore(subscribe, getSnapshot)
 }
 //// branches.js helper
 const counts = { النخيل: 4, ورد: 9 }
@@ -11548,8 +16406,10 @@ export function setCount(branch, count) {
 
 [[getSnapshot]] ممكن تبقى دالة جديدة كل رسمة عادي. React بتقارن **اللي بترجّعه**، مش الدالة.
 
+ولو رجعت لـ [[useState]] و effect؟ الخط هيثبت برضه، بس أول رسمة بعد «غيّر الفرع» هتقول «ورد: 4»: العنوان اتغير، والعدد لسه مستني الـ effect.
+
 **الغلطة الشائعة:** array فاضية. الـ Console هدي، والشاشة بتسمع فرع محدش فاتحه.` },
-            { lvl: "تحدي", t: R`**نسختين من نفس القيمة.** الزرار بيقول 3، والسطر تحته بيقول 1، مع إن الاتنين [[useStored('people')]]. اكتب [[useStored]] بحيث التخزين هو الأصل الوحيد: من غير [[useState]]، وكل اللي على نفس المفتاح يتحرك مع بعض، والتابات التانية كمان. (من قسم ١ و ٣)`,
+            { lvl: "تحدي", t: R`**نسختين من نفس القيمة.** الزرار بيقول 3، والسطر تحته بيقول 1، مع إن الاتنين [[useStored('people')]]. اكتب [[useStored]] بحيث التخزين هو الأصل الوحيد: من غير [[useState]]، وكل اللي على نفس المفتاح يتحرك مع بعض، والتابات التانية كمان. و [[setPeople]] تاخد قيمة أو دالة، زي [[useState]]. (من قسم ١ و ٣)`,
               done: R`الزرار والسطر رقم واحد دايمًا، وبعد «شغّل» كمان. وتاب تاني غيّر [[staff]]: الاسم بيتغير.`,
               work: { react: true, h: 130, file: "App.jsx",
                 start: R`import { useStored } from './useStored'
@@ -11580,8 +16440,10 @@ export function useStored(key, initial) {
                   { say: R`وموجودين بعد الـ refresh`, run: R`await click('button'); await remount(); return text('button').includes('2') && text('p').includes('2')` },
                   { say: R`تغيير من تاب تاني بيبان في الاتنين`, run: R`localStorage.setItem('people', '7'); window.dispatchEvent(new StorageEvent('storage', { key: 'people', newValue: '7' })); await wait(40); return text('button').includes('7') && text('p').includes('7')` },
                   { say: R`object محفوظ شغال من غير loop`, run: R`localStorage.setItem('staff', '{"name":"عمر"}'); window.dispatchEvent(new StorageEvent('storage', { key: 'staff', newValue: '{"name":"عمر"}' })); await wait(40); return text('p').includes('عمر') && logs('error').length === 0` },
+                  { say: R`[[set]] بدالة: مرتين ورا بعض بيزوّدوا اتنين`, run: R`const { useStored: u } = exports('useStored'); const T = () => { const [n, set] = u('nn', 1); return el('button', { onClick: () => { set(x => x + 1); set(x => x + 1) } }, n) }; const r = await render(el(T)); await click(r.querySelector('button')); return text(r) === '3' && localStorage.getItem('nn') === '3'` },
+                  { say: R`من غير [[useState]]`, run: R`return !/\buseState\b/.test(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''))` },
                   { say: R`[[clear()]] بترجّع الابتدائية`, run: R`await click('button'); localStorage.clear(); window.dispatchEvent(new StorageEvent('storage', { key: null, newValue: null })); await wait(40); return text('button').includes('1') && text('p').includes('1') && text('p').includes('هبة')` },
-                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') open.add(f); return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await unmount(); return n > 0 && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
+                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') { open.add(f); o?.signal?.addEventListener('abort', () => open.delete(f)) } return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await unmount(); return n > 0 && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
                 ],
                 bad: [
                   { why: "[[JSON.parse]] جوه [[getSnapshot]]: object جديد كل مرة", code: R`import { useStored } from './useStored'
@@ -11603,6 +16465,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11615,12 +16478,56 @@ function subscribe(listener) {
 }
 
 export function useStored(key, initial) {
-  const value = useSyncExternalStore(subscribe, () => JSON.parse(localStorage.getItem(key)) ?? initial)
+  const value = useSyncExternalStore(subscribe, () => parse(localStorage.getItem(key), initial))
 
   const setValue = useCallback(next => {
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
+    listeners.forEach(listener => listener())
+  }, [key, initial])
+
+  return [value, setValue]
+}` },
+                  { why: "[[set]] بتحفظ اللي جالها وبس: الدالة بتتحفظ [[undefined]]، والصفحة تقع", code: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = useMemo(() => parse(text, initial), [text, initial])
+
+  const setValue = useCallback(next => {
+    const old = parse(localStorage.getItem(key), initial)
     localStorage.setItem(key, JSON.stringify(next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }` },
@@ -11643,6 +16550,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11656,11 +16564,12 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
-  }, [key])
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
+  }, [key, initial])
 
   return [value, setValue]
 }` },
@@ -11683,6 +16592,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11695,12 +16605,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }` },
@@ -11723,6 +16634,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useEffect, useState } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11743,9 +16655,10 @@ export function useStored(key, initial) {
   }, [key])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
-    setLocal(next)
-  }, [key])
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
+    setLocal(parse(localStorage.getItem(key), initial))
+  }, [key, initial])
 
   return [value, setValue]
 }` }
@@ -11769,6 +16682,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11782,12 +16696,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = text === null ? initial : JSON.parse(text)
+  const value = parse(text, initial)
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }`,
@@ -11810,6 +16725,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11823,12 +16739,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     window.dispatchEvent(new StorageEvent('storage', { key }))
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }`]
@@ -11853,6 +16770,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11866,12 +16784,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }
@@ -11879,12 +16798,14 @@ export function useStored(key, initial) {
 
 - [[getSnapshot]] بترجّع **النص**. نفس النص يعني [[Object.is]] تقول مفيش جديد. والـ [[JSON.parse]] برّه، وقت الرسم.
 - [[storage]] بيوصل للتابات التانية بس، فمحتاجين [[listeners]] للي في نفس الصفحة.
-- ناقص هنا [[try]] من الدرس اللي فات. زوّده قبل ما تستخدمه في مشروع.
+- [[next(old)]]: من غيرها، [[setPeople(n => n + 1)]] بتحفظ كلمة [[undefined]]، والصفحة تقع كل ما تفتح. و [[old]] بتتقري من التخزين، فمرتين ورا بعض بيتحسبوا صح.
+- ناقص هنا [[try]] والفحص من الدرس اللي فات. زوّدهم قبل ما تستخدمه في مشروع.
 
 | | [[useLocalStorage]] | [[useStored]] |
 |---|---|---|
 | الأصل | الـ state | التخزين |
 | اتنين على نفس المفتاح في الصفحة | كل واحد بنسخته | واحد |
+| فتح الصفحة بيكتب؟ | لأ، [[saved]] بتمنعه | لأ، مفيش effect أصلًا |
 | التخزين ممنوع | الصفحة شغالة | محتاج قيمة احتياطي |` }
           ],
           sol: R`[[count]] بيزيد، والشاشة واقفة: محدش بلّغ React. رجّع السطر، والتلاتة بيتحركوا مع بعض. و [[add]] متغيرتش: كل [[Badge]] بتسجّل نفسها لما تترسم.`,
