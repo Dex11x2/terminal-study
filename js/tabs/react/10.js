@@ -4318,7 +4318,7 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onEdi
 }
 ~~~
 
-الصف بقى نص حجمه: التعديل بقى في نافذة، فمفيش فلتر يتغير وهو مفتوح. و [[<bdi>]] عشان [[Mrs. Salma (VIP)]] يفضل شكله سليم جنب العربي.
+الصف بقى نص حجمه: التعديل بقى في نافذة، فمفيش فلتر يتغير وهو مفتوح. و [[<bdi>]] عشان اسم زي [[Omar Jr.]]: من غيرها النقطة بتتنقل أول الاسم.
 
 ~~~tsx src/components/EditPatient.tsx
 import { useRef, useState, type SubmitEvent } from 'react'
@@ -4455,7 +4455,7 @@ export default function BranchNotes({ branchId, name }: BranchNotesProps) {
 والـ boundary التاني جوه [[Chat]] مش حواليه. كده الردود اللي لسه موصلتش و«اكتم» فاضلين:
 
 ~~~tsx src/components/Chat.tsx (اللي اتغير)
-// مع الـ imports
+// فوق import بتاع ChatRoom
 import ErrorBoundary from '../ui/ErrorBoundary'
 
 // مكان <ChatRoom …/> كله
@@ -4475,7 +4475,7 @@ import ErrorBoundary from '../ui/ErrorBoundary'
 وخطوات الحجز بتاخد الخانات من مكانها الجديد:
 
 ~~~tsx src/components/PersonStep.tsx (اللي اتغير)
-// مكان import بتاع TextField
+// امسح import بتاع TextField القديم، ودول فوق سطر wizardContext
 import LongField from '../ui/LongField'
 import TextField from '../ui/TextField'
 
@@ -4489,7 +4489,7 @@ import TextField from '../ui/TextField'
 ~~~
 
 ~~~tsx src/components/ServiceStep.tsx (اللي اتغير)
-// مكان import بتاع SelectField
+// امسح import بتاع SelectField القديم، وده فوق سطر wizardContext
 import SelectField from '../ui/SelectField'
 ~~~
 
@@ -4648,9 +4648,10 @@ export default function UiPage() {
 }
 ~~~
 
-[[JSON.parse]] بترمي لو الكلام ناقص، وده غلط حقيقي وقت الرسم، مش زرار «وقّعها». والمقفول والغلط والاسم الطويل كلهم في الصفحة: الحالات دي هي اللي بتتنسي.
+[[JSON.parse]] بترمي لو الكلام ناقص، وده غلط حقيقي وقت الرسم، مش زرار «وقّعها». رجّعت القوس والرسالة لسه مكانها؟ كده صح: الـ boundary ميعرفش إن السبب راح، ومبيجربش غير لما تدوس «حاول تاني». والمقفول والغلط والاسم الطويل كلهم في الصفحة: الحالات دي هي اللي بتتنسي.
 
 ~~~tsx src/components/Header.tsx (اللي اتغير)
+// مكان سطر type Page
 export type Page = 'site' | 'desk' | 'states' | 'ui'
 ~~~
 
@@ -5451,7 +5452,7 @@ src/test/setup.ts                     اتغير
 
 - **[[rows={2}]] بعد [[{...props}]]:** خانة الملحوظات بتبقى سطرين بدل تلاتة. ده شكل.
 - **[[preventScroll]] اتشالت:** jsdom مفيهوش scroll، فالصفحة اللي بتنط مبتبانش.
-- **[[<bdi>]] اتشالت:** النص هو هو، والفرق في مكان القوس على الشاشة.
+- **[[<bdi>]] اتشالت:** النص هو هو، والفرق في مكان النقطة على الشاشة.
 
 **وفي Chrome مع StrictMode والسيرفر الحقيقي:**
 
@@ -5478,7 +5479,7 @@ src/test/setup.ts                     اتغير
           what: R`خانة «الدكتور»: تكتب «احمد» وتلاقي «أحمد»، وتنزل بالأسهم، و Enter بيختار، و Esc بيرجّع اللي كان. والماوس شغال برضه. الفرق عن التابات: المؤشر بيفضل في الخانة، والاختيار الحالي بيتقال بـ [[aria-activedescendant]]. ابدأ من صفحة «Combobox» في APG، دليل W3C، وقرّر: إيه controlled، وإيه جوه؟`,
           done: R`من غير ماوس: اكتب «سلم»، و Enter، وشوف «هنحجزلك مع د. سلمى حسن». افتح تاني، واكتب أي كلام، و Tab: الاسم رجع.`,
           ext: R`الدكاترة من السيرفر، والبحث هناك. الرد ممكن يتأخر أو يوصل متلخبط. أو اختيار أكتر من دكتور. وبعدها قارن بمكتبة جاهزة زي React Aria: إيه اللي نسيته؟`,
-          ready: R`المرجع: [صفحة Combobox في APG](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+          ready: R`المرجع: [[https://www.w3.org/WAI/ARIA/apg/patterns/combobox/]]
 
 الدكاترة:
 
