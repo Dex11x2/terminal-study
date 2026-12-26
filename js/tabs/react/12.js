@@ -2598,7 +2598,7 @@ export default function Booking() {
           flag: "script",
           deep: {
             why: R`handler عادي محتاج [[isBusy]] و [[try/finally]] بإيدك، ولو نسيت [[finally]] الزرار بيفضل «بيأكد» للأبد. وخطأه مش بيوصل لأي boundary. الـ action بتجيب الاتنين جاهزين، والتمن: اللي جواها بيظهر مرة واحدة في الآخر.`,
-            how: R`React بتقلب علامة، وتنادي دالتك، وترجّع العلامة. أي [[set]] حصل والعلامة مقلوبة بيتسجّل transition. عند أول [[await]] الدالة بترجع promise: العلامة رجعت، و React ماسكة الـ promise لحد ما تخلص. فـ [[isPending]] ماشية مع الـ promise، والـ [[set]] ماشي مع العلامة: حاجتين مختلفتين.`,
+            how: R`React بتقلب علامة، وتنادي دالتك، وترجّع العلامة. أي [[set]] حصل والعلامة مقلوبة بيتسجّل transition. عند أول [[await]] الدالة بترجع promise: العلامة رجعت، و React ماسكة الـ promise لحد ما تخلص. فـ [[isPending]] ماشية مع الـ promise، والـ [[set]] ماشي مع العلامة. دول حاجتين مختلفتين، وكل غلطات الدرس من هنا.`,
             when: R`زرار لوحده بيبعت حاجة: تأكيد، وحذف. فيه خانات؟ «form actions». النتيجة في state، أو الضغطات بالترتيب؟ «useActionState». **و handler عادي بـ [[useState]] و [[try/catch/finally]] أحسن** لما كذا طلب شغالين سوا وكل واحد لازم يظهر أول ما يخلص (رفع صور)، أو عايز تعرض خطوة في النص.`,
             mistakes: R`[[.then]] من غير [[return]] ولا [[await]] (المشكلة فوق). [[set]] بعد [[await]] من غير لفّة تانية (قسم ١). ترمي خطأ متوقع فالجزء كله يتشال (قسم ٣). تفتكر إن React بترتّب الردود (قسم ٤).`
           },
@@ -3031,7 +3031,7 @@ React 19.3 كتبت في التغييرات إن الـ transitions بقت مس�
             R`رجّع الكلام، والزرار يعرضه`,
             R`آخر [[catch]]`,
             R`آخر الـ action`,
-            R`الشكل: الحالة، والزرار`,
+            R`الشكل: الحالة، وتحتها الزرار ومعاه رسالته`,
             R`العنصر اللي حوالين الكل`,
             R`بتتغير مرة واحدة، مع الزرار`,
             R`بنبعت الدالة نفسها، من غير أقواس`,
@@ -4182,13 +4182,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         startTransition(() => setError(reason.message))
       }
@@ -4256,9 +4254,7 @@ function Hold() {
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.status !== 409) throw reason
         startTransition(() => setError(reason.message))
@@ -4324,13 +4320,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.status !== 409) throw reason
         startTransition(() => setError(reason.message))
@@ -4396,13 +4390,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.status === 409) throw reason
         startTransition(() => setError(reason.message))
@@ -4468,13 +4460,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.message !== 'حد سبقك على الميعاد ده') throw reason
         startTransition(() => setError(reason.message))
@@ -4540,13 +4530,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.status !== 409) { setTimeout(() => { throw reason }); return }
         startTransition(() => setError(reason.message))
@@ -4613,13 +4601,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.status !== 409) throw reason
         startTransition(() => setError(reason.message))
@@ -4685,12 +4671,12 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
-    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
         startTransition(() => {
           setText(next)
+          setError('')
         })
       } catch (reason) {
         if (reason.status !== 409) throw reason
@@ -4757,6 +4743,7 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       const result = await holdSlot().catch(reason => {
         if (reason.status === 409) return reason
@@ -4829,13 +4816,11 @@ function Hold() {
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startHold(async () => {
       try {
         const next = await holdSlot()
-        startTransition(() => {
-          setText(next)
-          setError('')
-        })
+        startTransition(() => setText(next))
       } catch (reason) {
         if (reason.status !== 409) throw reason
         startTransition(() => setError(reason.message))
@@ -4895,6 +4880,7 @@ export class Boundary extends Component {
 - القرار من [[status]]، مش من نص الرسالة: النص بيتغير، والرقم اتفاق.
 - [[throw reason]] جوه [[catch]] بترمي نفس الخطأ تاني، فالـ action بتفشل، والـ boundary بيشوفه.
 - بعد [[await]] جوه [[catch]] إحنا برّه الـ transition، فـ [[setError]] ملفوفة.
+- [[setError('')]] **قبل** [[startHold]]: لو 409 جه مرتين ورا بعض، الرسالة بتختفي وترجع، فالمستخدم عارف إن دوسته التانية وصلت.
 - **الغلطة الشائعة:** [[catch]] بيعرض أي رسالة. باج في كودك هيطلع للمستخدم كأنه «حاول تاني»، وعمرك ما هتعرف بيه.` },
             { lvl: "سريع", t: R`**مين بيمسك الخطأ؟** فيه boundary حوالين الـ component، و [[refuse()]] بترجع promise بتفشل. في كل سطر: الـ boundary بيشوف الخطأ، ولا لأ؟ [[start]] هي اللي راجعة من [[useTransition]]. (من قسم ٣ و«للرجوع»)
 
@@ -5334,7 +5320,7 @@ Invalid form element. requestFormReset must be passed a form that was rendered b
             R`آخر [[SaveButton]]`,
             R`الفورم: الخانات، والدالة، والرسالة`,
             R`اللي الخانات هترجعله بعد الـ reset`,
-            R`رد السيرفر: [[error]] أو [[done]]`,
+            R`آخر رد من السيرفر: رفض أو نجاح، وفاضي في الأول`,
             R`React بتناديها ومعاها الخانات`,
             R`object عادي فيه [[name]] و [[note]]`,
             R`طول ده الزرار بيقول «بيتبعت…»`,
