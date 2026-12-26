@@ -1148,34 +1148,49 @@ dist/booking.js  219.33 kB │ gzip: 68.69 kB
           desc: R`الـ pointer events عيلة واحدة للماوس والصباع والقلم: [[onPointerDown]] و [[onPointerMove]] و [[onPointerUp]]. للضغطة العادية [[onClick]] كفاية، وأول ما الموضوع يبقى فيه سحب محتاج العيلة دي، ومعاها سطرين الناس بتنساهم.`,
           example: R`import { useRef, useState } from 'react'
 
-export default function VolumeBar() {
-  const [level, setLevel] = useState(50)
+export default function PlanPin() {
+  const [spot, setSpot] = useState({ x: 80, y: 40 })
   const startRef = useRef(null)
 
+  function moveTo(x, y) {
+    setSpot({ x: Math.max(0, Math.min(160, x)), y: Math.max(0, Math.min(90, y)) })
+  }
+
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { y: e.clientY, level }
+    startRef.current = { id: e.pointerId, x: e.clientX - spot.x, y: e.clientY - spot.y }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
-    const next = startRef.current.level + startRef.current.y - e.clientY
-    setLevel(Math.max(0, Math.min(100, next)))
+    if (startRef.current?.id !== e.pointerId) return
+    moveTo(e.clientX - startRef.current.x, e.clientY - startRef.current.y)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
-    <div
-      style={{ width: 80, height: 100, touchAction: 'none', background: '#cfe8e2' }}
-      onPointerDown={handleDown}
-      onPointerMove={handleMove}
-      onLostPointerCapture={() => (startRef.current = null)}
-    >
-      صوت النداء: {level}
-    </div>
+    <main>
+      <div style={{ position: 'relative', width: 200, height: 120, background: '#cfe8e2' }}>
+        <b
+          style={{ position: 'absolute', left: spot.x, top: spot.y, width: 40, height: 30, background: '#17323a', color: '#fff', touchAction: 'none' }}
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onLostPointerCapture={handleLost}
+        >
+          الباب
+        </b>
+      </div>
+      <button onClick={() => moveTo(spot.x + 10, spot.y)}>يمين</button>
+      <button onClick={() => moveTo(spot.x - 10, spot.y)}>شمال</button>
+      <button onClick={() => moveTo(spot.x, spot.y - 10)}>فوق</button>
+      <button onClick={() => moveTo(spot.x, spot.y + 10)}>تحت</button>
+    </main>
   )
 }`,
-          try: R`شغّل المثال في [[react-lab]]، وشد لفوق وتحت واخرج برّه المربع. وبعدها امسح سطر [[setPointerCapture]] وشد تاني. توقّع: الرقم هيقف عند إيه؟`,
+          try: R`شغّل المثال في [[react-lab]]، وشد «الباب» بسرعة لبرّه الرسمة خالص. وبعدها امسح سطر [[setPointerCapture]] وشد بسرعة تاني. توقّع: هيقف فين في كل مرة؟`,
           flag: "script",
           deep: {
             why: R`نص اللي بيفتحوا صفحتك ماسكين موبايل، والسحب المكتوب بـ [[onMouseMove]] مبيوصلهمش أصلًا. عيلة واحدة بتغنيك عن كودين لنفس الحركة.`,
@@ -1282,13 +1297,13 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { y: e.clientY, minutes }
+    startRef.current = { id: e.pointerId, y: e.clientY, minutes }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const steps = Math.round((e.clientY - startRef.current.y) / 30)
     setMinutes(Math.max(15, Math.min(90, startRef.current.minutes + steps * 15)))
   }
@@ -1302,12 +1317,14 @@ export default function App() {
           style={edge}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => {
+          onPointerCancel={e => {
+            if (startRef.current?.id !== e.pointerId) return
             console.log('اتلغت')
             setMinutes(startRef.current.minutes)
           }}
           onGotPointerCapture={() => console.log('مسكت')}
-          onLostPointerCapture={() => {
+          onLostPointerCapture={e => {
+            if (startRef.current?.id !== e.pointerId) return
             console.log('سبت')
             startRef.current = null
           }}
@@ -1321,6 +1338,7 @@ export default function App() {
 ~~~
 
 - [[setPointerCapture(e.pointerId)]]: «كل أحداث المؤشر ده تيجيلي أنا، مهما راح». و [[pointerId]] رقم المؤشر: كل صباع ليه رقم.
+- **صباع تاني على الحافة؟** ليه [[pointerId]] تاني. [[isPrimary]] بتبدأ مع الأول بس، و [[id]] بتسجّل **مين** بدأ، والباقي سيبه. من غيرهم، التاني وهو بيترفع بيقفل سحب الأول، ولو المتصفح لغى بعدها: [[TypeError]].
 - [[startRef]]: بدأنا منين. ref لأنها مبتظهرش على الشاشة.
 - [[e.button !== 0]]: الزرار اليمين بيبعت [[onPointerDown]] هو كمان.
 - الحافة بقت ٢٤ بيكسل. على ١٢ وتحتها زرار، Chrome كان بيحسب لمسة الصباع على الزرار.
@@ -1431,8 +1449,8 @@ export default function App() {
 | [[onMouseMove]] | كل حركة فوق العنصر | [[e.buttons]] صفر يعني محدش دايس |
 | [[onMouseEnter]] و [[onMouseLeave]] | دخل العنصر أو خرج منه كله | مبيطلعوش، وملهمش [[Capture]] |
 | [[onMouseOver]] و [[onMouseOut]] | العنصر أو أي ابن جواه | بيطلعوا |
-| [[onDoubleClick]] | بعد **تاني** [[onClick]] | دوستين يعني [[onClick]] مرتين وبعدهم دي |
-| [[onAuxClick]] | أي زرار غير الشمال | اليمين والنص مبيبعتوش [[onClick]] |
+| [[onDoubleClick]] | بعد **تاني** [[onClick]] | الأمر بتاع [[onClick]] بيتنفّذ مرتين قبلها. والكيبورد ملوش دوستين، فاللي فيها يبقى ليه زرار كمان |
+| [[onAuxClick]] | أي زرار غير الشمال. [[e.button]]: ‏1 النص، 2 اليمين | مبيبعتوش [[onClick]]. نادر تحتاجها: دوسة النص اللي بتفتح تاب جديد جاهزة في [[<a>]] |
 | [[onContextMenu]] | بعد رفع الزرار اليمين، أو [[Shift+F10]] | [[preventDefault]] بتمنع القايمة |
 
 ### أحداث الـ pointer
@@ -1444,7 +1462,7 @@ export default function App() {
 | [[onPointerUp]] | اترفع | مبتجيش لو اتلغى |
 | [[onPointerCancel]] | المتصفح أخد المؤشر (scroll مثلًا) | مفيش [[onPointerUp]] بعدها |
 | [[onPointerEnter]] و [[onPointerLeave]] | زي بتوع الماوس. الصباع: مع أول لمسة، ومع الرفع | مبيطلعوش |
-| [[onPointerOver]] و [[onPointerOut]] | زيهم، ومن الأولاد كمان | [[Out]] بتيجي بعد [[Cancel]] برضه |
+| [[onPointerOver]] و [[onPointerOut]] | زيهم، ومن الأولاد كمان | [[Out]] بتيجي بعد [[Cancel]] برضه. نادر تحتاجهم: لما listener واحد على الأب بيسأل «أنهي ابن؟» |
 | [[onGotPointerCapture]] | العنصر مسك المؤشر | مع الصباع بتيجي لوحدها: المتصفح بيمسكه للعنصر اللي اتلمس |
 | [[onLostPointerCapture]] | بعد الرفع أو الإلغاء | آخر حاجة في السحب |
 
@@ -1457,7 +1475,7 @@ export default function App() {
 | [[onTouchEnd]] | اترفع |
 | [[onTouchCancel]] | النظام قطع اللمسة، بعد [[onPointerCancel]] |
 
-[[e.touches]] كل الصوابع اللي على الشاشة، و [[e.changedTouches]] اللي اتغيّر دلوقتي.
+[[e.touches]] كل الصوابع اللي على الشاشة، و [[e.targetTouches]] اللي على العنصر ده، و [[e.changedTouches]] اللي اتغيّر دلوقتي.
 
 ### [[onScroll]] و [[onWheel]]
 
@@ -1494,31 +1512,82 @@ useEffect(() => {
 | [[relatedTarget]] | مع الدخول والخروج: العنصر التاني. لو برّه React، [[onMouseLeave]] بتدّيك [[window]] مش عنصر |
 | [[pointerId]] و [[pointerType]] و [[isPrimary]] | أنهي مؤشر، ونوعه، وهو أول صباع ولا لأ |
 | [[pressure]] و [[tiltX]] و [[tiltY]] و [[twist]] | للقلم: الضغط والميل. الماوس وهو دايس [[pressure]] بتاعه 0.5 |
-| [[deltaX]] و [[deltaY]] و [[deltaMode]] | للعجلة: قد إيه، وبأنهي وحدة (0 بيكسل) |`,
+| [[deltaX]] و [[deltaY]] و [[deltaZ]] و [[deltaMode]] | للعجلة: قد إيه، وبأنهي وحدة (0 بيكسل). [[deltaZ]] صفر في أي ماوس عادي |
+| [[detail]] و [[view]] | رقم الدوسة (الكيبورد 0)، والـ [[window]] اللي حصل فيها |
+
+### كل أنواع الـ handlers
+
+النوع بيقول الـ [[e]] فيه إيه زيادة. في TypeScript بتكتب [[React.DragEvent<HTMLElement>]] وهكذا.
+
+| النوع | الأحداث | الزيادة |
+|---|---|---|
+| [[MouseEvent]] | [[onClick]] و [[onMouseEnter]] و [[onContextMenu]] | الجدول اللي فوق |
+| [[PointerEvent]] | [[onPointerDown]] وأخواتها | [[pointerId]] و [[pointerType]] |
+| [[TouchEvent]] | [[onTouchStart]] وأخواتها | [[touches]] |
+| [[WheelEvent]] | [[onWheel]] | [[deltaY]] و [[deltaMode]] |
+| [[KeyboardEvent]] | [[onKeyDown]] و [[onKeyUp]] | درس «keyboard و focus events» |
+| [[FocusEvent]] | [[onFocus]] و [[onBlur]] | [[relatedTarget]] |
+| [[CompositionEvent]] | [[onCompositionStart]] وأخواتها | [[data]] |
+| [[InputEvent]] | [[onBeforeInput]] | [[data]] |
+| [[DragEvent]] | [[onDragStart]] وأخواتها | [[dataTransfer]]. درس «drag و clipboard» |
+| [[ClipboardEvent]] | [[onCopy]] و [[onCut]] و [[onPaste]] | [[clipboardData]]. نفس الدرس |
+| [[AnimationEvent]] | [[onAnimationStart]] و [[onAnimationIteration]] و [[onAnimationEnd]] | [[animationName]] و [[elapsedTime]] بالثواني، و [[pseudoElement]] (نادر: الحركة على [[::before]]) |
+| [[TransitionEvent]] | [[onTransitionEnd]] | [[propertyName]] و [[elapsedTime]] و [[pseudoElement]]. بتيجي مرة لكل خاصية اتحركت |
+| [[UIEvent]] | [[onScroll]] | مفيش. اقرا من [[e.currentTarget.scrollTop]] |
+| [[SyntheticEvent]] (في الوثائق [[Event]]) | [[onLoad]] و [[onError]] وأحداث الفيديو | مفيش |
+
+### الـ event object بتاع React
+
+| الخانة | فيها |
+|---|---|
+| [[target]] و [[currentTarget]] | مين بدأ، ومين بيسمع (درس «انتشار الـ events»). [[nativeEvent.currentTarget]] حاجة تانية: React بتسمع من عنصر الـ root |
+| [[nativeEvent]] | حدث المتصفح نفسه. ساعات نوعه غير: [[onMouseLeave]] جاية من [[mouseout]] |
+| [[preventDefault()]] و [[isDefaultPrevented()]] و [[defaultPrevented]] | امنع، واتمنع ولا لأ. و [[cancelable]]: ينفع يتمنع أصلًا؟ |
+| [[stopPropagation()]] و [[isPropagationStopped()]] | وقّف الطلوع، ووقف ولا لأ |
+| [[bubbles]] و [[eventPhase]] | بيطلع ولا لأ، ونازل (1) ولا طالع (3). نادر تحتاجهم: عندنا [[eventPhase]] بـ 3 حتى على العنصر اللي اتداس، لأن React بتسمع من فوق. قارن [[target]] بـ [[currentTarget]] بدالها |
+| [[persist()]] و [[isPersistent()]] | مبيعملوش حاجة على الويب. في كود قديم بس |
+| [[isTrusted]] و [[timeStamp]] و [[type]] | من مستخدم ولا من كود، وإمتى، واسمه |
+
+### الـ [[ref]] callback
+
+[[ref]] بتاخد function كمان: React بتناديها بالعنصر لما يدخل الصفحة، وتنادي الـ cleanup اللي رجّعتها لما يخرج. ولو الـ function جديدة مع كل render، بتتنادى cleanup وبعدها setup في كل render. ومن غير cleanup بتيجي تاني بـ [[null]]. وفي StrictMode بتتشغّل مرة زيادة وانت بتطوّر: setup، و cleanup، و setup. الشرح في درس «DOM refs».`,
           lines: [
-            R`الـ state للرقم اللي بيظهر، والـ ref لبداية السحب.`,
-            R`شريط بيتشد لفوق وتحت.`,
-            R`الرقم اللي على الشاشة، وبيبدأ من النص.`,
-            R`بدأنا منين. [[null]] يعني محدش ساحب.`,
-            R`المؤشر نزل على الشريط.`,
-            R`الزرار الشمال أو الصباع بس.`,
-            R`من هنا كل حركة تيجي للشريط، حتى برّه.`,
-            R`المكان والرقم ساعة ما بدأ.`,
-            R`كده السحب بدأ، ولسه مفيش رسم.`,
+            R`state للمكان، و ref لبداية السحب.`,
+            R`رسمة العيادة، وعليها علامة بتتحرّك.`,
+            R`المكان رقمين: بالعرض وبالطول.`,
+            R`مين بيشد، وبدأ منين. [[null]] يعني محدش.`,
+            R`السحب والزراير الاتنين بينادوها.`,
+            R`العلامة متخرجش برّه الرسمة من أي ناحية.`,
+            R`كده المكان الجديد اتسجّل.`,
+            R`المؤشر نزل على العلامة.`,
+            R`الزرار الشمال أو أول صباع بس.`,
+            R`من هنا كل حركة تيجي للعلامة، حتى برّه.`,
+            R`رقم المؤشر، والفرق بينه وبين العلامة.`,
+            R`السحب بدأ، ولسه مفيش رسم.`,
             R`كل حركة، بسحب أو من غير.`,
-            R`مش ساحب؟ ولا كأن حاجة حصلت.`,
-            R`[[clientY]] بتكبر لتحت، فالطرح بالعكس: لفوق يعلّي.`,
-            R`بين الصفر والـ 100 مهما شد.`,
-            R`كل حركة بتتحسب من البداية، مش من اللي قبلها.`,
-            R`من هنا شكل الشريط على الشاشة.`,
-            R`العنصر اللي بيتشد نفسه.`,
+            R`مش اللي بدأ السحب؟ سيبه.`,
+            R`مكان المؤشر ناقص الفرق، فالعلامة مبتنطّش.`,
+            R`قفلة [[handleMove]].`,
+            R`اترفع أو اتلغى، والعلامة سابته.`,
+            R`خلص اللي بدأ هو بس، مش أي صباع.`,
+            R`قفلة [[handleLost]].`,
+            R`من هنا الرسمة والزراير.`,
+            R`عنصر واحد حواليهم.`,
+            R`الرسمة. [[relative]] عشان المكان يتحسب منها.`,
+            R`العلامة اللي بتتشد.`,
             R`[[touchAction]] بتخلي الصباع يشد بدل ما ينزّل الصفحة.`,
             R`بيمسك المؤشر ويسجّل البداية.`,
             R`بتتنادى طول السحب، من أي مكان.`,
-            R`اترفع أو اتلغى: السحب خلص.`,
+            R`آخر حاجة في أي سحب.`,
             R`قفلة أول الـ tag، وبعدها اللي جواه.`,
-            R`الرقم الحالي، بيتغيّر وانت بتشد.`,
-            R`قفلة العنصر اللي بيتشد.`,
+            R`الكلمة اللي على العلامة.`,
+            R`قفلة العلامة نفسها.`,
+            R`قفلة الرسمة.`,
+            R`نفس النقلة من غير شد: ١٠ بيكسل.`,
+            R`الناحية التانية، بنفس الحدود.`,
+            R`[[y]] بتكبر لتحت، فلفوق بنطرح.`,
+            R`والأخير لتحت.`,
+            R`قفلة [[<main>]].`,
             R`قفلة القوس بتاع [[return]].`,
             R`قفلة الـ component كله.`
           ],
@@ -1554,7 +1623,7 @@ export default function App() {
 - اليمين مبيبعتش [[onClick]].
 - **على ماك** قايمة اليمين بتيجي مع نزول الزرار، فممكن [[menu]] تسبق [[aux]] (من MDN، متجرّبتش عندنا).` },
             { lvl: "تطبيق", t: R`**المقبض اللي بيفلت.** العمود بيتوسّع لما تشد ↔ للشمال، بس بيقف أول ما الماوس يسبق المقبض، ومش شغال بالصباع خالص. حوّله لـ pointer. (من قسم ٢ و ٣)`,
-              done: R`شد ٦٠ بيكسل: العمود زاد ٦٠ والماوس برّه. المتصفح لغى السحبة: رجع لعرضه. والزرار اليمين مبيسحبش.`,
+              done: R`شد ٦٠ بيكسل: العمود زاد ٦٠ والماوس برّه. المتصفح لغى السحبة: رجع للعرض اللي بدأ منه. والزرار اليمين مبيسحبش، وصباع تاني على المقبض مبيغيّرش حاجة.`,
               work: { react: true, h: 150, file: "App.jsx",
                 start: R`import { useRef, useState } from 'react'
 
@@ -1602,6 +1671,8 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const w = () => Math.round($('#notes').getBoundingClientRect().width), g = () => $('#grip'), first = w(); await down(g(), 200, 10); await move(190, 30); await move(140, 80); return first === 160 && w() === 220` },
                   { say: R`سبت: الحركة بعدها مبتغيّرش. وشدة تانية بتكمّل من العرض الجديد`, run: R`const held = new Map(), E = Element.prototype
@@ -1612,9 +1683,11 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const w = () => Math.round($('#notes').getBoundingClientRect().width), g = () => $('#grip'), first = w(); await down(g(), 200, 10); await move(160, 10); await end('pointerup', 160, 10); fire(g(), 'pointermove', 100, 10, { buttons: 0 }); await wait(15); if (w() !== 200) return false; await down(g(), 160, 10); await move(150, 10); return w() === 210` },
-                  { say: R`المتصفح لغى السحبة: العمود رجع لعرضه، والسحب وقف`, run: R`const held = new Map(), E = Element.prototype
+                  { say: R`المتصفح لغى السحبة: العمود رجع للعرض اللي بدأت منه، والسحب وقف`, run: R`const held = new Map(), E = Element.prototype
 const fire = (el, t, x = 0, y = 0, o = {}) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: t === 'pointermove' ? -1 : 0, buttons: 1, ...o }))
 const drop = el => { if (held.get(1) === el) { held.delete(1); fire(el, 'lostpointercapture') } }
 E.setPointerCapture = function (id) { held.set(id, this) }
@@ -1622,8 +1695,22 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
-const w = () => Math.round($('#notes').getBoundingClientRect().width), g = () => $('#grip'), first = w(); await down(g(), 200, 10); await move(140, 10); if (w() !== 220) return false; await end('pointercancel', 0, 0); const a = w(); fire(g(), 'pointermove', 100, 10, { buttons: 0 }); await wait(15); return a === 160 && w() === 160` },
+const w = () => Math.round($('#notes').getBoundingClientRect().width), g = () => $('#grip'), first = w(); await down(g(), 200, 10); await move(160, 10); await end('pointerup', 160, 10); await down(g(), 160, 10); await move(140, 10); if (w() !== 220) return false; await end('pointercancel', 0, 0); const a = w(); fire(g(), 'pointermove', 100, 10, { buttons: 0 }); await wait(15); return a === 200 && w() === 200` },
+                  { say: R`صباع تاني نزل على المقبض واترفع: الأول مكمّل كأن مفيش حاجة`, run: R`const held = new Map(), E = Element.prototype
+const fire = (el, t, x = 0, y = 0, o = {}) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: t === 'pointermove' ? -1 : 0, buttons: 1, ...o }))
+const drop = el => { if (held.get(1) === el) { held.delete(1); fire(el, 'lostpointercapture') } }
+E.setPointerCapture = function (id) { held.set(id, this) }
+E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
+E.hasPointerCapture = function (id) { return held.get(id) === this }
+const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
+const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
+const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
+const w = () => Math.round($('#notes').getBoundingClientRect().width), g = () => $('#grip'), first = w(); const o = { pointerType: 'touch' }; await down(g(), 200, 10, o); await move(180, 10, o); await other(g(), 210, 10); const a = w(); await move(150, 10, o); return a === 180 && w() === 210` },
                   { say: R`الزرار اليمين مبيبدأش سحب`, run: R`const held = new Map(), E = Element.prototype
 const fire = (el, t, x = 0, y = 0, o = {}) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: t === 'pointermove' ? -1 : 0, buttons: 1, ...o }))
 const drop = el => { if (held.get(1) === el) { held.delete(1); fire(el, 'lostpointercapture') } }
@@ -1632,6 +1719,8 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const w = () => Math.round($('#notes').getBoundingClientRect().width), g = () => $('#grip'), first = w(); await down(g(), 200, 10, { button: 2, buttons: 2 }); await move(140, 10); const a = w(); await end('pointerup', 140, 10, { button: 2, buttons: 0 }); await down(g(), 200, 10); await move(190, 10); return a === 160 && w() === 170` },
                   { say: R`الصباع: [[touch-action]] على المقبض، ومش على العمود كله`, run: R`const t = s => getComputedStyle($(s)).touchAction; return t('#grip') !== 'auto' && t('#grip') !== 'pan-x' && t('#notes') === 'auto' && t('main') === 'auto'` }
@@ -1644,14 +1733,22 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
-    startRef.current = { x: e.clientX, width }
+    if (e.button !== 0 || !e.isPrimary) return
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1663,8 +1760,8 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(startRef.current.width)}
-          onLostPointerCapture={() => (startRef.current = null)}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1679,15 +1776,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1699,7 +1804,51 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onLostPointerCapture={() => (startRef.current = null)}
+          onLostPointerCapture={handleLost}
+        >
+          ↔
+        </span>
+      </div>
+    </main>
+  )
+}` },
+                  { why: "الإلغاء بيرجّع لرقم مكتوب باليد", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [width, setWidth] = useState(160)
+  const startRef = useRef(null)
+
+  function handleDown(e) {
+    if (e.button !== 0 || !e.isPrimary) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
+  }
+
+  function handleMove(e) {
+    if (startRef.current?.id !== e.pointerId) return
+    const next = startRef.current.width + startRef.current.x - e.clientX
+    setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(160)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
+  }
+
+  return (
+    <main>
+      <div id="notes" style={{ width, display: 'flex', justifyContent: 'space-between', background: '#cfe8e2', color: '#17323a' }}>
+        ملاحظات
+        <span
+          id="grip"
+          style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1714,15 +1863,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1734,8 +1891,8 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(startRef.current.width)}
-          onPointerUp={() => (startRef.current = null)}
+          onPointerCancel={handleCancel}
+          onPointerUp={handleLost}
         >
           ↔
         </span>
@@ -1750,14 +1907,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
+    if (!e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1769,8 +1935,52 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(startRef.current.width)}
-          onLostPointerCapture={() => (startRef.current = null)}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
+        >
+          ↔
+        </span>
+      </div>
+    </main>
+  )
+}` },
+                  { why: "من غير رقم المؤشر: الصباع التاني وهو بيترفع قفل سحب الأول", code: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [width, setWidth] = useState(160)
+  const startRef = useRef(null)
+
+  function handleDown(e) {
+    if (e.button !== 0 || !e.isPrimary) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
+  }
+
+  function handleMove(e) {
+    if (startRef.current === null) return
+    const next = startRef.current.width + startRef.current.x - e.clientX
+    setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    startRef.current = null
+  }
+
+  return (
+    <main>
+      <div id="notes" style={{ width, display: 'flex', justifyContent: 'space-between', background: '#cfe8e2', color: '#17323a' }}>
+        ملاحظات
+        <span
+          id="grip"
+          style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1785,15 +1995,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1805,8 +2023,8 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(startRef.current.width)}
-          onLostPointerCapture={() => (startRef.current = null)}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1821,15 +2039,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1841,8 +2067,8 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(startRef.current.width)}
-          onLostPointerCapture={() => (startRef.current = null)}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1858,15 +2084,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1878,8 +2112,8 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'none' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => { setWidth(startRef.current.width); startRef.current = null }}
-          onPointerUp={() => (startRef.current = null)}
+          onPointerCancel={e => { handleCancel(e); handleLost(e) }}
+          onPointerUp={handleLost}
         >
           ↔
         </span>
@@ -1894,15 +2128,23 @@ export default function App() {
   const [start, setStart] = useState(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    setStart({ x: e.clientX, width })
+    setStart({ id: e.pointerId, x: e.clientX, width })
   }
 
   function handleMove(e) {
-    if (start === null) return
+    if (start?.id !== e.pointerId) return
     const next = start.width + start.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (start?.id === e.pointerId) setWidth(start.width)
+  }
+
+  function handleLost(e) {
+    if (start?.id === e.pointerId) setStart(null)
   }
 
   return (
@@ -1914,8 +2156,52 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(start.width)}
-          onLostPointerCapture={() => setStart(null)}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
+        >
+          ↔
+        </span>
+      </div>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [width, setWidth] = useState(160)
+  const startRef = useRef(null)
+
+  function handleDown(e) {
+    if (e.button !== 0 || !e.isPrimary) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
+  }
+
+  function handleMove(e) {
+    if (startRef.current === null || !e.isPrimary) return
+    const next = startRef.current.width + startRef.current.x - e.clientX
+    setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (e.isPrimary) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (e.isPrimary) startRef.current = null
+  }
+
+  return (
+    <main>
+      <div id="notes" style={{ width, display: 'flex', justifyContent: 'space-between', background: '#cfe8e2', color: '#17323a' }}>
+        ملاحظات
+        <span
+          id="grip"
+          style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
+          onPointerDown={handleDown}
+          onPointerMove={handleMove}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1932,15 +2218,23 @@ export default function App() {
   const startRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    startRef.current = { x: e.clientX, width }
+    startRef.current = { id: e.pointerId, x: e.clientX, width }
   }
 
   function handleMove(e) {
-    if (startRef.current === null) return
+    if (startRef.current?.id !== e.pointerId) return
     const next = startRef.current.width + startRef.current.x - e.clientX
     setWidth(Math.max(100, Math.min(300, next)))
+  }
+
+  function handleCancel(e) {
+    if (startRef.current?.id === e.pointerId) setWidth(startRef.current.width)
+  }
+
+  function handleLost(e) {
+    if (startRef.current?.id === e.pointerId) startRef.current = null
   }
 
   return (
@@ -1952,8 +2246,8 @@ export default function App() {
           style={{ padding: '0 8px', background: '#0b7a6f', color: '#fff', cursor: 'ew-resize', touchAction: 'pan-y' }}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
-          onPointerCancel={() => setWidth(startRef.current.width)}
-          onLostPointerCapture={() => (startRef.current = null)}
+          onPointerCancel={handleCancel}
+          onLostPointerCapture={handleLost}
         >
           ↔
         </span>
@@ -1966,6 +2260,7 @@ export default function App() {
 - في صفحة عربي العمود بيكبر ناحية الشمال، و [[clientX]] بتقل ناحية الشمال. عشان كده الطرح بالعكس.
 - [[pan-y]] على المقبض: الحركة بالعرض ليك، وبالطول لسه scroll.
 - [[onLostPointerCapture]] قفلت الحالتين، و [[onPointerCancel]] زادت إنها ترجّع العرض.
+- [[id]] في التلاتة: صباع تاني على المقبض ليه أحداث هو كمان، ومن غير الرقم رفعه كان هيقفل سحب الأول.
 - **الغلطة الشائعة:** تنقل [[onMouseUp]] لـ [[onPointerUp]] وخلاص. الإلغاء مفيهوش [[onPointerUp]]، فالمقبض هيفضل ماسك.` },
             { lvl: "تطبيق", t: R`**قايمة لكل صف.** الزرار اليمين على صف يفتح زرار «نادي» جنبه، وزرار ⋮ في الصف يعمل نفس الحاجة. قايمة واحدة بس مفتوحة في المرة. (من قسم ٥)`,
               done: R`يمين على كريم: «نادي» ظهرت عنده هو. يمين على منى: اتنقلت. ⋮ بتفتح وتقفل، واسمها «أوامر كريم». والزرار اليمين في خانة الملحوظة لسه بيفتح قايمة المتصفح.`,
@@ -2580,7 +2875,7 @@ export default function App() {
 - **الغلطة الشائعة:** تغيّر واحدة وتنسى التانية. enter مع out: الملحوظة بتختفي أول ما تتحرك جوه الكارت.
 - على الموبايل مفيش وقوف. لو الملحوظة مهمة، زوّد زرار يفتحها.` },
             { lvl: "تحدي", t: R`**توقيع المريض.** اللوحة بترسم الخطوط اللي في [[lines]]: كل خط array نقط بشكل [["10,20"]]. خلّي المؤشر يرسم: كل دوسة خط جديد، ولو خرج برّه اللوحة الخط يكمّل. (من قسم ٢ و ٣)`,
-              done: R`خطين منفصلين. الحركة من غير دوس مبترسمش. اللمسة اللي المتصفح لغاها بتشيل خطها هي بس. و «امسح» بتفضّي.`,
+              done: R`خطين منفصلين. الحركة من غير دوس مبترسمش. اللمسة اللي المتصفح لغاها بتشيل خطها هي بس. كف الإيد اللي لمس وانت بتوقّع ملوش نقط في الخط. و «امسح» بتفضّي.`,
               work: { react: true, h: 220, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
@@ -2614,6 +2909,8 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const svg = () => $('svg'), box = svg().getBoundingClientRect(), at = (x, y) => [box.left + x, box.top + y], lines = () => $$('polyline').map(p => p.getAttribute('points').trim().split(/\s+/)); await down(svg(), ...at(10, 20)); await move(...at(30, 40)); await move(...at(50, 45)); const l = lines(); return l.length === 1 && l[0].join(' ') === '10,20 30,40 50,45'` },
                   { say: R`سبت وبدأت من مكان تاني: خطين منفصلين`, run: R`const held = new Map(), E = Element.prototype
@@ -2624,6 +2921,8 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const svg = () => $('svg'), box = svg().getBoundingClientRect(), at = (x, y) => [box.left + x, box.top + y], lines = () => $$('polyline').map(p => p.getAttribute('points').trim().split(/\s+/)); await down(svg(), ...at(10, 20)); await move(...at(30, 40)); await end('pointerup', ...at(30, 40)); fire(svg(), 'pointermove', ...at(99, 99), { buttons: 0 }); await wait(15); await down(svg(), ...at(100, 20)); await move(...at(120, 40)); const l = lines(); return l.length === 2 && l[0].length === 2 && l[1].join(' ') === '100,20 120,40'` },
                   { say: R`الحركة من غير دوس مبترسمش`, run: R`const held = new Map(), E = Element.prototype
@@ -2634,6 +2933,8 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const svg = () => $('svg'), box = svg().getBoundingClientRect(), at = (x, y) => [box.left + x, box.top + y], lines = () => $$('polyline').map(p => p.getAttribute('points').trim().split(/\s+/)); fire(svg(), 'pointermove', ...at(30, 30), { buttons: 0 }); await wait(20); const a = lines().length; await down(svg(), ...at(10, 20)); return a === 0 && lines().length === 1` },
                   { say: R`الصباع: اللوحة ليك، ولو المتصفح لغى اللمسة خطها بس بيتشال`, run: R`const held = new Map(), E = Element.prototype
@@ -2644,8 +2945,22 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const svg = () => $('svg'), box = svg().getBoundingClientRect(), at = (x, y) => [box.left + x, box.top + y], lines = () => $$('polyline').map(p => p.getAttribute('points').trim().split(/\s+/)); if (getComputedStyle(svg()).touchAction !== 'none') return false; await down(svg(), ...at(10, 20)); await move(...at(30, 40)); await end('pointerup', 0, 0); await down(svg(), ...at(60, 60)); await move(...at(70, 70)); await end('pointercancel', 0, 0); fire(svg(), 'pointermove', ...at(90, 90), { buttons: 0 }); await wait(15); const l = lines(); return l.length === 1 && l[0].join(' ') === '10,20 30,40'` },
+                  { say: R`كف لمس اللوحة واترفع وانت بترسم: خط واحد بنقطك انت بس، ومكمّل`, run: R`const held = new Map(), E = Element.prototype
+const fire = (el, t, x = 0, y = 0, o = {}) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: t === 'pointermove' ? -1 : 0, buttons: 1, ...o }))
+const drop = el => { if (held.get(1) === el) { held.delete(1); fire(el, 'lostpointercapture') } }
+E.setPointerCapture = function (id) { held.set(id, this) }
+E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
+E.hasPointerCapture = function (id) { return held.get(id) === this }
+const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
+const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
+const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
+const svg = () => $('svg'), box = svg().getBoundingClientRect(), at = (x, y) => [box.left + x, box.top + y], lines = () => $$('polyline').map(p => p.getAttribute('points').trim().split(/\s+/)); const o = { pointerType: 'touch' }; await down(svg(), ...at(10, 20), o); await move(...at(30, 40), o); await other(svg(), ...at(200, 100)); await move(...at(50, 45), o); const l = lines(); return l.length === 1 && l[0].join(' ') === '10,20 30,40 50,45'` },
                   { say: R`«امسح» بتفضّي، وتقدر توقّع من جديد`, run: R`const held = new Map(), E = Element.prototype
 const fire = (el, t, x = 0, y = 0, o = {}) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: t === 'pointermove' ? -1 : 0, buttons: 1, ...o }))
 const drop = el => { if (held.get(1) === el) { held.delete(1); fire(el, 'lostpointercapture') } }
@@ -2654,6 +2969,8 @@ E.releasePointerCapture = function (id) { if (id === 1) drop(this) }
 E.hasPointerCapture = function (id) { return held.get(id) === this }
 const move = async (x, y, o) => { fire(held.get(1) || document.body, 'pointermove', x, y, o); await wait(15) }
 const down = async (el, x, y, o) => { fire(el, 'pointerdown', x, y, o); await wait(15) }
+// another finger lands on el, moves and lifts: the browser gives it to el by itself
+const other = async (el, x, y) => { const two = { pointerId: 2, pointerType: 'touch', isPrimary: false }; fire(el, 'pointerdown', x, y, two); held.set(2, el); fire(el, 'pointermove', x - 40, y + 30, two); fire(el, 'pointerup', x - 40, y + 30, two); held.delete(2); fire(el, 'lostpointercapture', x - 40, y + 30, two); await wait(15) }
 const end = async (t, x, y, o) => { const el = held.get(1) || document.body; fire(el, t, x, y, o); drop(el); await wait(15) }
 const svg = () => $('svg'), box = svg().getBoundingClientRect(), at = (x, y) => [box.left + x, box.top + y], lines = () => $$('polyline').map(p => p.getAttribute('points').trim().split(/\s+/)); await down(svg(), ...at(10, 20)); await move(...at(30, 40)); await end('pointerup', 0, 0); await click('button'); const a = lines().length; await down(svg(), ...at(5, 5)); await move(...at(6, 7)); return a === 0 && lines().length === 1 && lines()[0].join(' ') === '5,5 6,7'` }
                 ],
@@ -2667,18 +2984,26 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
-    drawingRef.current = true
+    if (e.button !== 0 || !e.isPrimary) return
+    drawingRef.current = e.pointerId
     setLines([...lines, [pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2689,8 +3014,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2707,18 +3032,26 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     setLines([...lines, [pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     setLines(all => [...all.slice(0, -1), [...all.at(-1), pointOf(e)]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2729,8 +3062,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2747,19 +3080,27 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     setLines(lines.length ? [[...lines[0], pointOf(e)]] : [[pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2770,8 +3111,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2788,19 +3129,27 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     setLines([...lines, [pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2812,7 +3161,56 @@ export default function App() {
         onPointerDown={handleDown}
         onPointerMove={handleMove}
         onPointerCancel={() => setLines([])}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onLostPointerCapture={handleLost}
+      >
+        {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
+      </svg>
+      <p><button onClick={() => setLines([])}>امسح</button></p>
+    </main>
+  )
+}` },
+                  { why: "مش عارف مين بيرسم: نقط الكف دخلت في الخط", code: R`import { useRef, useState } from 'react'
+
+function pointOf(e) {
+  const box = e.currentTarget.getBoundingClientRect()
+  return Math.round(e.clientX - box.left) + ',' + Math.round(e.clientY - box.top)
+}
+
+export default function App() {
+  const [lines, setLines] = useState([])
+  const drawingRef = useRef(null)
+
+  function handleDown(e) {
+    if (e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drawingRef.current = e.pointerId
+    setLines([...lines, [pointOf(e)]])
+  }
+
+  function handleMove(e) {
+    if (drawingRef.current === null) return
+    const point = pointOf(e)
+    setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    drawingRef.current = null
+  }
+
+  return (
+    <main>
+      <svg
+        width="280"
+        height="120"
+        style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
+        onPointerDown={handleDown}
+        onPointerMove={handleMove}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2829,19 +3227,27 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     setLines([...lines, [pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2852,8 +3258,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2870,12 +3276,12 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     setLines([...lines, [pointOf(e)]])
   }
 
@@ -2883,6 +3289,14 @@ export default function App() {
     if (lines.length === 0) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2893,8 +3307,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2914,15 +3328,19 @@ export default function App() {
   const [lines, setLines] = useState([])
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
     setLines([...lines, [pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+    if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (e.isPrimary) setLines(all => all.slice(0, -1))
   }
 
   return (
@@ -2933,7 +3351,7 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
+        onPointerCancel={handleCancel}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2950,20 +3368,28 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     const point = pointOf(e)
     setLines(all => [...all, [point]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     const point = pointOf(e)
     setLines(all => all.map((l, i) => (i === all.length - 1 ? [...l, point] : l)))
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -2974,8 +3400,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -2994,19 +3420,27 @@ function pointOf(e) {
 
 export default function App() {
   const [lines, setLines] = useState([])
-  const drawingRef = useRef(false)
+  const drawingRef = useRef(null)
 
   function handleDown(e) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drawingRef.current = true
+    drawingRef.current = e.pointerId
     setLines([...lines, [pointOf(e)]])
   }
 
   function handleMove(e) {
-    if (!drawingRef.current) return
+    if (drawingRef.current !== e.pointerId) return
     const point = pointOf(e)
     setLines(all => [...all.slice(0, -1), [...all.at(-1), point]])
+  }
+
+  function handleCancel(e) {
+    if (drawingRef.current === e.pointerId) setLines(all => all.slice(0, -1))
+  }
+
+  function handleLost(e) {
+    if (drawingRef.current === e.pointerId) drawingRef.current = null
   }
 
   return (
@@ -3017,8 +3451,8 @@ export default function App() {
         style={{ background: '#f3f7f5', border: '1px solid #0b7a6f', touchAction: 'none' }}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
-        onPointerCancel={() => setLines(all => all.slice(0, -1))}
-        onLostPointerCapture={() => (drawingRef.current = false)}
+        onPointerCancel={handleCancel}
+        onLostPointerCapture={handleLost}
       >
         {lines.map((points, i) => <polyline key={i} points={points.join(' ')} fill="none" stroke="#17323a" strokeWidth="2" />)}
       </svg>
@@ -3030,10 +3464,11 @@ export default function App() {
 
 - النقطة اتحسبت **برّه** الـ updater. [[e.currentTarget]] موجودة وقت الحدث بس، والـ updater ممكن يتنادى بعدها.
 - الخط الأخير بيتعمل من جديد بنسخة، والباقي زي ما هو.
+- [[drawingRef]] فيها **رقم** اللي بيرسم، مش [[true]]: اللي بيوقّع على تابلت كفه بيلمس اللوحة.
 - الـ [[key={i}]] هنا سليمة: الخطوط بتزيد وتنقص من الآخر، ومفيش فيها state.
 - **الغلطة الشائعة:** تنسى الإلغاء، فأول scroll بالصباع بيسيب نقطة في التوقيع.` }
           ],
-          sol: R`مع الـ capture الرقم بيكمّل لـ 0 أو 100 والماوس برّه المربع. من غيره بيقف عند آخر رقم قبل ما الماوس يخرج، و [[onLostPointerCapture]] مبتجيش، فلو رجعت بالماوس من غير ما تدوس الرقم بيتغيّر لوحده.`,
+          sol: R`مع الـ capture العلامة بتوصل لحافة الرسمة وتقف عليها، والماوس برّه. من غيره بتقف مكانها أول ما الماوس يسبقها. و [[onLostPointerCapture]] مبتجيش، فلو رجعت بالماوس فوقها من غير ما تدوس، بتمشي معاه.`,
           ref: [
             { t: "react.dev: Common components (mouse and pointer events)", url: "https://react.dev/reference/react-dom/components/common#handling-pointer-events" },
             { t: "react.dev: PointerEvent handler function", url: "https://react.dev/reference/react-dom/components/common#pointerevent-handler" },
