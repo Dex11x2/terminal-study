@@ -3,7 +3,1483 @@ MORE("react", [
     {
       t: "Suspense: التحميل من غير if (loading) في كل حتة",
       l: 1,
-      n: "هتقسّم الكود، وتقرا promise في الـ render، وتقرر إيه يظهر الأول وإيه يستنى.",
+      n: "هتخلّي الموقع يفتح أسرع، وتقرر إيه يظهر الأول وإيه يستنى، وتابات بتفتكر اللي اتكتب فيها. من غير if (loading) في كل component.",
+      pre: [{ to: "react/ErrorBoundary", why: R`هيمسك الملف أو الطلب اللي فشل` }, { to: "react/useTransition و useDeferredValue", why: R`القديم يفضل لحد ما الجديد يجهز` }, { to: "react/race condition", why: R`المشكلة اللي [[use]] مش هيقع فيها` }, { to: "react/npm create vite", why: R`[[react-lab]]: هتبنيه وتقيسه` }],
+      goal: [
+        R`تنزّل كود الجزء التقيل لما يتفتح بس، وتقيس الفرق بـ [[npm run build]].`,
+        R`تخلّي «حاول تاني» يطلب فعلًا، سواء اللي فشل ملف أو بيانات.`,
+        R`تقرا بيانات بـ [[use]] من cache صغير، وتعرف حدوده.`,
+        R`ترتّب ظهور الصفحة: إيه الأول، ومن غير نطة ولا رمشة.`,
+        R`تعمل تابات بتحتفظ باللي اتكتب، وبتجهّز التاب الجاي، وبتوقف اللي مش باين.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "reports-window", t: R`نافذة تقارير بتنزل وقت الطلب`,
+          what: R`زرار «تقارير الأسبوع» بيفتح [[<dialog>]] فيه رسم من [[recharts]]. معظم الناس مش هتفتحه.
+• كود الرسم ينزل مع أول فتحة، والنافذة نفسها تفتح على طول.
+• الملف منزلش؟ رسالة جوه النافذة، و«حاول تاني» بيطلب فعلًا.
+• فشل تاني؟ يظهر كمان «حدّث الصفحة».
+• «اقفل» شغال في كل الحالات.
+من درس «lazy و Suspense».`,
+          done: R`[[npm run build]] فيه ملف للتقارير لوحده. وفي [[npm run preview]] والنت Offline: افتح وحاول مرتين، ورجّع النت وحاول: الرسم ظهر من غير تحديث.`,
+          ext: R`نزّل الملف أول ما المؤشر يقف على الزرار، ومن الكيبورد كمان. في الدرس ده نفعت [[import()]] لوحدها، بس «بيحمّل…» فضلت تظهر لحظة. شوف «Activity» بعد كده.`,
+          sol: R`**الشكل النهائي.** الصندوق مفيهوش [[recharts]]، فالأعمدة هنا [[<div>]]، وأول طلبين بيفشلوا بقصد. افتح، ودوس «حاول تاني» مرتين:
+
+~~~react 520 App.tsx
+import { lazy, Suspense, useRef, useState } from 'react'
+import { LoadBoundary } from './LoadBoundary'
+import { loadReports } from './load'
+import './App.css'
+
+const FirstReports = lazy(loadReports)
+const queue = ['سلمى حسن', 'كريم علي', 'منى سامي']
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [Reports, setReports] = useState(() => FirstReports)
+  const [retries, setRetries] = useState(0)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  function handleOpen() {
+    setIsOpen(true)
+    dialogRef.current?.showModal()
+  }
+
+  function handleRetry() {
+    titleRef.current?.focus()
+    setRetries(retries + 1)
+    const Next = lazy(loadReports)
+    setReports(() => Next)
+  }
+
+  return (
+    <main className="page">
+      <h1>طابور النهارده</h1>
+      <ol>
+        {queue.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ol>
+      <button type="button" onClick={handleOpen}>
+        تقارير الأسبوع
+      </button>
+
+      <dialog ref={dialogRef} aria-labelledby="reports-title" onClose={() => setIsOpen(false)}>
+        <header>
+          <h2 ref={titleRef} id="reports-title" tabIndex={-1}>
+            تقارير الأسبوع
+          </h2>
+          <button type="button" onClick={() => dialogRef.current?.close()}>
+            اقفل
+          </button>
+        </header>
+        {isOpen && (
+          <LoadBoundary onRetry={handleRetry} canReload={retries > 0}>
+            <Suspense
+              fallback={
+                <p className="wait" role="status">
+                  بيحمّل التقارير…
+                </p>
+              }
+            >
+              <Reports />
+            </Suspense>
+          </LoadBoundary>
+        )}
+      </dialog>
+    </main>
+  )
+}
+//// LoadBoundary.tsx
+import { Component, type ReactNode } from 'react'
+
+type Props = { children: ReactNode; onRetry: () => void; canReload: boolean }
+
+export class LoadBoundary extends Component<Props, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return (
+      <div className="wait" role="alert">
+        <p>التقارير منزلتش.</p>
+        <button type="button" onClick={this.handleRetry}>
+          حاول تاني
+        </button>
+        {this.props.canReload && (
+          <button type="button" onClick={() => location.reload()}>
+            حدّث الصفحة
+          </button>
+        )}
+      </div>
+    )
+  }
+}
+//// load.ts helper
+let tries = 0
+
+// أول طلبين بيفشلوا، والتالت بينزّل الملف
+export async function loadReports() {
+  tries += 1
+  console.log('طلب ملف التقارير، المحاولة ' + tries)
+  await new Promise((done) => setTimeout(done, 1000))
+  if (tries < 3) throw new TypeError('Failed to fetch dynamically imported module')
+  return import('./Reports')
+}
+//// Reports.tsx helper
+const days = [
+  { day: 'السبت', visits: 41 },
+  { day: 'الأحد', visits: 58 },
+  { day: 'الاتنين', visits: 37 },
+  { day: 'التلات', visits: 49 },
+]
+const bar = { flex: 1, background: '#1b7f6b', color: '#fff', textAlign: 'center' as const }
+
+export default function Reports() {
+  return (
+    <figure>
+      <div className="chart" style={{ display: 'flex', alignItems: 'end', gap: 8 }}>
+        {days.map(({ day, visits }) => (
+          <div key={day} style={{ ...bar, height: visits * 3 }}>
+            {visits}
+          </div>
+        ))}
+      </div>
+      <figcaption>185 كشف في 4 أيام: {days.map(({ day, visits }) => $__bt$__{day} $__{visits}$__bt).join('، ')}</figcaption>
+    </figure>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; }
+.page h1 { font-size: 26px; margin: 0 0 8px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page ol { margin: 0 0 16px; padding-inline-start: 24px; }
+.page button { font: inherit; color: inherit; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; cursor: pointer; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page dialog { box-sizing: border-box; width: min(520px, calc(100% - 32px)); border: 1px solid #e2d6b8; border-radius: 16px; padding: 18px; color: inherit; }
+.page dialog::backdrop { background: rgb(23 50 58 / 0.45); }
+.page header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.page figure { margin: 0; }
+.chart { height: 220px; }
+.page figcaption { min-height: 52px; margin-top: 8px; font-size: 15px; }
+.wait { box-sizing: border-box; height: 280px; margin: 0; padding: 16px; border-radius: 12px; background: #f3eee0; }
+.wait button { margin-inline-end: 8px; }
+~~~
+
+وفي مشروعك، بعد [[npm install recharts]]، الملفين دول بدالهم:
+
+~~~ts src/load.ts
+export const loadReports = () => import('./Reports')
+~~~
+
+~~~tsx src/Reports.tsx
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+
+const days = [
+  { day: 'السبت', visits: 41 },
+  { day: 'الأحد', visits: 58 },
+  { day: 'الاتنين', visits: 37 },
+  { day: 'التلات', visits: 49 },
+]
+const total = days.reduce((sum, { visits }) => sum + visits, 0)
+
+export default function Reports() {
+  return (
+    <figure>
+      <div className="chart" dir="ltr">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={days}>
+            <XAxis dataKey="day" />
+            <YAxis width={32} />
+            <Bar dataKey="visits" fill="#1b7f6b" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <figcaption>
+        {total} كشف في {days.length} أيام: {days.map(({ day, visits }) => $__bt$__{day} $__{visits}$__bt).join('، ')}
+      </figcaption>
+    </figure>
+  )
+}
+~~~
+
+**ليه كده:**
+
+- **الـ [[<dialog>]] برّه الـ boundary:** بيفتح مع الدوسة، و«اقفل» شغال والملف لسه بينزل أو فشل.
+- **[[lazy]] جديدة في [[handleRetry]]:** القديمة حافظة الفشل، وعمرها ما هتطلب تاني.
+- **[[useState(() => FirstReports)]]:** من غير [[() =>]] الـ TypeScript بيرفض، لأنه شايف الـ component دالة بتحسب القيمة الأولى.
+- **[[isOpen]]:** الرسم بيتعمل والنافذة مفتوحة بس. والفتحة التانية من غير تحميل: الـ [[lazy]] حافظة النجاح برضه.
+- **[[.wait]] و [[.chart]] مقاسهم ثابت:** النافذة متنطش لما الرسم يوصل.
+- **[[titleRef.current?.focus()]]:** زرار «حاول تاني» بيختفي مع الدوسة. من غيرها المؤشر بيروح لـ [[body]].
+- **الأرقام مكتوبة تحت الرسم:** اللي مش شايف الرسم يقراها.
+
+**الغلطات اللي هتقابلك:** [[import Reports]] عادية فضلت في ملف تاني: كله رجع ملف واحد. و«حاول تاني» بتصفّر الـ boundary بس: الرسالة ترجع في لحظتها، ومن غير طلب.
+
+**اتجرّب** بـ build في Chrome: أول فتح 70 كيلو gzip، والتقارير 104 كيلو لوحدهم مع الدوسة. والنت مقطوع: كل «حاول تاني» طلب جديد، والتالتة بعد رجوع النت ظهّرت الرسم. وعلى 320 من غير scroll بالعرض.` },
+        { lvl: "صغير", dir: "patient-hover", t: R`ملف المريض جاهز قبل الدوسة`,
+          what: R`٤ مرضى، وملف كل واحد بياخد 0.7 ثانية.
+• الطلب يبدأ مع وقوف الماوس، أو [[Tab]]، أو لمسة الصباع.
+• مريض اتفتح قبل كده يظهر على طول، من غير طلب.
+• مريض جديد: «بيجيب ملف…» باسمه، مش ملف اللي قبله.
+• أول طلب لكريم بيفشل: رسالة و«حاول تاني».
+من درس «use(Promise)».`,
+          done: R`الـ Console فيه «طلب» واحد لكل مريض مهما عدّيت عليه. واقف على منى ثانية ودوس: ملفها ظهر من غير «بيجيب». وبـ [[Tab]] و Enter نفس الكلام.`,
+          ext: R`عدّيت بالماوس على الأربعة = ٤ طلبات. استنى 100ms قبل الطلب، وألغي لو الماوس مشي. والدوسة نفسها متستناش.`,
+          ready: R`السيرفر الوهمي:
+
+~~~ts src/api.ts
+export type Visit = { date: string; note: string }
+export type Patient = { name: string; age: number; visits: Visit[] }
+
+export const names = ['سلمى حسن', 'كريم علي', 'منى سامي', 'نادر فؤاد']
+
+const files: Record<string, Patient> = {
+  'سلمى حسن': { name: 'سلمى حسن', age: 34, visits: [{ date: '3 مايو', note: 'متابعة ضغط' }] },
+  'كريم علي': { name: 'كريم علي', age: 51, visits: [{ date: '12 يونيو', note: 'تحليل سكر' }] },
+  'منى سامي': { name: 'منى سامي', age: 28, visits: [] },
+  'نادر فؤاد': { name: 'نادر فؤاد', age: 63, visits: [{ date: '1 يوليو', note: 'رسم قلب' }] },
+}
+let isKarimDown = true
+
+// 0.7 ثانية لكل ملف. وأول طلب لكريم بيفشل
+export async function askPatient(name: string): Promise<Patient> {
+  console.log('طلب ' + name)
+  await new Promise((done) => setTimeout(done, 700))
+  if (name === 'كريم علي' && isKarimDown) {
+    isKarimDown = false
+    throw new Error('السيرفر رد بـ 500')
+  }
+  return files[name]
+}
+~~~`,
+          sol: R`**الشكل النهائي.** قف على اسم ثانية وبعدها دوس، وقارنه باسم دوست عليه على طول:
+
+~~~react 420 App.tsx
+import { startTransition, Suspense, use, useRef, useState } from 'react'
+import { names } from './api'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetPatient, getPatient } from './patients'
+import './App.css'
+
+function PatientFile({ name }: { name: string }) {
+  const { age, visits } = use(getPatient(name))
+  return (
+    <section className="card" aria-label={$__btملف $__{name}$__bt}>
+      <h2>{name}</h2>
+      <p>{age} سنة</p>
+      {visits.length === 0 && <p>مفيش كشوفات قبل كده.</p>}
+      <ul>
+        {visits.map(({ date, note }) => (
+          <li key={date}>
+            {date}: {note}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default function App() {
+  const [picked, setPicked] = useState('')
+  const [shown, setShown] = useState('')
+  const placeRef = useRef<HTMLDivElement>(null)
+
+  function handleRetry() {
+    placeRef.current?.focus()
+    forgetPatient(shown)
+  }
+
+  function open(name: string) {
+    getPatient(name)
+    setPicked(name)
+    startTransition(() => setShown(name))
+  }
+
+  return (
+    <main className="page">
+      <h1>المرضى</h1>
+      <div className="names">
+        {names.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={name === picked}
+            onPointerEnter={() => getPatient(name)}
+            onFocus={() => getPatient(name)}
+            onClick={() => open(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div ref={placeRef} tabIndex={-1}>
+        {shown && (
+          <ErrorBoundary key={shown} message={$__btملف $__{shown} منزلش.$__bt} onRetry={handleRetry}>
+            <Suspense
+              fallback={
+                <p className="card" role="status">
+                  بيجيب ملف {shown}…
+                </p>
+              }
+            >
+              <PatientFile name={shown} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+      </div>
+    </main>
+  )
+}
+//// patients.ts
+import { askPatient, type Patient } from './api'
+
+const cache = new Map<string, Promise<Patient>>()
+
+export function getPatient(name: string) {
+  let patient = cache.get(name)
+  if (!patient) {
+    patient = askPatient(name)
+    patient.catch(() => {})
+    cache.set(name, patient)
+  }
+  return patient
+}
+
+export function forgetPatient(name: string) {
+  cache.delete(name)
+}
+//// ErrorBoundary.tsx
+import { Component, type ReactNode } from 'react'
+
+type Props = { children: ReactNode; message: string; onRetry: () => void }
+
+export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return (
+      <div className="card" role="alert">
+        <p>{this.props.message}</p>
+        <button type="button" onClick={this.handleRetry}>
+          حاول تاني
+        </button>
+      </div>
+    )
+  }
+}
+//// api.ts helper
+export type Visit = { date: string; note: string }
+export type Patient = { name: string; age: number; visits: Visit[] }
+
+export const names = ['سلمى حسن', 'كريم علي', 'منى سامي', 'نادر فؤاد']
+
+const files: Record<string, Patient> = {
+  'سلمى حسن': { name: 'سلمى حسن', age: 34, visits: [{ date: '3 مايو', note: 'متابعة ضغط' }] },
+  'كريم علي': { name: 'كريم علي', age: 51, visits: [{ date: '12 يونيو', note: 'تحليل سكر' }] },
+  'منى سامي': { name: 'منى سامي', age: 28, visits: [] },
+  'نادر فؤاد': { name: 'نادر فؤاد', age: 63, visits: [{ date: '1 يوليو', note: 'رسم قلب' }] },
+}
+let isKarimDown = true
+
+// 0.7 ثانية لكل ملف. وأول طلب لكريم بيفشل
+export async function askPatient(name: string): Promise<Patient> {
+  console.log('طلب ' + name)
+  await new Promise((done) => setTimeout(done, 700))
+  if (name === 'كريم علي' && isKarimDown) {
+    isKarimDown = false
+    throw new Error('السيرفر رد بـ 500')
+  }
+  return files[name]
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button { font: inherit; color: inherit; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; cursor: pointer; }
+.page button:hover { background: #faf6ec; }
+.page [aria-pressed='true'] { background: #ffc247; border-color: #ffc247; font-weight: 700; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.card { box-sizing: border-box; min-height: 140px; margin: 0; padding: 14px 18px; border: 1px solid #e2d6b8; border-radius: 12px; background: #faf6ec; }
+.card p { margin: 4px 0; }
+.card ul { margin: 0; padding-inline-start: 20px; }
+~~~
+
+**ليه كده:**
+
+- **[[getPatient]] بترجّع نفس الـ promise:** الماوس والمؤشر والدوسة كلهم بينادوها، والطلب واحد.
+- **[[patient.catch(() => {})]]:** طلب بدأ بالماوس وفشل، ومحدش فتح الملف: مفيش خطأ أحمر في الـ Console. اللي يفتحه هيشوف الفشل عادي.
+- **[[startTransition]] حوالين [[setShown]]:** الملف جاهز؟ يظهر من غير «بيجيب». من غيرها البديل بيفضل حوالي 300ms والرد موجود.
+- **[[picked]] برّه اللفّة:** الزرار يتلوّن مع الدوسة.
+- **[[key={shown}]]:** مريض تاني = boundary جديدة، فملف سلمى ميفضلش تحت اسم كريم. وغلطة كريم متفضلش على اللي بعده.
+- **[[handleRetry]] بتشيل من الـ cache:** من غيرها الـ boundary بتتصفّر وتلاقي نفس الـ promise الفاشلة. والمؤشر بيروح لمكان الملف، لأن الزرار اختفى.
+
+**الغلطات اللي هتقابلك:** [[onMouseEnter]] لوحدها: الكيبورد والموبايل برّه. وتشيل الفاشل من الـ cache **جوه** [[getPatient]]: كل رسمة بتطلب من جديد، ومبتقفش. والـ cache ده بيعيش لحد ما الصفحة تتقفل: قبل ما تحط فيه ملفات حقيقية، فضّيه مع «خروج».
+
+**اتجرّب** في Chrome: من غير وقوف 0.7 ثانية. وبعد وقوف 0.8 ثانية، أو [[Tab]]: الملف ظهر مع الدوسة. و ٤ مرضى = ٥ طلبات، الخامس من «حاول تاني». وعلى 320 من غير scroll بالعرض.` },
+        { lvl: "متوسط", dir: "branch-page", t: R`صفحة الفرع: البيانات الأول، والتقييمات بعدها`,
+          what: R`بيانات الفرع بتاخد 0.5 ثانية، وتقييماته 1.2.
+• أول فتح: الاسم والسعر الأول، وتحتهم مكان التقييمات بنفس المقاس.
+• فرع تاني: القديم يفضل باهت لحد ما اسم الجديد يوصل، ومفيش تقييمات فرع تحت اسم فرع تاني.
+• ترتيب التقييمات: القديمة تفضل لحد الجديدة.
+• التقييمات فشلت؟ باقي الصفحة شغال، ومعاها «حاول تاني».
+• الصعب: الطلبين يبدأوا سوا مع الدوسة، مش ورا بعض.
+من درس «Suspense boundaries».`,
+          done: R`بدّل الفرع: الاسم بعد 0.5 ثانية، والتقييمات بعد 1.2 مش 1.7. وجرّب فرع وترتيب بسرعة ورا بعض: الاتنين اتطبقوا. و ٥ اختبارات خضرا.`,
+          ext: R`زوّد قسم «مواعيد النهارده» بياخد 0.3 ثانية. مع بيانات الفرع في نفس الـ boundary، ولا له مكان لوحده؟ اكتب الترتيب اللي عايز المستخدم يشوفه الأول، وبعدها قرر.`,
+          ready: R`السيرفر الوهمي:
+
+~~~ts src/api.ts
+export type Branch = { name: string; address: string; price: number }
+export type Review = { id: number; by: string; text: string; stars: number }
+export type Order = 'newest' | 'oldest'
+
+const branches: Record<number, Branch> = {
+  1: { name: 'فرع طنطا', address: 'شارع البحر، الدور التاني', price: 250 },
+  2: { name: 'فرع المنصورة', address: 'شارع الجيش، جنب المكتبة', price: 220 },
+  3: { name: 'فرع دمنهور', address: 'ميدان الساعة', price: 180 },
+}
+const reviews: Record<number, Review[]> = {
+  1: [
+    { id: 1, by: 'سلمى', text: 'الدور مشي بسرعة', stars: 5 },
+    { id: 2, by: 'كريم', text: 'المكان هادي', stars: 4 },
+    { id: 3, by: 'هبة', text: 'مفيش ركنة', stars: 3 },
+  ],
+  2: [
+    { id: 4, by: 'منى', text: 'الدكتورة شرحت كل حاجة', stars: 5 },
+    { id: 5, by: 'نادر', text: 'زحمة يوم السبت', stars: 3 },
+    { id: 6, by: 'سامي', text: 'استقبال محترم', stars: 5 },
+  ],
+  3: [
+    { id: 7, by: 'ليلى', text: 'قريب من المحطة', stars: 4 },
+    { id: 8, by: 'عمر', text: 'المواعيد مظبوطة', stars: 5 },
+    { id: 9, by: 'رنا', text: 'محتاج كراسي أكتر', stars: 3 },
+  ],
+}
+let isDown = true
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+export async function askBranch(id: number) {
+  console.log('طلب بيانات ' + id)
+  await wait(500)
+  return branches[id]
+}
+
+// بطيئة، وأول طلب لتقييمات دمنهور بيفشل
+export async function askReviews(id: number, order: Order) {
+  console.log('طلب تقييمات ' + id + ' ' + order)
+  await wait(1200)
+  if (id === 3 && isDown) {
+    isDown = false
+    throw new Error('السيرفر رد بـ 500')
+  }
+  return order === 'oldest' ? reviews[id] : reviews[id].toReversed()
+}
+~~~`,
+          sol: R`**الشكل النهائي.** بدّل الفرع، وغيّر الترتيب، وجرّب دمنهور:
+
+~~~react 560 App.tsx
+import { Suspense, use, useDeferredValue, useRef, useState } from 'react'
+import type { Order } from './api'
+import { forgetReviews, getBranch, getReviews } from './data'
+import { ErrorBoundary } from './ErrorBoundary'
+import { Reviews, ReviewsSkeleton } from './Reviews'
+import './App.css'
+
+type View = { id: number; order: Order }
+
+const BRANCHES = [
+  { id: 1, name: 'طنطا' },
+  { id: 2, name: 'المنصورة' },
+  { id: 3, name: 'دمنهور' },
+]
+
+function BranchInfo({ id }: { id: number }) {
+  const { name, address, price } = use(getBranch(id))
+  return (
+    <>
+      <h1>{name}</h1>
+      <p>
+        {address}. الكشف {price} جنيه.
+      </p>
+    </>
+  )
+}
+
+export default function App() {
+  const [view, setView] = useState<View>({ id: 1, order: 'newest' })
+  const shown = useDeferredValue(view)
+  const isPending = shown !== view
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  function change(part: Partial<View>) {
+    const next = { ...view, ...part }
+    getBranch(next.id)
+    getReviews(next.id, next.order)
+    setView(next)
+  }
+
+  function handleRetry() {
+    titleRef.current?.focus()
+    forgetReviews(shown.id, shown.order)
+  }
+
+  return (
+    <main className="page">
+      <nav aria-label="الفروع">
+        {BRANCHES.map(({ id, name }) => (
+          <button key={id} type="button" aria-pressed={id === view.id} onClick={() => change({ id })}>
+            {name}
+          </button>
+        ))}
+      </nav>
+      <label>
+        ترتيب التقييمات{' '}
+        <select value={view.order} onChange={(e) => change({ order: e.target.value as Order })}>
+          <option value="newest">الأحدث الأول</option>
+          <option value="oldest">الأقدم الأول</option>
+        </select>
+      </label>
+      <p className="state" role="status">
+        {isPending && 'بيحدّث…'}
+      </p>
+
+      <Suspense fallback={<p className="first">بيجيب الفرع…</p>}>
+        <article aria-busy={isPending}>
+          <BranchInfo id={shown.id} />
+          <h2 ref={titleRef} tabIndex={-1}>
+            التقييمات
+          </h2>
+          <ErrorBoundary key={shown.id} message="التقييمات منزلتش. باقي الصفحة شغال." onRetry={handleRetry}>
+            <Suspense fallback={<ReviewsSkeleton />}>
+              <Reviews id={shown.id} order={shown.order} />
+            </Suspense>
+          </ErrorBoundary>
+        </article>
+      </Suspense>
+    </main>
+  )
+}
+//// Reviews.tsx
+import { use } from 'react'
+import type { Order } from './api'
+import { getReviews } from './data'
+
+export function Reviews({ id, order }: { id: number; order: Order }) {
+  const reviews = use(getReviews(id, order))
+  return (
+    <ul className="reviews">
+      {reviews.map(({ id: reviewId, by, text, stars }) => (
+        <li key={reviewId}>
+          <b>{by}</b> {text} <span>{stars} من 5</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function ReviewsSkeleton() {
+  return (
+    <div className="reviews" role="status">
+      <p>بيجيب التقييمات…</p>
+      <p />
+      <p />
+    </div>
+  )
+}
+//// data.ts
+import { askBranch, askReviews, type Order } from './api'
+
+const cache = new Map<string, Promise<unknown>>()
+
+function once<T>(key: string, ask: () => Promise<T>) {
+  if (!cache.has(key)) {
+    const promise = ask()
+    promise.catch(() => {})
+    cache.set(key, promise)
+  }
+  return cache.get(key) as Promise<T>
+}
+
+export const getBranch = (id: number) => once($__btbranch/$__{id}$__bt, () => askBranch(id))
+export const getReviews = (id: number, order: Order) => once($__btreviews/$__{id}/$__{order}$__bt, () => askReviews(id, order))
+export const forgetReviews = (id: number, order: Order) => cache.delete($__btreviews/$__{id}/$__{order}$__bt)
+export const clearData = () => cache.clear()
+//// ErrorBoundary.tsx
+import { Component, type ReactNode } from 'react'
+
+type Props = { children: ReactNode; message: string; onRetry: () => void }
+
+export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return (
+      <div className="card" role="alert">
+        <p>{this.props.message}</p>
+        <button type="button" onClick={this.handleRetry}>
+          حاول تاني
+        </button>
+      </div>
+    )
+  }
+}
+//// api.ts helper
+export type Branch = { name: string; address: string; price: number }
+export type Review = { id: number; by: string; text: string; stars: number }
+export type Order = 'newest' | 'oldest'
+
+const branches: Record<number, Branch> = {
+  1: { name: 'فرع طنطا', address: 'شارع البحر، الدور التاني', price: 250 },
+  2: { name: 'فرع المنصورة', address: 'شارع الجيش، جنب المكتبة', price: 220 },
+  3: { name: 'فرع دمنهور', address: 'ميدان الساعة', price: 180 },
+}
+const reviews: Record<number, Review[]> = {
+  1: [
+    { id: 1, by: 'سلمى', text: 'الدور مشي بسرعة', stars: 5 },
+    { id: 2, by: 'كريم', text: 'المكان هادي', stars: 4 },
+    { id: 3, by: 'هبة', text: 'مفيش ركنة', stars: 3 },
+  ],
+  2: [
+    { id: 4, by: 'منى', text: 'الدكتورة شرحت كل حاجة', stars: 5 },
+    { id: 5, by: 'نادر', text: 'زحمة يوم السبت', stars: 3 },
+    { id: 6, by: 'سامي', text: 'استقبال محترم', stars: 5 },
+  ],
+  3: [
+    { id: 7, by: 'ليلى', text: 'قريب من المحطة', stars: 4 },
+    { id: 8, by: 'عمر', text: 'المواعيد مظبوطة', stars: 5 },
+    { id: 9, by: 'رنا', text: 'محتاج كراسي أكتر', stars: 3 },
+  ],
+}
+let isDown = true
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+export async function askBranch(id: number) {
+  console.log('طلب بيانات ' + id)
+  await wait(500)
+  return branches[id]
+}
+
+// بطيئة، وأول طلب لتقييمات دمنهور بيفشل
+export async function askReviews(id: number, order: Order) {
+  console.log('طلب تقييمات ' + id + ' ' + order)
+  await wait(1200)
+  if (id === 3 && isDown) {
+    isDown = false
+    throw new Error('السيرفر رد بـ 500')
+  }
+  return order === 'oldest' ? reviews[id] : reviews[id].toReversed()
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0; }
+.page h2 { font-size: 19px; margin: 16px 0 8px; }
+.page p { margin: 4px 0; }
+.page button, .page select { font: inherit; color: inherit; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; cursor: pointer; }
+.page [aria-pressed='true'] { background: #ffc247; border-color: #ffc247; font-weight: 700; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.page .state { min-height: 26px; color: #2f6b3a; font-weight: 700; }
+.first { min-height: 280px; }
+.page article { transition: opacity 0.2s 0.1s; }
+.page [aria-busy='true'] { opacity: 0.55; }
+.reviews { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.reviews > * { box-sizing: border-box; min-height: 48px; margin: 0; padding: 10px 14px; border: 1px solid #e2d6b8; border-radius: 12px; background: #faf6ec; }
+.reviews span { color: #6b5a2e; }
+.card { padding: 14px 18px; border: 1px solid #b3261e; border-radius: 12px; }
+~~~
+
+**الاختبارات.** جهّز Vitest زي قسم ١ من درس «Vitest + Testing Library»:
+
+~~~tsx src/App.test.tsx
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import * as api from './api'
+import type { Order } from './api'
+import App from './App'
+import { clearData } from './data'
+
+type Answer = { done: (value: never) => void; fail: (reason: Error) => void }
+let waiting = new Map<string, Answer>()
+
+// السيرفر بيرد لما الاختبار يقول
+function hold(key: string) {
+  return new Promise<never>((done, fail) => waiting.set(key, { done, fail }))
+}
+
+// اللي بيوقف على promise محتاج await act حواليه
+function start() {
+  render(<App />)
+}
+
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const sortBy = (value: Order) => fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+
+const reply = (key: string, value: unknown) => act(async () => waiting.get(key)?.done(value as never))
+const refuse = (key: string) => act(async () => waiting.get(key)?.fail(new Error('500')))
+const branch = (name: string) => ({ name, address: 'شارع البحر', price: 200 })
+const reviews = (...texts: string[]) => texts.map((text, id) => ({ id, by: 'سلمى', text, stars: 5 }))
+
+beforeEach(() => {
+  clearData()
+  waiting = new Map()
+  vi.restoreAllMocks()
+  vi.spyOn(api, 'askBranch').mockImplementation((id) => hold('branch' + id))
+  vi.spyOn(api, 'askReviews').mockImplementation((id, order) => hold('reviews' + id + order))
+})
+
+async function openTanta() {
+  await act(async () => start())
+  await reply('branch1', branch('فرع طنطا'))
+  await reply('reviews1newest', reviews('هادي', 'سريع'))
+}
+
+it('اسم الفرع يظهر من غير ما يستنى التقييمات', async () => {
+  await act(async () => start())
+  await reply('branch1', branch('فرع طنطا'))
+
+  expect(screen.getByRole('heading', { name: 'فرع طنطا' })).toBeVisible()
+  expect(screen.getByText('بيجيب التقييمات…')).toBeVisible()
+})
+
+it('فرع تاني: القديم يفضل لحد الاسم الجديد، ومن غير تقييمات قديمة تحته', async () => {
+  await openTanta()
+
+  await act(async () => click('المنصورة'))
+  expect(screen.getByRole('heading', { name: 'فرع طنطا' })).toBeVisible()
+  expect(screen.getByText('بيحدّث…')).toBeVisible()
+
+  await reply('branch2', branch('فرع المنصورة'))
+  expect(screen.getByRole('heading', { name: 'فرع المنصورة' })).toBeVisible()
+  expect(screen.queryByText('هادي')).not.toBeInTheDocument()
+  expect(screen.getByText('بيجيب التقييمات…')).toBeVisible()
+})
+
+it('الترتيب: التقييمات القديمة تفضل لحد الجديدة', async () => {
+  await openTanta()
+
+  await act(async () => sortBy('oldest'))
+  expect(screen.getByText('هادي')).toBeVisible()
+  expect(screen.queryByText('بيجيب التقييمات…')).not.toBeInTheDocument()
+
+  await reply('reviews1oldest', reviews('سريع', 'هادي'))
+  const [first] = within(screen.getByRole('list')).getAllByRole('listitem')
+  expect(first).toHaveTextContent('سريع')
+})
+
+it('فرع وبعده ترتيب بسرعة: الاتنين يتطبقوا', async () => {
+  await openTanta()
+
+  await act(async () => click('المنصورة'))
+  await act(async () => sortBy('oldest'))
+  await reply('branch2', branch('فرع المنصورة'))
+  await reply('reviews2oldest', reviews('زحمة'))
+
+  expect(screen.getByRole('heading', { name: 'فرع المنصورة' })).toBeVisible()
+  expect(screen.getByText('زحمة')).toBeVisible()
+})
+
+it('التقييمات فشلت: الصفحة شغالة، و«حاول تاني» بيطلب', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await act(async () => start())
+  await reply('branch1', branch('فرع طنطا'))
+  await refuse('reviews1newest')
+
+  expect(screen.getByRole('alert')).toHaveTextContent('التقييمات منزلتش')
+  expect(screen.getByRole('heading', { name: 'فرع طنطا' })).toBeVisible()
+
+  await act(async () => click('حاول تاني'))
+  await reply('reviews1newest', reviews('هادي'))
+  expect(screen.getByText('هادي')).toBeVisible()
+  expect(api.askReviews).toHaveBeenCalledTimes(2)
+})
+~~~
+
+~~~powershell
+npm test -- --run
+~~~
+
+لازم تشوف [[5 passed]].
+
+**ليه كده:**
+
+- **boundary برّه وواحدة جوه:** الاسم هو اللي المستخدم جاي له، والتقييمات تستنى لوحدها. لو واحدة بس، الاسم هيستنى 1.2 ثانية.
+- **[[view]] واحدة فيها الفرع والترتيب، و [[useDeferredValue]] عليها:** الزراير والقايمة من [[view]] فورًا، والمحتوى من [[shown]] لما يجهز. و [[shown !== view]] هي «بيحدّث…».
+- **[[getBranch]] و [[getReviews]] في [[change]]:** الطلبين يبدأوا مع الدوسة، مهما كان ترتيب الرسم. شيلناهم وجرّبنا: نفس الأرقام هنا، لأن React بترسم التقييمات بدري وهي مستنية الاسم. بس مع [[key]] على الـ boundary اللي برّه، التقييمات استنت الاسم: 1.75 ثانية.
+- **[[key={shown.id}]] على الـ boundary اللي جوه:** فرع جديد = مكان جديد للتقييمات، فالاسم ميستناهمش. من غيرها الصفحة كلها بتستنى 1.2 ثانية. والترتيب مش في الـ [[key]]، فالقديم يفضل.
+- **[[ErrorBoundary]] حوالين التقييمات بس:** فشلهم ميشيلش السعر.
+- **الـ [[ul]] والـ skeleton نفس الـ class:** نفس الارتفاع، فمفيش نطة.
+- **في الاختبار، [[hold]]:** السيرفر بيرد لما الاختبار يقول، فمفيش وقت ولا حظ. و [[await act(async () => …)]] حوالين كل حاجة ممكن توقف على promise: من غيرها الرسمة بتفضل واقفة. و [[start]] دالة لوحدها عشان الـ linter بيعترض على [[render]] مكتوبة جوه [[act]] على طول.
+
+**الغلطات اللي هتقابلك:** [[key={shown.id}]] على الـ [[<Suspense>]] اللي برّه: الاسم القديم يختفي مع كل دوسة، ويظهر «بيجيب الفرع…». و [[change]] تقرا من [[shown]]: الترتيب بيرجّعك للفرع القديم.
+
+**اتجرّب.** ٥ من ٥. وفي Chrome: أول فتح 0.5 و 1.2. وفرع جديد: القديم فضل، والاسم بعد 0.5، والتقييمات بعد 1.2. والرجوع لترتيب اتجاب قبل كده على طول. وعلى 320 من غير scroll بالعرض.` },
+        { lvl: "متوسط", dir: "visit-tabs", t: R`تابات الكشف بتفتكر اللي اتكتب`,
+          what: R`صفحة كشف فيها ٤ تابات: الملحوظة، ورسالة المريض (صوت)، والتحاليل، والطابور.
+• الملحوظة ونوع الكشف يفضلوا مهما لفّيت.
+• التحاليل بتاخد 1.2 ثانية، وتبقى جاهزة قبل ما تفتحها.
+• الصوت يقف لما تسيب تابه.
+• الطابور بيسأل السيرفر كل ٣ ثواني، وتابه مفتوح بس.
+• الصعب: مريض تاني = ملحوظة فاضية.
+من درس «Activity».`,
+          done: R`اكتب ملحوظة، ولفّ على الأربعة وارجع: مكانها. وشغّل الصوت واخرج: وقف. و «سؤال عن الطابور» في الـ Console بيقف لما تسيب تابه. و ٥ اختبارات خضرا.`,
+          ext: R`روح لكريم وارجع لسلمى: ملحوظتها راحت، لأنها مش محفوظة في حتة. احفظ مسودة لكل مريض. فين؟ وإمتى تتمسح؟`,
+          ready: R`السيرفر الوهمي، والصوت:
+
+~~~ts src/api.ts
+const tests: Record<string, string[]> = {
+  'سلمى حسن': ['سكر صايم: 95', 'ضغط: 120/80'],
+  'كريم علي': ['سكر صايم: 132', 'كوليسترول: 210'],
+}
+let waiting = 12
+
+export async function askTests(patient: string) {
+  console.log('طلب تحاليل ' + patient)
+  await new Promise((done) => setTimeout(done, 1200))
+  return tests[patient]
+}
+
+export async function askQueue() {
+  console.log('سؤال عن الطابور')
+  waiting = waiting > 0 ? waiting - 1 : 12
+  return waiting
+}
+~~~
+
+~~~ts src/sound.ts
+// نغمة ٢٠ ثانية معمولة في الصفحة، مكان ملف الصوت الحقيقي
+const rate = 8000
+const length = rate * 20
+const bytes = new Uint8Array(44 + length)
+const view = new DataView(bytes.buffer)
+const put = (at: number, text: string) => [...text].forEach((c, i) => (bytes[at + i] = c.charCodeAt(0)))
+
+put(0, 'RIFF')
+view.setUint32(4, 36 + length, true)
+put(8, 'WAVEfmt ')
+view.setUint32(16, 16, true)
+view.setUint16(20, 1, true)
+view.setUint16(22, 1, true)
+view.setUint32(24, rate, true)
+view.setUint32(28, rate, true)
+view.setUint16(32, 1, true)
+view.setUint16(34, 8, true)
+put(36, 'data')
+view.setUint32(40, length, true)
+for (let i = 0; i < length; i++) bytes[44 + i] = 128 + (i % rate < 1600 ? 20 * Math.sin(i / 3) : 0)
+
+export const voiceUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+~~~`,
+          sol: R`**الشكل النهائي.** اكتب ملحوظة، وشغّل الصوت، ولفّ على التابات:
+
+~~~react 480 App.tsx
+import { Activity, Suspense, useState } from 'react'
+import { Note, Queue, Tests, Voice } from './panels'
+import './App.css'
+
+const PATIENTS = ['سلمى حسن', 'كريم علي']
+
+function VisitTabs({ patient }: { patient: string }) {
+  const [openId, setOpenId] = useState('note')
+  const tabs = [
+    { id: 'note', name: 'الملحوظة', panel: <Note /> },
+    { id: 'voice', name: 'رسالة المريض', panel: <Voice /> },
+    { id: 'tests', name: 'التحاليل', panel: <Tests patient={patient} /> },
+    { id: 'queue', name: 'الطابور', panel: <Queue /> },
+  ]
+
+  return (
+    <>
+      <div className="tabs">
+        {tabs.map(({ id, name }) => (
+          <button key={id} type="button" aria-pressed={id === openId} onClick={() => setOpenId(id)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      {tabs.map(({ id, name, panel }) => (
+        <Activity key={id} mode={id === openId ? 'visible' : 'hidden'}>
+          <section>
+            <Suspense fallback={<p role="status">بيحمّل {name}…</p>}>{panel}</Suspense>
+          </section>
+        </Activity>
+      ))}
+    </>
+  )
+}
+
+export default function App() {
+  const [patient, setPatient] = useState(PATIENTS[0])
+
+  return (
+    <main className="page">
+      <h1>كشف {patient}</h1>
+      <label>
+        المريض{' '}
+        <select value={patient} onChange={(e) => setPatient(e.target.value)}>
+          {PATIENTS.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      <VisitTabs key={patient} patient={patient} />
+    </main>
+  )
+}
+//// panels.tsx
+import { use, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { askQueue } from './api'
+import { voiceUrl } from './sound'
+import { getTests } from './tests-cache'
+
+export function Note() {
+  return (
+    <>
+      <label>
+        النوع{' '}
+        <select defaultValue="كشف">
+          <option>كشف</option>
+          <option>متابعة</option>
+          <option>استشارة</option>
+        </select>
+      </label>
+      <label>
+        الملحوظة
+        <textarea rows={4} />
+      </label>
+    </>
+  )
+}
+
+export function Voice() {
+  const audioRef = useRef<HTMLAudioElement>(null)
+
+  useLayoutEffect(() => {
+    const audio = audioRef.current
+    return () => audio?.pause()
+  }, [])
+
+  return <audio ref={audioRef} controls src={voiceUrl} aria-label="رسالة المريض الصوتية" />
+}
+
+export function Tests({ patient }: { patient: string }) {
+  const tests = use(getTests(patient))
+  return (
+    <ul>
+      {tests.map((test) => (
+        <li key={test}>{test}</li>
+      ))}
+    </ul>
+  )
+}
+
+export function Queue() {
+  const [waiting, setWaiting] = useState<number | null>(null)
+
+  useEffect(() => {
+    let ignore = false
+    async function ask() {
+      const next = await askQueue()
+      if (!ignore) setWaiting(next)
+    }
+    ask()
+    const id = setInterval(ask, 3000)
+    return () => {
+      ignore = true
+      clearInterval(id)
+    }
+  }, [])
+
+  return <p>{waiting === null ? 'بيسأل…' : $__btمنتظرين: $__{waiting}$__bt}</p>
+}
+//// tests-cache.ts
+import { askTests } from './api'
+
+const cache = new Map<string, Promise<string[]>>()
+
+export function getTests(patient: string) {
+  if (!cache.has(patient)) cache.set(patient, askTests(patient))
+  return cache.get(patient)!
+}
+
+export const clearTests = () => cache.clear()
+//// api.ts helper
+const tests: Record<string, string[]> = {
+  'سلمى حسن': ['سكر صايم: 95', 'ضغط: 120/80'],
+  'كريم علي': ['سكر صايم: 132', 'كوليسترول: 210'],
+}
+let waiting = 12
+
+export async function askTests(patient: string) {
+  console.log('طلب تحاليل ' + patient)
+  await new Promise((done) => setTimeout(done, 1200))
+  return tests[patient]
+}
+
+export async function askQueue() {
+  console.log('سؤال عن الطابور')
+  waiting = waiting > 0 ? waiting - 1 : 12
+  return waiting
+}
+//// sound.ts helper
+// نغمة ٢٠ ثانية معمولة في الصفحة، مكان ملف الصوت الحقيقي
+const rate = 8000
+const length = rate * 20
+const bytes = new Uint8Array(44 + length)
+const view = new DataView(bytes.buffer)
+const put = (at: number, text: string) => [...text].forEach((c, i) => (bytes[at + i] = c.charCodeAt(0)))
+
+put(0, 'RIFF')
+view.setUint32(4, 36 + length, true)
+put(8, 'WAVEfmt ')
+view.setUint32(16, 16, true)
+view.setUint16(20, 1, true)
+view.setUint16(22, 1, true)
+view.setUint32(24, rate, true)
+view.setUint32(28, rate, true)
+view.setUint16(32, 1, true)
+view.setUint16(34, 8, true)
+put(36, 'data')
+view.setUint32(40, length, true)
+for (let i = 0; i < length; i++) bytes[44 + i] = 128 + (i % rate < 1600 ? 20 * Math.sin(i / 3) : 0)
+
+export const voiceUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page textarea { display: block; width: 100%; margin-top: 4px; }
+.page [aria-pressed='true'] { background: #ffc247; border-color: #ffc247; font-weight: 700; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.page section { box-sizing: border-box; min-height: 220px; padding: 16px 18px; border: 1px solid #e2d6b8; border-radius: 12px; background: #faf6ec; }
+.page section label { display: block; margin-bottom: 12px; }
+.page audio { width: 100%; }
+~~~
+
+**الاختبارات:**
+
+~~~tsx src/App.test.tsx
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import * as api from './api'
+import App from './App'
+import { clearTests } from './tests-cache'
+
+vi.mock('./sound', () => ({ voiceUrl: 'voice.wav' }))
+
+const pause = vi.fn()
+const askQueue = vi.spyOn(api, 'askQueue')
+const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+const open = (name: string) => act(async () => click(name))
+
+// اللي بيوقف على promise محتاج await act حواليه
+function start() {
+  render(<App />)
+}
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.clearAllMocks()
+  clearTests()
+  HTMLMediaElement.prototype.pause = pause
+})
+afterEach(() => vi.useRealTimers())
+
+it('الملحوظة والنوع فاضلين بعد ما تلف على التابات', async () => {
+  await act(async () => start())
+  type('الملحوظة', 'ضغط عالي')
+  type('النوع', 'متابعة')
+
+  await open('التحاليل')
+  expect(screen.getByLabelText('الملحوظة')).not.toBeVisible()
+  await open('الملحوظة')
+
+  expect(screen.getByLabelText('الملحوظة')).toBeVisible()
+  expect(screen.getByLabelText('الملحوظة')).toHaveValue('ضغط عالي')
+  expect(screen.getByLabelText('النوع')).toHaveValue('متابعة')
+})
+
+it('مريض تاني: ملحوظة فاضية', async () => {
+  await act(async () => start())
+  type('الملحوظة', 'ضغط عالي')
+  await act(async () => type('المريض', 'كريم علي'))
+  expect(screen.getByLabelText('الملحوظة')).toHaveValue('')
+})
+
+it('الطابور بيسأل وهو مفتوح بس', async () => {
+  await act(async () => start())
+  await pass(9000)
+  expect(askQueue).not.toHaveBeenCalled()
+
+  await open('الطابور')
+  await pass(3000)
+  expect(askQueue).toHaveBeenCalledTimes(2)
+
+  await open('الملحوظة')
+  await pass(9000)
+  expect(askQueue).toHaveBeenCalledTimes(2)
+})
+
+it('الصوت بيقف مع الخروج من تابه', async () => {
+  await act(async () => start())
+  await open('رسالة المريض')
+  pause.mockClear()
+  await open('الملحوظة')
+  expect(pause).toHaveBeenCalledTimes(1)
+})
+
+it('التحاليل جاهزة قبل الدوسة', async () => {
+  await act(async () => start())
+  await pass(1300)
+  await open('التحاليل')
+  expect(screen.getByText('سكر صايم: 95')).toBeVisible()
+})
+~~~
+
+لازم تشوف [[5 passed]].
+
+**ليه كده:**
+
+- **[[<Activity>]] مش [[&&]]:** الملحوظة [[<textarea>]] من غير state، واللي مكتوب فيها عايش في الـ DOM. [[&&]] كانت هتشيله.
+- **[[<Suspense>]] جوه كل [[<Activity>]]:** التحاليل لسه بتحمّل وفتحتها؟ البديل في التاب بس، والتابات فوق شغالة.
+- **[[use]] في [[Tests]]:** المتخبي بيترسم، فبيطلب التحاليل من بدري. لو الطلب في effect، مكانش هيبدأ غير مع الفتح.
+- **[[setInterval]] في effect بـ cleanup:** نفس الكود اللي تعرفه. [[<Activity>]] بتشغّل الـ cleanup مع التخبية، فالأسئلة بتقف لوحدها.
+- **[[pause()]] في cleanup بتاع [[useLayoutEffect]]:** عنصر الصوت لسه في الصفحة، ومفيش حاجة هتوقفه غيرك.
+- **[[key={patient}]] على [[VisitTabs]]:** [[<Activity>]] بتفتكر، والافتكار هنا خطر: ملحوظة سلمى كانت هتظهر في كشف كريم.
+- **في الاختبار [[toBeVisible]]:** المتخبي موجود في الصفحة، فـ [[getByLabelText]] بتلاقيه وهو مش باين.
+
+**الغلطات اللي هتقابلك:** الـ [[key]] على كل [[<Activity>]] بـ [[openId]]: كل لفّة بتبدأ من جديد، وكل اللي اتكتب راح. و boundary واحدة حوالين كل التابات: تفتح التحاليل بدري، فالبديل ياخد مكان الأربعة.
+
+**اتجرّب.** ٥ من ٥. وفي Chrome: الصوت وقف عند 0.4 ثانية مع الخروج، والتحاليل ظهرت مع الدوسة، والطابور ولا سؤال في 3.5 ثانية برّه تابه. وعلى 320 من غير scroll بالعرض.` },
+        { lvl: "فكرة", dir: "promise-cache", t: R`cache صغير للـ promises`,
+          what: R`[[createCache(load, { maxAge, maxSize })]] في ملف لوحده، ينفع لأي طلب:
+• [[get(key)]]: نفس الـ promise لحد ما تقدم.
+• [[refresh(key)]]: يجيب من جديد، والقديم يفضل محفوظ لحد ما الجديد ينجح.
+• [[clear()]]: مع «خروج».
+• زاد عن [[maxSize]]؟ الأقدم يتشال.
+• الصعب: رد متأخر ميكتبش فوق الأحدث منه، ولا يرجع بعد [[clear]].
+قبل ما تكتب، جاوب: [[maxAge]] يتحسب من بداية الطلب ولا من وصول الرد؟`,
+          done: R`اكتب الاختبارات الأول، من غير React ومن غير وقت حقيقي. ٩ خضرا. وفي الصفحة: «ارجع» وافتح نفس المريض، نفس رقم الطلب. «خروج» وافتحه: رقم جديد.`,
+          ext: R`«حدّث» والسيرفر وقع: الـ promise الجديدة بترمي، والصفحة كلها بتختفي لأن مفيش boundary. والحجز القديم لسه في الـ cache! خليه يفضل ظاهر ومعاه «التحديث فشل».`,
+          ready: R`السيرفر الوهمي:
+
+~~~ts src/api.ts
+const doctors: Record<string, string> = { 'سلمى حسن': 'د. هالة، 5:30', 'كريم علي': 'د. سامي، 7:00' }
+let count = 0
+
+// حجز كل مريض، ومعاه رقم الطلب عشان نشوف المحفوظ من الجديد
+export async function askBooking(patient: string) {
+  count += 1
+  const turn = count
+  console.log($__btطلب $__{turn}: $__{patient}$__bt)
+  await new Promise((done) => setTimeout(done, 600))
+  return $__bt$__{doctors[patient]} (طلب $__{turn})$__bt
+}
+~~~`,
+          sol: R`**الشكل النهائي.** افتح سلمى، و«ارجع»، وافتحها تاني، وبعدها «خروج»:
+
+~~~react 360 App.tsx
+import { Suspense, use, useState, useTransition } from 'react'
+import { bookings } from './bookings'
+import './App.css'
+
+const PATIENTS = ['سلمى حسن', 'كريم علي']
+
+function Booking({ promise }: { promise: Promise<string> }) {
+  return <p>{use(promise)}</p>
+}
+
+export default function App() {
+  const [view, setView] = useState<{ patient: string; promise: Promise<string> } | null>(null)
+  const [isPending, startTransition] = useTransition()
+
+  function handleOut() {
+    bookings.clear()
+    setView(null)
+  }
+
+  if (!view) {
+    return (
+      <main className="page">
+        <h1>مين اللي داخل؟</h1>
+        {PATIENTS.map((patient) => (
+          <button key={patient} type="button" onClick={() => setView({ patient, promise: bookings.get(patient) })}>
+            {patient}
+          </button>
+        ))}
+      </main>
+    )
+  }
+
+  return (
+    <main className="page">
+      <h1>حجز {view.patient}</h1>
+      <Suspense fallback={<p role="status">بيجيب الحجز…</p>}>
+        <Booking promise={view.promise} />
+      </Suspense>
+      <button
+        type="button"
+        onClick={() => startTransition(() => setView({ ...view, promise: bookings.refresh(view.patient) }))}
+      >
+        {isPending ? 'بيحدّث…' : 'حدّث'}
+      </button>
+      <button type="button" onClick={() => setView(null)}>
+        ارجع من غير خروج
+      </button>
+      <button type="button" onClick={handleOut}>
+        خروج
+      </button>
+    </main>
+  )
+}
+//// create-cache.ts
+type Options = { maxAge: number; maxSize: number }
+type Entry<T> = { promise: Promise<T>; readyAt: number | null }
+
+export function createCache<T>(load: (key: string) => Promise<T>, { maxAge, maxSize }: Options) {
+  let entries = new Map<string, Entry<T>>()
+  const lastTurn = new Map<string, number>()
+
+  function nextTurn(key: string) {
+    const turn = (lastTurn.get(key) ?? 0) + 1
+    lastTurn.set(key, turn)
+    return turn
+  }
+
+  function save(key: string, promise: Promise<T>) {
+    const entry: Entry<T> = { promise, readyAt: null }
+    const stamp = () => {
+      entry.readyAt = Date.now()
+    }
+    promise.then(stamp, stamp)
+    entries.delete(key)
+    entries.set(key, entry)
+    if (entries.size > maxSize) entries.delete(entries.keys().next().value!)
+  }
+
+  return {
+    get(key: string) {
+      const entry = entries.get(key)
+      const isFresh = entry && (entry.readyAt === null || Date.now() - entry.readyAt < maxAge)
+      if (!isFresh) {
+        nextTurn(key)
+        save(key, load(key))
+      }
+      return entries.get(key)!.promise
+    },
+
+    refresh(key: string) {
+      const home = entries
+      const turn = nextTurn(key)
+      const next = load(key)
+      next.then(
+        () => {
+          if (home === entries && turn === lastTurn.get(key)) save(key, next)
+        },
+        () => {},
+      )
+      return next
+    },
+
+    clear() {
+      entries = new Map()
+    },
+  }
+}
+//// bookings.ts
+import { askBooking } from './api'
+import { createCache } from './create-cache'
+
+export const bookings = createCache(askBooking, { maxAge: 10_000, maxSize: 20 })
+//// api.ts helper
+const doctors: Record<string, string> = { 'سلمى حسن': 'د. هالة، 5:30', 'كريم علي': 'د. سامي، 7:00' }
+let count = 0
+
+// حجز كل مريض، ومعاه رقم الطلب عشان نشوف المحفوظ من الجديد
+export async function askBooking(patient: string) {
+  count += 1
+  const turn = count
+  console.log($__btطلب $__{turn}: $__{patient}$__bt)
+  await new Promise((done) => setTimeout(done, 600))
+  return $__bt$__{doctors[patient]} (طلب $__{turn})$__bt
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page p { min-height: 26px; }
+.page button { font: inherit; color: inherit; margin: 0 0 8px; margin-inline-end: 8px; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; cursor: pointer; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+~~~
+
+**الاختبارات:**
+
+~~~ts src/create-cache.test.ts
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createCache } from './create-cache'
+
+let answers: { key: string; done: (value: string) => void; fail: (reason: Error) => void }[]
+const load = vi.fn((key: string) => new Promise<string>((done, fail) => answers.push({ key, done, fail })))
+const make = (maxSize = 3) => createCache(load, { maxAge: 60_000, maxSize })
+const tick = () => vi.advanceTimersByTimeAsync(0)
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  load.mockClear()
+  answers = []
+})
+afterEach(() => vi.useRealTimers())
+
+it('نفس المفتاح: نفس الـ promise وطلب واحد', () => {
+  const cache = make()
+  expect(cache.get('سلمى')).toBe(cache.get('سلمى'))
+  expect(load).toHaveBeenCalledTimes(1)
+})
+
+it('طلب أبطأ من maxAge مبيتطلبش تاني وهو في الطريق', async () => {
+  const cache = make()
+  const first = cache.get('سلمى')
+  await vi.advanceTimersByTimeAsync(90_000)
+  expect(cache.get('سلمى')).toBe(first)
+})
+
+it('بعد maxAge من وصول الرد بيطلب من جديد', async () => {
+  const cache = make()
+  const first = cache.get('سلمى')
+  answers[0].done('قديم')
+  await vi.advanceTimersByTimeAsync(59_000)
+  expect(cache.get('سلمى')).toBe(first)
+  await vi.advanceTimersByTimeAsync(2_000)
+  expect(cache.get('سلمى')).not.toBe(first)
+})
+
+it('الفشل بيفضل محفوظ لحد ما تطلب بإيدك', async () => {
+  const cache = make()
+  const first = cache.get('سلمى')
+  answers[0].fail(new Error('500'))
+  await expect(first).rejects.toThrow('500')
+  expect(cache.get('سلمى')).toBe(first)
+})
+
+it('تحديث فشل: القديم السليم مكانه', async () => {
+  const cache = make()
+  const first = cache.get('سلمى')
+  answers[0].done('قديم')
+  const next = cache.refresh('سلمى')
+  answers[1].fail(new Error('500'))
+  await expect(next).rejects.toThrow('500')
+  expect(cache.get('سلمى')).toBe(first)
+})
+
+it('تحديثين بالمقلوب: الأخير هو اللي يفضل', async () => {
+  const cache = make()
+  cache.get('سلمى')
+  answers[0].done('1')
+  cache.refresh('سلمى')
+  const last = cache.refresh('سلمى')
+  answers[2].done('3')
+  await tick()
+  answers[1].done('2')
+  await tick()
+  expect(cache.get('سلمى')).toBe(last)
+})
+
+it('طلب أقدم وصل بعد get جديدة: مبيكتبش فوقها', async () => {
+  const cache = make()
+  cache.get('سلمى')
+  answers[0].done('1')
+  await vi.advanceTimersByTimeAsync(59_000)
+  cache.refresh('سلمى')
+  await vi.advanceTimersByTimeAsync(2_000)
+  const newest = cache.get('سلمى')
+  answers[1].done('2')
+  await tick()
+  expect(cache.get('سلمى')).toBe(newest)
+})
+
+it('رد وصل بعد الخروج مبيرجعش للـ cache', async () => {
+  const cache = make()
+  cache.get('سلمى')
+  answers[0].done('ملف سلمى')
+  const late = cache.refresh('سلمى')
+  cache.clear()
+  answers[1].done('ملف سلمى')
+  await late
+  await tick()
+  expect(cache.get('سلمى')).not.toBe(late)
+  expect(load).toHaveBeenCalledTimes(3)
+})
+
+it('زاد عن maxSize: الأقدم بيتشال', () => {
+  const cache = make(2)
+  cache.get('سلمى')
+  cache.get('كريم')
+  cache.get('منى')
+  cache.get('كريم')
+  expect(load).toHaveBeenCalledTimes(3)
+  cache.get('سلمى')
+  expect(load).toHaveBeenCalledTimes(4)
+})
+~~~
+
+لازم تشوف [[9 passed]].
+
+**[[maxAge]] من وصول الرد.** لو من البداية، طلب أبطأ من [[maxAge]] بيبقى «قديم» وهو لسه في الطريق، فكل [[get]] بتبدأ واحد جديد.
+
+**ليه كده:**
+
+- **[[readyAt: null]]:** لسه في الطريق، فمبيقدمش.
+- **[[turn]] لكل مفتاح:** تحديثين ردهم اتلخبط؟ اللي رقمه مش الأخير بيترمي.
+- **[[home === entries]]:** [[clear]] بتعمل [[Map]] جديدة. رد بدأ قبل الخروج بيلاقي إن بيته اتغير، فميدخلش. من غيرها ملف سلمى يرجع للي دخل بعدها.
+- **الفشل محفوظ في [[get]]، ومش محفوظ من [[refresh]]:** الأولى عشان الرسم ميطلبش في دايرة. والتانية عشان القديم السليم أحسن من غلطة.
+- **[[Map]] بتفتكر ترتيب الإضافة:** أول مفتاح فيها هو الأقدم.
+- **[[bookings.get]] في الدوسة، والـ promise في state:** لو ناديتها في الرسم، [[maxAge]] ممكن يعدّي في النص، والرسمة تاخد promise جديدة والشاشة ترجع «بيجيب…».
+
+**الغلطات اللي هتقابلك:** [[maxSize]] أصغر من اللي ظاهر في الصفحة، و [[get]] في الرسم: كل واحد بيشيل التاني، وطلبات من غير آخر.
+
+في مشروع حقيقي المكتبة هي صاحبة الـ cache: درس «useQuery». اكتبه هنا مرة عشان تفهم هي بتقرر إيه بدالك.
+
+**اتجرّب.** ٩ من ٩. وفي Chrome: «ارجع» وفتح تاني من غير طلب، و«حدّث» سابت القديم 0.6 ثانية لحد ما الجديد وصل، وبعد «خروج» طلب جديد.` }
+      ],
       items: [
         {
           cmd: "lazy و Suspense",
@@ -283,7 +1759,7 @@ export async function loadReports() {
 }
 ~~~
 
-النت رجع، و«حاول تاني» بيفشل في لحظتها. وفي الـ Console: **طلب واحد بس**. الـ [[lazy]] حفظت الفشل زي ما بتحفظ النجاح. شيل [[//]] من [[handleRetry]] وشغّل من الأول: [[lazy]] جديدة، طلب جديد، والتقارير بتظهر.
+النت رجع، و«حاول تاني» بيفشل في لحظتها. وفي الـ Console: **طلب واحد بس**. الـ [[lazy]] حفظت الفشل زي ما بتحفظ النجاح. شيل [[//]] من [[handleRetry]] وشغّل من الأول: [[lazy]] جديدة، طلب جديد، والتقارير بتظهر. وفي TypeScript: [[useState(() => FirstReports)]]، و [[setReports(() => Next)]]، لأن الـ types شايفة الـ component دالة.
 
 وفي مشروعك: [[npm run preview]]، وافتح الصفحة، وفي تاب Network اختار Offline بدل No throttling، ودوس. مفيش boundary هناك، فالصفحة كلها راحت، وفي الـ Console: [[TypeError: Failed to fetch dynamically imported module]]. رجّع No throttling وحدّث الصفحة.
 
@@ -8165,7 +9641,7 @@ export function shown(name) {
 
 ### [[ref]] على Fragment
 
-لو متخبي، الـ listeners بتاعته بتقف وترجع. والاستثناء اللي لقيناه لو متخبي من أول رسمة مكتوب في درس «ref».
+لو متخبي، الـ listeners بتاعته بتقف وترجع. والاستثناء اللي لقيناه لو متخبي من أول رسمة مكتوب في درس «Fragment ref».
 
 ### مع [[<ViewTransition>]]
 
