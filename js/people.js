@@ -122,7 +122,7 @@ function pplHeat(){
   return '<div class="p-heat" style="--w:'+weeks+'"><div class="p-mon">'+mon.map(m => '<span>'+m+'</span>').join('')+'</div><div class="p-cells">'+cells.join('')+'</div></div><p class="p-key">أقل '+[0, 1, 2, 3, 4].map(l => '<i data-l="'+l+'"></i>').join('')+' أكتر</p>';
 }
 function pplMedals(D, days, best){
-  const n = Object.values(D).reduce((a, b) => a + b, 0), full = Object.keys(D).filter(k => D[k] >= TAB_META[k].n).length, xp = lpNum('lp:xp'), langs = ['dea1', 'ena1'].reduce((a, k) => a + (D[k] || 0), 0);
+  const n = Object.values(D).reduce((a, b) => a + b, 0), full = Object.keys(D).filter(k => D[k] >= TAB_META[k].n).length, xp = lpNum('lp:xp'), langs = LANG_TABS.reduce((a, k) => a + (D[k] || 0), 0);
   return [['أول درس', n, 1, 'start'], ['10 دروس', n, 10, 'files'], ['50 درس', n, 50, 'quality'], ['100 درس', n, 100, 'projects'], ['3 أيام ورا بعض', best, 3, 'gha'], ['أسبوع كامل', best, 7, 'diag'], ['شهر مذاكرة', days, 30, 'net'], ['ألف نقطة', xp, 1000, 'ai'], ['10 دروس لغات', langs, 10, 'speak'], ['كورس كامل', full, 1, 'career']];
 }
 function pplMe(){

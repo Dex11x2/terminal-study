@@ -1140,7 +1140,7 @@ function dtOpen(el, hit){
   h += r ? '<div class="dtap-m">'+(typeof fmt === 'function' ? fmt(r.ar) : esc(r.ar))+'</div>'
          : '<div class="dtap-m dtap-none">هذه الكلمة ليست في بطاقات الدورة بعد. معنى الجملة كلها في الأسفل.</div>';
   if (r && (r.note || r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.note || (r.how === 'verb' ? 'الفعل مصرَّف (تغيّرت نهايته حسب الفاعل)' : 'تغيّرت نهاية الصفة حسب الاسم الذي بعدها'))+'</div>';
-  if (r && r.card && r.card.lesson) h += '<a class="dtap-l" href="#'+tab+'/'+encodeURIComponent(r.card.lesson)+'">الكلمة في درس «'+esc(r.card.lesson)+'»</a>';
+  if (r && r.card && r.card.lesson) h += '<a class="dtap-l" href="#'+(r.card.tab || tab)+'/'+encodeURIComponent(r.card.lesson)+'">'+(r.card.tab && r.card.tab !== tab ? 'تعلّمت الكلمة في درس «' : 'الكلمة في درس «')+esc(r.card.lesson)+'»'+(r.card.tab && r.card.tab !== tab ? ' (A1)' : '')+'</a>';
   if (sent) h += '<div class="dtap-s"><span>معنى الجملة:</span> '+(typeof fmt === 'function' ? fmt(sent) : esc(sent))+'</div>';
   const box = document.createElement('div');
   box.className = 'dtap'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'معنى الكلمة '+hit.word); box.dir = 'rtl';

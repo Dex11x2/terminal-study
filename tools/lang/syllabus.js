@@ -82,6 +82,8 @@ if (process.argv.includes('--words')) {
   const L = { console, module: {} };
   const WORDS = { [TAB]: [] }; for (const [cmd, { it }] of lessons) for (const [w, ar, ex] of cardsOf(it)) if (!WORDS[TAB].some(x => x.w === w.trim())) WORDS[TAB].push({ w: w.trim(), ar, ex, lesson: cmd });
   L.WORDS = WORDS; L.shell = TAB;
+  // the cards of the courses before this one (js/tabs/<TAB>/words-<earlier>.js), as the page has them
+  for (const f of fs.readdirSync(path.join(ROOT, 'js/tabs', TAB)).filter(f => /^words-.+\.js$/.test(f))) vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/tabs', TAB, f), 'utf8').replace(/globalThis/g, 'this'), L);
   vm.runInNewContext(['lang.js', 'lang-en.js'].map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('\n') + '\n;this.look = (t, i, p) => langOf().resolve(shell, t, i, p); this.forms = enForms;', L);
   const ok = inUnit(arg('--words')), none = new Map(); let n = 0;
   for (const [cmd, { it, cat }] of lessons) if (ok(cmd)) {

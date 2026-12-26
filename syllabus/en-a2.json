@@ -14043,11 +14043,11 @@
    }
   },
   {
-   "id": "word:per-cent-noun",
+   "id": "word:per-cent",
    "kind": "word",
-   "w": "per cent noun.,",
-   "t": "per cent noun.,",
-   "pos": "adj./adv.",
+   "w": "per cent",
+   "t": "per cent",
+   "pos": "n., adj./adv.",
    "ref": {
     "t": "The Oxford 3000 by CEFR level: A2 (Oxford University Press)",
     "url": "https://www.oxfordlearnersdictionaries.com/external/pdf/wordlists/oxford-3000-5000/The_Oxford_3000_by_CEFR_level.pdf"
