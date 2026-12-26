@@ -7143,6 +7143,98 @@ export class ErrorBoundary extends Component {
     return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
   }
 }` },
+                  { why: "من غير resetKey: «حدّث» نجح، ورسالة أول تحميل فضلت", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    if (isPending) return
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary onRetry={handleRefresh}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const next = askSlots(branch)
+  next.then(() => cache.set(branch, next), () => {})
+  return next
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    const answer = answers.length ? answers.shift() : '5:30، 7:00'
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidUpdate(before, stateBefore) {
+    if (stateBefore.hasError && before.resetKey !== this.props.resetKey) this.setState({ hasError: false })
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
                   { why: "من غير transition: مفيش «بيحدّث…»", code: R`import { Suspense, use, useState, useTransition } from 'react'
 import { ErrorBoundary } from './ErrorBoundary'
 import { getSlots, refreshSlots } from './slots'
@@ -7865,7 +7957,7 @@ React مبتخبّيش حاجة **ظاهرة** في transition. بس استنت 
 
 القديم فاضل من غير علامة؟ المستخدم هيدوس تاني. [[const [isPending, startTransition] = useTransition()]]، و [[isPending]] تبهّت القديم وتكتب «بيفتح الفرع…». في مثال الدرس.
 
-وممكن يدوس تاني قبل ما الأولى تخلص. ساعتها الـ [[page]] اللي الدالة شايفها لسه القديمة، فلو الجديد محسوب منها اكتب [[setPage(old => …)]]. هتجرّبها في تمرين «زرارين، وانتظارين مختلفين».
+وممكن يدوس تاني قبل ما الأولى تخلص. ساعتها الـ [[page]] اللي الدالة شايفها لسه القديمة: دوس «transition» هنا مرتين بسرعة، وهيفتح فرع واحد. الجديد محسوب من القديم؟ اكتب [[setPage(old => …)]]. هتجرّبها في تمرين «زرارين، وانتظارين مختلفين».
 
 ### [[key]]: ده فرع تاني، ابدأ من جديد
 
@@ -10192,7 +10284,7 @@ export function shown(name) {
 
 - **[[fetch]] في [[useEffect]] مش هيتجهّز:** effects المتخبي مبتشتغلش.
 - **[[<Suspense>]] جوه الـ [[<Activity>]]، مش برّه بس.** لو دوست قبل ما البيانات توصل، الأقرب هو اللي بيظهر بديله. من غيرها جرّبناها، والتابات والعنوان اختفوا كلهم.
-- **وبنفس المنطق [[ErrorBoundary]] جوه كل [[<Activity>]].** طلب فشل وهي متخبية بيسكت. وأول ما تتفتح، الصفحة كلها بتقع، ومعاها الكلام اللي في التابات التانية. وهي جواه، التاب ده بس هو اللي بيقول.
+- **وبنفس المنطق [[ErrorBoundary]] جوه كل [[<Activity>]].** طلب فشل وهي متخبية بيسكت. وأول ما تتفتح، الصفحة كلها بتقع، ومعاها الكلام اللي في التابات التانية. وهي جواه، التاب ده بس هو اللي بيقول. الكود كامل في مشروع «تابات الكشف».
 
 ---
 
