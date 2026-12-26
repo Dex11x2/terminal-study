@@ -6904,17 +6904,19 @@ export default function App() {
 
   return (
     <main>
-      <table>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -6953,17 +6955,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -6988,17 +6992,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -7023,17 +7029,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -7058,17 +7066,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -7092,17 +7102,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -7128,17 +7140,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -7165,17 +7179,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
@@ -7202,17 +7218,19 @@ export default function App() {
 
   return (
     <main>
-      <table onCopy={handleCopy}>
-        <tbody>
-          {patients.map(p => (
-            <tr key={p.id}>
-              <td>{p.name}</td>
-              <td>{p.phone}</td>
-              <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ whiteSpace: 'nowrap' }} onCopy={handleCopy}>
+          <tbody>
+            {patients.map(p => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td>{p.phone}</td>
+                <td><button onClick={() => setPatients(patients.filter(x => x.id !== p.id))}>إلغاء</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <textarea aria-label="الزق هنا وشوف" />
     </main>
   )
