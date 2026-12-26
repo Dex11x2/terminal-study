@@ -7875,6 +7875,1966 @@ export const getReviews = (id, order) =>
             { t: "react.dev: useTransition", url: "https://react.dev/reference/react/useTransition" },
             { t: "react.dev: useDeferredValue", url: "https://react.dev/reference/react/useDeferredValue" }
           ]
+        },
+        {
+          cmd: "Activity",
+          title: "خبّي من غير ما تهد: Activity بتحفظ الـ state وتجهّز اللي جاي",
+          learn: R`تعمل تابات بترجع لها تلاقي كلامك ومكانك، والمتخبي فيها ساكت، والتاب اللي جاي جاهز قبل ما تدوس. وتعرف إمتى الشرط العادي أحسن.`,
+          out: R`نفس الملحوظة بـ [[&&]] وبـ [[<Activity>]] جنب بعض، وصوت بيفضل شغال وهو مش باين وتوقّفه، وجدول مقارنة بأرقام من تشغيل.`,
+          pre: [{ to: "react/lazy و Suspense", why: R`هنجهّز تاب بياناته لسه جاية` }, { to: "react/useLayoutEffect", why: R`هنوقف بيها الصوت مع الإخفاء` }, { to: "react/conditional rendering", why: R`[[&&]] هي البديل اللي هنقارن بيه` }],
+          desc: R`[[{tab === 'note' && <Note />}]] بتهد التاب مع كل خروج، والكلام اللي نصه مكتوب بيروح. [[<Activity mode="hidden">]] بتخبّيه وتوقف شغله، وتسيب كل حاجة مكانها. هتشوف إيه اللي بيفضل، وإيه اللي بيقف، وإيه اللي بيفضل شغال من وراك.`,
+          example: R`import { Activity, Suspense, useState } from 'react'
+import { Note } from './Note'
+import { Visits } from './Visits'
+
+const TABS = [
+  { id: 'note', name: 'الملحوظة', Panel: Note },
+  { id: 'visits', name: 'الكشوفات', Panel: Visits },
+]
+
+export default function PatientTabs() {
+  const [openId, setOpenId] = useState('note')
+
+  return (
+    <main>
+      {TABS.map(({ id, name }) => (
+        <button key={id} type="button" aria-pressed={id === openId} onClick={() => setOpenId(id)}>{name}</button>
+      ))}
+      {TABS.map(({ id, name, Panel }) => (
+        <Activity key={id} mode={id === openId ? 'visible' : 'hidden'}>
+          <section aria-label={name}>
+            <Suspense fallback={<p>بيحمّل {name}…</p>}>
+              <Panel />
+            </Suspense>
+          </section>
+        </Activity>
+      ))}
+    </main>
+  )
+}`,
+          try: R`في صندوق قسم ١ بدّل [[<Activity mode=…>]] بـ [[<div hidden={tab !== 'note'}>]]. الكلام هيفضل برضه. توقّع: إيه اللي هيختفي من الـ Console؟`,
+          flag: "script",
+          deep: {
+            why: R`قبلها كان قدامك حلين. ترفع كل state لفوق، وده بيلخبط الأب، ومبيرجّعش مكان الـ scroll ولا [[<textarea>]] من غير state. أو تخبّي بـ CSS، والـ timers والطلبات بتفضل شغالة في تابات محدش شايفها.`,
+            how: R`مع [[hidden]] React بتحط [[display: none !important]] على العناصر، وتشغّل الـ cleanup بتاع كل effect، وتسيب الـ state والـ DOM. لو props اتغيرت، بترسم المتخبي بعد الظاهر، بأقل أولوية. ومع [[visible]] بتشيل الـ [[display]] وتشغّل الـ effects من جديد. فهي زي unmount بالنسبة للـ effects بس.`,
+            when: R`تابات بيتنقل بينها كتير، وفورم نصه مكتوب، وجزء شبه أكيد هيتفتح. **و [[&&]] أحسن** لحاجة بتتفتح مرة، أو تقيلة في الذاكرة، أو لازم تبدأ من جديد كل مرة: نافذة حذف، ونتيجة قديمة.`,
+            mistakes: R`صوت أو فيديو من غير cleanup (قسم ٢). تعتمد على effect جوه حاجة متخبية من الأول (قسم ٢). متحطش [[<Suspense>]] جوه الـ [[<Activity>]] (قسم ٣). تخبّي كل حاجة وتنسى إنها لسه بتترسم (قسم ٤). [[mode="Hidden"]] بحرف كبير: بتظهر، ومن غير رسالة.`
+          },
+          teach: R`## المشكلة: رحت أشوف الطابور، ورجعت لقيت الملحوظة فاضية
+
+نفس الـ component مرتين: مرة بشرط، ومرة بـ [[<Activity>]]. اكتب في الاتنين، وروح «الطابور»، وارجع:
+
+~~~react 220 App.jsx
+import { Activity, useEffect, useState } from 'react'
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+
+  useEffect(() => {
+    console.log(name + ': الـ effect اشتغل')
+    return () => console.log(name + ': الـ effect اتنضّف')
+  }, [name])
+
+  return <p><label>{name} <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button onClick={() => setTab('queue')}>الطابور</button>
+      {tab === 'note' && <Note name="بشرط" />}
+      <Activity mode={tab === 'note' ? 'visible' : 'hidden'}>
+        <Note name="بـ Activity" />
+      </Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+~~~
+
+الأول رجع فاضي، والتاني زي ما سبته. وفي الـ Console الاتنين **زي بعض**: effect بيتنضّف مع الخروج، وبيشتغل مع الرجوع.
+
+---
+
+## ١. [[<Activity>]]: مخبّي، مش متشال
+
+### [[mode]]
+
+[[visible]] أو [[hidden]]. من غيرها: [[visible]].
+
+### [[children]]
+
+أي JSX. وهو متخبي بيبقى [[display: none]]: مش باين، ومش بيتوصل له بـ Tab، ولا بيتقري.
+
+### الـ state بتفضل
+
+كل [[useState]] و [[useRef]] جواه، والأولاد كمان. من غير ما ترفع حاجة للأب.
+
+### والـ DOM نفسه بيفضل
+
+حاجات عمرها ما كانت في state: كلام [[<textarea>]] عادية، ومكان الـ scroll، و [[<details>]] مفتوحة. جرّبناهم التلاتة ورجعوا زي ما كانوا. ولو رفعت الـ state للأب، دول كانوا هيروحوا.
+
+---
+
+## ٢. اللي بيقف، واللي لأ
+
+### effects المتخبي بتقف
+
+الاشتراك بيتقفل، والـ timer بيقف. يعني تاب «مباشر» مش هيفضل يسأل السيرفر ومحدش شايفه. بشرط واحد: إن الـ effect عنده cleanup صح.
+
+وده بيفاجئ لو الجزء **متخبي من الأول**: الـ effects متشتغلش خالص لحد أول ظهور. فلو عدّاد «٣ رسايل جديدة» جاي من effect جوه التاب، العدّاد هيفضل فاضي. الحاجة اللي الصفحة محتاجاها دايمًا مكانها برّه الـ [[<Activity>]].
+
+### الـ DOM بيكمّل: صوت من تاب مش باين
+
+شغّل الاتنين، وبعدها دوس «الطابور»:
+
+~~~react 270 App.jsx
+import { Activity, useLayoutEffect, useRef, useState } from 'react'
+import { beep, SoundState } from './sound'
+
+function Voice() {
+  return <audio controls loop src={beep} />
+}
+
+function QuietVoice() {
+  const audioRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const audio = audioRef.current
+    return () => audio.pause()
+  }, [])
+
+  return <audio ref={audioRef} controls loop src={beep} />
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button onClick={() => setTab('voice')}>الرسالة الصوتية</button>{' '}
+      <button onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}>
+        <p>من غير cleanup <Voice /></p>
+        <p>بـ cleanup <QuietVoice /></p>
+      </Activity>
+      <SoundState />
+    </main>
+  )
+}
+//// sound.jsx helper
+import { useEffect, useState } from 'react'
+
+const rate = 8000, seconds = 20, bytes = new Uint8Array(44 + rate * seconds), view = new DataView(bytes.buffer)
+const put = (at, text) => [...text].forEach((c, i) => { bytes[at + i] = c.charCodeAt(0) })
+put(0, 'RIFF'); view.setUint32(4, 36 + rate * seconds, true); put(8, 'WAVEfmt '); view.setUint32(16, 16, true)
+view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true); view.setUint32(28, rate, true)
+view.setUint16(32, 1, true); view.setUint16(34, 8, true); put(36, 'data'); view.setUint32(40, rate * seconds, true)
+for (let i = 0; i < rate * seconds; i++) bytes[44 + i] = 128 + (i % rate < 1600 ? 20 * Math.sin(i / 3) : 0)
+export const beep = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+
+export function SoundState() {
+  const [text, setText] = useState('')
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const all = [...document.querySelectorAll('audio')]
+      setText(all.map(a => (a.paused ? 'واقف' : 'شغال') + ' عند ' + a.currentTime.toFixed(0) + 's').join('، '))
+    }, 250)
+    return () => clearInterval(id)
+  }, [])
+
+  return <p>الأول والتاني: {text}</p>
+}
+~~~
+
+الأول بيكمّل ومحدش شايفه. مع [[&&]] المشكلة دي مكانتش موجودة: العنصر اتشال، والصوت معاه. هنا العنصر لسه في الصفحة، فأي حاجة **الـ DOM** هو اللي بيعملها بتكمّل: [[<audio>]] و [[<video>]] و [[<iframe>]].
+
+الحل cleanup بـ [[pause()]]. و [[useLayoutEffect]] لأنه مربوط بالإخفاء نفسه: بيتنضّف في نفس اللحظة اللي الجزء اختفى فيها. ولما ترجع، الصوت واقف في مكانه، مش من الأول.
+
+---
+
+## ٣. جهّز التاب اللي جاي
+
+المتخبي بيترسم فعلًا، بأولوية أقل. فلو جواه [[use]] أو [[lazy]]، الطلب بيخرج قبل ما حد يدوس. البيانات بتاخد 1.2 ثانية. استنى ثانيتين، ودوس كل زرار:
+
+~~~react 190 App.jsx
+import { Activity, Suspense, use, useEffect, useState } from 'react'
+import { getVisits } from './api'
+import { press, shown } from './clock'
+
+function Visits({ name }) {
+  const visits = use(getVisits(name))
+  useEffect(() => shown(name), [name])
+  return <p>{name}: {visits} كشف</p>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('')
+
+  function open(name) {
+    press()
+    setTab(name)
+  }
+
+  return (
+    <main>
+      <button onClick={() => open('بشرط')}>بشرط</button>{' '}
+      <button onClick={() => open('متجهّز')}>متجهّز</button>
+      {tab === 'بشرط' && <Suspense fallback={<p>بيحمّل…</p>}><Visits name="بشرط" /></Suspense>}
+      <Activity mode={tab === 'متجهّز' ? 'visible' : 'hidden'}>
+        <Suspense fallback={<p>بيحمّل…</p>}><Visits name="متجهّز" /></Suspense>
+      </Activity>
+    </main>
+  )
+}
+//// api.js helper
+const cache = new Map()
+
+export function getVisits(name) {
+  if (!cache.has(name)) {
+    console.log('طلب ' + name)
+    cache.set(name, new Promise(done => setTimeout(() => done(412), 1200)))
+  }
+  return cache.get(name)
+}
+//// clock.js helper
+let start = 0
+
+export function press() {
+  start = performance.now()
+}
+
+export function shown(name) {
+  console.log(name + ' ظهر بعد ' + Math.round(performance.now() - start) + 'ms')
+}
+~~~
+
+~~~text الـ Console
+طلب متجهّز
+متجهّز ظهر بعد 2ms
+طلب بشرط
+بشرط ظهر بعد 1205ms
+~~~
+
+«طلب متجهّز» خرج مع فتح الصفحة، قبل أي دوسة.
+
+- **[[fetch]] في [[useEffect]] مش هيتجهّز:** effects المتخبي مبتشتغلش.
+- **[[<Suspense>]] جوه الـ [[<Activity>]]، مش برّه بس.** لو دوست قبل ما البيانات توصل، الأقرب هو اللي بيظهر بديله. من غيرها جرّبناها، والتابات والعنوان اختفوا كلهم.
+
+---
+
+## ٤. التمن: المتخبي لسه بيترسم
+
+كل حرف بيغيّر prop بيرسم المتخبي كمان. قسنا كتابة ٦ حروف، وجنب الخانة ٤٠٠٠ صف متخبيين، والـ CPU مبطّأ ٤ مرات:
+
+| | [[&&]] | [[<Activity>]] | CSS [[hidden]] |
+|---|---|---|---|
+| الـ state وكلام الخانات | بيروح | بيفضل | بيفضل |
+| الـ effects | بتتنضّف | بتتنضّف | **شغالة** |
+| الصوت والفيديو | بيقف | **شغال** | **شغال** |
+| بيترسم وهو مش باين | لأ | آه، بعد الظاهر | آه، **مع** الظاهر |
+| رد الخانة على الحرف | 16–48ms | 16–24ms | 56–120ms |
+| عناصر في الصفحة | 10 | 4011 | 4012 |
+
+[[<Activity>]] مبتعطلش اللي قدامك، بس الذاكرة محجوزة والـ CPU بيشتغل. ٣ تابات؟ تمام. ٥٠ صفحة اتفتحت النهارده؟ خلّي آخر كام واحدة، والباقي [[&&]].
+
+---
+
+## الخلاصة
+
+- هترجع له، وعايز تلاقيه زي ما سبته؟ [[<Activity>]]. مش هترجع؟ [[&&]].
+- الـ effects بتقف لوحدها. الصوت والفيديو عليك.
+- [[<Suspense>]] جوه كل [[<Activity>]].
+- متخبي مش يعني ببلاش.
+
+---
+
+## للرجوع: حالات خاصة
+
+### كلام من غير عنصر
+
+[[display]] بتتحط على عنصر. component بيرجّع كلام بس، وهو متخبي، مبيكتبش حاجة في الصفحة. ولو كلام وجنبه [[<b>]]، الـ [[<b>]] بس هو اللي هتلاقيه. الـ state بتفضل، والكلام بيظهر مع [[visible]].
+
+### [[<dialog>]] والـ portal
+
+الـ portal اللي جواه بيستخبى معاه. أما [[<dialog>]] مفتوحة بـ [[showModal()]]، فلقيناها بتفضل مفتوحة وهي مش باينة: الصفحة كلها مبتردش على الماوس لحد ما المستخدم يدوس Esc. اقفلها في نفس الـ cleanup: [[return () => dialog.close()]].
+
+### [[ref]] على Fragment
+
+لو متخبي، الـ listeners بتاعته بتقف وترجع. والاستثناء اللي لقيناه لو متخبي من أول رسمة مكتوب في درس «ref».
+
+### مع [[<ViewTransition>]]
+
+لو الظهور حصل جوه [[startTransition]]، حركة الدخول بتشتغل، والإخفاء بيشغّل حركة الخروج (من الوثائق). درس «ViewTransition».
+
+### الاختبار بيلاقي المتخبي
+
+شغّلناها بـ Testing Library: [[getByText]] و [[getByLabelText]] بيلاقوا عناصر التاب المتخبي، و [[getByRole]] لأ. فاسأل عن اللي المستخدم شايفه: [[getByRole]]، أو [[expect(el).not.toBeVisible()]].
+
+### [[StrictMode]] بيمسك الـ cleanup الناقص
+
+في التطوير بيشغّل كل effect مرتين مع الظهور: اشتغل، اتنضّف، اشتغل. effect بيبوظ من ده هيبوظ مع الإخفاء والظهور.`,
+          lines: [
+            R`[[Activity]] للإخفاء، و [[Suspense]] لكل تاب`,
+            R`تاب فيها خانة كتابة`,
+            R`تاب بيانات بتيجي من السيرفر`,
+            R`قايمة التابات في مكان واحد`,
+            R`[[Panel]] بحرف كبير عشان تتكتب كـ component`,
+            R`دي هتتجهّز وهي لسه مش باينة`,
+            R`آخر القايمة بتاعة التابات`,
+            R`صفحة المريض كلها بالتابات`,
+            R`رقم التاب المفتوح، والباقي متخبي`,
+            R`الشكل: زراير، وبعدها التابات كلها`,
+            R`العنصر اللي حوالين الكل`,
+            R`زرار لكل تاب، برّه الـ [[Activity]]`,
+            R`[[aria-pressed]] بتقول أنهي تاب مفتوح`,
+            R`آخر الزراير بتاعة التابات`,
+            R`كل التابات موجودة، مش المفتوح بس`,
+            R`واحد ظاهر، والباقي متخبي بحالته`,
+            R`عنصر واحد باسم التاب`,
+            R`بديل التاب ده بس`,
+            R`محتوى التاب بالـ state بتاعته`,
+            R`آخر الجزء اللي بيستنى بياناته`,
+            R`آخر عنصر التاب اللي جوه`,
+            R`آخر [[Activity]] بتاعة التاب ده`,
+            R`آخر اللفّة على كل التابات`,
+            R`آخر العنصر اللي حوالين الكل`,
+            R`آخر الـ JSX`,
+            R`آخر الـ component [[PatientTabs]]`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**[[&&]] ولا [[<Activity>]] ولا CSS؟** اختار لكل واحدة، وقول السبب في جملة (من قسم ٤ والخلاصة):
+
+1. نافذة «متأكد عايز تلغي الحجز؟».
+2. تاب «الملحوظة»، والدكتور بيروح لتاب «التحاليل» ويرجع كل دقيقة.
+3. خريطة كبيرة في آخر الصفحة، بتتفتح مرة في اليوم.
+4. سطر مساعدة صغير بيظهر تحت الخانة على الشاشات الكبيرة بس.`,
+              done: R`اختيار وسبب لكل واحدة من الأربعة.`,
+              sol: R`1. **[[&&]].** لازم تبدأ من جديد كل مرة، ومفيش حاجة تتحفظ.
+2. **[[<Activity>]].** بيرجع كتير، وفيه كلام نصه مكتوب.
+3. **[[&&]]**، ومعاها [[lazy]] من الدرس الأول. الذاكرة هتفضل محجوزة طول اليوم عشان مرة.
+4. **CSS**، بـ media query. ده شكل بس: مفيش effect ولا state، ومش محتاج React يعرف.
+
+**الغلطة الشائعة:** [[<Activity>]] لكل حاجة بتتقفل. اسأل: هو راجع لها، وعايز يلاقي إيه؟` },
+            { lvl: "تطبيق", t: R`**التشخيص بيضيع:** الدكتور بيكتب، ويبص على الطابور، ويرجع يلاقي الخانتين فاضيين. صلّحها من غير ما ترفع state لـ [[App]]. وتاب «الطابور» بيسأل السيرفر كل ثانية: لازم يفضل ساكت وهو مش باين. (من قسم ١ و ٢)`,
+              done: R`الخانتين زي ما سبتهم. و«سؤال السيرفر» بيظهر والطابور مفتوح بس.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      {tab === 'note' && <Note />}
+      {tab === 'queue' && <Queue />}
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}`,
+                checks: [
+                  { say: R`الخانتين فاضلين بعد الروحة والرجعة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('سؤال')).length, input = () => $$('main input').find(x => x.checkVisibility()), area = () => $$('main textarea').find(x => x.checkVisibility()); await type(input(), 'ضغط عالي'); area().value = 'يرجع بعد أسبوع'; await click(btn('الطابور')); if (input() || area()) return false; await click(btn('الملحوظة')); return input()?.value === 'ضغط عالي' && area()?.value === 'يرجع بعد أسبوع'` },
+                  { say: R`الطابور ساكت لحد ما يتفتح`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('سؤال')).length, input = () => $$('main input').find(x => x.checkVisibility()), area = () => $$('main textarea').find(x => x.checkVisibility()); await remount(); await pass(3500); if (asked() !== 0) return false; await click(btn('الطابور')); await pass(2100); return asked() === 2 && has('منتظرين: 10') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وساكت تاني لما تسيبه، ومكمّل لما ترجع`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('سؤال')).length, input = () => $$('main input').find(x => x.checkVisibility()), area = () => $$('main textarea').find(x => x.checkVisibility()); await remount(); await click(btn('الطابور')); await pass(2100); await click(btn('الملحوظة')); await pass(3000); if (asked() !== 2) return false; await click(btn('الطابور')); await pass(1100); return asked() === 3 && has('منتظرين: 9') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "CSS hidden: الطابور بيسأل السيرفر وهو مش باين", code: R`import { Activity, useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <div hidden={tab !== 'note'}><Note /></div>
+      <div hidden={tab !== 'queue'}><Queue /></div>
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}` },
+                  { why: "الـ state مرفوعة: كلام الـ textarea ضاع", code: R`import { Activity, useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note({ text, setText }) {
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [text, setText] = useState('')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      {tab === 'note' && <Note text={text} setText={setText} />}
+      <Activity mode={tab === 'queue' ? 'visible' : 'hidden'}><Queue /></Activity>
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}` },
+                  { why: "Activity جوه الشرط: بتتشال معاه", code: R`import { Activity, useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      {tab === 'note' && <Activity mode="visible"><Note /></Activity>}
+      <Activity mode={tab === 'queue' ? 'visible' : 'hidden'}><Queue /></Activity>
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}` },
+                  { why: "الحروف الكبيرة: الاتنين ظاهرين", code: R`import { Activity, useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'note' ? 'Visible' : 'Hidden'}><Note /></Activity>
+      <Activity mode={tab === 'queue' ? 'visible' : 'hidden'}><Queue /></Activity>
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}` }
+                ],
+                also: [R`import { Activity, useEffect, useState } from 'react'
+import { askQueue, asks } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(() => 12 - asks())
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'note' ? 'visible' : 'hidden'}><Note /></Activity>
+      {tab === 'queue' && <Queue first={12} />}
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export const asks = () => 12 - waiting
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}`,
+                  R`import { Activity, useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      {[['note', Note], ['queue', Queue]].map(([id, Panel]) => (
+        <Activity key={id} mode={tab === id ? 'visible' : 'hidden'}><Panel /></Activity>
+      ))}
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { Activity, useEffect, useState } from 'react'
+import { askQueue } from './api'
+
+function Note() {
+  const [text, setText] = useState('')
+  return (
+    <section>
+      <p><label>التشخيص <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+      <p><label>ملاحظات <textarea rows="2" /></label></p>
+    </section>
+  )
+}
+
+function Queue() {
+  const [waiting, setWaiting] = useState(12)
+
+  useEffect(() => {
+    const id = setInterval(() => setWaiting(askQueue()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <section><p>منتظرين: {waiting}</p></section>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('note')}>الملحوظة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'note' ? 'visible' : 'hidden'}><Note /></Activity>
+      <Activity mode={tab === 'queue' ? 'visible' : 'hidden'}><Queue /></Activity>
+    </main>
+  )
+}
+//// api.js
+let waiting = 12
+
+export function askQueue() {
+  waiting -= 1
+  console.log('سؤال السيرفر')
+  return waiting
+}
+~~~
+
+- [[<Activity>]] لكل تاب. الـ [[textarea]] مفيهاش state أصلًا، ورجعت بكلامها لأن الـ DOM نفسه فاضل.
+- الـ [[setInterval]] كان عنده cleanup من الأول، فـ [[<Activity>]] وقّفته من غير ما تلمسه.
+- [[<div hidden>]] بيحفظ الكلام برضه، بس «سؤال السيرفر» بيفضل شغال في الخلفية.` },
+            { lvl: "تطبيق", t: R`**صوت من تاب مقفول:** شغّل رسالة سلمى، وروح للطابور: «الصوت وقف» مبتظهرش. خلّيه يقف مع الإخفاء، والزرار يرجع «شغّل»، ومن غير ما يشتغل لوحده لما ترجع. [[player.js]] جاهز ومتلمسهوش. (من قسم ٢)`,
+              done: R`شغّل، وروح للطابور: «الصوت وقف». وارجع: الزرار «شغّل».`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { Activity, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}`,
+                checks: [
+                  { say: R`روحت للطابور: الصوت وقف`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const { player } = exports('player'); await click(btn('شغّل')); if (!player.isOn) return false; await click(btn('الطابور')); return await until(() => !player.isOn && has('12 مريض'))` },
+                  { say: R`رجعت: الزرار «شغّل»، والصوت ساكت`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const { player } = exports('player'); await click(btn('شغّل')); await click(btn('الطابور')); await click(btn('الرسالة')); return !!btn('شغّل') && !btn('وقّف') && !player.isOn` },
+                  { say: R`ودوسة بعد الرجوع بتشغّله على طول`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const { player } = exports('player'); await click(btn('شغّل')); await click(btn('الطابور')); await click(btn('الرسالة')); if (!btn('شغّل')) return false; await click(btn('شغّل')); if (!player.isOn || !btn('وقّف')) return false; await click(btn('وقّف')); return !player.isOn && !!btn('شغّل')` },
+                  { say: R`ولو الجزء اتشال خالص، برضه يقف`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const { player } = exports('player'); await click(btn('شغّل')); if (!player.isOn) return false; await unmount(); return !player.isOn` }
+                ],
+                bad: [
+                  { why: "pause من غير ما الزرار يعرف", code: R`import { Activity, useLayoutEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useLayoutEffect(() => {
+    return () => {
+      player.pause()
+    }
+  }, [])
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}` },
+                  { why: "cleanup جواه play: بيشتغل وانت راجع", code: R`import { Activity, useLayoutEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useLayoutEffect(() => {
+    if (isPlaying) player.play()
+    return () => {
+      player.pause()
+    }
+  }, [isPlaying])
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}` },
+                  { why: "الوقف في زرار «الطابور» بس: لو الجزء اتشال بيكمّل", code: R`import { Activity, useLayoutEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => { player.pause(); setTab('queue') }}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice key={tab} /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}` },
+                  { why: "الـ effect من غير cleanup: الـ pause وقت الظهور", code: R`import { Activity, useLayoutEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useLayoutEffect(() => {
+    player.pause()
+    setIsPlaying(false)
+  }, [])
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}` }
+                ],
+                also: [R`import { Activity, useEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      player.pause()
+      setIsPlaying(false)
+    }
+  }, [])
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}`,
+                  R`import { Activity, useEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useEffect(() => {
+    if (!isPlaying) return
+    player.play()
+    return () => {
+      player.pause()
+      setIsPlaying(false)
+    }
+  }, [isPlaying])
+
+  function toggle() {
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}`,
+                  R`import { Activity, useLayoutEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useLayoutEffect(() => {
+    return () => {
+      player.pause()
+      setIsPlaying(false)
+    }
+  }, [])
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      {tab === 'voice' && <Voice />}
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { Activity, useLayoutEffect, useState } from 'react'
+import { player } from './player'
+
+function Voice() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useLayoutEffect(() => {
+    return () => {
+      player.pause()
+      setIsPlaying(false)
+    }
+  }, [])
+
+  function toggle() {
+    if (isPlaying) player.pause()
+    else player.play()
+    setIsPlaying(!isPlaying)
+  }
+
+  return (
+    <section>
+      <p>رسالة من سلمى حسن</p>
+      <button type="button" onClick={toggle}>{isPlaying ? 'وقّف' : 'شغّل'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState('voice')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('voice')}>الرسالة</button>{' '}
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>
+      <Activity mode={tab === 'voice' ? 'visible' : 'hidden'}><Voice /></Activity>
+      {tab === 'queue' && <p>12 مريض</p>}
+    </main>
+  )
+}
+//// player.js
+// مشغّل صوت برّه React. بيكمّل لحد ما حد ينادي pause
+export const player = {
+  isOn: false,
+  play() {
+    this.isOn = true
+    console.log('الصوت شغال')
+  },
+  pause() {
+    if (this.isOn) console.log('الصوت وقف')
+    this.isOn = false
+  },
+}
+~~~
+
+- الـ cleanup هو المكان الوحيد اللي بيشتغل مع الإخفاء **ومع** الشيل. مسكت الحالتين بسطر.
+- [[setIsPlaying(false)]] معاه: الـ state محفوظة، فمن غيرها الزرار هيرجع «وقّف» والصوت ساكت.
+- [[useEffect]] تعدّي هنا. مع [[<audio>]] حقيقي [[useLayoutEffect]] أدق: بيقف في نفس لحظة الإخفاء.
+- الوقف في [[onClick]] بتاع «الطابور» بيصلّح الطريق ده بس. بكرة فيه لينك تالت، والصوت يرجع.` },
+            { lvl: "تطبيق", t: R`**جهّز «الكشوفات»:** أول دوسة على التاب بتمسح الصفحة كلها بـ «بيحمّل…». خلّي البيانات تتطلب من ورا وهو على «البيانات»، وتظهر في لحظة الدوسة. ولو داس قبل ما توصل: التابات تفضل، و«بيحمّل الكشوفات…» مكان المحتوى بس. (من قسم ٣)`,
+              done: R`استنى ثانية ودوس: على طول. ودوس بسرعة: التابات مكانها.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function Root() {
+  return <Suspense fallback={<p>بيحمّل…</p>}><App /></Suspense>
+}
+
+function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      {tab === 'visits' && <Visits />}
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}`,
+                checks: [
+                  { say: R`الطلب خرج من غير دوسة، ومفيش كشوفات باينة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('طلب')).length, seen = () => $$('body p, body li').filter(x => x.checkVisibility()).map(x => x.seen).join(' | '), tab = t => $$('button').find(b => b.checkVisibility() && b.seen.includes(t)); await remount(); await pass(900); return asked() >= 1 && seen().includes('34 سنة') && !seen().includes('متابعة') && !seen().includes('بيحمّل') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الدوسة بعد ما وصلت: ظهرت في لحظتها`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('طلب')).length, seen = () => $$('body p, body li').filter(x => x.checkVisibility()).map(x => x.seen).join(' | '), tab = t => $$('button').find(b => b.checkVisibility() && b.seen.includes(t)); await remount(); await pass(900); if (!tab('الكشوفات')) return false; await click(tab('الكشوفات')); return seen().includes('متابعة') && !seen().includes('بيحمّل') && !seen().includes('34 سنة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`دوسة بدري: التابات مكانها، والبديل مكان المحتوى`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('طلب')).length, seen = () => $$('body p, body li').filter(x => x.checkVisibility()).map(x => x.seen).join(' | '), tab = t => $$('button').find(b => b.checkVisibility() && b.seen.includes(t)); await remount(); await pass(200); if (!tab('الكشوفات')) return false; await click(tab('الكشوفات')); if (!seen().includes('بيحمّل الكشوفات') || !tab('البيانات') || !tab('الكشوفات')) return false; await pass(700); return await until(() => seen().includes('تحليل') && !seen().includes('بيحمّل')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`رجعت للبيانات وللكشوفات: طلب واحد`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('طلب')).length, seen = () => $$('body p, body li').filter(x => x.checkVisibility()).map(x => x.seen).join(' | '), tab = t => $$('button').find(b => b.checkVisibility() && b.seen.includes(t)); await remount(); const n = asked(); await pass(900); if (!tab('الكشوفات')) return false; await click(tab('الكشوفات')); if (!tab('البيانات')) return false; await click(tab('البيانات')); if (!seen().includes('34 سنة') || seen().includes('متابعة')) return false; await click(tab('الكشوفات')); return seen().includes('متابعة') && asked() === n } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "Suspense برّه بس: الدوسة البدري بتمسح التابات", code: R`import { Activity, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function Root() {
+  return <Suspense fallback={<p>بيحمّل الكشوفات…</p>}><App /></Suspense>
+}
+
+function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      <Activity mode={tab === 'visits' ? 'visible' : 'hidden'}>
+        <Visits />
+      </Activity>
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}` },
+                  { why: "الطلب في effect جوه المتخبي: مبيخرجش", code: R`import { Activity, useEffect, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const [visits, setVisits] = useState([])
+  useEffect(() => { getVisits().then(setVisits) }, [])
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      <Activity mode={tab === 'visits' ? 'visible' : 'hidden'}>
+        <Visits />
+      </Activity>
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}` },
+                  { why: "Suspense من غير Activity: بيبدأ مع الدوسة", code: R`import { Activity, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      {tab === 'visits' && <Suspense fallback={<p>بيحمّل الكشوفات…</p>}><Visits /></Suspense>}
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}` },
+                  { why: "Suspense حوالين Activity: البديل بان من غير دوسة أو البيانات اختفت", code: R`import { Activity, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      <Activity mode="visible">
+        <Suspense fallback={<p>بيحمّل الكشوفات…</p>}>
+          {tab === 'visits' ? <Visits /> : null}
+        </Suspense>
+      </Activity>
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}` }
+                ],
+                also: [R`import { Activity, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      <Activity mode={tab === 'info' ? 'visible' : 'hidden'}><p>سلمى حسن، 34 سنة</p></Activity>
+      <Activity mode={tab === 'visits' ? 'visible' : 'hidden'}>
+        <Suspense fallback={<p>بيحمّل الكشوفات…</p>}>
+          <Visits />
+        </Suspense>
+      </Activity>
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}`,
+                  R`import { Activity, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      <Suspense fallback={<p>بيحمّل الكشوفات…</p>}>
+        <Activity mode={tab === 'visits' ? 'visible' : 'hidden'}>
+          <Visits />
+        </Activity>
+      </Suspense>
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { Activity, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      <Activity mode={tab === 'visits' ? 'visible' : 'hidden'}>
+        <Suspense fallback={<p>بيحمّل الكشوفات…</p>}>
+          <Visits />
+        </Suspense>
+      </Activity>
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}
+~~~
+
+- المتخبي بيترسم بعد الظاهر، و [[use]] جواه بتبدأ الطلب. مفيش [[onPointerEnter]] ولا كود زيادة.
+- [[<Suspense>]] قريب من [[<Visits />]]: الدوسة البدري بتأثر على مكانه بس. لو أقرب واحدة حوالين التطبيق، التابات بتختفي مع الدوسة.
+- **الغلطة الشائعة:** تسيب الطلب في [[useEffect]]. effects المتخبي مبتشتغلش، فالتجهيز مبيحصلش، ومفيش أي رسالة.
+- مش كل تاب تستاهل: ده طلب بيخرج لكل واحد فتح الصفحة، حتى اللي مش هيدوس.` },
+            { lvl: "تحدي", t: R`**العدّاد على صفر:** فيه رسالتين، والزرار بيقول «الرسايل (0)» لحد ما تفتح التاب. ورسالة جديدة والتاب مقفول مبتغيّرش الرقم. صلّحها، و[[<Activity>]] تفضل زي ما هي. وسطر «الرسايل اتفتحت» في الـ Console مينفعش يظهر غير لما التاب يتفتح فعلًا. (من قسم ٢)`,
+              done: R`الزرار «الرسايل (2)» من أول لحظة، وبعد ٣ ثواني (3)، من غير ما تفتح.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ onCount }) {
+  const [messages, setMessages] = useState(getMessages)
+
+  useEffect(() => listen(() => setMessages(getMessages())), [])
+  useEffect(() => onCount(messages.length), [messages, onCount])
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [count, setCount] = useState(0)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({count})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages onCount={setCount} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)`,
+                checks: [
+                  { say: R`العدّاد صح والتاب لسه متفتحش`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const badge = () => btn('الرسايل')?.seen.replace(/[^0-9]/g, ''), receive = t => flush(() => exports('messages').receive(t)), opened = () => logs().filter(l => l.includes('اتفتحت')).length; return badge() === '2' && opened() === 0` },
+                  { say: R`رسالة جديدة والتاب مقفول: العدّاد زاد`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const badge = () => btn('الرسايل')?.seen.replace(/[^0-9]/g, ''), receive = t => flush(() => exports('messages').receive(t)), opened = () => logs().filter(l => l.includes('اتفتحت')).length; await receive('نادر: شكرًا'); return badge() === '3' && opened() === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`التاب اتفتح: كل الرسايل موجودة، والسطر اتكتب`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const badge = () => btn('الرسايل')?.seen.replace(/[^0-9]/g, ''), receive = t => flush(() => exports('messages').receive(t)), opened = () => logs().filter(l => l.includes('اتفتحت')).length; await receive('نادر: شكرًا'); if (opened()) return false; await click(btn('الرسايل')); return has('سلمى: ممكن', 'كريم: وصلت', 'نادر: شكرًا') && opened() >= 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`رجعت للطابور: الرسايل الجديدة لسه بتتعد، ومن غير «اتفتحت»`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const badge = () => btn('الرسايل')?.seen.replace(/[^0-9]/g, ''), receive = t => flush(() => exports('messages').receive(t)), opened = () => logs().filter(l => l.includes('اتفتحت')).length; await click(btn('الرسايل')); await click(btn('الطابور')); const n = opened(); await receive('أ'); await receive('ب'); return badge() === '4' && opened() === n && !has('سلمى: ممكن') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "رقم مكتوب بالإيد كبداية: الجديدة مبتتعدش", code: R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [messages] = useState(getMessages)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages messages={messages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)` },
+                  { why: "CSS بدل Activity: «اتفتحت» بتتكتب من غير ما حد يفتح", code: R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [messages, setMessages] = useState(getMessages)
+
+  useEffect(() => listen(() => setMessages(getMessages())), [])
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <div hidden={tab !== 'messages'}>
+        <Messages messages={messages} />
+      </div>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)` },
+                  { why: "الاشتراك لسه جوه المتخبي", code: R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages, setMessages }) {
+  useEffect(() => listen(() => setMessages(getMessages())), [setMessages])
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [messages, setMessages] = useState(getMessages)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages messages={messages} setMessages={setMessages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)` },
+                  { why: "التاب ظاهر من ورا الستارة بـ mode ثابت", code: R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [messages, setMessages] = useState(getMessages)
+
+  useEffect(() => listen(() => setMessages(getMessages())), [])
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode="visible">
+        <Messages messages={messages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)` }
+                ],
+                also: [R`import { Activity, useEffect, useState, useSyncExternalStore } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const messages = useSyncExternalStore(listen, getMessages)
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages messages={messages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)`,
+                  R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function useMessages() {
+  const [messages, setMessages] = useState(getMessages)
+  useEffect(() => listen(() => setMessages(getMessages())), [])
+  return messages
+}
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const messages = useMessages()
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages messages={messages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)`,
+                  R`import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [messages, setMessages] = useState(getMessages)
+
+  useEffect(() => listen(() => setMessages(getMessages())), [])
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      <Activity mode={tab === 'queue' ? 'visible' : 'hidden'}><p>12 مريض</p></Activity>
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages messages={messages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { Activity, useEffect, useState } from 'react'
+import { getMessages, listen } from './messages'
+
+function Messages({ messages }) {
+  useEffect(() => {
+    console.log('الرسايل اتفتحت')
+  }, [])
+
+  return <ul>{messages.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [tab, setTab] = useState('queue')
+  const [messages, setMessages] = useState(getMessages)
+
+  useEffect(() => listen(() => setMessages(getMessages())), [])
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('queue')}>الطابور</button>{' '}
+      <button type="button" onClick={() => setTab('messages')}>الرسايل ({messages.length})</button>
+      {tab === 'queue' && <p>12 مريض</p>}
+      <Activity mode={tab === 'messages' ? 'visible' : 'hidden'}>
+        <Messages messages={messages} />
+      </Activity>
+    </main>
+  )
+}
+//// messages.js
+let messages = ['سلمى: ممكن أأجل؟', 'كريم: وصلت']
+const listeners = new Set()
+
+export const getMessages = () => messages
+
+// بينادي الدالة مع كل رسالة جديدة، وبيرجّع دالة توقف
+export function listen(callback) {
+  listeners.add(callback)
+  return () => listeners.delete(callback)
+}
+
+export function receive(text) {
+  messages = [...messages, text]
+  listeners.forEach(callback => callback())
+}
+
+setTimeout(() => receive('منى: فين المكان؟'), 3000)
+~~~
+
+- الزرار ظاهر دايمًا، فبياناته مكانها جنبه، برّه الـ [[<Activity>]]. والتاب بياخدها prop.
+- تاب متخبي من الأول effects بتاعته **مشتغلتش ولا مرة**: لا الاشتراك، ولا [[onCount]].
+- «الرسايل اتفتحت» مكانها جوه: دي حاجة عايزها تحصل مع الظهور فعلًا، و [[<Activity>]] بتظبطها لك.
+- **الهروب السهل:** [[<div hidden>]]. الرقم بيتصلّح، والسطر بيتكتب من غير ما حد يفتح التاب.` }
+          ],
+          sol: R`«بـ Activity: الـ effect اتنضّف» مش هتظهر مع الخروج، ولا «اشتغل» مع الرجوع. الـ CSS خبّى الشكل بس، و React مش عارفة. لو الـ effect ده كان بيسأل السيرفر كل ٥ ثواني، هيفضل يسأل.`,
+          ref: [
+            { t: "react.dev: Activity", url: "https://react.dev/reference/react/Activity" },
+            { t: "MDN: HTMLMediaElement.pause()", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/pause" }
+          ]
         }
       ]
     }
