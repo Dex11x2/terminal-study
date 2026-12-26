@@ -21,15 +21,17 @@
    Every line has an mp3 (the owner's recordings), named by deHash below;
    tools/de/de.js uses the same function. Offline or in the single file, a missing file falls back to the hosted site (langUrls), then to the browser's own German voice. */
 const DE_PAGES = 'https://learnup.cloud/';
-/* A language whose recordings are not in git (audio/<code>.txt lists them, tools/lang/audio.js): its clips are on the courses hosting only.
-   There they are beside the page; anywhere else the site opens (learnup.cloud, the app installed from it, the single file) they are fetched
-   from the hosting, which allows it (.htaccess). A local copy of the site looks in its own folder first. German is in git, so it isn't here. */
-const LANG_HOST = {en: 'https://courses.learnup.cloud/'};
+/* The recordings are not in git (audio/<code>.txt lists them, tools/lang/audio.js): they are on the courses hosting. There they are beside
+   the page; anywhere else the site opens (learnup.cloud, the app installed from it, the single file) they are fetched from the hosting,
+   which allows it (.htaccess). A local copy of the site looks in its own folder first.
+   German's clips from before 26 Dec 2026 are also in git, so learnup.cloud has them too: the second chance when the hosting doesn't answer. */
+const LANG_HOST = {de: 'https://courses.learnup.cloud/', en: 'https://courses.learnup.cloud/'};
 function langUrls(file, code){
-  const host = LANG_HOST[code], web = location.protocol !== 'file:';
-  if (!host) return web ? [file, DE_PAGES+file] : [DE_PAGES+file];
-  if (web && location.origin+'/' === host) return [file];
-  return web && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? [file, host+file] : [host+file];
+  const host = LANG_HOST[code], here = location.origin+'/' === host;
+  const urls = here || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? [file] : [];
+  if (!here) urls.push(host+file);
+  if (code === 'de') urls.push(DE_PAGES+file);
+  return urls;
 }
 /* one entry per language tab. code: the lang attribute, the audio folder (audio/<code>/) and the key of its rules in LANGS below;
    name/by: «the language» and «in the language» in the page's own sentences; q: the search box's example. */
@@ -444,19 +446,20 @@ function deBlob(url, wait){
   }
   return deBlobs.get(url);
 }
-/* the hosting didn't answer in time: for the next half minute a line waits one second for it, not five, before the browser's own voice reads it */
+/* the hosting didn't answer in time: for the next half minute a line waits one second for it, not five, before the next address or the browser's
+   own voice reads it. Only the hosting has a limit: learnup.cloud, German's second address, gets the time it needs */
 let langLate = 0;
-const langWait = code => !LANG_HOST[code] ? 0 : Date.now() < langLate ? 1000 : 5000;
+const langWait = (url, code) => new URL(url, location.href).origin+'/' !== LANG_HOST[code] ? 0 : Date.now() < langLate ? 1000 : 5000;
 /* plays one line; resolves when it ends (so «قارن» can play the model and then the recording) */
 function deSay(de, v, slow, btn, code = langCode()){
   deStop();
   return new Promise(done => {
     const L = langOf(code), hash = deHash((v || 'm')+'|'+L.speech(de));
-    const sl = slow && typeof LANG_SLOW !== 'undefined' && LANG_SLOW[code];   // the slow clips by name, or {not: the few that have none} (tools/meta.js)
-    const hasSlow = !!sl && (sl.not ? !sl.not.has(hash) : sl.has(hash));
+    const sl = slow && typeof LANG_SLOW !== 'undefined' && LANG_SLOW[code];   // {not: the few clips that have no slow one} (tools/meta.js)
+    const hasSlow = !!sl && !sl.not.has(hash);
     const rate = slow && !hasSlow ? 0.7 : 1;
     const file = 'audio/'+code+(hasSlow ? '/slow/' : '/')+hash+'.mp3';
-    const urls = langUrls(file, code), wait = langWait(code);
+    const urls = langUrls(file, code);
     const speak = () => {
       // the last resort: the browser's own voice for the language (offline, no file). Not the course's voice, but better than silence
       if (!window.speechSynthesis) return done();
@@ -465,7 +468,7 @@ function deSay(de, v, slow, btn, code = langCode()){
       speechSynthesis.speak(u);
     };
     const tok = deTok, el = deElement();
-    const play = (src, i) => {
+    const play = (src, i, wait) => {
       if (tok !== deTok) return done();   // another line started (or stop) while this one was loading
       const a = deAudio = el;
       a.onended = () => { if (btn) btn.classList.remove('on'); done(); };
@@ -482,10 +485,11 @@ function deSay(de, v, slow, btn, code = langCode()){
     // a hosting that didn't answer in time (AbortError) isn't asked again
     const tryUrl = i => {
       if (i >= urls.length) return speak();
-      deBlob(urls[i], wait).then(src => play(src, i), e => {
+      const wait = langWait(urls[i], code);
+      deBlob(urls[i], wait).then(src => play(src, i, wait), e => {
         const late = e && e.name === 'AbortError';
         if (late && wait > 1000) langLate = Date.now() + 30000;   // only a full wait says so: a host that needs 1.2 seconds gets its five back
-        if (!late && !/^\d+$/.test(e && e.message)) return play(urls[i], i);
+        if (!late && !/^\d+$/.test(e && e.message)) return play(urls[i], i, wait);
         tok === deTok ? tryUrl(i+1) : done();
       });
     };

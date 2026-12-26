@@ -14,12 +14,12 @@ function render(DATA, SHELLS) {
       u: DATA[k].map(c => [clean(c.t), c.l, c.items.length, (c.projects || []).length]) };
     index[k] = DATA[k].flatMap(c => c.items.map(it => [it[0], it[1] || '']));
   }
-  // the clips that have a slow recording too, per language. German's are listed one by one; a language with a list (audio/<code>.txt)
-  // is recorded in both speeds, so only the clips without a slow one are named: the home page loads this file, and 9000 names are 100 KB
+  // the clips that have a slow recording too, per language. The courses are recorded in both speeds, so only the clips without a slow one are
+  // named: the home page loads this file, and 9000 names are 100 KB
   const slow = [];
   for (const code of CLIPS.codes()) {
-    const c = CLIPS.clips(code), set = a => 'new Set(' + JSON.stringify(a.sort()) + ')';
-    if (c.slow.size) slow.push(code + ': ' + (CLIPS.manifest(code) ? '{not: ' + set([...c.normal].filter(h => !c.slow.has(h))) + '}' : set([...c.slow])));
+    const c = CLIPS.clips(code);
+    if (c.slow.size) slow.push(code + ': {not: new Set(' + JSON.stringify([...c.normal].filter(h => !c.slow.has(h)).sort()) + ')}');
   }
   return {
     meta: '// اتولّد بـ tools/meta.js من ملفات التابات، متعدلوش بإيدك\nconst TAB_META = ' + JSON.stringify(meta) + ';\n' +

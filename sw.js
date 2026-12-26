@@ -5,11 +5,11 @@ const CACHE = 'terminal-v449';
 // مبيتمسحش مع تغيير CACHE. غيّر الاسم ده بس لما تغيّر نسخة PGlite (tools/vendor-pglite.js).
 // و React بتاع دروس React (vendor/react، حوالي ١.٢ ميجا) زيه: بيتحفظ مع أول معاينة، وغيّر اسمه لما تشغّل tools/vendor-react.js بنسخة جديدة.
 const VENDORS = { pglite: 'terminal-vendor-pglite-0.5.8', react: 'terminal-vendor-react-19.3.1' };
-// recordings of the languages whose audio is on the courses hosting only (LANG_HOST in js/lang.js). A clip is kept once it is heard, in a cache of
-// its own that a new version of the site doesn't empty, and it is answered from there first: a clip's name is a hash of its sentence.
-// Change this name when clips already published are recorded again. German clips stay in CACHE as before.
+// the language courses' recordings: on the courses hosting (LANG_HOST in js/lang.js), and the older German ones on learnup.cloud too. A clip is
+// kept once it is heard, in a cache of its own that a new version of the site doesn't empty, and it is answered from there first: a clip's name
+// is a hash of its sentence. Change this name when clips already published are recorded again.
 const CLIPS = 'terminal-audio-1', CLIP_HOST = 'https://courses.learnup.cloud';
-const isClip = url => /\/audio\/(?!de\/)[a-z]{2}\/(slow\/)?[0-9a-f]{8}\.mp3$/.test(url.pathname) && (url.origin === self.location.origin || url.origin === CLIP_HOST);
+const isClip = url => /\/audio\/[a-z]{2}\/(slow\/)?[0-9a-f]{8}\.mp3$/.test(url.pathname) && (url.origin === self.location.origin || url.origin === CLIP_HOST);
 // the site's own fonts (css/look.css). Only two are named in index.html (preload); the rest are reached from the CSS alone,
 // so the list is written out here, or the page would open offline in the fallback fonts. Add a file here when you add one to fonts/.
 const FONTS = ['noto-sans-arabic-arabic-wght-normal', 'source-sans-3-latin-wght-normal', 'source-sans-3-latin-ext-wght-normal',

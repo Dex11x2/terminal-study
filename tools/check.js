@@ -222,19 +222,19 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
 // language tabs: every spoken line (~~~de / ~~~en, ~~~words, ~~~dictate, ~~~speak, the sound of ~~~hear) needs its mp3: the owner's
 // recording (node tools/de/de.js export --missing --lang <code>, then split and import). LANG_DRAFT=en: a course still being written
 // on its own branch counts its missing lines in one note instead; CI never sets it, so main can't take a line without sound.
-// WAITING: lines already on the live site without a recording (2026-12-20: de.js used to skip a fence that opens right after the
-// backtick, so the German solutions were never on a recording list; the page reads them with the browser's voice). Lower the number
-// as they get recorded, delete the entry at 0, and never raise it. (25 Dec 2026: 1053 became 1061 with the owner's yes: no new lines, the
-// newer scan sees 8 old solution lines the earlier one missed.)
-const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = { de: 1061 };
-// A language other than German has no audio in git: its clips are judged by the committed list audio/<code>.txt (tools/lang/audio.js), here and
-// in GitHub Actions alike. A folder that says something else gets a warning: the list is what the hosting is promised to have.
+// WAITING: lines on the live site without a recording, read by the browser's voice. Lower the number as they get recorded, delete the entry at 0,
+// and never raise it. (26 Dec 2026: 1061 became 4: the owner recorded the German solutions, and four lines came out wrong and are read again:
+// b7df9317, 9584025d, 4af4059d, c7371eb7. Three more wait for a good slow clip only; until then their slow ▶ plays the normal one slower.)
+const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = { de: 4 };
+// New recordings don't go into git: a language's clips are judged by the committed list audio/<code>.txt (tools/lang/audio.js), here and in
+// GitHub Actions alike. A folder that says something else gets a warning: the list is what the hosting is promised to have. (German's older
+// clips are in git, so every checkout has a part of its folder: there only a clip the list doesn't know is worth a warning.)
 const CLIPS = require('./lang/audio.js'), clipsOf = {};
 const unheard = require('./de/de.js').sounded().filter(l => !CLIPS.has(clipsOf[l.code] = clipsOf[l.code] || CLIPS.clips(l.code), l.file));
 for (const code of CLIPS.codes()) {
   const d = CLIPS.drift(code);
   if (d) warn('audio/' + code + '.txt', `القايمة مش زي فولدر audio/${code}: ${d.extra.length} مقطع في الفولدر ومش في القايمة، و ${d.missing.length} في القايمة ومش في الفولدر (زي ${[...d.extra, ...d.missing].slice(0, 3).join(' و ')}). لو الفولدر هو الكامل: node tools/de/de.js manifest --lang ${code}`);
-  if (!CLIPS.TRACKED.includes(code) && !CLIPS.manifest(code)) err('audio/' + code, `مفيش قايمة مقاطع، و GitHub Actions مش هيشوف الصوت: node tools/de/de.js manifest --lang ${code}`);
+  if (!CLIPS.manifest(code)) err('audio/' + code, `مفيش قايمة مقاطع، و GitHub Actions مش هيشوف الصوت: node tools/de/de.js manifest --lang ${code}`);
 }
 const waits = code => new Set(unheard.filter(l => l.code === code).map(l => l.file)).size <= (WAITING[code] || 0);
 for (const l of unheard) {

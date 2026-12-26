@@ -15,7 +15,7 @@
 //                                       (--parts [chars]: plain text to read aloud, whole and in parts of one unit and one voice)
 //   node tools/de/de.js import <src>    imports external audio files (.mp3/.wav/.m4a/.zip) by hash or index into audio/de/
 //                                       (--manifest <export>/de-audio-all.json: the numbers come from that export, e.g. an export --missing)
-//   node tools/de/de.js manifest --lang en   writes audio/en.txt, the committed list of a language whose clips are not in git (tools/lang/audio.js)
+//   node tools/de/de.js manifest --lang en   writes audio/en.txt, the committed list of the clips on the hosting (tools/lang/audio.js)
 //   node tools/de/de.js list --lang en     the same commands for another language: its tabs, audio/en, .cache/en, en-audio-all.*
 // tools/check.js uses collect() so a line without its audio fails `npm run check`.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
@@ -32,8 +32,8 @@ if (!Object.values(LANG_INFO).some(i => i.code === CODE)) { console.error(`no ta
 const speech = langOf(CODE).speech;
 const CLIPS = require('../lang/audio.js'); // the folder, or the committed list where the folder isn't
 const onHand = CLIPS.here(CODE), recorded = l => CLIPS.has(onHand, l.file);
-// a language whose audio stays out of git: its list follows the folder
-const relist = add => { if (CLIPS.TRACKED.includes(CODE)) return; const n = CLIPS.write(CODE, add); console.log(`audio/${CODE}.txt: ${n.normal} normal and ${n.slow} slow clips (commit it; the clips go up with tools/deploy.sh audio)`); };
+// the committed list follows the folder
+const relist = (add, gone) => { const n = CLIPS.write(CODE, add, gone); console.log(`audio/${CODE}.txt: ${n.normal} normal and ${n.slow} slow clips (commit it; the clips go up with tools/deploy.sh audio)`); };
 
 function collect() {
   const lines = [];
@@ -503,7 +503,7 @@ if (require.main === module) {
     const extraSlow = fs.existsSync(slowDir) ? fs.readdirSync(slowDir).filter(f => f.endsWith('.mp3') && !used.has(f)) : [];
     for (const f of extra) { console.log(f); if (process.argv.includes('--yes')) fs.unlinkSync(path.join(AUDIO, f)); }
     for (const f of extraSlow) { console.log('slow/' + f); if (process.argv.includes('--yes')) fs.unlinkSync(path.join(slowDir, f)); }
-    if (process.argv.includes('--yes')) { const idx = readIndex(); extra.forEach(f => delete idx[f]); fs.writeFileSync(INDEX, JSON.stringify(idx, null, 1) + '\n'); }
+    if (process.argv.includes('--yes')) { const idx = readIndex(); extra.forEach(f => delete idx[f]); fs.writeFileSync(INDEX, JSON.stringify(idx, null, 1) + '\n'); relist(true, h => !used.has(h + '.mp3')); }
     console.log((extra.length + extraSlow.length) + ' unused');
   }
 }

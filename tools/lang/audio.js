@@ -1,10 +1,11 @@
-// Which clips a language has. German's are in git (audio/de). Every other language's stay out of git, on the hosting only
-// (tools/deploy.sh audio), and git keeps their list, audio/<code>.txt, so the tools answer the same with and without the folder.
+// Which clips a language has. The recordings stay out of git, on the hosting only (tools/deploy.sh audio), and git keeps their list,
+// audio/<code>.txt, so the tools answer the same with and without the folder. German's 10,448 clips from before 26 Dec 2026 are in git as
+// well and stay there (older installed copies of the site fetch them from learnup.cloud); its newer ones are on the hosting like the rest.
 //   audio/<code>.txt: one clip a line, sorted. «0001be04» = normal and slow recordings, «0001be04 normal» or «0001be04 slow» = only that one.
 //   node tools/de/de.js manifest --lang <code>   writes it from the folder (all of it must be here; import adds its clips to the list by itself)
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const TRACKED = ['de'];
+const TRACKED = ['de'];   // a part of the folder is in git: a checkout has that part and not the whole, so a clip missing from it says nothing
 const dirOf = code => path.join(ROOT, 'audio', code), listOf = code => path.join(ROOT, 'audio', code + '.txt');
 const mp3s = d => new Set(fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)) : []);
 
@@ -37,17 +38,17 @@ function drift(code) {
   const f = folder(code), m = manifest(code);
   if (!f || !m) return null;
   const minus = (a, b) => ['normal', 'slow'].flatMap(k => [...a[k]].filter(x => !b[k].has(x)).map(x => (k === 'slow' ? 'slow/' : '') + x + '.mp3'));
-  const extra = minus(f, m), missing = minus(m, f);
+  const extra = minus(f, m), missing = TRACKED.includes(code) ? [] : minus(m, f);
   return extra.length || missing.length ? { extra, missing } : null;
 }
-// add: keep what the list already has (an import into a worktree that holds only its own course's clips must not drop the others)
-function write(code, add) {
-  if (TRACKED.includes(code)) throw new Error(`audio/${code} is in git itself, it needs no list`);
+// add: keep what the list already has (an import into a worktree that holds only its own course's clips must not drop the others); always so for
+// a folder that is partly in git. gone: names to take out of the list (de.js prune)
+function write(code, add, gone = () => false) {
   if (!folder(code)) throw new Error(`no folder audio/${code} on this machine`);
-  const f = add ? here(code) : folder(code);
-  const all = [...new Set([...f.normal, ...f.slow])].sort();
-  fs.writeFileSync(listOf(code), `# the recordings of «${code}» on the hosting, not in git. Written by: node tools/de/de.js manifest --lang ${code}\n` +
+  const f = add || TRACKED.includes(code) ? here(code) : folder(code);
+  const all = [...new Set([...f.normal, ...f.slow])].filter(h => !gone(h)).sort();
+  fs.writeFileSync(listOf(code), `# the recordings of «${code}» on the hosting${TRACKED.includes(code) ? ' (the older ones are in git too)' : ', not in git'}. Written by: node tools/de/de.js manifest --lang ${code}\n` +
     all.map(h => h + (!f.slow.has(h) ? ' normal' : !f.normal.has(h) ? ' slow' : '')).join('\n') + '\n');
-  return { normal: f.normal.size, slow: f.slow.size };
+  return { normal: all.filter(h => f.normal.has(h)).length, slow: all.filter(h => f.slow.has(h)).length };
 }
 module.exports = { TRACKED, codes, folder, manifest, clips, here, has, drift, write };
