@@ -133,7 +133,7 @@ body { margin: 0; background: #fff; }
 - **[[name]] واحد = مجموعة واحدة.** المتصفح بيقفل القديم لما تفتح جديد من نفس الاسم. و [[undefined]] يعني من غير attribute، فكل واحد لوحده.
 - **الاسم من [[useId]]:** حط اتنين [[<Accordion single>]] في نفس الصفحة، وكل واحد هيقفل بتوعه هو بس.
 - **الاسم بيوصل بـ context،** فاللي بيستخدمه مبيكتبوش مع كل سؤال.
-- **[[e.currentTarget.open]]:** [[onToggle]] بيشتغل في الفتح والقفل. إحنا عايزين الفتح.
+- **[[e.currentTarget.open]]:** [[onToggle]] بيشتغل في الفتح والقفل (قسم ٥ في الدرس). إحنا عايزين الفتح.
 - **[[e.target === e.currentTarget]]:** في React الحدث ده بيطلع للأب. لو حد حط Accordion جوه إجابة، فتحه ميتحسبش على السؤال اللي برّه.
 - **[[read]] فيها ids، مش رقم:** فتحت نفس السؤال ٣ مرات؟ اتحسب مرة.
 
@@ -287,9 +287,9 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب** في Chrome: Enter وصّل لأول خانة غلط، والرسالة راحت مع أول حرف، و [[٠١٠٠ ١٢٣ ٤٥٦٧]] اتقبلت، واسم من ٤٠ حرف على 320 من غير scroll.` },
         { lvl: "متوسط", dir: "confirm-dialog", t: R`«متأكد؟» قبل ما الحجز يتلغي`,
-          what: R`قايمة حجوزات، وكل واحد له «الغي». الدوسة بتفتح [[<dialog>]] مكتوب فيه اسم صاحب الحجز وميعاده، وزرارين. اعمل [[Dialog]] عام ([[open]] و [[onClose]] و [[title]] و [[children]])، والتأكيد فوقيه. المطلوب الصعب: المؤشر. قفلت من غير إلغاء؟ يرجع للزرار اللي فتحت منه. لغيت؟ الزرار ده اختفى، فيروح فين؟ من درس «createPortal».`,
+          what: R`قايمة حجوزات، وكل واحد له «الغي». الدوسة بتفتح [[<dialog>]] مكتوب فيه اسم صاحب الحجز وميعاده، وزرارين. اعمل [[Dialog]] عام ([[open]] و [[onClose]] و [[title]] و [[children]])، والتأكيد فوقيه. المطلوب الصعب: المؤشر. قفلت من غير إلغاء؟ يرجع للزرار اللي فتحت منه. لغيت؟ الزرار ده اختفى، فيروح فين؟ من درس «dialog».`,
           done: R`بالكيبورد بس: افتح، و Esc، والمؤشر رجع. افتح تاني، ولغي: الرسالة ظهرت، والمؤشر على العنوان. و ٤ اختبارات خضرا.`,
-          ext: R`الإلغاء بيروح لسيرفر وممكن يفشل. الـ dialog يفضل مفتوح ويقول السبب، والزرار يتقفل وهو بيبعت. مين اللي هيمسك [[isPending]]: [[Dialog]] ولا [[App]]؟`,
+          ext: R`الإلغاء بيروح لسيرفر وممكن يفشل. الـ dialog يفضل مفتوح ويقول السبب، والزرار يتقفل وهو بيبعت، و Esc كمان ([[closedby]]). مين اللي هيمسك [[isPending]]: [[Dialog]] ولا [[App]]؟`,
           ready: R`الحجوزات:
 
 ~~~ts src/bookings.ts
@@ -490,7 +490,7 @@ npm test -- --run
 - **[[<Dialog>]] مرسوم دايمًا، و [[open]] بتفتحه:** لو كتبت [[{isAsking && <Dialog />}]]، العنصر بيتشال قبل ما المتصفح يرجّع المؤشر.
 - **[[asked]] لوحدها، و [[isAsking]] لوحدها:** بعد القفل [[asked]] لسه فيها الحجز، فالكلام مبيختفيش من الـ dialog وهو بيقفل. وبتقولنا هو اتلغى ولا لأ.
 - **[[if (!bookings.includes(asked))]]:** الحجز راح، وزراره راح معاه. من غير السطر ده المؤشر بيضيع، واللي على الكيبورد يبدأ الصفحة من أولها. و [[tabIndex={-1}]] بتخلي العنوان ياخد المؤشر بالكود بس.
-- **[[e.target === e.currentTarget]] في [[Dialog]]:** لو حطيت جواه dialog تاني، قفلته متقفلش الكبير («للرجوع» في الدرس).
+- **[[e.target === e.currentTarget]] في [[Dialog]]:** لو حطيت جواه dialog تاني، قفلته متقفلش الكبير (قسم ٤ في الدرس).
 - **«سيبه» الأول:** [[showModal]] بيحط المؤشر على أول زرار، فـ Enter بالغلط مبيلغيش.
 - **[[filter]] بالـ id:** دوبل كليك بيشيل نفس الحجز، مش اللي بعده.
 
@@ -555,9 +555,13 @@ export default function App() {
   )
 }
 //// Tabs.tsx
-import { createContext, useContext, useId, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
-type TabsValue = { value: string; onValueChange: (value: string) => void; id: string }
+type TabsValue = {
+  value: string
+  onValueChange: (value: string) => void
+  idOf: (part: string, value: string) => string
+}
 
 const TabsContext = createContext<TabsValue | null>(null)
 
@@ -571,13 +575,21 @@ type TabsProps = { value: string; onValueChange: (value: string) => void; childr
 
 export function Tabs({ value, onValueChange, children }: TabsProps) {
   const id = useId()
-  return <TabsContext value={{ value, onValueChange, id }}>{children}</TabsContext>
+  const idOf = (part: string, name: string) => id + part + encodeURIComponent(name)
+  return <TabsContext value={{ value, onValueChange, idOf }}>{children}</TabsContext>
 }
 
 export function TabList({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const isAnyActive = ref.current?.querySelector('[aria-selected="true"]')
+    if (!isAnyActive) ref.current?.querySelector<HTMLElement>('[role="tab"]:not(:disabled)')?.click()
+  })
+
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.altKey || e.ctrlKey || e.metaKey) return
-    const tabs = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')]
+    const tabs = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled)')]
     const i = tabs.findIndex((tab) => tab === e.target)
     const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
     const moves: Record<string, number> = { ArrowRight: i + step, ArrowLeft: i - step, Home: 0, End: -1 }
@@ -590,7 +602,7 @@ export function TabList({ label, children }: { label: string; children: ReactNod
   }
 
   return (
-    <div role="tablist" className="tabs" aria-label={label} onKeyDown={handleKeyDown}>
+    <div ref={ref} role="tablist" className="tabs" aria-label={label} onKeyDown={handleKeyDown}>
       {children}
     </div>
   )
@@ -602,10 +614,11 @@ export function Tab({ value, children }: { value: string; children: ReactNode })
 
   return (
     <button
+      type="button"
       role="tab"
-      id={tabs.id + '-tab-' + value}
+      id={tabs.idOf('tab', value)}
       aria-selected={isActive}
-      aria-controls={tabs.id + '-panel-' + value}
+      aria-controls={tabs.idOf('panel', value)}
       tabIndex={isActive ? 0 : -1}
       onClick={() => tabs.onValueChange(value)}
     >
@@ -621,8 +634,8 @@ export function TabPanel({ value, children }: { value: string; children: ReactNo
     <div
       role="tabpanel"
       className="panel"
-      id={tabs.id + '-panel-' + value}
-      aria-labelledby={tabs.id + '-tab-' + value}
+      id={tabs.idOf('panel', value)}
+      aria-labelledby={tabs.idOf('tab', value)}
       tabIndex={0}
       hidden={tabs.value !== value}
     >
@@ -637,13 +650,18 @@ import type { Branch } from './branches'
 export default function BranchPanel({ branch }: { branch: Branch }) {
   const [called, setCalled] = useState(0)
   const waiting = branch.queue.slice(called)
+  const isEmpty = waiting.length === 0
+
+  function handleCall() {
+    if (!isEmpty) setCalled(called + 1)
+  }
 
   return (
     <>
       <p>
         المستنيين: {waiting.length}. الدكتور: {branch.doctor.name}
       </p>
-      <button className="strong" disabled={waiting.length === 0} onClick={() => setCalled(called + 1)}>
+      <button className="strong" aria-disabled={isEmpty} onClick={handleCall}>
         نادي اللي بعده
       </button>
       <ol>
@@ -694,6 +712,7 @@ body { margin: 0; background: #fff; }
 .page [aria-selected='true'] { background: #17323a; border-color: #17323a; color: #fff; }
 .panel { margin-top: 12px; border: 1px solid #e2d6b8; border-radius: 12px; padding: 14px 18px; background: #faf6ec; }
 .panel p { margin: 0 0 10px; }
+.panel [aria-disabled='true'] { opacity: 0.5; cursor: default; }
 .panel ol { margin: 12px 0 0; padding-inline-start: 22px; }
 ~~~
 
@@ -764,15 +783,36 @@ it('الزرار اللي برّه بيفتح التاب، والنداء بيف
 - **الـ boundary جوه [[TabPanel]]،** مش حواليه. الـ panel نفسه لازم يفضل، لأن [[aria-controls]] بيشاور عليه.
 - **[[getComputedStyle(…).direction]]:** «الشمال» يعني «اللي بعده» في العربي، والعكس في الإنجليزي. نفس الـ component شغال في الاتنين.
 - **TypeScript مقالش حاجة:** النوع بيقول الدكتور موجود، بس [[JSON.parse]] بترجّع [[any]]، فمحدش فحص الرد. الـ boundary هو اللي لحقك.
+- **[[idOf]] و [[type="button"]]:** الـ id فاضل صح لو اسم الفرع فيه مسافة، والتابات متبعتش فورم لو اتحطت جواها.
+- **الـ [[useEffect]] في [[TabList]]:** فرع اتشال من القايمة وهو مفتوح؟ من غيره مفيش تاب مختار، وزرار Tab مش هيوصل للتابات.
+- **[[aria-disabled]] مش [[disabled]] على «نادي»:** آخر مريض اتنادى، والمؤشر على الزرار. [[disabled]] كانت هترميه على [[<body>]]، واللي على الكيبورد يبدأ من أول الصفحة. فالزرار بيفضل، وشكله باهت، والدالة هي اللي بترجع من غير ما تعمل حاجة.
 - **زرار «نادي» فوق القايمة:** تحتها، كان بيطلع سطر مع كل نداء، والدوسة التانية تروح في الهوا.
 
 **الغلطات اللي هتقابلك:** [[ArrowRight]] يعني [[i + 1]] من غير ما تبص على الاتجاه: بيمشي عكس العين. و [[{value === tab && children}]]: كل زيارة بتبدأ العدد من الأول.
 
-**اتجرّب.** الاختبارات ٣ من ٣، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: الأسهم و Home و End، و Tab من التاب للـ panel للزرار. ومن 320 لـ 1000 من غير scroll بالعرض.` },
+**اتجرّب.** الاختبارات ٣ من ٣، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: الأسهم و Home و End، و Tab من التاب للـ panel للزرار، وآخر نداء ساب المؤشر على الزرار. وجوه فورم متبعتتش، ولما شلنا الفرع المفتوح اتفتح أول واحد. ومن 320 لـ 1000 من غير scroll بالعرض.` },
         { lvl: "فكرة", dir: "doctor-combobox", t: R`Combobox: اكتب، واختار بالأسهم`,
-          what: R`خانة «الدكتور»: تكتب «احمد» وتلاقي «أحمد»، وتنزل بالأسهم، و Enter بيختار، و Esc بيرجّع اللي كان. والماوس شغال برضه. الفرق عن التابات: المؤشر بيفضل في الخانة، والاختيار الحالي بيتقال بـ [[aria-activedescendant]]. ابدأ من صفحة Combobox في APG، وقرّر: إيه controlled، وإيه جوه؟`,
+          what: R`خانة «الدكتور»: تكتب «احمد» وتلاقي «أحمد»، وتنزل بالأسهم، و Enter بيختار، و Esc بيرجّع اللي كان. والماوس شغال برضه. الفرق عن التابات: المؤشر بيفضل في الخانة، والاختيار الحالي بيتقال بـ [[aria-activedescendant]]. ابدأ من صفحة [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) في APG، دليل W3C، وقرّر: إيه controlled، وإيه جوه؟`,
           done: R`من غير ماوس: اكتب «سلم»، و Enter، وشوف «هنحجزلك مع د. سلمى حسن». افتح تاني، واكتب أي كلام، و Tab: الاسم رجع.`,
           ext: R`الدكاترة من السيرفر، والبحث هناك. الرد ممكن يتأخر أو يوصل متلخبط. أو اختيار أكتر من دكتور. وبعدها قارن بمكتبة جاهزة زي React Aria: إيه اللي نسيته؟`,
+          ready: R`الدكاترة:
+
+~~~ts src/doctors.ts
+const names = [
+  'د. سلمى حسن',
+  'د. كريم علي',
+  'د. منى فؤاد',
+  'د. أحمد رؤوف',
+  'د. هالة سمير',
+  'د. يوسف عادل',
+  'د. ليلى نبيل',
+  'د. آدم شريف',
+  'د. نور وائل',
+  'د. سلوى أنور',
+]
+
+export const doctors = names.map((name, i) => ({ id: 'd' + (i + 1), name }))
+~~~`,
           sol: R`**الشكل النهائي.** اكتب «احمد»، أو دوس وانزل بالأسهم:
 
 ~~~react 480 App.tsx
@@ -809,10 +849,16 @@ export default function Combobox({ label, options, value, onValueChange }: Combo
   const text = typed ?? value?.name ?? ''
   const shown = typed === null ? options : options.filter((o) => matches(o.name, typed))
   const isListed = isOpen && shown.length > 0
+  const current = Math.min(active, shown.length - 1)
+  const chosen = Math.max(
+    options.findIndex((o) => o.id === value?.id),
+    0,
+  )
+  const optionId = (option: Option) => id + '-' + encodeURIComponent(option.id)
 
   useEffect(() => {
-    if (isListed) listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' })
-  }, [isListed, active])
+    if (isListed) listRef.current?.children[current]?.scrollIntoView({ block: 'nearest' })
+  }, [isListed, current])
 
   function close() {
     setIsOpen(false)
@@ -824,9 +870,9 @@ export default function Combobox({ label, options, value, onValueChange }: Combo
     close()
   }
 
-  function open() {
+  function open(at: number) {
     setIsOpen(true)
-    setActive(0)
+    setActive(at)
   }
 
   function handleKeyDown(e: KeyboardEvent) {
@@ -834,15 +880,15 @@ export default function Combobox({ label, options, value, onValueChange }: Combo
     if (isArrow) e.preventDefault()
 
     if (!isListed) {
-      if (isArrow) open()
+      if (isArrow) open(chosen)
       else if (e.key === 'Escape') close()
       return
     }
-    if (isArrow) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length)
+    if (isArrow) setActive((current + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length)
     if (e.key === 'Escape') close()
     if (e.key === 'Enter') {
       e.preventDefault()
-      pick(shown[active])
+      pick(shown[current])
     }
   }
 
@@ -856,13 +902,15 @@ export default function Combobox({ label, options, value, onValueChange }: Combo
         aria-expanded={isListed}
         aria-controls={id + '-list'}
         aria-autocomplete="list"
-        aria-activedescendant={isListed ? id + '-' + shown[active].id : undefined}
+        aria-activedescendant={isListed ? optionId(shown[current]) : undefined}
         value={text}
         onChange={(e) => {
           setTyped(e.target.value)
-          open()
+          open(0)
         }}
-        onClick={open}
+        onClick={() => {
+          if (!isOpen) open(chosen)
+        }}
         onKeyDown={handleKeyDown}
         onBlur={close}
       />
@@ -870,9 +918,9 @@ export default function Combobox({ label, options, value, onValueChange }: Combo
         {shown.map((o, i) => (
           <li
             key={o.id}
-            id={id + '-' + o.id}
+            id={optionId(o)}
             role="option"
-            aria-selected={i === active}
+            aria-selected={i === current}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => pick(o)}
           >
@@ -936,11 +984,14 @@ body { margin: 0; background: #fff; }
 - **[[aria-activedescendant]]:** المؤشر في الخانة عشان تكمّل كتابة، وقارئ الشاشة بيقول السطر اللي وصلتله.
 - **[[onMouseDown]] مع [[preventDefault]]:** الدوسة على سطر كانت هتسحب المؤشر، فـ [[onBlur]] يقفل القايمة قبل ما الـ click يوصل.
 - **[[scrollIntoView]] في effect:** السطر الحالي ممكن يكون تحت، والقايمة ليها scroll.
+- **[[open(chosen)]] و [[open(0)]]:** فتحت بالدوسة أو بالسهم؟ بيبدأ من الدكتور المختار، فـ Enter بالغلط ميغيّرهوش. كتبت حرف؟ من أول القايمة.
+- **[[current]] مش [[active]]:** الـ [[options]] جاية من الأب، وممكن تقصر والقايمة مفتوحة. [[Math.min]] بيخلّي السطر الحالي موجود دايمًا.
+- **الاختيار إجباري:** تمسح الخانة وتخرج، الاسم بيرجع. عايزه اختياري؟ في [[close]]: لو [[typed === '']]، نادي [[onValueChange(null)]].
 - **[[simple]]:** بتوحّد أ إ آ، و ى ي، و ة ه، وتشيل التشكيل. من الناحيتين: الاسم والمكتوب.
 
 **امتى متستخدموش:** ٥ اختيارات؟ [[<select>]] أسرع، وشغال على الموبايل بشكل النظام.
 
-**الغلطات اللي هتقابلك:** Enter من غير [[preventDefault]]: جوه فورم، بيختار ويبعت الفورم سوا. و تنسى ترجّع [[active]] لـ 0 مع الكتابة: القايمة قصرت، و [[shown[active]]] بقت [[undefined]]، والصفحة بتقع.
+**الغلطات اللي هتقابلك:** Enter من غير [[preventDefault]]: جوه فورم، بيختار ويبعت الفورم سوا. و [[shown[active]]] من غير [[current]]: القايمة قصرت، والسطر رقم 5 مبقاش موجود، فبقت [[undefined]] والصفحة بتقع.
 
 **اتجرّب** في Chrome بالكيبورد وبالماوس: السهم لفّ من الأول للآخر والسطر باين، و Esc و Tab رجّعوا الاسم، والدوسة بالماوس سابت المؤشر في الخانة. و «زز» قالت «مفيش دكتور بالاسم ده». وعلى 320 من غير scroll بالعرض.` }
       ],
