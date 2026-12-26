@@ -6833,14 +6833,13 @@ export async function cancelBooking(id) {
             { lvl: "تحدي", t: R`**المؤشر راح فين؟** في [[react-lab]]، قارن [[disabled]] بـ [[aria-disabled]] بالكيبورد. (من قسم ٢)
 
 1. فورم فيه خانة وزرار إرسال، والدالة بتستنى ثانيتين. الزرار فيه [[disabled={pending}]].
-2. [[npm run dev]]، وافتح الـ Console واكتب:
+2. [[npm run dev]]، وافتح الـ Console واكتب السطر اللي تحت.
+3. دوس في الصفحة، وروح للزرار بـ Tab، ودوس Enter، واستنى الرد.
+4. نفس الكلام بـ [[aria-disabled]] و [[preventDefault]].
 
 ~~~js
 setInterval(() => console.log(document.activeElement.tagName), 500)
-~~~
-
-3. دوس في الصفحة، وروح للزرار بـ Tab، ودوس Enter، واستنى الرد.
-4. نفس الكلام بـ [[aria-disabled]] و [[preventDefault]].`,
+~~~`,
               done: R`سطرين من الـ Console لكل نسخة: وهو بيتبعت، وبعد الرد.`,
               sol: R`اللي طلع معانا (React 19.3.1، و Chrome 159):
 
