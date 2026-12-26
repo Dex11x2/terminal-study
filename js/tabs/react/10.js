@@ -12382,7 +12382,7 @@ export default function App() {
 - [[blur()]]: بيسيب الخانة لو المؤشر جوه المجموعة. برّه؟ مبيعملش حاجة.
 - [[focus({ preventScroll: true })]]: نفس اللي العنصر العادي بياخده. بيقف من غير ما الصفحة تتحرك.
 
-والاختصار [[<>]] مبيقبلش ref. لازم [[<Fragment>]] بالاسم. ومفيش غير [[key]] و [[ref]] و [[children]]. كتبت [[className]]؟ مش هتشتغل، والتحذير ده في التطوير بس:
+والاختصار [[<>]] مبيقبلش ref. لازم [[<Fragment>]] بالاسم. ومفيش غير [[key]] و [[ref]] و [[children]]. كتبت [[className]]؟ مش هتشتغل، والتحذير ده في التطوير بس. ولو حواليه عناصر تانية، زي هنا، مبيظهرش مع أول رسمة:
 
 ~~~text الـ Console
 Invalid prop $__btclassName$__bt supplied to $__btReact.Fragment$__bt. React.Fragment can only have $__btkey$__bt, $__btref$__bt, and $__btchildren$__bt props.
