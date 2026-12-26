@@ -69,7 +69,7 @@ const fences = (where, s) => {
   if (typeof s !== 'string' || !s.includes('~~~react')) return;
   let open = '', files = [];
   for (const l of s.split('\n')) {
-    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+([\w./-]+\.([jt]sx?|css|svg|json)|index\.html)[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css svg json، و index.html)`); continue; }
+    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+([\w./-]+\.([jt]sx?|css|svg|json)|index\.html)([ \t]+helper)?[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css svg json، و index.html)`); continue; }
     const m = l.match(/^~~~(\w*)[ \t]*(.*)$/);
     if (!m || !m[1]) continue;
     open = l;
@@ -125,6 +125,7 @@ for (const tab in DATA) {
       if (p.dir !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.dir)) err(`${tab} › ${cat.t} › ${p.t}`, 'dir لازم يبقى حروف إنجليزي صغيرة وأرقام وشرطة بس (my-page)');
       if (p.lvl && !['صغير', 'متوسط', 'كبير', 'فكرة'].includes(p.lvl)) err(`${tab} › ${cat.t} › ${p.t}`, 'lvl لازم يبقى صغير أو متوسط أو كبير أو فكرة');
       ['t', 'what', 'done', 'ext'].forEach(k => brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (${k})`, p[k]));
+      if (p.ready !== undefined) { brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (ready)`, noFence(p.ready)); fences(`${tab} › ${cat.t} › مشروع «${p.t}» (ready)`, p.ready); }
       if (p.sol !== undefined) { brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (sol)`, noFence(p.sol)); fences(`${tab} › ${cat.t} › مشروع «${p.t}»`, p.sol); }
     });
     cat.items.forEach(it => {

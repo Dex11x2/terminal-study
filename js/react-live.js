@@ -5,22 +5,30 @@
 
 /* ---------- the fence: heights, strict, crash, title, files ---------- */
 // "~~~react 320 400 strict crash title": all of them are optional; without a height the frame fits what the component draws.
+// a height is where the frame starts: it still grows (up to 560) when the content is taller. scroll: the page inside is meant to scroll, so it doesn't grow
 // crash: the red box is the lesson. It changes nothing on the page; tools/work-check.js --run then wants the box to crash, and any other box not to
 function rxTitle(t){
-  const m = String(t || '').trim().match(/^(?:(\d{2,4})(?:[ \t]+(\d{2,4}))?(?=\s|$))?\s*((?:(?:strict|crash)(?:\s+|$))*)(.*)$/), file = m[4].match(/(?:^|\s)([\w./-]+\.[jt]sx?)$/);
-  return {h: m[1] ? +m[1] : 160, hm: +(m[2] || m[1] || 160), auto: !m[1], strict: /strict/.test(m[3]), crash: /crash/.test(m[3]), name: m[4], file: file ? file[1] : 'App.jsx'};
+  const m = String(t || '').trim().match(/^(?:(\d{2,4})(?:[ \t]+(\d{2,4}))?(?=\s|$))?\s*((?:(?:strict|crash|scroll)(?:\s+|$))*)(.*)$/), file = m[4].match(/(?:^|\s)([\w./-]+\.[jt]sx?)$/);
+  return {h: m[1] ? +m[1] : 160, hm: +(m[2] || m[1] || 160), auto: !m[1], strict: /strict/.test(m[3]), crash: /crash/.test(m[3]), scroll: /scroll/.test(m[3]), name: m[4], file: file ? file[1] : 'App.jsx'};
 }
+// «//// use-immer.js helper» is a file the reader needn't read: the page folds it, and the editors leave it out
 // a line «//// Card.jsx» starts a file; what comes before the first one is the entry (App.jsx, or the file the title ends with)
 function rxSplit(code, first){
   const out = [];
   let cur = {name: first || 'App.jsx', code: []};
   for (const l of String(code).split('\n')){
-    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css|html|svg|json))[ \t]*$/);
+    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css|html|svg|json))(?:[ \t]+(helper))?[ \t]*$/);
     if (!m){ cur.code.push(l); continue; }
-    out.push(cur); cur = {name: m[1].replace(/^\.\//, ''), code: []};
+    out.push(cur); cur = {name: m[1].replace(/^\.\//, ''), code: [], helper: !!m[2]};
   }
   out.push(cur);
-  return out.map(f => ({name: f.name, code: f.code.join('\n').replace(/^\n+|\s+$/g, '')})).filter((f, i) => f.code || i);
+  return out.map(f => ({name: f.name, code: f.code.join('\n').replace(/^\n+|\s+$/g, ''), helper: !!f.helper})).filter((f, i) => f.code || i);
+}
+// code as an editor shows it (rxMine), and with the helper files of `from` that it doesn't hold itself (rxFull)
+const rxMine = code => /^\/\/\/\/.*[ \t]helper[ \t]*$/m.test(code) ? String(code).split(/^(?=\/\/\/\/[ \t]+[\w./-]+)/m).filter(p => !/^\/\/\/\/[^\n]*[ \t]helper[ \t]*(\n|$)/.test(p)).join('').replace(/\s+$/, '') : String(code);
+function rxFull(code, from){
+  const has = new Set(rxSplit(code, '').map(f => f.name));
+  return code+rxSplit(from, '').filter(f => f.helper && !has.has(f.name)).map(f => '\n//// '+f.name+' helper\n'+f.code).join('');
 }
 // the packages a piece of code can import, and the vendor file each one lives in ('' = react.js, always loaded)
 const RX_PKG = {'react': '', 'react-dom': '', 'react-dom/client': '', 'react-dom/server': '', 'react-router': 'router.js', 'react-router/dom': 'router.js', '@tanstack/react-query': 'query.js'};
@@ -42,7 +50,7 @@ function rxFrame(msg){
     ':where(p,ul,ol,form,table,fieldset){margin:0 0 12px}:where(ul,ol){padding-inline-start:1.4em}:where(a){color:#1450c8}:where(img,video,svg){max-width:100%}'+
     ':where(button,input,select,textarea){font:inherit;color:inherit;max-width:100%}'+
     ':where(button){padding:6px 14px;border:1px solid #bfc8d6;border-radius:8px;background:#f4f6fa;cursor:pointer;margin-inline-end:6px}:where(button:hover:not(:disabled)){background:#e6ebf4}:where(button:disabled){opacity:.55;cursor:not-allowed}'+
-    ':where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){padding:6px 10px;border:1px solid #8b97a9;border-radius:8px;background:#fff}'+
+    ':where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){padding:6px 10px;border:1px solid #8b97a9;border-radius:8px;background:#fff}:where(input:disabled,select:disabled,textarea:disabled){color:#5f6b7d;background:#eceff4;border-color:#ccd3de;cursor:not-allowed}'+
     ':where(label){display:inline-block;margin-block-end:6px}:where(code,pre){font-family:Consolas,Menlo,monospace;direction:ltr;unicode-bidi:isolate}'+
     ':where(th,td){border:1px solid #dce2ec;padding:6px 10px;text-align:start}:where(table){border-collapse:collapse}'+
     ':where(:focus-visible){outline:3px solid #1450c8;outline-offset:2px}';
@@ -108,6 +116,13 @@ function rxFrame(msg){
   };
   console.group = console.groupCollapsed = (...a) => { if (a.length) line('log', '▾ '+text(a)); indent++; };
   console.groupEnd = () => { indent = Math.max(0, indent - 1); };
+  // the clocks and the counters print like Chrome's: «name: 1.23 ms», «name: 2»
+  const clocks = {}, tally = {}, ms = n => n+': '+(+(performance.now() - clocks[n]).toFixed(3))+' ms';
+  console.time = (n = 'default') => { if (n in clocks) return console.warn("Timer '"+n+"' already exists"); clocks[n] = performance.now(); };
+  console.timeLog = (n = 'default', ...a) => { if (!(n in clocks)) return console.warn("Timer '"+n+"' does not exist"); console.log(ms(n), ...a); };
+  console.timeEnd = (n = 'default') => { if (!(n in clocks)) return console.warn("Timer '"+n+"' does not exist"); console.log(ms(n)); delete clocks[n]; };
+  console.count = (n = 'default') => console.log(n+': '+(tally[n] = (tally[n] || 0) + 1));
+  console.countReset = (n = 'default') => { tally[n] = 0; };
   console.clear = () => { queue = []; lost = 0; lines = []; send({clear: 1}); };
   if (msg.say) line('info', msg.say);
 
@@ -170,6 +185,18 @@ function rxFrame(msg){
   window.alert = m => line('info', 'alert: '+show(m, 0, []));
   window.confirm = m => { line('info', 'confirm: '+show(m, 0, [])+' (رجّعت true)'); return true; };
   let reloading = false;
+  // location.reload() in the learner's code: the frame itself can't be reloaded (it would ask for the code again and start for ever), so the run starts from the
+  // beginning with what localStorage holds, as after a form nobody stopped. Going to another page only says so
+  let again = 0;
+  const gone = u => line('info', 'الكود كان هيسيب الصفحة ويفتح '+u+' (المعاينة وقفته)');
+  const reload = () => {
+    if (probe && ++again > 5) return line('error', 'الصفحة بتحمّل نفسها كل مرة من غير ما تقف');
+    if (probe) reloading = 'الصفحة اتحمّلت من الأول'; else send({reload: 'الصفحة اتحمّلت من الأول'});
+  };
+  window.__rxLoc = new Proxy({}, {
+    get: (_, k) => k === 'reload' ? reload : k === 'assign' || k === 'replace' ? gone : typeof location[k] === 'function' ? location[k].bind(location) : location[k],
+    set: (_, k, v) => { if (k === 'hash') location.hash = v; else gone(v); return true; }
+  });
   // after React's own listeners: a link or a form nobody stopped would replace the frame with another page
   window.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
@@ -210,10 +237,16 @@ function rxFrame(msg){
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount(){}, onPostCommitFiberRoot(){}, onScheduleFiberRoot(){}, onCommitFiberRoot(_, root){ walk(root.current); }};
   }
   const counts = {}, nameOf = t => !t ? '' : typeof t === 'function' ? t.displayName || t.name : typeof t === 'object' ? t.displayName || nameOf(t.type || t.render) : '';
+  // every name the learner can call it by: its function's own, and the const that holds it (memo(() => …) has no name of its own). memo with a comparator is
+  // two fibers, the memo (tag 14) and the function under it: only the function is counted, under both names
+  const namesOf = f => {
+    const same = [f.type, f.elementType, f.return && f.return.tag === 14 ? f.return.elementType : 0];
+    return new Set([nameOf(f.type), ...Object.keys(known).filter(n => known[n] && same.includes(known[n]))]);
+  };
   // the way React DevTools decides that a component rendered in this commit: it is new, or its fiber was replaced and is marked PerformedWork (1)
   function walk(f){
     const old = f.alternate;
-    if ([0, 1, 11, 14, 15].includes(f.tag) && (!old || f.flags & 1)){ const n = nameOf(f.type); counts[n] = (counts[n] || 0) + 1; }
+    if ([0, 1, 11, 15].includes(f.tag) && (!old || f.flags & 1))namesOf(f).forEach(n => { counts[n] = (counts[n] || 0) + 1; });
     for (let c = f.child, o = old && old.child; c; c = c.sibling){ if (!old || c !== o && !same(old, c)) walk(c); if (o) o = o.sibling; }
   }
   const same = (old, c) => { for (let o = old.child; o; o = o.sibling) if (o === c) return true; return false; };
@@ -301,11 +334,12 @@ function rxFrame(msg){
       let out;
       try{ out = L.sucrase().transform(guard(f.code, jsx, ts), {transforms: ['imports'].concat(jsx ? 'jsx' : [], ts ? 'typescript' : []), jsxRuntime: 'automatic', filePath: f.name}).code; }
       catch(e){ syntax(f.name, e); return false; }
+      out = out.replace(/\bwindow\.location(?=\.(?:reload|assign|replace)\(|(?:\.href)?\s*=[^=])/g, '__rxLoc');
       compiling = f.name; broken = null;
       // a drill's component('Card'): what the file defines at its own level, exported or not. A component defined inside another one isn't there
       if (probe) out += '\n;require.known({'+[...new Set([...f.code.matchAll(/^(?:export\s+(?:default\s+)?)?(?:function|class|const|let|var)\s+([A-Z]\w*)/gm)].map(m => m[1]))].map(n => n+':typeof '+n+'==="undefined"?undefined:'+n).join()+'})';
       // import * as x: Sucrase passes it through its own helper, and the last function of that name in the file wins
-      script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}\n//# sourceURL='+f.name);
+      script('__rxD['+JSON.stringify(f.name)+']=function(location){return function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}}(__rxLoc)\n//# sourceURL='+f.name);
       compiling = null;
       if (broken){ syntax(f.name, {message: broken.text.replace(/^SyntaxError: /, ''), line: broken.line}); return false; }
     }
@@ -401,10 +435,17 @@ function rxFrame(msg){
   }
   function size(){ const b = document.body, r = document.createRange(); r.selectNodeContents(b); return Math.ceil(Math.max(b.offsetHeight, r.getBoundingClientRect().bottom + scrollY + 16)); }
 
+  // a frame with a height of its own: taller content asks for more. When the frame got more and still isn't enough, the content follows the frame (100vh): stop asking
+  let wanted = 0, never = false;
+  const over = () => { const d = document.documentElement, h = d.scrollHeight; if (never || h <= innerHeight + 1) return; if (h !== wanted){ wanted = h; send({grow: h}); } };
   if (!probe){
     if (page) open();
     if (compile()) start();
     if (msg.auto && window.ResizeObserver) new ResizeObserver(() => send({h: size()})).observe(document.body);
+    if (msg.grow && window.ResizeObserver){
+      new ResizeObserver(over).observe(document.body);
+      addEventListener('resize', () => { if (wanted && innerHeight >= wanted && document.documentElement.scrollHeight > innerHeight + 1) never = true; });
+    }
     // ready = the first picture is on the screen
     requestAnimationFrame(() => later(() => send({ready: 1, h: size()})));
     return;
@@ -437,15 +478,20 @@ function rxFrame(msg){
     libs();
     styles.forEach(s => s.remove()); styles = []; mods = {};
     open();
+    for (const k in clocks) delete clocks[k]; for (const k in tally) delete tally[k];
     played = null; crash = null; errs = []; known = {}; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
+    if (!reload) again = 0;
     await act(start);
   }
   const squash = s => String(s).replace(/\s+/g, ' ').trim();
   const find = s => { const el = typeof s === 'string' ? document.querySelector(s) : s; if (!el) throw new Error('مفيش عنصر '+s+' في الصفحة'); return el; };
   const mouse = (el, t) => el.dispatchEvent(new (/^pointer/.test(t) && window.PointerEvent || MouseEvent)(t, {bubbles: true, cancelable: true, view: window}));
   const setter = el => Object.getOwnPropertyDescriptor((el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement).prototype, 'value').set;
+  // Enter in a field: the browser clicks the form's first submit button (so its onClick runs, and a disabled one stops everything). With no button the form is sent
+  // only when one field can hold text
+  const enter = f => { const b = [...f.elements].find(e => /^(submit|image)$/.test(e.type)); if (b) return b.matches(':disabled') || b.click(); if ([...f.elements].filter(e => e.tagName === 'INPUT' && !/^(checkbox|radio|file|hidden|range|color|button|reset)$/.test(e.type)).length < 2) f.requestSubmit(); };
   // the learner's component of that name, or one of the packages' (MemoryRouter, Suspense)
   const component = n => known[n] || ['react', 'react-router', '@tanstack/react-query'].filter(p => L.has(p)).map(p => L.get(p)[n]).find(Boolean);
   const el = (t, ...a) => {
@@ -459,6 +505,7 @@ function rxFrame(msg){
     render: mine(async (t, props, ...kids) => {
       const node = R.isValidElement(t) ? t : el(t, props, ...kids), box = document.body.appendChild(document.createElement('div')), root = wrapped.createRoot(box);
       box.set = mine(async p => { await act(() => root.render(R.cloneElement(node, p))); return box; });
+      box.unmount = mine(async () => { await act(() => root.unmount()); box.remove(); });
       await act(() => root.render(node));
       return box;
     }),
@@ -480,11 +527,11 @@ function rxFrame(msg){
     },
     exports: n => all(load(n ? '/'+n.replace(/^\.?\//, '') : '/'+entry.name, '')),
     $: s => document.querySelector(s), $$: s => [...document.querySelectorAll(s)], text: s => squash((s === undefined ? document.body : find(s)).textContent),
-    click: mine(async s => { const el = find(s); if (el.disabled) return; await act(() => { mouse(el, 'pointerdown'); if (mouse(el, 'mousedown')){ const f = el.closest('a[href],button,input,select,textarea,summary,[tabindex]'); if (f) f.focus(); else leave(); } mouse(el, 'pointerup'); mouse(el, 'mouseup'); el.click(); }); }),
+    click: mine(async s => { const el = find(s); if (el.matches(':disabled')) return; await act(() => { mouse(el, 'pointerdown'); if (mouse(el, 'mousedown')){ const f = el.closest('a[href],button,input,select,textarea,summary,[tabindex]'); if (f) f.focus(); else leave(); } mouse(el, 'pointerup'); mouse(el, 'mouseup'); el.click(); }); }),
     // letter by letter, with the browser's own value setter: React compares the value with the last one it saw, and ignores an event that changed nothing
     type: mine(async (s, v) => {
       const el = find(s), set = setter(el), put = (x, d) => act(() => { set.call(el, x); el.dispatchEvent(new InputEvent('input', {bubbles: true, data: d, inputType: d ? 'insertText' : 'deleteContentBackward'})); });
-      if (el.disabled || el.readOnly) return;
+      if (el.matches(':disabled') || el.readOnly) return;
       if (/^(checkbox|radio)$/.test(el.type)) throw new Error('type() للنص، و checkbox بيتغيّر بـ click()');
       await act(() => el.focus());
       if (el.tagName === 'SELECT') return act(() => { set.call(el, v); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); });
@@ -492,23 +539,25 @@ function rxFrame(msg){
       if (el.value) await put('');
       for (const ch of String(v)) await put(el.value+ch, ch);
     }),
-    submit: mine(async s => { const el = find(s), f = el.tagName === 'FORM' ? el : el.form || el.closest('form'); if (!f) throw new Error('مفيش form حوالين '+s); await act(() => f.requestSubmit()); }),
+    submit: mine(async s => { const el = find(s), f = el.tagName === 'FORM' ? el : el.form || el.closest('form'); if (!f) throw new Error('مفيش form حوالين '+s); await act(() => enter(f)); }),
     press: mine(async (s, key) => {
       const el = find(s), ev = t => el.dispatchEvent(new KeyboardEvent(t, {key, code: key === ' ' ? 'Space' : key.length === 1 ? 'Key'+key.toUpperCase() : key, bubbles: true, cancelable: true}));
       await act(() => {
         el.focus();
         const go = ev('keydown');
-        // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button
-        if (go && key === 'Enter' && el.tagName === 'INPUT' && el.form) el.form.requestSubmit();
-        else if (go && (key === 'Enter' || key === ' ') && /^(BUTTON|A|SUMMARY)$/.test(el.tagName)) el.click();
+        // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button, Enter alone a link, Space alone a checkbox
+        if (go && key === 'Enter' && el.tagName === 'INPUT' && el.form && !/^(button|reset|submit|image)$/.test(el.type)) enter(el.form);
+        else if (go && (key === 'Enter' || key === ' ') && (/^(BUTTON|SUMMARY)$/.test(el.tagName) || el.tagName === 'INPUT' && /^(button|reset|submit|image)$/.test(el.type) || key === 'Enter' && el.matches('a[href]') || key === ' ' && /^(checkbox|radio)$/.test(el.type))) el.click();
         ev('keyup');
       });
     }),
     wait: mine(async ms => { await new Promise(r => later(r, ms)); await tick(); }),
     // text('#m') throws while #m isn't there yet: that is «not yet» here, and an error only when the time is over
     until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ try{ if (await f()) return true; if (now() > end) return false; }catch(e){ if (now() > end) throw e; } await new Promise(r => later(r, 20)); } }),
+    // the app leaves the page: every cleanup runs, and what still works after it (a timer, a listener) is a leak the condition can see
+    unmount: mine(async () => { unmountAll(); await tick(); }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
-    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.code
+    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.src === undefined ? msg.code : msg.src
   });
   (async () => {
     const ok = [], why = [], Fn = (async () => {}).constructor, built = compile();
@@ -546,7 +595,7 @@ function rxLib(f){
 const rxWarm = () => Promise.all(['react.js', 'router.js', 'query.js'].map(rxLib)).catch(() => {});
 async function rxPayload(o, extra){
   const need = ['react.js', ...new Set(Object.keys(RX_PKG).filter(p => RX_PKG[p] && (o.code.includes("'"+p+"'") || o.code.includes('"'+p+'"'))).map(p => RX_PKG[p]))];
-  const m = Object.assign({code: o.code, file: o.file, strict: o.strict, auto: o.auto, pkgs: Object.keys(RX_PKG)}, extra);
+  const m = Object.assign({code: o.code, file: o.file, src: o.src, strict: o.strict, auto: o.auto, grow: !o.auto && !o.scroll, pkgs: Object.keys(RX_PKG)}, extra);
   try{ m.libs = await Promise.all(need.map(rxLib)); }
   catch(e){ m.note = e.message === 'file' ? 'معاينة React محتاجة النسخة الأونلاين أو التطبيق: انت فاتح الصفحة كملف من الجهاز، والمتصفح مبيسمحش يحمّل React كده. الكود والشرح كاملين قدامك.' : 'React محملتش: وصّل النت وجرّب «شغّل من الأول». بعد أول مرة بتشتغل من غير نت.'; m.libs = []; }
   return m;
@@ -557,7 +606,7 @@ async function rxDoc(o){
   return RX_STUB.replace(/<script>[\s\S]*<\/script>/, () => '<script>'+rxBoot().replace(/<\/script/g, '<\\/script')+'\nrxFrame('+JSON.stringify(m).replace(/</g, '\\u003c')+')<\/script>');
 }
 let rxN = 0;
-const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), ta = wk ? wk.querySelector('.work-code') : f.closest('.live').querySelector('.live-ed textarea'), o = RX[+f.dataset.rx]; return ta ? Object.assign({}, o, {code: ta.value}) : o; };
+const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), ta = wk ? wk.querySelector('.work-code') : f.closest('.live').querySelector('.live-ed textarea'), o = RX[+f.dataset.rx]; return ta ? Object.assign({}, o, {code: rxFull(ta.value, o.code), src: ta.value}) : o; };
 async function rxSend(f){
   const id = f.rxId = ++rxN, box = f.closest('.live'), o = rxOf(f), checks = f.classList.contains('rx-probe') ? o.checks : null;
   clearTimeout(f.rxTm);
@@ -634,12 +683,20 @@ if (typeof document !== 'undefined' && typeof IntersectionObserver !== 'undefine
     if (Array.isArray(d.checks)) return rxChecked(f, d.checks.map(Boolean), (d.why || []).map(String), d.logs);
     if (d.ls && typeof d.ls === 'object') f.rxLs = d.ls;
     if (d.focus && f.rxMay > Date.now()) return f.focus({preventScroll: true});
+    if (d.reload){   // one that reloads as it opens would never stop
+      const t = Date.now(); f.rxRe = (f.rxRe || []).filter(x => x > t - 4000).concat(t);
+      if (f.rxRe.length > 5) return box && rxLog(box, [{k: 'error', t: 'الصفحة بتحمّل نفسها كل مرة من غير ما تقف، فوقفناها'}], 0);
+    }
     if (d.reload) return rxRestart(f, {rxSay: String(d.reload), rxFocus: true});
     if (box && d.clear) rxClear(box);
     if (box && Array.isArray(d.log)) rxLog(box, d.log, +d.lost || 0);
     if (typeof d.h === 'number' && f.dataset.fit){   // it grows with the component and never shrinks: the text under it shouldn't jump
       const h = Math.max(+f.dataset.fit, Math.min(560, Math.ceil(d.h) + 2));
       f.dataset.fit = h; f.style.setProperty('--h', h+'px'); f.style.setProperty('--hm', h+'px');
+    }
+    if (typeof d.grow === 'number' && !f.dataset.fit && d.grow > f.offsetHeight){   // the same for a frame with a height: it starts there and grows to what is inside
+      f.rxOwn = null;
+      const h = Math.max(f.offsetHeight, Math.min(560, Math.ceil(d.grow) + 2))+'px'; f.style.setProperty('--h', h); f.style.setProperty('--hm', h);
     }
     // an error box taller than the frame: the frame grows for this run (rxRestart puts its height back)
     if (d.bad && typeof d.h === 'number' && !f.dataset.fit && d.h > f.offsetHeight){ f.rxOwn = f.rxOwn || [f.style.getPropertyValue('--h'), f.style.getPropertyValue('--hm')]; const h = Math.min(560, Math.ceil(d.h) + 2)+'px'; f.style.setProperty('--h', h); f.style.setProperty('--hm', h); }
@@ -675,13 +732,14 @@ function jsxHi(code, css){
   }
   return out+arBdi(code.slice(at));
 }
-const rxCode = files => files.map(f => termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+(/\.(html|svg|json)$/.test(f.name) ? arBdi(f.code) : jsxHi(f.code, /\.css$/.test(f.name)))+'</pre>')).join('');
+const rxHelp = (f, html) => f.helper ? '<details class="fold rx-help"><summary>ملف مساعد: <bdi dir="ltr">'+esc(f.name)+'</bdi> (مش محتاج تقراه عشان تفهم المثال)</summary><div class="fold-b">'+html+'</div></details>' : html;
+const rxCode = files => files.map(f => rxHelp(f, termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+(/\.(html|svg|json)$/.test(f.name) ? arBdi(f.code) : jsxHi(f.code, /\.css$/.test(f.name)))+'</pre>'))).join('');
 /* ~~~react (the code, then the result) and ~~~reactview (the result only) */
 function reactHTML(code, title, only){
   const o = Object.assign(rxTitle(title), {code}), name = o.name || 'النتيجة', bare = name.split('[[').join('').split(']]').join('');
   return (only ? '' : rxCode(rxSplit(code, o.file)))+
     '<div class="live rx-box"><div class="live-bar"><span>'+fmt(name)+'</span><span class="live-w">'+rxWidths(RX_W)+RX_AGAIN+'<button type="button" class="live-edit" data-le="1">عدّل وجرّب</button></span></div>'+
-    '<div class="live-ed" hidden><textarea dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="كود React، عدّله وشوف النتيجة تحته" rows="'+Math.min(18, code.split('\n').length + 1)+'">'+esc(code)+'</textarea>'+
+    '<div class="live-ed" hidden><textarea dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="كود React، عدّله وشوف النتيجة تحته" rows="'+Math.min(18, rxMine(code).split('\n').length + 1)+'">'+esc(rxMine(code))+'</textarea>'+
     '<p>غيّر أي حاجة، والنتيجة تحت بتشتغل من الأول لما توقف كتابة. التعديل هنا للتجربة بس ومبيتحفظش. <button type="button" data-lr="1">رجّع الكود الأصلي</button></p></div>'+
     '<div class="live-f">'+rxIframe(o, bare, o.h, o.hm)+'</div>'+RX_CON+'</div>';
 }
@@ -689,7 +747,7 @@ function reactHTML(code, title, only){
 const reactShow = (o, name, h, hm) => '<div class="live show rx-box"><div class="live-bar"><span>'+esc(name)+'</span><span class="live-w">'+rxWidths(RX_W)+RX_AGAIN+'</span></div><div class="live-f">'+rxIframe(o, name, h, hm)+'</div>'+RX_CON+'</div>';
 /* a drill solved in the page. Two frames run what is typed: the one the reader sees and uses, and an invisible one that mounts it again for every condition */
 function reactWork(w, key){
-  const start = w.start || '', saved = store.get('work:'+key), code = saved !== null && saved !== undefined ? saved : start, h = w.h || 220, o = {code, file: w.file || 'App.jsx', strict: !!w.strict, checks: w.checks.map(c => ({run: c.run}))};
+  const full = w.start || '', start = rxMine(full), saved = store.get('work:'+key), code = saved !== null && saved !== undefined ? saved : start, h = w.h || 220, o = {code: rxFull(code, full), src: code, file: w.file || 'App.jsx', strict: !!w.strict, checks: w.checks.map(c => ({run: c.run}))};
   return '<div class="work" data-react="1" data-wk="'+esc(key)+'">'+
     '<div class="work-h"><b>حلّها هنا</b> <span>اكتب في المربع: لما توقف كتابة، الكومبوننت بيشتغل من الأول والشروط اللي تحته بتتفحص. شغلك بيتحفظ على جهازك.</span></div>'+
     '<textarea class="work-code" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="كود التمرين: اكتب حلّك هنا" rows="'+Math.max(6, Math.min(20, code.split('\n').length + 2))+'">'+esc(code)+'</textarea>'+
@@ -704,7 +762,7 @@ function reactWork(w, key){
    give the same page as the preview. The files come from the solution: the titles of its fences (src/Card.jsx, public/logo.svg) and the «//// Card.jsx» lines,
    which are inside src. What the template already has is changed, not made */
 function reactStart(p){
-  const sol = String(p.sol || ''), d = p.dir, files = new Map();
+  const ready = String(p.ready || ''), sol = ready+'\n'+String(p.sol || ''), d = p.dir, files = new Map();
   const put = (f, box, code) => files.set(/^(src|public|server|\.github)\//.test(f) || /^(index\.html|package\.json|tsconfig[\w.]*\.json|[\w.-]+\.config\.\w+)$/.test(f) && (!box || f === 'index.html') ? f : 'src/'+f, code);
   for (const m of sol.matchAll(/^~~~(?!react)\w+[ \d]*?(\.?[\w-][\w.-]*(?:\/[\w.-]+)*\.(?:[jt]sx?|css|html|svg|json|ya?ml))[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) put(m[1], false, m[2]);
   for (const m of sol.matchAll(RX_FENCE)) if (m[1] === 'react') rxSplit(m[3], rxTitle(m[2]).file).forEach(f => put(f.name, true, f.code));
@@ -715,7 +773,8 @@ function reactStart(p){
   const mc = files.get(main) || '', ownMain = [...mc.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].some(m => !/^(react|react-dom\/client|\.\/index\.css|\.\/App(\.\w+)?)$/.test(m[1])), noApp = mc && !/['"]\.\/App(\.\w+)?['"]/.test(mc);
   const change = all.filter(f => /^(index\.html|package\.json|tsconfig|vite|eslint|public\/favicon)/.test(f)), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
   const step = ['١', '٢', '٣', '٤', '٥', '٦', '٧'], out = [], add = (t, b) => out.push('**'+step[out.length]+'. '+t+'** '+b);
-  const lib = libs.length ? '\n\nوالمشروع ده بيستخدم '+(libs.length > 1 ? 'باكدجين زيادة' : 'باكدج زيادة')+':\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~' : '';
+  const lib = (libs.length ? '\n\nوالمشروع ده بيستخدم '+(libs.length > 1 ? 'باكدجين زيادة' : 'باكدج زيادة')+':\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~' : '')+
+    (all.some(f => /\.(test|spec)\.[jt]sx?$/.test(f)) ? '\n\nوالمشروع ده عليه اختبارات، فمحتاج أدواتها'+(p.cont ? ' (لو نزّلتها في مشروع قبله على نفس الفولدر، عدّي السطر ده)' : '')+':\n\n~~~powershell\nnpm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom\n~~~' : '');
   if (p.cont) add('ادخل فولدر المشروع اللي عملته قبل كده.', 'المشروع ده بيكمّل على نفس الفولدر، فمتعملش مشروع جديد. افتح الترمنال في المكان اللي فيه فولدر [['+d+']] واكتب:\n\n~~~powershell\ncd '+d+'\nls\n~~~\n\n[[ls]] بيوريك ملفاتك من المرة اللي فاتت، ولازم تلاقي بينهم [[package.json]].'+lib);
   else add('اعمل مشروع React جديد.', 'محتاج Node.js متسطّب ([[node -v]] يطبع رقم). افتح الترمنال في المكان اللي بتحط فيه شغلك (مش جوه مشروع تاني)، واكتب، والأوامر دي واحدة في PowerShell و bash:\n\n~~~powershell\nnpm create vite@latest '+d+' -- --template react'+(ts ? '-ts' : '')+' --eslint --no-interactive\ncd '+d+'\nnpm install\n~~~\n\n[[npm create vite]] بينسخ قالب المشروع في فولدر جديد، و [[cd]] بيدخّلك جواه (وكل الأوامر الجاية من هناك)، و [[npm install]] بينزّل React والأدوات. لو npm سألك أول مرة [[Ok to proceed?]] اكتب [[y]]. و [[--no-interactive]] معناها «اعمله من غير أسئلة». لو شغّلته من غيرها وسألك: اختار ESLint، و No لـ Vite DevTools، و No لـ «سطّب وشغّل دلوقتي».\n\n> طبع [[Operation cancelled]]؟ يبقى فيه فولدر اسمه [['+d+']] وجواه ملفات، والأمر ملمسهاش. لو ده مشروعك من قبل كده ادخله بـ [[cd '+d+']]، أو اكتب اسم تاني.'+lib);
   add('افتح الفولدر في VS Code.', 'وانت جوه فولدر [['+d+']] (اسمه ظاهر في آخر سطر الترمنال):\n\n~~~powershell\ncode .\n~~~');
@@ -725,7 +784,8 @@ function reactStart(p){
       : '- [[src/index.css]] و [[src/App.css]]: امسح كل اللي جواهم، وسيب الملفين نفسهم ([['+main+']] بيستورد [[index.css]]).\n- [['+app+']]: امسح كل اللي جواه، ده اللي هتكتب فيه.'));
   add('اكتب الملفات.', (make.length ? (make.length > 1 ? 'اعمل الملفات الناقصة' : 'اعمل الملف الناقص')+' من الترمنال، وانت في فولدر [['+d+']] نفسه مش جوه [[src]]:\n\n~~~powershell\n'+(subs.length ? 'mkdir '+subs.join(', ')+'\n' : '')+'ni '+make.join(', ')+'\n~~~\n\n~~~bash\n'+(subs.length ? 'mkdir -p '+subs.join(' ')+'\n' : '')+'touch '+make.join(' ')+'\n~~~\n\n'+
     (p.cont ? 'اللي موجود عندك من قبل بيفضل زي ما هو: [[ni]] و [[mkdir]] بيقولوا بالأحمر [[already exists]] ويكمّلوا الباقي.\n\n' : '') : '')+
-    (noApp ? 'ابدأ بـ [['+main+']]: امسح اللي فيه واكتب بتاعك.' : 'ابدأ بـ [['+app+']]'+(p.cont ? '، وغيّر فيه وفي باقي ملفاتك اللي المطلوب بيقوله.' : ownMain ? '، وبعده [['+main+']]: المشروع ده بيغيّره.' : '، و [['+main+']] سيبه زي ما هو: هو اللي بيرسم App.'))+
+    (ready ? 'الملفات الجاهزة فوق («'+(p.readyT || 'ملفات جاهزة: انسخها وابدأ')+'»): انسخ كل واحد في الملف اللي بنفس الاسم المكتوب فوقه، واحفظه.\n\n' : '')+
+    (noApp ? 'ابدأ بـ [['+main+']]: امسح اللي فيه واكتب بتاعك.' : p.cont && !files.has(app) ? '[['+app+']] مش بيتغيّر المرة دي. افتح ملفاتك اللي المطلوب بيتكلم عنها، وغيّر فيها.' : 'ابدأ بـ [['+app+']]'+(p.cont ? '، وغيّر فيه وفي باقي ملفاتك اللي المطلوب بيقوله.' : ownMain ? '، وبعده [['+main+']]: المشروع ده بيغيّره.' : '، و [['+main+']] سيبه زي ما هو: هو اللي بيرسم App.'))+
     (change.filter(f => p.cont || f !== 'index.html').length ? ' وهتغيّر كمان '+list(change.filter(f => p.cont || f !== 'index.html'))+'.' : ''));
   add('شغّله وشوفه في Chrome.', 'من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal، وبيفتح في فولدر المشروع لوحده):\n\n~~~powershell\nnpm run dev\n~~~\n\nافتح الرابط اللي بيطبعه بالظبط (غالبًا [[http://localhost:5173/]]). السيرفر بيفضل شغال لحد ما تدوس [[Ctrl+C]]، وكل ما تحفظ ملف الصفحة بتتحدّث لوحدها من غير Refresh.');
   add('افحصه زي المحترف.', 'في Chrome دوس [[F12]]: تاب Console بيوريك تحذيرات React (زي الـ key الناقص) والأخطاء برقم السطر، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل. وفي ترمنال تاني [[npm run lint]] بيفحص قواعد React في كودك. قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.');

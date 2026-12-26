@@ -22,7 +22,7 @@ for (const { item } of raw) (item.practice || []).forEach((p, i) => {
     if (sol === undefined) sol = [...fix(p.sol || '').matchAll(/^~~~react(?:view)?\b[^\n]*\n([\s\S]*?)^~~~\s*$/gm)].map(m => m[1].replace(/\n$/, ''))[p.work.solAt || 0];
     if (sol === undefined) return bad.push(`${where}: مفيش حل يتفحص (لا work.sol ولا ~~~react في sol)`);
     const o = { file: p.work.file, strict: !!p.work.strict, checks: p.work.checks.map(c => ({ say: fix(c.say), run: fix(c.run) })) };
-    const start = fix(p.work.start || ''), add = (code, x) => reacts.push(Object.assign({ where, o, code }, x)), known = { [start.trim()]: 'هي نفس كود البداية', [fix(sol).trim()]: 'هي نفس الحل' };
+    const start = fix(p.work.start || ''), add = (code, x) => reacts.push(Object.assign({ where, o, code, from: start }, x)), known = { [start.trim()]: 'هي نفس كود البداية', [fix(sol).trim()]: 'هي نفس الحل' };
     add(start, { start: true }); add(fix(sol), {});
     // the drill's own proof. A copy of the start or of the solution proves nothing new
     const more = (list, name, x) => (list || []).forEach((a, k) => {
@@ -44,7 +44,7 @@ for (const { item } of raw) (item.practice || []).forEach((p, i) => {
 if (process.argv.includes('--run')) {
   const add = (where, t) => { for (const m of fix(t || '').matchAll(/^~~~(react(?:view)?)\b[ \t]*([^\n]*)\n([\s\S]*?)^~~~\s*$/gm)) reacts.push({ where: `${where} › ~~~${m[1]} ${m[2]}`.trim(), title: m[2], code: m[3].replace(/\n$/, ''), box: true }); };
   for (const { item: it } of raw) { add(it.cmd, [it.desc, it.teach, it.sol, ...Object.values(it.deep || {})].filter(x => typeof x === 'string').join('\n\n')); (it.practice || []).forEach((p, i) => add(`${it.cmd} › تمرين ${i + 1}`, [p.t, p.sol].join('\n\n'))); }
-  for (const c of L.loadCats(tab)) (c.projects || []).forEach(p => add(`مشروع «${p.t}»`, p.sol));
+  for (const c of L.loadCats(tab)) (c.projects || []).forEach(p => add(`مشروع «${p.t}»`, (p.ready || '') + '\n\n' + (p.sol || '')));
 }
 if (!cases.length && !reacts.length && !bad.length) { console.log(`${tab}: مفيش تمارين فيها work`); process.exit(0); }
 if (!chrome) { console.log(`${tab}: ${cases.length + reacts.filter(r => r.start).length} تمرين فيه work، و Chrome مش موجود هنا فمتفحصوش`); process.exit(0); }
@@ -95,7 +95,7 @@ function checkReact() {
     const wrap = document.createElement('div'); wrap.className = 'live'; document.body.append(wrap);
     const out = [];
     const one = c => new Promise(done => {
-      const log = [], f = document.createElement('iframe'), o = c.box ? Object.assign(rxTitle(c.title), { code: c.code }) : Object.assign({}, c.o, { code: c.code });
+      const log = [], f = document.createElement('iframe'), o = c.box ? Object.assign(rxTitle(c.title), { code: c.code }) : Object.assign({}, c.o, { code: rxFull(c.code, c.from || ''), src: c.code });
       f.className = 'rx' + (c.box ? '' : ' rx-probe'); f.setAttribute('sandbox', 'allow-scripts allow-forms'); f.style.cssText = 'position:absolute;top:0;left:0;width:800px;height:500px;border:0'; f.rxCfg = o;
       const end = r => { clearTimeout(tm); removeEventListener('message', hear); f.remove(); done(r); };
       const tm = setTimeout(() => end({ hang: true, ok: [], why: [], log }), 60000);

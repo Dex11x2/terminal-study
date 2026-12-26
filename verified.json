@@ -1304,6 +1304,11 @@
   "date": "2026-10-07",
   "on": "Windows 11 pwsh 7 (electron-builder 26.15.3, nsis + portable built, not installed)"
  },
+ "apps|emulator -no-window": {
+  "hash": "bb6ff029f4f3",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com"
+ },
  "apps|keytool": {
   "hash": "55964086da84",
   "date": "2026-12-24",
@@ -6609,6 +6614,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab + client container"
  },
+ "diag|الموقع مش بيفتح على جهاز واحد بس": {
+  "hash": "76e3947aa85c",
+  "date": "2026-12-25",
+  "on": "docker alpine:3.20; docs: Android Private DNS, Tailscale Funnel/Serve"
+ },
  "diag|بسجّل في الداشبورد ومش بيسجّل": {
   "hash": "571ff8a5ae6e",
   "date": "2026-11-03",
@@ -7483,6 +7493,11 @@
   "hash": "eff1206f560d",
   "date": "2026-10-07",
   "on": "docker mcr.microsoft.com/dotnet/sdk:10.0 + postgres:18"
+ },
+ "dotnet|شباك WinForms أسود و Not Responding": {
+  "hash": "0ae0d8883467",
+  "date": "2026-12-25",
+  "on": "win11 dotnet 8.0.427"
  },
  "dsa|0/1 knapsack": {
   "hash": "3b51301da76f",
@@ -11619,6 +11634,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22, Chrome 157 via Playwright (foreground tab) for page measurements"
  },
+ "js|event.timeStamp": {
+  "hash": "69c4bd55146b",
+  "date": "2026-12-25",
+  "on": "win11 chrome159 headless, node24"
+ },
  "js|extends و super": {
   "hash": "e0e1b941be16",
   "date": "2026-11-21",
@@ -12494,6 +12514,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (sols re-run), Chrome 157 for the prompt projects, node inspect for the debugger drills"
  },
+ "kotlin|-keep لكلاس بتناديه مكتبة native": {
+  "hash": "73c8d4931824",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com"
+ },
  "kotlin|Activity و lifecycle": {
   "hash": "3d31db0d8175",
   "date": "2026-10-08",
@@ -12508,6 +12533,11 @@
   "hash": "820fa457d8a9",
   "date": "2026-10-08",
   "on": "ghcr.io/cirruslabs/flutter:stable (merged manifest, R via javap, aapt2, resource/exported/INTERNET errors, lint, Robolectric en/ar/fr + RTL); docs: launcher on device, runtime network errors"
+ },
+ "kotlin|AndroidView و LayoutDirection.Ltr": {
+  "hash": "7590067e9ad7",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com"
  },
  "kotlin|Coil": {
   "hash": "6d98ffd5df0a",
@@ -13804,6 +13834,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|WebRTC بين جهازين من Node": {
+  "hash": "626b15ca3cf7",
+  "date": "2026-12-25",
+  "on": "win11 node24, docker node:24-alpine + coturn"
+ },
  "node|^ و ~ في النسخ": {
   "hash": "eca1766f6471",
   "date": "2026-11-03",
@@ -14099,6 +14134,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|الحدث فات قبل الـ listener": {
+  "hash": "8a3c207ce9d3",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، Node 24.22 (٢٥ ديسمبر); docs: nodejs.org/api/events"
+ },
  "node|الذاكرة": {
   "hash": "facf5c377e22",
   "date": "2026-11-03",
@@ -14123,6 +14163,11 @@
   "hash": "6be633bb4109",
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+ },
+ "node|بث أبطأ من الوصلة: حد للي لسه موصلش": {
+  "hash": "e2a711d72134",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، Node 24.22 (٢٥ ديسمبر) و ffmpeg 9.0.2; docs: ffmpeg.org و MDN"
  },
  "node|بيانات: لوج JSONL و CSV": {
   "hash": "279fe99cae3d",
@@ -16034,6 +16079,11 @@
   "date": "2026-12-23",
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
+ "ps|taskkill /PID مش بالاسم": {
+  "hash": "880122d66b6d",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، PowerShell 7.7.1 (٢٥ ديسمبر); docs: learn.microsoft.com و docs.gradle.org"
+ },
  "ps|try / catch": {
   "hash": "c62f8bad53fe",
   "date": "2026-12-24",
@@ -17529,6 +17579,11 @@
   "date": "2026-12-24",
   "on": "Playwright 1.66.1 + Chrome, Node 24.22, Windows; reviewed again 24 Dec"
  },
+ "quality|dry-run بيقرا الحقيقي": {
+  "hash": "de726fd5fdee",
+  "date": "2026-12-25",
+  "on": "ويندوز 11، Node 24.22 (٢٥ ديسمبر) و ffmpeg 9.0.2; docs: nodejs.org/api/test"
+ },
  "quality|eslint": {
   "hash": "dec5cba32ea4",
   "date": "2026-10-06",
@@ -17744,6 +17799,11 @@
   "date": "2026-11-05",
   "on": "docker ubuntu:24.04 and node:22-slim, pwsh 7.6 and PowerShell 5.1"
  },
+ "react|DOM refs": {
+  "hash": "7a9430a8f804",
+  "date": "2026-12-25",
+  "on": "Chrome 159, React 19.3.1, Windows"
+ },
  "react|ErrorBoundary": {
   "hash": "c8dcf2527962",
   "date": "2026-10-29",
@@ -17790,9 +17850,9 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|React.memo": {
-  "hash": "444d76536ca8",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "b78170c5bbe3",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|Recharts": {
   "hash": "90d08bbec96d",
@@ -17803,6 +17863,11 @@
   "hash": "bd5e1c3319d3",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|Removing Effect Dependencies": {
+  "hash": "f4df33a18d99",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|SSR و hydration": {
   "hash": "a589e43625f6",
@@ -17824,10 +17889,15 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|Thinking in React": {
+  "hash": "0bab65d7ca92",
+  "date": "2026-12-25",
+  "on": "Chrome, React 19.3.1"
+ },
  "react|UI = f(state)": {
-  "hash": "c33f3b0b2334",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "3cbf9d09a832",
+  "date": "2026-12-25",
+  "on": "Chrome (live box, Vite dev), React 19.3.1"
  },
  "react|URL state": {
   "hash": "110a7c6a0904",
@@ -17840,14 +17910,14 @@
   "on": "ESLint 10.17, eslint-plugin-react-hooks 7.1.1, Prettier 3.10; docs: React DevTools, VS Code steps"
  },
  "react|Vitest + Testing Library": {
-  "hash": "cb0739cb69f2",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "9bf24fd1fb14",
+  "date": "2026-12-25",
+  "on": "Vitest 5.1.2, jsdom 31.3, Node 24 on Windows; ci script in Git Bash; boxes in Chrome"
  },
  "react|You Might Not Need an Effect": {
-  "hash": "f8bfe1b86eb2",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "63e45fffd92a",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|Zustand": {
   "hash": "967ed00e0574",
@@ -17869,10 +17939,15 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|arrays في الـ state": {
+  "hash": "4477e66d94f6",
+  "date": "2026-12-25",
+  "on": "Chrome (live box), tsc"
+ },
  "react|batching": {
-  "hash": "3f1fb702ff89",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "8f3cc27ab3c5",
+  "date": "2026-12-25",
+  "on": "React 19.3.1, Vite 8.4.6 dev+build, Chrome"
  },
  "react|children": {
   "hash": "453652e33ffc",
@@ -17890,9 +17965,9 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|conditional rendering": {
-  "hash": "c8a78dd2bd6f",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "4c5ae2e44b64",
+  "date": "2026-12-25",
+  "on": "Chrome (live box), tsc"
  },
  "react|context ولا store": {
   "hash": "fc57833e68f7",
@@ -17900,9 +17975,9 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|controlled input": {
-  "hash": "d0b313de774e",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "3d69ae3b72f6",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright), lesson boxes, React 19.3"
  },
  "react|controlled ولا uncontrolled API": {
   "hash": "da638494a9bc",
@@ -17910,9 +17985,9 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|controlled ولا uncontrolled؟": {
-  "hash": "65636261e572",
-  "date": "2026-10-07",
-  "on": "Vite 8.3 + React 19.3, headless Chrome on Windows"
+  "hash": "7c0698fe6c38",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright), lesson boxes, React 19.3"
  },
  "react|createPortal": {
   "hash": "eb0ff0ff90da",
@@ -17925,9 +18000,9 @@
   "on": "Chrome 159 on Windows 11, React 19.3.1, page engine and Vite 8.4.6; reviewed by three and a gate"
  },
  "react|custom hook": {
-  "hash": "4e92b917ab3c",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "65778347ce9e",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|dangerouslySetInnerHTML": {
   "hash": "84c766f1792e",
@@ -17940,14 +18015,14 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|dependency array": {
-  "hash": "42323132d3a6",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "94047fe83ef6",
+  "date": "2026-12-25",
+  "on": "Chrome 159, React 19.3.1, local Node server, Windows"
  },
  "react|derived state": {
-  "hash": "68579f8573aa",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "0dbc9dd3da82",
+  "date": "2026-12-25",
+  "on": "Chrome with a real mouse, React 19.3.1; Immer in Node"
  },
  "react|enabled و useQueries": {
   "hash": "1a754f8bfbfb",
@@ -17955,9 +18030,9 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|events": {
-  "hash": "494f034f3c2d",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "4c68ddb9d17d",
+  "date": "2026-12-25",
+  "on": "Chrome (live box, Vite dev), ESLint, tsc"
  },
  "react|form actions": {
   "hash": "a028c1227d2b",
@@ -17974,15 +18049,20 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|immer": {
+  "hash": "3d08c068b5d9",
+  "date": "2026-12-25",
+  "on": "Chrome (live box); stand-in compared with immer 11.2.26 in Node"
+ },
  "react|immutable updates": {
-  "hash": "24aadf581240",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "4434ac475b38",
+  "date": "2026-12-25",
+  "on": "Chrome (live box, Vite dev), ESLint"
  },
  "react|key": {
-  "hash": "8941f7e40ce5",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "5982e5e589e5",
+  "date": "2026-12-25",
+  "on": "Chrome (live box), ESLint"
  },
  "react|lazy و Suspense": {
   "hash": "fafdefe7f270",
@@ -17990,14 +18070,19 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|lifting state up": {
-  "hash": "4e26631c4cf4",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "d35d2ea177b7",
+  "date": "2026-12-25",
+  "on": "Chrome, React 19.3.1"
  },
  "react|live updates": {
   "hash": "f15e31da4203",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|map في JSX": {
+  "hash": "30c827545df4",
+  "date": "2026-12-25",
+  "on": "Chrome (live box), tsc"
  },
  "react|npm create vite": {
   "hash": "04cc69fb328c",
@@ -18024,15 +18109,25 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|pure components": {
+  "hash": "ec9f7a51f274",
+  "date": "2026-12-25",
+  "on": "React 19.3.1, Vite 8.4.6 dev+build, Chrome"
+ },
+ "react|queries": {
+  "hash": "0b475b1dbf65",
+  "date": "2026-12-25",
+  "on": "Vitest 5.1.2, @testing-library/dom 10.4.2; roles compared with the Chrome accessibility tree; boxes in Chrome"
+ },
  "react|query key factory": {
   "hash": "55e5536391d8",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|race condition": {
-  "hash": "e6df4966086d",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "fe64d04ac718",
+  "date": "2026-12-25",
+  "on": "Chrome 159, React 19.3.1, local Node server, Windows"
  },
  "react|react-hook-form + zod": {
   "hash": "aa58f6837e03",
@@ -18045,14 +18140,14 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|reconciliation": {
-  "hash": "3bd639c45b31",
-  "date": "2026-10-07",
-  "on": "Vite 8.3 + React 19.3, headless Chrome on Windows"
+  "hash": "d8215020dea0",
+  "date": "2026-12-25",
+  "on": "React 19.3.1, Vite 8.4.6 dev+build, Chrome"
  },
  "react|reducer + context": {
-  "hash": "e5480448199b",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "dbbfef34a4cf",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|ref كـ prop": {
   "hash": "b15f18fde8da",
@@ -18069,10 +18164,20 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|select": {
+  "hash": "57dd153b6f9b",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright), lesson boxes, React 19.3"
+ },
+ "react|setState": {
+  "hash": "13ee5f1d4249",
+  "date": "2026-12-25",
+  "on": "Chrome (live box, with and without StrictMode)"
+ },
  "react|stale closure": {
-  "hash": "5f7c42e205ef",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "43b1f253605c",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|staleTime و gcTime": {
   "hash": "558b091ba9e5",
@@ -18085,14 +18190,14 @@
   "on": "Windows 11 Git Bash/pwsh, Node 24.22.1, Storybook 10.6.5 (init, remove addon, dev, build, build --test, vite preview --base checked with headless Chromium); Linux node:22-slim build"
  },
  "react|textarea بتاكل الـ Enter والمسافات": {
-  "hash": "4063dd99b001",
-  "date": "2026-12-24",
-  "on": "React 19.3.1, Node 24, Chrome on Windows; reviewed again 24 Dec"
+  "hash": "c1098ff8b89b",
+  "date": "2026-12-25",
+  "on": "Vitest 5.1.2, user-event 14.6.15; caret in Chrome with real keys"
  },
  "react|uncontrolled و FormData": {
-  "hash": "c8486c1ff1e4",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "9fc60c9a48f4",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright), lesson boxes, React 19.3"
  },
  "react|unit ولا e2e في Next": {
   "hash": "314b7bd59cdd",
@@ -18100,19 +18205,29 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|useContext": {
-  "hash": "c44cf6eba382",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "e74ce89a8aa6",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useEffect": {
-  "hash": "8e92958f075f",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "0ec9e1b6b2df",
+  "date": "2026-12-25",
+  "on": "Chrome 159, React 19.3.1, dev and build, Windows"
+ },
+ "react|useEffectEvent": {
+  "hash": "2575beba1d09",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useFieldArray و Controller": {
   "hash": "9cd432faa643",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|useId": {
+  "hash": "d0f21cab90c9",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright) + accessibility tree, React 19.3"
  },
  "react|useInfiniteQuery": {
   "hash": "a0c790f277ab",
@@ -18120,19 +18235,19 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|useLayoutEffect": {
-  "hash": "6c170bc9cb98",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "8243b57f29b1",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useLocalStorage": {
-  "hash": "d6b7361c9aaa",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "fe77f888d45b",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useMemo و useCallback": {
-  "hash": "47180cca0050",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "b2c403696289",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useMutation": {
   "hash": "a4e5bbbadc66",
@@ -18145,24 +18260,29 @@
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
  "react|useReducer": {
-  "hash": "c88ec7231e65",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "d1eec43cda07",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useRef": {
-  "hash": "5b7452e91316",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "420a5764964f",
+  "date": "2026-12-25",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useState": {
-  "hash": "238c73db651e",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "2b10f66debe2",
+  "date": "2026-12-25",
+  "on": "Chrome (live box, Vite dev with Fast Refresh), ESLint"
  },
  "react|useSuspenseQuery": {
   "hash": "adb423efa51b",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|useSyncExternalStore": {
+  "hash": "8fcecfc1ae16",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useTransition و useDeferredValue": {
   "hash": "6575f543bedf",
@@ -18173,6 +18293,11 @@
   "hash": "c67b5a4e13d3",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|visual states": {
+  "hash": "a7e1b1aae805",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright), lesson boxes, React 19.3"
  },
  "react|vite.config": {
   "hash": "3905fbd86a1e",
@@ -18195,19 +18320,34 @@
   "on": "Vite build served under a sub-path, Chrome 159; docs: GitHub Pages steps, other hosts"
  },
  "react|إمتى بيعيد الرسم": {
-  "hash": "bfc526fd237e",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "ac28023e8f10",
+  "date": "2026-12-25",
+  "on": "React 19.3.1, Vite 8.4.6 dev+build, Chrome"
+ },
+ "react|انتشار الـ events": {
+  "hash": "3b99f23562bc",
+  "date": "2026-12-25",
+  "on": "Chrome (live box)"
  },
  "react|باقة جديدة مبتظهرش: خمس أسباب ورا بعض": {
   "hash": "4798973d5d30",
   "date": "2026-12-24",
   "on": "React 19.3.1, zod 4.6.7, Node 24, Chrome on Windows; reviewed again 24 Dec"
  },
+ "react|خصائص input و textarea": {
+  "hash": "e7df6c0008e3",
+  "date": "2026-12-25",
+  "on": "Chrome (playwright), lesson boxes, React 19.3; docs: capture on phones (MDN)"
+ },
  "react|قواعد الـ hooks": {
-  "hash": "aae22f5a7403",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "a6ad56399837",
+  "date": "2026-12-25",
+  "on": "Chrome (live box, Vite with two React copies), ESLint; docs: additionalEffectHooks, Yarn resolutions, npm link"
+ },
+ "react|لعبة tic-tac-toe": {
+  "hash": "652bf1cb1d5e",
+  "date": "2026-12-25",
+  "on": "Vite project: tsc, eslint, build; Chrome"
  },
  "react|مقدمة React والـ Components": {
   "hash": "b0d0a3fd6785",
@@ -18994,6 +19134,11 @@
   "date": "2026-12-24",
   "on": "Node 24 on Windows (Git Bash); reviewed again 24 Dec"
  },
+ "sec|توقيع صح بيترفض بين لغتين": {
+  "hash": "f996d5e4f519",
+  "date": "2026-12-25",
+  "on": "ويندوز 11 وفون وهمي Android 14 (٢٥ ديسمبر); docs: developer.android.com و nodejs.org/api/crypto"
+ },
  "sec|حذف الحساب": {
   "hash": "2e472b961b57",
   "date": "2026-10-06",
@@ -19003,6 +19148,11 @@
   "hash": "d72dae4b97b4",
   "date": "2026-12-24",
   "on": "Windows, Node 24, stripe 23.4.0, local server, no Stripe connection; docs: session create/expire, retries, secret roll window, endpoint scope; all re-run by the reviewer"
+ },
+ "sec|ربط جهاز بـ QR وتوقيع": {
+  "hash": "c56a7f2fd9bb",
+  "date": "2026-12-25",
+  "on": "win11 node24"
  },
  "sec|فحص الـ headers": {
   "hash": "cecce18cd0e6",

@@ -8407,6 +8407,286 @@ $after = (Get-Process -Id $PID).PagedMemorySize64
 "commit-grew=$((($after - $before) / 1MB) -ge 250)"`, expect: [R`has-commit=True`, R`commit-grew=True`] },
           ],
         },
+        {
+          cmd: "taskkill /PID مش بالاسم",
+          title: "خلصت شغلك وعايز تقفل اللي شغّلته: عشر عمليات بنفس الاسم، وواحدة منهم بتاعة حد تاني",
+          desc: R`شغّلت build، وفضلت وراه عملية شغالة في الخلفية ماسكة بورت. فتحت Task Manager ولقيت كذا [[node.exe]] أو [[java.exe]]. أسهل حاجة [[taskkill /F /IM node.exe]]، وده بيقفل **كل** اللي بالاسم ده: السيرفر بتاع مشروع تاني، وأداة شغالة في الخلفية، والـ editor.
+
+الاسم مش هوية. الهوية تلات حاجات مع بعض:
+1. **سطر الأوامر:** اتشغّلت بإيه.
+2. **وقت البداية:** قبل ما أبدأ شغلي ولا بعده.
+3. **الرقم (PID):** اللي بنقفل بيه في الآخر.`,
+          example: R`$since = Get-Date
+.\labnode.exe build.mjs desk-link 4792
+$all = Get-CimInstance Win32_Process -Filter "Name = 'labnode.exe'"
+$all | Select-Object ProcessId, ParentProcessId, CreationDate, CommandLine
+$mine = $all | Where-Object { $_.CommandLine -like '*worker.mjs desk-link*' -and $_.CreationDate -ge $since }
+$mine | Select-Object ProcessId, CommandLine
+taskkill /F /T /PID $mine.ProcessId
+Get-NetTCPConnection -LocalPort 4792 -State Listen`,
+          lines: [
+            R`سجّل الوقت **قبل** ما تشغّل. ده اللي هيفرّق بعدين بين بتاعك والقديم.`,
+            R`البناء بتاع المعمل: بيخلص، وبيسيب وراه عملية ماسكة بورت.`,
+            R`كل العمليات بالاسم ده. [[Get-Process]] في Windows PowerShell 5.1 مبيعرضش سطر الأوامر، و [[Win32_Process]] بيعرضه في النسختين.`,
+            R`الأربع أعمدة اللي بتحكم بيهم: الرقم، والأب، ووقت البداية، وسطر الأوامر.`,
+            R`الاختيار بشرطين مع بعض: سطر الأوامر بتاع مشروعي، **و** بدأت بعد ما أنا بدأت.`,
+            R`اقرا اللي هيتقفل قبل ما تقفله. لو طلع أكتر من واحد أو ولا واحد، قف.`,
+            R`[[/PID]] بالرقم، و [[/T]] معاها ولادها، و [[/F]] إجباري (من غيرها بيرفض هنا).`,
+            R`التأكيد: محدش بيسمع على البورت. الأمر بيطلّع error [[No matching …]]، وده المطلوب.`,
+          ],
+          try: R`شغّل [[Get-CimInstance Win32_Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 5 Count, Name]]. قراية بس. شوف كام عملية عندك بنفس الاسم، وتخيّل [[/IM]] عليهم.`,
+          pre: [{ to: "ps/Get-Process / Stop-Process", why: R`الأساس، وهنا بنختار بأمان` }, { to: "ps/Get-CimInstance", why: R`منه بييجي سطر الأوامر والأب` }, { to: "ps/Get-NetTCPConnection", why: R`البورت مين ماسكه` }],
+          teach: R`## ١. المعمل: نسخة من node باسم تاني
+
+هنجرّب أوامر قفل، فمش هنلعب بـ [[node.exe]] الحقيقي. بننسخه باسم [[labnode.exe]]، فأي غلطة بالاسم متوصلش غير لعمليات المعمل:
+
+~~~powershell
+New-Item -ItemType Directory "$HOME\lab\mine" -Force | Out-Null
+Set-Location "$HOME\lab\mine"
+Copy-Item (Get-Command node).Source labnode.exe
+~~~
+
+~~~js worker.mjs
+import net from 'node:net';
+const [project, port] = process.argv.slice(2);
+net.createServer((socket) => socket.end(project)).listen(Number(port), '127.0.0.1');
+~~~
+
+~~~js build.mjs
+import { spawn } from 'node:child_process';
+const [project, port] = process.argv.slice(2);
+const worker = spawn(process.execPath, ['worker.mjs', project, port], { detached: true, stdio: 'ignore', windowsHide: true });
+worker.unref();
+console.log($__bt$__{project}: build done$__bt);
+~~~
+
+[[detached]] و [[unref]] بيخلّوا الابن يعيش بعد الأب، زي Gradle daemon وأي أداة بتسيب عملية تسرّع البناء اللي بعده.
+
+~~~powershell
+.\labnode.exe build.mjs shop 4791        # مشروع تاني، شغال من قبلك
+Start-Sleep 3
+$since = Get-Date
+.\labnode.exe build.mjs desk-link 4792   # بتاعك
+Get-Process labnode | Select-Object Id, ProcessName, StartTime
+~~~
+
+~~~text الناتج
+   Id ProcessName StartTime
+   -- ----------- ---------
+18172 labnode     12/25/2026 7:34:40 PM
+22860 labnode     12/25/2026 7:34:43 PM
+~~~
+
+اتنين بنفس الاسم. مين فيهم بتاعك؟ من هنا مش باين.
+
+---
+
+## ٢. الفحوص بالترتيب
+
+### الأول: سطر الأوامر والوقت
+
+~~~text $all | Select-Object ProcessId, ParentProcessId, CreationDate, CommandLine
+ProcessId ParentProcessId CreationDate          CommandLine
+--------- --------------- ------------          -----------
+    18172           31948 12/25/2026 7:34:40 PM C:\Users\ali\lab\mine\labnode.exe worker.mjs shop 4791
+    22860           46152 12/25/2026 7:34:43 PM C:\Users\ali\lab\mine\labnode.exe worker.mjs desk-link 4792
+~~~
+
+دلوقتي باين. وسطر الأوامر بيقول كمان اتشغّلت بأنهي إعدادات: لو شفت خيار إنت عمرك ما كتبته، دي مش بتاعتك.
+
+### التاني: الأب
+
+~~~powershell
+Get-Process -Id 31948
+~~~
+
+~~~text
+Get-Process: Cannot find a process with the process identifier 31948.
+~~~
+
+الأب مات، وده طبيعي: [[build.mjs]] خلص. فـ «أبوها مش موجود» **مش دليل** إنها زبالة وتتقفل: عمليات خلفية كتير سليمة كده. وفخ تاني: ويندوز بيعيد استخدام الأرقام، فلو لقيت أب، قارن وقته: أب بدأ **بعد** ابنه يبقى رقم اتعاد استخدامه.
+
+### التالت: البورت
+
+لو عارف البورت ومش عارف العملية، امشي بالعكس:
+
+~~~text Get-NetTCPConnection -LocalPort 4792 -State Listen | Select-Object LocalAddress, LocalPort, State, OwningProcess
+LocalAddress LocalPort  State OwningProcess
+------------ ---------  ----- -------------
+127.0.0.1         4792 Listen         22860
+~~~
+
+نفس الرقم من طريقين مختلفين. كده متأكد.
+
+---
+
+## ٣. القفل
+
+~~~text taskkill /PID 22860
+ERROR: The process with PID 22860 could not be terminated.
+Reason: This process can only be terminated forcefully (with /F option).
+~~~
+
+من غير [[/F]]، [[taskkill]] بيطلب من الشباك إنه يقفل، وعملية من غير شباك مش هتسمع. لو الأداة عندها أمر قفل بتاعها، ابدأ بيه عشان تلحق تكتب اللي عندها. غير كده:
+
+~~~text taskkill /F /T /PID 22860
+SUCCESS: The process with PID 22860 (child process of PID 46152) has been terminated.
+~~~
+
+~~~text بعدها: [[shop]] لسه شغال، والبورت فضي
+ProcessId CommandLine
+--------- -----------
+    18172 C:\Users\ali\lab\mine\labnode.exe worker.mjs shop 4791
+
+No matching MSFT_NetTCPConnection objects found by CIM query …
+~~~
+
+### ولو كنت قفلت بالاسم؟
+
+في المعمل ده آمن (الاسم بتاعنا إحنا بس):
+
+~~~text taskkill /F /IM labnode.exe
+SUCCESS: The process "labnode.exe" with PID 18172 has been terminated.
+SUCCESS: The process "labnode.exe" with PID 21192 has been terminated.
+~~~
+
+مشروع [[shop]] وقع ومحدش سألك. و [[SUCCESS]] مرتين شكلها نجاح.
+
+| البديل | ليه لأ |
+|---|---|
+| [[taskkill /IM]] أو [[Stop-Process -Name]] | بيقفل كل اللي بالاسم، مهما كان بتاع مين |
+| «هقفل كل اللي أبوه ميت» | بيقفل خدمات خلفية سليمة |
+| Restart للجهاز | بيقفل شغل كل الناس، ومبتعرفش السبب |
+| [[gradle --stop]] | حسب وثائق Gradle بيقفل كل الـ daemons بتاعة **نفس النسخة**: كويس لو إنت لوحدك، ومش كويس لو فيه build تاني شغال |
+
+---
+
+## ٤. «شغال» مش معناه «وصل»
+
+نفس الأمر بيجاوب سؤال تاني: البرنامج فاتح، بس هل متصل فعلًا؟
+
+~~~powershell
+Get-NetTCPConnection -OwningProcess $p.Id | Select-Object RemoteAddress, RemotePort, State
+~~~
+
+[[Responding: True]] في [[Get-Process]] مبتقولش حاجة عن الشبكة. اللي يهمك سطر فيه عنوان السيرفر و [[Established]]. و [[SynSent]] معناها بعت طلب ولسه محدش رد.
+
+**فخ شفناه في المعمل:** عملنا اتصال بـ [[192.0.2.10]] (عنوان محجوز للأمثلة، مفيش وراه جهاز) وطلع [[Established]]! الجهاز كان عليه برنامج VPN بيستلم كل الاتصالات بنفسه ويرد بدل السيرفر. فعلى جهاز عليه VPN أو proxy، [[Established]] معناها «وصلت للـ VPN». الدليل الحقيقي رد من السيرفر نفسه.
+
+---
+
+## ٥. متحتاجش تدوّر من الأول
+
+اللي بيشغّل هو أكتر واحد عارف. سجّل الرقم والوقت ساعتها (تمرين ٢)، والقفل يبقى سطر واحد.
+
+## الخلاصة
+
+| عايز تعرف | الأمر |
+|---|---|
+| اتشغّلت بإيه وإمتى | [[Get-CimInstance Win32_Process]] و [[CommandLine]] و [[CreationDate]] |
+| مين ماسك البورت | [[Get-NetTCPConnection -LocalPort … -State Listen]] |
+| بتاعتي ولا لأ | سطر الأوامر **و** بدأت بعد [[$since]] |
+| أقفلها | [[taskkill /F /T /PID]] |
+| اتقفلت فعلًا | البورت فضي، والعملية التانية لسه مكانها |`,
+          deep: {
+            why: R`على جهاز فيه كذا مشروع، أو كذا شخص، أو أدوات بتشتغل لوحدها، قفل بالاسم بيوقّع شغل ناس تانية من غير ما حد يعرف السبب. والعكس كمان وحش: عمليات منسية ماسكة بورت ورام.`,
+            how: R`ويندوز بيدّي كل عملية رقم، وبيحتفظ برقم الأب وقت الإنشاء بس: لو الأب مات الرقم بيفضل مكتوب ومبيتغيّرش (على لينكس الابن بيتنقل لـ PID 1 أو لعملية مسؤولة). والأرقام بتترجع تتوزّع على عمليات جديدة، فالرقم لوحده هوية لحظية. الرقم مع وقت البداية هوية كاملة، وده اللي بيخلّي [[stop-mine.ps1]] في التمرين آمن حتى بعد أيام.`,
+            when: R`بعد أي build أو اختبار سايب حاجة وراه، ولما البورت يبقى مشغول، وفي أي سكربت تنضيف. ولو خدمة ويندوز، استخدم [[Stop-Service]] مش [[taskkill]]: مدير الخدمات ممكن يرجّعها.`,
+            mistakes: R`تقفل بالاسم. وتعتبر الأب الميت دليل. وتحفظ الـ PID في ملف وتقفل بيه بكرة من غير ما تقارن الوقت. وتقفل من غير ما تقرا السطر. وتشوف [[SUCCESS]] ومتتأكدش من البورت. ولو العملية رجعت لوحدها، تفضل تقفلها بدل ما تدوّر على اللي بيشغّلها.`,
+          },
+          sol: R`اتشغّل على ويندوز 11 و PowerShell 7.7.1 و Node 24.22. مسارات المستخدم متغيّرة في العرض. الأرقام من تشغيل واحد وهتختلف عندك.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وقرّر:** بدأت شغلك الساعة 7:30، ومشروعك اسمه desk-link. أنهي عمليات تقفلها؟
+
+~~~text
+PID    بدأت   الأب        سطر الأوامر
+5120   7:13   مش موجود   java.exe … -Xmx3g … GradleDaemon 9.9.4
+6200   7:41   مش موجود   java.exe … -Xmx512m … GradleDaemon 9.9.4
+7008   7:42   explorer   node.exe C:\work\shop\server.js
+~~~`, done: R`سبت الأولى والتالتة، وقلت محتاج تتأكد من إيه في التانية.`, sol: R`~~~text الإجابة
+5120  سيبها: بدأت قبلك، و -Xmx3g مش من إعداداتك
+6200  غالبًا بتاعتك: بدأت بعدك. اتأكد إن -Xmx512m مكتوب في gradle.properties بتاعك، وبعدين اقفلها بالرقم
+7008  سيبها: بدأت بعدك، بس سطر الأوامر بيقول مشروع تاني
+~~~
+
+- ولا عمود لوحده كفاية: ٧٠٠٨ عدّت من شرط الوقت ووقعت في سطر الأوامر.
+- «الأب مش موجود» في الاتنين الأولانيين، ومقالش حاجة. الـ daemon معمول عشان يعيش بعد اللي شغّله.` },
+            { lvl: 'تحدي', t: R`**ابني سكربتين:** [[start-mine.ps1]] يشغّل برنامج ويسجّل رقمه ووقت بدايته، و [[stop-mine.ps1]] يقفله بالاسم اللي إنت سمّيته، ويرفض لو الرقم بقى بتاع برنامج تاني.`, done: R`قفل مرة، والمرة التانية قال already gone، ولما غيّرت الوقت في الملف رفض يلمسها.`, sol: R`~~~powershell start-mine.ps1
+param([string]$Name, [string]$Exe, [string[]]$With)
+$p = Start-Process $Exe -ArgumentList $With -PassThru -WindowStyle Hidden
+@{ id = $p.Id; started = $p.StartTime.ToString('o') } | ConvertTo-Json | Set-Content "$Name.json"
+"$Name started, PID $($p.Id)"
+~~~
+
+~~~powershell stop-mine.ps1
+param([string]$Name)
+$saved = Get-Content "$Name.json" -Raw | ConvertFrom-Json
+$p = Get-Process -Id $saved.id -ErrorAction SilentlyContinue
+if (-not $p) { "$Name already gone"; return }
+$gap = [math]::Abs(($p.StartTime - [datetime]$saved.started).TotalSeconds)
+if ($gap -gt 1) { "PID $($saved.id) belongs to another program now ($($p.ProcessName)), not touching it"; return }
+Stop-Process -Id $p.Id -Force
+"$Name stopped, PID $($p.Id)"
+~~~
+
+[[hold.mjs]] سيرفر صغير بيفضل فاتح:
+
+~~~js hold.mjs
+import net from 'node:net';
+net.createServer((socket) => socket.on('error', () => {})).listen(4793, '127.0.0.1');
+setTimeout(() => process.exit(), 300000);
+~~~
+
+~~~powershell
+.\start-mine.ps1 -Name server -Exe .\labnode.exe -With hold.mjs
+.\stop-mine.ps1 -Name server
+.\stop-mine.ps1 -Name server
+~~~
+
+~~~text الناتج
+server started, PID 30200
+server stopped, PID 30200
+server already gone
+~~~
+
+ولما رجّعنا الوقت المكتوب في [[server.json]] تلات ساعات لورا (كأن الرقم اتعاد استخدامه):
+
+~~~text
+PID 44588 belongs to another program now (labnode), not touching it
+~~~
+
+- فرق ثانية مسموح بيه عشان تحويل الوقت لنص ورجوعه.
+- أول نسخة من [[hold.mjs]] كانت من غير [[socket.on('error')]]، وكانت بتقع لوحدها أول ما عميل يتقفل فجأة. السكربت قال [[already gone]] وكان عنده حق: متفترضش إن أداة القفل هي الغلط.` },
+            { lvl: 'تطبيق', t: R`**اكتب الدالة:** [[Get-PortOwner 4792]] ترجّع رقم العملية واسمها ووقتها وسطر أوامرها، وترجّع فاضي من غير error لو البورت فاضي.`, done: R`رجّعت سطر worker.mjs desk-link، وعلى بورت فاضي مطلعش حاجة.`, sol: R`~~~powershell
+function Get-PortOwner([int]$Port) {
+  Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+    Select-Object -ExpandProperty OwningProcess -Unique |
+    ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId = $_" } |
+    Select-Object ProcessId, Name, CreationDate, CommandLine
+}
+Get-PortOwner 4792 | Format-List
+"nobody: [$(Get-PortOwner 4799)]"
+~~~
+
+~~~text الناتج
+ProcessId    : 47316
+Name         : labnode.exe
+CreationDate : 12/25/2026 7:39:52 PM
+CommandLine  : C:\Users\ali\lab\mine\labnode.exe worker.mjs desk-link 4792
+
+nobody: []
+~~~
+
+- [[-Unique]] عشان نفس البرنامج ممكن يسمع على IPv4 و IPv6، فيطلع مرتين.
+- الدالة **بتعرض** بس. متخليهاش تقفل: القراية والقفل خطوتين، وبينهم عينك.` },
+          ],
+          ref: [
+            { t: "Microsoft: taskkill", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill" },
+            { t: "Microsoft: Win32_Process", url: "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-process" },
+            { t: "Microsoft: Get-NetTCPConnection", url: "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" },
+            { t: "Gradle: Daemon", url: "https://docs.gradle.org/current/userguide/gradle_daemon.html" },
+          ],
+        }
       ],
     }
 ]);

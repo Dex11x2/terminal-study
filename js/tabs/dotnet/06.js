@@ -533,6 +533,345 @@ catch (OperationCanceledException)
 {
     Console.WriteLine($"cancelled, finished {done} steps");
 }`
+        },
+        {
+          cmd: "شباك WinForms أسود و Not Responding",
+          title: "الشباك اتعمل على thread غلط: SynchronizationContext العادي بيبعت الشغل للـ thread pool",
+          desc: R`برنامج WinForms بيستنى إشارة من thread تاني (رسالة من process، أو timer، أو شبكة) ويفتح شباك. الشباك بيظهر **أسود**، ويندوز بيكتب عليه **Not Responding**، ومفيش أي exception. وبقية البرنامج شغال عادي.
+
+السبب إن الشباك اتعمل على thread من الـ thread pool. والأغرب إن الكود كان بيستخدم [[SynchronizationContext]] مخصوص عشان ده ميحصلش. هنعيد العطل، ونكشفه بـ trace فيه رقم الـ thread، ونصلّحه بـ [[Control]] صاحبه الـ UI thread.`,
+          example: R`static class Program
+{
+    [STAThread]
+    static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        var ui = new Control();
+        _ = ui.Handle;
+        new Thread(() => ui.BeginInvoke(ShowWindow)).Start();
+        Application.Run();
+    }
+
+    static void ShowWindow() =>
+        new Form { Text = $"thread {Environment.CurrentManagedThreadId}" }.Show();
+}`,
+          lines: [
+            R`كلاس فيه البرنامج كله.`,
+            R`القوس ده بيفتح الكلاس، وكل اللي جواه لحد آخر قوس تبعه.`,
+            R`شرط الواجهات في ويندوز: الـ thread الرئيسي يبقى STA. من غيرها حاجات زي النسخ واللصق ونوافذ فتح الملفات بتقع.`,
+            R`البرنامج بيبدأ من هنا، على الـ thread الرئيسي. ده اللي هيبقى الـ UI thread.`,
+            R`القوس ده بيفتح [[Main]]: من هنا لقفلته كله شغال على الـ UI thread.`,
+            R`إعدادات WinForms (الـ DPI والشكل) من ملف المشروع.`,
+            R`[[Control]] فاضي مش هيظهر لحد. شغلته يبقى «عنوان» الـ UI thread.`,
+            R`بنجبره يعمل الـ handle **دلوقتي وهنا**، فيبقى ملك الـ UI thread.`,
+            R`thread تاني (مكانه في الحقيقي: رسالة من process أو شبكة) بيطلب فتح الشباك. [[BeginInvoke]] بترجّع الطلب للـ thread صاحب الـ handle.`,
+            R`الـ message loop: بتستنى رسايل وتنفّذها، ومن غيرها مفيش شباك بيترسم.`,
+            R`قفلة [[Main]]: مبنوصلهاش غير لما الـ loop تخلص، يعني البرنامج بيقفل.`,
+            R`الدالة اللي بتعمل الشباك. [[=>]] عشان جسمها تعبير واحد من غير أقواس.`,
+            R`العنوان فيه رقم الـ thread: طلع [[thread 1]]، يعني الرئيسي.`,
+            R`قفلة الكلاس، ومعاها خلص الملف كله.`,
+          ],
+          try: R`في النسخة البايظة انقل سطر [[new ToolStripMenuItem]] تحت سطر [[var post = …]] وشغّلها: الشباك هيشتغل! نفس الكود بترتيب مختلف. ارجع للـ trace وشوف اسم الـ context اللي اتطبع في الحالتين.`,
+          pre: [{ to: "dotnet/Task و async", why: R`الـ thread pool والـ await` }, { to: "dotnet/async deadlock", why: R`نفس الـ SynchronizationContext من ناحية تانية: لما الـ UI thread هو اللي يستنى` }],
+          teach: R`## ١. القاعدة اللي اتكسرت
+
+كل شباك في ويندوز ملك الـ thread اللي عمله. الـ thread ده لازم يفضل يلف في **message loop**: ياخد رسالة (ارسم، اتداس زرار، اتحرّك) وينفّذها. [[Application.Run]] هي الـ loop دي، وشغالة على الـ thread الرئيسي.
+
+شباك اتعمل على thread من الـ pool: الـ thread خلّص شغله ورجع يستنى شغل تاني، ومفيش loop. ويندوز بيبعت «ارسم نفسك» ومحدش بيرد: أسود، وبعد كام ثانية Not Responding.
+
+---
+
+## ٢. المعمل
+
+~~~xml Black.csproj
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+~~~
+
+~~~csharp Program.cs
+static class Program
+{
+    static void Trace(string what) => File.AppendAllText("trace.txt",
+        $"{what,-7} thread={Environment.CurrentManagedThreadId} pool={Thread.CurrentThread.IsThreadPoolThread}\n");
+
+    [STAThread]
+    static void Main(string[] args)
+    {
+        File.WriteAllText("trace.txt", "");
+        ApplicationConfiguration.Initialize();
+        Trace("main");
+        var open = new ToolStripMenuItem("Open");
+        var post = args.Contains("fixed") ? FixedPost() : BrokenPost();
+
+        var menu = new ContextMenuStrip();
+        menu.Items.Add(open);
+        open.Click += (_, _) => ShowWindow();
+
+        new Thread(() =>
+        {
+            Thread.Sleep(500);
+            Trace("worker");
+            post(ShowWindow);
+        }) { IsBackground = true }.Start();
+
+        Application.Run(new ApplicationContext());
+    }
+
+    static Action<Action> BrokenPost()
+    {
+        var ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+        Trace(ui.GetType().Name);
+        return a => ui.Post(_ => a(), null);
+    }
+
+    static Action<Action> FixedPost()
+    {
+        var ui = new Control();
+        _ = ui.Handle;
+        return a => ui.BeginInvoke(a);
+    }
+
+    static void ShowWindow()
+    {
+        Trace("show");
+        var form = new Form { Text = "Status Lab", Width = 360, Height = 200 };
+        form.Controls.Add(new Label { Text = "Connected", AutoSize = true, Left = 20, Top = 20 });
+        form.Show();
+        Trace("shown");
+    }
+}
+~~~
+
+- **[[BrokenPost]] و [[FixedPost]]:** نفس الشغلة بطريقتين، والاختيار من سطر الأوامر.
+- الـ [[worker]] بيستنى نص ثانية ويطلب الشباك، مكان الرسالة اللي كانت بتيجي من بره.
+- **[[Trace]]** بتكتب في ملف: اسم الخطوة، ورقم الـ thread، وهل هو من الـ pool.
+
+[[dotnet build -c Release]]، وبعدين:
+
+~~~powershell check.ps1
+param([string]$mode)
+Add-Type -Namespace Win -Name User -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(IntPtr c, string t);
+[DllImport("user32.dll")] public static extern bool IsHungAppWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+'@
+$p = Start-Process .\bin\Release\net8.0-windows\Black.exe -ArgumentList $mode -PassThru
+Start-Sleep 9
+$h = [Win.User]::FindWindowW([IntPtr]::Zero, 'Status Lab')
+$owner = 0
+$null = [Win.User]::GetWindowThreadProcessId($h, [ref]$owner)
+"window=$($h -ne [IntPtr]::Zero) mine=$($owner -eq $p.Id) hung=$([Win.User]::IsHungAppWindow($h))"
+Get-Content trace.txt
+Stop-Process -Id $p.Id
+~~~
+
+- **[[IsHungAppWindow]]:** نفس السؤال اللي ويندوز بيسأله قبل ما يكتب Not Responding. وثائقه بتقول إن الشباك بيتحسب معلّق لو مبيردش على رسايله لمدة ٥ ثواني، وعشان كده السكربت بيستنى ٩.
+- **[[GetWindowThreadProcessId]]:** نتأكد إن الشباك ده بتاع البرنامج اللي شغّلناه، مش شباك تاني بنفس الاسم.
+- **[[Stop-Process -Id $p.Id]]:** بنقفل اللي فتحناه بالرقم، مش بالاسم.
+
+~~~text pwsh -File check.ps1 broken
+window=True mine=True hung=True
+main    thread=1 pool=False
+SynchronizationContext thread=1 pool=False
+worker  thread=5 pool=False
+show    thread=6 pool=True
+shown   thread=6 pool=True
+~~~
+
+~~~text pwsh -File check.ps1 fixed
+window=True mine=True hung=False
+main    thread=1 pool=False
+worker  thread=5 pool=False
+show    thread=1 pool=False
+shown   thread=1 pool=False
+~~~
+
+---
+
+## ٣. التضييق
+
+| # | السؤال | إزاي | النتيجة |
+|---|---|---|---|
+| ١ | البرنامج كله معلّق ولا الشباك بس؟ | الأيقونة والقايمة بيردوا | الشباك بس، يعني الـ UI thread الأصلي سليم |
+| ٢ | فيه exception مستخبي؟ | [[try/catch]] وملف لوج | مفيش |
+| ٣ | مين اللي عمل الشباك؟ | سطر [[Trace]] فيه رقم الـ thread | [[thread=6 pool=True]]، والرئيسي [[1]] |
+| ٤ | طب الـ [[Post]] راح هناك ليه؟ | نطبع **نوع** الـ context | [[SynchronizationContext]] مش [[WindowsFormsSynchronizationContext]] |
+
+الخطوة ٣ بسطر واحد بتخلّص نص الموضوع. في أي عطل فيه «بيحصل أحيانًا» أو شباك مجمّد، **اطبع رقم الـ thread قبل ما تخمّن**. والملف أحسن من [[Console]]: برنامج [[WinExe]] ملوش console.
+
+---
+
+## ٤. السبب الحقيقي: مين غيّر الـ context؟
+
+السطر ده شكله سليم، وموجود في إجابات كتير:
+
+~~~csharp
+var ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+~~~
+
+النية: «هات بتاع WinForms، ولو مفيش اعمل واحد». طبعنا [[Current]] بعد كل سطر في بداية البرنامج:
+
+~~~text
+init                   current=null
+menu item              current=SynchronizationContext
+captured SC            current=SynchronizationContext
+posted before run      thread=5 pool=True
+ContextMenuStrip       current=WindowsFormsSynchronizationContext
+~~~
+
+- قبل أي حاجة: [[null]].
+- بعد [[new ToolStripMenuItem("x")]] بس: بقى فيه [[SynchronizationContext]] **عادي**، الكلاس الأب.
+- فـ [[??]] ملقتش [[null]]، وخدت العادي. و [[Post]] في الكلاس العادي بترمي الشغل على الـ thread pool.
+- بعد أول [[ContextMenuStrip]] (وده [[Control]] حقيقي) بقى فيه الصح، بس إحنا كنا خدنا القديم خلاص.
+
+عشان كده نقل سطر واحد بيخبّي الباج: لو المتغير اتاخد **قبل** عنصر القايمة، [[Current]] كان [[null]] و [[??]] عملت الصح:
+
+~~~text نفس النسخة البايظة وعنصر القايمة بعد الـ capture
+window=True mine=True hung=False
+WindowsFormsSynchronizationContext thread=1 pool=False
+show    thread=1 pool=False
+~~~
+
+كود صح أو غلط حسب ترتيب سطور مالهاش علاقة ببعض = كود هيقع في أول refactor.
+
+---
+
+## ٥. الحل
+
+~~~csharp
+readonly Control ui = new();
+// في الـ constructor، على الـ UI thread:
+_ = ui.Handle;
+// من أي thread:
+ui.BeginInvoke(ShowWindow);
+~~~
+
+- **[[BeginInvoke]]** من الوثائق: بتنفّذ على الـ thread اللي **الـ handle بتاع الـ control اتعمل عليه**. يعني النتيجة مربوطة بحاجة إحنا عملناها بإيدينا، مش بمين غيّر [[Current]].
+- **[[_ = ui.Handle]]** مش سطر زيادة: الـ handle بيتعمل أول ما حد يطلبه. لو سبته، [[BeginInvoke]] بترمي exception لأنها مش لاقية handle. و [[_ =]] معناها «مش عايز القيمة، عايز الأثر».
+- **[[BeginInvoke]] مش [[Invoke]]:** الأولى بتحط الشغل وتمشي. التانية بتستنى، ولو الـ UI thread مستني الـ worker الاتنين بيقفوا (درس [[async deadlock]]).
+
+| البديل | ليه لأ |
+|---|---|
+| تاخد [[Current]] «بدري شوية» أو «متأخر شوية» | لسه معتمد على الترتيب |
+| [[new WindowsFormsSynchronizationContext()]] من غير [[??]] على الـ UI thread | بيشتغل، بس محدش هيفهم بعد سنة ليه ممنوع تستخدم [[Current]] |
+| [[Application.Run(form)]] على thread جديد STA لكل شباك | بيشتغل، بس بقى عندك كذا UI thread وكل بيانات مشتركة محتاجة lock |
+| [[Control.CheckForIllegalCrossThreadCalls = false]] | بيسكّت التحذير ويسيب المشكلة |
+
+---
+
+## ٦. تتأكد وتمنعها
+
+- **التأكيد:** [[hung=False]]، والـ trace فيه [[show]] على نفس thread الـ [[main]]. وبعدين اقفل الشباك وافتحه تاني: أول مرة لوحدها مش كفاية.
+- **المنع:** سطرين في أول أي دالة بتعمل شباك (تمرين ٢)، فالغلط يبقى exception بسطره بدل شباك أسود.
+
+## الخلاصة
+
+| شفت | يعني |
+|---|---|
+| شباك أسود والبرنامج شغال | الشباك على thread من غير message loop |
+| [[pool=True]] في الـ trace | اللي وصّل الشغل مبيوصّلش للـ UI thread |
+| [[SynchronizationContext]] من غير [[WindowsForms]] | الكلاس العادي: [[Post]] = thread pool |
+| بيشتغل لما تبدّل سطرين | معتمد على حالة عامة ([[Current]]) حد تاني بيغيّرها |`,
+          deep: {
+            why: R`WinForms و WPF ومعظم مكتبات الواجهات عندهم UI thread واحد. أي برنامج فيه شبكة أو process تاني هيحتاج يرجع له، والغلط هنا مبيرميش error، بيجمّد.`,
+            how: R`[[SynchronizationContext]] كلاس فيه [[Post]] (ابعت وامشي) و [[Send]] (نفّذ واستنى). العادي بيعملهم من غير أي واجهة: [[Send]] على نفس الـ thread و [[Post]] على الـ pool. و [[WindowsFormsSynchronizationContext]] بيورث منه وبيبعت رسالة لشباك مستخبي على الـ UI thread. و [[Current]] قيمة لكل thread، وأي كود يقدر يغيّرها.`,
+            when: R`برنامج tray من غير شباك رئيسي (زي هنا)، أو قراية خرج process بـ [[OutputDataReceived]]، أو [[RegisterWaitForSingleObject]]، أو [[System.Threading.Timer]]: كل دول بينادوك على thread من الـ pool. لو عندك form مفتوح طول الوقت، استخدم [[form.BeginInvoke]] على طول.`,
+            mistakes: R`تفتكر [[??]] ضمان. وتنسى [[_ = ui.Handle]]. وتعمل الـ [[Control]] نفسه على الـ worker (الـ handle بقى هناك). وتستخدم [[async void]] من غير [[try]]. وتجرّب مرة واحدة والشباك كان متسخّن. وتشخّص من شكل الشباك بدل رقم الـ thread.`,
+          },
+          sol: R`اتشغّل على ويندوز 11 بـ .NET SDK 8.0.427. النسخة البايظة اتجمّدت كل مرة، والمتصلّحة ولا مرة. أرقام الـ threads (٥ و ٦) ممكن تختلف عندك، المهم [[pool=True]] ولا لأ.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** برنامج console فيه [[var plain = new SynchronizationContext();]] ونادينا [[plain.Send(…)]] و [[plain.Post(…)]] من الـ main. كل واحدة هتتنفّذ على أنهي thread؟`, done: R`توقعت، وبعدين شغّلته وطلع: Send على الـ main و Post على الـ pool.`, sol: R`~~~csharp Program.cs
+var plain = new SynchronizationContext();
+Console.WriteLine($"main: thread {Environment.CurrentManagedThreadId}");
+using var done = new CountdownEvent(2);
+void Where(string how)
+{
+    Console.WriteLine($"{how}: main={Environment.CurrentManagedThreadId == 1} pool={Thread.CurrentThread.IsThreadPoolThread}");
+    done.Signal();
+}
+plain.Send(_ => Where("Send"), null);
+plain.Post(_ => Where("Post"), null);
+done.Wait();
+~~~
+
+~~~text dotnet run
+main: thread 1
+Send: main=True pool=False
+Post: main=False pool=True
+~~~
+
+- ده كل اللي حصل في الدرس من غير أي واجهة: الكلاس العادي معندوش «مكان» يرجّع له الشغل.
+- [[CountdownEvent]] عشان البرنامج ميخرجش قبل ما الـ [[Post]] يخلص: threads الـ pool كلها background.
+- لو شفت [[SynchronizationContext]] من غير كلمة قبله في اللوج، ده معناه «مفيش context حقيقي».` },
+            { lvl: 'تطبيق', t: R`**خلّي الغلط يصرّخ:** زوّد في أول [[ShowWindow]] فحص يرمي exception لو إحنا مش على الـ UI thread، وشغّل النسخة البايظة.`, done: R`بدل شباك أسود طلع [[InvalidOperationException]] فيه رقم الـ thread والسطر.`, sol: R`~~~csharp
+if (Thread.CurrentThread.IsThreadPoolThread || Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+    throw new InvalidOperationException($"window on thread {Environment.CurrentManagedThreadId}, not the UI thread");
+~~~
+
+~~~text الناتج
+Unhandled exception. System.InvalidOperationException: window on thread 6, not the UI thread
+   at Program.ShowWindow() in Program.cs:line 47
+   at Program.<>c__DisplayClass2_1.<BrokenPost>b__1(Object _) in Program.cs:line 33
+   at System.Threading.QueueUserWorkItemCallbackDefaultContext$__bt1.Execute()
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+~~~
+
+- الـ stack نفسه بيحكي: [[ThreadPoolWorkQueue]] تحت، و [[BrokenPost]] في النص. ده تشخيص في ثانية بدل ساعة.
+- [[STA]] شرط الواجهات في ويندوز، والـ attribute اللي اسمه [[STAThread]] فوق [[Main]] هي اللي بتحطه. threads الـ pool دايمًا MTA.
+- ده فحص بيوقّع البرنامج بدري عن قصد. شباك أسود أوحش من crash واضح.` },
+            { lvl: 'تطبيق', t: R`**اكشف الترتيب:** اطبع نوع [[SynchronizationContext.Current]] بعد كل سطر: [[Initialize]]، و [[new ToolStripMenuItem]]، و [[new ContextMenuStrip]]، وبعد ما [[Application.Run]] يخلص.`, done: R`عندك الأربع قيم، وعرفت أنهي سطر حط الكلاس العادي.`, sol: R`~~~csharp Program.cs
+static class Program
+{
+    static void Trace(string what) => File.AppendAllText("trace.txt",
+        $"{what,-22} thread={Environment.CurrentManagedThreadId} pool={Thread.CurrentThread.IsThreadPoolThread} current={SynchronizationContext.Current?.GetType().Name ?? "null"}\n");
+    static SynchronizationContext? ui;
+
+    [STAThread]
+    static void Main()
+    {
+        File.WriteAllText("trace.txt", "");
+        ApplicationConfiguration.Initialize(); Trace("init");
+        var item = new ToolStripMenuItem("x"); Trace("menu item");
+        ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext(); Trace("captured " + ui.GetType().Name.Replace("SynchronizationContext","SC"));
+        ui.Post(_ => Trace("posted before run"), null);
+        var menu = new ContextMenuStrip(); Trace("ContextMenuStrip");
+        var icon = new NotifyIcon { ContextMenuStrip = menu, Icon = SystemIcons.Application, Visible = true }; Trace("NotifyIcon");
+        new Thread(() => { Thread.Sleep(500); ui.Post(_ => Trace("posted from thread"), null); Thread.Sleep(500); Application.Exit(); }) { IsBackground = true }.Start();
+        Application.Run(new ApplicationContext());
+        icon.Dispose();
+        Trace("after run");
+    }
+}
+~~~
+
+~~~text trace.txt
+init                   thread=1 pool=False current=null
+menu item              thread=1 pool=False current=SynchronizationContext
+captured SC            thread=1 pool=False current=SynchronizationContext
+posted before run      thread=5 pool=True current=null
+ContextMenuStrip       thread=1 pool=False current=WindowsFormsSynchronizationContext
+NotifyIcon             thread=1 pool=False current=WindowsFormsSynchronizationContext
+posted from thread     thread=5 pool=True current=null
+after run              thread=1 pool=False current=SynchronizationContext
+~~~
+
+- آخر سطر مهم زي الأول: **بعد** ما الـ loop تخلص بيرجع العادي. فأي [[Post]] وقت القفل بيروح للـ pool برضه.
+- [[posted from thread]] راح الـ pool مع إن [[Current]] بقى الصح وقتها: المهم اللي خدته في المتغير، مش الموجود دلوقتي.
+- الطريقة دي (اطبع الحالة بعد كل سطر) بتنفع لأي قيمة عامة حد بيغيّرها من وراك.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Control.BeginInvoke", url: "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.control.begininvoke" },
+            { t: "Microsoft Learn: Make thread-safe calls to controls", url: "https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/how-to-make-thread-safe-calls" },
+            { t: "Microsoft Learn: SynchronizationContext.Post", url: "https://learn.microsoft.com/en-us/dotnet/api/system.threading.synchronizationcontext.post" },
+            { t: "Microsoft Learn: IsHungAppWindow", url: "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-ishungappwindow" },
+          ],
         }
       ]
     }
