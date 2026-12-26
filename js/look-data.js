@@ -99,7 +99,7 @@ const LOOK = {
      n components in components · d two people talking · k keys · q a query and its table · a an array · e tables and links · s signs · o a word and its meaning · p a picture of a page the learner builds ·
      w two sentences · x lines numbered as steps · r a file and the address it makes · h a chart · i a message and its label */
   cover: {
-    js: ['p', 'c-js'], css: ['p', 'c-css'],
+    js: ['p', 'cover-js'], css: ['p', 'cover-css'],
     git: ['g', [[58, 132, '1f4195e', 'v1.1.0'], [178, 62, 'bcb4820', 'release/1.1', 1], [178, 132, 'a987d1e', ''], [286, 132, 'd31494b', 'main']]],
     node: ['f', 'package.json', ['{{"dev"}}: "vite",', '"build": "vite build",', '"preview": "vite preview"']],
     react: ['n', ['<App />', '<Counter />'], '0'],
@@ -177,5 +177,5 @@ const LOOK = {
     [13, 'js', 10, 'متتبع عادات: جدول آخر ٧ أيام بالكيبورد', 'متتبع عادات أسبوعي', 1], [98, 'js', 44, 'محاكي بنك بطابور وشبابيك', 'محاكي طابور بنك', 0],
     [8, 'js', 10, 'كارت منتج بعدّاد كمية و «أضف للسلة»', 'كارت منتج بعدّاد', 0], [12, 'js', 10, 'متجر صغير: منتجات من JSON وفلتر وسلة جانبية وطلب', 'متجر فخّار بسلة وطلب', 0]
   ],
-  hero: 313, home: [309, 230, 253, 307]
+  hero: 313, home: [309, 230, 253, 12]
 };

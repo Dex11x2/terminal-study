@@ -64,35 +64,36 @@ const xMark = (k, s = 44) => '<span class="x-mrk" data-c="'+k+'" style="--ms:'+s
 // tools/build.js puts the pictures inside the single file as LOOK.img
 const xSrc = f => LOOK.img && LOOK.img[f] || 'img/look/'+f+'.jpg';
 const xImg = (f, dark, now) => '<img class="x-l" src="'+xSrc(f)+'" alt=""'+(now ? '' : ' loading="lazy"')+'>'+(dark ? '<img class="x-d" src="'+xSrc(f+'-d')+'" alt=""'+(now ? '' : ' loading="lazy"')+'>' : '');
-/* A cover is an object, not a window: every kind has its own outline (a speech bubble, a sheet with a tab, a terminal, plates, keys, a graph),
-   it stands on the course's colour, comes out of its top edge and runs off the others. Sizes are in cqw, so the same cover works on a card and in the course's header */
+/* A cover is one object, straight and whole on the course's colour (css/look.css «covers»). Sizes are in cqw, so the same cover works on a card and in the course's header */
 function xCover(k){
   const [t, a, b, c] = LOOK.cover[k], hi = s => esc(s).replace(/\{\{(.*?)\}\}/g, '<b>$1</b>');
   const ln = (L, pr = '') => L.map(l => '<p>'+(pr ? '<i class="q">'+esc(pr)+'</i>' : '')+hi(l)+'</p>').join('');
+  // the size at which the longest line fits: a mono letter is .6 of it, w is the room in cqw
+  const fit = (L, w, max) => ' style="--fs:'+Math.min(max, w / (Math.max(...L.map(l => l.replace(/\{\{|\}\}/g, '').length)) * .605)).toFixed(2)+'cqw"';
   const rows = f => '<span class="xo xo-rw">'+a.map(f).join('')+'</span>';
   switch (t){
     case 'p': return '<span class="xo xo-p">'+xImg(a, 1)+'</span>';
-    case 't': return '<span class="xo xo-t">'+ln(b, a)+'<u class="cur"></u></span>';
-    case 'f': return '<span class="xo xo-f"><i>'+esc(a)+'</i><span>'+ln(b)+'</span></span>';
+    case 't': return '<span class="xo xo-t"'+fit(b.map(l => a+l), 75, Math.min(4.8, 17 / b.length))+'>'+ln(b, a)+'<u class="cur"></u></span>';
+    case 'f': return '<span class="xo xo-f"'+fit(b, 70, Math.min(4.8, 15.4 / b.length))+'><i>'+esc(a)+'</i><span>'+ln(b)+'</span></span>';
     case 'b': return '<span class="xo xo-f nt"><span>'+a.map(x => '<p>'+(x[0] === ' ' ? '   ' : '')+hi(x.trim())+'</p>').join('')+'</span></span>';
     case 'g': return '<svg class="xo xo-g" viewBox="0 0 342 192" fill="none"><path d="M-10 132H352" class="l1"/><path d="M58 132C112 132 96 62 152 62H352" class="l2"/>'+
       a.map(([x, y, h, tag, d]) => '<circle cx="'+x+'" cy="'+y+'" r="11"'+(d ? ' class="o"' : '')+'/><text x="'+x+'" y="'+(y + 31)+'" text-anchor="middle">'+h+'</text>'+(tag ? '<g transform="translate('+x+' '+(y - 31)+')"><rect x="'+(-tag.length * 4.6 - 10)+'" y="-13" width="'+(tag.length * 9.2 + 20)+'" height="26" rx="13"/><text class="tg" y="5" text-anchor="middle">'+tag+'</text></g>' : '')).join('')+'</svg>';
     case 'l': return '<span class="xo xo-l">'+a.map(x => '<p>'+esc(x)+'</p>').join('')+'</span>';
-    case 'c': return '<span class="xo xo-c">'+a.map(x => '<span><u>'+xIcon('check', 13)+'</u>'+esc(x)+'</span>').join('')+'</span>';
-    case 'x': return '<span class="xo xo-c nu">'+a.map((x, i) => '<span><u>'+(i + 1)+'</u>'+esc(x)+'</span>').join('')+'</span>';
+    case 'c': return '<span class="xo xo-c"'+fit(a, 66, 4.8)+'>'+a.map(x => '<span><u>'+xIcon('check', 13)+'</u>'+esc(x)+'</span>').join('')+'</span>';
+    case 'x': return '<span class="xo xo-c nu"'+fit(a, 66, 4.8)+'>'+a.map((x, i) => '<span><u>'+(i + 1)+'</u>'+esc(x)+'</span>').join('')+'</span>';
     case 'm': return rows(x => '<span><b>'+x[0]+'</b>'+esc(x[1])+(x[2] ? '<em>'+x[2]+'</em>' : '')+'</span>');
     case 'r': return rows(x => '<span>'+esc(x[0])+'<b class="end">'+esc(x[1])+'</b></span>');
     case 'n': return '<span class="xo xo-n"><i>'+esc(a[0])+'</i><u><i>'+esc(a[1])+'</i></u>'+(b ? '<s>'+b+'</s>' : '')+'</span>';
     case 'd': return '<span class="xo xo-d">'+a.map(x => '<p><span>'+esc(x)+'</span></p>').join('')+'</span>';
-    case 'i': return '<span class="xo xo-d ms"><p dir="auto"><span>'+esc(a)+'</span></p><em>'+esc(b)+'</em></span>';
+    case 'i': return '<span class="xo xo-d ms"'+fit([a], 82, 6)+'><p dir="auto"><span>'+esc(a)+'</span></p><em>'+esc(b)+'</em></span>';
     case 'w': return '<span class="xo xo-w">'+a.map(x => '<p>'+hi(x)+'</p>').join('')+'</span>';
     case 'k': return '<span class="xo xo-k">'+a.map(([ks, w]) => '<span>'+ks.map(x => '<kbd>'+x+'</kbd>').join('')+(w ? '<em>'+esc(w)+'</em>' : '')+'</span>').join('')+'</span>';
-    case 'q': return '<span class="xo xo-q"><code>'+esc(a)+'</code><table>'+b.map((r, i) => '<tr>'+r.map(x => (i ? '<td>' : '<th>')+esc(x)+(i ? '</td>' : '</th>')).join('')+'</tr>').join('')+'</table></span>';
-    case 'a': return '<span class="xo xo-a"><code>'+esc(a)+'</code><span>'+b.map((x, i) => '<s'+(i === c ? ' class="on"' : '')+'>'+x+'<i>'+i+'</i></s>').join('')+'</span></span>';
-    case 'e': return '<span class="xo xo-e"><svg viewBox="0 0 342 192" fill="none"><path d="M92 62C150 62 120 104 172 104S196 146 250 146"/></svg>'+a.map(x => '<s>'+x+'</s>').join('')+'</span>';
+    case 'q': return '<span class="xo xo-q"'+fit([a], 76, 4.1)+'><code>'+esc(a)+'</code><table>'+b.map((r, i) => '<tr>'+r.map(x => (i ? '<td>' : '<th>')+esc(x)+(i ? '</td>' : '</th>')).join('')+'</tr>').join('')+'</table></span>';
+    case 'a': return '<span class="xo xo-a"'+fit([a], 76, 4.1)+'><code>'+esc(a)+'</code><span>'+b.map((x, i) => '<s'+(i === c ? ' class="on"' : '')+'>'+x+'<i>'+i+'</i></s>').join('')+'</span></span>';
+    case 'e': return '<span class="xo xo-e"><svg viewBox="0 0 342 192" fill="none"><path d="M70 48V96H171V144H270"/></svg>'+a.map(x => '<s>'+x+'</s>').join('')+'</span>';
     case 's': return '<span class="xo xo-s">'+a.map(x => '<s>'+esc(x)+'</s>').join('')+'</span>';
     case 'o': return '<span class="xo xo-o"><b>'+esc(a)+'</b><em>'+esc(b)+'</em></span>';
-    case 'h': return '<span class="xo xo-h"><code>'+esc(a)+'</code>'+b.map(x => '<s style="height:'+x+'%"></s>').join('')+'</span>';
+    case 'h': return '<span class="xo xo-h"'+fit([a], 76, 4.1)+'><code>'+esc(a)+'</code>'+b.map(x => '<s style="height:'+x+'%"></s>').join('')+'</span>';
   }
   return '';
 }
