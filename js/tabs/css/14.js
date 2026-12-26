@@ -18,393 +18,899 @@ MORE("css", [
         R`تستخدم [[filter]] و [[backdrop-filter]] و [[mix-blend-mode]] و [[clip-path]] و [[mask]] في تأثيرات حقيقية (منتج خلصان، وnavbar زجاج، وحافة مايلة، وكلام بيتلاشى)، وتعرف أثر كل واحد على الضغط والـ layout.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "rokn-cafe", t: R`هيرو بصورة وتدرّج`, what: R`أول جزء من صفحة «قهوة الركن» (كافيه متخيل في ركن شارع): الجزء الكبير اللي فوق (hero) اللي أول ما الزبون يفتح الصفحة يشوفه. [[index.html]] فيه [[<header class="hero">]] جواه عنوان [[<h1>]] «قهوتك محمّصة النهارده الصبح»، وفقرة قصيرة، ولينك [[<a class="cta">]] «شوف المنيو». و [[style.css]] فيه: لون للصفحة كلها على [[body]]، وخلفية للهيرو من **طبقتين** في سطر [[background]] واحد (تدرّج من بني غامق تحت لـ [[transparent]] فوق، وتحته صورة الكوباية SVG اللي في الحل في النص ومغطية ومن غير تكرار، ولون احتياطي [[#78350f]] جوه آخر طبقة)، وزرار أصفر. من دروس «background-color و background-image» و «background-size و background-position» و «linear-gradient و radial-gradient».`, done: R`في Computed على [[.hero]]: [[background-size: auto, cover]] و [[background-repeat: repeat, no-repeat]] و [[background-position: 0% 0%, 50% 50%]] و [[background-color: rgb(120, 53, 15)]] (طبقتين بس، مش تلاتة). والعنوان الأبيض مقروء على تحت الهيرو الغامق. ولو بوّظت مسار الصورة الهيرو يفضل بني والكلام مقروء.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "rokn-cafe",
+          t: R`هيرو بصورة وتدرّج`,
+          site: 1,
+          pic: "rokn-cafe-hero",
+          what: R`«قهوة الركن» (كافيه متخيل في ركن شارع) عنده موقع من صفحتين. زميلك كتب الـ HTML وحط كل حاجة في مكانها، والرسومات جاهزة، بس الموقع كله رمادي. **الألوان والخلفيات والحدود شغلك انت، على خمس مشاريع لنفس الموقع.** النهارده أول حاجة الزبون بيشوفها: الهيرو (الجزء الكبير اللي فوق).
+• اعمل ملف [[css/style.css]]. الصفحتين مربوطين بيه من دلوقتي.
+• الصفحة كلها: خلفية [[#f9eee8]] ولون كلام [[#2b2522]] على [[body]].
+• [[.hero]]: كلام أبيض، وخلفية من **طبقتين** في سطر [[background]] واحد. اللي فوق تدرّج من [[#260c00]] تحت لـ [[transparent]] فوق، واللي تحته [[images/hero.svg]] في النص ومغطية المساحة ومن غير تكرار، ومعاها لون احتياطي [[#6e3003]] جوه نفس الطبقة.
+• [[.cta]] (زرار «شوف المنيو»): خلفية [[#f8bd2c]]، وكلام [[#260c00]]، ومن غير خط تحته.
+من دروس «background-color و background-image» و «background-size و background-position» و «linear-gradient و radial-gradient».`,
+          tree: R`rokn-cafe/ | فولدر الموقع
+  index.html | الرئيسية: المنيو، والعرض، والتحميص، وعننا، والنشرة. جاهزة
+  visit.html | صفحة «زورونا»: الخريطة والمواعيد. جاهزة، وهتلوّنها في المشروع الخامس
+  css/ | ملفات الشكل، وهنا بقوا اتنين | كل ملف ليه سؤال واحد. «العنصر ده فين ومقاسه كام؟» في ملف، و «لونه إيه؟» في ملف. لما المحل يغيّر ألوانه تفتح ملف واحد
+    layout.css | الأماكن والمقاسات، وألوان رمادي مؤقتة. جاهز ومتلمسهوش
+    style.css | الألوان والخلفيات والحدود والضلال. انت اللي بتعمله | متربوط بعد [[layout.css]] في الـ [[head]]، فكلامه هو اللي بيمشي
+  images/ | الرسومات، جاهزة
+    hero.svg | المحل من برّه وقت الشروق | من [[style.css]] مسارها [[../images/hero.svg]]: المسار بيتحسب من مكان ملف الـ css، مش من مكان الصفحة
+    roaster.svg | ماكينة التحميص
+    map.svg | خريطة صفحة «زورونا»`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قهوة الركن</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="#menu">المنيو</a>
+  <a href="#roast">التحميص</a>
+  <a href="#about">عننا</a>
+  <a href="visit.html">زورونا</a>
+</nav>
+
 <header class="hero">
   <h1>قهوتك محمّصة النهارده الصبح</h1>
   <p>بن طازة، ومكان هادي في ركن الشارع.</p>
   <a class="cta" href="#menu">شوف المنيو</a>
 </header>
+
+<main>
+  <section id="menu" class="menu">
+    <h2>المنيو</h2>
+    <p class="lead">كل كوباية بتتعمل قدامك، والبن اتحمّص النهارده.</p>
+    <div class="cards">
+      <article class="card big">
+        <div class="pic latte"></div>
+        <h3>لاتيه بالبندق <span class="badge">جديد</span></h3>
+        <p>جرعتين إسبريسو ولبن مبخّر، والبندق متحمّص عندنا.</p>
+        <p class="price">٧٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic espresso"></div>
+        <h3>إسبريسو</h3>
+        <p class="price">٤٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic turkish"></div>
+        <h3>قهوة تركي</h3>
+        <p class="price">٣٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic hibiscus"></div>
+        <h3>كركديه ساقع</h3>
+        <p class="price">٤٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card sold-out">
+        <div class="pic iced"></div>
+        <h3>قهوة ساقعة</h3>
+        <p class="price">خلصت النهارده</p>
+      </article>
+    </div>
+  </section>
+
+  <aside class="offer">
+    <h2>عرض الأسبوع</h2>
+    <p>أي مشروب ومعاه كرواسون</p>
+    <p class="price">٩٠ جنيه</p>
+  </aside>
+
+  <section id="roast" class="roast">
+    <h2>من أخضر لإسبريسو في ١٤ دقيقة</h2>
+    <p class="lead">لون الحبة بيقولك طعمها: كل ما تغمق، الحموضة تقل والمرارة تزيد.</p>
+    <ol class="palette">
+      <li class="sw s50"><b>قبل النار</b> صفر دقايق</li>
+      <li class="sw s100"><b>أول لون</b> ٤ دقايق</li>
+      <li class="sw s300"><b>فاتح</b> ٨ دقايق</li>
+      <li class="sw s500"><b>وسط</b> ١٠ دقايق</li>
+      <li class="sw s700"><b>غامق</b> ١٢ دقيقة</li>
+      <li class="sw s900"><b>إسبريسو</b> ١٤ دقيقة</li>
+    </ol>
+  </section>
+
+  <section id="about" class="about">
+    <img src="images/roaster.svg" alt="ماكينة تحميص نحاس قدامها شوال بن" width="560" height="460">
+    <div>
+      <h2>عننا</h2>
+      <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+      <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+      <p><a href="visit.html">تعالى شوف المحل</a></p>
+    </div>
+  </section>
+
+  <section id="join" class="join">
+    <div>
+      <h2>رسالة كل خميس</h2>
+      <p>نوع البن بتاع الأسبوع الجاي، وعرض للمشتركين بس.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <label class="check"><input type="checkbox" name="offers" checked> ابعتولي العروض كمان</label>
+      <button>اشترك</button>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="visit.html">العنوان والمواعيد</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~html visit.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زورونا | قهوة الركن</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="index.html#menu">المنيو</a>
+  <a href="index.html#roast">التحميص</a>
+  <a href="index.html#about">عننا</a>
+  <a href="visit.html" aria-current="page">زورونا</a>
+</nav>
+
+<main>
+<div class="visit">
+  <h1>مستنيينك في الركن</h1>
+  <p class="lead">أول شارع الجامعة، المحل اللي تنداته حمرا.</p>
+
+  <img class="map" src="images/map.svg" alt="خريطة: المحل على ناصية شارع الجامعة وشارع المدرسة، قدام الجنينة" width="1040" height="420">
+
+  <div class="info">
+    <section>
+      <h2>المواعيد</h2>
+      <table class="hours">
+        <tr><th scope="row">السبت لـ الأربع</th><td>٨ الصبح لـ ١١ بالليل</td></tr>
+        <tr class="late"><th scope="row">الخميس</th><td>٨ الصبح لـ ١ بالليل</td></tr>
+        <tr><th scope="row">الجمعة</th><td>٢ الضهر لـ ١١ بالليل</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>قريب عندنا</h2>
+      <article class="event">
+        <p class="date"><b>١٤</b> يناير</p>
+        <div><h3>تدوّق تلات أنواع بن</h3><p>ساعة ونص، ٨ كراسي بس.</p></div>
+      </article>
+      <article class="event">
+        <p class="date"><b>٢٢</b> يناير</p>
+        <div><h3>ليلة عود</h3><p>من ٩ بالليل، والدخول ببلاش.</p></div>
+      </article>
+    </section>
+  </div>
+
+</div>
+
+  <section id="order" class="join">
+    <div>
+      <h2>اطلب وعدّي خده</h2>
+      <p>كلّمنا قبلها بعشر دقايق، وهتلاقيه جاهز وسخن.</p>
+    </div>
+    <p><a class="cta" href="tel:+200000000000">كلّمنا</a></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="index.html">الصفحة الرئيسية</a></p>
+</footer>
+
+</body>
+</html>
+~~~
+
+~~~css css/layout.css
+/* جاهز: أماكن العناصر ومقاساتها بس. متغيّرش فيه حاجة.
+   كل لون هنا رمادي مؤقت: شغلك في style.css هو اللي هيغطّيه. */
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: #faf7f2;
-  color: #292524;
+  font: 17px/1.75 system-ui, "Segoe UI", Tahoma, sans-serif;
+  background-color: #f4f4f4;
+  color: #333;
 }
+
+h1, h2, h3, p, ol, blockquote { margin: 0; }
+h1, h2, h3 { line-height: 1.3; }
+h2 { font-size: clamp(26px, 3.4vw, 38px); }
+h3 { font-size: 20px; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+.lead { max-width: 52ch; margin-block: 6px 28px; }
+.price { font-weight: 700; }
+
+/* كل قسم: الكلام في النص بعرض 1120 بالكتير، والخلفية من الحافة للحافة */
+.nav, .hero, .menu, .roast, .about, .join, .foot, .visit {
+  padding-inline: max(20px, (100% - 1120px) / 2);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  align-items: center;
+  padding-block: 14px;
+  background-color: #e6e6e6;
+}
+.nav a { text-decoration: none; }
+.logo { margin-inline-end: auto; font-size: 21px; font-weight: 800; }
 
 .hero {
-  padding: 150px 20px 40px;
-  color: white;
-  background:
-    linear-gradient(to top, #451a03, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat #78350f;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: min(660px, 88vh);
+  padding-block: 160px 100px;
+  background-color: #cfcfcf;
 }
+.hero h1 { max-width: 12ch; font-size: clamp(38px, 6.4vw, 76px); line-height: 1.12; }
+.hero p { margin-block: 12px 24px; font-size: 20px; }
+.cta { display: inline-block; padding: 12px 28px; font-weight: 700; }
 
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
+.menu { padding-block: 72px 40px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.card { display: flex; flex-direction: column; align-items: flex-start; }
+.card > :not(.pic) { margin-inline: 18px; }
+.card h3 { margin-top: 14px; }
+.card a { margin-block: 12px 18px; padding: 4px 20px; font-weight: 700; }
+.sold-out .price { margin-bottom: 18px; }
+.pic { width: 100%; height: 150px; background-color: #dcdcdc; }
+.big { grid-area: span 2 / span 2; }
+.big .pic { flex: 1; min-height: 300px; }
+.big h3 { font-size: 28px; }
 
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: #451a03;
-  text-decoration: none;
-  font-weight: 700;
-  background-color: #fbbf24;
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  align-items: center;
+  width: min(1120px, 100% - 40px);
+  margin: 24px auto;
+  padding: 26px 56px;
+  background-color: #dcdcdc;
+}
+.offer .price { margin-inline-start: auto; font-size: 32px; }
+
+.roast { padding-block: 72px; }
+.palette { display: grid; grid-template-columns: repeat(6, 1fr); padding: 0; list-style: none; }
+.sw { padding: 110px 16px 16px; font-size: 15px; background-color: #e2e2e2; }
+.sw b { display: block; font-size: 19px; }
+
+.about { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding-block: 40px 88px; }
+.about h2 { margin-bottom: 18px; }
+.quote { margin-bottom: 18px; padding: 14px 20px; font-size: 20px; }
+.story { max-height: 170px; overflow: hidden; }
+
+.join { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 56px; align-items: center; padding-block: 60px; background-color: #d2d2d2; }
+.join label { display: block; }
+.join input[type="email"] { display: block; width: 100%; margin-block: 4px 12px; padding: 12px; font: inherit; }
+.join button { margin-top: 14px; padding: 12px 32px; border: 0; font: inherit; font-weight: 700; }
+
+.foot { display: flex; flex-wrap: wrap; gap: 6px 40px; padding-block: 34px; background-color: #c6c6c6; }
+.foot p:first-child { margin-inline-end: auto; }
+
+.visit { padding-block: 56px 0; }
+.visit h1 { font-size: clamp(34px, 5vw, 56px); }
+.map { width: 100%; min-height: 230px; object-fit: cover; }
+.info { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; padding-block: 56px; }
+.info h2 { margin-bottom: 16px; font-size: 28px; }
+.hours { width: 100%; border-collapse: collapse; }
+.hours th, .hours td { padding: 14px 12px; text-align: start; }
+.event { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; }
+.date { flex: none; width: 84px; padding-block: 8px; text-align: center; line-height: 1.3; background-color: #dcdcdc; }
+.date b { display: block; font-size: 30px; }
+
+@media (max-width: 860px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  .big { grid-area: auto / span 2; }
+  .palette { grid-template-columns: repeat(3, 1fr); }
+  .sw { padding-top: 56px; }
+  .about, .join, .info { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 480px) {
+  .cards { gap: 12px; }
+  .card > :not(.pic) { margin-inline: 14px; }
+  .pic { height: 120px; }
+  .big .pic { min-height: 220px; }
+  .offer { padding-inline: 36px; }
+  .nav { gap: 2px 16px; }
+  .logo { flex-basis: 100%; }
 }
 ~~~
 
-~~~view 330 370 شكل الصفحة
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="210 40 1390 800">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cf7440"/><stop offset=".45" stop-color="#eba468"/><stop offset="1" stop-color="#f8d09a"/></linearGradient>
+<linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffd98a"/><stop offset="1" stop-color="#f2a24a"/></linearGradient>
+<pattern id="stripe" width="64" height="10" patternUnits="userSpaceOnUse"><path fill="#fff4e2" d="M0 0h64v10H0z"/><path fill="#b2401f" d="M0 0h32v10H0z"/></pattern>
+<g id="win"><path fill="#7c3f22" d="M-8-8h76v116H-8z"/><path fill="#5b2c17" d="M0 0h60v100H0z"/><path stroke="#a55a33" stroke-width="3" d="M0 14h27M0 28h27M0 42h27M0 56h27M0 70h27M0 84h27M33 14h27M33 28h27M33 42h27M33 56h27M33 70h27M33 84h27"/><path fill="#8f4b2a" d="M-14 104h88v10h-88z"/></g>
+<g id="lit"><path fill="#7c3f22" d="M-8-8h76v116H-8z"/><path fill="url(#glow)" d="M0 0h60v100H0z"/><path stroke="#7c3f22" stroke-width="5" d="M30 0v100M0 42h60"/><path fill="#8f4b2a" d="M-14 104h88v10h-88z"/><path fill="#4f7a4a" d="M-10 104q8-24 18-4 8-22 18 0 10-24 20 0 10-18 20 4z"/></g>
+<g id="lamp"><path stroke="#3b1d10" stroke-width="3" d="M0-60V0"/><path fill="#3b1d10" d="M-20 14Q-16-4 0-4t20 18z"/><circle cy="17" r="8" fill="#fff6d8"/></g>
+<g id="chair" fill="none" stroke="#3b1d10" stroke-width="6" stroke-linecap="round"><path d="M0-62V0M34-28V0M0-30h34M0-60q10 14 0 28"/></g>
+<g id="table"><path stroke="#3b1d10" stroke-width="7" stroke-linecap="round" d="M0-66V0M-22 0h44"/><ellipse cy="-68" rx="50" ry="8" fill="#fff4e2"/><path fill="#b2401f" d="M-14-88h26v8q-2 9-13 9t-13-9z"/><path fill="none" stroke="#b2401f" stroke-width="3" d="M12-85q9 0 7 6t-9 4"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8" d="M-6-96q-6-9 0-16t0-15M5-96q-6-9 0-16t0-15"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+<circle cx="1300" cy="196" r="62" fill="#fff3d3"/><circle cx="1300" cy="196" r="104" fill="#fff3d3" opacity=".3"/>
+<g fill="#fbe0b4" opacity=".55"><path d="M1390 250h150a22 22 0 0 0-26-30 36 36 0 0 0-66-4 30 30 0 0 0-58 34zM150 210h150a20 20 0 0 0-24-26 36 36 0 0 0-66-6 30 30 0 0 0-60 32z"/></g>
+<path fill="#e9a877" d="M0 470h90v-60h110v40h60v-110h40v-34h12v34h40v190H0zM1060 520v-90h90v-50h110v80h60v-50h100v-80h20v-40h10v40h20v80h130v210h-540z"/>
+<path fill="#d98d5f" d="M0 560h150v-60h120v90H0zM1080 560h120v-40h160v50h110v-60h130v130h-520z"/>
+<g fill="#fbe0b4" opacity=".75"><path d="M30 500h16v20H30zM110 440h16v20h-16zM230 380h16v20h-16zM1180 420h16v20h-16zM1290 500h16v20h-16zM1500 450h16v20h-16zM1130 540h16v18h-16zM1400 590h16v18h-16z"/></g>
+<path fill="#c96f3f" d="M400 130h330v570H400z"/><path fill="#b45a2f" d="M730 130h330v570H730z"/>
+<path fill="#8f4320" d="M384 104h346v30H384z"/><path fill="#7b3718" d="M730 104h346v30H730z"/><path fill="#a55a33" d="M400 134h330v10H400z"/><path fill="#8f4a27" d="M730 134h330v10H730z"/>
+<use xlink:href="#win" x="450" y="180"/><use xlink:href="#lit" x="600" y="180"/><use xlink:href="#lit" x="800" y="180"/><use xlink:href="#win" x="940" y="180"/>
+<path fill="#5b2c17" d="M384 326h346v64H384z"/><path fill="#4a2211" d="M730 326h346v64H730z"/>
+<g fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round"><path d="M560 344h-44v10q0 20 22 20t22-20zM560 348h8q9 0 9 8t-9 8h-10M508 380h62"/><path d="M620 358h72M900 358h90M790 358h70"/></g>
+<path fill="url(#glow)" d="M424 440h286v220H424zM750 440h150v220H750z"/>
+<g fill="#7a3a17" opacity=".55"><path d="M440 560h250v10H440zM452 524h18v36h-18zM478 534h14v26h-14zM500 518h20v42h-20zM530 536h30v24h-30zM572 526h16v34h-16zM596 536h16v24h-16zM620 520h20v40h-20zM650 532h24v28h-24zM440 640v-50h120v50zM770 560h110v10H770zM780 530h18v30h-18zM806 522h22v38h-22zM838 534h28v26h-28z"/><circle cx="630" cy="590" r="17"/><path d="M600 660q0-50 30-50t30 50z"/></g>
+<path fill="none" stroke="#5b2c17" stroke-width="10" d="M424 440h286v220H424zM567 440v220M750 440h150v220H750z"/>
+<path fill="#5b2c17" d="M930 430h100v270H930z"/><path fill="url(#glow)" d="M944 446h72v150h-72z"/><path stroke="#5b2c17" stroke-width="6" d="M980 446v150"/><circle cx="1010" cy="628" r="6" fill="#ffd98a"/><path fill="#fff4e2" d="M956 500h48v28h-48z"/><path stroke="#b2401f" stroke-width="4" d="M964 510h32M970 519h20"/>
+<path fill="#8f4320" d="M400 660h330v40H400z"/><path fill="#7b3718" d="M730 660h200v40H730zM1030 660h30v40h-30z"/>
+<path fill="url(#stripe)" d="M400 388h330v52q-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0z"/><path fill="url(#stripe)" d="M730 388h330v52q-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0-16 18-33 0z"/><path fill="#3b1d10" opacity=".16" d="M730 388h330v50H730z"/>
+<use xlink:href="#lamp" x="500" y="500"/><use xlink:href="#lamp" x="640" y="500"/><use xlink:href="#lamp" x="825" y="500"/>
+<path fill="#eabf90" d="M0 700h1600v200H0z"/><path fill="#d9a673" d="M0 700h1600v14H0z"/><path stroke="#d9a673" stroke-width="4" d="M0 780h1600M160 714l-60 66M420 714l-30 66M700 714v66M980 714l20 66M1260 714l50 66M1500 714l70 66"/><path fill="#7a4a2f" d="M0 836h1600v64H0z"/><path stroke="#f3d3a8" stroke-width="6" stroke-dasharray="70 50" d="M0 870h1600"/>
+<path fill="#5b2c17" d="M292 460h16v250h-16z"/><circle cx="300" cy="410" r="86" fill="#5d8a50"/><circle cx="250" cy="450" r="58" fill="#4f7a4a"/><circle cx="352" cy="452" r="56" fill="#6b9a5c"/><path fill="#8f4320" d="M262 690h76l-8 40h-60z"/>
+<use xlink:href="#chair" x="450" y="770"/><use xlink:href="#table" x="540" y="776"/><use xlink:href="#chair" transform="matrix(-1 0 0 1 630 770)"/>
+<path fill="#3b1d10" d="M800 770q-4-34 18-38l-2-16 9 8 9-8 1 18q16 12 12 36 14 0 18-16 6 4 2 12-8 14-26 12h-38z"/>
+</svg>
+~~~
+
+~~~svg images/roaster.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 460">
+<defs><linearGradient id="c" x2="0" y2="1"><stop stop-color="#e8a064"/><stop offset=".5" stop-color="#b9652f"/><stop offset="1" stop-color="#7d3c18"/></linearGradient>
+<g id="b"><ellipse rx="10" ry="6.5" fill="#5b2c17"/><path fill="none" stroke="#c98a5c" stroke-width="1.6" d="M-9 1Q-3-4 0 0t9-1"/></g></defs>
+<path fill="#f0d3ae" d="M0 0h560v460H0z"/><path fill="#e6bf90" d="M0 0h560v300H0z"/>
+<path stroke="#dbb07d" stroke-width="3" d="M0 60h560M0 120h560M0 180h560M0 240h560M70 0v60M210 0v60M350 0v60M490 0v60M140 60v60M280 60v60M420 60v60M70 120v60M210 120v60M350 120v60M490 120v60M140 180v60M280 180v60M420 180v60M70 240v60M210 240v60M350 240v60M490 240v60"/>
+<path fill="#8f4a27" d="M0 300h560v14H0z"/><path fill="#c98d59" d="M0 314h560v146H0z"/><path stroke="#b57845" stroke-width="3" d="M0 356h560M0 404h560M120 314v42M330 314v42M60 356v48M260 356v48M460 356v48"/>
+<path fill="#5b2c17" d="M352 80h180v10H352zM352 150h180v10H352z"/>
+<g fill="#fff4e2"><path d="M366 38h30v42h-30zM486 108h32v42h-32z"/><path fill="#b2401f" d="M404 30h30v50h-30zM366 112h28v38h-28z"/><path fill="#4f7a4a" d="M444 44h30v36h-30zM404 104h30v46h-30z"/><path d="M444 118h30v32h-30z"/></g>
+<path fill="#5b2c17" d="M210 0h34v92h-34z"/><path fill="#7c3f22" d="M210 0h10v92h-10z"/>
+<path fill="#3b1d10" d="M120 356h16v52h-16zM292 356h16v52h-16zM104 402h48v10h-48zM276 402h48v10h-48z"/>
+<path fill="#5b2c17" d="M96 340h236v20H96z"/>
+<path fill="url(#c)" d="M116 150h196q28 0 28 95t-28 95H116z"/><path fill="#fff" opacity=".22" d="M116 168h206l6 18H116z"/>
+<path stroke="#7d3c18" stroke-width="4" d="M180 150v190M250 150v190"/>
+<circle cx="112" cy="245" r="96" fill="#6b3214"/><circle cx="112" cy="245" r="82" fill="url(#c)"/><circle cx="112" cy="222" r="36" fill="#3b1d10"/><circle cx="112" cy="222" r="29" fill="#ffb457"/><path fill="#5b2c17" d="M84 232q12-10 28-4t28 0q-4 22-28 23-22-1-28-19z"/>
+<path fill="#3b1d10" d="M76 274h72v9H76zM106 283h12v28h-12z"/><circle cx="112" cy="316" r="9" fill="#b2401f"/>
+<path fill="url(#c)" d="M178 88h98l-26 62h-46z"/><path fill="#7d3c18" d="M170 80h114v12H170z"/>
+<circle cx="294" cy="196" r="20" fill="#fff4e2"/><circle cx="294" cy="196" r="20" fill="none" stroke="#3b1d10" stroke-width="5"/><path stroke="#b2401f" stroke-width="4" stroke-linecap="round" d="M294 196l9-11"/>
+<path fill="#3b1d10" d="M14 366h196l-14 34H28z"/><path fill="#7d3c18" d="M10 358h204v12H10z"/>
+<use href="#b" x="40" y="354"/><use href="#b" x="66" y="350"/><use href="#b" x="92" y="354"/><use href="#b" x="120" y="349"/><use href="#b" x="148" y="354"/><use href="#b" x="176" y="351"/><use href="#b" x="80" y="343"/><use href="#b" x="106" y="342"/><use href="#b" x="134" y="342"/>
+<path fill="#c9a06c" d="M392 268q-14 60-10 150 2 22 70 22t72-22q4-90-12-150z"/><path fill="#b68a55" d="M392 268q-14 60-10 150 2 14 20 18-12-90 8-168z"/><ellipse cx="452" cy="266" rx="62" ry="17" fill="#e0bb88"/><ellipse cx="452" cy="265" rx="50" ry="12" fill="#3b1d10"/>
+<use href="#b" x="424" y="262"/><use href="#b" x="448" y="258"/><use href="#b" x="474" y="262"/><use href="#b" x="438" y="269"/><use href="#b" x="462" y="270"/>
+<path fill="none" stroke="#7c3f22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M428 336h48v14q0 22-24 22t-24-22zM476 342h8q9 0 9 8t-9 8h-9M426 382h54"/>
+<use href="#b" x="362" y="432"/><use href="#b" x="344" y="444"/><use href="#b" x="540" y="440"/><use href="#b" x="250" y="440"/>
+</svg>
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" font-family="system-ui, Segoe UI, Tahoma, sans-serif" font-size="19" fill="#5b2c17">
+<path fill="#f0dcc0" d="M0 0h1040v420H0z"/>
+<g fill="#e3c49d"><path d="M0 0h190v130H0zM214 0h210v60H214zM214 78h100v52H214zM332 78h92v52h-92zM0 226h120v90H0zM138 226h140v90H138zM0 336h278v84H0zM300 226h124v194H300zM520 0h150v130H520zM690 0h170v60H690zM690 80h170v50H690zM880 0h160v130H880z"/><path fill="#d6b083" d="M20 18h60v44H20zM104 74h66v38h-66zM540 20h60v60h-60zM900 30h50v70h-50zM320 250h50v60h-50zM30 354h90v44H30zM710 14h60v30h-60z"/></g>
+<path fill="#fffaf1" d="M0 142h1040v72H0zM436 0h72v420h-72z"/><path stroke="#e3c49d" stroke-width="3" stroke-dasharray="22 16" d="M0 178h436M508 178h532M472 0v142M472 214v206"/>
+<g stroke="#e3c49d" stroke-width="7"><path d="M446 146v64M458 146v64M470 146v64M482 146v64M494 146v64"/></g>
+<path fill="#a9c08c" d="M520 226h520v194H520z"/><path fill="none" stroke="#f0dcc0" stroke-width="12" d="M520 300q130-50 240 30t280-40M700 226q10 60-40 194"/><ellipse cx="880" cy="372" rx="70" ry="26" fill="#a8cfd3"/>
+<g fill="#6f9160"><circle cx="560" cy="256" r="20"/><circle cx="600" cy="374" r="26"/><circle cx="548" cy="392" r="16"/><circle cx="780" cy="256" r="24"/><circle cx="830" cy="268" r="16"/><circle cx="976" cy="256" r="22"/><circle cx="1010" cy="380" r="26"/><circle cx="736" cy="394" r="18"/></g>
+<path fill="#b2401f" d="M332 78h92v52h-92z"/><path fill="#fff4e2" d="M344 78h12v52h-12zM368 78h12v52h-12zM392 78h12v52h-12zM416 78h8v52h-8z"/>
+<ellipse cx="378" cy="132" rx="22" ry="6" fill="#3b1d10" opacity=".25"/><path fill="#7d3c18" d="M378 130q-46-52-46-84a46 46 0 0 1 92 0q0 32-46 84z"/><circle cx="378" cy="46" r="32" fill="#ffd98a"/><path fill="none" stroke="#7d3c18" stroke-width="4" stroke-linecap="round" d="M362 38h26v9q0 13-13 13t-13-13zM388 41h5q6 0 6 5t-6 5h-5M360 66h32"/>
+<text x="860" y="185" text-anchor="middle">شارع الجامعة</text><text transform="translate(479 330) rotate(-90)" text-anchor="middle">شارع المدرسة</text><text x="900" y="322" text-anchor="middle" fill="#2f4a28">الجنينة</text><text x="70" y="285" text-anchor="middle" font-size="17">المدرسة</text>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[rokn-cafe.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[rokn-cafe]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd rokn-cafe
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd rokn-cafe
+touch css/style.css
+code .
+~~~
+
+**٣. افتح الصفحة وهي رمادي.** دبل كليك على [[index.html]]. كل حاجة في مكانها، بس من غير لون: ده الـ HTML ومعاه [[css/layout.css]]. الملفين دول جاهزين، ومش هتلمسهم.
+
+**٤. اكتب في [[css/style.css]]،** واحفظ، وارجع للمتصفح ودوس [[Ctrl+R]]. [[style.css]] متربوط بعد [[layout.css]]، فلما الاتنين يكتبوا لون لنفس العنصر، بتاعك هو اللي بيكسب.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed على [[.hero]]: [[background-size: auto, cover]] و [[background-repeat: repeat, no-repeat]] و [[background-position: 0% 0%, 50% 50%]] و [[background-color: rgb(110, 48, 3)]] (طبقتين بس، مش تلاتة). والعنوان الأبيض مقروء على الحتة الغامقة. ولو غيّرت اسم الصورة لاسم غلط: الهيرو يفضل بني والكلام مقروء. وباقي الصفحة لسه رمادي، وده الصح دلوقتي.`,
+          sol: R`~~~css css/style.css
+/* الصفحة */
+body {
+  background-color: #f9eee8;
+  color: #2b2522;
+}
+
+/* الهيرو: تدرّج فوق الرسمة */
+.hero {
+  color: white;
+  background:
+    linear-gradient(to top, #260c00 8%, transparent 90%),
+    url("../images/hero.svg") center / cover no-repeat #6e3003;
+}
+
+.cta {
+  color: #260c00;
+  text-decoration: none;
+  background-color: #f8bd2c;
+}
+~~~
+
+~~~view 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قهوة الركن</title>
-<style>
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: #faf7f2;
-  color: #292524;
-}
-
-.hero {
-  padding: 150px 20px 40px;
-  color: white;
-  background:
-    linear-gradient(to top, #451a03, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat #78350f;
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: #451a03;
-  text-decoration: none;
-  font-weight: 700;
-  background-color: #fbbf24;
-}
-</style>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="#menu">المنيو</a>
+  <a href="#roast">التحميص</a>
+  <a href="#about">عننا</a>
+  <a href="visit.html">زورونا</a>
+</nav>
+
 <header class="hero">
   <h1>قهوتك محمّصة النهارده الصبح</h1>
   <p>بن طازة، ومكان هادي في ركن الشارع.</p>
   <a class="cta" href="#menu">شوف المنيو</a>
 </header>
+
+<main>
+  <section id="menu" class="menu">
+    <h2>المنيو</h2>
+    <p class="lead">كل كوباية بتتعمل قدامك، والبن اتحمّص النهارده.</p>
+    <div class="cards">
+      <article class="card big">
+        <div class="pic latte"></div>
+        <h3>لاتيه بالبندق <span class="badge">جديد</span></h3>
+        <p>جرعتين إسبريسو ولبن مبخّر، والبندق متحمّص عندنا.</p>
+        <p class="price">٧٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic espresso"></div>
+        <h3>إسبريسو</h3>
+        <p class="price">٤٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic turkish"></div>
+        <h3>قهوة تركي</h3>
+        <p class="price">٣٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic hibiscus"></div>
+        <h3>كركديه ساقع</h3>
+        <p class="price">٤٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card sold-out">
+        <div class="pic iced"></div>
+        <h3>قهوة ساقعة</h3>
+        <p class="price">خلصت النهارده</p>
+      </article>
+    </div>
+  </section>
+
+  <aside class="offer">
+    <h2>عرض الأسبوع</h2>
+    <p>أي مشروب ومعاه كرواسون</p>
+    <p class="price">٩٠ جنيه</p>
+  </aside>
+
+  <section id="roast" class="roast">
+    <h2>من أخضر لإسبريسو في ١٤ دقيقة</h2>
+    <p class="lead">لون الحبة بيقولك طعمها: كل ما تغمق، الحموضة تقل والمرارة تزيد.</p>
+    <ol class="palette">
+      <li class="sw s50"><b>قبل النار</b> صفر دقايق</li>
+      <li class="sw s100"><b>أول لون</b> ٤ دقايق</li>
+      <li class="sw s300"><b>فاتح</b> ٨ دقايق</li>
+      <li class="sw s500"><b>وسط</b> ١٠ دقايق</li>
+      <li class="sw s700"><b>غامق</b> ١٢ دقيقة</li>
+      <li class="sw s900"><b>إسبريسو</b> ١٤ دقيقة</li>
+    </ol>
+  </section>
+
+  <section id="about" class="about">
+    <img src="images/roaster.svg" alt="ماكينة تحميص نحاس قدامها شوال بن" width="560" height="460">
+    <div>
+      <h2>عننا</h2>
+      <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+      <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+      <p><a href="visit.html">تعالى شوف المحل</a></p>
+    </div>
+  </section>
+
+  <section id="join" class="join">
+    <div>
+      <h2>رسالة كل خميس</h2>
+      <p>نوع البن بتاع الأسبوع الجاي، وعرض للمشتركين بس.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <label class="check"><input type="checkbox" name="offers" checked> ابعتولي العروض كمان</label>
+      <button>اشترك</button>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="visit.html">العنوان والمواعيد</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- صورة كوباية بخار طالع منها على ترابيزة بني، مالية الهيرو.
-- الصورة بتغمق من تحت لحد بني غامق جدًا، والعنوان الأبيض والفقرة قاعدين على الحتة الغامقة.
-- زرار «شوف المنيو» أصفر وكلامه بني.
-- على 360 (زرار الموبايل فوق المعاينة) الصورة بتتقص من الجنبين ([[cover]]) والكلام لسه على الغامق.
+- المحل من برّه والشمس طالعة، مالي الهيرو من الحافة للحافة.
+- الرسمة بتغمق من تحت لحد بني يقرب من الأسود، والعنوان الأبيض قاعد على الحتة الغامقة.
+- زرار «شوف المنيو» أصفر، وأركانه لسه حادة (هتتدوّر المشروع الجاي).
+- على عرض الموبايل الرسمة بتتقص من الجنبين ([[cover]])، ونص المحل لسه باين.
+- تحت الهيرو المربعات رمادي: دي الأماكن اللي مستنياك.
 
 **ليه كده:**
 
-- **التدرّج أول طبقة** (فوق الصورة). من غيره الكلام الأبيض كان هيقع على الكوباية الفاتحة. [[to top]] بيبدأ بالغامق من تحت، والكلام تحت (بسبب [[padding]] فوق 150px).
-- **[[center / cover no-repeat]]** للصورة بس. التدرّج ملوش مقاس، فبيتمد على الهيرو لوحده.
-- **اللون جوه آخر طبقة** ([[... no-repeat #78350f]]) مش بعد فاصلة لوحده، فالطبقات اتنين بس.
-- **[[background-color]] على [[body]]** بيلوّن الشاشة كلها.
+- **التدرّج أول طبقة**، والأولى هي اللي فوق. من غيره الكلام الأبيض كان هيقع على شبابيك منوّرة وتندة بيضا وحمرا. [[to top]] معناها ابدأ من تحت، والكلام تحت.
+- **[[center / cover no-repeat]]** للصورة بس. التدرّج ملوش مقاس من عنده، فبيتمد على الهيرو لوحده.
+- **اللون جوه آخر طبقة** ([[... no-repeat #6e3003]]) مش بعد فاصلة لوحده، فالطبقات اتنين. ولو الصورة موصلتش، اللون ده هو اللي بيبان ورا التدرّج.
+- **[[../images/hero.svg]]:** النقطتين معناهم «اطلع من فولدر [[css]]». لو كتبت [[images/hero.svg]] المتصفح هيدوّر جوه [[css/images]] ومش هيلاقي.
 
-**الغلطة الشائعة:** تحط الصورة الأول والتدرّج بعدها: التدرّج هيبقى **تحت** الصورة ومش هيبان.
+**الغلطات الشايعة:**
+
+- تحط الصورة الأول والتدرّج بعدها: التدرّج هيبقى **تحت** الصورة ومش هيبان.
+- تكتب [[background-color]] فوق وبعدها [[background]]: التانية بتمسح الأولى، لأن [[background]] بترجّع كل حاجة متكتبتش لقيمتها الأصلية.
 
 ~~~text القياس من Chrome
 .hero   background-size: auto, cover     background-repeat: repeat, no-repeat
-        background-position: 0% 0%, 50% 50%     background-color: rgb(120, 53, 15)
-.cta    background-color: rgb(251, 191, 36)
-body    background-color: rgb(250, 247, 242)
+        background-position: 0% 0%, 50% 50%     background-color: rgb(110, 48, 3)
+.cta    background-color: rgb(248, 189, 44)     color: rgb(38, 12, 0)
+body    background-color: rgb(249, 238, 232)    color: rgb(43, 37, 34)
 ~~~` },
-        { lvl: 'صغير', dir: "rokn-cafe", cont: true, t: R`كروت المنيو بحدود وأركان وضل`, what: R`زي المشروع اللي فات (نفس الفولدر والملفين)، وزوّد تحت الهيرو [[<main>]] فيه [[<section id="menu" class="menu">]] بعنوان [[<h2>]] «المنيو» وتلات [[<article class="card">]]: كل كارت فيه [[<div class="pic">]] (رسمة المشروب بالتدرّجات: إسبريسو ولاتيه بـ [[radial-gradient]]، وقهوة ساقعة بشرايط [[repeating-linear-gradient]])، و [[<h3>]] بالاسم، و [[<p>]] بالسعر، ولينك «اطلب». وتحت المنيو [[<blockquote class="quote">]] برأي زبونة. في الـ CSS: الكارت أبيض بحد 1px رمادي فاتح وأركان 14px وضلين، والصورة متقصوصة على الأركان. لينك «اطلب» كبسولة بحد بلون الكلام. حلقة [[:focus-visible]] صفرا بـ [[outline]] على اللينكات. والاقتباس بحد بني على **أول السطر** وأركان مدورة على الناحية التانية بس (منطقي). من دروس «border و border-radius» و «outline و box-shadow».`, done: R`في Computed: [[.card]] حده [[1px]] وأركانه [[14px]] و [[overflow: hidden]] وعليه ضلين، و [[.card a]] أركانه [[999px]] ولون حده نفس لون كلامه، و [[.quote]] [[border-right-width: 4px]] و [[border-left-width: 0px]] وركنه المدوّر فوق **شمال**. ودوس Tab: حلقة صفرا بتظهر حوالين كل لينك من غير ما الكروت تتحرك.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "rokn-cafe",
+          cont: true,
+          t: R`كروت المنيو بحدود وأركان وضل`,
+          site: 1,
+          pic: "rokn-cafe-menu",
+          what: R`المنيو لسه خمس مربعات رمادي. حوّلهم لكروت، وارسم المشروبات من غير ولا صورة: كل كوباية متشافة من فوق، وده مجرد دواير جوه بعض.
+• [[.card]]: أبيض، وحد 1px لونه [[#f3dcd1]]، وأركان 14px، وضلين (صغير حاد وكبير ناعم)، والرسمة مقصوصة على الأركان.
+• [[.card a]] (لينك «اطلب»): لونه [[#b45309]]، كبسولة بحد 2px **بلون الكلام** من غير ما تكتب اللون مرتين. وخلّي [[.cta]] كبسولة هو كمان.
+• [[.espresso]]: بـ [[radial-gradient]]، بن غامق، وحواليه كريما، وحافة فنجان بيضا، وتحتهم طبق. و [[.iced]]: كوباية فوق ترابيزة مخططة بـ [[repeating-linear-gradient]]. (اللاتيه والتركي والكركديه جاهزين تحت، انسخهم.)
+• [[.quote]] (رأي الزبونة): خلفية [[#f0d4c6]]، وحد 4px على **أول السطر**، وأركان 12px على الناحية التانية بس، بالخصائص المنطقية. وأركان 14px لصورة [[.about img]].
+• حلقة [[:focus-visible]] صفرا بـ [[outline]] على اللينكات والزراير.
+من دروس «border و border-radius» و «outline و box-shadow».`,
+          ready: R`التلات مشروبات دول جاهزين: انسخهم في [[css/style.css]]. اقرا اللاتيه من تحت لفوق: ترابيزة خشب، وعليها طبق، وعليه كوباية، وعليها تلات بيضاوي بالكريمة.
+
+~~~css
+.turkish {
+  background:
+    radial-gradient(circle at 50% 50%, #2a0f05 0 20px, #7a4a24 21px 32px, white 33px 39px, transparent 40px),
+    conic-gradient(#1f6f78 0 25%, #f2e3c9 0 50%, #1f6f78 0 75%, #f2e3c9 0) 0 0 / 44px 44px;
+}
+.latte {
+  background:
+    radial-gradient(ellipse 20px 24px at 50% 45%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 40px 24px at 50% 50%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 58px 26px at 50% 55%, #fff3df 97%, transparent),
+    radial-gradient(circle at 50% 50%, #c98a4e 0 84px, #a86a33 85px 90px, white 91px 104px, transparent 105px),
+    radial-gradient(circle at 50% 50%, #fbe6cf 0 146px, #e0b78c 147px 150px, transparent 151px),
+    linear-gradient(120deg, #7d3416, #b4562a);
+}
+.hibiscus {
+  background:
+    radial-gradient(circle at 44% 44%, rgb(255 255 255 / 0.55) 0 9px, transparent 10px),
+    radial-gradient(circle at 56% 56%, rgb(255 255 255 / 0.4) 0 11px, transparent 12px),
+    radial-gradient(circle at 50% 50%, #8c1230 0 34px, #f7c9d2 35px 41px, transparent 42px),
+    #f0a9a0;
+}
+~~~`,
+          readyT: R`تلات مشروبات جاهزين: انسخهم`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[rokn-cafe]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحة: القسم اللي كان رمادي لازم يتلوّن.
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed: [[.card]] حده [[1px]] وأركانه [[14px]] و [[overflow: hidden]] وعليه ضلين، و [[.card a]] أركانه [[999px]] ولون حده نفس لون كلامه، و [[.quote]] [[border-right-width: 4px]] و [[border-left-width: 0px]] وأركانه المدوّرة ناحية **الشمال**. ودوس Tab: حلقة صفرا بتظهر حوالين كل لينك من غير ما الكروت تتحرك.`,
+          sol: R`~~~css css/style.css
+/* الصفحة */
+body {
+  background-color: #f9eee8;
+  color: #2b2522;
+}
+
+/* الهيرو: تدرّج فوق الرسمة */
+.hero {
+  color: white;
+  background:
+    linear-gradient(to top, #260c00 8%, transparent 90%),
+    url("../images/hero.svg") center / cover no-repeat #6e3003;
+}
+
+.cta {
+  color: #260c00;
+  text-decoration: none;
+  background-color: #f8bd2c;
+  border-radius: 999px;
+}
+
+/* كروت المنيو */
+.card {
+  background-color: white;
+  border: 1px solid #f3dcd1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(41 10 0 / 0.08), 0 10px 24px rgb(41 10 0 / 0.1);
+}
+.card a {
+  color: #b45309;
+  text-decoration: none;
+  border: 2px solid;
+  border-radius: 999px;
+}
+
+/* المشروبات: الكوباية من فوق. الطبقة الأولى هي اللي فوق */
+.espresso {
+  background:
+    radial-gradient(circle at 50% 50%, #3b1508 0 24px, #a8652c 25px 30px, white 31px 38px, transparent 39px),
+    radial-gradient(circle at 50% 50%, #f3dcc4 0 56px, #dcb58f 57px 59px, transparent 60px),
+    #c8743c;
+}
+.turkish {
+  background:
+    radial-gradient(circle at 50% 50%, #2a0f05 0 20px, #7a4a24 21px 32px, white 33px 39px, transparent 40px),
+    conic-gradient(#1f6f78 0 25%, #f2e3c9 0 50%, #1f6f78 0 75%, #f2e3c9 0) 0 0 / 44px 44px;
+}
+.latte {
+  background:
+    radial-gradient(ellipse 20px 24px at 50% 45%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 40px 24px at 50% 50%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 58px 26px at 50% 55%, #fff3df 97%, transparent),
+    radial-gradient(circle at 50% 50%, #c98a4e 0 84px, #a86a33 85px 90px, white 91px 104px, transparent 105px),
+    radial-gradient(circle at 50% 50%, #fbe6cf 0 146px, #e0b78c 147px 150px, transparent 151px),
+    linear-gradient(120deg, #7d3416, #b4562a);
+}
+.hibiscus {
+  background:
+    radial-gradient(circle at 44% 44%, rgb(255 255 255 / 0.55) 0 9px, transparent 10px),
+    radial-gradient(circle at 56% 56%, rgb(255 255 255 / 0.4) 0 11px, transparent 12px),
+    radial-gradient(circle at 50% 50%, #8c1230 0 34px, #f7c9d2 35px 41px, transparent 42px),
+    #f0a9a0;
+}
+.iced {
+  background:
+    radial-gradient(circle at 50% 50%, #5a2c14 0 34px, #d9eef2 35px 41px, transparent 42px),
+    repeating-linear-gradient(-45deg, #bfe0e6 0 12px, #a7d3db 12px 24px);
+}
+
+/* رأي زبونة */
+.quote {
+  background-color: #f0d4c6;
+  border-inline-start: 4px solid #b45309;
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+}
+.about img { border-radius: 14px; }
+
+/* حلقة الكيبورد */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #f8bd2c;
+  outline-offset: 3px;
+}
+~~~
+
+~~~view 1500 1700 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قهوة الركن</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="#menu">المنيو</a>
+  <a href="#roast">التحميص</a>
+  <a href="#about">عننا</a>
+  <a href="visit.html">زورونا</a>
+</nav>
+
 <header class="hero">
   <h1>قهوتك محمّصة النهارده الصبح</h1>
   <p>بن طازة، ومكان هادي في ركن الشارع.</p>
   <a class="cta" href="#menu">شوف المنيو</a>
 </header>
+
 <main>
   <section id="menu" class="menu">
     <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق</h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>٦٥ جنيه</p><a href="#order">اطلب</a></article>
+    <p class="lead">كل كوباية بتتعمل قدامك، والبن اتحمّص النهارده.</p>
+    <div class="cards">
+      <article class="card big">
+        <div class="pic latte"></div>
+        <h3>لاتيه بالبندق <span class="badge">جديد</span></h3>
+        <p>جرعتين إسبريسو ولبن مبخّر، والبندق متحمّص عندنا.</p>
+        <p class="price">٧٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic espresso"></div>
+        <h3>إسبريسو</h3>
+        <p class="price">٤٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic turkish"></div>
+        <h3>قهوة تركي</h3>
+        <p class="price">٣٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic hibiscus"></div>
+        <h3>كركديه ساقع</h3>
+        <p class="price">٤٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card sold-out">
+        <div class="pic iced"></div>
+        <h3>قهوة ساقعة</h3>
+        <p class="price">خلصت النهارده</p>
+      </article>
+    </div>
   </section>
-  <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-</main>
-</body>
-</html>
-~~~
 
-~~~css style.css
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: #faf7f2;
-  color: #292524;
-}
+  <aside class="offer">
+    <h2>عرض الأسبوع</h2>
+    <p>أي مشروب ومعاه كرواسون</p>
+    <p class="price">٩٠ جنيه</p>
+  </aside>
 
-.hero {
-  padding: 150px 20px 40px;
-  color: white;
-  background:
-    linear-gradient(to top, #451a03, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat #78350f;
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: #451a03;
-  text-decoration: none;
-  font-weight: 700;
-  background-color: #fbbf24;
-  border-radius: 999px;
-}
-
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
-.card {
-  max-width: 340px;
-  margin-bottom: 20px;
-  background-color: white;
-  border: 1px solid #e7e5e4;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
-}
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
-.card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid #b45309;
-  border-radius: 999px;
-  color: #b45309;
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid #fbbf24;
-  outline-offset: 3px;
-}
-
-.quote {
-  margin: 0 20px 32px;
-  padding: 12px 16px;
-  background-color: #fef3c7;
-  border-inline-start: 4px solid #b45309;
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
-}
-~~~
-
-~~~view 1300 1340 شكل الصفحة
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قهوة الركن</title>
-<style>
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: #faf7f2;
-  color: #292524;
-}
-
-.hero {
-  padding: 150px 20px 40px;
-  color: white;
-  background:
-    linear-gradient(to top, #451a03, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat #78350f;
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: #451a03;
-  text-decoration: none;
-  font-weight: 700;
-  background-color: #fbbf24;
-  border-radius: 999px;
-}
-
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
-.card {
-  max-width: 340px;
-  margin-bottom: 20px;
-  background-color: white;
-  border: 1px solid #e7e5e4;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
-}
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
-.card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid #b45309;
-  border-radius: 999px;
-  color: #b45309;
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid #fbbf24;
-  outline-offset: 3px;
-}
-
-.quote {
-  margin: 0 20px 32px;
-  padding: 12px 16px;
-  background-color: #fef3c7;
-  border-inline-start: 4px solid #b45309;
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
-}
-</style>
-</head>
-<body>
-<header class="hero">
-  <h1>قهوتك محمّصة النهارده الصبح</h1>
-  <p>بن طازة، ومكان هادي في ركن الشارع.</p>
-  <a class="cta" href="#menu">شوف المنيو</a>
-</header>
-<main>
-  <section id="menu" class="menu">
-    <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق</h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>٦٥ جنيه</p><a href="#order">اطلب</a></article>
+  <section id="roast" class="roast">
+    <h2>من أخضر لإسبريسو في ١٤ دقيقة</h2>
+    <p class="lead">لون الحبة بيقولك طعمها: كل ما تغمق، الحموضة تقل والمرارة تزيد.</p>
+    <ol class="palette">
+      <li class="sw s50"><b>قبل النار</b> صفر دقايق</li>
+      <li class="sw s100"><b>أول لون</b> ٤ دقايق</li>
+      <li class="sw s300"><b>فاتح</b> ٨ دقايق</li>
+      <li class="sw s500"><b>وسط</b> ١٠ دقايق</li>
+      <li class="sw s700"><b>غامق</b> ١٢ دقيقة</li>
+      <li class="sw s900"><b>إسبريسو</b> ١٤ دقيقة</li>
+    </ol>
   </section>
-  <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+
+  <section id="about" class="about">
+    <img src="images/roaster.svg" alt="ماكينة تحميص نحاس قدامها شوال بن" width="560" height="460">
+    <div>
+      <h2>عننا</h2>
+      <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+      <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+      <p><a href="visit.html">تعالى شوف المحل</a></p>
+    </div>
+  </section>
+
+  <section id="join" class="join">
+    <div>
+      <h2>رسالة كل خميس</h2>
+      <p>نوع البن بتاع الأسبوع الجاي، وعرض للمشتركين بس.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <label class="check"><input type="checkbox" name="offers" checked> ابعتولي العروض كمان</label>
+      <button>اشترك</button>
+    </form>
+  </section>
 </main>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="visit.html">العنوان والمواعيد</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- تحت الهيرو عنوان «المنيو» وتلات كروت بيضا فوق بعض، كل كارت مرفوع بضل ناعم.
-- فوق كل كارت رسمة: فنجان إسبريسو من فوق، ولاتيه بدواير، وشرايط تلج زرقا.
-- لينك «اطلب» كبسولة بحد بني وكلام بني.
-- الاقتباس خلفيته كريمي، وخط بني على اليمين، والأركان اللي على الشمال مدورة.
-- مع Tab: حلقة صفرا بعيدة 3px عن الزرار.
+- كارت كبير للاتيه وأربعة صغيرين جنبه، كلهم أبيض ومرفوعين بضل ناعم.
+- كوبايات متشافة من فوق: إسبريسو على طبق، وتركي على مفرش مربعات، وكركديه، وقهوة ساقعة على ترابيزة مخططة.
+- لينك «اطلب» كبسولة، حدها وكلامها نفس البني.
+- في «عننا»: الاقتباس على خلفية فاتحة، وخط بني على اليمين، والأركان اللي على الشمال مدوّرة.
+- مع Tab: حلقة صفرا بعيدة 3px عن اللينك.
+
+**ازاي الفنجان بيترسم:** [[radial-gradient(circle, #3b1508 0 24px, #a8652c 25px 30px, white 31px 38px, transparent 39px)]] بيتقري من النص لبرّه: بن لحد 24، وكريما من 25 لـ 30، وحافة بيضا من 31 لـ 38، وبعدها شفاف. فرق البكسل الواحد بين كل لونين بيخلي الحافة ناعمة ومش مسنّنة. والشفاف في الآخر عشان الطبقة اللي تحت (الطبق) تبان.
 
 **ليه كده:**
 
-- **[[overflow: hidden]]** على الكارت: من غيره الرسمة اللي فوق هتطلع مربعة فوق الأركان المدورة (درس «border و border-radius» قسم ٤).
-- **ضلين بفاصلة:** صغير حاد للحافة، وكبير ناعم للارتفاع.
-- **[[border: 2px solid]] من غير لون** على اللينك: الحد بياخد [[currentColor]]، فلون الحد ولون الكلام سطر واحد.
-- **[[border-start-end-radius]] و [[border-end-end-radius]]:** الركنين «عند آخر السطر»، يعني الشمال في العربي، عكس ناحية الحد.
-- **[[outline]] مش [[border]]** للـ focus: مبيزقّش حاجة.
+- **[[overflow: hidden]]** على الكارت: من غيره الرسمة بتفضل مربعة وبتطلع برّه الأركان المدوّرة (درس «border و border-radius» قسم ٤).
+- **ضلين بفاصلة:** صغير حاد للحافة، وكبير ناعم للارتفاع. ولونهم من بني الصفحة بشفافية، مش أسود، فبيبانوا من نفس المكان.
+- **[[border: 2px solid]] من غير لون:** الحد بياخد [[currentColor]]، فلون الحد ولون الكلام سطر واحد.
+- **[[border-inline-start]] مع [[border-start-end-radius]] و [[border-end-end-radius]]:** الحد عند أول السطر والأركان عند آخره. في العربي يعني يمين وشمال، ولو الصفحة بقت إنجليزي بيتبدّلوا لوحدهم.
+- **[[outline]] مش [[border]]** للـ focus: مبيزقّش اللي حواليه.
 
-**الغلطة الشائعة:** الحد بـ [[border-left]] منقول من تصميم إنجليزي: هيطلع في آخر السطر.
+**الغلطة الشايعة:** [[border-left]] منقول من تصميم إنجليزي: الخط بيطلع في آخر السطر العربي.
 
 ~~~text القياس من Chrome
-.card     border-top: 1px rgb(231, 229, 228)   border-top-left-radius: 14px   overflow-x: hidden
-          box-shadow: rgba(0, 0, 0, 0.08) 0px 1px 2px 0px, rgba(0, 0, 0, 0.12) 0px 8px 20px 0px
-.card a   border-top-left-radius: 999px    color: rgb(180, 83, 9)
+.card     border-top-width: 1px   border-top-left-radius: 14px   overflow: hidden
+          box-shadow: rgba(41, 10, 0, 0.08) 0px 1px 2px 0px, rgba(41, 10, 0, 0.1) 0px 10px 24px 0px
+.card a   border-top-left-radius: 999px    border-top-color و color: rgb(180, 83, 9)
 .quote    border-right-width: 4px   border-left-width: 0px   border-top-left-radius: 12px   border-top-right-radius: 0px
+Tab       outline: 3px solid rgb(248, 189, 44)   outline-offset: 3px
 ~~~` },
-        { lvl: 'متوسط', dir: "rokn-cafe", cont: true, t: R`لوحة ألوان البراند بـ oklch و color-mix`, what: R`زي المشروع اللي فات، بس الألوان كلها بقت **من لون واحد**. في أول [[style.css]] قاعدة [[:root]] فيها لون البراند [[--brand: oklch(0.555 0.146 49)]] (نفس البني [[#b45309]] بأرقام oklch)، وخمس درجات منه بـ [[color-mix(in oklch, ...)]] (50 و 100 و 300 فاتحين بالأبيض، و 700 و 900 غامقين بالأسود)، ولون أصفر [[--accent]]، ولون للكلام ولون للحدود. (السطور اللي بتبدأ بـ [[--]] اسمها «متغيرات»: بتشيل قيمة، و [[var(--brand)]] بتجيبها. درس «CSS variables» بيشرحها بالتفصيل، هنا بنستخدمها عشان منكتبش نفس اللون عشرين مرة.) وبعدين بدّل كل لون مكتوب بالإيد في الـ CSS بمتغير. وزوّد في الـ HTML قسم [[.palette]] بست مربعات بيعرضوا الدرجات، وقسم [[#join]] غامق فيه فورم النشرة (خانة إيميل، و checkbox، وزرار)، والقسم ده [[color-scheme: dark]] عشان المتصفح يغمّق الخانة، و [[accent-color]] و [[caret-color]] على [[:root]] بلون البراند. من دروس «rgb و hsl و oklch» و «color-mix و currentColor».`, done: R`في Computed: [[body]] خلفيته [[oklch(0.955494 0.0146448 49)]] (البراند + 90٪ أبيض)، و [[.s700]] [[oklch(0.3885 0.1022 49)]]، والدرجات كلها نفس الـ hue (49). خانة الإيميل في القسم الغامق [[background-color: rgb(59, 59, 59)]] من غير ما تكتبلها لون، والـ checkbox [[accent-color]] بني. ولو غيّرت [[--brand]] بس لـ [[oklch(0.55 0.12 160)]] كل درجات البني في الصفحة تبقى درجات أخضر.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قهوة الركن</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="hero">
-  <h1>قهوتك محمّصة النهارده الصبح</h1>
-  <p>بن طازة، ومكان هادي في ركن الشارع.</p>
-  <a class="cta" href="#menu">شوف المنيو</a>
-</header>
-<main>
-  <section id="menu" class="menu">
-    <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق</h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>٦٥ جنيه</p><a href="#order">اطلب</a></article>
-  </section>
-  <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-  <section class="palette">
-    <h2>ألوان المحل</h2>
-    <span class="sw s50">50</span><span class="sw s100">100</span><span class="sw s300">300</span><span class="sw s500">500</span><span class="sw s700">700</span><span class="sw s900">900</span>
-  </section>
-  <section id="join" class="join">
-    <h2>اشترك في النشرة</h2>
-    <form>
-      <input type="email" placeholder="إيميلك">
-      <label><input type="checkbox" checked> عروض الأسبوع</label>
-      <button>اشترك</button>
-    </form>
-  </section>
-</main>
-</body>
-</html>
-~~~
+        { lvl: "متوسط",
+          dir: "rokn-cafe",
+          cont: true,
+          t: R`لوحة ألوان البراند بـ oklch و color-mix`,
+          site: 1,
+          pic: "rokn-cafe-roast",
+          what: R`نفس الألوان، بس كلها هتطلع **من لون واحد**. والمحل عنده مكان جاهز يوريهم: شريط درجات التحميص، من حبة لسه مدخلتش النار لحد الإسبريسو.
+• في أول [[style.css]] قاعدة [[:root]] فيها لون البراند [[--brand: oklch(0.555 0.146 49)]] (ده نفس [[#b45309]] بأرقام oklch)، وخمس درجات منه بـ [[color-mix(in oklch, ...)]]: [[--brand-50]] و [[--brand-100]] و [[--brand-300]] مخلوطين بأبيض 90٪ و 75٪ و 40٪، و [[--brand-700]] و [[--brand-900]] مخلوطين بأسود 30٪ و 65٪. ومعاهم [[--line]] (أبيض 80٪)، والأصفر [[--accent: oklch(0.83 0.16 84)]]، ولون الكلام [[--ink: oklch(0.27 0.01 50)]].
+• بدّل كل لون مكتوب بالإيد بمتغير، ما عدا رسومات المشروبات. (السطر اللي بيبدأ بـ [[--]] اسمه «متغير»: بيشيل قيمة، و [[var(--brand)]] بتجيبها. درس «CSS variables» بيشرحه بالتفصيل، وهنا بنستخدمه عشان منكتبش نفس اللون عشرين مرة.)
+• [[.sw]] الست درجات: [[.s50]] أبيض، والباقي من المتغيرات، والكلام أبيض على التلاتة الغامقين. و [[.palette]] أركانها مدوّرة.
+• [[.join]] (النشرة): قسم غامق بـ [[--brand-900]] وعليه [[color-scheme: dark]] عشان المتصفح يغمّق الخانة. وزراره أصفر. و [[accent-color]] و [[caret-color]] على [[:root]] بلون البراند.
+من دروس «rgb و hsl و oklch» و «color-mix و currentColor».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[rokn-cafe]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css style.css
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحة: القسم اللي كان رمادي لازم يتلوّن.
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed: [[body]] خلفيته [[oklch(0.955494 0.0146448 49)]] (البراند + 90٪ أبيض)، و [[.s700]] [[oklch(0.3885 0.1022 49)]]، والدرجات كلها نفس الـ hue (49). خانة الإيميل في القسم الغامق [[background-color: rgb(59, 59, 59)]] من غير ما تكتبلها لون، والـ checkbox [[accent-color]] بني. ولو غيّرت [[--brand]] بس لـ [[oklch(0.55 0.12 160)]] كل البني اللي في الـ CSS يبقى أخضر، والرسومات تفضل زي ما هي.`,
+          sol: R`~~~css css/style.css
 :root {
   --brand: oklch(0.555 0.146 49);
   --brand-50: color-mix(in oklch, var(--brand), white 90%);
@@ -414,340 +920,288 @@ body {
   --brand-900: color-mix(in oklch, var(--brand), black 65%);
   --accent: oklch(0.83 0.16 84);
   --ink: oklch(0.27 0.01 50);
-  --line: oklch(0.92 0.005 50);
+  --line: color-mix(in oklch, var(--brand), white 80%);
   accent-color: var(--brand);
   caret-color: var(--brand);
 }
 
+/* الصفحة */
 body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
   background-color: var(--brand-50);
   color: var(--ink);
 }
 
+/* الهيرو: تدرّج فوق الرسمة */
 .hero {
-  padding: 150px 20px 40px;
   color: white;
   background:
-    linear-gradient(to top, var(--brand-900), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat var(--brand-700);
+    linear-gradient(to top, var(--brand-900) 8%, transparent 90%),
+    url("../images/hero.svg") center / cover no-repeat var(--brand-700);
 }
 
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
 .cta {
-  display: inline-block;
-  padding: 10px 20px;
   color: var(--brand-900);
   text-decoration: none;
-  font-weight: 700;
   background-color: var(--accent);
   border-radius: 999px;
 }
 
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
+/* كروت المنيو */
 .card {
-  max-width: 340px;
-  margin-bottom: 20px;
   background-color: white;
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 2px rgb(41 10 0 / 0.08), 0 10px 24px rgb(41 10 0 / 0.1);
 }
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
 .card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid;
-  border-radius: 999px;
   color: var(--brand);
   text-decoration: none;
-  font-weight: 700;
+  border: 2px solid;
+  border-radius: 999px;
 }
 
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+/* المشروبات: الكوباية من فوق. الطبقة الأولى هي اللي فوق */
+.espresso {
+  background:
+    radial-gradient(circle at 50% 50%, #3b1508 0 24px, #a8652c 25px 30px, white 31px 38px, transparent 39px),
+    radial-gradient(circle at 50% 50%, #f3dcc4 0 56px, #dcb58f 57px 59px, transparent 60px),
+    #c8743c;
+}
+.turkish {
+  background:
+    radial-gradient(circle at 50% 50%, #2a0f05 0 20px, #7a4a24 21px 32px, white 33px 39px, transparent 40px),
+    conic-gradient(#1f6f78 0 25%, #f2e3c9 0 50%, #1f6f78 0 75%, #f2e3c9 0) 0 0 / 44px 44px;
+}
+.latte {
+  background:
+    radial-gradient(ellipse 20px 24px at 50% 45%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 40px 24px at 50% 50%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 58px 26px at 50% 55%, #fff3df 97%, transparent),
+    radial-gradient(circle at 50% 50%, #c98a4e 0 84px, #a86a33 85px 90px, white 91px 104px, transparent 105px),
+    radial-gradient(circle at 50% 50%, #fbe6cf 0 146px, #e0b78c 147px 150px, transparent 151px),
+    linear-gradient(120deg, #7d3416, #b4562a);
+}
+.hibiscus {
+  background:
+    radial-gradient(circle at 44% 44%, rgb(255 255 255 / 0.55) 0 9px, transparent 10px),
+    radial-gradient(circle at 56% 56%, rgb(255 255 255 / 0.4) 0 11px, transparent 12px),
+    radial-gradient(circle at 50% 50%, #8c1230 0 34px, #f7c9d2 35px 41px, transparent 42px),
+    #f0a9a0;
+}
+.iced {
+  background:
+    radial-gradient(circle at 50% 50%, #5a2c14 0 34px, #d9eef2 35px 41px, transparent 42px),
+    repeating-linear-gradient(-45deg, #bfe0e6 0 12px, #a7d3db 12px 24px);
 }
 
+/* رأي زبونة */
 .quote {
-  margin: 0 20px 32px;
-  padding: 12px 16px;
   background-color: var(--brand-100);
   border-inline-start: 4px solid var(--brand);
   border-start-end-radius: 12px;
   border-end-end-radius: 12px;
 }
+.about img { border-radius: 14px; }
 
-.palette { padding: 0 20px 32px; }
-.sw { display: inline-block; width: 15%; padding: 18px 0; text-align: center; font: 12px monospace; }
-.s50 { background-color: var(--brand-50); outline: 1px solid var(--line); }
+/* حلقة الكيبورد */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* درجات التحميص: كل درجات البراند في مكان واحد */
+.palette { border-radius: 14px; overflow: hidden; }
+.s50 { background-color: white; }
 .s100 { background-color: var(--brand-100); }
 .s300 { background-color: var(--brand-300); }
 .s500 { background-color: var(--brand); color: white; }
 .s700 { background-color: var(--brand-700); color: white; }
 .s900 { background-color: var(--brand-900); color: white; }
 
+/* النشرة: قسم غامق */
 .join {
-  padding: 32px 20px;
-  background-color: var(--brand-900);
   color: var(--brand-50);
+  background-color: var(--brand-900);
   color-scheme: dark;
 }
-.join h2 { margin-top: 0; }
-.join input[type=email] { display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font: inherit; }
-.join label { display: block; margin-bottom: 12px; }
 .join button {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
   color: var(--brand-900);
   background-color: var(--accent);
+  border-radius: 999px;
 }
+.join input[type="email"] { border: 1px solid var(--brand-300); border-radius: 8px; }
 ~~~
 
-~~~view 1680 1720 شكل الصفحة
+~~~view 1500 1700 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قهوة الركن</title>
-<style>
-:root {
-  --brand: oklch(0.555 0.146 49);
-  --brand-50: color-mix(in oklch, var(--brand), white 90%);
-  --brand-100: color-mix(in oklch, var(--brand), white 75%);
-  --brand-300: color-mix(in oklch, var(--brand), white 40%);
-  --brand-700: color-mix(in oklch, var(--brand), black 30%);
-  --brand-900: color-mix(in oklch, var(--brand), black 65%);
-  --accent: oklch(0.83 0.16 84);
-  --ink: oklch(0.27 0.01 50);
-  --line: oklch(0.92 0.005 50);
-  accent-color: var(--brand);
-  caret-color: var(--brand);
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: var(--brand-50);
-  color: var(--ink);
-}
-
-.hero {
-  padding: 150px 20px 40px;
-  color: white;
-  background:
-    linear-gradient(to top, var(--brand-900), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat var(--brand-700);
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: var(--brand-900);
-  text-decoration: none;
-  font-weight: 700;
-  background-color: var(--accent);
-  border-radius: 999px;
-}
-
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
-.card {
-  max-width: 340px;
-  margin-bottom: 20px;
-  background-color: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
-}
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
-.card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid;
-  border-radius: 999px;
-  color: var(--brand);
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.quote {
-  margin: 0 20px 32px;
-  padding: 12px 16px;
-  background-color: var(--brand-100);
-  border-inline-start: 4px solid var(--brand);
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
-}
-
-.palette { padding: 0 20px 32px; }
-.sw { display: inline-block; width: 15%; padding: 18px 0; text-align: center; font: 12px monospace; }
-.s50 { background-color: var(--brand-50); outline: 1px solid var(--line); }
-.s100 { background-color: var(--brand-100); }
-.s300 { background-color: var(--brand-300); }
-.s500 { background-color: var(--brand); color: white; }
-.s700 { background-color: var(--brand-700); color: white; }
-.s900 { background-color: var(--brand-900); color: white; }
-
-.join {
-  padding: 32px 20px;
-  background-color: var(--brand-900);
-  color: var(--brand-50);
-  color-scheme: dark;
-}
-.join h2 { margin-top: 0; }
-.join input[type=email] { display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font: inherit; }
-.join label { display: block; margin-bottom: 12px; }
-.join button {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  color: var(--brand-900);
-  background-color: var(--accent);
-}
-</style>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="#menu">المنيو</a>
+  <a href="#roast">التحميص</a>
+  <a href="#about">عننا</a>
+  <a href="visit.html">زورونا</a>
+</nav>
+
 <header class="hero">
   <h1>قهوتك محمّصة النهارده الصبح</h1>
   <p>بن طازة، ومكان هادي في ركن الشارع.</p>
   <a class="cta" href="#menu">شوف المنيو</a>
 </header>
+
 <main>
   <section id="menu" class="menu">
     <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق</h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>٦٥ جنيه</p><a href="#order">اطلب</a></article>
+    <p class="lead">كل كوباية بتتعمل قدامك، والبن اتحمّص النهارده.</p>
+    <div class="cards">
+      <article class="card big">
+        <div class="pic latte"></div>
+        <h3>لاتيه بالبندق <span class="badge">جديد</span></h3>
+        <p>جرعتين إسبريسو ولبن مبخّر، والبندق متحمّص عندنا.</p>
+        <p class="price">٧٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic espresso"></div>
+        <h3>إسبريسو</h3>
+        <p class="price">٤٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic turkish"></div>
+        <h3>قهوة تركي</h3>
+        <p class="price">٣٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic hibiscus"></div>
+        <h3>كركديه ساقع</h3>
+        <p class="price">٤٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card sold-out">
+        <div class="pic iced"></div>
+        <h3>قهوة ساقعة</h3>
+        <p class="price">خلصت النهارده</p>
+      </article>
+    </div>
   </section>
-  <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-  <section class="palette">
-    <h2>ألوان المحل</h2>
-    <span class="sw s50">50</span><span class="sw s100">100</span><span class="sw s300">300</span><span class="sw s500">500</span><span class="sw s700">700</span><span class="sw s900">900</span>
+
+  <aside class="offer">
+    <h2>عرض الأسبوع</h2>
+    <p>أي مشروب ومعاه كرواسون</p>
+    <p class="price">٩٠ جنيه</p>
+  </aside>
+
+  <section id="roast" class="roast">
+    <h2>من أخضر لإسبريسو في ١٤ دقيقة</h2>
+    <p class="lead">لون الحبة بيقولك طعمها: كل ما تغمق، الحموضة تقل والمرارة تزيد.</p>
+    <ol class="palette">
+      <li class="sw s50"><b>قبل النار</b> صفر دقايق</li>
+      <li class="sw s100"><b>أول لون</b> ٤ دقايق</li>
+      <li class="sw s300"><b>فاتح</b> ٨ دقايق</li>
+      <li class="sw s500"><b>وسط</b> ١٠ دقايق</li>
+      <li class="sw s700"><b>غامق</b> ١٢ دقيقة</li>
+      <li class="sw s900"><b>إسبريسو</b> ١٤ دقيقة</li>
+    </ol>
   </section>
+
+  <section id="about" class="about">
+    <img src="images/roaster.svg" alt="ماكينة تحميص نحاس قدامها شوال بن" width="560" height="460">
+    <div>
+      <h2>عننا</h2>
+      <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+      <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+      <p><a href="visit.html">تعالى شوف المحل</a></p>
+    </div>
+  </section>
+
   <section id="join" class="join">
-    <h2>اشترك في النشرة</h2>
-    <form>
-      <input type="email" placeholder="إيميلك">
-      <label><input type="checkbox" checked> عروض الأسبوع</label>
+    <div>
+      <h2>رسالة كل خميس</h2>
+      <p>نوع البن بتاع الأسبوع الجاي، وعرض للمشتركين بس.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <label class="check"><input type="checkbox" name="offers" checked> ابعتولي العروض كمان</label>
       <button>اشترك</button>
     </form>
   </section>
 </main>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="visit.html">العنوان والمواعيد</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- نفس الصفحة تقريبًا، بس الخلفية بقت كريمي مايل للبيج (درجة 50 من البراند)، والاقتباس درجة 100.
-- قسم «ألوان المحل»: ست مربعات من الفاتح جدًا للغامق جدًا، كلهم من نفس البني.
-- قسم النشرة بني غامق جدًا، وخانة الإيميل غامقة وكلامها فاتح، وعلامة الـ ✓ بني.
+- شريط التحميص بقى ست درجات من الأبيض لبني يقرب من الأسود، وكلهم من نفس البني.
+- قسم «رسالة كل خميس» غامق، وخانة الإيميل غامقة وكلامها فاتح، وعلامة الـ ✓ بني.
+- باقي الصفحة زي ما كانت تقريبًا. وده المطلوب: اتغيّرت طريقة الكتابة، مش الشكل.
 
 **ليه كده:**
 
-- **كل الدرجات من [[--brand]]:** [[color-mix(in oklch, var(--brand), white 90%)]] وأخواتها. في [[oklch]] الخلط بيحافظ على الدرجة (49 في كل القيم المحسوبة)، فالسلّم كله «بني».
-- **[[--brand]] بـ oklch:** عشان لو حبيت تعمل لون مكمّل أو أفتح بالظبط تستخدم الألوان النسبية ([[oklch(from var(--brand) ...)]]).
-- **[[color-scheme: dark]]** على القسم الغامق بس: الخانة اتغمقت لوحدها. ولون كلام القسم كتبناه بإيدنا ([[color: var(--brand-50)]]) لأن [[color-scheme]] على قسم مبتغيّرهوش.
+- **كل الدرجات من [[--brand]]:** في [[oklch]] الخلط بيحافظ على الـ hue (49 في كل القيم المحسوبة)، فالسلّم كله «بني». عشان كده الشريط باين كأنه نفس الحبة وهي بتستوي.
+- **الكلام أبيض من [[.s500]] وطالع:** على [[.s300]] الغامق هو المقروء. التباين بيتقاس، مش بالعين.
+- **[[color-scheme: dark]]** على القسم الغامق بس: الخانة اتغمقت لوحدها. ولون كلام القسم كتبناه بإيدنا ([[color: var(--brand-50)]])، لأن [[color-scheme]] على قسم مبتغيّرهوش.
 - **[[accent-color]] و [[caret-color]] على [[:root]]:** بيتورّثوا لكل الحقول في الصفحة.
 
-**جرّب:** غيّر سطر [[--brand]] بس. الهيرو والكروت واللينكات والاقتباس والنشرة كلهم هيتغيّروا.
+**جرّب:** غيّر سطر [[--brand]] بس لـ [[oklch(0.55 0.12 160)]]. ده اللي طلع عندي:
+
+~~~text بعد تغيير سطر واحد
+body    oklch(0.954994 0.0120448 160)
+.s100   oklch(0.887495 0.0300373 160)
+.s700   oklch(0.385 0.084 160)
+.join   oklch(0.1925 0.042 160)
+~~~
 
 ~~~text القياس من Chrome
-body                  background-color: oklch(0.955494 0.0146448 49)     color: oklch(0.27 0.01 50)
-.s100                 oklch(0.888745 0.0365373 49)
-.s300                 oklch(0.732998 0.0876199 49)
-.s700                 oklch(0.3885 0.1022 49)
-.join                 background-color: oklch(0.19425 0.0511 49)    color-scheme: dark
-.join input (email)   background-color: rgb(59, 59, 59)    caret-color: oklch(0.555 0.146 49)
-.card a               color و border-top-color: oklch(0.555 0.146 49)
+body             background-color: oklch(0.955494 0.0146448 49)
+.s100            oklch(0.888745 0.0365373 49)
+.s300            oklch(0.732998 0.0876199 49)
+.s500            oklch(0.555 0.146 49)
+.s700            oklch(0.3885 0.1022 49)
+.s900 و .join    oklch(0.19425 0.0511 49)
+#email           background-color: rgb(59, 59, 59)    color-scheme: dark
+checkbox         accent-color: oklch(0.555 0.146 49)
 ~~~` },
-        { lvl: 'متوسط', dir: "rokn-cafe", cont: true, t: R`navbar زجاج وهيرو مقصوص ومنتج خلصان`, what: R`زي المشروع اللي فات، وزوّد تأثيرات. في الـ HTML: [[<nav class="nav">]] فوق الهيرو فيه اسم المحل وتلات لينكات. الكارت التالت بقى [[class="card sold-out"]] وكلامه «خلصت النهارده» من غير لينك. والاقتباس بقى جوه [[<section id="about" class="about">]] بعنوان «عننا» وفقرة [[.story]] طويلة عن المحل. في الـ CSS: الـ nav لازق فوق وقت السكرول ([[position: sticky; top: 0]]، درس «sticky و fixed»، و [[z-index: 1]] عشان يفضل فوق الكروت، درس «z-index») وخلفيته أبيض شفاف 60٪ و [[backdrop-filter]] بتغبيش. الهيرو حافته اللي تحت مايلة بـ [[clip-path: polygon()]]. صورة المنتج الخلصان أبيض وأسود بـ [[filter]] (الصورة بس، مش الكارت). والفقرة الطويلة بتتلاشى من تحت بـ [[mask-image]]. من دروس «filter و backdrop-filter» و «mix-blend-mode و clip-path» و «mask».`, done: R`في Computed: [[.nav]] [[backdrop-filter: blur(10px) saturate(1.5)]] وخلفيته [[rgba(255, 255, 255, 0.6)]]، و [[.hero]] [[clip-path: polygon(0px 0px, 100% 0px, 100% 88%, 0px 100%)]]، و [[.sold-out .pic]] [[filter: grayscale(1)]] وكلام الكارت لسه ملوّن، و [[.story]] عليها [[mask-image]] بتدرّج. واعمل سكرول: الكروت بتعدّي تحت الـ nav متغبّشة.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قهوة الركن</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<nav class="nav"><b>قهوة الركن</b> <a href="#menu">المنيو</a> <a href="#about">عننا</a> <a href="#join">النشرة</a></nav>
-<header class="hero">
-  <h1>قهوتك محمّصة النهارده الصبح</h1>
-  <p>بن طازة، ومكان هادي في ركن الشارع.</p>
-  <a class="cta" href="#menu">شوف المنيو</a>
-</header>
-<main>
-  <section id="menu" class="menu">
-    <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق</h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card sold-out"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>خلصت النهارده</p></article>
-  </section>
-  <section id="about" class="about">
-    <h2>عننا</h2>
-    <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-    <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
-  </section>
-  <section class="palette">
-    <h2>ألوان المحل</h2>
-    <span class="sw s50">50</span><span class="sw s100">100</span><span class="sw s300">300</span><span class="sw s500">500</span><span class="sw s700">700</span><span class="sw s900">900</span>
-  </section>
-  <section id="join" class="join">
-    <h2>اشترك في النشرة</h2>
-    <form>
-      <input type="email" placeholder="إيميلك">
-      <label><input type="checkbox" checked> عروض الأسبوع</label>
-      <button>اشترك</button>
-    </form>
-  </section>
-</main>
-</body>
-</html>
-~~~
+        { lvl: "متوسط",
+          dir: "rokn-cafe",
+          cont: true,
+          t: R`navbar زجاج وهيرو مقصوص ومنتج خلصان`,
+          site: 1,
+          pic: "rokn-cafe-glass",
+          what: R`الصفحة ملوّنة، ودلوقتي اللمسات اللي بتخليها موقع محل مش ورقة:
+• [[.nav]] يلزق فوق وقت السكرول ([[position: sticky; top: 0]]، درس «sticky و fixed»، و [[z-index: 1]] عشان يفضل فوق الكروت، درس «z-index»)، وخلفيته أبيض شفاف 60٪ و [[backdrop-filter]] بيغبّش اللي بيعدّي تحته.
+• [[.hero]] حافته اللي تحت مايلة بـ [[clip-path: polygon()]]: يمين عند 92٪ وشمال لحد الآخر.
+• [[.sold-out]] (القهوة الساقعة، خلصت النهارده): الرسمة أبيض وأسود بـ [[filter]]، **الرسمة بس مش الكارت**، و «خلصت النهارده» بني غامق.
+• [[.story]] (حكاية المحل) مقصوصة عند ارتفاع 170px من [[layout.css]]، فبتتقطع في نص سطر. خليها تتلاشى من تحت بـ [[mask-image]].
+من دروس «filter و backdrop-filter» و «mix-blend-mode و clip-path» و «mask».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[rokn-cafe]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css style.css
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحة: القسم اللي كان رمادي لازم يتلوّن.
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed: [[.nav]] [[backdrop-filter: blur(10px) saturate(1.5)]] وخلفيته [[rgba(255, 255, 255, 0.6)]]، و [[.hero]] [[clip-path: polygon(0px 0px, 100% 0px, 100% 92%, 0px 100%)]]، و [[.sold-out .pic]] [[filter: grayscale(1)]] وكلام الكارت لسه ملوّن، و [[.story]] عليها [[mask-image]] بتدرّج. واعمل سكرول: الكروت بتعدّي تحت الـ nav متغبّشة.`,
+          sol: R`~~~css css/style.css
 :root {
   --brand: oklch(0.555 0.146 49);
   --brand-50: color-mix(in oklch, var(--brand), white 90%);
@@ -757,841 +1211,717 @@ body                  background-color: oklch(0.955494 0.0146448 49)     color: 
   --brand-900: color-mix(in oklch, var(--brand), black 65%);
   --accent: oklch(0.83 0.16 84);
   --ink: oklch(0.27 0.01 50);
-  --line: oklch(0.92 0.005 50);
+  --line: color-mix(in oklch, var(--brand), white 80%);
   accent-color: var(--brand);
   caret-color: var(--brand);
 }
 
+/* الصفحة */
 body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
   background-color: var(--brand-50);
   color: var(--ink);
 }
 
-.hero {
-  padding: 150px 20px 60px;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
-  color: white;
-  background:
-    linear-gradient(to top, var(--brand-900), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat var(--brand-700);
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: var(--brand-900);
-  text-decoration: none;
-  font-weight: 700;
-  background-color: var(--accent);
-  border-radius: 999px;
-}
-
+/* الناف: زجاج لازق فوق */
 .nav {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 12px 20px;
   background-color: rgb(255 255 255 / 0.6);
   backdrop-filter: blur(10px) saturate(1.5);
-  border-bottom: 1px solid rgb(0 0 0 / 0.06);
 }
-.nav a { margin-inline-start: 14px; color: var(--ink); text-decoration: none; }
 
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
+/* الهيرو: تدرّج فوق الرسمة */
+.hero {
+  color: white;
+  background:
+    linear-gradient(to top, var(--brand-900) 8%, transparent 90%),
+    url("../images/hero.svg") center / cover no-repeat var(--brand-700);
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+}
 
+.cta {
+  color: var(--brand-900);
+  text-decoration: none;
+  background-color: var(--accent);
+  border-radius: 999px;
+}
+
+/* كروت المنيو */
 .card {
-  max-width: 340px;
-  margin-bottom: 20px;
   background-color: white;
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 2px rgb(41 10 0 / 0.08), 0 10px 24px rgb(41 10 0 / 0.1);
 }
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
 .card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid;
-  border-radius: 999px;
   color: var(--brand);
   text-decoration: none;
-  font-weight: 700;
+  border: 2px solid;
+  border-radius: 999px;
 }
 
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+/* المشروبات: الكوباية من فوق. الطبقة الأولى هي اللي فوق */
+.espresso {
+  background:
+    radial-gradient(circle at 50% 50%, #3b1508 0 24px, #a8652c 25px 30px, white 31px 38px, transparent 39px),
+    radial-gradient(circle at 50% 50%, #f3dcc4 0 56px, #dcb58f 57px 59px, transparent 60px),
+    #c8743c;
+}
+.turkish {
+  background:
+    radial-gradient(circle at 50% 50%, #2a0f05 0 20px, #7a4a24 21px 32px, white 33px 39px, transparent 40px),
+    conic-gradient(#1f6f78 0 25%, #f2e3c9 0 50%, #1f6f78 0 75%, #f2e3c9 0) 0 0 / 44px 44px;
+}
+.latte {
+  background:
+    radial-gradient(ellipse 20px 24px at 50% 45%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 40px 24px at 50% 50%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 58px 26px at 50% 55%, #fff3df 97%, transparent),
+    radial-gradient(circle at 50% 50%, #c98a4e 0 84px, #a86a33 85px 90px, white 91px 104px, transparent 105px),
+    radial-gradient(circle at 50% 50%, #fbe6cf 0 146px, #e0b78c 147px 150px, transparent 151px),
+    linear-gradient(120deg, #7d3416, #b4562a);
+}
+.hibiscus {
+  background:
+    radial-gradient(circle at 44% 44%, rgb(255 255 255 / 0.55) 0 9px, transparent 10px),
+    radial-gradient(circle at 56% 56%, rgb(255 255 255 / 0.4) 0 11px, transparent 12px),
+    radial-gradient(circle at 50% 50%, #8c1230 0 34px, #f7c9d2 35px 41px, transparent 42px),
+    #f0a9a0;
+}
+.iced {
+  background:
+    radial-gradient(circle at 50% 50%, #5a2c14 0 34px, #d9eef2 35px 41px, transparent 42px),
+    repeating-linear-gradient(-45deg, #bfe0e6 0 12px, #a7d3db 12px 24px);
 }
 
+/* المنتج اللي خلص */
+.sold-out .pic { filter: grayscale(1); }
+.sold-out .price { color: var(--brand-700); }
+
+/* رأي زبونة */
 .quote {
-  margin: 0 0 16px;
-  padding: 12px 16px;
   background-color: var(--brand-100);
   border-inline-start: 4px solid var(--brand);
   border-start-end-radius: 12px;
   border-end-end-radius: 12px;
 }
+.about img { border-radius: 14px; }
 
-.palette { padding: 0 20px 32px; }
-.sw { display: inline-block; width: 15%; padding: 18px 0; text-align: center; font: 12px monospace; }
-.s50 { background-color: var(--brand-50); outline: 1px solid var(--line); }
+/* الحكاية بتتلاشى من تحت */
+.story { mask-image: linear-gradient(black 55%, transparent); }
+
+/* حلقة الكيبورد */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* درجات التحميص: كل درجات البراند في مكان واحد */
+.palette { border-radius: 14px; overflow: hidden; }
+.s50 { background-color: white; }
 .s100 { background-color: var(--brand-100); }
 .s300 { background-color: var(--brand-300); }
 .s500 { background-color: var(--brand); color: white; }
 .s700 { background-color: var(--brand-700); color: white; }
 .s900 { background-color: var(--brand-900); color: white; }
 
+/* النشرة: قسم غامق */
 .join {
-  padding: 32px 20px;
-  background-color: var(--brand-900);
   color: var(--brand-50);
+  background-color: var(--brand-900);
   color-scheme: dark;
 }
-.join h2 { margin-top: 0; }
-.join input[type=email] { display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font: inherit; }
-.join label { display: block; margin-bottom: 12px; }
 .join button {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
   color: var(--brand-900);
   background-color: var(--accent);
+  border-radius: 999px;
 }
-
-.sold-out .pic { filter: grayscale(1); }
-.sold-out p { color: var(--brand-700); font-weight: 700; padding-bottom: 16px; }
-
-.about { padding: 0 20px 32px; }
-.about h2 { margin-top: 0; }
-.story {
-  max-width: 520px;
-  max-height: 110px;
-  overflow: hidden;
-  line-height: 1.8;
-  mask-image: linear-gradient(black 45%, transparent);
-}
+.join input[type="email"] { border: 1px solid var(--brand-300); border-radius: 8px; }
 ~~~
 
-~~~view 1910 1950 شكل الصفحة
+~~~view 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قهوة الركن</title>
-<style>
-:root {
-  --brand: oklch(0.555 0.146 49);
-  --brand-50: color-mix(in oklch, var(--brand), white 90%);
-  --brand-100: color-mix(in oklch, var(--brand), white 75%);
-  --brand-300: color-mix(in oklch, var(--brand), white 40%);
-  --brand-700: color-mix(in oklch, var(--brand), black 30%);
-  --brand-900: color-mix(in oklch, var(--brand), black 65%);
-  --accent: oklch(0.83 0.16 84);
-  --ink: oklch(0.27 0.01 50);
-  --line: oklch(0.92 0.005 50);
-  accent-color: var(--brand);
-  caret-color: var(--brand);
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: var(--brand-50);
-  color: var(--ink);
-}
-
-.hero {
-  padding: 150px 20px 60px;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
-  color: white;
-  background:
-    linear-gradient(to top, var(--brand-900), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat var(--brand-700);
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: var(--brand-900);
-  text-decoration: none;
-  font-weight: 700;
-  background-color: var(--accent);
-  border-radius: 999px;
-}
-
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 12px 20px;
-  background-color: rgb(255 255 255 / 0.6);
-  backdrop-filter: blur(10px) saturate(1.5);
-  border-bottom: 1px solid rgb(0 0 0 / 0.06);
-}
-.nav a { margin-inline-start: 14px; color: var(--ink); text-decoration: none; }
-
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
-.card {
-  max-width: 340px;
-  margin-bottom: 20px;
-  background-color: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
-}
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
-.card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid;
-  border-radius: 999px;
-  color: var(--brand);
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.quote {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  background-color: var(--brand-100);
-  border-inline-start: 4px solid var(--brand);
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
-}
-
-.palette { padding: 0 20px 32px; }
-.sw { display: inline-block; width: 15%; padding: 18px 0; text-align: center; font: 12px monospace; }
-.s50 { background-color: var(--brand-50); outline: 1px solid var(--line); }
-.s100 { background-color: var(--brand-100); }
-.s300 { background-color: var(--brand-300); }
-.s500 { background-color: var(--brand); color: white; }
-.s700 { background-color: var(--brand-700); color: white; }
-.s900 { background-color: var(--brand-900); color: white; }
-
-.join {
-  padding: 32px 20px;
-  background-color: var(--brand-900);
-  color: var(--brand-50);
-  color-scheme: dark;
-}
-.join h2 { margin-top: 0; }
-.join input[type=email] { display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font: inherit; }
-.join label { display: block; margin-bottom: 12px; }
-.join button {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  color: var(--brand-900);
-  background-color: var(--accent);
-}
-
-.sold-out .pic { filter: grayscale(1); }
-.sold-out p { color: var(--brand-700); font-weight: 700; padding-bottom: 16px; }
-
-.about { padding: 0 20px 32px; }
-.about h2 { margin-top: 0; }
-.story {
-  max-width: 520px;
-  max-height: 110px;
-  overflow: hidden;
-  line-height: 1.8;
-  mask-image: linear-gradient(black 45%, transparent);
-}
-</style>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<nav class="nav"><b>قهوة الركن</b> <a href="#menu">المنيو</a> <a href="#about">عننا</a> <a href="#join">النشرة</a></nav>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="#menu">المنيو</a>
+  <a href="#roast">التحميص</a>
+  <a href="#about">عننا</a>
+  <a href="visit.html">زورونا</a>
+</nav>
+
 <header class="hero">
   <h1>قهوتك محمّصة النهارده الصبح</h1>
   <p>بن طازة، ومكان هادي في ركن الشارع.</p>
   <a class="cta" href="#menu">شوف المنيو</a>
 </header>
+
 <main>
   <section id="menu" class="menu">
     <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق</h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card sold-out"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>خلصت النهارده</p></article>
+    <p class="lead">كل كوباية بتتعمل قدامك، والبن اتحمّص النهارده.</p>
+    <div class="cards">
+      <article class="card big">
+        <div class="pic latte"></div>
+        <h3>لاتيه بالبندق <span class="badge">جديد</span></h3>
+        <p>جرعتين إسبريسو ولبن مبخّر، والبندق متحمّص عندنا.</p>
+        <p class="price">٧٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic espresso"></div>
+        <h3>إسبريسو</h3>
+        <p class="price">٤٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic turkish"></div>
+        <h3>قهوة تركي</h3>
+        <p class="price">٣٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic hibiscus"></div>
+        <h3>كركديه ساقع</h3>
+        <p class="price">٤٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card sold-out">
+        <div class="pic iced"></div>
+        <h3>قهوة ساقعة</h3>
+        <p class="price">خلصت النهارده</p>
+      </article>
+    </div>
   </section>
+
+  <aside class="offer">
+    <h2>عرض الأسبوع</h2>
+    <p>أي مشروب ومعاه كرواسون</p>
+    <p class="price">٩٠ جنيه</p>
+  </aside>
+
+  <section id="roast" class="roast">
+    <h2>من أخضر لإسبريسو في ١٤ دقيقة</h2>
+    <p class="lead">لون الحبة بيقولك طعمها: كل ما تغمق، الحموضة تقل والمرارة تزيد.</p>
+    <ol class="palette">
+      <li class="sw s50"><b>قبل النار</b> صفر دقايق</li>
+      <li class="sw s100"><b>أول لون</b> ٤ دقايق</li>
+      <li class="sw s300"><b>فاتح</b> ٨ دقايق</li>
+      <li class="sw s500"><b>وسط</b> ١٠ دقايق</li>
+      <li class="sw s700"><b>غامق</b> ١٢ دقيقة</li>
+      <li class="sw s900"><b>إسبريسو</b> ١٤ دقيقة</li>
+    </ol>
+  </section>
+
   <section id="about" class="about">
-    <h2>عننا</h2>
-    <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-    <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+    <img src="images/roaster.svg" alt="ماكينة تحميص نحاس قدامها شوال بن" width="560" height="460">
+    <div>
+      <h2>عننا</h2>
+      <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+      <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+      <p><a href="visit.html">تعالى شوف المحل</a></p>
+    </div>
   </section>
-  <section class="palette">
-    <h2>ألوان المحل</h2>
-    <span class="sw s50">50</span><span class="sw s100">100</span><span class="sw s300">300</span><span class="sw s500">500</span><span class="sw s700">700</span><span class="sw s900">900</span>
-  </section>
+
   <section id="join" class="join">
-    <h2>اشترك في النشرة</h2>
-    <form>
-      <input type="email" placeholder="إيميلك">
-      <label><input type="checkbox" checked> عروض الأسبوع</label>
+    <div>
+      <h2>رسالة كل خميس</h2>
+      <p>نوع البن بتاع الأسبوع الجاي، وعرض للمشتركين بس.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <label class="check"><input type="checkbox" name="offers" checked> ابعتولي العروض كمان</label>
       <button>اشترك</button>
     </form>
   </section>
 </main>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="visit.html">العنوان والمواعيد</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- شريط فوق فيه «قهوة الركن» و تلات لينكات. اعمل سكرول جوه المعاينة: الشريط بيفضل فوق، واللي بيعدّي تحته (الهيرو والكروت) بيبان مغبّش.
+- اعمل سكرول جوه المعاينة: الشريط بيفضل فوق، وألوان الكروت بتعدّي تحته متغبّشة.
 - حافة الهيرو اللي تحت مايلة: أوطى على الشمال.
-- كارت القهوة الساقعة: الشرايط بقت رمادي، و «خلصت النهارده» بني تقيل.
-- في «عننا»: الاقتباس، وتحته فقرة سطورها اللي تحت بتبهت لحد ما تختفي.
+- كارت القهوة الساقعة رمادي، و «خلصت النهارده» بني.
+- حكاية المحل سطورها الأخيرة بتبهت لحد ما تختفي، وتحتها لينك «تعالى شوف المحل».
 
 **ليه كده:**
 
-- **الزجاج = خلفية شفافة + [[backdrop-filter]].** من غير الشفافية مفيش حاجة تتشاف. ومن غير [[backdrop-filter]] (متصفح قديم) الشريط بيبقى أبيض 60٪ والكلام لسه مقروء.
-- **[[polygon()]] بنسب** عشان الميل يتمط مع عرض الشاشة. وزوّدنا [[padding]] تحت الهيرو (60px) عشان الزرار ميتقصّش مع الحافة المايلة.
-- **[[filter]] على [[.pic]] بس:** الكلام والسعر برّه الفلتر.
-- **[[mask-image]] مش طبقة بيضا:** لو غيّرت خلفية الصفحة، التلاشي لسه صح.
+- **الزجاج = خلفية شفافة + [[backdrop-filter]].** من غير الشفافية مفيش حاجة تتشاف وراه. ولو المتصفح مبيعرفش [[backdrop-filter]]، الشريط أبيض 60٪ والكلام لسه مقروء.
+- **[[polygon()]] بنسب** عشان الميل يتمط مع عرض الشاشة. والـ [[layout.css]] سايب 100px فاضيين تحت الزرار، فالحافة المايلة مبتقصّوش.
+- **[[filter]] على [[.pic]] بس:** لو على الكارت، الكلام والسعر هيبهتوا معاه.
+- **[[mask-image]] مش طبقة بيضا فوق الكلام:** القناع بيشفّف الكلام نفسه. غيّر خلفية الصفحة، والتلاشي لسه صح.
 
-**الغلطة الشائعة:** [[filter: blur()]] على الـ nav بدل [[backdrop-filter]]: الكلام اللي في الشريط هو اللي هيتغبّش.
+**الغلطات الشايعة:**
+
+- [[filter: blur()]] على الـ nav بدل [[backdrop-filter]]: الكلام اللي في الشريط هو اللي هيتغبّش.
+- الـ nav مش بيلزق: غالبًا أب من آبائه عليه [[overflow: hidden]].
 
 ~~~text القياس من Chrome
-.nav            backdrop-filter: blur(10px) saturate(1.5)    background-color: rgba(255, 255, 255, 0.6)    position: sticky
-.hero           clip-path: polygon(0px 0px, 100% 0px, 100% 88%, 0px 100%)
+.nav            position: sticky    backdrop-filter: blur(10px) saturate(1.5)    background-color: rgba(255, 255, 255, 0.6)
+.hero           clip-path: polygon(0px 0px, 100% 0px, 100% 92%, 0px 100%)
 .sold-out .pic  filter: grayscale(1)
-.story          mask-image: linear-gradient(rgb(0, 0, 0) 45%, rgba(0, 0, 0, 0))
+.story          mask-image: linear-gradient(rgb(0, 0, 0) 55%, rgba(0, 0, 0, 0))    max-height: 170px
+بعد سكرول 820px    فوق الـ nav عند 0
 ~~~` },
-        { lvl: 'كبير', dir: "rokn-cafe", cont: true, t: R`صفحة قهوة الركن كاملة`, what: R`المشروع اللي بيقفل الوحدة: الصفحة كلها جاهزة للنشر، مبنية على كل اللي فات. بتعيد استخدام الهيرو (المشروع الأول)، والكروت والاقتباس (التاني)، ولوحة الألوان والنشرة (التالت)، والـ nav الزجاج والقص والتلاشي (الرابع)، وبتزوّد تلات حاجات: (١) شارة «جديد» جنب اسم اللاتيه، فيها نجمة بلون الكلام معمولة بـ [[mask]] على [[::before]] (درس «::first-letter و ::selection» شرح [[::before]] و [[content]]) و [[background-color: currentColor]]. (٢) [[<aside class="offer">]] «عرض الأسبوع» شكل تذكرة: خلفية متدرّجة، وفتحتين نص دايرة على الجنبين بقناعين و [[mask-composite: intersect]]. (٣) [[<footer class="foot">]] بنقشة نقط من [[radial-gradient]] و [[background-size]] على البني الغامق. والصفحة لازم تفضل من غير سكرول بالعرض على 360.`, done: R`كل اللي في المشاريع اللي فاتت لسه صح، وكمان: [[.badge]] خلفيتها [[oklch(0.83 0.16 84)]] وفيها نجمة بلون كلامها، و [[.offer]] [[mask-composite: intersect, intersect]] والفتحتين باينين، و [[.foot]] [[background-size: 14px 14px]]. وعلى عرض 360 (اتقاس جوه iframe عرضه 360): [[scrollWidth]] = [[clientWidth]]، يعني مفيش سكرول بالعرض.`, ext: R`زوّد زرار يقلب الصفحة لثيم غامق: غيّر [[--brand-50]] و [[--ink]] لقيم غامقة جوه [[@media (prefers-color-scheme: dark)]] و [[color-scheme: light dark]] على [[:root]] (درس «dark mode»). وجرّب لون براند P3 أزهى مع بديل sRGB (درس «color-mix و currentColor» قسم ٨).`, sol: R`**شجرة الملفات** (نفس الفولدر من أول مشروع):
+        { lvl: "كبير",
+          dir: "rokn-cafe",
+          cont: true,
+          t: R`صفحة قهوة الركن كاملة`,
+          site: 1,
+          pic: "rokn-cafe",
+          what: R`اقفل الموقع: مفيش رمادي يفضل في الصفحتين. في الرئيسية:
+• [[.badge]] «جديد» جنب اللاتيه: كبسولة صفرا، وفيها نجمة **بلون الكلام** معمولة بـ [[mask]] على [[::before]] (درس «::first-letter و ::selection» شرح [[::before]] و [[content]]) و [[background-color: currentColor]].
+• [[.offer]] «عرض الأسبوع» شكل تذكرة: خلفية متدرّجة، وقضمة نص دايرة في كل جنب بقناعين و [[mask-composite: intersect]]، وخط متقطع قبل السعر.
+• [[.foot]]: نقشة نقط من [[radial-gradient]] و [[background-size]] على البني الغامق.
+وفي [[visit.html]] (نفس الـ css، فالـ nav والنشرة والفوتر اتلوّنوا لوحدهم):
+• خط بني تحت لينك الصفحة المفتوحة ([[aria-current="page"]]) **بخلفية** مش بـ [[border]].
+• [[.map]]: أركان وضل. و [[.hours]]: خط بين الصفوف، ويوم الخميس ([[.late]]) متلوّن. و [[.date]]: ورقة نتيجة، شريط غامق فوق ولون البراند تحته، بتدرّج واحد.
+والصفحتين لازم يفضلوا من غير سكرول بالعرض على 360.`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[rokn-cafe]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~text
-rokn-cafe/
-├── index.html    ← الصفحة: nav، و header، و main (المنيو والعرض وعننا والألوان والنشرة)، و footer
-└── style.css     ← :root بالألوان، وبعدها كل قسم بالترتيب
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحة: القسم اللي كان رمادي لازم يتلوّن. وابدأ بالرئيسية، وبعدها افتح [[visit.html]]: هتلاقي نصها متلوّن من غير ما تكتبلها حاجة.
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`كل اللي في المشاريع اللي فاتت لسه صح، وكمان: [[.badge]] خلفيتها [[oklch(0.83 0.16 84)]] وفيها نجمة بلون كلامها، و [[.offer]] [[mask-composite: intersect, intersect]] والقضمتين باينين، و [[.foot]] [[background-size: 14px 14px]]. ومفيش رمادي من بتاع [[layout.css]] في أي صفحة. وعلى عرض 360 في الصفحتين: [[scrollWidth]] = [[clientWidth]].`,
+          ext: R`زوّد زرار يقلب الموقع لثيم غامق: غيّر [[--brand-50]] و [[--ink]] لقيم غامقة جوه [[@media (prefers-color-scheme: dark)]] و [[color-scheme: light dark]] على [[:root]] (درس «dark mode»)، وشوف مين اتبهدل: كل مكان مكتوب فيه [[white]] بالإيد. وجرّب لون براند P3 أزهى مع بديل sRGB (درس «color-mix و currentColor» قسم ٨).`,
+          sol: R`~~~css css/style.css
+:root {
+  --brand: oklch(0.555 0.146 49);
+  --brand-50: color-mix(in oklch, var(--brand), white 90%);
+  --brand-100: color-mix(in oklch, var(--brand), white 75%);
+  --brand-300: color-mix(in oklch, var(--brand), white 40%);
+  --brand-700: color-mix(in oklch, var(--brand), black 30%);
+  --brand-900: color-mix(in oklch, var(--brand), black 65%);
+  --accent: oklch(0.83 0.16 84);
+  --ink: oklch(0.27 0.01 50);
+  --line: color-mix(in oklch, var(--brand), white 80%);
+  accent-color: var(--brand);
+  caret-color: var(--brand);
+}
+
+/* الصفحة */
+body {
+  background-color: var(--brand-50);
+  color: var(--ink);
+}
+
+/* الناف: زجاج لازق فوق */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(10px) saturate(1.5);
+}
+
+/* الهيرو: تدرّج فوق الرسمة */
+.hero {
+  color: white;
+  background:
+    linear-gradient(to top, var(--brand-900) 8%, transparent 90%),
+    url("../images/hero.svg") center / cover no-repeat var(--brand-700);
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+}
+
+.cta {
+  color: var(--brand-900);
+  text-decoration: none;
+  background-color: var(--accent);
+  border-radius: 999px;
+}
+
+/* كروت المنيو */
+.card {
+  background-color: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(41 10 0 / 0.08), 0 10px 24px rgb(41 10 0 / 0.1);
+}
+.card a {
+  color: var(--brand);
+  text-decoration: none;
+  border: 2px solid;
+  border-radius: 999px;
+}
+
+/* المشروبات: الكوباية من فوق. الطبقة الأولى هي اللي فوق */
+.espresso {
+  background:
+    radial-gradient(circle at 50% 50%, #3b1508 0 24px, #a8652c 25px 30px, white 31px 38px, transparent 39px),
+    radial-gradient(circle at 50% 50%, #f3dcc4 0 56px, #dcb58f 57px 59px, transparent 60px),
+    #c8743c;
+}
+.turkish {
+  background:
+    radial-gradient(circle at 50% 50%, #2a0f05 0 20px, #7a4a24 21px 32px, white 33px 39px, transparent 40px),
+    conic-gradient(#1f6f78 0 25%, #f2e3c9 0 50%, #1f6f78 0 75%, #f2e3c9 0) 0 0 / 44px 44px;
+}
+.latte {
+  background:
+    radial-gradient(ellipse 20px 24px at 50% 45%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 40px 24px at 50% 50%, #fff3df 84%, #c98a4e 86% 98%, transparent),
+    radial-gradient(ellipse 58px 26px at 50% 55%, #fff3df 97%, transparent),
+    radial-gradient(circle at 50% 50%, #c98a4e 0 84px, #a86a33 85px 90px, white 91px 104px, transparent 105px),
+    radial-gradient(circle at 50% 50%, #fbe6cf 0 146px, #e0b78c 147px 150px, transparent 151px),
+    linear-gradient(120deg, #7d3416, #b4562a);
+}
+.hibiscus {
+  background:
+    radial-gradient(circle at 44% 44%, rgb(255 255 255 / 0.55) 0 9px, transparent 10px),
+    radial-gradient(circle at 56% 56%, rgb(255 255 255 / 0.4) 0 11px, transparent 12px),
+    radial-gradient(circle at 50% 50%, #8c1230 0 34px, #f7c9d2 35px 41px, transparent 42px),
+    #f0a9a0;
+}
+.iced {
+  background:
+    radial-gradient(circle at 50% 50%, #5a2c14 0 34px, #d9eef2 35px 41px, transparent 42px),
+    repeating-linear-gradient(-45deg, #bfe0e6 0 12px, #a7d3db 12px 24px);
+}
+
+/* المنتج اللي خلص */
+.sold-out .pic { filter: grayscale(1); }
+.sold-out .price { color: var(--brand-700); }
+
+/* شارة «جديد» */
+.badge {
+  display: inline-block;
+  padding: 2px 12px;
+  font-size: 14px;
+  color: var(--brand-900);
+  background-color: var(--accent);
+  border-radius: 999px;
+}
+.badge::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 4px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* عرض الأسبوع: تذكرة */
+.offer {
+  color: var(--brand-900);
+  background: linear-gradient(135deg, var(--accent), var(--brand-300));
+  mask:
+    radial-gradient(circle 18px at left center, transparent 98%, black),
+    radial-gradient(circle 18px at right center, transparent 98%, black);
+  mask-composite: intersect;
+}
+.offer .price { padding-inline-start: 28px; border-inline-start: 2px dashed; }
+
+/* درجات التحميص: كل درجات البراند في مكان واحد */
+.palette { border-radius: 14px; overflow: hidden; }
+.s50 { background-color: white; }
+.s100 { background-color: var(--brand-100); }
+.s300 { background-color: var(--brand-300); }
+.s500 { background-color: var(--brand); color: white; }
+.s700 { background-color: var(--brand-700); color: white; }
+.s900 { background-color: var(--brand-900); color: white; }
+
+/* رأي زبونة */
+.quote {
+  background-color: var(--brand-100);
+  border-inline-start: 4px solid var(--brand);
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+}
+.about img { border-radius: 14px; }
+
+/* الحكاية بتتلاشى من تحت */
+.story { mask-image: linear-gradient(black 55%, transparent); }
+
+/* النشرة: قسم غامق */
+.join {
+  color: var(--brand-50);
+  background-color: var(--brand-900);
+  color-scheme: dark;
+}
+.join button {
+  color: var(--brand-900);
+  background-color: var(--accent);
+  border-radius: 999px;
+}
+.join input[type="email"] { border: 1px solid var(--brand-300); border-radius: 8px; }
+
+/* الفوتر: نقط */
+.foot {
+  color: var(--brand-50);
+  background: radial-gradient(var(--brand-700) 1.5px, transparent 2.5px) 0 0 / 14px 14px var(--brand-900);
+}
+
+/* صفحة «زورونا» */
+.nav [aria-current="page"] { background: linear-gradient(var(--brand), var(--brand)) bottom / 100% 3px no-repeat; }
+.map { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line), 0 10px 24px rgb(41 10 0 / 0.1); }
+.hours tr { border-bottom: 1px solid var(--brand-300); }
+.hours .late { background-color: var(--brand-100); }
+.date {
+  color: white;
+  background: linear-gradient(var(--brand-700) 8px, var(--brand) 8px);
+  border-radius: 10px;
+}
+
+/* حلقة الكيبورد */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
 ~~~
 
-**ترتيب البناء** (كل خطوة مشروع من اللي فاتوا، والجديد في الآخر):
-
-1. الخلفيات والهيرو (المشروع الأول).
-2. الكروت والحدود والضلال والـ focus (التاني).
-3. المتغيرات ولوحة الألوان والنشرة (التالت). من هنا ولا لون مكتوب بالإيد خارج [[:root]] (غير رسومات المشروبات).
-4. الزجاج والقص والفلتر والتلاشي (الرابع).
-5. الجديد: الشارة، والتذكرة، والفوتر. وبعدين افتحها على 360 وقيس.
-
-~~~html index.html
+~~~view 1500 1700 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قهوة الركن</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<nav class="nav"><b>قهوة الركن</b> <a href="#menu">المنيو</a> <a href="#about">عننا</a> <a href="#join">النشرة</a></nav>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="#menu">المنيو</a>
+  <a href="#roast">التحميص</a>
+  <a href="#about">عننا</a>
+  <a href="visit.html">زورونا</a>
+</nav>
+
 <header class="hero">
   <h1>قهوتك محمّصة النهارده الصبح</h1>
   <p>بن طازة، ومكان هادي في ركن الشارع.</p>
   <a class="cta" href="#menu">شوف المنيو</a>
 </header>
+
 <main>
   <section id="menu" class="menu">
     <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق <span class="badge">جديد</span></h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card sold-out"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>خلصت النهارده</p></article>
+    <p class="lead">كل كوباية بتتعمل قدامك، والبن اتحمّص النهارده.</p>
+    <div class="cards">
+      <article class="card big">
+        <div class="pic latte"></div>
+        <h3>لاتيه بالبندق <span class="badge">جديد</span></h3>
+        <p>جرعتين إسبريسو ولبن مبخّر، والبندق متحمّص عندنا.</p>
+        <p class="price">٧٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic espresso"></div>
+        <h3>إسبريسو</h3>
+        <p class="price">٤٠ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic turkish"></div>
+        <h3>قهوة تركي</h3>
+        <p class="price">٣٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card">
+        <div class="pic hibiscus"></div>
+        <h3>كركديه ساقع</h3>
+        <p class="price">٤٥ جنيه</p>
+        <a href="visit.html#order">اطلب</a>
+      </article>
+      <article class="card sold-out">
+        <div class="pic iced"></div>
+        <h3>قهوة ساقعة</h3>
+        <p class="price">خلصت النهارده</p>
+      </article>
+    </div>
   </section>
-  <aside class="offer">عرض الأسبوع: أي مشروب + كرواسون بـ ٩٠ جنيه</aside>
+
+  <aside class="offer">
+    <h2>عرض الأسبوع</h2>
+    <p>أي مشروب ومعاه كرواسون</p>
+    <p class="price">٩٠ جنيه</p>
+  </aside>
+
+  <section id="roast" class="roast">
+    <h2>من أخضر لإسبريسو في ١٤ دقيقة</h2>
+    <p class="lead">لون الحبة بيقولك طعمها: كل ما تغمق، الحموضة تقل والمرارة تزيد.</p>
+    <ol class="palette">
+      <li class="sw s50"><b>قبل النار</b> صفر دقايق</li>
+      <li class="sw s100"><b>أول لون</b> ٤ دقايق</li>
+      <li class="sw s300"><b>فاتح</b> ٨ دقايق</li>
+      <li class="sw s500"><b>وسط</b> ١٠ دقايق</li>
+      <li class="sw s700"><b>غامق</b> ١٢ دقيقة</li>
+      <li class="sw s900"><b>إسبريسو</b> ١٤ دقيقة</li>
+    </ol>
+  </section>
+
   <section id="about" class="about">
-    <h2>عننا</h2>
-    <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-    <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+    <img src="images/roaster.svg" alt="ماكينة تحميص نحاس قدامها شوال بن" width="560" height="460">
+    <div>
+      <h2>عننا</h2>
+      <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
+      <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
+      <p><a href="visit.html">تعالى شوف المحل</a></p>
+    </div>
   </section>
-  <section class="palette">
-    <h2>ألوان المحل</h2>
-    <span class="sw s50">50</span><span class="sw s100">100</span><span class="sw s300">300</span><span class="sw s500">500</span><span class="sw s700">700</span><span class="sw s900">900</span>
-  </section>
+
   <section id="join" class="join">
-    <h2>اشترك في النشرة</h2>
-    <form>
-      <input type="email" placeholder="إيميلك">
-      <label><input type="checkbox" checked> عروض الأسبوع</label>
+    <div>
+      <h2>رسالة كل خميس</h2>
+      <p>نوع البن بتاع الأسبوع الجاي، وعرض للمشتركين بس.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <label class="check"><input type="checkbox" name="offers" checked> ابعتولي العروض كمان</label>
       <button>اشترك</button>
     </form>
   </section>
 </main>
-<footer class="foot">قهوة الركن · شارع الجامعة · مفتوح من ٨ الصبح لـ ١١ بالليل</footer>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="visit.html">العنوان والمواعيد</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
-~~~css style.css
-:root {
-  --brand: oklch(0.555 0.146 49);
-  --brand-50: color-mix(in oklch, var(--brand), white 90%);
-  --brand-100: color-mix(in oklch, var(--brand), white 75%);
-  --brand-300: color-mix(in oklch, var(--brand), white 40%);
-  --brand-700: color-mix(in oklch, var(--brand), black 30%);
-  --brand-900: color-mix(in oklch, var(--brand), black 65%);
-  --accent: oklch(0.83 0.16 84);
-  --ink: oklch(0.27 0.01 50);
-  --line: oklch(0.92 0.005 50);
-  accent-color: var(--brand);
-  caret-color: var(--brand);
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: var(--brand-50);
-  color: var(--ink);
-}
-
-.hero {
-  padding: 150px 20px 60px;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
-  color: white;
-  background:
-    linear-gradient(to top, var(--brand-900), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat var(--brand-700);
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: var(--brand-900);
-  text-decoration: none;
-  font-weight: 700;
-  background-color: var(--accent);
-  border-radius: 999px;
-}
-
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 12px 20px;
-  background-color: rgb(255 255 255 / 0.6);
-  backdrop-filter: blur(10px) saturate(1.5);
-  border-bottom: 1px solid rgb(0 0 0 / 0.06);
-}
-.nav a { margin-inline-start: 14px; color: var(--ink); text-decoration: none; }
-
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
-.card {
-  max-width: 340px;
-  margin-bottom: 20px;
-  background-color: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
-}
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
-.card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid;
-  border-radius: 999px;
-  color: var(--brand);
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.quote {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  background-color: var(--brand-100);
-  border-inline-start: 4px solid var(--brand);
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
-}
-
-.palette { padding: 0 20px 32px; }
-.sw { display: inline-block; width: 15%; padding: 18px 0; text-align: center; font: 12px monospace; }
-.s50 { background-color: var(--brand-50); outline: 1px solid var(--line); }
-.s100 { background-color: var(--brand-100); }
-.s300 { background-color: var(--brand-300); }
-.s500 { background-color: var(--brand); color: white; }
-.s700 { background-color: var(--brand-700); color: white; }
-.s900 { background-color: var(--brand-900); color: white; }
-
-.join {
-  padding: 32px 20px;
-  background-color: var(--brand-900);
-  color: var(--brand-50);
-  color-scheme: dark;
-}
-.join h2 { margin-top: 0; }
-.join input[type=email] { display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font: inherit; }
-.join label { display: block; margin-bottom: 12px; }
-.join button {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  color: var(--brand-900);
-  background-color: var(--accent);
-}
-
-.sold-out .pic { filter: grayscale(1); }
-.sold-out p { color: var(--brand-700); font-weight: 700; padding-bottom: 16px; }
-
-.about { padding: 0 20px 32px; }
-.about h2 { margin-top: 0; }
-.story {
-  max-width: 520px;
-  max-height: 110px;
-  overflow: hidden;
-  line-height: 1.8;
-  mask-image: linear-gradient(black 45%, transparent);
-}
-
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--brand-900);
-  background-color: var(--accent);
-}
-.badge::before {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-inline-end: 4px;
-  background-color: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.offer {
-  margin: 8px 20px 32px;
-  max-width: 420px;
-  padding: 18px 32px;
-  font-weight: 700;
-  color: var(--brand-900);
-  background: linear-gradient(135deg, var(--accent), var(--brand-300));
-  mask:
-    radial-gradient(circle 14px at left center, transparent 98%, black),
-    radial-gradient(circle 14px at right center, transparent 98%, black);
-  mask-composite: intersect;
-}
-
-.foot {
-  padding: 24px 20px;
-  color: var(--brand-50);
-  background: radial-gradient(var(--brand-700) 1.5px, transparent 2.5px) 0 0 / 14px 14px var(--brand-900);
-}
-~~~
-
-~~~view 2080 2160 شكل الصفحة
+~~~view 1000 1200 visit.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قهوة الركن</title>
-<style>
-:root {
-  --brand: oklch(0.555 0.146 49);
-  --brand-50: color-mix(in oklch, var(--brand), white 90%);
-  --brand-100: color-mix(in oklch, var(--brand), white 75%);
-  --brand-300: color-mix(in oklch, var(--brand), white 40%);
-  --brand-700: color-mix(in oklch, var(--brand), black 30%);
-  --brand-900: color-mix(in oklch, var(--brand), black 65%);
-  --accent: oklch(0.83 0.16 84);
-  --ink: oklch(0.27 0.01 50);
-  --line: oklch(0.92 0.005 50);
-  accent-color: var(--brand);
-  caret-color: var(--brand);
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: var(--brand-50);
-  color: var(--ink);
-}
-
-.hero {
-  padding: 150px 20px 60px;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
-  color: white;
-  background:
-    linear-gradient(to top, var(--brand-900), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23d6a96a'/%3E%3Crect y='62' width='160' height='28' fill='%2378350f'/%3E%3Cpath d='M62 40h32v14a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12z' fill='%23fff7ed'/%3E%3Cpath d='M94 44h5a5 5 0 0 1 0 10h-5' fill='none' stroke='%23fff7ed' stroke-width='3'/%3E%3Cpath d='M72 34c-3-5 3-7 0-12M82 34c-3-5 3-7 0-12' fill='none' stroke='%23fff7ed' stroke-width='2'/%3E%3C/svg%3E") center / cover no-repeat var(--brand-700);
-}
-
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.hero p { margin: 0 0 20px; }
-
-.cta {
-  display: inline-block;
-  padding: 10px 20px;
-  color: var(--brand-900);
-  text-decoration: none;
-  font-weight: 700;
-  background-color: var(--accent);
-  border-radius: 999px;
-}
-
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 12px 20px;
-  background-color: rgb(255 255 255 / 0.6);
-  backdrop-filter: blur(10px) saturate(1.5);
-  border-bottom: 1px solid rgb(0 0 0 / 0.06);
-}
-.nav a { margin-inline-start: 14px; color: var(--ink); text-decoration: none; }
-
-.menu { padding: 32px 20px 8px; }
-.menu h2 { margin-top: 0; }
-
-.card {
-  max-width: 340px;
-  margin-bottom: 20px;
-  background-color: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.12);
-}
-
-.pic { height: 110px; }
-.espresso { background: radial-gradient(circle at 50% 45%, #451a03 0 22%, #fef3c7 23% 30%, #d6a96a 31%); }
-.latte { background: radial-gradient(circle at 50% 45%, #fde68a 0 12%, #d6a96a 13% 22%, #fef3c7 23% 30%, #a16207 31%); }
-.iced { background: repeating-linear-gradient(-45deg, #e0f2fe 0 10px, #bae6fd 10px 20px); }
-
-.card h3, .card p { margin: 12px 16px 0; }
-
-.card a {
-  display: inline-block;
-  margin: 12px 16px 16px;
-  padding: 6px 16px;
-  border: 2px solid;
-  border-radius: 999px;
-  color: var(--brand);
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.card a:focus-visible,
-.cta:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.quote {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  background-color: var(--brand-100);
-  border-inline-start: 4px solid var(--brand);
-  border-start-end-radius: 12px;
-  border-end-end-radius: 12px;
-}
-
-.palette { padding: 0 20px 32px; }
-.sw { display: inline-block; width: 15%; padding: 18px 0; text-align: center; font: 12px monospace; }
-.s50 { background-color: var(--brand-50); outline: 1px solid var(--line); }
-.s100 { background-color: var(--brand-100); }
-.s300 { background-color: var(--brand-300); }
-.s500 { background-color: var(--brand); color: white; }
-.s700 { background-color: var(--brand-700); color: white; }
-.s900 { background-color: var(--brand-900); color: white; }
-
-.join {
-  padding: 32px 20px;
-  background-color: var(--brand-900);
-  color: var(--brand-50);
-  color-scheme: dark;
-}
-.join h2 { margin-top: 0; }
-.join input[type=email] { display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font: inherit; }
-.join label { display: block; margin-bottom: 12px; }
-.join button {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  color: var(--brand-900);
-  background-color: var(--accent);
-}
-
-.sold-out .pic { filter: grayscale(1); }
-.sold-out p { color: var(--brand-700); font-weight: 700; padding-bottom: 16px; }
-
-.about { padding: 0 20px 32px; }
-.about h2 { margin-top: 0; }
-.story {
-  max-width: 520px;
-  max-height: 110px;
-  overflow: hidden;
-  line-height: 1.8;
-  mask-image: linear-gradient(black 45%, transparent);
-}
-
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--brand-900);
-  background-color: var(--accent);
-}
-.badge::before {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-inline-end: 4px;
-  background-color: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.offer {
-  margin: 8px 20px 32px;
-  max-width: 420px;
-  padding: 18px 32px;
-  font-weight: 700;
-  color: var(--brand-900);
-  background: linear-gradient(135deg, var(--accent), var(--brand-300));
-  mask:
-    radial-gradient(circle 14px at left center, transparent 98%, black),
-    radial-gradient(circle 14px at right center, transparent 98%, black);
-  mask-composite: intersect;
-}
-
-.foot {
-  padding: 24px 20px;
-  color: var(--brand-50);
-  background: radial-gradient(var(--brand-700) 1.5px, transparent 2.5px) 0 0 / 14px 14px var(--brand-900);
-}
-</style>
+<title>زورونا | قهوة الركن</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<nav class="nav"><b>قهوة الركن</b> <a href="#menu">المنيو</a> <a href="#about">عننا</a> <a href="#join">النشرة</a></nav>
-<header class="hero">
-  <h1>قهوتك محمّصة النهارده الصبح</h1>
-  <p>بن طازة، ومكان هادي في ركن الشارع.</p>
-  <a class="cta" href="#menu">شوف المنيو</a>
-</header>
+
+<nav class="nav" aria-label="الموقع">
+  <a class="logo" href="index.html">قهوة الركن</a>
+  <a href="index.html#menu">المنيو</a>
+  <a href="index.html#roast">التحميص</a>
+  <a href="index.html#about">عننا</a>
+  <a href="visit.html" aria-current="page">زورونا</a>
+</nav>
+
 <main>
-  <section id="menu" class="menu">
-    <h2>المنيو</h2>
-    <article class="card"><div class="pic espresso"></div><h3>إسبريسو</h3><p>٤٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card"><div class="pic latte"></div><h3>لاتيه بالبندق <span class="badge">جديد</span></h3><p>٧٠ جنيه</p><a href="#order">اطلب</a></article>
-    <article class="card sold-out"><div class="pic iced"></div><h3>قهوة ساقعة</h3><p>خلصت النهارده</p></article>
-  </section>
-  <aside class="offer">عرض الأسبوع: أي مشروب + كرواسون بـ ٩٠ جنيه</aside>
-  <section id="about" class="about">
-    <h2>عننا</h2>
-    <blockquote class="quote">أحلى قهوة في الحي، والناس طيبة.</blockquote>
-    <p class="story">بدأنا سنة ٢٠١٩ في محل صغير جنب المدرسة، بماكينة واحدة وتلات ترابيزات. كل يوم الصبح كنا بنحمّص كمية صغيرة، ولما تخلص نقفل. الناس بقت تيجي مخصوص، والمحل كبر، وبقى عندنا فرعين. ولسه بنحمّص كل يوم الصبح، ولسه بنقفل لما البن يخلص.</p>
-  </section>
-  <section class="palette">
-    <h2>ألوان المحل</h2>
-    <span class="sw s50">50</span><span class="sw s100">100</span><span class="sw s300">300</span><span class="sw s500">500</span><span class="sw s700">700</span><span class="sw s900">900</span>
-  </section>
-  <section id="join" class="join">
-    <h2>اشترك في النشرة</h2>
-    <form>
-      <input type="email" placeholder="إيميلك">
-      <label><input type="checkbox" checked> عروض الأسبوع</label>
-      <button>اشترك</button>
-    </form>
+<div class="visit">
+  <h1>مستنيينك في الركن</h1>
+  <p class="lead">أول شارع الجامعة، المحل اللي تنداته حمرا.</p>
+
+  <img class="map" src="images/map.svg" alt="خريطة: المحل على ناصية شارع الجامعة وشارع المدرسة، قدام الجنينة" width="1040" height="420">
+
+  <div class="info">
+    <section>
+      <h2>المواعيد</h2>
+      <table class="hours">
+        <tr><th scope="row">السبت لـ الأربع</th><td>٨ الصبح لـ ١١ بالليل</td></tr>
+        <tr class="late"><th scope="row">الخميس</th><td>٨ الصبح لـ ١ بالليل</td></tr>
+        <tr><th scope="row">الجمعة</th><td>٢ الضهر لـ ١١ بالليل</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>قريب عندنا</h2>
+      <article class="event">
+        <p class="date"><b>١٤</b> يناير</p>
+        <div><h3>تدوّق تلات أنواع بن</h3><p>ساعة ونص، ٨ كراسي بس.</p></div>
+      </article>
+      <article class="event">
+        <p class="date"><b>٢٢</b> يناير</p>
+        <div><h3>ليلة عود</h3><p>من ٩ بالليل، والدخول ببلاش.</p></div>
+      </article>
+    </section>
+  </div>
+
+</div>
+
+  <section id="order" class="join">
+    <div>
+      <h2>اطلب وعدّي خده</h2>
+      <p>كلّمنا قبلها بعشر دقايق، وهتلاقيه جاهز وسخن.</p>
+    </div>
+    <p><a class="cta" href="tel:+200000000000">كلّمنا</a></p>
   </section>
 </main>
-<footer class="foot">قهوة الركن · شارع الجامعة · مفتوح من ٨ الصبح لـ ١١ بالليل</footer>
+
+<footer class="foot">
+  <p><b>قهوة الركن</b></p>
+  <p>مفتوح من ٨ الصبح لـ ١١ بالليل</p>
+  <p><a href="index.html">الصفحة الرئيسية</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- كل اللي في المشاريع اللي فاتت، وزيادة:
-- جنب «لاتيه بالبندق» شارة صفرا «★ جديد»، والنجمة بني زي كلام الشارة.
-- تحت المنيو شريط متدرّج من الأصفر للبرتقاني الفاتح فيه «عرض الأسبوع»، وطرفيه فيهم قضمة نص دايرة زي التذكرة (باين منها لون الصفحة).
-- تحت خالص فوتر بني غامق عليه نقط بني أفتح منتظمة، والكلام كريمي.
+- جنب «لاتيه بالبندق» شارة صفرا «★ جديد»، والنجمة بلون كلام الشارة.
+- «عرض الأسبوع» تذكرة: طرفيها فيهم قضمة نص دايرة باين منها لون الصفحة، وقبل السعر خط متقطع كأنه مكان القطع.
+- الفوتر بني غامق وعليه نقط منتظمة.
+- في «زورونا»: الخريطة بأركان مدوّرة، ويوم الخميس متلوّن، والمناسبات على ورق نتيجة.
 
 **ليه كده (الجديد بس):**
 
-- **النجمة:** [[::before]] فاضي ([[content: ""]]) مقاسه 12px، خلفيته [[currentColor]] (لون كلام الشارة)، والـ SVG قناع بيقصّه نجمة. لو غيّرت [[color]] الشارة، النجمة تتغيّر معاها.
-- **التذكرة:** كل قناع [[radial-gradient]] شفاف في دايرة عند حافة ومليان في الباقي. [[intersect]] = المشترك بين القناعين، يعني كل حاجة ما عدا الدايرتين. (لو [[add]] كانت كل دايرة هتتملي من القناع التاني.)
-- **الفوتر:** دايرة 1.5px في بلاطة 14×14، واللون جوه نفس طبقة الصورة.
+- **النجمة:** [[::before]] فاضي ([[content: ""]]) مقاسه 12px، خلفيته [[currentColor]]، والـ SVG قناع بيقصّه نجمة. لو غيّرت [[color]] الشارة، النجمة تتغيّر معاها.
+- **الـ SVG مكتوب جوه الـ css ([[data:]]) مش ملف في [[images]]:** جرّبتها بملف، والنجمة اختفت لما فتحت الصفحة بدبل كليك. Console قال [[blocked by CORS policy]]: ملف القناع بيتحمّل بشروط أشد من صورة الخلفية، والعناوين اللي بتبدأ بـ [[file://]] ممنوعة منه. على سيرفر الاتنين شغالين.
+- **التذكرة:** كل قناع [[radial-gradient]] شفاف في دايرة عند حافة ومليان في الباقي. [[intersect]] = المشترك بين القناعين، يعني كل حاجة ما عدا الدايرتين. (لو [[add]]، وده الافتراضي، كل دايرة بتتملي من القناع التاني.)
+- **الفوتر:** نقطة 1.5px في بلاطة 14×14، واللون جوه نفس طبقة الصورة.
+- **الخط تحت اللينك بخلفية:** [[linear-gradient(var(--brand), var(--brand))]] لون سادة في شكل صورة، عشان ينفع يتقاس ([[100% 3px]]) ويتحط تحت. و [[border-bottom]] كان هيزوّد ارتفاع اللينك ده بس.
+- **ورقة النتيجة:** [[linear-gradient(غامق 8px, براند 8px)]]: اللونين عند نفس النقطة، فالتدرّج بقى حافة حادة.
 
-**الغلطات اللي اتصلحت وانا ببنيها:**
-
-- الفتحتين مكانوش باينين لما كتبت [[mask-composite: add]] (الافتراضي): القناع التاني كان بيملا فتحة الأول.
-- [[clip-path]] على الهيرو قص الزرار لما الـ padding اللي تحت كان 40px. بقى 60px.
+**صفحتين وملف واحد:** قبل ما تكتب سطر لـ [[visit.html]] كان الـ nav والنشرة والفوتر فيها متلوّنين. ده فايدة إن الشكل برّه الصفحة في [[css/]].
 
 ~~~text القياس من Chrome
-.badge     background-color: oklch(0.83 0.16 84)
-.offer     mask-composite: intersect, intersect
-           mask-image: radial-gradient(14px at 0% 50%, rgba(0, 0, 0, 0) 98%, rgb(0, 0, 0)), radial-gradient(14px at 100% 50%, ...)
-.foot      background-size: 14px 14px     background-color: oklch(0.19425 0.0511 49)
-عرض 360    scrollWidth 345 = clientWidth 345 (الـ 15 الباقيين شريط السكرول الرأسي)
+.badge          background-color: oklch(0.83 0.16 84)
+.badge::before  background-color: oklch(0.19425 0.0511 49)    width: 12px
+.offer          mask-composite: intersect, intersect
+.foot           background-size: 14px 14px     background-color: oklch(0.19425 0.0511 49)
+.hours .late    background-color: oklch(0.888745 0.0365373 49)
+عرض 360         index.html: scrollWidth 360 = clientWidth 360     visit.html: 360 = 360
 ~~~` },
-        { lvl: 'فكرة', dir: "eid-card", t: R`كارت تهنئة بالعيد`, what: R`كارت تهنئة رقمي تبعته قهوة الركن لزباينها في العيد (فولدر جديد). [[index.html]] فيه [[<article class="card">]] جواه هلال، وعنوان «عيد سعيد»، وسطر تهنئة. والتصميم كله من غير ولا صورة: أشعة نور من فوق بـ [[repeating-conic-gradient]] فوق تدرّج كحلي، وإطار دهبي متدرّج بـ [[border-image]]، وهلال معمول من دايرتين بـ [[mask-composite: subtract]] وحواليه توهّج [[drop-shadow()]]، وعنوان حروفه متدرّجة بـ [[background-clip: text]]. اختار ألوانك وتفاصيلك.`, done: R`الكارت فيه الأربع تأثيرات، والهلال متوهّج فعلًا (التوهّج مش متقصوص)، وكل ده من غير ملفات صور.`, ext: R`خلّي الكارت بمقاس صورة مشاركة (1200×630) واعمله [[@media print]]، أو زوّد حركة بطيئة للأشعة (درس «transition و @keyframes»).`, sol: R`**نسخة نموذجية:**
+        { lvl: "فكرة",
+          dir: "eid-card",
+          t: R`كارت تهنئة بالعيد`,
+          site: 1,
+          pic: "eid-card",
+          what: R`كارت تهنئة رقمي تبعته قهوة الركن لزباينها في العيد (فولدر جديد [[eid-card]]). كل اللي فيه مرسوم بالـ CSS، من غير ولا صورة. [[index.html]] فيه [[<article class="card">]] جواه هلال، وعنوان «عيد سعيد»، وسطر تهنئة. ولازم تستخدم أربع حاجات:
+• أشعة نور من فوق بـ [[repeating-conic-gradient]] فوق تدرّج ليل.
+• إطار دهبي متدرّج بـ [[border-image]].
+• هلال من دايرتين بـ [[mask-composite: subtract]]، وحواليه توهّج [[drop-shadow()]].
+• عنوان حروفه متدرّجة بـ [[background-clip: text]].
+الباقي ليك: المناسبة، والألوان، واللي تزوّده (فوانيس، نجوم، بلد من بعيد).`,
+          done: R`الكارت فيه الأربع تأثيرات، والهلال متوهّج فعلًا (التوهّج مش متقصوص)، وكل ده من غير ملفات صور. وعلى 360 مفيش سكرول بالعرض.`,
+          ext: R`خلّي الكارت بمقاس صورة مشاركة (1200×630) واعمله [[@media print]]، أو زوّد حركة بطيئة للأشعة (درس «transition و @keyframes»).`,
+          sol: R`**نسخة نموذجية:**
 
 ~~~html index.html
 <!doctype html>
@@ -1599,144 +1929,175 @@ body {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كل سنة وانت طيب</title>
+<title>عيد سعيد من قهوة الركن</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<article class="card">
-  <div class="glow"><div class="moon"></div></div>
-  <h1>عيد سعيد</h1>
-  <p>من كل اللي في قهوة الركن: كل سنة وانت طيب، والقهوة علينا يوم العيد.</p>
-</article>
+<main>
+  <article class="card">
+    <div class="lamp"></div>
+    <div class="lamp low"></div>
+    <div class="glow"><div class="moon"></div></div>
+    <h1>عيد سعيد</h1>
+    <p>كل سنة وانت طيب،<br>وأول فنجان بعد الصلاة علينا.</p>
+    <p class="from">قهوة الركن</p>
+    <div class="city"></div>
+  </article>
+</main>
 </body>
 </html>
 ~~~
 
 ~~~css style.css
+:root {
+  --night: #14213d;
+  --deep: #0b1226;
+  --gold: #f8bd2c;
+  --bronze: #b45309;
+  --cream: #fdf0d5;
+}
+
+* { box-sizing: border-box; }
+
+/* ورق الهدايا: مربعات مايلة من طبقتين */
 body {
   margin: 0;
-  padding: 24px 16px;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: #1e1b4b;
-}
-
-.card {
-  max-width: 360px;
-  margin: 0 auto;
-  padding: 28px 20px;
-  text-align: center;
-  color: #fef3c7;
+  padding: 40px 16px;
+  font: 20px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
   background:
-    repeating-conic-gradient(from 0deg at 50% 0%, rgb(255 255 255 / 0.06) 0 6deg, transparent 6deg 12deg),
-    linear-gradient(#312e81, #1e1b4b);
-  border: 10px solid;
-  border-image: linear-gradient(135deg, #fbbf24, #b45309, #fbbf24) 1;
+    conic-gradient(from 45deg, #d0911f 25%, transparent 0 75%, #d0911f 0) 0 0 / 44px 44px,
+    conic-gradient(from 45deg, #d0911f 25%, transparent 0 75%, #d0911f 0) 22px 22px / 44px 44px,
+    #d99a2b;
 }
 
+/* الكارت: أشعة فوق سما كحلي، وإطار دهبي متدرّج */
+.card {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 88px 24px 210px;
+  text-align: center;
+  color: var(--cream);
+  background:
+    radial-gradient(circle, var(--cream) 1px, transparent 2px) 10px 18px / 92px 20px repeat-x,
+    radial-gradient(circle, var(--cream) 1px, transparent 2px) 50px 74px / 118px 20px repeat-x,
+    radial-gradient(circle, var(--cream) 1px, transparent 2px) 26px 138px / 76px 20px repeat-x,
+    radial-gradient(circle, var(--cream) 1px, transparent 2px) 60px 214px / 134px 20px repeat-x,
+    repeating-conic-gradient(from 0deg at 50% 0%, rgb(255 255 255 / 0.06) 0 6deg, transparent 6deg 12deg),
+    linear-gradient(var(--deep), var(--night) 55%, #7a3b1d);
+  border: 12px solid;
+  border-image: linear-gradient(135deg, var(--gold), var(--bronze), var(--gold)) 1;
+  box-shadow: 0 24px 48px rgb(60 30 0 / 0.45);
+}
+
+/* الهلال: دايرة ناقص دايرة، والتوهّج على الأب */
+.glow { filter: drop-shadow(0 0 16px rgb(248 189 44 / 0.75)); }
 .moon {
-  width: 90px;
-  height: 90px;
-  margin: 0 auto 12px;
-  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  width: 170px;
+  height: 170px;
+  margin: 0 auto;
+  background: linear-gradient(160deg, #ffe7a3, var(--gold));
   mask:
-    radial-gradient(circle at 70% 40%, black 38%, transparent 39%),
-    radial-gradient(circle, black 49%, transparent 50%);
+    radial-gradient(circle 84px at 50% 50%, black 98%, transparent),
+    radial-gradient(circle 70px at 34% 40%, black 98%, transparent);
   mask-composite: subtract;
 }
 
-.glow { filter: drop-shadow(0 0 10px rgb(251 191 36 / 0.8)); }
-
 h1 {
-  margin: 0 0 8px;
-  font-size: 40px;
-  width: fit-content;
-  margin-inline: auto;
-  background: linear-gradient(90deg, #fbbf24, #fef3c7, #fbbf24);
-  background-clip: text;
+  margin: 18px 0 6px;
+  font-size: 68px;
+  line-height: 1.4;
   color: transparent;
+  background: linear-gradient(#fff3cf, var(--gold) 60%, #e08e1a);
+  background-clip: text;
+}
+p { margin: 0; }
+.from { margin-top: 14px; color: var(--gold); font-weight: 700; }
+
+/* فانوسين متعلقين */
+.lamp {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 34px;
+  width: 44px;
+  height: 150px;
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% 0 / 2px 76px no-repeat,
+    radial-gradient(ellipse 12px 20px at 50% 113px, #fff6d8 30%, #ff9f2e 99%, transparent) no-repeat,
+    linear-gradient(var(--bronze), var(--bronze)) 50% 76px / 44px 66px no-repeat;
+  clip-path: polygon(46% 0, 54% 0, 54% 50%, 100% 62%, 86% 90%, 68% 95%, 32% 95%, 14% 90%, 0 62%, 46% 50%);
+}
+.low { inset-inline: auto 34px; height: 190px; background-position: 50% 0, 0 40px, 50% 116px; background-size: 2px 116px, auto, 44px 66px; }
+
+/* البلد: قباب ومدن بقناع من دواير ومستطيلات */
+.city {
+  position: absolute;
+  inset: auto 0 0;
+  height: 170px;
+  background:
+    radial-gradient(circle, var(--gold) 0 2px, transparent 3px) 9px 12px / 34px 30px,
+    linear-gradient(#0a1022, #0a1022);
+  mask:
+    radial-gradient(circle at 50% 100%, black 69%, transparent 71%) 50% 62px / 130px 65px no-repeat,
+    linear-gradient(black, black) 50% 100% / 180px 46px no-repeat,
+    linear-gradient(black, black) 22% 100% / 18px 150px no-repeat,
+    radial-gradient(circle, black 68%, transparent 71%) 21.5% 6px / 30px 30px no-repeat,
+    linear-gradient(black, black) 80% 100% / 16px 128px no-repeat,
+    radial-gradient(circle, black 68%, transparent 71%) 80.5% 28px / 28px 28px no-repeat,
+    linear-gradient(black, black) 0 100% / 16% 84px no-repeat,
+    linear-gradient(black, black) 100% 100% / 14% 70px no-repeat,
+    linear-gradient(black, black) 0 100% / 100% 34px no-repeat;
 }
 
-p { margin: 0; line-height: 1.8; }
+@media (max-width: 420px) {
+  h1 { font-size: 54px; }
+  .lamp { inset-inline-start: 12px; }
+  .low { inset-inline: auto 12px; }
+}
 ~~~
 
-~~~view 355 355 شكل الصفحة
+~~~view 760 780 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كل سنة وانت طيب</title>
-<style>
-body {
-  margin: 0;
-  padding: 24px 16px;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-color: #1e1b4b;
-}
-
-.card {
-  max-width: 360px;
-  margin: 0 auto;
-  padding: 28px 20px;
-  text-align: center;
-  color: #fef3c7;
-  background:
-    repeating-conic-gradient(from 0deg at 50% 0%, rgb(255 255 255 / 0.06) 0 6deg, transparent 6deg 12deg),
-    linear-gradient(#312e81, #1e1b4b);
-  border: 10px solid;
-  border-image: linear-gradient(135deg, #fbbf24, #b45309, #fbbf24) 1;
-}
-
-.moon {
-  width: 90px;
-  height: 90px;
-  margin: 0 auto 12px;
-  background: linear-gradient(135deg, #fde68a, #f59e0b);
-  mask:
-    radial-gradient(circle at 70% 40%, black 38%, transparent 39%),
-    radial-gradient(circle, black 49%, transparent 50%);
-  mask-composite: subtract;
-}
-
-.glow { filter: drop-shadow(0 0 10px rgb(251 191 36 / 0.8)); }
-
-h1 {
-  margin: 0 0 8px;
-  font-size: 40px;
-  width: fit-content;
-  margin-inline: auto;
-  background: linear-gradient(90deg, #fbbf24, #fef3c7, #fbbf24);
-  background-clip: text;
-  color: transparent;
-}
-
-p { margin: 0; line-height: 1.8; }
-</style>
+<title>عيد سعيد من قهوة الركن</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<article class="card">
-  <div class="glow"><div class="moon"></div></div>
-  <h1>عيد سعيد</h1>
-  <p>من كل اللي في قهوة الركن: كل سنة وانت طيب، والقهوة علينا يوم العيد.</p>
-</article>
+<main>
+  <article class="card">
+    <div class="lamp"></div>
+    <div class="lamp low"></div>
+    <div class="glow"><div class="moon"></div></div>
+    <h1>عيد سعيد</h1>
+    <p>كل سنة وانت طيب،<br>وأول فنجان بعد الصلاة علينا.</p>
+    <p class="from">قهوة الركن</p>
+    <div class="city"></div>
+  </article>
+</main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** كارت كحلي بإطار دهبي من بني لأصفر، ومن نص الحافة اللي فوق طالعة أشعة نور فاتحة، وفي النص هلال دهبي متوهّج، وتحته «عيد سعيد» بحروف دهبي متدرّجة، والتهنئة بكريمي.
+**هتشوف إيه:** كارت ليلي على ورق هدايا دهبي. من نص الحافة اللي فوق طالعة أشعة خفيفة، وفانوسين متعلقين، وهلال متوهّج، و «عيد سعيد» بحروف دهبي متدرّجة، وتحت بلد فيها قبة ومدنتين وشبابيك منوّرة.
 
 **ليه التصميم ده:**
 
 - **الأشعة:** [[repeating-conic-gradient(from 0deg at 50% 0%, ...)]] = قطاعات بتلف حوالين نقطة في نص الحافة اللي فوق، أبيض شفاف 6٪ بالتبادل مع شفاف. شفافة عشان تبان «نور» فوق التدرّج مش ألوان.
-- **الهلال:** دايرة كاملة ([[black 49%]]) ناقص دايرة مزاحة ([[at 70% 40%]]) = هلال. [[subtract]] = الأول ناقص اللي تحته، فالدايرة المزاحة لازم تبقى الأولى.
-- **التوهّج على [[.glow]] مش على [[.moon]]:** المتصفح بيطبّق [[filter]] الأول وبعدين القص والقناع، فالتوهّج لو على الهلال نفسه كان هيتقص مع القناع (جرّبتها: التوهّج اختفى). على الأب، الفلتر بيشتغل على الهلال بعد ما اتقص.
-- **الإطار:** [[border-image]] بتدرّج و [[1]]، وأركانه حادة عمدًا (زي الكروت المطبوعة).
+- **الهلال:** قناعين. الأول دايرة كاملة 84px، والتاني دايرة أصغر مزاحة لفوق وللشمال. [[subtract]] = **الأول ناقص اللي تحته**، فالدايرة الكاملة لازم تتكتب الأولى. لو قلبتهم بيطلع هلال تاني من الدايرة المزاحة، وحافته بتتقص عند آخر المربع (دي أول نسخة طلعت عندي).
+- **التوهّج على [[.glow]] مش على [[.moon]]:** المتصفح بيطبّق [[filter]] الأول وبعدين القص والقناع، فالتوهّج على الهلال نفسه بيتقص مع القناع. على الأب، الفلتر بيشتغل على الهلال بعد ما اتقص.
+- **الإطار:** [[border-image]] بتدرّج و [[1]]. أركانه حادة، لأن [[border-radius]] مبيأثرش على [[border-image]].
+- **البلد:** عنصر واحد كحلي، وقناعه تسع أشكال من دواير ومستطيلات مرصوصة. هنا القناعات بتتجمع ([[add]]، الافتراضي)، والشبابيك نقط دهبي في الخلفية بتبان جوه الشكل بس.
+- **الفانوس:** سلك وجسم ونور في تلات خلفيات، و [[clip-path]] بيقصّهم على شكل الفانوس.
 
 ~~~text القياس من Chrome
-.card    border-image-source: linear-gradient(135deg, rgb(251, 191, 36), rgb(180, 83, 9), rgb(251, 191, 36))   border-top-width: 10px
-.moon    mask-composite: subtract, subtract
-.glow    filter: drop-shadow(rgba(251, 191, 36, 0.8) 0px 0px 10px)
-h1       background-clip: text    color: rgba(0, 0, 0, 0)
+.card   border-image-source: linear-gradient(135deg, rgb(248, 189, 44), rgb(180, 83, 9), rgb(248, 189, 44))    border-top-width: 12px
+.moon   mask-composite: subtract, subtract
+.glow   filter: drop-shadow(rgba(248, 189, 44, 0.75) 0px 0px 16px)
+h1      background-clip: text    color: rgba(0, 0, 0, 0)
+عرض 360  scrollWidth 360 = clientWidth 360
 ~~~` }
       ],
       items: [

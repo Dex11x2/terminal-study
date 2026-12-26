@@ -205,7 +205,7 @@ function showHTML(code, name, h, hm, auto, rx){
    that says what is inside (owner, 20 Nov: the code and the explanation were there but nobody noticed the small line) */
 const solBox = (sol, first, solFiles) => {
   if (!sol) return '';
-  const files = new Set([...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+(?:\d+[ \t]+)*((?:[\w.-]+\/)*[\w.-]*\.\w+)[ \t]*$/gm)].map(m => m[1])).size + rxFileNames(sol).length;
+  const files = new Set([...String(sol).matchAll(/^~~~(?!react|view)\w+[ \t]+(?:\d+[ \t]+)*((?:[\w.-]+\/)*[\w.-]*\.\w+)[ \t]*$/gm)].map(m => m[1])).size + rxFileNames(sol).length;
   const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+(files > 10 ? ' ملف)' : ' ملفات)')+' والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
