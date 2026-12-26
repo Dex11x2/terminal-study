@@ -8041,6 +8041,2120 @@ export function askPrice(service, signal) {
           ref: [
             { t: "react.dev: useActionState", url: "https://react.dev/reference/react/useActionState" }
           ]
+        },
+        {
+          cmd: "useOptimistic",
+          title: "الشاشة تسبق السيرفر، وترجع لوحدها لو فشل",
+          learn: R`تخلّي «إلغاء» و«إضافة» يظهروا مع الدوسة، ولو السيرفر رفض الصف يرجع مكانه برسالة، من غير ما تكتب كود رجوع. وتعرف إمتى ده يبقى كدب على المستخدم.`,
+          out: R`قايمة حجوزات بتلغي وتضيف في لحظتها، وأوقات مكتوبة للي حصل لما السيرفر رفض.`,
+          pre: [{ to: "react/async transitions", why: R`لفّة بعد [[await]]، والـ actions اللي بتخلص سوا` }, { to: "react/useActionState", why: R`الطابور، والشاشة اللي مستنياه` }, { to: "react/useReducer", why: R`دالة بتاخد القديم والحدث` }],
+          desc: R`الإلغاء بينجح في الغالب، والمستخدم بيستنى السيرفر كل مرة. [[useOptimistic]] بتعرض النتيجة المتوقعة **طول ما الـ action شغالة**، وبعدها ترجع للـ state الحقيقية. نجح السيرفر وغيّرتها؟ مفيش فرق على الشاشة. فشل؟ القديم رجع لوحده.`,
+          example: R`import { startTransition, useOptimistic, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function Bookings({ first }) {
+  const [bookings, setBookings] = useState(first)
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+
+  function handleCancel(booking) {
+    setError('')
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <section>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </section>
+  )
+}`,
+          try: R`شيل سطر [[setBookings]] وخلّي السيرفر ينجح. الصف هيختفي، وبعدها؟ وليه من غير أي رسالة خطأ؟`,
+          flag: "script",
+          deep: {
+            why: R`من غيره بتغيّر الـ state الحقيقية الأول، وتحتفظ بنسخة قديمة، وترجّعها في [[catch]]. ولو الأب جاب بيانات جديدة في النص، النسخة القديمة بتمسحها. هنا الحقيقي مبيتلمسش غير بعد رد السيرفر.`,
+            how: R`React ماسكة قيمتين: الحقيقية اللي بتبعتها، وطابور تعديلات مؤقتة مربوطة بالـ action. في كل رسمة بتاخد الحقيقية وتطبّق عليها الطابور. الـ action خلصت؟ التعديلات بتاعتها بتتشال، وفي **نفس الرسمة** الـ state الحقيقية الجديدة بتظهر، فمفيش رعشة.`,
+            when: R`إعجاب، وإلغاء، وترتيب، وإضافة ملحوظة: حاجات بتنجح غالبًا، والرجوع فيها سهل. بيانات من TanStack Query معروضة في كذا مكان؟ ليها طريقتها: «optimistic update». والدفع لأ (قسم ٥).`,
+            mistakes: R`تنسى تغيّر الـ state الحقيقية بعد النجاح. تناديها برّه transition. [[key]] بالرقم المؤقت (قسم ٢). [[set]] بعد [[await]] من غير لفّة، فالصف يظهر مرتين (قسم ٤). ترجّع الصف في سكوت من غير رسالة.`
+          },
+          teach: R`## المشكلة: ثانية بين الدوسة والنتيجة
+
+[[isPending]] بتقول «لحظة…» وده صادق، بس في إلغاء عشر حجوزات ورا بعض المستخدم بيستنى عشر مرات. وهو عارف النتيجة: الصف هيختفي.
+
+---
+
+## ١. الشاشة الأول، والسيرفر بعدها
+
+الغي «سلمى» وبعدها «كريم». السيرفر بيرفض إلغاء كريم:
+
+~~~react 230 App.jsx
+import { startTransition, useOptimistic, useState } from 'react'
+import { cancelBooking } from './api'
+import { at, press } from './clock'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  at('الشاشة: ' + shown.map(booking => booking.name).join('، '))
+
+  function handleCancel(booking) {
+    press('إلغاء ' + booking.name)
+    setError('')
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 1000))
+  if (id === 2) throw new Error('الدكتور بدأ الكشف')
+}
+//// clock.js helper
+let start = performance.now()
+
+export function press(name) {
+  start = performance.now()
+  console.log('دوسة: ' + name)
+}
+
+export function at(text) {
+  console.log(((performance.now() - start) / 1000).toFixed(1) + 's  ' + text)
+}
+~~~
+
+~~~text
+دوسة: إلغاء سلمى
+0.0s  الشاشة: كريم، منى
+1.0s  الشاشة: كريم، منى
+
+دوسة: إلغاء كريم
+0.0s  الشاشة: منى
+1.0s  الشاشة: كريم، منى
+~~~
+
+- **[[useOptimistic(bookings, without)]]:** الحقيقي، ودالة بتقول التعديل المؤقت شكله إيه.
+- **[[hide(booking.id)]]:** أول سطر في الـ action، قبل [[await]]. الرقم بيروح للدالة تاني argument.
+- **[[setBookings]] بعد النجاح:** من غيرها الصف بيرجع، حتى والسيرفر نجح.
+
+### مين رجّع كريم؟
+
+محدش. [[bookings]] عمرها ما اتغيرت. [[hide]] كانت طبقة فوقها، ولما الـ action خلصت اتشالت، فبان اللي تحتها.
+
+### الرسالة والمؤشر
+
+صف اختفى ورجع في سكوت يخلّي المستخدم يشك في نفسه. الرسالة تقول **أنهي** حجز، و [[role="alert"]] موجودة من الأول فقارئ الشاشة يقراها.
+
+والزرار اللي اتداس اختفى مع صفه، فالمؤشر راح لـ [[body]]. انقله قبل [[hide]] لحاجة فاضلة، زي عنوان القايمة: [[<h3 ref={titleRef} tabIndex={-1}>]] و [[titleRef.current.focus()]].
+
+---
+
+## ٢. إضافة: صف من غير رقم
+
+الصف الجديد لسه السيرفر مداهوش رقم. اكتب ملحوظة وابعتها:
+
+~~~react 240 App.jsx
+import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { saveNote } from './api'
+
+export default function App() {
+  const [notes, setNotes] = useState([{ id: 41, key: 'a', text: 'حساسية بنج' }])
+  const [shown, addNote] = useOptimistic(notes, (old, note) => [...old, { ...note, isSending: true }])
+  const [error, setError] = useState('')
+  const countRef = useRef(0)
+
+  async function noteAction(formData) {
+    countRef.current += 1
+    const note = { key: 'new-' + countRef.current, text: formData.get('text') }
+    addNote(note)
+    const result = await saveNote(note.text)
+    startTransition(() => {
+      setError(result.error ?? '')
+      if (!result.error) setNotes(old => [...old, { ...note, id: result.id }])
+    })
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(note => <li key={note.key}>{note.text} {note.isSending ? '(بتتبعت…)' : '#' + note.id}</li>)}
+      </ul>
+      <form action={noteAction}>
+        <input name="text" aria-label="ملحوظة" required /> <button>ضيف</button>
+      </form>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+let lastId = 41
+
+export async function saveNote(text) {
+  await new Promise(done => setTimeout(done, 1200))
+  if (text.length < 3) return { error: '«' + text + '» قصيرة، متحفظتش' }
+  lastId += 1
+  return { id: lastId }
+}
+~~~
+
+- **[[action]] على الفورم** transition جاهزة، فـ [[addNote]] من غير [[startTransition]]. أي prop اسمها آخره [[Action]] كده.
+- **[[isSending]]** جاية من الدالة المؤقتة بس. النسخة الحقيقية مفيهاش، فبتختفي لوحدها.
+- **[[key]] مننا، مش من السيرفر.** جرّبنا الـ [[key]] برقم مؤقت وبعده رقم السيرفر: React شافته صف تاني، فمسحته وعملت غيره، واللي كان بيكتب جوه الصف ضاع. الـ [[key]] بيتحط مرة، ويتحفظ مع الصف الحقيقي.
+- **الفورم فضي بعد الرد، مش مع الدوسة** (الـ reset بتاع «form actions»). ولو السيرفر رفض، الكلام راح: رجّعه في [[defaultValue]].
+
+---
+
+## ٣. قيمة جاهزة، ولا دالة، ولا reducer؟
+
+تلات قوايم، وكل واحدة بتضيف «منى» بطريقة. في نص الانتظار، الاستقبال ضاف «عمر» في الحقيقي:
+
+~~~react 230 App.jsx
+import { startTransition, useOptimistic, useState } from 'react'
+
+const wait = ms => new Promise(done => setTimeout(done, ms))
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى'])
+  const [byValue, setByValue] = useOptimistic(names)
+  const [byUpdater, setByUpdater] = useOptimistic(names)
+  const [byReducer, addName] = useOptimistic(names, (old, name) => [...old, name])
+
+  function handleAdd() {
+    setTimeout(() => setNames(old => [...old, 'عمر']), 700)
+    startTransition(async () => {
+      setByValue([...names, 'منى'])
+      setByUpdater(old => [...old, 'منى'])
+      addName('منى')
+      await wait(2000)
+    })
+  }
+
+  return (
+    <main>
+      <button onClick={handleAdd}>ضيف منى</button>
+      <p>قيمة: {byValue.join('، ')}</p>
+      <p>دالة: {byUpdater.join('، ')}</p>
+      <p>reducer: {byReducer.join('، ')}</p>
+    </main>
+  )
+}
+~~~
+
+| | مع الدوسة | بعد ما عمر اتضاف | الـ action خلصت |
+|---|---|---|---|
+| قيمة | سلمى، منى | سلمى، منى | سلمى، عمر |
+| دالة | سلمى، منى | سلمى، **عمر**، منى | سلمى، عمر |
+| reducer | سلمى، منى | سلمى، **عمر**، منى | سلمى، عمر |
+
+القيمة الجاهزة اتحسبت مع الدوسة، فمتعرفش عمر. الدالة والـ reducer بيتحسبوا **من جديد في كل رسمة** على آخر حقيقي.
+
+الوثائق بتقول الدالة مش هتشوف عمر. شغّلناها على 19.2.9 و 19.3.1، تطوير و build، وشافته في الأربعة. فالاختيار بينهم شكل كود:
+
+- **قيمة:** حاجة ملهاش قديم، زي اسم جديد.
+- **دالة:** سطر واحد: [[setLiked(old => !old)]].
+- **reducer:** التعديل محتاج بيانات، أو كذا نوع، أو كذا قيمة بيتغيروا سوا:
+
+~~~jsx
+const [shown, change] = useOptimistic(bill, (old, action) => {
+  if (action.type === 'added') return { count: old.count + 1, total: old.total + action.price }
+  return { count: old.count - 1, total: old.total - action.price }
+})
+~~~
+
+---
+
+## ٤. كذا action في نفس الوقت
+
+الـ actions الشغالة بتخلص سوا (جدول «مين بيستنى مين؟» في «async transitions»). هنا ده بيبان: لو إلغاء كريم فشل بعد 0.3 ثانية، وإلغاء منى لسه شغال لحد 1.5، كريم ورسالته بيظهروا بعد **1.5**.
+
+ولو نسيت اللفّة بعد [[await]]، الـ state الحقيقية بتظهر فورًا، والمؤقتة لسه مكانها. ضيف اتنين ورا بعض: أول واحد يخلص هيبان **مرتين** لحد ما التاني يخلص.
+
+---
+
+## ٥. إمتى لأ؟
+
+اسأل: لو كدبت على المستخدم ثانية وطلعت غلط، هيخسر إيه؟
+
+| الحالة | |
+|---|---|
+| إعجاب، وترتيب، وإلغاء ليه رجوع | آه |
+| الدفع | لأ. «اتدفع» وبعدها «متدفعش» أسوأ من ثانية انتظار |
+| آخر ميعاد فاضي | لأ. حد تاني ممكن سبقه، والمستخدم قفل الصفحة وهو فاكره حجز |
+| النتيجة من السيرفر: رقم، أو سعر | لأ. متخترعش رقم. «بيحسب…» |
+
+في اللي «لأ»: [[isPending]] و«بيتأكد…».
+
+---
+
+## الخلاصة
+
+- [[hide(…)]] جوه transition، قبل [[await]].
+- بعد النجاح غيّر الـ state الحقيقية، جوه لفّة.
+- الفشل: الرجوع ببلاش، والرسالة عليك.
+- [[key]] ثابت من أول لحظة.
+
+---
+
+## للرجوع: التفاصيل
+
+### [[useOptimistic(value, reducer?)]]
+
+بيرجّع حاجتين: [[shown]] و [[setShown]]. [[shown]] هي [[value]] طول ما مفيش action. الـ [[reducer]] نقي: بياخد الحالي واللي بعته، ويرجّع الجديد. وممكن تنادي [[setShown]] كذا مرة في نفس الـ action، حتى بعد [[await]].
+
+### رسالتين هيقابلوك
+
+| الرسالة | السبب |
+|---|---|
+| [[An optimistic state update occurred outside a transition or action. To fix, move the update to an action, or wrap with startTransition.]] | ناديتها من handler على طول. القيمة بتظهر لحظة وترجع |
+| [[Cannot update optimistic state while rendering.]] | ناديتها وقت الرسم |
+
+### لسه بيتبعت؟ تلات طرق
+
+| | إمتى |
+|---|---|
+| [[isPending]] من [[useTransition]] أو [[useActionState]] | الزرار كله |
+| علامة على الصف نفسه، زي [[isSending]] | قايمة، وكل صف لوحده |
+| [[const [isBusy, setIsBusy] = useOptimistic(false)]] | زرار مبيبدأش الـ transition بنفسه. [[setIsBusy(true)]] في الأول، وبترجع لوحدها |
+
+### مع [[useActionState]]
+
+الطابور صح وبطيء، والرقم المؤقت بيغطيه. دوس + تلات مرات:
+
+~~~react 160 App.jsx
+import { startTransition, useActionState, useOptimistic } from 'react'
+import { savePeople } from './api'
+
+export default function App() {
+  const [bill, save, isPending] = useActionState(savePeople, { people: 1, total: 200 })
+  const [people, showPeople] = useOptimistic(bill.people)
+
+  function change(next) {
+    startTransition(() => {
+      showPeople(next)
+      save(next)
+    })
+  }
+
+  return (
+    <main>
+      <button aria-label="نقّص" onClick={() => change(people - 1)}>-</button>{' '}
+      {people}{' '}
+      <button aria-label="زوّد" onClick={() => change(people + 1)}>+</button>
+      <p role="status">{isPending ? 'بيحسب…' : bill.total + ' جنيه'}</p>
+    </main>
+  )
+}
+//// api.js
+export async function savePeople(old, people) {
+  await new Promise(done => setTimeout(done, 700))
+  return { people, total: people * 200 }
+}
+~~~
+
+الرقم بقى 4 مع آخر دوسة، والمبلغ 800 جه بعد 2.1 ثانية: ٣ طلبات × 0.7، واحد ورا التاني.`,
+          lines: [
+            R`[[startTransition]] من [[react]]: محتاجين اللفّة، ومش محتاجين [[isPending]]`,
+            R`الطلب. بيرمي لو السيرفر رفض`,
+            R`دالة نقية بتشيل حجز. هنستخدمها مرتين: للمؤقت وللحقيقي`,
+            R`القايمة، و [[first]] أول بيانات`,
+            R`الحقيقي: اللي السيرفر أكّده بس`,
+            R`[[shown]] اللي هيترسم، و [[hide]] بتحط تعديل مؤقت فوق الحقيقي`,
+            R`رسالة الفشل`,
+            R`المستخدم داس «إلغاء» على حجز`,
+            R`امسح الرسالة القديمة دلوقتي، برّه الـ transition`,
+            R`بداية الـ action`,
+            R`أول حاجة: الصف يختفي في نفس اللحظة`,
+            R`الفشل متوقع، فهنمسكه`,
+            R`استنى السيرفر. الصف مختفي طول ده`,
+            R`نجح: شيله من الحقيقي كمان. إحنا بعد [[await]]، فلفّة`,
+            R`السيرفر رفض. ومفيش سطر بيرجّع الصف، لأنه مراحش`,
+            R`الرسالة فيها اسم الحجز، وبتظهر مع رجوع الصف`,
+            R`آخر [[catch]]`,
+            R`آخر الـ action: هنا التعديل المؤقت بيتشال`,
+            R`آخر [[handleCancel]]`,
+            R`الشكل`,
+            R`الجزء كله`,
+            R`القايمة`,
+            R`[[shown]] مش [[bookings]]. لو كتبت التانية، مفيش حاجة هتختفي بدري`,
+            R`[[key]] ثابت، فالصف الراجع هو هو`,
+            R`كل زرار بيبعت حجزه`,
+            R`آخر الصف`,
+            R`آخر الـ [[map]]`,
+            R`آخر القايمة`,
+            R`موجود من الأول وفاضي`,
+            R`آخر الجزء`,
+            R`آخر الـ JSX`,
+            R`آخر [[Bookings]]`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**الشاشة بتقول إيه؟** [[likes]] الحقيقية بـ 10، والسيرفر بيرد بعد ثانية. لكل حالة: الرقم بعد 0.5 ثانية، وبعد 1.5. (من أقسام ١ و ٣ و٤)
+
+~~~jsx
+const [likes, setLikes] = useState(10)
+const [shown, setShown] = useOptimistic(likes)
+
+function handleClick() {
+  startTransition(async () => {
+    setShown(old => old + 1)
+    await sendLike()
+    // هنا
+  })
+}
+~~~
+
+1. مكان «هنا»: [[startTransition(() => setLikes(n => n + 1))]].
+2. مكان «هنا» فاضي، والسيرفر نجح.
+3. زي 1، بس [[sendLike()]] رمت، وفيه boundary حوالين الصفحة.
+4. زي 1، بس السطر الأول [[handleClick]] ناديته من غير [[startTransition]]: [[setShown(old => old + 1)]] لوحدها.
+5. زي 1، ودوستين ورا بعض.`,
+              done: R`٥ أسطر، وكل سطر فيه رقمين.`,
+              sol: R`شغّلناهم:
+
+| | 0.5s | 1.5s | ليه |
+|---|---|---|---|
+| 1 | 11 | 11 | المؤقت اتشال والحقيقي زاد في نفس الرسمة |
+| 2 | 11 | 10 | محدش غيّر الحقيقي، والسيرفر عنده 11 |
+| 3 | 11 | الـ boundary | الرقم مرجعش قدام المستخدم: الجزء كله اتشال |
+| 4 | 10 | 10 | ظهر 11 لحظة ورجع، وفي الـ Console تحذير |
+| 5 | 12 | 12 | الدالة بتتطبّق مرتين فوق بعض |
+
+**الغلطة الشائعة:** 2. كل حاجة نجحت، والشاشة رجعت لورا. دوّر على الـ [[set]] الحقيقية قبل ما تشك في السيرفر.` },
+            { lvl: "تطبيق", t: R`**«وصلت» بتستنى السيرفر:** زرار الاستقبال بيتغير بعد 0.7 ثانية. خلّيه يتغير مع الدوسة، ولو السيرفر رفض يرجع زي ما كان ومعاه رسالته. (من قسم ١)`,
+              done: R`الدوسة: «وصلت» فورًا. نجح: فضلت. رفض: «لسه» ورسالة السيرفر.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { startTransition, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !hasArrived
+    setError('')
+    startTransition(async () => {
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={hasArrived} onClick={handleClick}>
+        سلمى: {hasArrived ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}`,
+                checks: [
+                  { say: R`الزرار بيتغير قبل رد السيرفر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().textContent.includes('وصلت'), err = () => $('main [role=alert]')?.textContent.trim() || ''; if (on()) return false; await click(b()); if (!await until(on)) return false; await pass(300); await wait(40); return on() && server.saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`نجح: فاضلة «وصلت»، والسيرفر اتسجل عنده`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().textContent.includes('وصلت'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(b()); await pass(720); await wait(40); return on() && server.saved.join() === 'true' && err() === '' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`رفض: رجعت «لسه»، ومعاها رسالة السيرفر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().textContent.includes('وصلت'), err = () => $('main [role=alert]')?.textContent.trim() || ''; server.error = 'سلمى مش في حجوزات النهارده'; await click(b()); if (!await until(on)) return false; await pass(720); return await until(() => !on() && err().includes('مش في حجوزات')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`دوسة جديدة بعد الرفض: الرسالة اختفت، وشغالة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().textContent.includes('وصلت'), err = () => $('main [role=alert]')?.textContent.trim() || ''; server.error = 'رفض'; await click(b()); await pass(720); if (!await until(() => err() === 'رفض')) return false; server.error = ''; await click(b()); if (!await until(() => on() && err() === '')) return false; await pass(720); await wait(40); return on() && err() === '' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`ومن «وصلت» لـ«لسه» كمان`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().textContent.includes('وصلت'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(b()); await pass(720); if (!await until(on)) return false; await wait(40); await click(b()); if (!await until(() => !on())) return false; await pass(720); await wait(40); return !on() && server.saved.join() === 'true,false' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "الحقيقي متغيّرش بعد النجاح", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    startTransition(async () => {
+      setShown(next)
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}` },
+                  { why: "برّه الـ transition: بتظهر لحظة وترجع", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    setShown(next)
+    startTransition(async () => {
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}` },
+                  { why: "بعد الـ await: مفيش سرعة", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    startTransition(async () => {
+      const result = await saveArrival(next)
+      setShown(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}` },
+                  { why: "الرفض في سكوت", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    startTransition(async () => {
+      setShown(next)
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (!result.error) setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}` },
+                  { why: "غيّر الحقيقي قبل السيرفر، ومرجعش", code: R`import { startTransition, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !hasArrived
+    setError('')
+    setHasArrived(next)
+    startTransition(async () => {
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={hasArrived} onClick={handleClick}>
+        سلمى: {hasArrived ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}` }
+                ],
+                also: [R`import { startTransition, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !hasArrived
+    setError('')
+    setHasArrived(next)
+    startTransition(async () => {
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) { setError(result.error); setHasArrived(!next) }
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={hasArrived} onClick={handleClick}>
+        سلمى: {hasArrived ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}`,
+                  R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    startTransition(async () => {
+      setShown(old => !old)
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    startTransition(async () => {
+      setShown(next)
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}
+~~~
+
+- [[setShown(next)]] أول سطر في الـ action. الشاشة سبقت.
+- مفيش سطر بيرجّع «لسه»: [[hasArrived]] متغيرتش أصلًا.
+- تغيير الحقيقي وترجيعه في الفشل بيعدّي هنا. بيتكسر لما حد تاني يغيّر نفس القيمة وانت مستني.
+- **الغلطة الشائعة:** [[setShown]] قبل [[startTransition]] بسطر. بتظهر لحظة وترجع، وفي الـ Console تحذير.` },
+            { lvl: "تطبيق", t: R`**اللي كتبته في الصف طار:** ضيف مهمة، وقبل ما تتحفظ اكتب مين هيعملها في الخانة اللي جنبها. أول ما السيرفر يرد، الكلام بيختفي. لاقي السبب، وصلّحه. (من قسم ٢)`,
+              done: R`الصف نفسه بيفضل، واللي اتكتب فيه، و«بتتبعت…» بتتحول لرقم.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useOptimistic, useRef, useState, startTransition } from 'react'
+import { saveTask } from './api'
+
+export default function App() {
+  const [tasks, setTasks] = useState([{ id: 7, text: 'كلّم المعمل' }])
+  const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
+  const countRef = useRef(0)
+
+  async function taskAction(formData) {
+    countRef.current += 1
+    const task = { id: 'temp-' + countRef.current, text: formData.get('text') }
+    addTask(task)
+    const id = await saveTask(task.text)
+    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(task => (
+          <li key={task.id}>
+            {task.text} <input aria-label={'مين هيعمل ' + task.text} size="8" />{' '}
+            <small>{task.isSending ? 'بتتبعت…' : '#' + task.id}</small>
+          </li>
+        ))}
+      </ul>
+      <form action={taskAction}>
+        <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+let lastId = 7
+
+export async function saveTask() {
+  await new Promise(done => setTimeout(done, 900))
+  lastId += 1
+  return lastId
+}`,
+                checks: [
+                  { say: R`الصف بيظهر مع الدوسة، وعليه «بتتبعت…»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; await remount(); const li = () => $$('main li'), add = async t => { put($('main form input'), t); await click('main form button') }; await add('جهّز الأوضة'); return await until(() => li().length === 2 && li()[1].textContent.includes('جهّز الأوضة') && li()[1].textContent.includes('بتتبعت')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`بعد الرد: رقم السيرفر مكان «بتتبعت…»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; await remount(); const li = () => $$('main li'), add = async t => { put($('main form input'), t); await click('main form button') }; await add('جهّز الأوضة'); await pass(920); return await until(() => li().length === 2 && li()[1].textContent.includes('#8') && !li()[1].textContent.includes('بتتبعت')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`اللي اتكتب في الصف وهو بيتبعت لسه موجود، والمؤشر فيه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; await remount(); const li = () => $$('main li'), add = async t => { put($('main form input'), t); await click('main form button') }; await add('جهّز الأوضة'); if (!await until(() => li().length === 2)) return false; const n = li()[1].querySelector('input'); n.focus(); put(n, 'هبة'); await pass(920); if (!await until(() => li()[1].textContent.includes('#8'))) return false; const now = li()[1].querySelector('input'); return now.value === 'هبة' && document.activeElement === now } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`مهمتين ورا بعض: صفين، وكل واحد كلامه معاه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })) }; await remount(); const li = () => $$('main li'), add = async t => { put($('main form input'), t); await click('main form button') }; await add('أ'); await add('ب'); if (!await until(() => li().length === 3)) return false; put(li()[2].querySelector('input'), 'سامي'); await pass(920); await pass(920); return await until(() => li().length === 3 && !$('main ul').textContent.includes('بتتبعت') && li()[2].querySelector('input').value === 'سامي' && li()[1].querySelector('input').value === '') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "شال السرعة كلها: الصف بيظهر بعد الرد", code: R`import { useOptimistic, useRef, useState, startTransition } from 'react'
+import { saveTask } from './api'
+
+export default function App() {
+  const [tasks, setTasks] = useState([{ id: 7, key: 'first', text: 'كلّم المعمل' }])
+  const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
+  const countRef = useRef(0)
+
+  async function taskAction(formData) {
+    countRef.current += 1
+    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
+    const id = await saveTask(task.text)
+    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(task => (
+          <li key={task.key}>
+            {task.text} <input aria-label={'مين هيعمل ' + task.text} size="8" />{' '}
+            <small>{task.isSending ? 'بتتبعت…' : '#' + task.id}</small>
+          </li>
+        ))}
+      </ul>
+      <form action={taskAction}>
+        <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+let lastId = 7
+
+export async function saveTask() {
+  await new Promise(done => setTimeout(done, 900))
+  lastId += 1
+  return lastId
+}` },
+                  { why: "key بيتعمل وقت الرسم: كل رسمة صف جديد", code: R`import { useOptimistic, useRef, useState, startTransition } from 'react'
+import { saveTask } from './api'
+
+export default function App() {
+  const [tasks, setTasks] = useState([{ id: 7, key: 'first', text: 'كلّم المعمل' }])
+  const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
+  const countRef = useRef(0)
+
+  async function taskAction(formData) {
+    countRef.current += 1
+    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
+    addTask(task)
+    const id = await saveTask(task.text)
+    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(task => (
+          <li key={Math.random()}>
+            {task.text} <input aria-label={'مين هيعمل ' + task.text} size="8" />{' '}
+            <small>{task.isSending ? 'بتتبعت…' : '#' + task.id}</small>
+          </li>
+        ))}
+      </ul>
+      <form action={taskAction}>
+        <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+let lastId = 7
+
+export async function saveTask() {
+  await new Promise(done => setTimeout(done, 900))
+  lastId += 1
+  return lastId
+}` },
+                  { why: "الـ key متحفظتش مع الصف الحقيقي", code: R`import { useOptimistic, useRef, useState, startTransition } from 'react'
+import { saveTask } from './api'
+
+export default function App() {
+  const [tasks, setTasks] = useState([{ id: 7, key: 'first', text: 'كلّم المعمل' }])
+  const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
+  const countRef = useRef(0)
+
+  async function taskAction(formData) {
+    countRef.current += 1
+    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
+    addTask(task)
+    const id = await saveTask(task.text)
+    startTransition(() => setTasks(old => [...old, { text: task.text, key: id, id }]))
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(task => (
+          <li key={task.key}>
+            {task.text} <input aria-label={'مين هيعمل ' + task.text} size="8" />{' '}
+            <small>{task.isSending ? 'بتتبعت…' : '#' + task.id}</small>
+          </li>
+        ))}
+      </ul>
+      <form action={taskAction}>
+        <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+let lastId = 7
+
+export async function saveTask() {
+  await new Promise(done => setTimeout(done, 900))
+  lastId += 1
+  return lastId
+}` }
+                ],
+                also: [R`import { useOptimistic, useRef, useState, startTransition } from 'react'
+import { saveTask } from './api'
+
+export default function App() {
+  const [tasks, setTasks] = useState([{ id: 7, key: 'first', text: 'كلّم المعمل' }])
+  const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
+  const countRef = useRef(0)
+
+  async function taskAction(formData) {
+    countRef.current += 1
+    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
+    addTask(task)
+    const id = await saveTask(task.text)
+    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map((task, i) => (
+          <li key={i}>
+            {task.text} <input aria-label={'مين هيعمل ' + task.text} size="8" />{' '}
+            <small>{task.isSending ? 'بتتبعت…' : '#' + task.id}</small>
+          </li>
+        ))}
+      </ul>
+      <form action={taskAction}>
+        <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+let lastId = 7
+
+export async function saveTask() {
+  await new Promise(done => setTimeout(done, 900))
+  lastId += 1
+  return lastId
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useOptimistic, useRef, useState, startTransition } from 'react'
+import { saveTask } from './api'
+
+export default function App() {
+  const [tasks, setTasks] = useState([{ id: 7, key: 'first', text: 'كلّم المعمل' }])
+  const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
+  const countRef = useRef(0)
+
+  async function taskAction(formData) {
+    countRef.current += 1
+    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
+    addTask(task)
+    const id = await saveTask(task.text)
+    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+  }
+
+  return (
+    <main>
+      <ul>
+        {shown.map(task => (
+          <li key={task.key}>
+            {task.text} <input aria-label={'مين هيعمل ' + task.text} size="8" />{' '}
+            <small>{task.isSending ? 'بتتبعت…' : '#' + task.id}</small>
+          </li>
+        ))}
+      </ul>
+      <form action={taskAction}>
+        <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+let lastId = 7
+
+export async function saveTask() {
+  await new Promise(done => setTimeout(done, 900))
+  lastId += 1
+  return lastId
+}
+~~~
+
+- [[key]] كانت [['temp-1']] وبقت [[8]]. عند React ده صف اتمسح وصف جديد اتعمل، فالخانة اتعملت من الأول.
+- الـ [[key]] بتاعنا اتحط مرة، واتحفظ في [[{ ...task, id }]]. الرقم بتاع السيرفر معلومة عادية في الصف.
+- رقم الصف [[i]] بيعدّي هنا لأننا بنضيف في الآخر بس. لو فيه حذف أو ترتيب، بيبوظ زي ما شفنا في درس الـ [[key]].
+- **الغلطة الشائعة:** تجرّب بصف مفيهوش خانة ولا مؤشر، فمتشوفش إنه اتبدّل.` },
+            { lvl: "تطبيق", t: R`**«كشف» اتحسب مرتين:** دوس «كشف» وبعدها «أشعة» على طول، وراقب الفاتورة. ولما الكل يخلص بتتظبط لوحدها. لاقي السطر، وصلّحه. (من قسم ٤)`,
+              done: R`كل خدمة ظاهرة مرة واحدة، من أول الدوسة لآخر رد.`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveService } from './api'
+
+export default function App() {
+  const [services, setServices] = useState([])
+  const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
+  const [error, setError] = useState('')
+
+  function handleAdd(name) {
+    startTransition(async () => {
+      addService(name)
+      const result = await saveService(name)
+      if (result.error) setError(result.error)
+      else setServices(old => [...old, name])
+    })
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(name => (
+        <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
+      ))}
+      <p id="bill">الفاتورة: {shown.join('، ')}</p>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const services = {
+  'كشف': { ms: 200 },
+  'أشعة': { ms: 900 },
+  'تحليل': { ms: 500 },
+}
+
+export async function saveService(name) {
+  const { ms, error } = services[name]
+  await new Promise(done => setTimeout(done, ms))
+  return error ? { error } : {}
+}`,
+                checks: [
+                  { say: R`الخدمتين ظاهرين مع الدوسة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { services } = exports('api'), b = $$('main button'), bill = () => $('#bill').textContent.replace('الفاتورة:', '').split('،').map(x => x.trim()).filter(Boolean), has = (...n) => bill().length === n.length && n.every(x => bill().includes(x)); await click(b[0]); await click(b[1]); return await until(() => has('كشف', 'أشعة')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`بعد أول رد، والتاني لسه شغال: مفيش تكرار`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { services } = exports('api'), b = $$('main button'), bill = () => $('#bill').textContent.replace('الفاتورة:', '').split('،').map(x => x.trim()).filter(Boolean), has = (...n) => bill().length === n.length && n.every(x => bill().includes(x)); await click(b[0]); await click(b[1]); if (!await until(() => has('كشف', 'أشعة'))) return false; await pass(250); await wait(40); return has('كشف', 'أشعة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`تلاتة، وكل واحد بيخلص في وقت: مفيش لحظة فيها تكرار`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { services } = exports('api'), b = $$('main button'), bill = () => $('#bill').textContent.replace('الفاتورة:', '').split('،').map(x => x.trim()).filter(Boolean), has = (...n) => bill().length === n.length && n.every(x => bill().includes(x)); let bad = false; const look = () => { const x = bill(); if (new Set(x).size !== x.length) bad = true }; const o = new MutationObserver(look); o.observe($('main'), { childList: true, subtree: true, characterData: true }); for (const x of b) await click(x); for (const ms of [250, 300, 400]) { await pass(ms); await wait(20) } const ok = await until(() => has('كشف', 'أشعة', 'تحليل')); o.disconnect(); return ok && !bad } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`واحدة اترفضت: شالت نفسها، والباقي فاضل، والرسالة ظهرت`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { services } = exports('api'), b = $$('main button'), bill = () => $('#bill').textContent.replace('الفاتورة:', '').split('،').map(x => x.trim()).filter(Boolean), has = (...n) => bill().length === n.length && n.every(x => bill().includes(x)); services['أشعة'].error = 'الجهاز عطلان'; try { await click(b[0]); await click(b[1]); if (!await until(() => has('كشف', 'أشعة'))) return false; await pass(250); await pass(700); return await until(() => has('كشف') && $('main [role=alert]').textContent.includes('عطلان')) } finally { delete services['أشعة'].error } } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "شيل useOptimistic: مفيش تكرار ولا سرعة", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveService } from './api'
+
+export default function App() {
+  const [services, setServices] = useState([])
+  const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
+  const [error, setError] = useState('')
+
+  function handleAdd(name) {
+    startTransition(async () => {
+      addService(name)
+      const result = await saveService(name)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setServices(old => [...old, name])
+      })
+    })
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(name => (
+        <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
+      ))}
+      <p id="bill">الفاتورة: {services.join('، ')}</p>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const services = {
+  'كشف': { ms: 200 },
+  'أشعة': { ms: 900 },
+  'تحليل': { ms: 500 },
+}
+
+export async function saveService(name) {
+  const { ms, error } = services[name]
+  await new Promise(done => setTimeout(done, ms))
+  return error ? { error } : {}
+}` },
+                  { why: "Set على الشاشة، والحقيقي اتنسى", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveService } from './api'
+
+export default function App() {
+  const [services, setServices] = useState([])
+  const [shown, addService] = useOptimistic(services, (old, name) => old.includes(name) ? old : [...old, name])
+  const [error, setError] = useState('')
+
+  function handleAdd(name) {
+    startTransition(async () => {
+      addService(name)
+      const result = await saveService(name)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setError('')
+      })
+    })
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(name => (
+        <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
+      ))}
+      <p id="bill">الفاتورة: {shown.join('، ')}</p>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const services = {
+  'كشف': { ms: 200 },
+  'أشعة': { ms: 900 },
+  'تحليل': { ms: 500 },
+}
+
+export async function saveService(name) {
+  const { ms, error } = services[name]
+  await new Promise(done => setTimeout(done, ms))
+  return error ? { error } : {}
+}` },
+                  { why: "لفّ الرسالة بس", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveService } from './api'
+
+export default function App() {
+  const [services, setServices] = useState([])
+  const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
+  const [error, setError] = useState('')
+
+  function handleAdd(name) {
+    startTransition(async () => {
+      addService(name)
+      const result = await saveService(name)
+      if (result.error) startTransition(() => setError(result.error))
+      else setServices(old => [...old, name])
+    })
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(name => (
+        <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
+      ))}
+      <p id="bill">الفاتورة: {shown.join('، ')}</p>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const services = {
+  'كشف': { ms: 200 },
+  'أشعة': { ms: 900 },
+  'تحليل': { ms: 500 },
+}
+
+export async function saveService(name) {
+  const { ms, error } = services[name]
+  await new Promise(done => setTimeout(done, ms))
+  return error ? { error } : {}
+}` }
+                ],
+                also: [R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveService } from './api'
+
+export default function App() {
+  const [services, setServices] = useState([])
+  const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
+  const [error, setError] = useState('')
+
+  function handleAdd(name) {
+    startTransition(async () => {
+      addService(name)
+      const result = await saveService(name)
+      if (result.error) startTransition(() => setError(result.error))
+      else startTransition(() => setServices(old => [...old, name]))
+    })
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(name => (
+        <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
+      ))}
+      <p id="bill">الفاتورة: {shown.join('، ')}</p>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const services = {
+  'كشف': { ms: 200 },
+  'أشعة': { ms: 900 },
+  'تحليل': { ms: 500 },
+}
+
+export async function saveService(name) {
+  const { ms, error } = services[name]
+  await new Promise(done => setTimeout(done, ms))
+  return error ? { error } : {}
+}`]
+              },
+              sol: R`~~~react 140 الحل App.jsx
+import { startTransition, useOptimistic, useState } from 'react'
+import { saveService } from './api'
+
+export default function App() {
+  const [services, setServices] = useState([])
+  const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
+  const [error, setError] = useState('')
+
+  function handleAdd(name) {
+    startTransition(async () => {
+      addService(name)
+      const result = await saveService(name)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setServices(old => [...old, name])
+      })
+    })
+  }
+
+  return (
+    <main>
+      {['كشف', 'أشعة', 'تحليل'].map(name => (
+        <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
+      ))}
+      <p id="bill">الفاتورة: {shown.join('، ')}</p>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const services = {
+  'كشف': { ms: 200 },
+  'أشعة': { ms: 900 },
+  'تحليل': { ms: 500 },
+}
+
+export async function saveService(name) {
+  const { ms, error } = services[name]
+  await new Promise(done => setTimeout(done, ms))
+  return error ? { error } : {}
+}
+~~~
+
+- [[setServices]] بعد [[await]] من غير لفّة = [[set]] عادية، فالحقيقي بقى فيه «كشف» فورًا. والمؤقت لسه فوقه، لأن «أشعة» لسه شغالة والاتنين بيخلصوا سوا.
+- ملفوفة: الحقيقي بيستنى لحد ما المؤقت يتشال. رسمة واحدة.
+- **الغلطة الشائعة:** تشيل التكرار من الشاشة بـ [[Set]]. لو المريض عمل كشفين بجد، واحد هيختفي من الفاتورة.` },
+            { lvl: "تطبيق", t: R`**«اتدفع»، وهو متدفعش:** حد خلّى الدفع متفائل. الشاشة بتقول «اتدفع»، والبنك ممكن يرفض بعد 0.8 ثانية. خلّيها متقولش «اتدفع» غير لما البنك يأكد، وطول الانتظار «بيتأكد من البنك…»، ودوستين = عملية واحدة. (من قسم ٥)`,
+              done: R`الدوسة: «بيتأكد من البنك…». وافق: «اتدفع». رفض: رسالة البنك، والزرار موجود.`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`import { startTransition, useOptimistic, useState } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [shown, showPaid] = useOptimistic(isPaid)
+
+  function handlePay() {
+    setError('')
+    startTransition(async () => {
+      showPaid(true)
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{shown ? 'اتدفع 250 جنيه' : 'مطلوب 250 جنيه'}</p>
+      {!shown && <button type="button" onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}`,
+                checks: [
+                  { say: R`مستني البنك: «بيتأكد…»، ومفيش «اتدفع»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { bank } = exports('api'); bank.error = ''; bank.calls = 0; const said = () => $('#state').textContent, b = () => $('main button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(b()); return await until(() => said().includes('بيتأكد')) && !said().includes('اتدفع') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`البنك وافق: «اتدفع»، والزرار اختفى`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { bank } = exports('api'); bank.error = ''; bank.calls = 0; const said = () => $('#state').textContent, b = () => $('main button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(b()); await pass(820); return await until(() => said().includes('اتدفع') && !b()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`البنك رفض: «اتدفع» مظهرتش ولا لحظة، والرسالة ظهرت، والزرار موجود`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { bank } = exports('api'); bank.error = ''; bank.calls = 0; const said = () => $('#state').textContent, b = () => $('main button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; bank.error = 'الرصيد مش كفاية'; let lied = false; const o = new MutationObserver(() => { if (said().includes('اتدفع')) lied = true }); o.observe($('main'), { childList: true, subtree: true, characterData: true }); await click(b()); await pass(820); const ok = await until(() => err().includes('الرصيد') && !!b() && said().includes('مطلوب')); o.disconnect(); return ok && !lied } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`دوستين بسرعة: عملية واحدة عند البنك`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { bank } = exports('api'); bank.error = ''; bank.calls = 0; const said = () => $('#state').textContent, b = () => $('main button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(b()); await until(() => said().includes('بيتأكد')); await click(b()); await pass(820); await pass(820); return await until(() => said().includes('اتدفع')) && bank.calls === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "شال المؤقت بس: مفيش «بيتأكد…»", code: R`import { startTransition, useState, useTransition } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [isPending, startPay] = useTransition()
+
+  function handlePay() {
+    if (isPending) return
+    setError('')
+    startPay(async () => {
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{isPaid ? 'اتدفع 250 جنيه' : 'مطلوب 250 جنيه'}</p>
+      {!isPaid && <button type="button" aria-disabled={isPending} onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}` },
+                  { why: "مفيش منع للدوسة التانية", code: R`import { startTransition, useState, useTransition } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [isPending, startPay] = useTransition()
+
+  function handlePay() {
+    setError('')
+    startPay(async () => {
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{isPaid ? 'اتدفع 250 جنيه' : isPending ? 'بيتأكد من البنك…' : 'مطلوب 250 جنيه'}</p>
+      {!isPaid && <button type="button" aria-disabled={isPending} onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}` },
+                  { why: "الزرار اختفى مع الرفض", code: R`import { startTransition, useState, useTransition } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [isPending, startPay] = useTransition()
+
+  function handlePay() {
+    if (isPending) return
+    setError('')
+    startPay(async () => {
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{isPaid ? 'اتدفع 250 جنيه' : isPending ? 'بيتأكد من البنك…' : 'مطلوب 250 جنيه'}</p>
+      {!isPaid && !error && <button type="button" aria-disabled={isPending} onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}` },
+                  { why: "غيّر الكلام والمؤقت لسه: الرفض بيقول «اتدفع»", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [shown, showPaid] = useOptimistic(isPaid)
+
+  function handlePay() {
+    setError('')
+    startTransition(async () => {
+      showPaid(true)
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) { setError(result.error); setIsPaid(true) }
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{shown ? 'اتدفع 250 جنيه' : 'مطلوب 250 جنيه'}</p>
+      {!shown && <button type="button" onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}` }
+                ],
+                also: [R`import { startTransition, useOptimistic, useState } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [shown, showWaiting] = useOptimistic(false)
+
+  function handlePay() {
+    if (shown) return
+    setError('')
+    startTransition(async () => {
+      showWaiting(true)
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{isPaid ? 'اتدفع 250 جنيه' : shown ? 'بيتأكد من البنك…' : 'مطلوب 250 جنيه'}</p>
+      {!isPaid && <button type="button" onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}`]
+              },
+              sol: R`~~~react 140 الحل App.jsx
+import { startTransition, useState, useTransition } from 'react'
+import { pay } from './api'
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+  const [error, setError] = useState('')
+  const [isPending, startPay] = useTransition()
+
+  function handlePay() {
+    if (isPending) return
+    setError('')
+    startPay(async () => {
+      const result = await pay(250)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setIsPaid(true)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <p id="state">{isPaid ? 'اتدفع 250 جنيه' : isPending ? 'بيتأكد من البنك…' : 'مطلوب 250 جنيه'}</p>
+      {!isPaid && <button type="button" aria-disabled={isPending} onClick={handlePay}>ادفع</button>}
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const bank = { error: '', calls: 0 }
+
+export async function pay() {
+  bank.calls += 1
+  const { error } = bank
+  await new Promise(done => setTimeout(done, 800))
+  return error ? { error } : {}
+}
+~~~
+
+- [[useOptimistic]] مناسبة لما الغلط يتصلح في سكوت. هنا المستخدم هياخد شنطته ويمشي.
+- [[isPending]] بتقول الحقيقة: «لسه».
+- [[useOptimistic(false)]] كعلامة «بيتأكد» سليمة برضه: مش بتدّعي إن الدفع حصل.
+- الدوسة التانية على الدفع أغلى دوسة في التطبيق. المنع في الشاشة أول خط، والسيرفر لازم يمنعها كمان.
+- **الغلطة الشائعة:** «البنك بيوافق غالبًا». المرة الواحدة اللي رفض فيها، الشاشة قالت «اتدفع».` },
+            { lvl: "تحدي", t: R`**قايمة إلغاء كاملة:** الكود ده بيشيل الصف بدري وبيرجّعه، بس فيه ٣ مشاكل. الغي «كريم» و«منى» ورا بعض بسرعة: السيرفر رفض كريم، ومنى رجعت معاه. ومفيش رسالة. والمؤشر ضاع. صلّح التلاتة. (من قسم ١)`,
+              done: R`كريم رجع لوحده ومعاه رسالة فيها اسمه، ومنى فضلت ملغية، والمؤشر على العنوان.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+
+  async function handleCancel(booking) {
+    const before = bookings
+    setBookings(without(bookings, booking.id))
+    try {
+      await cancelBooking(booking.id)
+    } catch {
+      setBookings(before)
+    }
+  }
+
+  return (
+    <main>
+      <h3>حجوزات النهارده: {bookings.length}</h3>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}`,
+                checks: [
+                  { say: R`الصف بيختفي مع الدوسة، والعدد بينقص`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.textContent), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.textContent.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(btn('سلمى')); return await until(() => names() === 'كريم,منى' && $('main h3').textContent.includes('2')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`كريم ومنى بسرعة: كريم رجع مكانه، ومنى لأ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.textContent), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.textContent.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(btn('كريم')); await click(btn('منى')); if (!await until(() => names() === 'سلمى')) return false; await pass(620); await pass(620); await wait(40); return await until(() => names() === 'سلمى,كريم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الرسالة في [[role="alert"]] وفيها اسم كريم`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.textContent), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.textContent.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; if (!$('main [role=alert]')) return false; await click(btn('كريم')); await pass(620); return await until(() => err().includes('كريم') && names().includes('كريم')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`المؤشر على عنوان القايمة بعد الدوسة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.textContent), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.textContent.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; const x = btn('سلمى'); x.focus(); await click(x); await until(() => names() === 'كريم,منى'); return document.activeElement === $('main h3') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`نجح: مفيش رسالة، والصف مرجعش`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.textContent), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.textContent.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.textContent.trim() || ''; await click(btn('سلمى')); await pass(620); await wait(40); return names() === 'كريم,منى' && err() === '' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "المؤشر اتنسى", code: R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}` },
+                  { why: "عنوان من غير tabIndex: focus مبيعملش حاجة", code: R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    titleRef.current.focus()
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}` },
+                  { why: "useOptimistic من غير تغيير الحقيقي", code: R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    titleRef.current.focus()
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}` },
+                  { why: "رسالة من غير اسم", code: R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    titleRef.current.focus()
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حصل خطأ'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}` },
+                  { why: "الحقيقي بيتحسب من نسخة قديمة: سلمى أو منى بترجع", code: R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    titleRef.current.focus()
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(bookings))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}` }
+                ],
+                also: [R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    startTransition(async () => {
+      titleRef.current.focus()
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [error, setError] = useState('')
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setError('')
+    titleRef.current.focus()
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}
+~~~
+
+- [[before]] كانت نسخة من لحظة الدوسة. رجوع كريم رجّع النسخة كلها، ومنى جواها. [[useOptimistic]] مبيحتفظش بنسخة: كل action بتشيل تعديلها هي بس.
+- الرسالة بالاسم، لأن المستخدم داس على اتنين.
+- [[tabIndex={-1}]] بتخلي العنوان يقبل [[focus()]] من غير ما يدخل في ترتيب Tab.
+- **الغلطة الشائعة:** تجرّب إلغاء واحد بس. مشكلة النسخة القديمة مبتظهرش غير مع اتنين.` }
+          ],
+          sol: R`الصف اختفى، ورجع بعد رد السيرفر، ومفيش رسالة لأن مفيش فشل. الطبقة المؤقتة اتشالت، و [[bookings]] لسه فيها الحجز لأن محدش شاله. والحجز عند السيرفر ملغي: الشاشة دلوقتي كدابة لحد ما تتحدّث.`,
+          ref: [
+            { t: "react.dev: useOptimistic", url: "https://react.dev/reference/react/useOptimistic" }
+          ]
         }
       ]
     }
