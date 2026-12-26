@@ -3,7 +3,999 @@ MORE("react", [
     {
       t: "Transitions و Actions: الإرسال على طريقة React 19",
       l: 1,
-      n: "هتبعت وتعدّل وتمسح من غير ما الشاشة تهنّج، ومن غير useState لكل pending وخطأ، والشاشة بتسبق السيرفر.",
+      n: "هتبعت للسيرفر من غير ما الشاشة تهنّج أو تكدب: زرار بيستنى بجد، وفورم مبيضيّعش اللي اتكتب، وقايمة بتسبق السيرفر وترجع لو رفض.",
+      pre: [{ to: "react/race condition", why: R`ردين بترتيب مقلوب` }, { to: "react/uncontrolled و FormData", why: R`الفورم هنا شغال بيها` }, { to: "react/useReducer", why: R`هنقارنها بـ [[useActionState]]` }, { to: "react/ErrorBoundary", why: R`بيمسك الـ action اللي وقعت` }],
+      goal: [
+        R`تخلي الكتابة سريعة جنب قايمة تقيلة، وتعرف بالقياس إمتى متحتاجش تأجيل.`,
+        R`تعمل زرار وفورم بيقولوا «لحظة…» لحد ما السيرفر يخلص فعلًا، ودوستين = طلب واحد.`,
+        R`ترجّع أخطاء السيرفر كل واحد لخانته، واللي اتكتب مكانه.`,
+        R`تعرف كذا طلب ورا بعض بيخلصوا بأنهي ترتيب، ومين بيكسب.`,
+        R`تسبق السيرفر في الإلغاء والإضافة، وتعرف إمتى ده ميتعملش.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "confirm-button", t: R`زرار «أكّد» بيعرف لوحده`,
+          what: R`٣ حجوزات، وكل واحد له زرار «أكّد». الرد بياخد من 0.4 لـ 0.9 ثانية، والسيرفر بيرفض واحد منهم. اعمل [[ActionButton]] بياخد دالة في [[action]]: يقول «بيتسجّل…» لحد ما تخلص، ويتجاهل الدوسة التانية، والمؤشر يفضل عليه. المطلوب الصعب: ينفع في أي صفحة، فميعرفش حاجة عن الحجوزات. من درس «async transitions».`,
+          done: R`بالكيبورد: Enter على «أكّد»، والمؤشر مكانه لحد «الغي التأكيد». وأكّد التلاتة ورا بعض: كل زرار مشغول لوحده، ومنى طلعت رسالتها.`,
+          ext: R`«أكّد الكل» فوق القايمة، بنفس [[ActionButton]]. الطلبات تتبعت ورا بعض ولا سوا؟ ولو واحد اترفض، الباقي يكمّل؟`,
+          ready: R`السيرفر الوهمي:
+
+~~~ts src/api.ts
+export type Booking = { id: number; name: string; time: string; isConfirmed: boolean }
+
+export const firstBookings: Booking[] = [
+  { id: 1, name: 'سلمى حسن', time: '5:00', isConfirmed: false },
+  { id: 2, name: 'كريم علي', time: '5:30', isConfirmed: false },
+  { id: 3, name: 'منى فؤاد', time: '6:00', isConfirmed: false },
+]
+
+const delays: Record<number, number> = { 1: 900, 2: 400, 3: 700 }
+
+/** سيرفر وهمي: بيرفض حجز 3، وكل حجز ليه وقت ثابت */
+export async function saveConfirmed(id: number): Promise<{ error?: string }> {
+  await new Promise((done) => setTimeout(done, delays[id]))
+  return id === 3 ? { error: 'منى فؤاد لغت الحجز من التطبيق' } : {}
+}
+~~~`,
+          sol: R`**الشكل النهائي.** أكّد التلاتة بسرعة:
+
+~~~react 420 App.tsx
+import { startTransition, useState } from 'react'
+import ActionButton from './ActionButton'
+import { firstBookings, saveConfirmed, type Booking } from './api'
+import './App.css'
+
+export default function App() {
+  const [bookings, setBookings] = useState(firstBookings)
+  const [error, setError] = useState('')
+
+  async function toggleAction(booking: Booking) {
+    const result = await saveConfirmed(booking.id)
+    startTransition(() => {
+      setError(result.error ?? '')
+      if (result.error) return
+      setBookings((list) => list.map((b) => (b.id === booking.id ? { ...b, isConfirmed: !booking.isConfirmed } : b)))
+    })
+  }
+
+  return (
+    <main className="page">
+      <h1>حجوزات النهارده</h1>
+      <ul className="list">
+        {bookings.map((b) => (
+          <li key={b.id}>
+            <strong>{b.name}</strong> <span>{b.time}</span> {b.isConfirmed && <span className="ok">مؤكد</span>}
+            <ActionButton
+              action={() => toggleAction(b)}
+              pendingText="بيتسجّل…"
+              aria-describedby={'who-' + b.id}
+              className={b.isConfirmed ? undefined : 'strong'}
+            >
+              {b.isConfirmed ? 'الغي التأكيد' : 'أكّد'}
+            </ActionButton>
+            <span id={'who-' + b.id} hidden>
+              حجز {b.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// ActionButton.tsx
+import { useTransition, type ComponentProps } from 'react'
+
+type ActionButtonProps = Omit<ComponentProps<'button'>, 'onClick' | 'type'> & {
+  action: () => void | Promise<void>
+  pendingText?: string
+}
+
+export default function ActionButton({ action, pendingText = 'لحظة…', children, ...props }: ActionButtonProps) {
+  const [isPending, startTransition] = useTransition()
+
+  function handleClick() {
+    if (isPending) return
+    startTransition(async () => {
+      await action()
+    })
+  }
+
+  return (
+    <button {...props} type="button" aria-disabled={isPending} onClick={handleClick}>
+      {isPending ? pendingText : children}
+    </button>
+  )
+}
+//// api.ts helper
+export type Booking = { id: number; name: string; time: string; isConfirmed: boolean }
+
+export const firstBookings: Booking[] = [
+  { id: 1, name: 'سلمى حسن', time: '5:00', isConfirmed: false },
+  { id: 2, name: 'كريم علي', time: '5:30', isConfirmed: false },
+  { id: 3, name: 'منى فؤاد', time: '6:00', isConfirmed: false },
+]
+
+const delays: Record<number, number> = { 1: 900, 2: 400, 3: 700 }
+
+/** سيرفر وهمي: بيرفض حجز 3، وكل حجز ليه وقت ثابت */
+export async function saveConfirmed(id: number): Promise<{ error?: string }> {
+  await new Promise((done) => setTimeout(done, delays[id]))
+  return id === 3 ? { error: 'منى فؤاد لغت الحجز من التطبيق' } : {}
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 10px 14px; background: #faf6ec; }
+.page [role='status'] { min-height: 26px; margin: 10px 0 0; color: #2f6b3a; font-weight: 700; }
+.page [role='alert'] { min-height: 26px; margin: 10px 0 0; color: #b3261e; font-weight: 700; }
+.page [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.list button { margin-inline-start: auto; min-width: 116px; }
+.ok { color: #2f6b3a; font-weight: 700; }
+~~~
+
+**ليه كده:**
+
+- **[[Omit<ComponentProps<'button'>, 'onClick' | 'type'>]]:** أي prop بتاعة زرار تعدّي، إلا الاتنين اللي [[ActionButton]] ماسكهم.
+- **[[{...props}]] الأول:** محدش من برّه يقدر يلغي [[aria-disabled]] ولا [[onClick]] بالغلط.
+- **[[await action()]]:** الدالة العادية والـ [[async]] سوا.
+- **الزرار مبيختفيش بعد التأكيد،** بيتحول لـ«الغي التأكيد». لو اختفى، المؤشر كان هيضيع.
+- **[[aria-describedby]] على اسم صاحب الحجز:** ٣ زراير اسمهم «أكّد»، وقارئ الشاشة بيقول «أكّد، حجز سلمى حسن».
+- **[[setError]] و [[setBookings]] في لفّة واحدة:** بعد [[await]]، وبيظهروا مع رجوع الزرار.
+
+**الغلطات اللي هتقابلك:** [[disabled={isPending}]]: المؤشر بيروح لـ [[body]] ومبيرجعش. و [[isPending]] واحدة في [[App]] للتلاتة: كلهم بيقولوا «بيتسجّل…» مع أول دوسة.
+
+**اتجرّب** في Chrome: Enter مرتين بعت طلب واحد والمؤشر مكانه، ودوبل كليك طلب واحد، ومنى رسالتها ظهرت والاتنين التانيين اتأكدوا. وعلى 320 من غير scroll بالعرض.` },
+        { lvl: "صغير", dir: "doctor-quarter", t: R`جدول ٩٠ يوم من غير تهنيج`,
+          what: R`٤ دكاترة، وكل واحد له جدول ٩٠ يوم × ٢٤ ميعاد = 2160 خانة. الدوسة على دكتور بتهنّج الصفحة لحد ما الجدول يترسم. خلّي الزرار يتلوّن مع الدوسة، والجدول القديم يفضل باهت لحد ما الجديد يجهز، ولو المستخدم غيّر رأيه الجدول اللي في النص ميظهرش. من درس «useTransition و useDeferredValue».`,
+          done: R`سامي وبعدها نادية على طول: جدول سامي مظهرش خالص. وقيس INP قبل وبعد، والمعالج مبطّأ ٤ مرات.`,
+          ext: R`صف «النهارده» بلون مختلف، وزرار بيوصّلك له. الزرار ده شغله تقيل ولا خفيف؟ محتاج transition؟`,
+          ready: R`البيانات:
+
+~~~ts src/schedule.ts
+export const doctors = ['د. هالة', 'د. سامي', 'د. نادية', 'د. عمر']
+export const days = Array.from({ length: 90 }, (_, i) => i + 1)
+export const slots = Array.from({ length: 24 }, (_, i) => 10 + Math.floor(i / 2) + (i % 2 ? ':30' : ':00'))
+
+/** محجوز ولا لأ: حساب ثابت، فنفس الدكتور بيطلع نفس الجدول كل مرة */
+export function isBooked(doctor: string, day: number, slot: number) {
+  return (day * 7 + slot * 3 + doctors.indexOf(doctor) * 5) % 4 === 0
+}
+~~~`,
+          sol: R`**الشكل النهائي.** دوس على اتنين ورا بعض:
+
+~~~react 500 App.tsx
+import { useState, useTransition } from 'react'
+import Quarter from './Quarter'
+import { doctors } from './schedule'
+import './App.css'
+
+export default function App() {
+  const [picked, setPicked] = useState(doctors[0])
+  const [shown, setShown] = useState(doctors[0])
+  const [isPending, startTransition] = useTransition()
+
+  function handlePick(doctor: string) {
+    setPicked(doctor)
+    startTransition(() => setShown(doctor))
+  }
+
+  return (
+    <main className="page">
+      <h1>جدول ٩٠ يوم</h1>
+      <div className="tools">
+        {doctors.map((doctor) => (
+          <button key={doctor} type="button" aria-pressed={doctor === picked} onClick={() => handlePick(doctor)}>
+            {doctor}
+          </button>
+        ))}
+      </div>
+      <p role="status">{isPending ? 'بيفتح جدول ' + picked + '…' : 'ده جدول ' + shown}</p>
+      <div className="scroll" tabIndex={0} role="region" aria-label="الجدول" aria-busy={isPending}>
+        <Quarter doctor={shown} />
+      </div>
+    </main>
+  )
+}
+//// Quarter.tsx
+import { memo } from 'react'
+import { days, isBooked, slots } from './schedule'
+
+const Day = memo(function Day({ doctor, day }: { doctor: string; day: number }) {
+  return (
+    <tr>
+      <th scope="row">{day}</th>
+      {slots.map((time, slot) => {
+        const booked = isBooked(doctor, day, slot)
+        return (
+          <td key={time} className={booked ? 'booked' : undefined} title={'يوم ' + day + '، ' + time}>
+            {booked ? 'محجوز' : 'فاضي'}
+          </td>
+        )
+      })}
+    </tr>
+  )
+})
+
+export default memo(function Quarter({ doctor }: { doctor: string }) {
+  return (
+    <table className="quarter">
+      <caption>جدول {doctor}، 90 يوم</caption>
+      <tbody>
+        {days.map((day) => (
+          <Day key={day} doctor={doctor} day={day} />
+        ))}
+      </tbody>
+    </table>
+  )
+})
+//// schedule.ts helper
+export const doctors = ['د. هالة', 'د. سامي', 'د. نادية', 'د. عمر']
+export const days = Array.from({ length: 90 }, (_, i) => i + 1)
+export const slots = Array.from({ length: 24 }, (_, i) => 10 + Math.floor(i / 2) + (i % 2 ? ':30' : ':00'))
+
+/** محجوز ولا لأ: حساب ثابت، فنفس الدكتور بيطلع نفس الجدول كل مرة */
+export function isBooked(doctor: string, day: number, slot: number) {
+  return (day * 7 + slot * 3 + doctors.indexOf(doctor) * 5) % 4 === 0
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 900px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 10px 14px; background: #faf6ec; }
+.page [role='status'] { min-height: 26px; margin: 10px 0 0; color: #2f6b3a; font-weight: 700; }
+.page [role='alert'] { min-height: 26px; margin: 10px 0 0; color: #b3261e; font-weight: 700; }
+.page [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+.scroll { height: 300px; overflow: auto; border: 1px solid #e2d6b8; border-radius: 12px; margin-top: 10px; }
+.scroll[aria-busy='true'] { opacity: 0.55; }
+.quarter { border-collapse: collapse; font-size: 13px; }
+.quarter caption { text-align: start; padding: 8px 12px; font-weight: 700; }
+.quarter th, .quarter td { border: 1px solid #eee4cd; padding: 3px 8px; white-space: nowrap; }
+.quarter .booked { background: #ffe2a6; }
+~~~
+
+**ليه كده:**
+
+- **اتنين state:** [[picked]] للزرار، وبتتغير فورًا. و [[shown]] للجدول، جوه [[startTransition]]. لو واحدة بس، الزرار هيستنى الجدول.
+- **[[Day]] component لكل صف:** React بتقدر تقف بين component والتاني. لو الـ 2160 خانة في component واحد، مفيش مكان تقف فيه.
+- **[[memo]] على [[Quarter]]:** الرسمة المستعجلة (الزرار و«بيفتح…») بتعدّي الجدول.
+- **[[key={day}]]:** نفس الصفوف، والكلام بس بيتغير.
+- **القديم باهت و [[aria-busy]]:** المستخدم عارف إن اللي قدامه لسه مش اللي طلبه.
+
+**قسناها** (build، و React 19.3.1، و Chrome 159، والمعالج مبطّأ ٤ مرات، والوسط من ٥ مرات): 392ms من غير [[startTransition]]، و 112ms معاها.
+
+**الغلطات اللي هتقابلك:** [[setPicked]] جوه اللفّة: الزرار بيتلوّن متأخر. وتقيس في [[npm run dev]]: الأرقام مش أرقام المستخدم.
+
+**اتجرّب** في Chrome: سامي وبعدها نادية، والسطر قال «بيفتح جدول د. سامي…» وبعدها «بيفتح جدول د. نادية…» وبعدها «ده جدول د. نادية». وعلى 320 الجدول ليه scroll لوحده والصفحة لأ.` },
+        { lvl: "متوسط", dir: "booking-form", t: R`فورم الحجز: السيرفر هو الحكم`,
+          what: R`فورم فيه اسم وموبايل وخدمة وميعاد وملحوظة، وزرارين: «احجز» و«احفظ مسودة». السيرفر بيفحص كل خانة ويرجّع خطأ لكل واحدة، والميعاد ممكن يطلع متاخد. المطلوب: كل خطأ تحت خانته والمؤشر على أول واحدة، و**كل** خانة تفضل زي ما المستخدم سابها، والقوايم معاهم. من درسي «form actions» و«useActionState».`,
+          done: R`اختار «متابعة» و 5:30 وابعت: الميعاد غلط، والخدمة لسه «متابعة». غيّر لـ 6:00: رقم حجز وفورم فاضي. و ٤ اختبارات خضرا.`,
+          ext: R`النت قطع في نص الإرسال: [[sendBooking]] ترمي. الرسالة موجودة في الكود، بس محدش جرّبها. اكتب اختبار بيخليها ترمي مرة.`,
+          ready: R`السيرفر الوهمي، بيفحص لوحده:
+
+~~~ts src/api.ts
+export const services = ['كشف', 'استشارة', 'متابعة']
+export const times = ['5:00', '5:30', '6:00']
+
+export type Typed = { name: string; phone: string; service: string; time: string; note: string }
+export type Errors = Partial<Record<keyof Typed, string>>
+export type Reply = { ok: true; number: number } | { ok: false; errors: Errors }
+
+const taken = ['5:30']
+let last = 40
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** السيرفر بيفحص كل حاجة بنفسه، كأن مفيش صفحة قبله */
+export async function sendBooking(typed: Typed): Promise<Reply> {
+  await wait(600)
+  const errors: Errors = {}
+  if (typed.name.trim().length < 3) errors.name = 'الاسم ٣ حروف على الأقل'
+  if (!/^01\d{9}$/.test(typed.phone)) errors.phone = '11 رقم، وأوله 01'
+  if (!services.includes(typed.service)) errors.service = 'اختار خدمة من القايمة'
+  if (taken.includes(typed.time)) errors.time = 'ميعاد ' + typed.time + ' لسه متاخد. اختار غيره'
+  if (Object.keys(errors).length > 0) return { ok: false, errors }
+  last += 1
+  return { ok: true, number: last }
+}
+
+/** المسودة ممكن تكون ناقصة، فمفيش فحص */
+export async function saveDraft(typed: Typed): Promise<void> {
+  await wait(300)
+  console.log('مسودة عند السيرفر:', typed.name || '(من غير اسم)')
+}
+~~~`,
+          sol: R`**الشكل النهائي.** ابعته فاضي، وبعدها جرّب 5:30:
+
+~~~react 700 App.tsx
+import { useActionState, useEffect, useRef } from 'react'
+import { services, times } from './api'
+import { bookingAction, firstState } from './booking-action'
+import Field from './Field'
+import SubmitButton from './SubmitButton'
+import './App.css'
+
+export default function App() {
+  const [{ typed, errors, message }, submitAction, isPending] = useActionState(bookingAction, firstState)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [errors])
+
+  return (
+    <main className="page">
+      <h1>احجز ميعاد</h1>
+      <form ref={formRef} action={submitAction} className="form">
+        <Field label="الاسم" name="name" error={errors.name}>
+          {(control) => <input {...control} defaultValue={typed.name} autoComplete="name" />}
+        </Field>
+        <Field label="الموبايل" name="phone" error={errors.phone}>
+          {(control) => <input {...control} defaultValue={typed.phone} type="tel" autoComplete="tel" dir="ltr" />}
+        </Field>
+        <Field label="الخدمة" name="service" error={errors.service}>
+          {(control) => (
+            <select {...control} key={typed.service} defaultValue={typed.service}>
+              {services.map((service) => (
+                <option key={service}>{service}</option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="الميعاد" name="time" error={errors.time}>
+          {(control) => (
+            <select {...control} key={typed.time} defaultValue={typed.time}>
+              {times.map((time) => (
+                <option key={time}>{time}</option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="ملحوظة" name="note" error={errors.note}>
+          {(control) => <textarea {...control} rows={2} defaultValue={typed.note} />}
+        </Field>
+        <div className="tools">
+          <SubmitButton name="intent" value="send" className="strong" pendingText="بيحجز…">
+            احجز
+          </SubmitButton>
+          <SubmitButton name="intent" value="draft" pendingText="بيحفظ…">
+            احفظ مسودة
+          </SubmitButton>
+        </div>
+        <p role="status">{isPending ? '' : message}</p>
+      </form>
+    </main>
+  )
+}
+//// booking-action.ts
+import { saveDraft, sendBooking, services, times, type Errors, type Typed } from './api'
+
+export type FormState = { typed: Typed; errors: Errors; message: string }
+
+const empty: Typed = { name: '', phone: '', service: services[0], time: times[0], note: '' }
+export const firstState: FormState = { typed: empty, errors: {}, message: '' }
+
+function read(formData: FormData): Typed {
+  const get = (name: keyof Typed) => String(formData.get(name) ?? '').trim()
+  return { name: get('name'), phone: get('phone'), service: get('service'), time: get('time'), note: get('note') }
+}
+
+export async function bookingAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  const typed = read(formData)
+  try {
+    if (formData.get('intent') === 'draft') {
+      await saveDraft(typed)
+      return { typed, errors: {}, message: 'المسودة اتحفظت. كمّلها وابعتها' }
+    }
+    const reply = await sendBooking(typed)
+    if (!reply.ok) return { typed, errors: reply.errors, message: '' }
+    return { ...firstState, message: 'اتحجز باسم ' + typed.name + '، ورقمك ' + reply.number }
+  } catch {
+    return { typed, errors: {}, message: 'النت قطع. اللي كتبته مكانه، ابعت تاني' }
+  }
+}
+//// Field.tsx
+import { useId, type ReactNode } from 'react'
+
+type Control = { id: string; name: string; 'aria-invalid': boolean; 'aria-describedby': string }
+type FieldProps = { label: string; name: string; error?: string; children: (control: Control) => ReactNode }
+
+export default function Field({ label, name, error, children }: FieldProps) {
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children({ id, name, 'aria-invalid': error !== undefined, 'aria-describedby': id + '-error' })}
+      <span id={id + '-error'}>{error}</span>
+    </div>
+  )
+}
+//// SubmitButton.tsx
+import type { ComponentProps, MouseEvent } from 'react'
+import { useFormStatus } from 'react-dom'
+
+type SubmitButtonProps = Omit<ComponentProps<'button'>, 'type' | 'onClick'> & { pendingText: string }
+
+export default function SubmitButton({ pendingText, children, ...props }: SubmitButtonProps) {
+  const { pending, data } = useFormStatus()
+  const isMine = pending && data.get('intent') === props.value
+
+  function handleClick(e: MouseEvent) {
+    if (pending) e.preventDefault()
+  }
+
+  return (
+    <button {...props} type="submit" aria-disabled={pending} onClick={handleClick}>
+      {isMine ? pendingText : children}
+    </button>
+  )
+}
+//// api.ts helper
+export const services = ['كشف', 'استشارة', 'متابعة']
+export const times = ['5:00', '5:30', '6:00']
+
+export type Typed = { name: string; phone: string; service: string; time: string; note: string }
+export type Errors = Partial<Record<keyof Typed, string>>
+export type Reply = { ok: true; number: number } | { ok: false; errors: Errors }
+
+const taken = ['5:30']
+let last = 40
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** السيرفر بيفحص كل حاجة بنفسه، كأن مفيش صفحة قبله */
+export async function sendBooking(typed: Typed): Promise<Reply> {
+  await wait(600)
+  const errors: Errors = {}
+  if (typed.name.trim().length < 3) errors.name = 'الاسم ٣ حروف على الأقل'
+  if (!/^01\d{9}$/.test(typed.phone)) errors.phone = '11 رقم، وأوله 01'
+  if (!services.includes(typed.service)) errors.service = 'اختار خدمة من القايمة'
+  if (taken.includes(typed.time)) errors.time = 'ميعاد ' + typed.time + ' لسه متاخد. اختار غيره'
+  if (Object.keys(errors).length > 0) return { ok: false, errors }
+  last += 1
+  return { ok: true, number: last }
+}
+
+/** المسودة ممكن تكون ناقصة، فمفيش فحص */
+export async function saveDraft(typed: Typed): Promise<void> {
+  await wait(300)
+  console.log('مسودة عند السيرفر:', typed.name || '(من غير اسم)')
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 10px 14px; background: #faf6ec; }
+.page [role='status'] { min-height: 26px; margin: 10px 0 0; color: #2f6b3a; font-weight: 700; }
+.page [role='alert'] { min-height: 26px; margin: 10px 0 0; color: #b3261e; font-weight: 700; }
+.page [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.form { display: grid; gap: 10px; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 700; }
+.field span { min-height: 22px; font-size: 14px; color: #b3261e; }
+.page textarea { font: inherit; color: inherit; box-sizing: border-box; width: 100%; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; }
+.page .field input, .page .field select { width: 100%; }
+.page [aria-invalid='true'] { border-color: #b3261e; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; }
+~~~
+
+**الاختبارات.** جهّز Vitest زي قسم ١ من درس «Vitest + Testing Library»:
+
+~~~tsx src/App.test.tsx
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, it, vi } from 'vitest'
+import * as api from './api'
+import App from './App'
+
+const send = vi.spyOn(api, 'sendBooking')
+afterEach(() => send.mockClear())
+
+const field = (name: string) => screen.getByLabelText(name)
+
+async function fill(name: string, phone: string, time: string) {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.type(field('الاسم'), name)
+  await user.type(field('الموبايل'), phone)
+  await user.selectOptions(field('الميعاد'), time)
+  return user
+}
+
+it('كل خطأ على خانته، والمؤشر على أول واحدة', async () => {
+  const user = await fill('سل', '0100', '6:00')
+
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  await waitFor(() => expect(field('الاسم')).toHaveAccessibleDescription('الاسم ٣ حروف على الأقل'))
+  expect(field('الموبايل')).toHaveAccessibleDescription('11 رقم، وأوله 01')
+  expect(field('الاسم')).toHaveFocus()
+})
+
+it('السيرفر رفض الميعاد: كل اللي اتكتب مكانه', async () => {
+  const user = await fill('سلمى حسن', '01012345678', '5:30')
+
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  await waitFor(() => expect(field('الميعاد')).toBeInvalid())
+  expect(field('الاسم')).toHaveValue('سلمى حسن')
+  expect(field('الميعاد')).toHaveValue('5:30')
+})
+
+it('نجح: رقم الحجز، والفورم فاضي، وطلب واحد من دوستين', async () => {
+  const user = await fill('سلمى حسن', '01012345678', '6:00')
+
+  await user.dblClick(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(await screen.findByText(/^اتحجز باسم سلمى حسن/)).toBeVisible()
+  expect(field('الاسم')).toHaveValue('')
+  expect(field('الميعاد')).toHaveValue('5:00')
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('المسودة بتتحفظ ناقصة، ومبتتبعتش', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.type(field('الاسم'), 'من')
+
+  await user.click(screen.getByRole('button', { name: 'احفظ مسودة' }))
+
+  expect(await screen.findByText(/^المسودة اتحفظت/)).toBeVisible()
+  expect(field('الاسم')).toHaveValue('من')
+  expect(send).not.toHaveBeenCalled()
+})
+~~~
+
+~~~powershell
+npm test -- --run
+~~~
+
+لازم تشوف [[4 passed]].
+
+**ليه كده:**
+
+- **[[bookingAction]] في ملف لوحده:** دالة عادية بتاخد [[FormData]] وترجّع [[FormState]]. تتقري وتتختبر من غير الصفحة.
+- **[[intent]] على الزرارين، و action واحدة:** المسودة والحجز بيشاركوا نفس الـ state، فرسالة واحدة وأخطاء واحدة. لو كل زرار له [[formAction]] و [[useActionState]] لوحده، هتقرر كل مرة تعرض أنهي.
+- **[[data.get('intent')]] في [[SubmitButton]]:** «بيحفظ…» تظهر على الزرار اللي اتداس بس، والتاني يفضل كلامه.
+- **[[key]] على الـ [[<select>]]:** من غيرها الـ reset بيرجّع «كشف» و 5:00، والإرسال الجاي يبعتهم.
+- **الـ effect على [[errors]]:** كل رد بيعمل object جديد، فالمؤشر بيروح لأول خانة غلط حتى لو نفس الغلطة.
+- **مفيش [[required]]:** الرسايل كلها من مكان واحد، السيرفر. لو عايزها للسرعة، زوّد [[formNoValidate]] على المسودة.
+
+**الغلطات اللي هتقابلك:** [[errors]] من غير [[typed]]: الرسالة صح والفورم فاضي. و [[disabled]] على الزرارين: المؤشر بيضيع، والدوبل كليك مش محتاجها.
+
+**اتجرّب.** ٤ من ٤. وفي Chrome: فاضي طلع خطأين والمؤشر في الاسم، و 5:30 سابت الخمس خانات زي ما هما والمؤشر على الميعاد، والمسودة كمان. وعلى 320 باسم من ٤٠ حرف من غير scroll.` },
+        { lvl: "متوسط", dir: "visit-cost", t: R`حساب الزيارة: الرقم فورًا، والمبلغ من السيرفر`,
+          what: R`٣ خدمات، وكل واحدة بـ + و −. العدد يتغير مع الدوسة، والإجمالي **من السيرفر بس** لأن فيه خصم الصفحة متعرفهوش. السيرفر بيرد كل مرة بسرعة مختلفة، وبيرفض أكتر من ٣. المطلوب: ٣ دوسات سريعة يوصلوا بالترتيب، واللي اترفض يرجع لوحده ومعاه رسالته. من درسي «useActionState» و«useOptimistic».`,
+          done: R`+++ على «تنضيف»: 3 فورًا، وبعد أقل من ثانية 900. وواحدة «أشعة»: 990 مش 1100. والرابعة: بقت 4 لحظة، ورجعت 3. و ٣ اختبارات خضرا.`,
+          ext: R`١٠ دوسات = ١٠ طلبات ورا بعض. ابعت آخر رقم بس لكل خدمة: [[AbortController]] ينفع هنا؟ فكّر في اللي السيرفر حفظه قبل الإلغاء.`,
+          ready: R`السيرفر الوهمي:
+
+~~~ts src/api.ts
+export type Counts = Record<string, number>
+export type Reply = { counts: Counts; total: number; error: string }
+
+export const services = [
+  { id: 'cleaning', name: 'تنضيف' },
+  { id: 'filling', name: 'حشو' },
+  { id: 'xray', name: 'أشعة' },
+]
+
+const prices: Counts = { cleaning: 300, filling: 450, xray: 200 }
+const delays = [500, 250, 100]
+let calls = 0
+let saved: Counts = {}
+
+/** السيرفر: ٣ من كل خدمة بالكتير، وخصم 10% لو الإجمالي 1000 أو أكتر */
+export async function saveCount(id: string, count: number): Promise<Reply> {
+  const ms = delays[calls % delays.length]
+  calls += 1
+  await new Promise((done) => setTimeout(done, ms))
+  const isTooMany = count > 3
+  if (!isTooMany) saved = { ...saved, [id]: count }
+  const sum = Object.entries(saved).reduce((total, [key, n]) => total + prices[key] * n, 0)
+  return { counts: saved, total: sum >= 1000 ? sum * 0.9 : sum, error: isTooMany ? '٣ في الزيارة بالكتير' : '' }
+}
+
+export function resetServer() {
+  saved = {}
+  calls = 0
+}
+~~~`,
+          sol: R`**الشكل النهائي.** زوّد «تنضيف» ٤ مرات بسرعة:
+
+~~~react 460 App.tsx
+import { startTransition, useActionState, useOptimistic } from 'react'
+import { saveCount, services, type Counts } from './api'
+import Stepper from './Stepper'
+import './App.css'
+
+type Change = { id: string; count: number }
+type Visit = { counts: Counts; total: number; errors: Counts }
+
+async function changeAction(visit: Visit, { id, count }: Change): Promise<Visit> {
+  const { counts, total, error } = await saveCount(id, count)
+  return { counts, total, errors: { ...visit.errors, [id]: error ? count : 0 } }
+}
+
+export default function App() {
+  const [visit, sendChange, isPending] = useActionState(changeAction, { counts: {}, total: 0, errors: {} })
+  const [counts, showCount] = useOptimistic(visit.counts, (old, { id, count }: Change) => ({ ...old, [id]: count }))
+
+  function handleChange(change: Change) {
+    startTransition(() => {
+      showCount(change)
+      sendChange(change)
+    })
+  }
+
+  return (
+    <main className="page">
+      <h1>حساب الزيارة</h1>
+      <ul className="list">
+        {services.map(({ id, name }) => (
+          <li key={id}>
+            <strong>{name}</strong>
+            <Stepper label={name} count={counts[id] ?? 0} onChange={(count) => handleChange({ id, count })} />
+            <p role="alert">{visit.errors[id] ? '٣ في الزيارة بالكتير. ' + visit.errors[id] + ' مش هينفع' : ''}</p>
+          </li>
+        ))}
+      </ul>
+      <p role="status">{isPending ? 'بيحسب…' : 'الإجمالي: ' + visit.total + ' جنيه'}</p>
+    </main>
+  )
+}
+//// Stepper.tsx
+type StepperProps = { label: string; count: number; onChange: (count: number) => void }
+
+export default function Stepper({ label, count, onChange }: StepperProps) {
+  return (
+    <div className="stepper">
+      <button
+        type="button"
+        aria-label={'نقّص ' + label}
+        aria-disabled={count === 0}
+        onClick={() => count > 0 && onChange(count - 1)}
+      >
+        −
+      </button>
+      <output aria-label={'عدد ' + label}>{count}</output>
+      <button type="button" aria-label={'زوّد ' + label} onClick={() => onChange(count + 1)}>
+        +
+      </button>
+    </div>
+  )
+}
+//// api.ts helper
+export type Counts = Record<string, number>
+export type Reply = { counts: Counts; total: number; error: string }
+
+export const services = [
+  { id: 'cleaning', name: 'تنضيف' },
+  { id: 'filling', name: 'حشو' },
+  { id: 'xray', name: 'أشعة' },
+]
+
+const prices: Counts = { cleaning: 300, filling: 450, xray: 200 }
+const delays = [500, 250, 100]
+let calls = 0
+let saved: Counts = {}
+
+/** السيرفر: ٣ من كل خدمة بالكتير، وخصم 10% لو الإجمالي 1000 أو أكتر */
+export async function saveCount(id: string, count: number): Promise<Reply> {
+  const ms = delays[calls % delays.length]
+  calls += 1
+  await new Promise((done) => setTimeout(done, ms))
+  const isTooMany = count > 3
+  if (!isTooMany) saved = { ...saved, [id]: count }
+  const sum = Object.entries(saved).reduce((total, [key, n]) => total + prices[key] * n, 0)
+  return { counts: saved, total: sum >= 1000 ? sum * 0.9 : sum, error: isTooMany ? '٣ في الزيارة بالكتير' : '' }
+}
+
+export function resetServer() {
+  saved = {}
+  calls = 0
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 10px 14px; background: #faf6ec; }
+.page [role='status'] { min-height: 26px; margin: 10px 0 0; color: #2f6b3a; font-weight: 700; }
+.page [role='alert'] { min-height: 26px; margin: 10px 0 0; color: #b3261e; font-weight: 700; }
+.page [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.stepper { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 800; }
+.stepper [aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.page .list [role='alert'] { flex-basis: 100%; min-height: 0; margin: 0; }
+~~~
+
+**الاختبارات:**
+
+~~~tsx src/App.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, it } from 'vitest'
+import { resetServer } from './api'
+import App from './App'
+
+beforeEach(resetServer)
+
+const plus = (name: string) => screen.getByRole('button', { name: 'زوّد ' + name })
+const count = (name: string) => screen.getByLabelText('عدد ' + name)
+
+it('الرقم مع الدوسة، والإجمالي من السيرفر بعد آخر رد', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.tripleClick(plus('تنضيف'))
+  expect(count('تنضيف')).toHaveTextContent('3')
+  expect(screen.getByText('بيحسب…')).toBeVisible()
+  await user.click(plus('أشعة'))
+
+  expect(await screen.findByText('الإجمالي: 990 جنيه', {}, { timeout: 3000 })).toBeVisible()
+  expect(count('تنضيف')).toHaveTextContent('3')
+})
+
+it('الرابعة اترفضت: الرقم رجع 3، والرسالة تحت الخدمة', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  for (let i = 0; i < 4; i++) await user.click(plus('حشو'))
+  expect(count('حشو')).toHaveTextContent('4')
+
+  expect(await screen.findByText('الإجمالي: 1215 جنيه', {}, { timeout: 3000 })).toBeVisible()
+  expect(count('حشو')).toHaveTextContent('3')
+  expect(screen.getByText(/^٣ في الزيارة بالكتير/)).toBeVisible()
+})
+
+it('من 0 مينفعش تنقّص', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('button', { name: 'نقّص أشعة' }))
+
+  expect(count('أشعة')).toHaveTextContent('0')
+  expect(screen.getByText('الإجمالي: 0 جنيه')).toBeVisible()
+})
+~~~
+
+لازم تشوف [[3 passed]].
+
+**ليه كده:**
+
+- **الطابور من [[useActionState]]:** الطلب التاني بيبدأ بعد رد الأول، فالسيرفر عمره ما يستلم 3 قبل 2. ولو رد 2 اتأخر، مش هيكتب فوق 3.
+- **[[showCount]] و [[sendChange]] في نفس اللفّة:** الأولى للشاشة، والتانية للطابور.
+- **الـ reducer في [[useOptimistic]]:** خدمتين بيتغيروا ورا بعض، وكل تعديل بيتحط فوق آخر حقيقي.
+- **الإجمالي مش متفائل:** لو حسبناه هنا كنا هنقول 1100، والسيرفر عنده خصم. «بيحسب…» أصدق.
+- **[[errors]] لكل خدمة:** نجاح «أشعة» ميمسحش رسالة «تنضيف».
+- **[[aria-disabled]] على −:** الزرار وصل 0 والمؤشر لسه عليه.
+
+**الغلطات اللي هتقابلك:** [[useTransition]] لكل دوسة من غير طابور: الردود بتتلخبط. وتبعت «زوّد واحد» بدل الرقم: طلب اتكرر = عدد غلط.
+
+**اتجرّب.** ٣ من ٣. وفي Chrome: ٣ دوسات، والعدد 3 فورًا، والإجمالي 900 بعد 0.9 ثانية. والرابعة رجعت 3 بالرسالة، و− شالت الرسالة.` },
+        { lvl: "فكرة", dir: "offline-notes", t: R`ملاحظات بتستنى النت`,
+          what: R`الدكتور في أوضة النت فيها بيقطع. الملحوظة تظهر فورًا «مستنية»، وتتبعت لما النت يرجع، بالترتيب. المطلوب الصعب: السيرفر ساعات بيحفظ والرد بيضيع، فالمحاولة التانية متعملش ملحوظة مكررة. قبل ما تكتب، جاوب: ليه [[useOptimistic]] مش الأداة هنا؟`,
+          done: R`اقفل «النت شغال»، وضيف ٣. افتحه: اتحفظوا واحدة واحدة بالترتيب، وعند السيرفر ٣ مش ٤.`,
+          ext: R`القايمة تعيش بعد refresh: [[localStorage]] للمستني بس. ولو الصفحة اتفتحت في تابين، مين يبعت؟`,
+          ready: R`الشبكة الوهمية:
+
+~~~ts src/network.ts
+export const network = { isUp: true }
+export const saved = new Map<string, string>()
+
+let calls = 0
+
+/** سيرفر وهمي. كل تالت طلب بيتحفظ، والرد بتاعه بيضيع في السكة */
+export async function saveNote(key: string, text: string): Promise<void> {
+  await new Promise((done) => setTimeout(done, 500))
+  if (!network.isUp) throw new Error('مفيش نت')
+  calls += 1
+  saved.set(key, text)
+  if (calls % 3 === 0) throw new Error('الرد ضاع')
+}
+
+/** زرار التجربة بيقفل الشبكة ويفتحها، ويطلّع نفس حدث المتصفح */
+export function setNetwork(isUp: boolean) {
+  network.isUp = isUp
+  window.dispatchEvent(new Event(isUp ? 'online' : 'offline'))
+}
+~~~`,
+          sol: R`**الشكل النهائي.** اقفل النت، وضيف كذا واحدة، وافتحه:
+
+~~~react 440 App.tsx
+import { useState, type SubmitEvent } from 'react'
+import { setNetwork } from './network'
+import { useOutbox } from './useOutbox'
+import './App.css'
+
+export default function App() {
+  const { notes, isSending, add, retry } = useOutbox()
+  const [isUp, setIsUp] = useState(true)
+  const waiting = notes.filter((note) => !note.isSent).length
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const text = String(new FormData(form).get('text')).trim()
+    if (!text) return
+    add(text)
+    form.reset()
+  }
+
+  function handleNetwork(next: boolean) {
+    setIsUp(next)
+    setNetwork(next)
+  }
+
+  return (
+    <main className="page">
+      <h1>ملاحظات الزيارة</h1>
+      <label className="net">
+        <input type="checkbox" checked={isUp} onChange={(e) => handleNetwork(e.target.checked)} /> النت شغال
+      </label>
+      <form className="tools" onSubmit={handleSubmit}>
+        <input name="text" aria-label="ملحوظة جديدة" autoComplete="off" />
+        <button className="strong">ضيف</button>
+      </form>
+      <p role="status">
+        {waiting === 0
+          ? 'كله عند السيرفر'
+          : waiting + ' مستنية ' + (isSending ? '(بتتبعت…)' : '(هتتبعت لما النت يرجع)')}
+      </p>
+      {waiting > 0 && !isSending && isUp && (
+        <button type="button" onClick={retry}>
+          حاول دلوقتي
+        </button>
+      )}
+      <ul className="list">
+        {notes.map((note) => (
+          <li key={note.key}>
+            <span>{note.text}</span> <small>{note.isSent ? 'اتحفظت' : 'مستنية'}</small>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// useOutbox.ts
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { saveNote } from './network'
+
+export type Note = { key: string; text: string; isSent: boolean }
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+export function useOutbox() {
+  const [notes, setNotes] = useState<Note[]>([])
+  const [isSending, setIsSending] = useState(false)
+  const waitingRef = useRef<Note[]>([])
+  const isBusyRef = useRef(false)
+
+  async function flush() {
+    if (isBusyRef.current) return
+    isBusyRef.current = true
+    setIsSending(true)
+    let failures = 0
+    while (waitingRef.current.length > 0 && failures < 2) {
+      const note = waitingRef.current[0]
+      try {
+        await saveNote(note.key, note.text)
+        waitingRef.current = waitingRef.current.slice(1)
+        setNotes((list) => list.map((n) => (n.key === note.key ? { ...n, isSent: true } : n)))
+        failures = 0
+      } catch {
+        failures += 1
+        await wait(300)
+      }
+    }
+    isBusyRef.current = false
+    setIsSending(false)
+  }
+
+  const onOnline = useEffectEvent(() => void flush())
+
+  useEffect(() => {
+    const handleOnline = () => onOnline()
+    window.addEventListener('online', handleOnline)
+    return () => window.removeEventListener('online', handleOnline)
+  }, [])
+
+  function add(text: string) {
+    const note: Note = { key: 'note-' + (notes.length + 1), text, isSent: false }
+    waitingRef.current = [...waitingRef.current, note]
+    setNotes((list) => [...list, note])
+    void flush()
+  }
+
+  return { notes, isSending, add, retry: () => void flush() }
+}
+//// network.ts helper
+export const network = { isUp: true }
+export const saved = new Map<string, string>()
+
+let calls = 0
+
+/** سيرفر وهمي. كل تالت طلب بيتحفظ، والرد بتاعه بيضيع في السكة */
+export async function saveNote(key: string, text: string): Promise<void> {
+  await new Promise((done) => setTimeout(done, 500))
+  if (!network.isUp) throw new Error('مفيش نت')
+  calls += 1
+  saved.set(key, text)
+  if (calls % 3 === 0) throw new Error('الرد ضاع')
+}
+
+/** زرار التجربة بيقفل الشبكة ويفتحها، ويطلّع نفس حدث المتصفح */
+export function setNetwork(isUp: boolean) {
+  network.isUp = isUp
+  window.dispatchEvent(new Event(isUp ? 'online' : 'offline'))
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 10px 14px; background: #faf6ec; }
+.page [role='status'] { min-height: 26px; margin: 10px 0 0; color: #2f6b3a; font-weight: 700; }
+.page [role='alert'] { min-height: 26px; margin: 10px 0 0; color: #b3261e; font-weight: 700; }
+.page [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.tools input { flex: 1 1 200px; min-width: 0; }
+.net { display: inline-flex; gap: 8px; align-items: center; }
+.list { margin-top: 10px; }
+.list small { margin-inline-start: auto; font-weight: 700; }
+~~~
+
+**ليه مش [[useOptimistic]]؟** القيمة المتفائلة عمرها عمر الـ action. هنا الانتظار ممكن يبقى ساعة، والمستني لازم يبقى حقيقي: state، ومنها لـ [[localStorage]].
+
+**ليه كده:**
+
+- **[[key]] من عندنا، وبيتبعت مع الملحوظة:** الرد ضاع؟ المحاولة التانية بنفس الـ [[key]]، والسيرفر بيكتب فوق نفس السطر. ده اسمه idempotency key.
+- **[[waitingRef]] هو الطابور:** الـ [[while]] شغالة وقت طويل، ومحتاجة تشوف اللي اتضاف وهي ماشية. الـ state عندها متجمّدة.
+- **[[isBusyRef]]:** «online» ممكن يوصل وإحنا بنبعت. من غيرها طابورين بيبعتوا نفس الملحوظة.
+- **[[setNotes]] بعد [[await]] من غير لفّة، بقصد:** مفيش transition هنا، وعايزين كل ملحوظة تتحول لـ«اتحفظت» لوحدها.
+- **محاولتين وبس:** النت ممكن يبان شغال وهو لأ. بعدها زرار «حاول دلوقتي».
+
+**الغلطات اللي هتقابلك:** تعتمد على [[navigator.onLine]] لوحدها: [[true]] معناها فيه شبكة، مش إن السيرفر بيرد. و [[Promise.all]] على المستني: الترتيب ضاع.
+
+**اتجرّب** في Chrome: ٣ ملاحظات والنت مقفول، ولما اتفتح اتحفظوا بالترتيب. الطلب التالت حفظ ورده ضاع، فاتبعت تاني بنفس الـ [[key]]، والسيرفر عنده نسخة واحدة.` }
+      ],
       items: [
         {
           cmd: "useTransition و useDeferredValue",
