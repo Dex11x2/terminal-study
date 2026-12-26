@@ -5288,6 +5288,1538 @@ export default function App() {
             { t: "MDN: contenteditable", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable" },
             { t: "W3C: Dragging Movements (WCAG 2.5.7)", url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements" }
           ]
+        },
+        {
+          cmd: "img",
+          title: "الصور في React: التحميل والخطأ والأولوية",
+          learn: R`تعمل صورة ليها بديل لو وقعت، من غير ما تقع في لفّة طلبات، وتحجز مكانها قبل ما توصل، وتأجّل الصور اللي تحت.`,
+          out: R`صورة دكتور بتقلب لحرف من اسمه لو اللينك بايظ، والصفحة ثابتة وهي بتحمّل.`,
+          pre: [{ to: "react/events", why: R`[[onError]] زي أي حدث` }, { to: "react/useState", why: R`نفتكر إن الصورة وقعت` }, { to: "css/img", why: R`مقاس الصورة و [[object-fit]]` }],
+          desc: R`الصورة بتيجي بعد الصفحة، وساعات مبتجيش. المتصفح بيبلّغك بحدثين: [[onLoad]] وصلت، و [[onError]] وقعت. وعليك كام prop يخلّوا اللي تحت ميعطّلش اللي فوق.`,
+          example: R`import { useState } from 'react'
+
+export default function Avatar({ name = 'سلمى', src = '/photos/salma.jpg' }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (!src || failedSrc === src) {
+    return <span className="letter">{name[0]}</span>
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      width={48}
+      height={48}
+      loading="lazy"
+      onError={() => setFailedSrc(src)}
+    />
+  )
+}`,
+          try: R`اللينك هنا مش موجود، فهيظهر حرف «س». غيّر [[loading]] لـ [["eager"]]، وبعدها امسح سطر [[onError]]. توقّع: هتشوف إيه في كل مرة؟ وإيه اللي مكتوب مكان الصورة؟`,
+          flag: "script",
+          deep: {
+            why: R`صور المستخدمين بتقع: اتمسحت، أو اللينك خلصت مدته. ومربع مكسور جنب اسم الدكتور شكله موقع بايظ.`,
+            how: R`React بتحط الـ props على عنصر [[<img>]]، والمتصفح هو اللي بيحمّل. لو فشل بيبعت [[error]]، وانت بتسجّل **اللينك** اللي وقع في الـ state، فالـ render اللي بعده يرسم البديل.`,
+            when: R`أي صورة لينكها جاي من بيانات. صورة ثابتة في المشروع ([[import logo]]) مبتقعش، بس [[width]] و [[height]] محتاجاهم برضه.`,
+            mistakes: R`البديل لينك كمان، ومتغيّر في الـ DOM: لفّة (قسم ١). state بـ [[true]] من غير ما تقول لأنهي لينك (قسم ١). من غير [[width]] و [[height]] (قسم ٢). [[lazy]] على أول صورة (قسم ٣). [[src=""]] (قسم ٤).`
+          },
+          teach: R`## المشكلة: لينك واحد وقع
+
+صورة كريم اتمسحت من السيرفر (هنا اللينك بايظ من الأول، عشان يقع عندك من غير نت):
+
+~~~react 150 صورة سليمة وصورة وقعت App.jsx
+const green = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><circle cx="40" cy="40" r="40" fill="teal"/></svg>'
+)
+
+export default function App() {
+  return (
+    <main>
+      <img src={green} alt="د. سلمى" onLoad={() => console.log('وصلت')} />
+      <img src="data:image/png,broken" alt="د. كريم" onError={() => console.log('وقعت')} />
+    </main>
+  )
+}
+~~~
+
+مربع مكسور جنبه الـ [[alt]]. الـ [[alt]] هو أول بديل، وقارئ الشاشة بيقراه في كل الأحوال. صورة للزينة بس؟ [[alt=""]].
+
+---
+
+## ١. بديل مبيلفّش: [[onError]] و state
+
+الكود ده هتلاقيه في كل حتة:
+
+~~~jsx
+<img src={photo} alt={name} onError={e => { e.currentTarget.src = '/photos/default.png' }} />
+~~~
+
+طب لو [[default.png]] وقعت هي كمان؟ [[onError]] تاني، فـ [[src]] تاني، فـ [[onError]]… قسناها: **٦٥ طلب في ثانيتين**، ومبتقفش. ده غير إن React مش عارفة إنك غيّرت [[src]].
+
+خلّي الـ state تقول، والبديل ميبقاش طلب أصلًا:
+
+~~~react 230 بدّل بين الدكاترة App.jsx
+import { useState } from 'react'
+
+const green = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><circle cx="40" cy="40" r="40" fill="teal"/></svg>'
+)
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (!src || failedSrc === src) {
+    return (
+      <span style={{ display: 'inline-grid', placeItems: 'center', width: 80, height: 80, background: '#cfe8e2', color: '#17323a' }}>
+        {name[0]}
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={80} height={80} onError={() => setFailedSrc(src)} />
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState({ name: 'كريم', src: 'data:image/png,broken' })
+
+  return (
+    <main>
+      <Avatar name={doctor.name} src={doctor.src} />
+      <p>{doctor.name}</p>
+      <button onClick={() => setDoctor({ name: 'سلمى', src: green })}>سلمى</button>{' '}
+      <button onClick={() => setDoctor({ name: 'كريم', src: 'data:image/png,broken' })}>كريم</button>{' '}
+      <button onClick={() => setDoctor({ name: 'منى', src: null })}>منى</button>
+    </main>
+  )
+}
+~~~
+
+- **بنسجّل اللينك، مش [[true]].** لو كتبت [[setFailed(true)]] هتبدّل من كريم لسلمى وتشوف حرف مكان صورتها السليمة: نفس الـ component، ونفس الـ state (درس «key»).
+- [[!src]]: منى ملهاش صورة خالص، فمفيش طلب.
+- البديل حرف وخلفية: مفيش حاجة تقع.
+- لازم البديل صورة؟ حطها في المشروع بـ [[import]]، ونفس الشرط بيحميك: [[src]] وقع مرة، والبديل ملوش [[onError]].
+
+---
+
+## ٢. الصفحة بتنط: [[width]] و [[height]]
+
+الصورة لسه جاية، والمتصفح مش عارف طولها، فبيسيبلها **صفر**. حمّل، وبص على زرار «احجز»:
+
+~~~react 260 حمّل، وشوف الزرار App.jsx
+import { useState } from 'react'
+
+const clinic = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" fill="teal"/></svg>'
+)
+
+export default function App() {
+  const [src, setSrc] = useState(null)
+  const [sized, setSized] = useState(false)
+  const size = sized ? { width: 200, height: 120 } : {}
+
+  return (
+    <main>
+      <label>
+        <input type="checkbox" checked={sized} onChange={e => setSized(e.target.checked)} /> بالمقاس
+      </label>{' '}
+      <button onClick={() => { setSrc(null); setTimeout(() => setSrc(clinic), 700) }}>حمّل</button>
+      <div><img src={src} alt="" {...size} /></div>
+      <button>احجز</button>
+    </main>
+  )
+}
+~~~
+
+في صفحة حقيقية بصورة ٤٠٠ × ٣٠٠، الزرار نزل **٢٨٦ بيكسل** لما الصورة وصلت. اللي كان رايح يدوس عليه داس على حاجة تانية. وبالمقاس: صفر. الأرقام من غير [[px]].
+
+والصورة بعرض الشاشة؟ سيب الـ [[width]] و [[height]] الأصليين، وزوّد في الـ CSS [[width: 100%; height: auto]]. المتصفح بياخد منهم **النسبة** ويحجز صح (جرّبناها: الزرار متحركش). الاسم الرسمي للنطة layout shift، ودرس «CLS» في كورس CSS بيقيسها.
+
+---
+
+## ٣. ستين صورة في صفحة: [[loading]] و [[fetchPriority]]
+
+(القسم ده محتاج صور على سيرفر، فالمربع اللي هنا مينفعوش. الأرقام من تشغيلنا، والخطوات تحت.)
+
+| صفحة بـ ٦٠ صورة | طلبات أول ما فتحت |
+|---|---|
+| من غير حاجة | 60 |
+| [[loading="lazy"]] | 6 |
+
+ومع الـ scroll الباقي بييجي قبل ما توصله. والمتصفح هو اللي بيقرر «قبل» دي قد إيه، حسب سرعة النت.
+
+- **[[lazy]] على اللي تحت بس.** أول صورة في الصفحة من غيرها، لأن المتصفح بيستنى يعرف مكانها قبل ما يطلبها.
+- **[[fetchPriority="high"]]** للصورة الكبيرة اللي فوق، واحدة بس. الصور بتبدأ بأولوية Low عندنا في الـ Network، ودي بدأت High. لو ادّيتها لكله، مفيش حد أهم من حد.
+
+**جرّبها:** في [[react-lab]] حط صورة في [[public/photos]]، وارسمها ٦٠ مرة بـ [[?n=]] مختلفة ([[src={'/photos/a.jpg?n=' + i}]]) وبـ [[width]] و [[height]]. افتح DevTools، تاب Network، وفلتر Img. حمّل بـ [[lazy]] ومن غيرها، وعدّ. وكليك يمين على العناوين وزوّد عمود Priority.
+
+---
+
+## ٤. اللينك لسه مجاش: [[src=""]] و children
+
+~~~text src=""
+An empty string ("") was passed to the src attribute. This may cause the browser to download
+the whole page again over the network. To fix this, either do not render the element at all or
+pass null to src instead of an empty string.
+~~~
+
+البيانات لسه بتحمّل و [[photo]] بـ [['']]؟ متبدأهاش بنص فاضي، ابدأها بـ [[null]]، أو مترسمش الـ [[<img>]]. React بتشيل الـ attribute كده كده، بس الخانة لسه من غير صورة ومن غير [[onError]].
+
+و [[<img>]] ملهاش محتوى. لو كتبت جواها حاجة، الصفحة كلها بتقع:
+
+~~~text الـ error
+img is a void element tag and must neither have $__btchildren$__bt nor use $__btdangerouslySetInnerHTML$__bt.
+~~~
+
+الكلام اللي عايزه فوق الصورة بييجي جنبها، في أب واحد (درس «position: absolute» في CSS).
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| بديل لو وقعت | [[onError]] بتسجّل اللينك في state، والبديل مش طلب |
+| الصفحة متنطش | [[width]] و [[height]] دايمًا |
+| الصور اللي تحت | [[loading="lazy"]] |
+| أهم صورة | [[fetchPriority="high"]]، ومن غير [[lazy]] |
+| اللينك لسه مجاش | [[null]]، مش [['']] |
+
+---
+
+## للرجوع: كل props الـ [[<img>]]
+
+| الـ prop | بتعمل إيه |
+|---|---|
+| [[src]] و [[alt]] | اللينك، والوصف |
+| [[width]] و [[height]] | رقم. بيحجزوا المكان |
+| [[loading]] | [["eager"]] (الافتراضي) أو [["lazy"]] |
+| [[fetchPriority]] | [["auto"]] و [["high"]] و [["low"]]. الـ P كابيتال |
+| [[decoding]] | [["async"]]: ارسم الباقي ومتستناش فك الصورة. تلميح، والمتصفح بيقرر |
+| [[srcSet]] و [[sizes]] | تحت |
+| [[crossOrigin]] و [[referrerPolicy]] و [[useMap]] | صورة هتتقري في [[<canvas>]]، وإيه اللي يتبعت عنك، وخريطة لينكات. نادرين |
+
+### [[onLoad]] و [[onError]]
+
+بييجوا مع [[<img>]] و [[<iframe>]] و [[<script>]] و [[<link>]]. مفيهمش سبب الوقوع: 404 ولا نت فصل، نفس الحدث. في [[onLoad]]: [[e.currentTarget.naturalWidth]] مقاس الصورة الأصلي. وفي React بيطلعوا للأب، فـ [[onLoad]] على [[<div>]] سمعت الصورة اللي جواه. و [[<video>]] ليه أحداثه: [[onLoadedData]] و [[onCanPlay]].
+
+### [[srcSet]] و [[sizes]]: المتصفح يختار الحجم
+
+~~~jsx
+<img
+  src="/photos/clinic-400.jpg"
+  srcSet="/photos/clinic-400.jpg 400w, /photos/clinic-800.jpg 800w, /photos/clinic-1600.jpg 1600w"
+  sizes="(max-width: 600px) 100vw, 400px"
+  width={400} height={300} alt="العيادة"
+/>
+~~~
+
+| الشاشة | نزّل | من غير [[sizes]] |
+|---|---|---|
+| عرضها 800، عادية | 400 | 800 |
+| عرضها 800، بكسلاتها دبل | 800 | 1600 |
+| موبايل 390، دبل | 800 | 800 |
+
+من غير [[sizes]] المتصفح بيفترض إن الصورة بعرض الشاشة كلها.
+
+### على السيرفر، ومع View Transition
+
+لو الصفحة بتترسم على السيرفر، React بتزوّد [[<link rel="preload" as="image">]] لأي [[<img>]]، إلا اللي عليها [[loading="lazy"]] أو [[fetchPriority="low"]] (شغّلناها بـ [[renderToString]]: صورة واحدة من تلاتة أخدت preload). ومع [[<ViewTransition>]] بتستنى الصورة لحد ٥٠٠ ملّي ثانية قبل الحركة، و [[loading="lazy"]] أو وجود [[onLoad]] بيلغوا الانتظار (الجزء ده من الوثائق).`,
+          lines: [
+            R`محتاجين نفتكر أنهي لينك وقع.`,
+            R`كل واحد باسمه وصورته. القيم دي للتجربة.`,
+            R`اللينك اللي وقع، أو [[null]].`,
+            R`مفيش لينك، أو هو نفسه اللي وقع قبل كده.`,
+            R`أول حرف من الاسم. مش طلب، فمش هيقع.`,
+            R`قفلة الشرط، ومن بعده الصورة.`,
+            R`اللينك تمام لحد دلوقتي، ارسم الصورة.`,
+            R`بداية الـ [[<img>]].`,
+            R`لو اتغيّر، المتصفح بيحمّل الجديد.`,
+            R`بيتقري لو الصورة مظهرتش.`,
+            R`رقم، من غير [[px]].`,
+            R`مع العرض بيحجز المكان.`,
+            R`متحمّلش غير لما تقرّب.`,
+            R`وقعت؟ سجّل أنهي لينك، وارسم من جديد.`,
+            R`قفلة [[<img>]] في نفسها.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة الـ component كله.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** (أ) إيه اللي هيتطبع أول ما الصفحة تفتح؟ (ب) دوس «عدّاد» تلات مرات: كام مرة [[load]] تاني؟ (ج) دوس «بدّل»: إيه اللي هيتطبع؟ شغّله في [[react-lab]]. (من قسم ١ و «[[onLoad]] و [[onError]]»)
+
+~~~jsx src/App.jsx
+import { useState } from 'react'
+
+const square = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="' + color + '"/></svg>'
+)
+
+export default function App() {
+  const [n, setN] = useState(0)
+  const [color, setColor] = useState('teal')
+
+  return (
+    <div onLoad={() => console.log('div')}>
+      <img src={square(color)} alt="" onLoad={() => console.log('img')} />
+      <button onClick={() => setN(n + 1)}>عدّاد {n}</button>
+      <button onClick={() => setColor('orange')}>بدّل</button>
+    </div>
+  )
+}
+~~~`,
+              done: R`كتبت التلات إجابات قبل ما تشغّل، وعرفت سبب أي واحدة طلعت غير اللي توقعته.`,
+              sol: R`~~~text الـ Console (من غير StrictMode)
+(أ) img
+    div
+(ب) ولا مرة
+(ج) img
+    div
+~~~
+
+- [[load]] بييجي لما **اللينك** يتحمّل، مش مع كل render. الـ render رجّع نفس [[src]]، فالعنصر محدش لمسه.
+- وفي React بيطلع للأب، فـ [[div]] سمعت. في الـ DOM العادي مبيطلعش.
+- **الغلطة الشائعة:** تحط «الصورة وصلت» في state، وتفتكر إنها هترجع «بتحمّل» لوحدها مع اللينك الجديد. الحدث بيقول وصلت بس. «بدأت» دي عليك.` },
+            { lvl: "تطبيق", t: R`**معرض العيادة.** الصور كلها [[lazy]] ومن غير مقاس ولا وصف. ظبّطها: كل صورة 80 في 80، والأولى أهم واحدة. (من قسم ٢ و ٣)`,
+              done: R`كل الصور ليها [[width]] و [[height]] و [[alt]] (والرابعة زينة: [[alt=""]]). والأولى بتتحمّل على طول بأولوية عالية، والباقي [[lazy]].`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map(photo => <img key={photo.id} src={photo.src} loading="lazy" />)}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كل صورة حاجزة مكانها: 80 في 80`, run: R`return $$('img').length === 4 && $$('img').every(i => i.getAttribute('width') === '80' && i.getAttribute('height') === '80')` },
+                  { say: R`الأولى على طول، والباقي [[lazy]]`, run: R`const l = $$('img').map(i => i.loading); return l[0] !== 'lazy' && l.slice(1).every(x => x === 'lazy')` },
+                  { say: R`الأولى بس أولويتها عالية`, run: R`const f = $$('img').map(i => i.fetchPriority); return f[0] === 'high' && f.slice(1).every(x => x !== 'high')` },
+                  { say: R`الوصف: تلاتة بكلامهم، والرابعة [[alt=""]]`, run: R`const a = $$('img').map(i => i.getAttribute('alt')); return a[0] === 'واجهة العيادة' && a[1] === 'أوضة الانتظار' && a[2] === 'أوضة الكشف' && a[3] === ''` }
+                ],
+                bad: [
+                  { why: "[[high]] لكله", code: R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          height={80}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchPriority="high"
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "الأولى لسه [[lazy]]", code: R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          height={80}
+          loading="lazy"
+          fetchPriority={i === 0 ? 'high' : undefined}
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "الزينة من غير [[alt]] خالص: قارئ الشاشة بيقرا اللينك", code: R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text || undefined}
+          width={80}
+          height={80}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchPriority={i === 0 ? 'high' : undefined}
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "العرض بس", code: R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchPriority={i === 0 ? 'high' : undefined}
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "[[fetchpriority]] صغيرة، بـ [[high]] على كله", code: R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          height={80}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority="high"
+        />
+      ))}
+    </main>
+  )
+}` }
+                ],
+                also: [R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          height={80}
+          loading={i === 0 ? undefined : 'lazy'}
+          fetchPriority={i === 0 ? 'high' : 'low'}
+        />
+      ))}
+    </main>
+  )
+}`,
+                  R`const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map(photo => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          height={80}
+          loading={photo === photos[0] ? 'eager' : 'lazy'}
+          fetchPriority={photo === photos[0] ? 'high' : 'auto'}
+        />
+      ))}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [
+  { id: 1, src: pic('teal'), text: 'واجهة العيادة' },
+  { id: 2, src: pic('orange'), text: 'أوضة الانتظار' },
+  { id: 3, src: pic('purple'), text: 'أوضة الكشف' },
+  { id: 4, src: pic('gray'), text: '' },
+]
+
+export default function App() {
+  return (
+    <main>
+      {photos.map((photo, i) => (
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.text}
+          width={80}
+          height={80}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchPriority={i === 0 ? 'high' : undefined}
+        />
+      ))}
+    </main>
+  )
+}
+~~~
+
+- [[undefined]] معناها «متحطش الـ attribute»، فالمتصفح بيرجع لـ [[auto]].
+- المقاس بيمنع النطة، و [[loading]] بيمنع الطلب، و [[fetchPriority]] بترتّب اللي اتطلب. تلات مشاكل مختلفة.
+- **الغلطة الشائعة:** [[lazy]] على كله عشان «أسرع». الأولى باينة على طول، فالتأجيل بيأخّرها هي.` },
+            { lvl: "تطبيق", t: R`**«بتحمّل…» مبتختفيش.** خلّي الكلمة تظهر لحد ما الصورة توصل، ولو وقعت يتكتب «الصورة مش موجودة». وبدّل بين الدكاترة: كل واحد يبدأ من الأول. (من قسم ١)`,
+              done: R`سلمى: الصورة ظهرت والكلمة راحت. كريم: «بتحمّل…» لحظة، وبعدها صورته. منى: «الصورة مش موجودة»، ومفيش مربع مكسور باين. ورجوع لسلمى سليم.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  return (
+    <figure>
+      <img src={src} alt={name} width={80} height={80} />
+      <figcaption>بتحمّل…</figcaption>
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الصورة وصلت: باينة، ومن غير «بتحمّل»`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; return await until(() => cap() === '' && seen(), 3000)` },
+                  { say: R`التبديل بيبدأ بـ «بتحمّل…»، وبعدها الصورة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; await until(() => cap() === '', 3000); let a = false; const mo = new MutationObserver(() => { if ($('img') && $('img').alt === 'كريم' && cap().includes('بتحمّل')) a = true }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); btn(1).click(); await until(() => a, 1500); mo.disconnect(); return a && await until(() => cap() === '' && seen(), 3000)` },
+                  { say: R`اللينك البايظ: «الصورة مش موجودة»، والمربع المكسور مش باين`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; btn(2).click(); return await until(() => cap().includes('مش موجودة') && !cap().includes('بتحمّل') && (!$('img') || !seen()), 3000)` },
+                  { say: R`بعد البايظ، سلمى بترجع سليمة`, run: R`const cap = () => $('figcaption') ? text('figcaption') : '', btn = i => $$('button')[i], seen = () => +getComputedStyle($('img')).opacity > 0 && $('img').offsetParent !== null; btn(2).click(); await until(() => cap().includes('مش موجودة'), 3000); btn(0).click(); return await until(() => cap() === '' && seen(), 3000)` }
+                ],
+                bad: [
+                  { why: "من غير [[key]]: بعد منى، سلمى بتبدأ بـ «مش موجودة»، وكريم من غير «بتحمّل»", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        style={{ opacity: status === 'done' ? 1 : 0 }}
+        onLoad={() => setStatus('done')}
+        onError={() => setStatus('failed')}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}` },
+                  { why: "الـ [[<img>]] مبتترسمش غير لما توصل، فعمرها ما بتوصل", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      {status === 'done' && <img src={src} alt={name} onLoad={() => setStatus('done')} onError={() => setStatus('failed')} />}
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo key={doctors[i].src} src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}` },
+                  { why: "[[display: none]] مع [[lazy]]: المتصفح مبيطلبهاش أصلًا", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        loading="lazy" style={{ display: status === 'done' ? 'block' : 'none' }}
+        onLoad={() => setStatus('done')}
+        onError={() => setStatus('failed')}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo key={doctors[i].src} src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}` },
+                  { why: "نسي الوقوع: «بتحمّل…» للأبد", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        style={{ opacity: status === 'done' ? 1 : 0 }}
+        onLoad={() => setStatus('done')}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo key={doctors[i].src} src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}` },
+                  { why: "المربع المكسور لسه باين", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        style={{ opacity: status === 'loading' ? 0 : 1 }}
+        onLoad={() => setStatus('done')}
+        onError={() => setStatus('failed')}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo key={doctors[i].src} src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [result, setResult] = useState({ src: null, status: 'loading' })
+  const status = result.src === src ? result.status : 'loading'
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        style={{ opacity: status === 'done' ? 1 : 0 }}
+        onLoad={() => setResult({ src, status: 'done' })}
+        onError={() => setResult({ src, status: 'failed' })}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        style={{ visibility: status === 'done' ? 'visible' : 'hidden', opacity: status === 'done' ? 1 : 0 }}
+        onLoad={() => setStatus('done')}
+        onError={() => setStatus('failed')}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo key={i} src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: pic('orange') },
+  { name: 'منى', src: 'data:image/png,broken' },
+]
+
+function Photo({ src, name }) {
+  const [status, setStatus] = useState('loading')
+
+  return (
+    <figure>
+      <img
+        src={src}
+        alt={name}
+        width={80}
+        height={80}
+        style={{ opacity: status === 'done' ? 1 : 0 }}
+        onLoad={() => setStatus('done')}
+        onError={() => setStatus('failed')}
+      />
+      {status === 'loading' && <figcaption>بتحمّل…</figcaption>}
+      {status === 'failed' && <figcaption>الصورة مش موجودة</figcaption>}
+    </figure>
+  )
+}
+
+export default function App() {
+  const [i, setI] = useState(0)
+
+  return (
+    <main>
+      <Photo key={doctors[i].src} src={doctors[i].src} name={doctors[i].name} />
+      {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+    </main>
+  )
+}
+~~~
+
+- الـ [[<img>]] موجودة من الأول وشفافة. لازم تبقى في الصفحة عشان المتصفح يطلبها.
+- [[key]] باللينك: دكتور جديد يعني Photo جديدة، والـ state بتبدأ من «loading».
+- **الغلطة الشائعة:** [[{done && <img />}]]. مستنيها توصل عشان ترسمها، وهي مش هتوصل غير لما تترسم.
+- و [[display: none]] مع [[loading="lazy"]] نفس الفخ: مش باينة، يعني مش قريبة من الشاشة.` },
+            { lvl: "تطبيق", t: R`**العدّاد اللي بينسى.** أربع صور أشعة، واللي فوق بيعدّ اللي وصل. ساعات بيقف على ١ أو ٢ والصور كلها قدامك، واللي وقعت مش محسوبة. (من قسم ١)`,
+              done: R`«وصلت 3، ووقعت 1، من 4»، كل مرة تحمّل فيها الصفحة.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setDone(done + 1)}
+        />
+      ))}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`3 وصلوا و 1 وقعت`, run: R`const nums = () => (text('[role=status]').match(/\d+/g) || []).map(Number), idle = async () => { await until(() => nums()[0] + nums()[1] >= 4, 3000).catch(() => {}); await wait(30) }; await idle(); return nums().join() === '3,1,4'` },
+                  { say: R`صورتين وصلوا في نفس اللحظة: الاتنين اتحسبوا`, run: R`const nums = () => (text('[role=status]').match(/\d+/g) || []).map(Number), idle = async () => { await until(() => nums()[0] + nums()[1] >= 4, 3000).catch(() => {}); await wait(30) }; await idle(); const [d] = nums(), g = $$('img').filter(i => i.naturalWidth); g[0].dispatchEvent(new Event('load')); g[1].dispatchEvent(new Event('load')); await wait(40); return nums()[0] === d + 2` },
+                  { say: R`واتنين وقعوا مع بعض: الاتنين اتحسبوا`, run: R`const nums = () => (text('[role=status]').match(/\d+/g) || []).map(Number), idle = async () => { await until(() => nums()[0] + nums()[1] >= 4, 3000).catch(() => {}); await wait(30) }; await idle(); const [d, f] = nums(), i = $$('img'); i[0].dispatchEvent(new Event('error')); i[1].dispatchEvent(new Event('error')); await wait(40); return nums()[1] === f + 2 && nums()[0] === d` }
+                ],
+                bad: [
+                  { why: "[[done + 1]]: الاتنين قروا نفس القديم", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setDone(done + 1)}
+          onError={() => setFailed(n => n + 1)}
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "نفس الغلطة في اللي وقعوا", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setDone(n => n + 1)}
+          onError={() => setFailed(failed + 1)}
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "الواقعة اتحسبت وصلت", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setDone(n => n + 1)}
+          onError={() => setDone(n => n + 1)}
+        />
+      ))}
+    </main>
+  )
+}` },
+                  { why: "نسي [[onError]]", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setDone(n => n + 1)}
+        />
+      ))}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main onLoad={() => setDone(n => n + 1)} onError={() => setFailed(n => n + 1)}>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+        />
+      ))}
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [{ done, failed }, setCount] = useState({ done: 0, failed: 0 })
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setCount(c => ({ ...c, done: c.done + 1 }))}
+          onError={() => setCount(c => ({ ...c, failed: c.failed + 1 }))}
+        />
+      ))}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const photos = [pic('teal'), pic('orange'), 'data:image/png,broken', pic('purple')]
+
+export default function App() {
+  const [done, setDone] = useState(0)
+  const [failed, setFailed] = useState(0)
+
+  return (
+    <main>
+      <p role="status">وصلت {done}، ووقعت {failed}، من {photos.length}</p>
+      {photos.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={'أشعة ' + (i + 1)}
+          width={60}
+          height={60}
+          onLoad={() => setDone(n => n + 1)}
+          onError={() => setFailed(n => n + 1)}
+        />
+      ))}
+    </main>
+  )
+}
+~~~
+
+- أحداث الصور بتيجي ورا بعض من غير render بينهم، فـ [[done]] اللي في الـ closure قديمة. درس «setState» بنفس العلاج.
+- **الغلطة الشائعة:** تجرّبها بصورة واحدة وتقول شغالة. الغلطة بتظهر لما الصور بتبقى في الـ cache، وبيوصلوا كلهم مع بعض.
+- حل أقصر: [[onLoad]] و [[onError]] على [[<main>]]، لأنهم بيطلعوا في React.` },
+            { lvl: "تحدي", t: R`**«جرّب تاني».** صورة كريم وقعت، وبعدها أي دكتور تختاره بيطلع حرف. صلّح ده، وزوّد جنب الحرف زرار «جرّب تاني» لما الصورة تقع. (من قسم ١)`,
+              done: R`كريم: حرف وزرار. الزرار بيرجّع الـ [[<img>]] بنفس اللينك، ولو وقعت تاني الزرار بيرجع. سلمى: صورتها. منى ملهاش صورة: حرف **من غير** زرار، ومن غير تحذير.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failed, setFailed] = useState(false)
+
+  if (failed) return <b className="letter">{name[0]}</b>
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailed(true)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كريم: حرف وزرار «جرّب تاني»`, run: R`const nav = i => $$('nav button')[i], again = () => $$('main button').find(b => b.textContent.includes('تاني')), img = () => $('img'), letter = () => $('.letter')?.textContent ?? '', settle = async () => { await until(() => !img() || img().complete && img().naturalWidth, 3000).catch(() => {}); await wait(30) }; await settle(); return letter().startsWith('ك') && !!again() && !img()` },
+                  { say: R`من كريم لسلمى: صورتها هي`, run: R`const nav = i => $$('nav button')[i], again = () => $$('main button').find(b => b.textContent.includes('تاني')), img = () => $('img'), letter = () => $('.letter')?.textContent ?? '', settle = async () => { await until(() => !img() || img().complete && img().naturalWidth, 3000).catch(() => {}); await wait(30) }; await settle(); nav(0).click(); await until(() => img(), 3000); await settle(); return img()?.alt === 'سلمى' && !again()` },
+                  { say: R`«جرّب تاني» بيطلب نفس اللينك من جديد، ولو وقعت الزرار بيرجع`, run: R`const nav = i => $$('nav button')[i], again = () => $$('main button').find(b => b.textContent.includes('تاني')), img = () => $('img'), letter = () => $('.letter')?.textContent ?? '', settle = async () => { await until(() => !img() || img().complete && img().naturalWidth, 3000).catch(() => {}); await wait(30) }; await settle(); const ev = new Promise(r => document.addEventListener('error', e => e.target.nodeName === 'IMG' && r(e.target.getAttribute('src')), { capture: true, once: true })); again().click(); const src = await Promise.race([ev, wait(3000)]); await settle(); return src === 'data:image/png,broken' && letter() !== '' && !!again()` },
+                  { say: R`منى ملهاش صورة: حرف بس، ومن غير تحذير`, run: R`const nav = i => $$('nav button')[i], again = () => $$('main button').find(b => b.textContent.includes('تاني')), img = () => $('img'), letter = () => $('.letter')?.textContent ?? '', settle = async () => { await until(() => !img() || img().complete && img().naturalWidth, 3000).catch(() => {}); await wait(30) }; await settle(); nav(2).click(); await until(() => letter().startsWith('م'), 3000); return !again() && !img() && !logs().some(l => l.includes('empty string'))` },
+                  { say: R`صورة سليمة وقعت مرة: «جرّب تاني» بترجّعها`, run: R`const nav = i => $$('nav button')[i], again = () => $$('main button').find(b => b.textContent.includes('تاني')), img = () => $('img'), letter = () => $('.letter')?.textContent ?? '', settle = async () => { await until(() => !img() || img().complete && img().naturalWidth, 3000).catch(() => {}); await wait(30) }; await settle(); nav(0).click(); await until(() => img(), 3000); await settle(); img().dispatchEvent(new Event('error')); await until(() => again(), 3000); again().click(); await until(() => img(), 3000); await settle(); return img()?.alt === 'سلمى' && !again()` }
+                ],
+                bad: [
+                  { why: "[[true]] من غير اللينك: سلمى بتطلع حرف", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailed] = useState(false)
+
+  if (!src) return <b className="letter">{name[0]}</b>
+  if (failedSrc) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailed(false)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailed(true)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}` },
+                  { why: "الزرار عند منى كمان", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (!src || failedSrc === src) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailedSrc(null)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailedSrc(src)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}` },
+                  { why: "الزرار مبيعملش طلب جديد", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (!src) return <b className="letter">{name[0]}</b>
+  if (failedSrc === src) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailedSrc(src)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailedSrc(src)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}` },
+                  { why: "مسك أول واحدة وقعت بس", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (!src) return <b className="letter">{name[0]}</b>
+  if (failedSrc === src) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailedSrc(null)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailedSrc(doctors[1].src)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}` },
+                  { why: "[[src=\"\"]] لمنى بدل الحرف", code: R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (failedSrc === src) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailedSrc(null)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src ?? ''} alt={name} width={60} height={60} onError={() => setFailedSrc(src)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failed, setFailed] = useState(false)
+
+  if (!src) return <b className="letter">{name[0]}</b>
+  if (failed) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailed(false)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailed(true)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar key={doctors[i].name} name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrcs, setFailedSrcs] = useState([])
+
+  if (!src) return <b className="letter">{name[0]}</b>
+  if (failedSrcs.includes(src)) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailedSrcs(failedSrcs.filter(s => s !== src))}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailedSrcs([...failedSrcs, src])} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useState } from 'react'
+
+const pic = color => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="' + color + '"/></svg>'
+)
+
+const doctors = [
+  { name: 'سلمى', src: pic('teal') },
+  { name: 'كريم', src: 'data:image/png,broken' },
+  { name: 'منى', src: null },
+]
+
+function Avatar({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+
+  if (!src) return <b className="letter">{name[0]}</b>
+  if (failedSrc === src) {
+    return (
+      <span>
+        <b className="letter">{name[0]}</b> <button onClick={() => setFailedSrc(null)}>جرّب تاني</button>
+      </span>
+    )
+  }
+  return <img src={src} alt={name} width={60} height={60} onError={() => setFailedSrc(src)} />
+}
+
+export default function App() {
+  const [i, setI] = useState(1)
+
+  return (
+    <main>
+      <Avatar name={doctors[i].name} src={doctors[i].src} />
+      <nav>
+        {doctors.map((d, n) => <button key={d.name} onClick={() => setI(n)}>{d.name}</button>)}
+      </nav>
+    </main>
+  )
+}
+~~~
+
+- الـ [[<img>]] اتشالت لما وقعت. لما بترجع بتبقى عنصر جديد، والمتصفح بيطلب من الأول. من غير حيلة في اللينك.
+- تلات حالات: ملوش صورة، ووقعت، وتمام. لكل واحدة [[return]] لوحدها.
+- **الغلطة الشائعة:** [[true]] في الـ state. الـ component بيتعاد استخدامه للدكتور الجديد، فالوقعة القديمة بتلزق فيه.
+- متعملهاش تجرّب لوحدها كل ثانية: لو السيرفر واقع، كل اللي فاتحين الصفحة هيضربوه مع بعض.` }
+          ],
+          sol: R`مع [["eager"]] نفس الحرف: الفرق في **إمتى** بيطلب، مش في النتيجة. ومن غير [[onError]] بيظهر المربع المكسور ومكتوب جنبه «سلمى»، الـ [[alt]]. محدش بلّغ الـ state، فالـ component فاكر إن كله تمام.`,
+          ref: [
+            { t: "react.dev: <img>", url: "https://react.dev/reference/react-dom/components/img" },
+            { t: "MDN: <img>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img" },
+            { t: "web.dev: Browser-level image lazy loading", url: "https://web.dev/articles/browser-level-image-lazy-loading" },
+            { t: "web.dev: Optimize resource loading with Fetch Priority", url: "https://web.dev/articles/fetch-priority" }
+          ]
         }
       ]
     }
