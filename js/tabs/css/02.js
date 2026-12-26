@@ -829,14 +829,19 @@ npx serve -l tcp://127.0.0.1:8793 .
 
 **الغلطة الشائعة:** تقفل الترمنال والسيرفر شغال وتستغرب إن الصفحة «مبقتش تفتح». السيرفر برنامج: لما يقف، عنوان الـ [[http://]] بيقف معاه. وملفاتك زي ما هي.
 
-~~~text الناتج (serve على Node 24، و Chrome 157)
+~~~text الناتج (serve على Node 24، و Chrome 159، مختصر)
  INFO  Accepting connections at http://127.0.0.1:8793
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 GET /
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 Returned 200 in 12 ms
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 GET /about.html
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 Returned 301 in 0 ms
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 GET /about
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 Returned 200 in 1 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 200 in 28 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /css/site.css
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /images/shelf.svg
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /images/logo.svg
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /favicon.ico
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 404 in 2 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /about.html
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 301 in 1 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /about
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 200 in 2 ms
 
 $ grep -c "<a " *.html
 about.html:7
@@ -848,7 +853,7 @@ thanks.html:7
 
 جدول التسليم:
 الصفحة          validator    Console    عرض 360 (scrollWidth)
-index.html      valid        فاضي       360
+index.html      valid        404 favicon  360
 about.html      valid        فاضي       360
 kids.html       valid        فاضي       360
 contact.html    valid        فاضي       360
@@ -857,6 +862,10 @@ offers.html     valid        فاضي       360
 ~~~
 
 [[301]] معناها «العنوان ده اتنقل، روح للعنوان التاني»: ده تحويل [[/about.html]] لـ [[/about]].
+
+**الصفحة الواحدة كذا طلب:** المتصفح طلب [[/]]، قراها، ولقى فيها [[site.css]] والرسومات فراح طلبهم واحد واحد. وكل مسار في اللوج هو مكان الملف في الفولدر: [[/css/site.css]] هو [[css/site.css]]. لو ملف طالع [[404]]، المسار اللي مكتوب جنبه هو اللي غلط.
+
+**و [[/favicon.ico]]؟** أيقونة التاب. Chrome بيدوّر عليها لوحده من السيرفر حتى لو مفيش سطر بيطلبها، ومش عندنا، فالرد 404 وبيظهر سطر واحد في Console أول مرة. ده مش غلطة في صفحاتك. الأيقونة بتتزوّد في وحدة «HTML: الـ head والسكربتات».
 
 ## للرجوع: الصفحات الخمسة بعد اللينك الجديد
 
@@ -1490,7 +1499,81 @@ thanks.html?name=%D9%85%D9%86%D9%89&phone=01000000000&plant=%D8%B5%D8%A8%D9%91%D
 اتنين بس بيقرّروا: **مين بينادي على الملف**، و**مين بيعدّل فيه**. الصفحات الناس بتفتحها بعنوانها، فهي في الأول. الـ CSS والصور الصفحات هي اللي بتنادي عليهم، فكل نوع في فولدره. والمصمم لما يبعت نسخة جديدة هيبدّل [[css]] و [[images]] ومش هيلمس ولا صفحة من بتوعك.
 
 ولما الموقع يكبر، الترتيب بيكبر معاه: مقالات كتير تبقى في [[blog/]]، والـ CSS يتقسم كذا ملف. متعملش فولدر فاضي «عشان المستقبل»: اعمله لما يبقى عندك اللي هيتحط فيه.` },
-        { lvl: 'فكرة', dir: "my-place", t: R`من الصفر لوحدك: موقع لمكان انت عارفه`, what: R`اختار مكان حقيقي انت عارفه كويس (كشك، ورشة، محل، مركز دروس) واعمله موقع صغير، **باسم متخيل** مش اسمه الحقيقي. انت اللي بتقرر الصفحات والمحتوى. الحد الأدنى: صفحتين بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]])، وقايمة واحدة على الأقل، ولينك تليفون، وكل ده في فولدر جديد اسمه [[my-place]] (أو اسم يوصف المكان). قبل ما تكتب أي كود: اكتب على ورقة مين هيفتح الموقع ده وعايز يعرف إيه، ورتّب الصفحة على أساس إجابتك. ومن غير ما تبص على أي خطوات.`, done: R`واحد غيرك فتح الموقع وجاوب في أقل من نص دقيقة: المكان فين؟ وبيفتح إمتى؟ وأكلّمه إزاي؟ والـ validator بيقول valid على كل صفحة. وعلى 360 مفيش scroll أفقي. و [[tree /f]] مفيهوش ولا اسم فيه مسافة أو حرف كبير.`, ext: R`زوّد صورة للمكان في [[images]] (صورة انت اللي مصوّرها) بـ [[alt]] بيوصفها. زوّد صفحة فيها فورم. واعرض الموقع على صاحب المكان واسأله إيه اللي ناقص: إجابته هي المشروع الجاي.`, sol: R`ده مشروع مفتوح، فمفيش حل واحد. دي نسخة نموذجية لـ «عصير عم حسن» (كشك عصير متخيل)، وليه اتعملت كده.
+        { lvl: 'فكرة', dir: "my-place", site: 1, pic: "my-place", t: R`من الصفر لوحدك: موقع لمكان انت عارفه`, what: R`اختار مكان حقيقي انت عارفه كويس (كشك، ورشة، محل، مركز دروس) واعمله موقع صغير، **باسم متخيل** مش اسمه الحقيقي. انت اللي بتقرر الصفحات والمحتوى. الحد الأدنى: صفحتين بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]])، وقايمة واحدة على الأقل، ولينك تليفون، وكل ده في فولدر جديد اسمه [[my-place]] (أو اسم يوصف المكان). قبل ما تكتب أي كود: اكتب على ورقة مين هيفتح الموقع ده وعايز يعرف إيه، ورتّب الصفحة على أساس إجابتك. ومن غير ما تبص على أي خطوات. الشكل جاهز في [[css/site.css]]، وأول أربع سطور فيه ألوان: غيّرهم لألوان المكان بتاعك.`, tree: R`my-place/ | فولدر جديد لموقع جديد
+  index.html | الرئيسية: فين، وإمتى، وأكلّمك إزاي
+  menu.html | صفحة تانية، باسم اللي جواها | لو مكانك مش بيبيع أكل، سمّيها [[prices.html]] أو [[services.html]]
+  css/ | ملفات الشكل
+    site.css | جاهز، وفيه أربع ألوان تغيّرهم
+  images/ | الصور
+    place.svg | رسمة الكشك في النموذج | شيلها أو حط مكانها صورة لمكانك انت`, done: R`واحد غيرك فتح الموقع وجاوب في أقل من نص دقيقة: المكان فين؟ وبيفتح إمتى؟ وأكلّمه إزاي؟ والـ validator بيقول valid على كل صفحة. وعلى 360 مفيش scroll أفقي. و [[tree /f]] مفيهوش ولا اسم فيه مسافة أو حرف كبير.`, ext: R`زوّد صورة للمكان في [[images]] (صورة انت اللي مصوّرها) بـ [[alt]] بيوصفها. زوّد صفحة فيها فورم. واعرض الموقع على صاحب المكان واسأله إيه اللي ناقص: إجابته هي المشروع الجاي.`, ready: R`حط فولدر [[css]] جوه [[my-place]]. ورسمة الكشك للنموذج بس.
+
+~~~css css/site.css
+/* شكل الموقع. غيّر الأربع ألوان دول بس، وكل الصفحات هتتغير معاهم */
+:root {
+  --main: #c8451b;   /* لون المكان: التندة والعناوين واللينكات */
+  --second: #f3b33d; /* اللون التاني: علامات القوايم والخط اللي تحت العنوان */
+  --page: #fff8ea;   /* ورق الصفحة */
+  --ink: #3a2417;    /* لون الكلام */
+}
+
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  font: 18px/1.8 "Segoe UI", Tahoma, Arial, sans-serif; color: var(--ink);
+}
+
+/* التندة اللي فوق */
+header { padding-block-end: 26px; position: relative; background: repeating-linear-gradient(90deg, var(--main) 0 44px, var(--page) 44px 88px); }
+header::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 26px;
+  background: radial-gradient(circle at 22px 0, transparent 22px, var(--page) 22.6px) 0 0 / 44px 26px;
+}
+nav { background: var(--ink); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; padding: 10px 16px; margin-block-end: 46px; }
+nav a { color: var(--page); text-decoration: none; padding: 6px 18px; border-radius: 99px; }
+nav a:hover { text-decoration: underline; }
+nav a[aria-current] { background: var(--second); color: var(--ink); font-weight: 700; }
+
+main { flex: 1; width: 100%; max-width: 780px; margin-inline: auto; padding: 20px 20px 48px; }
+main > img { display: block; width: 100%; height: auto; margin-block-end: 20px; }
+h1 { margin: 0; font-size: clamp(34px, 7vw, 54px); line-height: 1.25; color: var(--main); }
+h1 + p { font-size: 20px; margin-block: 8px 0; max-width: 34em; }
+h2 { margin: 36px 0 10px; font-size: 24px; line-height: 1.4; padding-block-end: 8px; border-block-end: 4px solid var(--second); }
+p { margin-block: 10px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 12px 38px 12px 0; position: relative; border-block-end: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+li::before { content: ""; position: absolute; right: 6px; top: 21px; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; background: var(--second); }
+
+main a { color: var(--main); }
+main a[href^="tel:"] { display: inline-block; margin-block-start: 20px; background: var(--main); color: #fff; font-weight: 700; text-decoration: none; padding: 12px 28px; border-radius: 99px; }
+main a[href^="tel:"]:hover { background: var(--ink); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+nav a:focus-visible { outline-color: var(--page); }
+
+footer { background: var(--ink); color: var(--page); text-align: center; padding: 18px 20px; }
+footer p { margin: 0; }
+~~~
+
+~~~svg images/place.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300">
+  <rect width="780" height="300" rx="14" fill="#ffe3ac"/>
+  <circle cx="650" cy="74" r="38" fill="#f3b33d"/>
+  <path d="M0 246 H780 V286 Q780 300 766 300 H14 Q0 300 0 286 Z" fill="#d9a066"/>
+  <g fill="#7ba05b"><path d="M96 250 Q70 150 92 60 Q104 150 108 250 Z"/><path d="M122 250 Q124 140 156 72 Q146 160 138 250 Z"/><path d="M66 250 Q50 180 34 120 Q70 170 82 250 Z"/></g>
+  <g stroke="#567a3c" stroke-width="3" fill="none"><path d="M99 210 H105 M96 170 H104 M95 130 H101 M127 200 H140 M132 160 H146"/></g>
+  <rect x="230" y="92" width="320" height="158" fill="#3a2417"/>
+  <rect x="246" y="110" width="288" height="78" fill="#fff8ea"/>
+  <rect x="216" y="188" width="348" height="16" rx="4" fill="#8a4b25"/>
+  <rect x="230" y="204" width="320" height="46" fill="#c8451b"/>
+  <g fill="#c8451b"><path d="M214 60 H566 L582 104 H198 Z"/></g>
+  <g fill="#fff8ea"><path d="M253 60 H292 L286 104 H243 Z"/><path d="M331 60 H370 L373 104 H330 Z"/><path d="M409 60 H448 L460 104 H416 Z"/><path d="M487 60 H526 L545 104 H502 Z"/></g>
+  <g><path d="M198 104 a22 14 0 0 0 45 0 Z M286 104 a22 14 0 0 0 44 0 Z M373 104 a22 14 0 0 0 43 0 Z M460 104 a21 14 0 0 0 42 0 Z M545 104 a19 14 0 0 0 37 0 Z" fill="#c8451b"/><path d="M243 104 a22 14 0 0 0 43 0 Z M330 104 a22 14 0 0 0 43 0 Z M416 104 a22 14 0 0 0 44 0 Z M502 104 a22 14 0 0 0 43 0 Z" fill="#fff8ea"/></g>
+  <g><path d="M268 138 H304 L299 188 H273 Z" fill="#a9c26b"/><path d="M322 138 H358 L353 188 H327 Z" fill="#f3b33d"/><path d="M376 138 H412 L407 188 H381 Z" fill="#e8743b"/><path d="M430 138 H466 L461 188 H435 Z" fill="#d6455d"/></g>
+  <g stroke="#3a2417" stroke-width="4" stroke-linecap="round"><path d="M290 138 L298 122 M344 138 L352 122 M398 138 L406 122 M452 138 L460 122"/></g>
+  <g fill="#f08a24"><circle cx="494" cy="178" r="11"/><circle cx="516" cy="178" r="11"/><circle cx="505" cy="160" r="11"/></g>
+  <g fill="#8a4b25"><rect x="620" y="206" width="70" height="8" rx="3"/><rect x="628" y="214" width="6" height="36"/><rect x="676" y="214" width="6" height="36"/></g>
+</svg>
+~~~`, sol: R`ده مشروع مفتوح، فمفيش حل واحد. دي نسخة نموذجية لـ «عصير عم حسن» (كشك عصير متخيل)، وليه اتعملت كده.
 
 ~~~powershell
 cd ~\projects
@@ -1500,22 +1583,24 @@ ni index.html, menu.html
 code .
 ~~~
 
-~~~live 410 420 index.html
+~~~live 900 960 index.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>عصير عم حسن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
         <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
+            <a href="index.html" aria-current="page">الرئيسية</a>
             <a href="menu.html">المنيو</a>
         </nav>
     </header>
     <main>
+        <img src="images/place.svg" alt="رسمة الكشك: تندة مخططة، وأربع كوبايات عصير، وبرتقال على الرخامة" width="780" height="300">
         <h1>عصير عم حسن</h1>
         <p>كشك عصير على أول شارع المدرسة من سنة ١٩٩٨. قصب وفواكه الموسم، معصورين قدامك.</p>
         <h2>هتلاقينا فين</h2>
@@ -1534,19 +1619,20 @@ code .
 </html>
 ~~~
 
-~~~live 410 410 menu.html
+~~~live 700 760 menu.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المنيو | عصير عم حسن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
-            <a href="menu.html">المنيو</a>
+            <a href="menu.html" aria-current="page">المنيو</a>
         </nav>
     </header>
     <main>
@@ -1577,15 +1663,22 @@ code .
 - **صفحتين بس:** المحتوى ميستاهلش أكتر. صفحة «عن الكشك» كانت هتبقى فقرة واحدة، فدخلت في أول فقرة في الرئيسية.
 - **المنيو قايمتين بعنوانين** («طول السنة» و «في الموسم بس»): الزبون اللي بيسأل «فيه مانجة؟» بيلاقي الإجابة من العنوان.
 - **«الدفع كاش بس» في الـ footer:** معلومة لازم تبان في كل صفحة، فمكانها الحتة المشتركة.
-- **مفيش صور:** مفيش صورة حقيقية للمكان، وصورة من النت لمكان تاني كدب على الزائر. الصورة تتزوّد لما تتصوّر.
+- **رسمة مش صورة:** مفيش صورة حقيقية للمكان، وصورة من النت لمكان تاني كدب على الزائر. الرسمة بتقول «كشك عصير» من غير ما تدّعي إنها هو. وصورة المكان تتحط مكانها لما تتصوّر.
+- **الألوان في أول الملف:** [[--main]] و [[--second]] أسامي لألوان، وباقي الملف بيستخدم الأسامي. فلون واحد بيتغير في سطر، وبيتغير في الموقع كله. (اسمها CSS variables، ودرسها في وحدة «الوحدات والمتغيرات».)
 - **الاسم متخيل:** الموقع تمرين. متنشرش رقم تليفون ولا عنوان حد حقيقي من غير إذنه.
 
 **الغلطة الشائعة:** تبدأ بـ «عايز الموقع يبقى فيه إيه» بدل «الزائر عايز إيه». النتيجة صفحة فيها تاريخ المكان في الأول، والمواعيد في الآخر.
 
-~~~text الناتج (PowerShell 7.6 و Chrome 157)
+~~~text الناتج (PowerShell 7.7 و Chrome 159)
 C:.
-    index.html
-    menu.html
+│   index.html
+│   menu.html
+│
+├───css
+│       site.css
+│
+└───images
+        place.svg
 
 index.html:  header و nav و main و footer = 4   h2: 2   li: 2   لينك تليفون: 1
 menu.html:   header و nav و main و footer = 4   h2: 2   li: 5
