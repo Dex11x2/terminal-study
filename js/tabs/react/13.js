@@ -3616,7 +3616,7 @@ or hook is not yet supported, except via a Suspense-compatible library or framew
 
 ---
 
-## ٣. احفظ الـ promise: cache بـ [[Map]]
+## ٣. احفظ الـ promise في cache: [[Map]]
 
 أول طلب للفرع بيتحفظ، واللي بعده ياخد نفس الـ promise. دوس «القاهرة» (بطيئة) وعلى طول «طنطا»:
 
@@ -3853,7 +3853,7 @@ export function shown(name) {
 
 ---
 
-## ٦. من غير props: promise في context
+## ٦. promise في context، من غير props
 
 ~~~react 150 App.jsx
 import { createContext, Suspense, use } from 'react'
