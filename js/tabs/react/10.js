@@ -7205,7 +7205,13 @@ export default function App() {
 
 ~~~jsx
 <form className="card" onSubmit={save} onClick={open}>
-  {createPortal(<div id="box"><p>متأكد؟</p><button>احفظ</button></div>, document.body)}
+  {createPortal(
+    <div id="box">
+      <p>متأكد؟</p>
+      <button>احفظ</button>
+    </div>,
+    document.body,
+  )}
 </form>
 ~~~
 
@@ -8505,7 +8511,7 @@ it('الدوسة على كلام التأكيد مبتفتحش الملف', asyn
 - [[within(dialog)]] بتدوّر جوه العنصر ده، فـ «متأكد؟» في مكان تاني متلخبطكش.
 - **الغلطة الشائعة:** تختبر بـ «ارجع» بس. الزرار ممكن يكون بيوقّف الضغطة، والكلام اللي جنبه لأ.` }
           ],
-          sol: R`بتظهر جوه [[<main>]] ومقصوصة: رجعت جوه الصندوق اللي عليه [[overflow]] و [[transform]]. وملاحظة: [[document.querySelector('main')]] شغالة هنا عشان [[<main>]] كانت موجودة قبل الدوسة. في أول رسمة كانت هتبقى [[null]].`,
+          sol: R`بتظهر جوه الصندوق الصغير، مش في ركن الشاشة: بقت ابن [[<main>]]، والـ [[transform]] اللي عليها خلّت [[position: fixed]] تتحسب منها. المكان اللي بتبعته هو اللي بيقرر. و [[document.querySelector('main')]] شغالة هنا عشان [[<main>]] كانت موجودة قبل الدوسة. في أول رسمة كانت هتبقى [[null]].`,
           ref: [
             { t: "react.dev: createPortal", url: "https://react.dev/reference/react-dom/createPortal" },
             { t: "react.dev: Rendering React components into non-React server markup", url: "https://react.dev/reference/react-dom/createPortal#rendering-react-components-into-non-react-server-markup" },
@@ -8514,7 +8520,7 @@ it('الدوسة على كلام التأكيد مبتفتحش الملف', asyn
         },
         {
           cmd: "dialog",
-          title: "modal بـ <dialog>: focus و Esc والقفل من غير كودك",
+          title: "modal بيقفل بـ Esc ويرجّع المؤشر مكانه، من غير ما تكتبهم",
           learn: R`تعمل modal بالـ [[<dialog>]] بتاع المتصفح، فالكيبورد والمؤشر يشتغلوا لوحدهم. وتربطه بـ state من غير ما يختلفوا، وتقرر إمتى Esc يقفل.`,
           out: R`component اسمه [[Dialog]] بـ [[open]] و [[onClose]]: بيرجّع المؤشر للزرار اللي فتحه، ومبيضيّعش كلام مكتوب.`,
           pre: [{ to: "react/createPortal", why: R`الـ modal اللي هنبدأ منه` }, { to: "react/useEffect", why: R`الـ [[open]] بيتزامن مع المتصفح` }, { to: "react/ref كـ prop", why: R`مفتوح حالة، يعني prop مش أمر` }],
@@ -8597,7 +8603,7 @@ export default function App() {
 
 ---
 
-## ١. [[<dialog>]]: افتحه بأمر
+## ١. افتحه بأمر: [[showModal()]]
 
 ~~~react 260 افتح، وجرّب Tab و Esc App.jsx
 import { useEffect, useRef, useState } from 'react'
