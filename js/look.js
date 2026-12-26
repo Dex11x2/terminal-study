@@ -52,6 +52,8 @@ function xDoneAll(){
   Object.keys(n).forEach(k => { if (TAB_META[k]) n[k] = Math.min(n[k], TAB_META[k].n); else delete n[k]; });
   return n;
 }
+/* the reader's picture or first letter once they signed in */
+const xFace = () => { const u = sbS && sbS.user; return !u ? xIcon('user', 22) : u.pic ? '<img src="'+esc(u.pic)+'" alt="" referrerpolicy="no-referrer" width="44" height="44">' : '<b>'+esc((u.name || u.email || '؟').trim()[0].toUpperCase())+'</b>'; };
 const xBar = (d, n) => '<span class="x-bar" role="img" aria-label="'+d+' من '+n+' درس"><i style="width:'+(d ? Math.max(1.5, d / n * 100) : 0)+'%"></i></span>';
 const xGl = (k, c = '') => '<svg class="x-gl '+c+'" viewBox="0 0 24 24" aria-hidden="true">'+LOOK.gl[k]+'</svg>';
 const xMark = (k, s = 44) => '<span class="x-mrk" data-c="'+k+'" style="--ms:'+s+'px" aria-hidden="true">'+xGl(k)+'</span>';
@@ -111,7 +113,7 @@ function xTop(){
     '<form class="x-srch" role="search"><span class="x-si">'+xIcon('search')+'</span><input type="search" id="x-q" value="'+esc(q)+'" placeholder="'+xW('دوّر على كورس أو وحدة أو درس', 'ابحث عن دورة أو وحدة أو درس')+'" aria-label="'+xW('دوّر في الكورسات والدروس', 'ابحث في الدورات والدروس')+'" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="x-sug"><div id="x-sug" role="listbox" hidden></div></form>'+
     '<button class="x-tprog" type="button" aria-expanded="false" aria-controls="x-me">'+xRing(34)+'<span class="x-tt"><b>'+xToday()+' من '+LP_GOAL+'</b><small>'+xW('نقط النهارده', 'نقاط اليوم')+'</small></span></button>'+
     '<button class="x-ib x-th" type="button"></button>'+
-    '<button class="x-avatar" type="button" aria-label="'+xW('مذاكرتك وتقدّمك', 'دراستك وتقدّمك')+'" aria-expanded="false" aria-controls="x-me">'+xIcon('user', 22)+'</button></header>'+
+    '<button class="x-avatar" type="button" aria-label="'+xW('مذاكرتك وتقدّمك', 'دراستك وتقدّمك')+'" aria-expanded="false" aria-controls="x-me">'+xFace()+'</button></header>'+
     '<div id="x-mega" hidden></div><div id="x-me" hidden><div id="x-meb"></div></div><div class="x-scrim" hidden></div>';
   // js/sync.js fills this box when accounts are on; it lives in the panel instead of the old header
   xById('x-me').append(xAcct);
@@ -136,7 +138,7 @@ function xMeDraw(){
   const p = xToday(), st = lpStreak(), D = xDoneAll(), ks = xMine(D).slice(0, 4), dow = (new Date().getDay() + 1) % 7;   // the week starts on Saturday
   const names = xMsa() ? ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'] : ['السبت', 'الأحد', 'الإتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'];
   const left = LP_GOAL - p, due = +xById('dueN').textContent || 0, weak = +xById('weakN').textContent || 0;
-  xById('x-meb').innerHTML = '<div class="x-meh"><span class="x-rb">'+xRing(72, 5)+'<b>'+p+'</b></span><div><b>'+(left <= 0 ? xW('هدف النهارده خلص', 'أكملت هدف اليوم') : xW('باقي '+left+' نقطة على هدف النهارده', 'بقيت '+left+' نقطة على هدف اليوم'))+'</b><p>'+
+  xById('x-meb').innerHTML = '<a class="x-lk p-mel" href="#me">'+(sbS && sbS.user && sbS.user.name ? esc(sbS.user.name) : xW('ملفك وإنجازاتك', 'ملفك وإنجازاتك'))+xIcon('left', 16)+'</a><div class="x-meh"><span class="x-rb">'+xRing(72, 5)+'<b>'+p+'</b></span><div><b>'+(left <= 0 ? xW('هدف النهارده خلص', 'أكملت هدف اليوم') : xW('باقي '+left+' نقطة على هدف النهارده', 'بقيت '+left+' نقطة على هدف اليوم'))+'</b><p>'+
       (st.n > 1 ? xW('ذاكرت '+xPl(st.n, 'يوم', 'يومين', 'أيام', 'يوم')+' ورا بعض', 'درست '+xPl(st.n, 'يومًا', 'يومين', 'أيام', 'يومًا')+' متتالية') : p+' من '+LP_GOAL+' نقطة')+'</p></div></div>'+
     '<div class="x-week">'+names.map((x, i) => { const on = i <= dow && lpNum('lp:xpd:'+day(i - dow)) > 0; return '<span class="'+(on ? 'on' : '')+(i === dow ? ' now' : '')+'"><i>'+(on ? xIcon('check', 14) : '')+'</i>'+x+'</span>'; }).join('')+'</div>'+
     (ks.length ? '<ul>'+ks.map(k => '<li><a href="#'+k+'"><span>'+esc(tabName(k))+'</span><small>'+(D[k] || 0)+' من '+TAB_META[k].n+'</small>'+xBar(D[k] || 0, TAB_META[k].n)+'</a></li>').join('')+'</ul>' : '<p>'+xW('أول درس تفتحه هيظهر هنا.', 'سيظهر هنا أول درس تفتحه.')+'</p>')+
@@ -325,6 +327,7 @@ function xCourse(){
   // the neighbours after this course in its path come first
   const four = [...P[1].slice(at + 1), ...oc].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
   xById('x-after').innerHTML = '<section class="x-sec" data-c="'+k+'"><div class="x-shd"><h2>'+xW('كورسات تانية', 'دورات أخرى')+'</h2></div><div class="x-grid x-oc">'+four.map(xCard).join('')+'</div></section>';
+  pplStars(k);
 }
 renderMap = function(q, rawQ){
   LP = null; document.body.classList.remove('lp-on');
@@ -383,6 +386,7 @@ function xSpy(){
 /* ---------- footer ---------- */
 function xFoot(){
   xById('x-foot').innerHTML = '<div class="x-fb"><a class="x-brand" href="#home">'+xLogo+'<span dir="ltr">Road maps</span></a><p data-ms="دورات البرمجة واللغات من Learn Up.">كورسات البرمجة واللغات من Learn Up.</p><button type="button" class="x-lk" data-xtop data-ms="ارجع إلى الأعلى">ارجع لفوق</button></div>'+
+    (pplOn() ? '<p class="p-foot"><button type="button" class="x-lk" data-pmsg="idea" data-ms="أرسل اقتراحًا أو مشكلة">ابعت اقتراح أو مشكلة</button><span data-ms="نعدّ الزوار والدروس برقم عشوائي، من دون اسم أو مكان. ومن يدخل بحسابه يرى صاحب الموقع اسمه وبريده وتقدّمه.">بنعدّ الزوار والدروس برقم عشوائي، من غير اسم ولا مكان. واللي يدخل بحسابه، صاحب الموقع بيشوف اسمه وإيميله وتقدّمه.</span></p>' : '')+
     '<div class="x-fg">'+LOOK.paths.map(p => '<div><h2>'+p[0]+'</h2><ul>'+p[1].map(k => '<li><a href="#'+k+'">'+esc(tabName(k))+'</a></li>').join('')+'</ul></div>').join('')+'</div>';
 }
 
@@ -510,7 +514,9 @@ const xAcct = xById('acct');
   goHome = function(){
     const m = /^#search\/(.+)/.exec(location.hash);
     LP = null; xC.last = null; $('#q').value = '';
-    document.body.classList.remove('lp-on', 'reading'); delete document.body.dataset.c;
+    document.body.classList.remove('lp-on', 'reading'); delete document.body.dataset.c; delete document.body.dataset.page;
+    const pg = /^#(me|admin)$/.exec(location.hash);
+    if (pg){ openCmd = null; setHome(true); hashMine = location.hash; xTop(); xHomePage(pg[1]); window.scrollTo(0, 0); return; }
     if (m){ openCmd = null; setHome(true); hashMine = location.hash; xTop(); xSearch(decodeURIComponent(m[1])); window.scrollTo(0, 0); }
     else { gh(); xTop(); xHome(); }
     document.title = 'Road maps: مسارات تعلّم كاملة بالمصري';
@@ -651,5 +657,6 @@ addEventListener('afterprint', () => { if (!atHome && !openCmd && DATA[shell]){ 
 
 /* app.js may have drawn the first page before this file loaded: draw it again in the new look */
 if (typeof TAB_META[fromHash] === 'undefined' && fromHash === 'search' && fromCmd){ try { history.replaceState(null, '', '#search/'+encodeURIComponent(fromCmd)); } catch (e) {} }
+if (/^(me|admin)$/.test(fromHash)){ try { history.replaceState(null, '', '#'+fromHash); } catch (e) {} }
 if (atHome) goHome();
 else if (DATA[shell] && document.body.dataset.shell === shell && xById('list').innerHTML) setShell(shell, openCmd);
