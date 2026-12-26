@@ -305,6 +305,20 @@ function undrawShow(btn){
 /* «ابدأ إزاي»: the same six steps for every HTML project that names its folder (project field dir): make the folder and files in the terminal,
    open it in VS Code, write, see it in Chrome, inspect it, then compare with the solution. The file names come from the solution's fence titles. */
 // the files a project gives to copy (data, a small server, the code to repair): shown under the task, so nobody opens the solution to get them
+/* a project's task: one paragraph, or lines. A line that starts with • (or -) is a point of a list, any other new line is a paragraph of its own */
+function projWhatHTML(p){
+  if (!p.what) return '';
+  const lbl = p.dir ? '<b class="plbl">المطلوب:</b> ' : '', L = p.what.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  if (L.length < 2) return '<span>'+lbl+fmt(p.what)+'</span>';
+  let h = '', ul = false;
+  L.forEach((l, i) => {
+    const m = /^[•-]\s+(.+)/.exec(l);
+    if (!m && ul) { h += '</ul>'; ul = false; }
+    if (m && !ul) { h += (i ? '' : lbl)+'<ul>'; ul = true; }
+    h += m ? '<li>'+fmt(m[1])+'</li>' : '<p>'+(i ? '' : lbl)+fmt(l)+'</p>';
+  });
+  return '<div class="pwhat">'+h+(ul ? '</ul>' : '')+'</div>';
+}
 const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+mdHTML(p.ready)+'</div></details>' : '';
 function projStartHTML(p){
   if (!p.dir) return '';
@@ -613,7 +627,7 @@ function unitFoot(cat, id){
   const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
   const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغيرة إلى الكبيرة. و«فكرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
-    projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+(p.what?'<span>'+(p.dir?'<b class="plbl">المطلوب:</b> ':'')+fmt(p.what)+'</span>':'')+
+    projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
       projShowHTML(p)+projReadyHTML(p)+projStartHTML(p)+
       (p.done?'<span class="pdone"><b>'+(isLang(shell) ? 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+

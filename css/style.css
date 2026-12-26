@@ -663,6 +663,7 @@ body.todo .map tr.is-done{display:none}
 .projlist>li{margin-bottom:6px}
 .projlist>li>span{display:block;color:var(--muted);font-size:14px;line-height:1.6}
 .projlist span.pdone{color:var(--ink);margin-top:4px}
+.pwhat{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.7}.pwhat p{margin:0 0 4px}.pwhat ul{margin:0 0 6px;padding-inline-start:20px;list-style:disc}.pwhat li{margin:3px 0}
 .projlist .lv{font-style:normal;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin-inline-end:8px;border:1px solid var(--line)}
 .projlist .lv1{color:var(--a-tools,var(--accent))}
 .projlist .lv2{color:var(--a-ps)}
