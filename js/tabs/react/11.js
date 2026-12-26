@@ -251,7 +251,9 @@ export default function App() {
       <h2>انسخ من هنا وجرّب</h2>
       <ul className="samples">
         {samples.map((sample) => (
-          <li key={sample}>{sample}</li>
+          <li key={sample}>
+            <bdi>{sample}</bdi>
+          </li>
         ))}
       </ul>
     </main>
@@ -8150,7 +8152,7 @@ createRoot(document.getElementById('booking')).render(<Booking />)
 export default defineConfig({ base: '/booking/', plugins: [react()] })
 ~~~
 
-في [[dist/index.html]] الملفات بقت [[/booking/assets/…]] بدل [[/assets/…]]. وفي السيرفر وجّه أي طلب تحت [[/booking/]] للمجلد ده. نسيت [[base]]؟ صفحة بيضا، وملفات الـ JS بـ 404.
+في [[dist/index.html]] الملفات بقت [[/booking/assets/…]] بدل [[/assets/…]]. وفي السيرفر وجّه أي طلب تحت [[/booking/]] للمجلد ده. نسيت [[base]]؟ صفحة بيضا، وملفات الـ JS بـ 404. والقسم بـ Next.js؟ نفس الفكرة، واسمها [[basePath]].
 
 ---
 
