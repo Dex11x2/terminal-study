@@ -7434,7 +7434,7 @@ export default function App() {
 
   return (
     <main>
-      <button type="button" onClick={() => open(id + 1)}>الفرع الجاي</button>
+      {[1, 2, 3].map(n => <button key={n} type="button" onClick={() => open(n)}>فرع {n}</button>)}
       <p role="status">{isPending && 'بيفتح الفرع…'}</p>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
@@ -7735,6 +7735,8 @@ React مبتخبّيش حاجة **ظاهرة** في transition. بس استنت 
 
 القديم فاضل من غير علامة؟ المستخدم هيدوس تاني. [[const [isPending, startTransition] = useTransition()]]، و [[isPending]] تبهّت القديم وتكتب «بيفتح الفرع…». في مثال الدرس.
 
+وممكن يدوس تاني قبل ما الأولى تخلص. ساعتها الـ [[page]] اللي الدالة شايفها لسه القديمة، فلو الجديد محسوب منها اكتب [[setPage(old => …)]]. هتجرّبها في تمرين «زرارين، وانتظارين مختلفين».
+
 ### [[key]]: ده فرع تاني، ابدأ من جديد
 
 تقييمات فرع ١ تحت اسم فرع ٢ تضلل. [[key={id}]] على الـ boundary بتقول «جزء جديد»، فالبديل بيظهر حتى في transition. والبيانات ظهرت عند 0.5، من غير ما تستنى التقييمات.
@@ -7795,7 +7797,7 @@ export function search(query) {
 
 ## ٥. اللي مش شايف الشاشة، واللي ماشي بالكيبورد
 
-- **المؤشر:** لو الزرار اللي عليه المؤشر جوه جزء رجع يستنى، بيستخبى، والمؤشر بيروح لأول الصفحة ومبيرجعش (جرّبناها في Chrome). عشان كده خانة البحث والتابات **برّه** الـ [[<Suspense>]]، والتحديث transition.
+- **المؤشر:** لو الزرار اللي واقف عليه جوه جزء رجع يستنى، بيستخبى، والمؤشر بيضيع: Enter مبيعملش حاجة، ولما الزرار يرجع المؤشر مبيرجعش ليه. و Tab في Chrome بيكمّل من نفس المكان. عشان كده خانة البحث والتابات **برّه** الـ [[<Suspense>]]، والتحديث transition. وزرار «حاول تاني» نفس الحكاية، بيختفي مع الدوسة: انقل المؤشر للعنوان بـ [[titleRef.current.focus()]].
 - **[[role="status"]]:** سطر موجود من الأول برّه الـ boundary، وكلامه بيتغير: «بيفتح الفرع…». قارئ الشاشة بيقراه من غير ما المؤشر يتحرك.
 - **[[aria-busy]]:** على الجزء اللي بيتغير: لسه مش جاهز.
 
@@ -7916,7 +7918,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -7933,7 +7935,7 @@ export default function App() {
       {isOpen && (
         <Suspense fallback={<p>بيجيب الفرع…</p>}>
           <Head />
-          <Map />
+          <BranchMap />
           <Reviews />
         </Suspense>
       )}
@@ -7988,7 +7990,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8010,7 +8012,7 @@ export default function App() {
       {isOpen && (
         <Suspense fallback={null}>
           <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-            <Map />
+            <BranchMap />
           </Suspense>
           <Suspense fallback={<p>بيجيب التقييمات…</p>}>
             <Reviews />
@@ -8041,7 +8043,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8059,7 +8061,7 @@ export default function App() {
         <Suspense fallback={<p>بيجيب الفرع…</p>}>
           <Head />
           <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-            <Map />
+            <BranchMap />
             <Reviews />
             <p hidden>بيجيب التقييمات…</p>
           </Suspense>
@@ -8089,7 +8091,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8109,7 +8111,7 @@ export default function App() {
           <Suspense fallback={<><p>بيجيب الخريطة…</p><p>بيجيب التقييمات…</p></>}>
             <Reviews />
             <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-              <Map />
+              <BranchMap />
             </Suspense>
           </Suspense>
         </Suspense>
@@ -8138,7 +8140,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8156,7 +8158,7 @@ export default function App() {
         <Suspense fallback={null}>
           <Head />
           <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-            <Map />
+            <BranchMap />
           </Suspense>
           <Suspense fallback={<p>بيجيب التقييمات…</p>}>
             <Reviews />
@@ -8188,7 +8190,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8209,7 +8211,7 @@ export default function App() {
             <Reviews />
           </Suspense>
           <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-            <Map />
+            <BranchMap />
           </Suspense>
         </Suspense>
       )}
@@ -8241,7 +8243,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8258,7 +8260,7 @@ export default function App() {
       {isOpen && (
         <Suspense fallback={<p>بيجيب الفرع…</p>}>
           <Head />
-          <Stage name="الخريطة"><Map /></Stage>
+          <Stage name="الخريطة"><BranchMap /></Stage>
           <Stage name="التقييمات"><Reviews /></Stage>
         </Suspense>
       )}
@@ -8286,7 +8288,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8304,7 +8306,7 @@ export default function App() {
         <Suspense fallback={<p>بيجيب الفرع…</p>}>
           <Head />
           <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-            <Map />
+            <BranchMap />
           </Suspense>
           <Suspense fallback={<p>بيجيب التقييمات…</p>}>
             <Reviews />
@@ -8337,7 +8339,7 @@ function Head() {
   return <h3>{branch.name}، الكشف {branch.price} جنيه</h3>
 }
 
-function Map() {
+function BranchMap() {
   return <p>الخريطة: {use(getMap())}</p>
 }
 
@@ -8355,7 +8357,7 @@ export default function App() {
         <Suspense fallback={<p>بيجيب الفرع…</p>}>
           <Head />
           <Suspense fallback={<p>بيجيب الخريطة…</p>}>
-            <Map />
+            <BranchMap />
           </Suspense>
           <Suspense fallback={<p>بيجيب التقييمات…</p>}>
             <Reviews />
@@ -9115,7 +9117,8 @@ export function getSlots() {
             { lvl: "تحدي", t: R`**زرارين، وانتظارين مختلفين:** أي دوسة دلوقتي بتمسح الصفحة. المطلوب:
 
 - «اقلب الترتيب»: نفس الفرع، فالتقييمات القديمة تفضل لحد ما الجديدة توصل، و [[<section>]] عليها [[aria-busy]].
-- «الفرع التاني»: القديم يفضل لحد ما اسم الجديد يوصل. ساعتها الاسم يظهر، ومعاه «بيجيب التقييمات…»: مينفعش تقييمات طنطا تحت اسم المنصورة، ولا الاسم يستنى التقييمات. (من قسم ٣)`,
+- «الفرع التاني»: القديم يفضل لحد ما اسم الجديد يوصل. ساعتها الاسم يظهر، ومعاه «بيجيب التقييمات…»: مينفعش تقييمات طنطا تحت اسم المنصورة، ولا الاسم يستنى التقييمات.
+- دوستين ورا بعض من غير انتظار: الاتنين يتطبقوا. (من قسم ٣)`,
               done: R`الترتيب: مفيش «بيجيب» خالص. الفرع: 0.4 ثانية والاسم اتغير، وثانية والتقييمات.`,
               work: { react: true, h: 220, file: "App.jsx",
                 start: R`import { Suspense, use, useState } from 'react'
@@ -9133,14 +9136,18 @@ function Reviews({ id, order }) {
 export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
 
-  function change(next) {
-    setView({ ...view, ...next })
+  function switchBranch() {
+    setView({ ...view, id: view.id === 1 ? 2 : 1 })
+  }
+
+  function flipOrder() {
+    setView({ ...view, order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section>
           <Head id={view.id} />
@@ -9190,6 +9197,12 @@ W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearIn
 const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
 try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('الفرع التاني')); await pass(450); await pass(1050); return await until(() => has('فرع المنصورة', 'شاطرة')) && !page().includes('بيجيب') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الدوستين ورا بعض: الفرع والترتيب اتغيروا الاتنين`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const ready = async () => { await remount(); await pass(450); await pass(1050); return until(() => has('فرع طنطا', 'الدور سريع')) }; if (!await ready()) return false; await click(btn('الفرع التاني')); await pass(80); await click(btn('اقلب')); await pass(450); await pass(1050); return await until(() => { const l = $$('main li').filter(x => x.checkVisibility()); return has('فرع المنصورة') && l[0]?.seen.includes('نادر') }) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`ترتيب بعد تغيير الفرع: برضه من غير بديل`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -9214,14 +9227,18 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    startTransition(() => setView({ ...view, ...next }))
+  function switchBranch() {
+    startTransition(() => setView(old => ({ ...old, id: old.id === 1 ? 2 : 1 })))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView(old => ({ ...old, order: old.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })))
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9262,14 +9279,18 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    startTransition(() => setView({ ...view, ...next }))
+  function switchBranch() {
+    startTransition(() => setView(old => ({ ...old, id: old.id === 1 ? 2 : 1 })))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView(old => ({ ...old, order: old.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })))
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9310,14 +9331,70 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    setView({ ...view, ...next })
+  function switchBranch() {
+    setView({ ...view, id: view.id === 1 ? 2 : 1 })
+  }
+
+  function flipOrder() {
+    setView({ ...view, order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())` },
+                  { why: "الـ view اللي في الـ handler قديمة: الدوسة التانية بتمسح الأولى", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [isPending, startTransition] = useTransition()
+
+  function switchBranch() {
+    startTransition(() => setView({ ...view, id: view.id === 1 ? 2 : 1 }))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView({ ...view, order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' }))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9358,14 +9435,18 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    startTransition(() => setView({ ...view, ...next }))
+  function switchBranch() {
+    startTransition(() => setView(old => ({ ...old, id: old.id === 1 ? 2 : 1 })))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView(old => ({ ...old, order: old.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })))
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense key={view.id} fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9406,14 +9487,18 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    startTransition(() => setView({ ...view, ...next }))
+  function switchBranch() {
+    startTransition(() => setView(old => ({ ...old, id: old.id === 1 ? 2 : 1 })))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView(old => ({ ...old, order: old.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })))
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9455,14 +9540,18 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    startTransition(() => setView({ ...view, ...next }))
+  function switchBranch() {
+    startTransition(() => setView(old => ({ ...old, id: old.id === 1 ? 2 : 1 })))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView(old => ({ ...old, order: old.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })))
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9504,14 +9593,18 @@ export default function App() {
   const shown = useDeferredValue(view)
   const isPending = shown !== view
 
-  function change(next) {
-    setView({ ...view, ...next })
+  function switchBranch() {
+    setView({ ...view, id: view.id === 1 ? 2 : 1 })
+  }
+
+  function flipOrder() {
+    setView({ ...view, order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={shown.id} />
@@ -9550,19 +9643,83 @@ function Reviews({ id, order }) {
 
 export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
+  const [wanted, setWanted] = useState(view)
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    const wanted = { ...view, ...next }
-    getBranch(wanted.id)
-    getReviews(wanted.id, wanted.order)
-    startTransition(() => setView(wanted))
+  function change(part) {
+    const next = { ...wanted, ...part }
+    getBranch(next.id)
+    getReviews(next.id, next.order)
+    setWanted(next)
+    startTransition(() => setView(next))
+  }
+
+  function switchBranch() {
+    change({ id: wanted.id === 1 ? 2 : 1 })
+  }
+
+  function flipOrder() {
+    change({ order: wanted.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
+      <Suspense fallback={<p>بيجيب الفرع…</p>}>
+        <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
+          <Head id={view.id} />
+          <Suspense key={view.id} fallback={<p>بيجيب التقييمات…</p>}>
+            <Reviews id={view.id} order={view.order} />
+          </Suspense>
+        </section>
+      </Suspense>
+    </main>
+  )
+}
+//// data.js
+const names = { 1: 'فرع طنطا', 2: 'فرع المنصورة' }
+const reviews = { 1: ['سلمى: الدور سريع', 'كريم: المكان هادي'], 2: ['منى: الدكتورة شاطرة', 'نادر: الزحمة كتير'] }
+const cache = new Map()
+
+function ask(key, ms, value) {
+  if (!cache.has(key)) cache.set(key, new Promise(done => setTimeout(() => done(value), ms)))
+  return cache.get(key)
+}
+
+export const getBranch = id => ask('branch' + id, 400, names[id])
+export const getReviews = (id, order) =>
+  ask('reviews' + id + order, 1000, order === 'الأقدم' ? reviews[id] : reviews[id].toReversed())`,
+                  R`import { Suspense, use, useState, useTransition } from 'react'
+import { getBranch, getReviews } from './data'
+
+function Head({ id }) {
+  return <h3>{use(getBranch(id))}</h3>
+}
+
+function Reviews({ id, order }) {
+  const reviews = use(getReviews(id, order))
+  return <ul>{reviews.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const [order, setOrder] = useState('الأقدم')
+  const view = { id, order }
+  const [isPending, startTransition] = useTransition()
+
+  function switchBranch() {
+    startTransition(() => setId(id === 1 ? 2 : 1))
+  }
+
+  function flipOrder() {
+    startTransition(() => setOrder(order === 'الأقدم' ? 'الأحدث' : 'الأقدم'))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9605,14 +9762,18 @@ export default function App() {
   const [view, setView] = useState({ id: 1, order: 'الأقدم' })
   const [isPending, startTransition] = useTransition()
 
-  function change(next) {
-    startTransition(() => setView({ ...view, ...next }))
+  function switchBranch() {
+    startTransition(() => setView(old => ({ ...old, id: old.id === 1 ? 2 : 1 })))
+  }
+
+  function flipOrder() {
+    startTransition(() => setView(old => ({ ...old, order: old.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })))
   }
 
   return (
     <main>
-      <button type="button" onClick={() => change({ id: view.id === 1 ? 2 : 1 })}>الفرع التاني</button>{' '}
-      <button type="button" onClick={() => change({ order: view.order === 'الأقدم' ? 'الأحدث' : 'الأقدم' })}>اقلب الترتيب</button>
+      <button type="button" onClick={switchBranch}>الفرع التاني</button>{' '}
+      <button type="button" onClick={flipOrder}>اقلب الترتيب</button>
       <Suspense fallback={<p>بيجيب الفرع…</p>}>
         <section aria-busy={isPending} style={{ opacity: isPending ? 0.6 : 1 }}>
           <Head id={view.id} />
@@ -9640,6 +9801,7 @@ export const getReviews = (id, order) =>
 ~~~
 
 - transition للاتنين: مفيش حاجة ظاهرة تتمسح.
+- [[setView(old => …)]]: الـ transition الأولى لسه مخلصتش، فالـ [[view]] اللي الـ handler شايفها هي القديمة. [[{ ...view, … }]] في الدوسة التانية بترجّع الفرع القديم. جرّبناها: الترتيب اتقلب، والفرع فضل طنطا.
 - [[key={view.id}]] على التقييمات بس، وبرقم الفرع بس. الفرع اتغير؟ جزء جديد، والبديل يظهر. الترتيب اتغير؟ نفس الجزء، والقديم يفضل.
 - **الغلطة الشائعة:** الـ [[key]] على الـ boundary الكبيرة. الاسم القديم بيختفي من أول لحظة، وده اللي كنت بتهرب منه.` }
           ],
@@ -9692,7 +9854,7 @@ export default function PatientTabs() {
             why: R`قبلها كان قدامك حلين. ترفع كل state لفوق، وده بيلخبط الأب، ومبيرجّعش مكان الـ scroll ولا [[<textarea>]] من غير state. أو تخبّي بـ CSS، والـ timers والطلبات بتفضل شغالة في تابات محدش شايفها.`,
             how: R`مع [[hidden]] React بتحط [[display: none !important]] على العناصر، وتشغّل الـ cleanup بتاع كل effect، وتسيب الـ state والـ DOM. لو props اتغيرت، بترسم المتخبي بعد الظاهر، بأقل أولوية. ومع [[visible]] بتشيل الـ [[display]] وتشغّل الـ effects من جديد. فهي زي unmount بالنسبة للـ effects بس.`,
             when: R`تابات بيتنقل بينها كتير، وفورم نصه مكتوب، وجزء شبه أكيد هيتفتح. **و [[&&]] أحسن** لحاجة بتتفتح مرة، أو تقيلة في الذاكرة، أو لازم تبدأ من جديد كل مرة: نافذة حذف، ونتيجة قديمة.`,
-            mistakes: R`صوت أو فيديو من غير cleanup (قسم ٢). تعتمد على effect جوه حاجة متخبية من الأول (قسم ٢). متحطش [[<Suspense>]] جوه الـ [[<Activity>]] (قسم ٣). تخبّي كل حاجة وتنسى إنها لسه بتترسم (قسم ٤). [[mode="Hidden"]] بحرف كبير: بتظهر، ومن غير رسالة.`
+            mistakes: R`صوت أو فيديو من غير cleanup (قسم ٢). تعتمد على effect جوه حاجة متخبية من الأول (قسم ٢). تنسى [[<Suspense>]] جوه الـ [[<Activity>]]، فالدوسة البدري تمسح التابات (قسم ٣). تنسى [[ErrorBoundary]] جواه، فطلب فشل يوقّع الصفحة (قسم ٣). تخبّي كل حاجة وتنسى إنها لسه بتترسم (قسم ٤). [[mode="Hidden"]] بحرف كبير: بتظهر، ومن غير رسالة.`
           },
           teach: R`## المشكلة: رحت أشوف الطابور، ورجعت لقيت الملحوظة فاضية
 
@@ -9745,7 +9907,7 @@ export default function App() {
 
 ### الـ state بتفضل
 
-كل [[useState]] و [[useRef]] جواه، والأولاد كمان. من غير ما ترفع حاجة للأب.
+كل [[useState]] جواه، وكل [[useRef]] شايل قيمة، والأولاد كمان. من غير ما ترفع حاجة للأب.
 
 ### والـ DOM نفسه بيفضل
 
@@ -9770,7 +9932,7 @@ import { Activity, useLayoutEffect, useRef, useState } from 'react'
 import { beep, SoundState } from './sound'
 
 function Voice() {
-  return <audio controls loop src={beep} />
+  return <audio controls loop src={beep} style={{ width: '100%' }} />
 }
 
 function QuietVoice() {
@@ -9781,7 +9943,7 @@ function QuietVoice() {
     return () => audio.pause()
   }, [])
 
-  return <audio ref={audioRef} controls loop src={beep} />
+  return <audio ref={audioRef} controls loop src={beep} style={{ width: '100%' }} />
 }
 
 export default function App() {
@@ -9828,6 +9990,8 @@ export function SoundState() {
 الأول بيكمّل ومحدش شايفه. مع [[&&]] المشكلة دي مكانتش موجودة: العنصر اتشال، والصوت معاه. هنا العنصر لسه في الصفحة، فأي حاجة **الـ DOM** هو اللي بيعملها بتكمّل: [[<audio>]] و [[<video>]] و [[<iframe>]].
 
 الحل cleanup بـ [[pause()]]. و [[useLayoutEffect]] لأنه مربوط بالإخفاء نفسه: بيتنضّف في نفس اللحظة اللي الجزء اختفى فيها. ولما ترجع، الصوت واقف في مكانه، مش من الأول.
+
+ليه [[const audio = audioRef.current]] الأول؟ مع الإخفاء React بتفضّي الـ ref اللي على عنصر. في cleanup بتاع [[useEffect]] لقيناها [[null]]، و [[audioRef.current.pause()]] كانت هتقع.
 
 ---
 
@@ -9898,6 +10062,7 @@ export function shown(name) {
 
 - **[[fetch]] في [[useEffect]] مش هيتجهّز:** effects المتخبي مبتشتغلش.
 - **[[<Suspense>]] جوه الـ [[<Activity>]]، مش برّه بس.** لو دوست قبل ما البيانات توصل، الأقرب هو اللي بيظهر بديله. من غيرها جرّبناها، والتابات والعنوان اختفوا كلهم.
+- **وبنفس المنطق [[ErrorBoundary]] جوه كل [[<Activity>]].** طلب فشل وهي متخبية بيسكت. وأول ما تتفتح، الصفحة كلها بتقع، ومعاها الكلام اللي في التابات التانية. وهي جواه، التاب ده بس هو اللي بيقول.
 
 ---
 
@@ -9922,7 +10087,7 @@ export function shown(name) {
 
 - هترجع له، وعايز تلاقيه زي ما سبته؟ [[<Activity>]]. مش هترجع؟ [[&&]].
 - الـ effects بتقف لوحدها. الصوت والفيديو عليك.
-- [[<Suspense>]] جوه كل [[<Activity>]].
+- [[<Suspense>]] و [[ErrorBoundary]] جوه كل [[<Activity>]].
 - متخبي مش يعني ببلاش.
 
 ---
@@ -9936,6 +10101,16 @@ export function shown(name) {
 ### [[<dialog>]] والـ portal
 
 الـ portal اللي جواه بيستخبى معاه. أما [[<dialog>]] مفتوحة بـ [[showModal()]]، فلقيناها بتفضل مفتوحة وهي مش باينة: الصفحة كلها مبتردش على الماوس لحد ما المستخدم يدوس Esc. اقفلها في نفس الـ cleanup: [[return () => dialog.close()]].
+
+### خانة [[required]] في تاب متخبي
+
+التابات جوه [[<form>]] واحدة، وخانة [[required]] فاضية في تاب مش باين: زرار الحفظ مبيعملش حاجة، وفي الـ Console:
+
+~~~text
+An invalid form control with name='name' is not focusable.
+~~~
+
+المتصفح عايز يقف على الخانة، وهي [[display: none]]. حط [[noValidate]] على الـ [[<form>]]، وراجع الخانات بنفسك، وافتح التاب اللي فيه أول غلطة.
 
 ### [[ref]] على Fragment
 
@@ -10895,7 +11070,7 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
-try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('طلب')).length, seen = () => $$('body p, body li').filter(x => x.checkVisibility()).map(x => x.seen).join(' | '), tab = t => $$('button').find(b => b.checkVisibility() && b.seen.includes(t)); await remount(); await pass(900); if (!tab('الكشوفات')) return false; await click(tab('الكشوفات')); return seen().includes('متابعة') && !seen().includes('بيحمّل') && !seen().includes('34 سنة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), has = (...l) => l.every(t => page().includes(t)); const asked = () => logs().filter(l => l.includes('طلب')).length, seen = () => $$('body p, body li').filter(x => x.checkVisibility()).map(x => x.seen).join(' | '), tab = t => $$('button').find(b => b.checkVisibility() && b.seen.includes(t)); await remount(); await pass(900); if (!tab('الكشوفات')) return false; let bad = false; const m = new MutationObserver(() => { bad ||= seen().includes('بيحمّل') }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); await click(tab('الكشوفات')); m.disconnect(); return !bad && seen().includes('متابعة') && !seen().includes('بيحمّل') && !seen().includes('34 سنة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`دوسة بدري: التابات مكانها، والبديل مكان المحتوى`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -11009,6 +11184,38 @@ export function getVisits() {
   }
   return promise
 }` },
+                  { why: "الطلب بدري، والعرض بـ && و set عادي: «بيحمّل» بتبان مع إن الرد وصل", code: R`import { Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+getVisits()
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => setTab('visits')}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      {tab === 'visits' && <Suspense fallback={<p>بيحمّل الكشوفات…</p>}><Visits /></Suspense>}
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}` },
                   { why: "Suspense حوالين Activity: البديل بان من غير دوسة أو البيانات اختفت", code: R`import { Activity, Suspense, use, useState } from 'react'
 import { getVisits } from './api'
 
@@ -11044,7 +11251,39 @@ export function getVisits() {
   return promise
 }` }
                 ],
-                also: [R`import { Activity, Suspense, use, useState } from 'react'
+                also: [R`import { startTransition, Suspense, use, useState } from 'react'
+import { getVisits } from './api'
+
+function Visits() {
+  const visits = use(getVisits())
+  return <ul>{visits.map(text => <li key={text}>{text}</li>)}</ul>
+}
+
+getVisits()
+
+export default function App() {
+  const [tab, setTab] = useState('info')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setTab('info')}>البيانات</button>{' '}
+      <button type="button" onClick={() => startTransition(() => setTab('visits'))}>الكشوفات</button>
+      {tab === 'info' && <p>سلمى حسن، 34 سنة</p>}
+      {tab === 'visits' && <Suspense fallback={<p>بيحمّل الكشوفات…</p>}><Visits /></Suspense>}
+    </main>
+  )
+}
+//// api.js
+let promise
+
+export function getVisits() {
+  if (!promise) {
+    console.log('طلب الكشوفات')
+    promise = new Promise(done => setTimeout(() => done(['3 مايو: متابعة', '12 يونيو: تحليل']), 800))
+  }
+  return promise
+}`,
+                  R`import { Activity, Suspense, use, useState } from 'react'
 import { getVisits } from './api'
 
 function Visits() {
