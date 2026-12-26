@@ -6580,9 +6580,9 @@ export default function App() {
 
 ---
 
-## ٤. اللينك لسه مجاش: [[src=""]] و children
+## ٤. اللينك لسه مجاش: نص فاضي، و children
 
-~~~text src=""
+~~~text الـ Console لو src نص فاضي
 An empty string ("") was passed to the src attribute. This may cause the browser to download
 the whole page again over the network. To fix this, either do not render the element at all or
 pass null to src instead of an empty string.
