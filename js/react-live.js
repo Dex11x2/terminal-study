@@ -724,7 +724,8 @@ const RX_CON = '<div class="rx-con" hidden><div class="rx-ch"><span dir="ltr">Co
 const rxWidths = list => list.map(([w, l]) => '<button type="button" data-lw="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join('');
 const RX_W = [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']];
 // a comment is a sentence: what is after its // or between its /* */ keeps one direction, so «// السعر × الأيام» and «// صلاحيات octal» read in the order they were written
-const rxComment = t => t.split('\n').map(l => { const [, a, b, c] = l.match(/^([ \t]*(?:\/\/+|\/\*+|\*(?!\/))?[ \t]*)(.*?)([ \t]*(?:\*\/)?)$/); return esc(a)+(b ? mixBdi(b) : '')+esc(c); }).join('\n');
+// where the box is narrow it goes down to a line of its own, and never between its two slashes (.cm-m)
+const rxComment = t => t.split('\n').map(l => { const [, a, b, c] = l.match(/^([ \t]*(?:\/\/+|\/\*+|\*(?!\/))?[ \t]*)(.*?)([ \t]*(?:\*\/)?)$/); return (a.trim() ? '<wbr><span class="cm-m">'+esc(a)+'</span>' : esc(a))+(b ? mixBdi(b) : '')+esc(c); }).join('\n');
 /* the code, coloured: comments, strings, tags, words of the language and numbers. Arabic inside it stays in its own direction, as in ~~~html */
 function jsxHi(code, css){
   const re = css ? /(\/\*[\s\S]*?\*\/)/g : /(\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\x60(?:[^\x60\\]|\\.)*\x60)|((?<![\w)\]])<\/?[A-Za-z][\w.]*|(?<=[\w"'}\s/])\/?>(?=\s*(?:[<{\n]|$)))|\b(import|from|export|default|function|return|const|let|var|if|else|for|while|do|switch|case|break|continue|new|await|async|try|catch|finally|throw|class|extends|typeof|instanceof|in|of|null|undefined|true|false|type|interface|as)\b(?!\s*[:=]\s*[^=>])|\b(\d[\d_.]*)\b/g;
