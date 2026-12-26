@@ -16,120 +16,303 @@ MORE("css", [
         R`تمسك الغلطات اللي شكلها سليم (قايمة جوه [[<p>]]، [[<ul>]] جوه [[<ul>]] مباشرة) من الـ validator ومن شجرة الـ DOM.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "bakery-menu", t: R`منيو مخبز السنابل`, what: R`صفحة واحدة لمخبز متخيل بـ HTML بس: المنيو قايمة من مستويين (أقسام وتحتها أصناف)، و «إزاي تطلب» خطوات مرقّمة فيها لينك [[tel:]]، والمواعيد [[<dl>]]. كل جزء [[<section>]] بعنوانه. من دروس «ul و ol» و «قوايم جوه قوايم» و «dl و dt و dd».`, done: R`المنيو [[<ul>]] جواها اتنين [[<ul>]] وكل واحدة جوه الـ [[<li>]] بتاع قسمها، والخطوات [[<ol>]] من ٣، والمواعيد [[<dl>]] فيها اتنين [[<dt>]] واتنين [[<dd>]]، والـ validator صفر errors.`, sol: R`~~~live 480 منيو مخبز السنابل
+        { lvl: 'صغير', dir: "bakery-menu", site: 1, pic: "bakery-menu", t: R`منيو مخبز السنابل`, what: R`مخبز «السنابل» (اسم متخيل) كل زباينه بيسألوا في التليفون نفس التلات أسئلة: عندكم إيه؟ وأطلب إزاي؟ وبتفتحوا إمتى؟ الصفحة دي بترد عليهم. المصمم رسم مفرش كاروهات وتندة ورف العيش، وناقص الكلام في القوايم الصح.
+• [[header]]: صورة السنبلة، و [[div]] فيه [[h1]] وفقرة، وبعده صورة الرف بوصفها.
+• كل سؤال [[<section>]] بعنوان [[h2]]، وعليه [[aria-labelledby]] بيشاور على العنوان.
+• المنيو قايمة من مستويين: [[ul]] فيها قسمين، وجوه كل قسم [[ul]] بأصنافه. والسعر في [[<data>]].
+• «إزاي تطلب» [[ol]] من تلات خطوات، فيها لينك [[tel:]]. والمواعيد [[<dl>]].
+من دروس «ul و ol» و «قوايم جوه قوايم» و «dl و dt و dd».`, tree: R`bakery-menu/ | فولدر المخبز
+  index.html | الصفحة كلها | صفحة واحدة: التلات أسئلة بيتردّ عليهم في شاشة واحدة
+  css/ | ملفات الشكل
+    site.css | المفرش والتندة والصواني، جاهز | بيرسم الصينية على li القسم، فلازم الأصناف تبقى جواه
+  images/ | الرسومات
+    wheat.svg | السنبلة، جنب الاسم
+    shelf.svg | رف العيش بعرض الصفحة`, done: R`كل قسم في المنيو باين صينية واحدة بأصنافها جواها. المنيو [[<ul>]] جواها اتنين [[<ul>]] وكل واحدة جوه الـ [[<li>]] بتاع قسمها، والخطوات [[<ol>]] من ٣، والمواعيد [[<dl>]] فيها اتنين [[<dt>]] واتنين [[<dd>]]، والـ validator صفر errors.`, ready: R`فك الفولدر، واعمل جواه [[index.html]] بإيدك، وفي الـ [[head]] سطر التصميم [[<link rel="stylesheet" href="css/site.css">]]. ابدأ بالمنيو: أول ما القسم الأول يطلع صينية كاملة، الباقي زيه.
+
+~~~css css/site.css
+/* تصميم «مخبز السنابل»: مفرش كاروهات أزرق، وتندة، وصواني على ورق زبدة. القواعد بتمسك tags بس. */
+:root { --blue: #2f62aa; --deep: #21467c; --brown: #552c12; --wheat: #f2b632; --cream: #fff9ea; --crust: #96551c }
+* { box-sizing: border-box }
+body { margin: 0; background: linear-gradient(90deg, #3a6fb766 50%, #0000 50%) 0 0 / 48px 48px, linear-gradient(#3a6fb766 50%, #0000 50%) 0 0 / 48px 48px, #fff; color: var(--brown); font: 19px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, ul, ol, dl, dd { margin: 0; padding: 0 }
+a { color: var(--deep); font-weight: 700 }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px }
+
+/* الواجهة: يافطة، وتندة مقلمة، ورف العيش */
+header, main, footer { max-width: 1040px; margin-inline: auto; background: var(--cream) }
+header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 22px; margin-top: 36px }
+header > img:first-child { width: 86px; margin-inline-start: 44px }
+header > div { padding: 24px 0; padding-inline-end: 44px }
+h1 { color: var(--crust); font-size: 62px; font-weight: 900; line-height: 1.25 }
+header > img:last-child { grid-column: 1 / -1; width: 100%; padding-top: 0; border-top: 34px solid; border-image: repeating-linear-gradient(90deg, var(--blue) 0 40px, #fff 40px 80px) 34 }
+
+/* المنيو: كل قسم صينية */
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 48px; padding: 44px }
+section:first-child { grid-column: 1 / -1; padding-bottom: 44px }
+h2 { margin-bottom: 12px; color: var(--deep); font-size: 36px; font-weight: 900; line-height: 1.3 }
+section > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; list-style-position: inside }
+section > ul > li { padding: 18px 26px 24px; background: #fff; border: 3px solid var(--brown); border-radius: 6px 6px 26px 26px; font-size: 27px; font-weight: 900 }
+section > ul > li::marker { color: var(--wheat) }
+li ul { margin-top: 8px; padding-inline-start: 26px; font-size: 20px; font-weight: 500 }
+li li { padding-block: 7px; border-top: 2px dotted #d9b98a }
+li li::marker { color: var(--crust) }
+data { float: inline-end; color: var(--crust); font-weight: 800 }
+
+/* الطلب والمواعيد */
+ol { padding-inline-start: 34px }
+ol li { padding: 6px 0; padding-inline-start: 8px }
+ol li::marker { color: var(--crust); font-size: 27px; font-weight: 900 }
+dl { padding: 20px 24px; background: var(--deep); border-radius: 6px; color: #fff }
+dt { font-size: 21px; font-weight: 800; color: #ffd987 }
+dd + dt { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ffffff55 }
+
+footer { margin-bottom: 36px; padding: 18px 44px; background: var(--brown); color: #fff; font-size: 17px }
+
+@media (max-width: 760px) {
+  body { background-size: 32px 32px, 32px 32px, auto }
+  header, main, footer { width: calc(100% - 24px) }
+  header { margin-top: 12px; gap: 0 14px }
+  header > img:first-child { width: 58px; margin-inline-start: 18px }
+  header > div { padding: 16px 0; padding-inline-end: 14px }
+  h1 { font-size: 35px }
+  header > img:last-child { height: 170px; object-fit: cover; border-top-width: 24px }
+  main { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 26px 18px 32px }
+  section:first-child { padding-bottom: 0 }
+  section > ul { grid-template-columns: minmax(0, 1fr); gap: 18px }
+  section > ul > li { padding: 14px 18px 18px }
+  footer { margin-bottom: 12px; padding: 16px 18px }
+}
+~~~
+
+~~~svg images/shelf.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330">
+  <rect width="1200" height="330" fill="#fff6e0"/><path d="M0 0h1200v26H0z" fill="#e7cfa0"/><path d="M0 280h1200v50H0z" fill="#8a4b20"/><path d="M0 280h1200v12H0z" fill="#a9622f"/>
+  <path d="M60 170h330l-26 110H86z" fill="#c4833c"/><path d="M60 170h330l-5 20H65z" fill="#a4662a"/><g stroke="#a4662a" stroke-width="4"><path d="M76 214h298M82 246h286"/></g><g transform="translate(120 140) rotate(10)"><circle r="46" fill="#c9853a"/><circle r="39" fill="#e3a857"/><path d="M-22-14q10-10 22-9M6 18q14-2 19-14" stroke="#b36f28" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#8f551b"><circle cx="-8" cy="8" r="4"/><circle cx="14" cy="-8" r="5"/><circle cx="-18" cy="20" r="3"/></g></g><g transform="translate(330 142) rotate(60)"><circle r="46" fill="#c9853a"/><circle r="39" fill="#e3a857"/><path d="M-22-14q10-10 22-9M6 18q14-2 19-14" stroke="#b36f28" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#8f551b"><circle cx="-8" cy="8" r="4"/><circle cx="14" cy="-8" r="5"/><circle cx="-18" cy="20" r="3"/></g></g><g transform="translate(222 140) rotate(0)"><circle r="46" fill="#c9853a"/><circle r="39" fill="#e3a857"/><path d="M-22-14q10-10 22-9M6 18q14-2 19-14" stroke="#b36f28" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#8f551b"><circle cx="-8" cy="8" r="4"/><circle cx="14" cy="-8" r="5"/><circle cx="-18" cy="20" r="3"/></g></g><g transform="translate(172 112) rotate(30)"><circle r="46" fill="#c9853a"/><circle r="39" fill="#e3a857"/><path d="M-22-14q10-10 22-9M6 18q14-2 19-14" stroke="#b36f28" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#8f551b"><circle cx="-8" cy="8" r="4"/><circle cx="14" cy="-8" r="5"/><circle cx="-18" cy="20" r="3"/></g></g><g transform="translate(280 110) rotate(-20)"><circle r="46" fill="#c9853a"/><circle r="39" fill="#e3a857"/><path d="M-22-14q10-10 22-9M6 18q14-2 19-14" stroke="#b36f28" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#8f551b"><circle cx="-8" cy="8" r="4"/><circle cx="14" cy="-8" r="5"/><circle cx="-18" cy="20" r="3"/></g></g><path d="M60 168h330l-3 14H63z" fill="#c4833c"/>
+  <g transform="translate(474 186)"><rect x="-27" y="-92" width="54" height="184" rx="27" fill="#b8702a"/><rect x="-21" y="-86" width="42" height="172" rx="21" fill="#dd9a47"/><g stroke="#f3cd8c" stroke-width="7" stroke-linecap="round"><path d="M-10-48L10-62M-10-14L10-28M-10 20L10 6M-10 54L10 40"/></g><g fill="#fff3d6"><circle cx="-6" cy="-70" r="3"/><circle cx="8" cy="-42" r="3"/><circle cx="-9" cy="-32" r="3"/><circle cx="6" cy="-10" r="3"/><circle cx="-5" cy="4" r="3"/><circle cx="8" cy="26" r="3"/><circle cx="-8" cy="38" r="3"/><circle cx="4" cy="60" r="3"/></g></g><g transform="translate(540 186)"><rect x="-27" y="-92" width="54" height="184" rx="27" fill="#b8702a"/><rect x="-21" y="-86" width="42" height="172" rx="21" fill="#dd9a47"/><g stroke="#f3cd8c" stroke-width="7" stroke-linecap="round"><path d="M-10-48L10-62M-10-14L10-28M-10 20L10 6M-10 54L10 40"/></g><g fill="#fff3d6"><circle cx="-6" cy="-70" r="3"/><circle cx="8" cy="-42" r="3"/><circle cx="-9" cy="-32" r="3"/><circle cx="6" cy="-10" r="3"/><circle cx="-5" cy="4" r="3"/><circle cx="8" cy="26" r="3"/><circle cx="-8" cy="38" r="3"/><circle cx="4" cy="60" r="3"/></g></g><g transform="translate(606 186)"><rect x="-27" y="-92" width="54" height="184" rx="27" fill="#b8702a"/><rect x="-21" y="-86" width="42" height="172" rx="21" fill="#dd9a47"/><g stroke="#f3cd8c" stroke-width="7" stroke-linecap="round"><path d="M-10-48L10-62M-10-14L10-28M-10 20L10 6M-10 54L10 40"/></g><g fill="#fff3d6"><circle cx="-6" cy="-70" r="3"/><circle cx="8" cy="-42" r="3"/><circle cx="-9" cy="-32" r="3"/><circle cx="6" cy="-10" r="3"/><circle cx="-5" cy="4" r="3"/><circle cx="8" cy="26" r="3"/><circle cx="-8" cy="38" r="3"/><circle cx="4" cy="60" r="3"/></g></g><g transform="translate(672 186)"><rect x="-27" y="-92" width="54" height="184" rx="27" fill="#b8702a"/><rect x="-21" y="-86" width="42" height="172" rx="21" fill="#dd9a47"/><g stroke="#f3cd8c" stroke-width="7" stroke-linecap="round"><path d="M-10-48L10-62M-10-14L10-28M-10 20L10 6M-10 54L10 40"/></g><g fill="#fff3d6"><circle cx="-6" cy="-70" r="3"/><circle cx="8" cy="-42" r="3"/><circle cx="-9" cy="-32" r="3"/><circle cx="6" cy="-10" r="3"/><circle cx="-5" cy="4" r="3"/><circle cx="8" cy="26" r="3"/><circle cx="-8" cy="38" r="3"/><circle cx="4" cy="60" r="3"/></g></g><path d="M436 210h276v70H436z" fill="#3a6fb7"/><path d="M436 210h276v14H436z" fill="#2c5796"/><path d="M556 236h36v24h-36z" fill="#fff6e0"/>
+  <g transform="translate(760 0)"><path d="M0 232h190v18a30 30 0 0 1-30 30H30A30 30 0 0 1 0 250z" fill="#b9c3cc"/><g fill="#d9913d" stroke="#fff6e0" stroke-width="5"><path d="M8 186h58v46H8zM66 186h58v46H66zM124 186h58v46h-58z"/></g><g fill="#fff"><ellipse cx="37" cy="203" rx="9" ry="6"/><ellipse cx="95" cy="203" rx="9" ry="6"/><ellipse cx="153" cy="203" rx="9" ry="6"/></g></g>
+  <g transform="translate(1070 0)"><ellipse cy="262" rx="104" ry="18" fill="#dfe4e8"/><path d="M-84 258c4-60 164-60 168 0z" fill="#e88b22"/><g stroke="#f9bd5c" stroke-width="4" fill="none"><path d="M-70 250c20-34 60-40 80-32M-46 254c26-26 66-30 94-14M-20 222c30-8 60 2 78 28M-62 236c40-24 80-14 104 16"/></g><g fill="#6f9a4a"><path d="M-6 208l12-10 4 12zM30 222l12-6 0 12zM-44 226l10-10 6 12z"/></g></g>
+</svg>
+~~~
+
+~~~svg images/wheat.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 120" width="96" height="120">
+  <g transform="translate(48 56)"><g transform="rotate(-24)"><path d="M0 60V-10" stroke="#a86a1c" stroke-width="4" stroke-linecap="round"/><path d="M0 26q-17-2-15-20 15 2 15 20zM0 26q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0 11q-17-2-15-20 15 2 15 20zM0 11q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0 -4q-17-2-15-20 15 2 15 20zM0 -4q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0 -19q-17-2-15-20 15 2 15 20zM0 -19q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0-24q-9-9 0-24 9 15 0 24z" fill="#f2b632"/></g><g transform="rotate(24)"><path d="M0 60V-10" stroke="#a86a1c" stroke-width="4" stroke-linecap="round"/><path d="M0 26q-17-2-15-20 15 2 15 20zM0 26q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0 11q-17-2-15-20 15 2 15 20zM0 11q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0 -4q-17-2-15-20 15 2 15 20zM0 -4q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0 -19q-17-2-15-20 15 2 15 20zM0 -19q17-2 15-20-15 2-15 20z" fill="#f2b632"/><path d="M0-24q-9-9 0-24 9 15 0 24z" fill="#f2b632"/></g><path d="M0 60V-10" stroke="#a86a1c" stroke-width="4" stroke-linecap="round"/><path d="M0 26q-17-2-15-20 15 2 15 20zM0 26q17-2 15-20-15 2-15 20z" fill="#f7cb5f"/><path d="M0 11q-17-2-15-20 15 2 15 20zM0 11q17-2 15-20-15 2-15 20z" fill="#f7cb5f"/><path d="M0 -4q-17-2-15-20 15 2 15 20zM0 -4q17-2 15-20-15 2-15 20z" fill="#f7cb5f"/><path d="M0 -19q-17-2-15-20 15 2 15 20zM0 -19q17-2 15-20-15 2-15 20z" fill="#f7cb5f"/><path d="M0-24q-9-9 0-24 9 15 0 24z" fill="#f7cb5f"/></g>
+</svg>
+~~~`, sol: R`~~~live 900 1300 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>منيو مخبز السنابل</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>منيو مخبز السنابل</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <h1>مخبز السنابل</h1>
-  <p>عيش طازة كل يوم من ٦ الصبح.</p>
-</header>
-<main>
-  <section aria-labelledby="menu-title">
-    <h2 id="menu-title">المنيو</h2>
-    <ul>
-      <li>مخبوزات
-        <ul>
-          <li>عيش بلدي</li>
-          <li>فينو بالسمسم</li>
-          <li>بقسماط</li>
-        </ul>
-      </li>
-      <li>حلويات
-        <ul>
-          <li>بسبوسة بالقشطة</li>
-          <li>كنافة</li>
-        </ul>
-      </li>
-    </ul>
-  </section>
-  <section aria-labelledby="order-title">
-    <h2 id="order-title">إزاي تطلب</h2>
-    <ol>
-      <li>اتصل على <a href="tel:+200000000000">رقم المخبز</a>.</li>
-      <li>قول الأصناف والعنوان.</li>
-      <li>ادفع لما الطلب يوصل.</li>
-    </ol>
-  </section>
-  <section aria-labelledby="hours-title">
-    <h2 id="hours-title">المواعيد</h2>
-    <dl>
-      <dt>السبت للخميس</dt>
-      <dd>من ٦ الصبح لـ ١٠ بالليل</dd>
-      <dt>الجمعة</dt>
-      <dd>من ٢ الضهر لـ ١٠ بالليل</dd>
-    </dl>
-  </section>
-</main>
-<footer>
-  <p>مخبز السنابل، شارع النخيل.</p>
-</footer>
+  <header>
+    <img src="images/wheat.svg" alt="" width="96" height="120">
+    <div>
+      <h1>مخبز السنابل</h1>
+      <p>عيش طازة كل يوم من ٦ الصبح.</p>
+    </div>
+    <img src="images/shelf.svg" alt="رف المخبز: سبت عيش بلدي، وفينو بالسمسم، وبسبوسة، وصينية كنافة" width="1200" height="330">
+  </header>
+  <main>
+    <section aria-labelledby="menu-title">
+      <h2 id="menu-title">المنيو</h2>
+      <ul>
+        <li>مخبوزات
+          <ul>
+            <li>عيش بلدي <data value="2">٢ جنيه</data></li>
+            <li>فينو بالسمسم <data value="4">٤ جنيه</data></li>
+            <li>بقسماط (ربع كيلو) <data value="30">٣٠ جنيه</data></li>
+          </ul>
+        </li>
+        <li>حلويات
+          <ul>
+            <li>بسبوسة بالقشطة <data value="25">٢٥ جنيه</data></li>
+            <li>كنافة (ربع كيلو) <data value="60">٦٠ جنيه</data></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+    <section aria-labelledby="order-title">
+      <h2 id="order-title">إزاي تطلب</h2>
+      <ol>
+        <li>اتصل على <a href="tel:+200000000000">رقم المخبز</a>.</li>
+        <li>قول الأصناف والعنوان.</li>
+        <li>ادفع لما الطلب يوصل.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="hours-title">
+      <h2 id="hours-title">المواعيد</h2>
+      <dl>
+        <dt>السبت للخميس</dt>
+        <dd>من ٦ الصبح لـ ١٠ بالليل</dd>
+        <dt>الجمعة</dt>
+        <dd>من ٢ الضهر لـ ١٠ بالليل</dd>
+      </dl>
+    </section>
+  </main>
+  <footer>
+    <p>مخبز السنابل، شارع النخيل.</p>
+  </footer>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** ورقة على مفرش كاروهات أزرق، فوقها تندة ورف العيش. كل قسم صينية: نقطة جنب اسمه، ودواير فاضية جنب الأصناف، والأسعار على الناحية التانية. وتحت، الخطوات بأرقامها والمواعيد في لوحة زرقا.
 
 **القرارات:**
 
 - **المنيو [[<ul>]] من مستويين:** الأقسام ترتيبها مش فارق، والأصناف جوه كل قسم كذلك. والقايمة الفرعية جوه الـ [[<li>]] بتاع القسم، و [[</li>]] بعدها.
-- **الطلب [[<ol>]]:** تتصل، وبعدين تقول، وبعدين تدفع.
+- **الطلب [[<ol>]]:** تتصل، وبعدين تقول، وبعدين تدفع. الأرقام المتصفح اللي كاتبها، التصميم كبّرها بس.
 - **المواعيد [[<dl>]]:** الأيام هي الاسم والساعات هي القيمة. لو كانت [[<ul>]] («السبت للخميس: من ٦...») كان الاسم والقيمة هيبقوا نص واحد.
+- **السعر [[<data value="2">]]:** القارئ شايف «٢ جنيه»، والبرنامج بيقرا رقم.
 - كل [[<section>]] ليه [[aria-labelledby]] بيشاور على عنوانه، فبيبقى landmark باسمه (درس «semantic HTML»).
+- صورة الرف ليها وصف، والسنبلة [[alt=""]]: زينة جنب الاسم.
 
-**الغلطة الشائعة:** تعمل كل قسم في المنيو [[<h3>]] وتحته قايمة، وتنسى إن ده بيغيّر فهرس العناوين. الاتنين حلول سليمة: القايمة من مستويين أنسب لمنيو قصير، والعناوين أنسب لو كل قسم فيه شرح وصور.
+**حل تاني سليم:** كل قسم [[<h3>]] وتحته قايمة. ده بيغيّر فهرس العناوين. القايمة من مستويين أنسب لمنيو قصير، والعناوين أنسب لو كل قسم فيه شرح وصور.
 
-~~~text الناتج
-ul=3  ol=1  li=10  dl=1  dt=2  dd=2  section=3  h1=1  h2=3
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| الصواني فاضية، والأصناف طايرة جنبها | [[</li>]] اتقفل بعد اسم القسم، فالقايمة الفرعية بقت برّه. الـ validator: [[Element “ul” not allowed as child of element “ul”]] | [[</li>]] بعد [[</ul>]] الداخلية |
+| أرقام الخطوات مكتوبة مرتين | كتبت «١.» بإيدك جوه [[<li>]] في [[<ol>]] | سيب الرقم للقايمة |
+| ميعاد الجمعة شكله غير السبت | مكتوب [[<p>]] جوه الـ [[<dl>]]. الـ validator: [[Element “p” not allowed as child of element “dl”]] | [[<dt>]] للأيام و [[<dd>]] للساعات |
+
+~~~text الناتج (Chrome 159)
+ul=3  ol=1  li=10  dl=1  dt=2  dd=2  data=5  section=3  h1=1  h2=3
 العلامات:  • (◦ ◦ ◦)  • (◦ ◦)    1 2 3
-Nu Html Checker: صفر errors
-على عرض 360: مفيش scroll أفقي
+الـ landmarks:  banner ، main ، region ×3 (المنيو ، إزاي تطلب ، المواعيد) ، contentinfo
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'صغير', dir: "book-card", t: R`بطاقة كتاب`, what: R`صفحة لكتاب متخيل قريته: اسمه جوه [[<cite>]] في الـ [[<h1>]]، وبياناته (الكاتبة، الصفحات، التصنيف بقيمتين، تقييمك) في [[<dl>]]، و «ليه عجبتني» قايمة، وأحلى جملة فيه [[<blockquote>]] جوه [[<figure>]] ومصدرها في [[<figcaption>]]، وتعليق صاحبتك جوه الجملة بـ [[<q>]]. من دروس «dl و dt و dd» و «blockquote و q و cite» و «figure و figcaption».`, done: R`اسم الكتاب جوه [[<cite>]] في كل مرة اتذكر ومفيش اسم شخص جوه [[<cite>]]، والتصنيف ليه اتنين [[<dd>]]، والـ [[<figcaption>]] آخر ابن للـ [[<figure>]] ومش جوه الـ [[<blockquote>]]، ومفيش علامات تنصيص مكتوبة جوه الـ [[<q>]]، والـ validator صفر errors.`, sol: R`~~~live 480 بطاقة كتاب: بيت القمر
+        { lvl: 'صغير', dir: "book-card", site: 1, pic: "book-card", t: R`بطاقة كتاب`, what: R`صفحة لرواية متخيلة اسمها «بيت القمر» خلّصتها وعاوز ترشّحها لصاحبك. مش ملخص: بياناتها، وليه عجبتك، وجملة منها تخليه يفتحها. المصمم رسم الغلاف وليلة كحلي، وناقص الكلام.
+• كله [[article]] واحد جوه [[main]]: صورة الغلاف بوصفها، وبعدها [[h1]] جواه اسم الكتاب في [[<cite>]].
+• البيانات [[<dl>]]: الكاتبة، والصفحات، والتصنيف (قيمتين)، وتقييمك.
+• [[section]] «ليه عجبتني» بقايمة من تلات أسباب.
+• [[section]] «أحلى جملة»: [[<blockquote>]] جوه [[<figure>]]، ومصدرها في [[<figcaption>]].
+• آخر حاجة فقرة فيها تعليق صاحبتك بـ [[<q>]].
+من دروس «dl و dt و dd» و «blockquote و q و cite» و «figure و figcaption».`, tree: R`book-card/ | فولدر البطاقة
+  index.html | البطاقة كلها
+  css/ | ملفات الشكل
+    site.css | الليل ونور الشباك، جاهز | الهلال اللي جنب كل سبب من هنا: التصميم غيّر علامة القايمة، والقايمة فضلت ul
+  images/ | الرسومات
+    cover.svg | غلاف الرواية | طولي (420×600) زي أي غلاف كتاب
+    night.svg | النجوم، التصميم بينادي عليها`, done: R`اسم الكتاب جوه [[<cite>]] في كل مرة اتذكر ومفيش اسم شخص جوه [[<cite>]]، والتصنيف ليه اتنين [[<dd>]]، والـ [[<figcaption>]] آخر ابن للـ [[<figure>]] ومش جوه الـ [[<blockquote>]]، ومفيش علامات تنصيص مكتوبة جوه الـ [[<q>]]، والـ validator صفر errors.`, ready: R`فك الفولدر واعمل جواه [[index.html]]، وفي الـ [[head]] سطر التصميم. الصفحة هتبقى كحلي من أول تحميل: لو فضلت بيضا، المسار في الـ [[link]] غلط.
+
+~~~css css/site.css
+/* تصميم «بيت القمر»: ليل كحلي، ونور أصفر طالع من شباك. القواعد بتمسك tags بس. */
+:root { --night: #111643; --dusk: #2c2f7c; --moon: #f6e7b4; --lamp: #ffb84d; --mist: #c6cbf0 }
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; background: url("../images/night.svg") center top / 900px, linear-gradient(var(--night), var(--dusk)); color: #fff; font: 20px/1.85 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, ul, dl, dd, figure, blockquote { margin: 0; padding: 0 }
+cite { font-style: normal }
+
+article { display: grid; grid-template-columns: 380px minmax(0, 1fr) minmax(0, 1fr); gap: 0 60px; max-width: 1080px; margin-inline: auto; padding: 64px 24px 72px }
+article > img { grid-row: 1 / span 3; align-self: start; width: 380px; border-radius: 3px 10px 10px 3px; box-shadow: 0 0 90px #f6e7b455, 12px 18px 30px #0009 }
+h1 { grid-column: 2 / -1; margin-bottom: 14px; color: var(--moon); font-size: 80px; font-weight: 900; line-height: 1.2 }
+h2 { color: var(--moon); font-size: 25px; font-weight: 800; line-height: 1.4 }
+
+/* البيانات: الاسم فوق قيمته، وخط فاصل */
+dl { grid-column: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start }
+dt { grid-column: 1; padding-top: 10px; padding-inline-end: 20px; color: var(--mist); font-size: 18px }
+dt, dt + dd { border-top: 1px solid #ffffff33 }
+dd { grid-column: 2; font-weight: 700 }
+dt + dd { padding-top: 8px }
+section:nth-of-type(1) { grid-column: 3 }
+section:nth-of-type(1) ul { margin-top: 8px; padding-inline-start: 26px }
+li::marker { content: "☾  "; color: var(--lamp) }
+
+/* أحلى جملة: نور الشباك */
+section:nth-of-type(2) { grid-column: 2 / -1; margin-top: 38px; padding: 26px 32px 24px; background: var(--moon); color: var(--night); border-radius: 4px }
+section:nth-of-type(2) h2 { color: #7a4a00; font-size: 19px }
+blockquote { margin-block: 8px 12px; font: 700 33px/1.6 "Times New Roman", "Noto Naskh Arabic", serif; text-wrap: balance }
+figcaption { font-size: 18px }
+article > p { grid-column: 2 / -1; margin-top: 26px; color: var(--mist) }
+q { color: #fff; font-weight: 700 }
+
+@media (max-width: 1000px) {
+  article { grid-template-columns: 260px minmax(0, 1fr); gap: 0 36px; padding: 40px 24px 50px }
+  article > img { width: 260px; grid-row: 1 / span 2 }
+  h1 { font-size: 54px }
+  section:nth-of-type(1), section:nth-of-type(2), article > p { grid-column: 1 / -1; margin-top: 32px }
+}
+@media (max-width: 620px) {
+  article { grid-template-columns: minmax(0, 1fr); padding: 26px 20px 40px }
+  article > img { width: 210px; margin: 0 auto 26px }
+  h1, dl { grid-column: 1 }
+  h1 { font-size: 50px; text-align: center }
+  section:nth-of-type(2) { padding: 20px }
+  blockquote { font-size: 27px }
+}
+~~~
+
+~~~svg images/cover.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 600" width="420" height="600">
+  <defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#141a4a"/><stop offset="1" stop-color="#3f3f92"/></linearGradient></defs><rect width="420" height="600" fill="url(#n)"/><circle cx="210" cy="196" r="136" fill="#f6e7b4"/><g fill="#e4d090"><circle cx="164" cy="150" r="22"/><circle cx="260" cy="214" r="30"/><circle cx="204" cy="272" r="12"/><circle cx="268" cy="130" r="10"/></g>
+  <g fill="#fff"><circle cx="40" cy="60" r="3"/><circle cx="380" cy="86" r="3"/><circle cx="52" cy="300" r="2.5"/><circle cx="372" cy="330" r="3"/><circle cx="350" cy="30" r="2.5"/><circle cx="90" cy="24" r="2"/></g>
+  <path d="M0 470q110-70 210-60t210 40v150H0z" fill="#0d1136"/><path d="M130 420V268l80-66 80 66v152z" fill="#0d1136"/><path d="M250 226v-46h22v64z" fill="#0d1136"/><path d="M112 276l98-82 98 82-12 14-86-72-86 72z" fill="#1c2260"/><g fill="#ffb84d"><path d="M154 292h36v44h-36zM230 292h36v44h-36z"/><path d="M194 420v-52a16 16 0 0 1 32 0v52z"/></g><g stroke="#0d1136" stroke-width="4"><path d="M172 292v44M154 314h36M248 292v44M230 314h36"/></g><path d="M196 420h28l50 180H140z" fill="#ffb84d" opacity=".22"/>
+  <path d="M0 0h16v600H0z" fill="#000" opacity=".25"/><rect x="34" y="506" width="352" height="66" fill="none" stroke="#f6e7b4" stroke-width="2"/><g fill="#f6e7b4"><path d="M120 528h180v9H120zM160 548h100v6H160z"/></g>
+</svg>
+~~~
+
+~~~svg images/night.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <g fill="#fff"><circle cx="512" cy="155" r="2.0" opacity="0.5"/><circle cx="733" cy="78" r="1.4" opacity="0.6"/><circle cx="384" cy="136" r="0.9" opacity="0.6"/><circle cx="574" cy="180" r="1.1" opacity="0.7"/><circle cx="142" cy="47" r="0.8" opacity="0.6"/><circle cx="338" cy="38" r="0.6" opacity="0.9"/><circle cx="410" cy="478" r="0.7" opacity="0.3"/><circle cx="813" cy="539" r="0.8" opacity="0.7"/><circle cx="769" cy="517" r="1.4" opacity="0.8"/><circle cx="642" cy="100" r="1.1" opacity="0.7"/><circle cx="692" cy="525" r="1.2" opacity="0.5"/><circle cx="664" cy="455" r="1.4" opacity="0.3"/><circle cx="140" cy="347" r="1.0" opacity="0.6"/><circle cx="555" cy="414" r="1.8" opacity="0.8"/><circle cx="788" cy="325" r="1.7" opacity="0.8"/><circle cx="450" cy="182" r="1.0" opacity="0.3"/><circle cx="802" cy="430" r="1.0" opacity="0.6"/><circle cx="489" cy="537" r="1.4" opacity="0.6"/><circle cx="813" cy="122" r="1.6" opacity="0.4"/><circle cx="376" cy="499" r="1.4" opacity="0.6"/><circle cx="839" cy="53" r="0.9" opacity="0.7"/><circle cx="248" cy="481" r="1.2" opacity="0.8"/><circle cx="701" cy="528" r="1.2" opacity="0.8"/><circle cx="288" cy="407" r="1.3" opacity="0.4"/><circle cx="853" cy="9" r="2.0" opacity="0.9"/><circle cx="211" cy="63" r="0.9" opacity="0.7"/><circle cx="677" cy="369" r="1.6" opacity="0.3"/><circle cx="630" cy="549" r="0.8" opacity="0.6"/><circle cx="793" cy="265" r="1.1" opacity="0.4"/><circle cx="220" cy="3" r="0.7" opacity="0.5"/><circle cx="611" cy="382" r="2.2" opacity="0.5"/><circle cx="887" cy="155" r="1.7" opacity="0.6"/><circle cx="292" cy="518" r="0.6" opacity="0.9"/><circle cx="570" cy="381" r="1.9" opacity="0.8"/><circle cx="386" cy="23" r="2.2" opacity="0.6"/><circle cx="146" cy="509" r="1.7" opacity="0.3"/><circle cx="0" cy="50" r="1.4" opacity="0.5"/><circle cx="423" cy="260" r="2.1" opacity="0.9"/><circle cx="843" cy="394" r="2.0" opacity="0.9"/><circle cx="867" cy="46" r="0.6" opacity="0.7"/><circle cx="154" cy="144" r="1.2" opacity="0.7"/><circle cx="177" cy="159" r="1.9" opacity="0.7"/><circle cx="832" cy="443" r="1.7" opacity="0.6"/><circle cx="100" cy="400" r="0.7" opacity="0.6"/><circle cx="183" cy="507" r="1.3" opacity="0.3"/><circle cx="609" cy="1" r="1.0" opacity="0.9"/><circle cx="271" cy="69" r="1.3" opacity="0.4"/><circle cx="301" cy="525" r="0.8" opacity="0.7"/><circle cx="163" cy="304" r="1.2" opacity="0.7"/><circle cx="259" cy="159" r="0.7" opacity="0.4"/><circle cx="659" cy="385" r="1.8" opacity="0.8"/><circle cx="709" cy="295" r="2.0" opacity="0.6"/><circle cx="382" cy="493" r="1.6" opacity="0.7"/><circle cx="460" cy="104" r="2.1" opacity="0.4"/><circle cx="363" cy="36" r="0.8" opacity="0.9"/><circle cx="90" cy="122" r="0.9" opacity="0.6"/><circle cx="663" cy="399" r="1.8" opacity="0.8"/><circle cx="285" cy="405" r="0.9" opacity="0.4"/><circle cx="790" cy="204" r="0.9" opacity="0.4"/><circle cx="624" cy="523" r="1.1" opacity="0.4"/><circle cx="469" cy="542" r="1.8" opacity="0.8"/><circle cx="23" cy="49" r="1.0" opacity="0.6"/><circle cx="613" cy="582" r="1.6" opacity="0.5"/><circle cx="475" cy="386" r="1.4" opacity="0.8"/><circle cx="509" cy="284" r="1.5" opacity="0.8"/><circle cx="29" cy="261" r="1.6" opacity="0.6"/><circle cx="816" cy="498" r="1.0" opacity="0.3"/><circle cx="848" cy="336" r="0.7" opacity="0.4"/><circle cx="558" cy="375" r="2.1" opacity="0.3"/><circle cx="387" cy="400" r="0.8" opacity="0.6"/></g>
+</svg>
+~~~`, sol: R`~~~live 900 1500 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بطاقة كتاب: بيت القمر</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بطاقة كتاب: بيت القمر</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-  <article>
-    <h1><cite>بيت القمر</cite></h1>
-    <dl>
-      <dt>الكاتبة</dt>
-      <dd>هدى منصور</dd>
-      <dt>عدد الصفحات</dt>
-      <dd>٣٢٠</dd>
-      <dt>التصنيف</dt>
-      <dd>رواية</dd>
-      <dd>غموض</dd>
-      <dt>تقييمي</dt>
-      <dd>٤ من ٥</dd>
-    </dl>
-    <h2>ليه عجبتني</h2>
-    <ul>
-      <li>الفصول قصيرة.</li>
-      <li>النهاية مش متوقعة.</li>
-      <li>اللغة سهلة.</li>
-    </ul>
-    <h2>أحلى جملة</h2>
-    <figure>
-      <blockquote>
-        <p>البيت مكانش مسكون، هو بس كان فاكر كل اللي عدّوا عليه.</p>
-      </blockquote>
-      <figcaption>من الفصل التالت في <cite>بيت القمر</cite></figcaption>
-    </figure>
-    <p>وصاحبتي لما خلّصتها قالت لي <q>مش هعرف أنام النهارده</q>.</p>
-  </article>
-</main>
+  <main>
+    <article>
+      <img src="images/cover.svg" alt="غلاف الكتاب: بيت على تل، شبابيكه منوّرة، ووراه قمر كبير" width="420" height="600">
+      <h1><cite>بيت القمر</cite></h1>
+      <dl>
+        <dt>الكاتبة</dt>
+        <dd>هدى منصور</dd>
+        <dt>عدد الصفحات</dt>
+        <dd>٣٢٠</dd>
+        <dt>التصنيف</dt>
+        <dd>رواية</dd>
+        <dd>غموض</dd>
+        <dt>تقييمي</dt>
+        <dd>٤ من ٥</dd>
+      </dl>
+      <section aria-labelledby="why">
+        <h2 id="why">ليه عجبتني</h2>
+        <ul>
+          <li>الفصول قصيرة.</li>
+          <li>النهاية مش متوقعة.</li>
+          <li>اللغة سهلة.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="line">
+        <h2 id="line">أحلى جملة</h2>
+        <figure>
+          <blockquote>
+            <p>البيت مكانش مسكون، هو بس كان فاكر كل اللي عدّوا عليه.</p>
+          </blockquote>
+          <figcaption>من الفصل التالت في <cite>بيت القمر</cite></figcaption>
+        </figure>
+      </section>
+      <p>وصاحبتي لما خلّصتها قالت لي <q>مش هعرف أنام النهارده</q>.</p>
+    </article>
+  </main>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** غلاف حواليه نور القمر، وجنبه الاسم كبير والبيانات في صفوف. وتحتهم الجملة على خلفية صفرا زي نور شباك البيت، لأنها أهم حاجة بترشّح الكتاب.
 
 **القرارات:**
 
@@ -137,125 +320,444 @@ Nu Html Checker: صفر errors
 - «التصنيف» ليه قيمتين، فاتنين [[<dd>]]. و «تقييمي: ٤ من ٥» اسم وقيمة زي الباقي.
 - «ليه عجبتني» [[<ul>]]: تلات أسباب من غير ترتيب ومن غير أسماء.
 - الجملة المنقولة من الكتاب [[<blockquote>]]، ومصدرها (الفصل والكتاب) في [[<figcaption>]]. وتعليق الصاحبة [[<q>]] لأنه قصير وجوه جملتي.
+- وصف الغلاف بيقول المرسوم عليه: اللي مش شايف الصورة من حقه يعرف الجو العام للرواية.
 
-**الغلطة الشائعة:** تكتب بيانات الكتاب فقرات «الكاتبة: هدى منصور». الشكل قريب، بس مفيش حاجة بتقول إن «الكاتبة» اسم و «هدى منصور» قيمته.
+## الغلطات اللي بتقابلك هنا
 
-~~~text الناتج
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| علامتين تنصيص ورا بعض حوالين كلام صاحبتك | كتبت العلامات بإيدك جوه [[<q>]]، والمتصفح بيحط بتوعه | امسح بتوعك |
+| سطر المصدر صغير وتقيل، ولازق في الجملة | [[<figcaption>]] جوه [[<blockquote>]]. الـ validator: [[Element “figcaption” not allowed as child of element “blockquote”]] | بعد [[</blockquote>]]، لسه جوه [[<figure>]] |
+| البيانات كلها سطور عادية | فقرات زي «الكاتبة: هدى منصور»: مفيش حاجة بتقول مين الاسم ومين القيمة | [[<dt>]] و [[<dd>]] |
+
+~~~text الناتج (Chrome 159)
 dl=1  dt=4  dd=5  ul=1  li=3  figure=1  blockquote=1  figcaption=1  q=1  cite=2
 cite جواه: «بيت القمر» مرتين (ولا اسم شخص)
-العلامات حوالين الـ q:  ” … “  من المتصفح
-Nu Html Checker: صفر errors
+قبل الـ q: content = open-quote   (العلامة من المتصفح)
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'متوسط', dir: "product-specs", t: R`صفحة منتج لمتجر متخيل`, what: R`صفحة «كشّاف الرحلات» في «متجر الخيمة»: [[<header>]] فيه قايمة تنقل، ومسار الصفحة [[<ol>]] جوه [[<nav>]]، وصورة المنتج جوه [[<figure>]] بوصف، وزراير الشرا في [[<menu>]]، والمواصفات [[<dl>]] وكل مجموعة في [[<div>]]، والمميزات [[<ul>]]، وطريقة الطلب [[<ol>]]، ورأيين لعملا كل واحد [[<figure>]] فيه [[<blockquote>]]. ده هيكل أي صفحة منتج حقيقية. من دروس الوحدة كلها.`, done: R`شجرة الـ accessibility فيها اتنين [[navigation]] بأسماء مختلفة، و ٥ [[list]] (تنقل، مسار، أوامر، مميزات، خطوات)، و ٣ [[figure]]، وكل [[<dt>]] و [[<dd>]] جوه [[<div>]]، ولينك واحد في كل [[<nav>]] عليه [[aria-current="page"]]، والـ validator صفر errors، وعلى عرض 360 مفيش scroll أفقي.`, sol: R`~~~live 480 صفحة المنتج
+        { lvl: 'متوسط', dir: "product-specs", site: 1, pic: "product-specs", t: R`صفحة منتج لمتجر متخيل`, what: R`«متجر الخيمة» (اسم متخيل) بيبيع عدة رحلات. الرئيسية وصفحة الكشّافات والسلة شغالين، واللينك بتاع «كشّاف الرحلات» لسه مبيفتحش حاجة. اعمل صفحته: [[kr-204.html]]، على اسم كود المنتج.
+• نفس هيدر وفوتر [[lights.html]]، ولينك «كشّافات» هو اللي عليه [[aria-current="page"]].
+• أول الـ [[main]]: مسار الصفحة، [[<ol>]] جوه [[<nav>]] باسم مختلف، وآخر لينك فيه الصفحة نفسها.
+• بعده [[h1]]، وصورة الكشّاف في [[<figure>]] بوصف، والزرارين في [[<menu>]]. كل زرار جوه فورم صغير: واحد بيروح [[cart.html]] والتاني [[saved.html]].
+• أربع [[section]]: المواصفات [[<dl>]] وكل مجموعة في [[<div>]]، والمميزات [[<ul>]]، وطريقة الطلب [[<ol>]]، ورأيين كل واحد [[<figure>]] فيه [[<blockquote>]].
+ده هيكل أي صفحة منتج حقيقية. من دروس الوحدة كلها.`, tree: R`product-specs/ | فولدر المتجر
+  index.html | الرئيسية، جاهزة
+  lights.html | الكشّافات اللي في المتجر، جاهزة
+  kr-204.html | صفحة المنتج، اللي هتكتبها | على اسم الكود مش الاسم: الاسم التجاري بيتغيّر، والكود لأ، فاللينكات القديمة تفضل شغالة
+  cart.html | السلة، جاهزة
+  saved.html | اللي اتحفظ لبعدين، جاهزة
+  css/ | ملفات الشكل
+    site.css | تصميم المتجر | الخمس صفحات بيشاوروا عليه
+  images/ | الصور
+    logo.svg | الخيمة، في كل هيدر
+    camp.svg | المعسكر بالليل، في الرئيسية
+    torch.svg | الكشّاف ونوره، في صفحة المنتج
+    torch-small.svg | نفس الكشّاف لوحده، في القوايم | من غير النور: النور مرسوم على خلفية ضلمة، وفي القايمة الخلفية فاتحة
+    head-lamp.svg | كشّاف الراس
+    map.svg | خطوط الخريطة، التصميم بينادي عليها`, done: R`لينك «كشّاف الرحلات» في صفحة الكشّافات بيفتح صفحتك، والزرارين بيوصّلوا. وشجرة الـ accessibility فيها اتنين [[navigation]] بأسماء مختلفة، و ٥ [[list]] (تنقل، مسار، أوامر، مميزات، خطوات)، و ٣ [[figure]]، وكل [[<dt>]] و [[<dd>]] جوه [[<div>]]، ولينك واحد في كل [[<nav>]] عليه [[aria-current="page"]]، والـ validator صفر errors، وعلى عرض 360 مفيش scroll أفقي.`, ready: R`الزرار بينزّل المتجر كله من غير صفحة المنتج. افتح [[index.html]] ولف فيه، وبعدين خد [[lights.html]] نسخة سمّيها [[kr-204.html]]، وامسح اللي جوه الـ [[main]].
+
+~~~css css/site.css
+/* تصميم «متجر الخيمة»: غابة بالليل وخريطة كنتور وبرتقالي تحذيري. القواعد بتمسك tags بس. */
+:root { --dark: #12211a; --forest: #1f3a2c; --khaki: #e9dfc6; --paper: #f7f2e6; --orange: #ff7a1a; --rust: #a63f00; --ink: #1d231f }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, ul, ol, menu, dl, dd, figure, blockquote { margin: 0; padding: 0 }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px }
+
+/* الهيدر: لوحة طريق */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 40px; padding: 14px max(20px, calc(50% - 560px)); background: var(--dark); color: var(--khaki) }
+header > a { display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 900; text-decoration: none }
+header img { width: 46px }
+nav ul, nav ol { display: flex; flex-wrap: wrap; list-style: none }
+header li a { display: block; padding: 8px 16px; text-decoration: none }
+header a[aria-current] { background: var(--orange); color: var(--dark); font-weight: 800; clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%) ; padding-inline-end: 26px }
+
+/* الـ main شبكة: الجزء الضلمة فوق بعرض الشاشة، والباقي عمودين */
+main { flex: 1; align-content: start; display: grid; grid-template-columns: max(20px, 50vw - 560px) minmax(0, 1fr) minmax(0, 1fr) max(20px, 50vw - 560px); padding-bottom: 80px }
+main > * { grid-column: 2 / 4 }
+main > nav:first-child, main > nav + h1, main > nav + h1 + figure, menu { position: relative; z-index: 1; color: var(--khaki) }
+main > nav:first-child { grid-row: 1; padding-top: 26px }
+main > nav li + li::before { content: "‹"; margin-inline: 12px; color: var(--orange) }
+main > nav a[aria-current] { font-weight: 800; text-decoration: none }
+main::before { content: ""; grid-column: 1 / -1; grid-row: 1 / 5; background: url("../images/map.svg") center / 600px, var(--forest) }
+main > nav + h1 { grid-column: 2; grid-row: 2; padding-block: 22px; color: #fff; font-size: 78px; font-weight: 900; line-height: 1.15 }
+main > nav + h1 + figure { grid-column: 1 / -1; grid-row: 3; direction: ltr }
+main > nav + h1 + figure img { width: min(1300px, 100%); max-height: 460px; object-fit: cover; object-position: left }
+main > nav + h1 + figure figcaption { padding-inline: max(20px, 50vw - 560px); direction: rtl }
+menu { grid-row: 4; display: flex; flex-wrap: wrap; gap: 14px; padding-block: 26px 40px; list-style: none }
+button { padding: 12px 34px; background: var(--orange); border: 3px solid var(--orange); color: var(--dark); font: 800 20px "Segoe UI", Tahoma, sans-serif; cursor: pointer }
+li + li button { background: none; color: #fff; border-color: var(--khaki) }
+button:hover { background: #fff; border-color: #fff; color: var(--dark) }
+
+/* المواصفات: بطاقة عتاد، كل مجموعة صف */
+section { padding-top: 56px }
+section:nth-of-type(1) { grid-column: 2; padding-inline-end: 56px }
+section:nth-of-type(2) { grid-column: 3 }
+section:nth-of-type(3) { grid-column: 2; padding-inline-end: 56px }
+section:nth-of-type(4) { grid-column: 3 }
+h2 { margin-bottom: 14px; font-size: 31px; font-weight: 900; line-height: 1.35 }
+dl { border-top: 5px solid var(--ink) }
+dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); padding: 11px 0; border-bottom: 1px solid #1d231f44 }
+dt { grid-column: 1; color: #5b5f50 }
+dd { grid-column: 2; font-weight: 800 }
+section ul, section ol { padding-inline-start: 34px }
+section li { padding: 7px 6px }
+section ul li::marker { content: "▲  "; color: var(--orange); font-size: 15px }
+section ol li::marker { color: var(--rust); font-size: 26px; font-weight: 900 }
+section figure { padding: 18px 24px; background: var(--khaki); border-inline-start: 6px solid var(--rust) }
+section figure + figure { margin-top: 16px }
+blockquote { font-size: 21px; font-weight: 700 }
+figcaption { font-size: 17px }
+
+/* صفحات المتجر التانية: الرئيسية والقايمة والسلة */
+main > img:first-child { grid-column: 1 / -1; grid-row: 1 / 5; width: 100%; height: 440px; object-fit: cover; object-position: 50% 70% }
+main > img + h1 { margin-top: 40px; font-size: 52px; font-weight: 900; line-height: 1.3 }
+main > nav + h1 ~ p { padding-top: 34px; font-size: 21px }
+article { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; align-content: center; gap: 0 34px; margin-top: 30px; padding-bottom: 30px; border-bottom: 1px solid #1d231f44 }
+article img { grid-row: 1 / span 4; background: var(--khaki) }
+article h2 { margin: 0 }
+
+footer { padding: 24px max(20px, calc(50% - 560px)); background: var(--dark); color: var(--khaki); font-size: 17px }
+
+@media (max-width: 820px) {
+  main > nav + h1 { grid-column: 2 / 4; font-size: 46px }
+  main > nav + h1 + figure { overflow: hidden }
+  main > nav + h1 + figure img { width: 600px; max-width: none }
+  section:nth-of-type(n) { grid-column: 2 / 4; padding-top: 40px; padding-inline-end: 0 }
+  article { grid-template-columns: 110px minmax(0, 1fr); gap: 0 18px }
+  article h2 { font-size: 24px }
+  main > img:first-child { height: 280px }
+  main > img + h1 { font-size: 36px }
+}
+~~~
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كشّاف الرحلات KR-204 | متجر الخيمة</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>متجر الخيمة</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <a href="#top">متجر الخيمة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="#top">الرئيسية</a></li>
-      <li><a href="#lights" aria-current="page">كشّافات</a></li>
-      <li><a href="#bags">شنط</a></li>
-    </ul>
-  </nav>
-</header>
-<main id="top">
-  <nav aria-label="مسار الصفحة">
-    <ol>
-      <li><a href="#top">الرئيسية</a></li>
-      <li><a href="#lights">كشّافات</a></li>
-      <li><a href="#kr-204" aria-current="page">كشّاف الرحلات</a></li>
-    </ol>
-  </nav>
-  <h1 id="kr-204">كشّاف الرحلات</h1>
-  <figure>
-    <svg role="img" aria-label="كشّاف يد أسود طويل وطالع منه نور أصفر" width="220" height="90" viewBox="0 0 220 90">
-      <polygon points="120,45 215,10 215,80" fill="#fde68a"/>
-      <rect x="20" y="33" width="80" height="24" fill="#1f2937"/>
-      <rect x="100" y="25" width="24" height="40" fill="#374151"/>
-    </svg>
-    <figcaption>الكشّاف باللون الأسود.</figcaption>
-  </figure>
-  <menu>
-    <li><button type="button">ضيف للسلة</button></li>
-    <li><button type="button">احفظه لبعدين</button></li>
-  </menu>
-  <h2>المواصفات</h2>
-  <dl>
-    <div>
-      <dt>الكود</dt>
-      <dd>KR-204</dd>
-    </div>
-    <div>
-      <dt>السعر</dt>
-      <dd>٤٥٠ جنيه</dd>
-    </div>
-    <div>
-      <dt>الألوان</dt>
-      <dd>أسود</dd>
-      <dd>أصفر</dd>
-    </div>
-    <div>
-      <dt>الضمان</dt>
-      <dd>سنة</dd>
-    </div>
-  </dl>
-  <h2>المميزات</h2>
-  <ul>
-    <li>ضد المية</li>
-    <li>بيتشحن USB</li>
-    <li>٣ درجات إضاءة</li>
-  </ul>
-  <h2>طريقة الطلب</h2>
-  <ol>
-    <li>اضغط «ضيف للسلة».</li>
-    <li>اكتب العنوان ورقم الموبايل.</li>
-    <li>ادفع عند الاستلام.</li>
-  </ol>
-  <h2>آراء العملا</h2>
-  <figure>
-    <blockquote>
-      <p>نوره قوي والبطارية كمّلت معايا الرحلة كلها.</p>
-    </blockquote>
-    <figcaption>كريم عادل</figcaption>
-  </figure>
-  <figure>
-    <blockquote>
-      <p>وقع مني في المية واشتغل عادي.</p>
-    </blockquote>
-    <figcaption>منى سامي</figcaption>
-  </figure>
-</main>
-<footer>
-  <p>متجر الخيمة، كل الحقوق محفوظة.</p>
-</footer>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="64" height="56"> متجر الخيمة</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html" aria-current="page">الرئيسية</a></li>
+        <li><a href="lights.html">كشّافات</a></li>
+        <li><a href="cart.html">السلة</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <img src="images/camp.svg" alt="خيمة برتقالي منوّرة في الغابة بالليل، وجنبها نار" width="1200" height="520">
+    <h1>كل اللي هتحتاجه بعد ما الشمس تغيب</h1>
+    <p>عدة رحلات متجرّبة. ابدأ من <a href="lights.html">الكشّافات</a>.</p>
+  </main>
+  <footer>
+    <p>متجر الخيمة، كل الحقوق محفوظة.</p>
+  </footer>
 </body>
 </html>
 ~~~
+
+~~~html lights.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كشّافات | متجر الخيمة</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="64" height="56"> متجر الخيمة</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="lights.html" aria-current="page">كشّافات</a></li>
+        <li><a href="cart.html">السلة</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="مسار الصفحة">
+      <ol>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="lights.html" aria-current="page">كشّافات</a></li>
+      </ol>
+    </nav>
+    <h1>كشّافات</h1>
+    <article>
+      <img src="images/torch-small.svg" alt="" width="420" height="300">
+      <h2><a href="kr-204.html">كشّاف الرحلات</a></h2>
+      <p>كشّاف يد، ضد المية.</p>
+      <p>٤٥٠ جنيه</p>
+    </article>
+    <article>
+      <img src="images/head-lamp.svg" alt="" width="420" height="300">
+      <h2>كشّاف الراس</h2>
+      <p>إيدك فاضية وانت بتنصب الخيمة.</p>
+      <p>خلص، وهيرجع الشهر الجاي</p>
+    </article>
+  </main>
+  <footer>
+    <p>متجر الخيمة، كل الحقوق محفوظة.</p>
+  </footer>
+</body>
+</html>
+~~~
+
+~~~html cart.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>السلة | متجر الخيمة</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="64" height="56"> متجر الخيمة</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="lights.html">كشّافات</a></li>
+        <li><a href="cart.html" aria-current="page">السلة</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="مسار الصفحة">
+      <ol>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="cart.html" aria-current="page">السلة</a></li>
+      </ol>
+    </nav>
+    <h1>السلة</h1>
+    <article>
+      <img src="images/torch-small.svg" alt="" width="420" height="300">
+      <h2><a href="kr-204.html">كشّاف الرحلات</a></h2>
+      <p>٤٥٠ جنيه</p>
+      <p>الدفع عند الاستلام.</p>
+    </article>
+  </main>
+  <footer>
+    <p>متجر الخيمة، كل الحقوق محفوظة.</p>
+  </footer>
+</body>
+</html>
+~~~
+
+~~~html saved.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المحفوظات | متجر الخيمة</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="64" height="56"> متجر الخيمة</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="lights.html">كشّافات</a></li>
+        <li><a href="cart.html">السلة</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="مسار الصفحة">
+      <ol>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="saved.html" aria-current="page">المحفوظات</a></li>
+      </ol>
+    </nav>
+    <h1>المحفوظات</h1>
+    <article>
+      <img src="images/torch-small.svg" alt="" width="420" height="300">
+      <h2><a href="kr-204.html">كشّاف الرحلات</a></h2>
+      <p>٤٥٠ جنيه</p>
+      <p>هتلاقيه هنا لما ترجع.</p>
+    </article>
+  </main>
+  <footer>
+    <p>متجر الخيمة، كل الحقوق محفوظة.</p>
+  </footer>
+</body>
+</html>
+~~~
+
+~~~svg images/camp.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520">
+  <rect width="1200" height="520" fill="#12211a"/><circle cx="210" cy="104" r="42" fill="#e9dfc6"/><g fill="#fff"><circle cx="420" cy="70" r="3"/><circle cx="560" cy="130" r="2"/><circle cx="760" cy="60" r="3"/><circle cx="930" cy="120" r="2"/><circle cx="1090" cy="70" r="3"/><circle cx="90" cy="200" r="2"/><circle cx="340" cy="190" r="2"/></g><path d="M0 330l190-140 150 110 180-170 210 190 160-100 310 170v130H0z" fill="#1f3a2c"/><path d="M0 420q300-60 600-20t600-10v130H0z" fill="#2f5641"/>
+  <path d="M560 180L760 440H360z" fill="#ff7a1a"/><path d="M560 180l70 260H500z" fill="#ffe9a3"/><path d="M560 180l-60 260-26 0z" fill="#d95f08"/><path d="M560 180L340 456M560 180l224 276" stroke="#e9dfc6" stroke-width="4"/>
+  <g fill="#12211a"><path d="M930 440l54-190 54 190zM1040 450l66-240 66 240zM90 440l54-180 54 180z"/></g><g transform="translate(850 440)"><path d="M-40 8h80" stroke="#6b3f1d" stroke-width="14" stroke-linecap="round"/><path d="M-24 0q-6-40 22-66 0 22 16 34 14 14 8 32z" fill="#ff7a1a"/><path d="M-10 0q-2-20 12-32 2 16 10 32z" fill="#ffe9a3"/></g>
+</svg>
+~~~
+
+~~~svg images/head-lamp.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300">
+  <path d="M40 150a170 120 0 0 1 340 0" fill="none" stroke="#343d43" stroke-width="34"/><path d="M40 150a170 120 0 0 1 340 0" fill="none" stroke="#ff7a1a" stroke-width="6"/><rect x="138" y="108" width="144" height="104" rx="22" fill="#20262a"/><circle cx="210" cy="160" r="38" fill="#ffe9a3"/><circle cx="210" cy="160" r="20" fill="#fff"/><rect x="180" y="96" width="60" height="16" rx="8" fill="#ff7a1a"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56" width="64" height="56">
+  <path d="M32 4L62 52H2z" fill="#ff7a1a"/><path d="M32 18l14 34H18z" fill="#12211a"/><path d="M32 4L62 52" stroke="#e9dfc6" stroke-width="0"/>
+</svg>
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <g fill="none" stroke="#2f5641" stroke-width="2"><path d="M116 150c0-19 12-23 24-19s26 10 24 22-14 18-25 17S116 162 116 150z"/><path d="M92 150c0-38 24-46 48-38s53 19 47 43-29 36-50 34S92 174 92 150z"/><path d="M64 150c0-61 38-72 76-61s84 30 74 68-46 57-80 53S64 188 64 150z"/><path d="M32 150c0-86 54-103 108-86s119 43 106 97-65 81-113 76S32 204 32 150z"/><path d="M410 400c0-16 10-19 20-16s22 8 20 18-12 15-21 14S410 410 410 400z"/><path d="M384 400c0-37 23-44 46-37s51 18 45 41-28 35-48 32S384 423 384 400z"/><path d="M354 400c0-61 38-72 76-61s84 30 74 68-46 57-80 53S354 438 354 400z"/><path d="M320 400c0-88 55-105 110-88s121 44 108 99-66 83-116 77S320 455 320 400z"/><path d="M282 400c0-118 74-141 148-118s163 59 145 133-89 111-155 104S282 474 282 400z"/><path d="M462 90c0-14 9-17 18-14s20 7 18 16-11 14-19 13S462 99 462 90z"/><path d="M440 90c0-32 20-38 40-32s44 16 39 36-24 30-42 28S440 110 440 90z"/><path d="M414 90c0-53 33-63 66-53s73 26 65 59-40 50-69 46S414 123 414 90z"/></g>
+</svg>
+~~~
+
+~~~svg images/torch-small.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300">
+  <g transform="translate(48 150) rotate(0) scale(0.95)"><rect x="0" y="-30" width="250" height="60" rx="8" fill="#20262a"/><path d="M0-30h250v14H0z" fill="#343d43"/><g fill="#343d43"><rect x="30" y="-30" width="9" height="60"/><rect x="50" y="-30" width="9" height="60"/><rect x="70" y="-30" width="9" height="60"/><rect x="90" y="-30" width="9" height="60"/><rect x="110" y="-30" width="9" height="60"/><rect x="130" y="-30" width="9" height="60"/></g><rect x="176" y="-42" width="46" height="18" rx="9" fill="#ff7a1a"/><path d="M250-30l46-26h34v112h-34l-46-26z" fill="#343d43"/><rect x="326" y="-60" width="16" height="120" rx="5" fill="#20262a"/><path d="M-14-24H0v48h-14z" fill="#343d43"/></g>
+</svg>
+~~~
+
+~~~svg images/torch.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520">
+  <defs><linearGradient id="b"><stop stop-color="#ffe9a3" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></linearGradient></defs><path d="M392 210L1100-60V560L392 324z" fill="url(#b)"/><path d="M392 236L1100 90V420L392 298z" fill="url(#b)" opacity=".6"/><g fill="#0c1712"><path d="M760 520l60-190 60 190zM900 520l78-250 78 250zM1010 520l50-160 50 160z"/></g><g transform="translate(46 267) rotate(0) scale(1)"><rect x="0" y="-30" width="250" height="60" rx="8" fill="#20262a"/><path d="M0-30h250v14H0z" fill="#343d43"/><g fill="#343d43"><rect x="30" y="-30" width="9" height="60"/><rect x="50" y="-30" width="9" height="60"/><rect x="70" y="-30" width="9" height="60"/><rect x="90" y="-30" width="9" height="60"/><rect x="110" y="-30" width="9" height="60"/><rect x="130" y="-30" width="9" height="60"/></g><rect x="176" y="-42" width="46" height="18" rx="9" fill="#ff7a1a"/><path d="M250-30l46-26h34v112h-34l-46-26z" fill="#343d43"/><rect x="326" y="-60" width="16" height="120" rx="5" fill="#20262a"/><path d="M-14-24H0v48h-14z" fill="#343d43"/></g>
+</svg>
+~~~`, sol: R`~~~live 1000 1500 kr-204.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كشّاف الرحلات KR-204 | متجر الخيمة</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="64" height="56"> متجر الخيمة</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="lights.html" aria-current="page">كشّافات</a></li>
+        <li><a href="cart.html">السلة</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="مسار الصفحة">
+      <ol>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="lights.html">كشّافات</a></li>
+        <li><a href="kr-204.html" aria-current="page">كشّاف الرحلات</a></li>
+      </ol>
+    </nav>
+    <h1>كشّاف الرحلات</h1>
+    <figure>
+      <img src="images/torch.svg" alt="كشّاف يد أسود وطالع منه نور أصفر على شجر" width="1100" height="520">
+      <figcaption>الكشّاف باللون الأسود.</figcaption>
+    </figure>
+    <menu>
+      <li><form action="cart.html"><button>ضيف للسلة</button></form></li>
+      <li><form action="saved.html"><button>احفظه لبعدين</button></form></li>
+    </menu>
+    <section>
+      <h2>المواصفات</h2>
+      <dl>
+        <div>
+          <dt>الكود</dt>
+          <dd>KR-204</dd>
+        </div>
+        <div>
+          <dt>السعر</dt>
+          <dd>٤٥٠ جنيه</dd>
+        </div>
+        <div>
+          <dt>الألوان</dt>
+          <dd>أسود</dd>
+          <dd>أصفر</dd>
+        </div>
+        <div>
+          <dt>الضمان</dt>
+          <dd>سنة</dd>
+        </div>
+      </dl>
+    </section>
+    <section>
+      <h2>المميزات</h2>
+      <ul>
+        <li>ضد المية</li>
+        <li>بيتشحن USB</li>
+        <li>٣ درجات إضاءة</li>
+      </ul>
+    </section>
+    <section>
+      <h2>طريقة الطلب</h2>
+      <ol>
+        <li>اضغط «ضيف للسلة».</li>
+        <li>اكتب العنوان ورقم الموبايل.</li>
+        <li>ادفع عند الاستلام.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>آراء العملا</h2>
+      <figure>
+        <blockquote>
+          <p>نوره قوي والبطارية كمّلت معايا الرحلة كلها.</p>
+        </blockquote>
+        <figcaption>كريم عادل</figcaption>
+      </figure>
+      <figure>
+        <blockquote>
+          <p>وقع مني في المية واشتغل عادي.</p>
+        </blockquote>
+        <figcaption>منى سامي</figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer>
+    <p>متجر الخيمة، كل الحقوق محفوظة.</p>
+  </footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** اسم المنتج على خريطة جبال بالليل، والكشّاف منوّر بعرض الشاشة، وتحته الزرارين. وبعد كده على ورق فاتح: المواصفات صفوف، والمميزات بمثلثات، والخطوات بأرقام، والرأيين.
 
 **ترتيب البناء:**
 
 1. الهيكل الكبير: [[<header>]] و [[<main>]] و [[<footer>]]، والـ [[<h1>]] باسم المنتج.
 2. الاتنين [[<nav>]]: الرئيسي [[<ul>]] في الـ header، والمسار [[<ol>]] أول حاجة في الـ main. كل واحد باسمه.
 3. الصورة جوه [[<figure>]] بنص بديل بيوصف شكلها، ووصف بيقول لونها.
-4. [[<menu>]] للزرارين: أوامر على المنتج. الزراير [[type="button"]] لأنها مش جوه فورم (درس «a و button»).
-5. المواصفات [[<dl>]] بـ [[<div>]] حوالين كل مجموعة، عشان لما تيجي تنسّق كل صف يبقى وحدة.
+4. [[<menu>]] للزرارين: أوامر على المنتج. كل [[<button>]] جوه [[<form action="…">]]، فالدوسة بتودّي للصفحة. في متجر شغال السيرفر هو اللي بيستلم الفورم ده ويزوّد المنتج، وبعدين يعرض السلة.
+5. المواصفات [[<dl>]] بـ [[<div>]] حوالين كل مجموعة. هنا هتشوف فايدته بعينك: الخط اللي بين الصفوف مرسوم على الـ [[<div>]].
 6. المميزات [[<ul>]] والطلب [[<ol>]].
 7. كل رأي [[<figure>]] لوحده: الكلام في [[<blockquote>]] والاسم في [[<figcaption>]].
 
-**اللينكات:** الـ [[href]] في القايمتين مكتوب [[#lights]] وأخواتها عشان المعاينة متخرجش من الصندوق. في متجر حقيقي كل واحد مسار صفحة ([[/lights]]).
+**ليه لينك «كشّافات» عليه** [[aria-current="page"]] **وانت مش في صفحتها:** صفحة المنتج جوه القسم ده، والقايمة الرئيسية مفيهاش لينك للمنتج نفسه. والمسار اللي تحتها هو اللي بيقول المكان بالظبط.
 
 **ليه المميزات مش في الـ [[<dl>]]:** «ضد المية» ملهاش اسم وقيمة. ولو كتبتها «ضد المية: أيوه» بقت مواصفة وتدخل الـ [[<dl>]].
 
-**الغلطة الشائعة:** الصفحة فيها ٥ قوايم من ٣ أنواع، والسهل إنك تعملهم كلهم [[<ul>]]. ارجع لكل واحدة بالسؤال: الترتيب فارق؟ فيها اسم وقيمة؟ أوامر؟
+## الغلطات اللي بتقابلك هنا
 
-~~~text الناتج
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| المواصفات سطور تحت بعض من غير صفوف | [[<dt>]] و [[<dd>]] في الـ [[<dl>]] على طول. HTML سليم، بس مفيش صندوق للصف | كل مجموعة في [[<div>]] |
+| الزراير واقفة على الورق الفاتح | [[<ul>]] بدل [[<menu>]]. دي أوامر مش معلومات | [[<menu>]] |
+| الزرار مبيعملش حاجة | برّه الفورم | [[<form action="cart.html">]] حواليه |
+| كل القوايم [[<ul>]] | الصفحة فيها ٥ قوايم من ٣ أنواع | اسأل كل واحدة: الترتيب فارق؟ فيها اسم وقيمة؟ أوامر؟ |
+
+~~~text الناتج (Chrome 159)
 nav=2  ul=2  ol=2  menu=1  li=14  dl=1  dt=4  dd=5  figure=3  blockquote=2  figcaption=3  button=2
 شجرة الـ accessibility (مختصرة):
 banner › link ، navigation "الرئيسية" › list (3)
@@ -263,94 +765,195 @@ main › navigation "مسار الصفحة" › list (3) ، heading level=1 ، f
        DescriptionList (4 term ، 5 definition) ، list (3) ، list (3) ، figure ، figure
 contentinfo
 كل dt و dd أبوه div: true      عدد aria-current="page": 2
-Nu Html Checker: صفر errors      على عرض 360: مفيش scroll أفقي
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'متوسط', dir: "device-manual", t: R`دليل استخدام لجهاز متخيل`, what: R`صفحة وثائق لمكنة قهوة اسمها «صباح»: فهرس محتويات مرقّم من مستويين بلينكات للأقسام، وقسم فيه رسم جوه [[<figure>]] الكلام بيشاور عليه «شكل ١»، وخطوات مرقّمة جواها قايمة تحذيرات، واقتباس من شروط الضمان بـ [[<blockquote>]] وجملة قصيرة بـ [[<q>]]، وقاموس للكلمات بـ [[<dl>]] فيه كلمة ليها اسمين. الوثائق هي أكتر مكان بتتستخدم فيه [[<dl>]]. من دروس الوحدة كلها.`, done: R`كل لينك في الفهرس ليه [[id]] مطابق، وشكل الفهرس مطابق لترتيب العناوين ([[<h2>]] ثم [[<h3>]])، والقاموس فيه مجموعة ليها اتنين [[<dt>]]، والـ validator صفر errors.`, sol: R`~~~live 480 دليل استخدام مكنة «صباح»
+        { lvl: 'متوسط', dir: "device-manual", site: 1, pic: "device-manual", t: R`دليل استخدام لجهاز متخيل`, what: R`دليل مكنة قهوة متخيلة اسمها «صباح». اللي بيفتح دليل مبيقراهوش من الأول: بيدوّر على حاجة واحدة وإيده مبلولة. فالفهرس هنا أهم من أي كلام. المصمم عمله كتيّب بلونين، والفهرس ثابت جنبك وانت نازل.
+• [[header]]: [[div]] فيه [[h1]] وفقرة، وبعده صورة المكنة.
+• أول الـ [[main]]: [[nav]] فيه [[h2]] «المحتويات» وفهرس [[<ol>]] من مستويين، كل سطر لينك لقسمه.
+• قسم «أجزاء المكنة»: الرسم جوه [[<figure>]] ليه [[id]]، والكلام بيشاور عليه «شكل ١».
+• قسم «أول تشغيل» فيه اتنين [[<h3>]] تحت كل واحد خطوات [[<ol>]]، وخطوة منهم جواها قايمة تحذيرات [[<ul>]].
+• قسم «التنضيف»: شرط الضمان بـ [[<blockquote>]]، وجملة قصيرة بـ [[<q>]].
+• قسم «معاني الكلمات»: [[<dl>]] فيها كلمة ليها اسمين. واسم الكتيّب في الفوتر [[<cite>]].
+من دروس الوحدة كلها.`, tree: R`device-manual/ | فولدر الدليل
+  index.html | الدليل كله | صفحة واحدة: Ctrl+F بيدوّر في كل الأقسام مرة واحدة، وبتتطبع مرة واحدة
+  css/ | ملفات الشكل
+    site.css | تصميم الكتيّب، جاهز | بيعدّ العناوين ويكتب أرقامها، والفهرس بيعدّ سطوره. لو الاتنين مش زي بعض هتعرف إن فيه عنوان ناقص
+  images/ | الرسومات
+    icon.svg | المكنة، على الغلاف
+    parts.svg | نفس المكنة وعليها أرقام الأجزاء | الأرقام جوه الرسم بس، ومعناها في الكلام اللي تحته عشان يتقري ويتترجم`, done: R`كل لينك في الفهرس بينزل لقسمه، ورقم القسم في الفهرس هو نفس رقمه في الصفحة من غير ما تكتب ولا رقم (معناها إن شكل الفهرس مطابق لترتيب العناوين: [[<h2>]] ثم [[<h3>]]). والقاموس فيه مجموعة ليها اتنين [[<dt>]]، والـ validator صفر errors.`, ready: R`فك الفولدر واعمل جواه [[index.html]]. ابدأ بالعناوين كلها من غير كلام تحتها: التصميم هيرقّمها قدامك، ومنها تكتب الفهرس.
+
+~~~css css/site.css
+/* تصميم دليل «صباح»: كتيّب مطبوع بلونين، حبر أسود وأزرق كوبالت. القواعد بتمسك tags بس. */
+:root { --blue: #0a3fd0; --ink: #1b1f27; --grey: #d8dce3; --soft: #565d6a }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: #fff; color: var(--ink); font: 19px/1.8 Arial, Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0 }
+a { color: var(--blue); text-underline-offset: 5px }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+
+/* الغلاف */
+header { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: end; gap: 40px; padding: 0 max(20px, calc(50% - 560px)); background: var(--grey) }
+header div { align-self: center; padding: 50px 0 }
+h1 { font-size: 66px; font-weight: 700; line-height: 1.25; text-wrap: balance }
+header p { margin-top: 14px; font-size: 21px }
+header img { margin-bottom: -46px; width: 400px }
+
+/* الفهرس عمود ثابت، والأقسام جنبه */
+main { counter-reset: part; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 0 70px; padding: 70px max(20px, calc(50% - 560px)) 60px }
+main > nav { grid-row: 1 / span 9; align-self: start; position: sticky; top: 24px; padding-top: 14px; border-top: 6px solid var(--blue) }
+nav h2 { font-size: 23px; line-height: 1.5 }
+nav ol { list-style-position: inside }
+nav li { padding-block: 5px }
+nav li::marker { content: counters(list-item, ".") "  "; color: var(--blue); font-weight: 700 }
+nav ol ol { padding-inline-start: 26px }
+
+section { grid-column: 2; counter-increment: part; counter-reset: sub; padding-bottom: 54px }
+section h2 { display: flex; align-items: baseline; gap: 18px; margin-bottom: 18px; border-bottom: 2px solid var(--ink); font-size: 36px; line-height: 1.6 }
+section h2::before { content: counter(part); color: var(--blue); font-size: 62px; line-height: 1 }
+h3 { counter-increment: sub; margin: 26px 0 8px; font-size: 25px }
+h3::before { content: counter(part) "." counter(sub); margin-inline-end: 12px; color: var(--blue) }
+:target { scroll-margin-top: 20px }
+h2:target, h3:target { background: #e5ecff }
+
+/* رسم القطع */
+figure { margin-top: 18px; border: 2px solid var(--ink) }
+figure img { margin-inline: auto }
+figcaption { padding: 10px 18px; border-top: 2px solid var(--ink); font-size: 17px }
+
+/* الخطوات، والتحذيرات جواها */
+section ol { padding-inline-start: 34px }
+section ol > li { padding: 5px 8px }
+section ol > li::marker { color: var(--blue); font-size: 24px; font-weight: 700 }
+section li ul { margin: 6px 0; padding: 10px 40px 10px 16px; background: #fff4c9 }
+section li ul li::marker { content: "✕  "; color: #a01616; font-weight: 700 }
+blockquote { margin: 14px 0; padding: 16px 22px; border: 3px solid var(--blue); color: var(--blue); font-size: 23px; font-weight: 700 }
+q { font-weight: 700 }
+
+/* معاني الكلمات */
+dl { display: grid; grid-template-columns: 170px minmax(0, 1fr) }
+dt { grid-column: 1; padding: 10px 0 0; font-weight: 700 }
+dt + dt { padding-top: 0; color: var(--soft) }
+dd { grid-column: 2; padding: 10px 0; border-bottom: 1px solid var(--grey) }
+dt:has(+ dt) + dt + dd { grid-row: span 2; margin-top: -36px; padding-top: 0 }
+
+footer { padding: 26px max(20px, calc(50% - 560px)); background: var(--ink); color: #fff; font-size: 17px }
+
+@media (max-width: 820px) {
+  header { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  header div { padding: 34px 0 6px }
+  h1 { font-size: 40px }
+  header img { width: 250px; margin-bottom: -28px }
+  main { grid-template-columns: minmax(0, 1fr); padding-top: 56px }
+  main > nav { grid-row: auto; position: static; margin-bottom: 50px }
+  section { grid-column: 1; min-width: 0 }
+  section h2 { font-size: 28px }
+  section h2::before { font-size: 48px }
+  dl { grid-template-columns: 105px minmax(0, 1fr) }
+}
+@media print { main { display: block } main > nav { position: static } section { break-inside: avoid } }
+~~~
+
+~~~svg images/icon.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" width="640" height="560">
+  <g transform="translate(-30 40)"><g stroke="#1b1f27" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M250 60h190l-10 118H260z" fill="#fff"/><path d="M257 116h176l-6 62H263z" fill="#0a3fd0" stroke="none" opacity=".22"/><path d="M257 116h176" stroke="#0a3fd0"/><path d="M244 60h202l-8-26H252z" fill="#d8dce3"/><rect x="214" y="178" width="262" height="86" rx="10" fill="#d8dce3"/><path d="M214 264v170h70V264z" fill="#d8dce3"/><path d="M200 434h296v32H200z" fill="#fff"/><circle cx="440" cy="222" r="15" fill="#fff"/><path d="M440 214v10" stroke="#0a3fd0"/><path d="M338 264h76l-14 34h-48z" fill="#fff"/><path d="M314 340h124l-10 94H324z" fill="#fff"/><path d="M438 356h22a22 22 0 0 1 0 52h-26" fill="none"/><path d="M320 386h112l-5 44H325z" fill="#0a3fd0" stroke="none"/><path d="M376 306v22" stroke="#0a3fd0" stroke-dasharray="2 9"/></g></g><path d="M470 520V180" stroke="#1b1f27" stroke-width="0"/>
+</svg>
+~~~
+
+~~~svg images/parts.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500">
+  <rect width="760" height="500" fill="#fff"/><g stroke="#1b1f27" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M250 60h190l-10 118H260z" fill="#fff"/><path d="M257 116h176l-6 62H263z" fill="#0a3fd0" stroke="none" opacity=".22"/><path d="M257 116h176" stroke="#0a3fd0"/><path d="M244 60h202l-8-26H252z" fill="#d8dce3"/><rect x="214" y="178" width="262" height="86" rx="10" fill="#d8dce3"/><path d="M214 264v170h70V264z" fill="#d8dce3"/><path d="M200 434h296v32H200z" fill="#fff"/><circle cx="440" cy="222" r="15" fill="#fff"/><path d="M440 214v10" stroke="#0a3fd0"/><path d="M338 264h76l-14 34h-48z" fill="#fff"/><path d="M314 340h124l-10 94H324z" fill="#fff"/><path d="M438 356h22a22 22 0 0 1 0 52h-26" fill="none"/><path d="M320 386h112l-5 44H325z" fill="#0a3fd0" stroke="none"/><path d="M376 306v22" stroke="#0a3fd0" stroke-dasharray="2 9"/></g><g stroke="#0a3fd0" stroke-width="3"><path d="M446 92h154M476 222h124M464 382h136"/></g><circle cx="622" cy="92" r="21" fill="#0a3fd0"/><path d="M-4-7l6-4v22" transform="translate(622 92)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="622" cy="222" r="21" fill="#0a3fd0"/><path d="M-7-6q2-6 8-5 6 1 5 7-1 4-13 14h14" transform="translate(622 222)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="622" cy="382" r="21" fill="#0a3fd0"/><path d="M-7-9q12-5 13 3 0 6-8 6 9 0 9 7-1 8-15 4" transform="translate(622 382)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+~~~`, sol: R`~~~live 1000 1500 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دليل استخدام مكنة القهوة «صباح»</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل استخدام مكنة القهوة «صباح»</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <h1>دليل استخدام مكنة القهوة «صباح»</h1>
-</header>
-<main>
-  <nav aria-label="محتويات الدليل">
-    <h2>المحتويات</h2>
-    <ol>
-      <li><a href="#parts">أجزاء المكنة</a></li>
-      <li><a href="#first">أول تشغيل</a>
-        <ol>
-          <li><a href="#wash">الغسيل</a></li>
-          <li><a href="#fill">الملي</a></li>
-        </ol>
-      </li>
-      <li><a href="#clean">التنضيف</a></li>
-      <li><a href="#terms">معاني الكلمات</a></li>
-    </ol>
-  </nav>
-  <section aria-labelledby="parts">
-    <h2 id="parts">أجزاء المكنة</h2>
-    <p>المكنة فيها ٣ أجزاء أساسية (<a href="#fig-1">شكل ١</a>).</p>
-    <figure id="fig-1">
-      <svg role="img" aria-label="رسم للمكنة: خزان أزرق فوق، وجسم رمادي في النص، وكوباية بني تحت" width="140" height="150" viewBox="0 0 140 150">
-        <rect x="40" y="5" width="60" height="40" fill="#93c5fd" stroke="#555"/>
-        <rect x="30" y="45" width="80" height="50" fill="#d1d5db" stroke="#555"/>
-        <rect x="52" y="110" width="36" height="34" fill="#92400e" stroke="#555"/>
-      </svg>
-      <figcaption>شكل ١: الخزان، والجسم، والكوباية.</figcaption>
-    </figure>
-  </section>
-  <section aria-labelledby="first">
-    <h2 id="first">أول تشغيل</h2>
-    <h3 id="wash">الغسيل</h3>
-    <ol>
-      <li>فك الخزان.</li>
-      <li>اغسله بمية دافية.
-        <ul>
-          <li>من غير صابون.</li>
-          <li>من غير سلك.</li>
-        </ul>
-      </li>
-      <li>نشّفه وركّبه.</li>
-    </ol>
-    <h3 id="fill">الملي</h3>
-    <ol>
-      <li>املا الخزان لحد علامة MAX.</li>
-      <li>حط البن في الفلتر.</li>
-      <li>دوس زرار التشغيل واستنى ٣ دقايق.</li>
-    </ol>
-  </section>
-  <section aria-labelledby="clean">
-    <h2 id="clean">التنضيف</h2>
-    <p>شروط الضمان بتقول:</p>
-    <blockquote>
-      <p>الضمان بيسقط لو المكنة اتغسلت وهي موصّلة بالكهربا.</p>
-    </blockquote>
-    <p>يعني افصل الفيشة الأول، وده معنى جملة <q>افصل قبل ما تغسل</q> المكتوبة على ضهر المكنة.</p>
-  </section>
-  <section aria-labelledby="terms">
-    <h2 id="terms">معاني الكلمات</h2>
-    <dl>
-      <dt>الخزان</dt>
-      <dd>الوعاء اللي فوق اللي بتتحط فيه المية.</dd>
-      <dt>الفلتر</dt>
-      <dd>المصفاة اللي بيتحط فيها البن.</dd>
-      <dt>التقطير</dt>
-      <dt>الـ drip</dt>
-      <dd>نزول القهوة نقطة نقطة في الكوباية.</dd>
-    </dl>
-  </section>
-</main>
-<footer>
-  <p>الدليل ده مأخوذ من <cite>كتيّب مكنة صباح</cite>، الطبعة التانية.</p>
-</footer>
+  <header>
+    <div>
+      <h1>دليل استخدام مكنة القهوة «صباح»</h1>
+      <p>اقراه مرة قبل أول كوباية، وسيبه جنب المكنة.</p>
+    </div>
+    <img src="images/icon.svg" alt="" width="640" height="560">
+  </header>
+  <main>
+    <nav aria-label="محتويات الدليل">
+      <h2>المحتويات</h2>
+      <ol>
+        <li><a href="#parts">أجزاء المكنة</a></li>
+        <li><a href="#first">أول تشغيل</a>
+          <ol>
+            <li><a href="#wash">الغسيل</a></li>
+            <li><a href="#fill">الملي</a></li>
+          </ol>
+        </li>
+        <li><a href="#clean">التنضيف</a></li>
+        <li><a href="#terms">معاني الكلمات</a></li>
+      </ol>
+    </nav>
+    <section aria-labelledby="parts">
+      <h2 id="parts">أجزاء المكنة</h2>
+      <p>المكنة فيها ٣ أجزاء أساسية (<a href="#fig-1">شكل ١</a>).</p>
+      <figure id="fig-1">
+        <img src="images/parts.svg" alt="رسم للمكنة من قدام: الخزان فوق وعليه رقم 1، والجسم في النص وعليه رقم 2، والكوباية تحت وعليها رقم 3" width="760" height="500">
+        <figcaption>شكل ١: (1) الخزان، (2) الجسم وفيه زرار التشغيل، (3) الكوباية.</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="first">
+      <h2 id="first">أول تشغيل</h2>
+      <h3 id="wash">الغسيل</h3>
+      <ol>
+        <li>فك الخزان.</li>
+        <li>اغسله بمية دافية.
+          <ul>
+            <li>من غير صابون.</li>
+            <li>من غير سلك.</li>
+          </ul>
+        </li>
+        <li>نشّفه وركّبه.</li>
+      </ol>
+      <h3 id="fill">الملي</h3>
+      <ol>
+        <li>املا الخزان لحد علامة MAX.</li>
+        <li>حط البن في الفلتر.</li>
+        <li>دوس زرار التشغيل واستنى ٣ دقايق.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="clean">
+      <h2 id="clean">التنضيف</h2>
+      <p>شروط الضمان بتقول:</p>
+      <blockquote>
+        <p>الضمان بيسقط لو المكنة اتغسلت وهي موصّلة بالكهربا.</p>
+      </blockquote>
+      <p>يعني افصل الفيشة الأول، وده معنى جملة <q>افصل قبل ما تغسل</q> المكتوبة على ضهر المكنة.</p>
+    </section>
+    <section aria-labelledby="terms">
+      <h2 id="terms">معاني الكلمات</h2>
+      <dl>
+        <dt>الخزان</dt>
+        <dd>الوعاء اللي فوق اللي بتتحط فيه المية.</dd>
+        <dt>الفلتر</dt>
+        <dd>المصفاة اللي بيتحط فيها البن.</dd>
+        <dt>التقطير</dt>
+        <dt>الـ drip</dt>
+        <dd>نزول القهوة نقطة نقطة في الكوباية.</dd>
+      </dl>
+    </section>
+  </main>
+  <footer>
+    <p>الدليل ده مأخوذ من <cite>كتيّب مكنة صباح</cite>، الطبعة التانية.</p>
+  </footer>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** كتيّب أبيض بحبر أسود وأزرق واحد. الفهرس في عمود اليمين وبيفضل قدامك، وكل قسم برقمه الكبير. ورسم المكنة عليه أرقام 1 و 2 و 3، ومعناها تحته.
 
 **ترتيب البناء:**
 
@@ -365,25 +968,177 @@ Nu Html Checker: صفر errors      على عرض 360: مفيش scroll أفقي
 
 **ليه العنوان «المحتويات» [[<h2>]] جوه الـ [[<nav>]]:** الفهرس جزء من الصفحة وليه عنوان ظاهر. والـ [[aria-label]] برضه موجود عشان اسم الـ landmark.
 
-**الغلطة الشائعة:** تكتب أرقام الأقسام بإيدك في العناوين وفي الفهرس («٢.١ الغسيل»). أول ما تزوّد قسم هتعدّل في كل حتة. سيب الترقيم للـ [[<ol>]].
+## الغلطات اللي بتقابلك هنا
 
-~~~text الناتج
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| لينك في الفهرس مبيعملش حاجة | الـ [[id]] مش مطابق. جرّبت [[id="Clean"]] واللينك [[#clean]]: الصفحة متحركتش، الحروف الكبيرة بتفرق | نسخ ولزق من الـ [[id]] للـ [[href]] |
+| رقمين على العنوان («3 ٣. التنضيف») | كتبت الرقم بإيدك. وأول ما تزوّد قسم هتعدّل في كل حتة | العنوان كلام بس، والترقيم على القايمة والتصميم |
+| رقم 2 مكتوب على عنوانين ورا بعض، و «الملي» بقى 2.1 والفهرس بيقول 2.2 | «الغسيل» مكتوب [[<h2>]] بدل [[<h3>]] | مستوى السطر في الفهرس = مستوى العنوان |
+
+~~~text الناتج (Chrome 159)
 nav=1  ol=4  ul=1  li=14  figure=1  blockquote=1  q=1  cite=1  dl=1  dt=4  dd=3  section=4  h2=5  h3=2
-علامات الفهرس:  1  2 (1 2)  3  4
+أرقام الفهرس:   1   2 (2.1  2.2)   3   4
 كل href ليه id موجود: true   (#parts #first #wash #fill #clean #terms #fig-1)
+دوس «التنضيف»: الصفحة نزلت 1806px ، والفهرس فضل ظاهر
 مجموعات القاموس: 3   (الخزان | الفلتر | التقطير ، الـ drip)
-Nu Html Checker: صفر errors      على عرض 360: مفيش scroll أفقي
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'كبير', dir: "recipes-site", t: R`موقع وصفات من ٣ صفحات بـ HTML بس`, what: R`موقع «مطبخ سلمى» (اسم متخيل): رئيسية (أكتر ٣ وصفات مرقّمين، وآراء بـ [[<figure>]] و [[<blockquote>]])، وصفحة وصفة الكشري (بيانات الوصفة [[<dl>]]، وصورة جوه [[<figure>]]، ومكونات قايمة من مستويين، وطريقة [[<ol>]] جواها خطوات فرعية، ونصيحة مقتبسة)، وصفحة قاموس المطبخ ([[<dl>]] كل مجموعة فيها [[<div>]] ليه [[id]]، والوصفة بتلينك على كلمة فيه). نفس الـ header والـ nav والـ footer في التلاتة، و [[aria-current="page"]] على الصفحة الحالية، ومسار الصفحة في الصفحتين الداخليتين. يجمع الوحدة كلها ومن غير ولا سطر CSS.`, done: R`التلات صفحات صفر errors في الـ validator، وكل لينك بين الصفحات بيفتح صفحة موجودة، ولينك «التقلية» في الوصفة بيفتح القاموس وينزل لكلمتها، وكل صفحة فيها لينك واحد في قايمة التنقل عليه [[aria-current="page"]] وهو لينك الصفحة نفسها، وعلى عرض 360 مفيش scroll أفقي في أي صفحة.`, ext: R`زوّد وصفة تانية (المحشي) بنفس الهيكل، وخلّي صفحة الرئيسية تلينك عليها بدل «قريب». ولما توصل لوحدة الـ CSS نسّق الموقع من غير ما تغيّر ولا عنصر: لو احتجت تغيّر الـ HTML عشان التنسيق، يبقى الهيكل كان ناقصه حاجة.`, sol: R`**شجرة الملفات:**
+        { lvl: 'كبير', dir: "recipes-site", site: 1, pic: "recipes-site", t: R`موقع وصفات من ٣ صفحات بـ HTML بس`, what: R`«مطبخ سلمى» (اسم متخيل) موقع وصفات لسه بادئ بوصفة واحدة، بس هيكله لازم يستحمل مية. المصمم سلّمك بلاط المطبخ ويافطة المينا والرسومات، وعليك التلات صفحات:
+• كلهم فيهم نفس الـ [[header]] (لينك باللوجو والاسم، و [[nav]] بقايمة) ونفس الـ [[footer]] ([[nav]] تاني باسم مختلف). و [[aria-current="page"]] على لينك الصفحة الحالية.
+• [[index.html]]: صورة المطبخ، وأكتر ٣ وصفات اتفتحت [[<ol>]] بصورهم، وآراء كل واحد [[<figure>]] و [[<blockquote>]].
+• [[koshary.html]]: مسار الصفحة، و [[article]] فيه بيانات الوصفة [[<dl>]]، والصورة في [[<figure>]]، والمكونات قايمة من مستويين، والطريقة [[<ol>]] جواها خطوات فرعية، ونصيحة مقتبسة.
+• [[glossary.html]]: قاموس المطبخ [[<dl>]]، كل مجموعة في [[<div>]] ليه [[id]]، والوصفة بتلينك على كلمة فيه.
+يجمع الوحدة كلها.`, tree: R`recipes-site/ | فولدر الموقع
+  index.html | الرئيسية
+  koshary.html | وصفة الكشري | كل وصفة ملف باسمها: الرابط بيتبعت لوحده، واللي بيستلمه يعرف هيفتح إيه
+  glossary.html | قاموس المطبخ | صفحة واحدة لكل الوصفات: «التقلية» بتتشرح مرة، وكل وصفة تلينك عليها
+  css/ | ملفات الشكل
+    site.css | التصميم، جاهز | التلات صفحات بتشاور عليه
+  images/ | الصور
+    logo.svg | الحلة، في كل هيدر
+    kitchen.svg | المطبخ، في أول الرئيسية
+    koshary.svg | الكشري من قدام، في صفحة الوصفة
+    koshary-small.svg | الكشري من فوق، في قايمة الرئيسية
+    mahshi.svg | المحشي، في القايمة
+    om-ali.svg | أم علي، في القايمة`, done: R`التلات صفحات صفر errors في الـ validator، وكل لينك بين الصفحات بيفتح صفحة موجودة، ولينك «التقلية» في الوصفة بيفتح القاموس وكلمتها متلوّنة بالأصفر، وكل صفحة فيها لينك واحد في قايمة التنقل عليه [[aria-current="page"]] وهو لينك الصفحة نفسها، وعلى عرض 360 مفيش scroll أفقي في أي صفحة.`, ext: R`زوّد وصفة تانية (المحشي، ورسمته عندك) بنفس الهيكل، وخلّي صفحة الرئيسية تلينك عليها بدل «قريب». كام ملف اتلمس؟ ولما توصل لوحدات الـ CSS افتح [[css/site.css]] وغيّر التصميم من غير ما تلمس الـ HTML: لو احتجت تغيّره، يبقى الهيكل كان ناقصه حاجة.`, ready: R`الزرار بينزّل فولدر [[recipes-site]] وفيه [[css]] و [[images]]. فكّه واعمل جواه التلات صفحات بإيدك.
 
-~~~text
-salma-kitchen/
-  index.html       الرئيسية
-  koshary.html     وصفة الكشري
-  glossary.html    قاموس المطبخ
+~~~css css/site.css
+/* تصميم «مطبخ سلمى»: بلاط أبيض، ويافطة مينا تركواز، وطماطم. القواعد بتمسك tags بس. */
+:root { --teal: #0f7f86; --deep: #0a4f57; --tomato: #c23420; --sun: #ffd977; --mint: #e2f2f0; --ink: #22302f }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: #fff; color: var(--ink); font: 19px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0 }
+a { color: var(--deep); text-underline-offset: 5px }
+:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px }
+
+/* الهيدر: يافطة مينا على البلاط */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 40px; padding: 18px max(20px, calc(50% - 540px)); background: linear-gradient(#cfe6e4 0 0) 0 100% / 100% 3px no-repeat, linear-gradient(90deg, #cfe6e4 2px, #0000 2px) 0 0 / 54px 54px, linear-gradient(#cfe6e4 2px, #0000 2px) 0 0 / 54px 54px, #fff }
+header > a { display: flex; align-items: center; gap: 12px; padding: 5px 8px; padding-inline-end: 24px; background: var(--teal); border-radius: 40px; box-shadow: inset 0 0 0 3px var(--teal), inset 0 0 0 5px #fff; color: #fff; font-size: 26px; font-weight: 900; text-decoration: none }
+header img { width: 48px }
+nav ul, nav ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none }
+header li a { display: block; padding: 6px 16px; background: #fff; border-radius: 30px; font-weight: 700; text-decoration: none }
+header li a[aria-current] { background: var(--tomato); color: #fff }
+
+main { flex: 1; padding: 34px max(20px, calc(50% - 540px)) 70px }
+main > nav { margin-bottom: 22px; font-size: 17px }
+main > nav li + li::before { content: "/"; margin-inline-end: 8px; color: var(--tomato) }
+main > nav a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none }
+h1 { color: var(--teal); font-size: 72px; font-weight: 900; line-height: 1.2 }
+h2 { color: var(--deep); font-size: 32px; font-weight: 900; line-height: 1.4 }
+
+/* الرئيسية: المطبخ بعرض الشاشة، والوصفات التلاتة بأرقامها */
+main > img { width: 100vw; max-width: none; height: clamp(200px, 32vw, 460px); margin: -34px calc(50% - 50vw) 34px; object-fit: cover; object-position: 50% 100%; background: linear-gradient(90deg, #cfe6e4 2px, #0000 2px) 50% 0 / 54px 54px, linear-gradient(#cfe6e4 2px, #0000 2px) 50% 0 / 54px 54px, #fff }
+h1 + p { font-size: 22px }
+main > section { margin-top: 50px }
+main > section > ol { counter-reset: place; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 18px; list-style: none }
+main > section > ol > li { counter-increment: place; position: relative; padding-bottom: 14px; border-bottom: 5px solid var(--teal); font-size: 24px; font-weight: 900 }
+main > section > ol > li::before { content: counter(place); position: absolute; top: -12px; inset-inline-start: -8px; width: 54px; height: 54px; background: var(--tomato); border-radius: 50%; color: #fff; font-size: 30px; line-height: 52px; text-align: center }
+main > section > ol img { width: 100%; margin-bottom: 12px }
+main > section > figure { margin-top: 16px; padding: 18px 26px; background: var(--mint); border-radius: 4px 26px 26px 26px }
+main > section > figure:nth-of-type(even) { margin-inline-start: 70px }
+main > section > figure:nth-of-type(odd) { margin-inline-end: 70px }
+blockquote { font-size: 23px; font-weight: 700 }
+figcaption { font-size: 17px }
+
+/* صفحة الوصفة */
+article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 44px }
+article > * { grid-column: 1 / -1 }
+article > h1 { grid-column: 1; align-self: end; font-size: clamp(68px, 9vw, 104px) }
+article > dl { grid-column: 1; align-self: start; display: grid; grid-template-columns: auto minmax(0, 1fr); margin-top: 14px }
+article > dl dt { padding: 8px 0; padding-inline-end: 24px; border-top: 2px solid var(--mint) }
+article > dl dd { padding: 8px 0; border-top: 2px solid var(--mint); font-weight: 900 }
+article > dl + figure { grid-column: 2; grid-row: 1 / 3 }
+article > dl + figure img { border-radius: 4px 60px 4px 4px }
+article > dl + figure figcaption { padding-top: 8px }
+article > h2 { margin-top: 52px }
+article > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 30px; margin-top: 14px; padding: 24px 30px 26px; background: var(--teal); border-radius: 24px; box-shadow: inset 0 0 0 5px var(--teal), inset 0 0 0 8px #fff; color: #fff; list-style-position: inside }
+article > ul > li { font-size: 23px; font-weight: 900 }
+article > ul > li::marker { color: var(--sun) }
+article ul ul { padding-inline-start: 24px; font-size: 19px; font-weight: 500 }
+article > ol { max-width: 820px; padding-inline-start: 44px }
+article ol li { padding: 7px 8px }
+article > ol > li { font-size: 21px }
+article > ol > li::marker { color: var(--tomato); font-size: 34px; font-weight: 900 }
+article ol ol { margin-top: 6px; padding: 8px 30px 8px 16px; background: var(--mint) }
+article ol ol li { padding-block: 3px; font-size: 19px }
+article ol ol li::marker { color: var(--deep); font-weight: 800 }
+article > figure:last-child { margin-top: 16px; padding: 24px 30px; background: linear-gradient(90deg, #d8402b44 50%, #0000 50%) 0 0 / 14px 14px repeat-x, linear-gradient(90deg, #d8402b44 50%, #0000 50%) 0 100% / 14px 14px repeat-x, #fff8e4 }
+
+/* القاموس */
+main > dl { margin-top: 22px }
+main > dl div { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 30px; padding: 18px 16px; border-top: 3px solid var(--mint) }
+main > dl dt { grid-column: 1; color: var(--tomato); font-size: 27px; font-weight: 900; line-height: 1.5 }
+main > dl dd { grid-column: 2; grid-row: span 1; padding-top: 5px }
+main > dl dt + dt { font-size: 21px }
+main > dl dt + dt + dd { grid-row: 1 }
+main > dl div:target { background: var(--sun); scroll-margin-top: 30px }
+main > dl div:target dt { color: #8f1f10 }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 40px; padding: 24px max(20px, calc(50% - 540px)); background: var(--deep); color: #fff }
+footer a { color: #fff }
+footer ul { gap: 4px 26px }
+
+@media (max-width: 760px) {
+  h1 { font-size: 46px }
+  main > section > ol { grid-template-columns: minmax(0, 1fr); gap: 22px }
+  main > section > ol > li { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 0 18px }
+  main > section > ol img { margin: 0 }
+  main > section > figure:nth-of-type(n) { margin-inline: 0; padding: 16px 20px }
+  article { grid-template-columns: minmax(0, 1fr) }
+  article > *, article > h1, article > dl, article > dl + figure { grid-column: 1; grid-row: auto }
+  article > h1 { font-size: 68px }
+  article > dl + figure { margin-top: 24px }
+  article > ul { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  article > ol { padding-inline-start: 34px }
+  main > dl div { grid-template-columns: minmax(0, 1fr); padding-inline: 8px }
+  main > dl dd, main > dl dt + dt + dd { grid-column: 1; grid-row: auto }
+}
 ~~~
 
-**ترتيب البناء:**
+~~~svg images/kitchen.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <path d="M0 64h1200v12H0z" fill="#0a4f57"/><path d="M150 76v18" stroke="#0a4f57" stroke-width="6"/><path d="M145 94h10v86h-10z" fill="#0a4f57"/><circle cx="150" cy="206" r="32" fill="#d8402b"/><path d="M230 76v18" stroke="#0a4f57" stroke-width="6"/><path d="M225 94h10v70h-10z" fill="#0a4f57"/><path d="M202 164h56l-6 74h-44z" fill="#0f7f86"/><path d="M218 178v44M230 178v44M242 178v44" stroke="#fff" stroke-width="5"/><path d="M310 76v18" stroke="#0a4f57" stroke-width="6"/><path d="M305 94h10v60h-10z" fill="#0a4f57"/><ellipse cx="310" cy="188" rx="26" ry="40" fill="none" stroke="#0a4f57" stroke-width="6"/><path d="M310 150v76M297 154q-6 34 0 68M323 154q6 34 0 68" stroke="#0a4f57" stroke-width="4" fill="none"/>
+  <path d="M0 344h1200v76H0z" fill="#0f7f86"/><path d="M0 344h1200v14H0z" fill="#0a4f57"/>
+  <path d="M440 322h420v22H440z" fill="#2b2f33"/><g fill="#f3b63f"><path d="M520 322q-6-20 10-30 0 14 8 18 8 6 2 12zM560 322q-6-20 10-30 0 14 8 18 8 6 2 12zM740 322q-6-20 10-30 0 14 8 18 8 6 2 12zM780 322q-6-20 10-30 0 14 8 18 8 6 2 12z"/></g><path d="M480 292h160M700 292h140" stroke="#2b2f33" stroke-width="8"/>
+  <g transform="translate(486 288)"><path d="M0-128h146v102a26 26 0 0 1-26 26H26a26 26 0 0 1-26-26z" fill="#d8402b"/><path d="M-8-128h162v12H-8z" fill="#a52a19"/><path d="M-26-102h26v14h-26zM146-102h26v14h-26z" fill="#a52a19"/><path d="M6-128q67-40 134 0z" fill="#d8402b"/><rect x="61" y="-162" width="24" height="14" rx="7" fill="#a52a19"/><path d="M18-94v58" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/></g><g transform="translate(716 288)"><path d="M0-84h110v58a26 26 0 0 1-26 26H26a26 26 0 0 1-26-26z" fill="#8fd0cc"/><path d="M-8-84h126v12H-8z" fill="#0f7f86"/><path d="M-26-58h26v14h-26zM110-58h26v14h-26z" fill="#0f7f86"/><path d="M6-84q49-40 98 0z" fill="#8fd0cc"/><rect x="43" y="-118" width="24" height="14" rx="7" fill="#0f7f86"/><path d="M18-50v14" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/></g><g fill="none" stroke="#b7d9d9" stroke-width="7" stroke-linecap="round"><path d="M540 96q-14-18 0-34t0-34M580 96q-14-18 0-34t0-34"/></g>
+  <g transform="translate(980 344)"><circle cx="0" cy="-34" r="34" fill="#d8402b"/><path d="M-14-64l14 8 14-8-6 14h-16z" fill="#3f7d3a"/><circle cx="62" cy="-30" r="30" fill="#d8402b"/><path d="M50-56l12 7 12-7-5 12H55z" fill="#3f7d3a"/><path d="M126 0c-34 0-36-46-8-58 6-8 8-14 8-22 2 8 4 14 10 22 28 12 24 58-10 58z" fill="#f4ead8"/><path d="M126-4c-10-14-8-38 0-54 8 16 10 40 0 54z" fill="#dcc9a8"/></g>
+  <g transform="translate(90 344)"><path d="M0-86h84V0H0z" fill="#d6b88a"/><path d="M-4-102h92v18H-4z" fill="#6b3a1c"/><path d="M18-62h48v32H18z" fill="#fff"/></g><g transform="translate(206 344)"><path d="M0-66h70V0H0z" fill="#f3b63f"/><path d="M-4-82h78v18H-4z" fill="#6b3a1c"/><path d="M14-48h42v26H14z" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/koshary-small.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240">
+  <rect width="360" height="240" fill="#bfe3e0"/><ellipse cx="180" cy="128" rx="140" ry="92" fill="#0002"/><ellipse cx="180" cy="120" rx="140" ry="92" fill="#fff"/><ellipse cx="180" cy="116" rx="112" ry="70" fill="#d9b887"/><ellipse cx="180" cy="112" rx="84" ry="50" fill="#d8402b"/><ellipse cx="180" cy="106" rx="50" ry="30" fill="#6b3a1c"/><g fill="none" stroke="#a5672f" stroke-width="5" stroke-linecap="round"><path d="M150 104q14-16 30-2M184 114q16-14 30-2"/></g><g fill="#f1d59a"><circle cx="124" cy="104" r="7"/><circle cx="230" cy="126" r="7"/><circle cx="166" cy="148" r="7"/><circle cx="222" cy="84" r="7"/></g>
+</svg>
+~~~
+
+~~~svg images/koshary.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+  <rect width="800" height="480" fill="#bfe3e0"/><path d="M0 380h800v100H0z" fill="#0f7f86"/><ellipse cx="400" cy="420" rx="270" ry="22" fill="#0a4f57"/><clipPath id="c"><path d="M130 170h540c0 150-90 246-200 246H330c-110 0-200-96-200-246z"/></clipPath><g clip-path="url(#c)"><path d="M130 160h540v260H130z" fill="#d9b887"/><ellipse cx="419" cy="332" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="544" cy="347" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="362" cy="379" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="293" cy="366" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="499" cy="334" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="263" cy="350" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="445" cy="369" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="543" cy="323" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="585" cy="311" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="577" cy="345" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="386" cy="376" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="445" cy="338" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="234" cy="342" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="362" cy="340" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="508" cy="336" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="206" cy="379" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="519" cy="345" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="214" cy="337" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="238" cy="340" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="225" cy="394" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="199" cy="389" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="262" cy="322" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="510" cy="393" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="570" cy="383" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="557" cy="356" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="515" cy="405" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="623" cy="337" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="299" cy="347" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="358" cy="323" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="429" cy="316" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="236" cy="334" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="554" cy="354" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="509" cy="368" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="243" cy="322" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="189" cy="403" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="209" cy="340" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="528" cy="328" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="471" cy="311" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="395" cy="391" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="232" cy="339" rx="7" ry="5" fill="#7a4a24"/><ellipse cx="542" cy="355" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="474" cy="369" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="511" cy="394" rx="7" ry="5" fill="#fbeed3"/><ellipse cx="226" cy="356" rx="7" ry="5" fill="#7a4a24"/><path d="M130 246h540v60q-60 16-135 0t-135 0-135 0-135 0z" fill="#f2cf7a"/><path d="M158 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M194 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M230 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M266 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M302 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M338 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M374 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M410 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M446 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M482 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M518 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M554 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M590 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M626 284q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M662 266q12-14 24 0" stroke="#c98f2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M130 160h540v86q-50 22-108 2t-108 4-108-4-108 2-108-2z" fill="#d8402b"/></g>
+  <path d="M170 172c40-70 90-40 120-74 40-44 90-30 120-6 50-20 90 6 110 34 50-10 90 20 110 46z" fill="#6b3a1c"/><g fill="none" stroke="#a5672f" stroke-width="7" stroke-linecap="round"><path d="M230 156q20-34 54-20M320 128q30-34 60-6M420 120q34-16 54 14M500 150q30-14 56 8M360 158q26-20 52-2M280 166q10-14 28-10"/></g><g fill="#f1d59a" stroke="#c98f2a" stroke-width="3"><circle cx="262" cy="118" r="12"/><circle cx="350" cy="100" r="12"/><circle cx="452" cy="96" r="12"/><circle cx="540" cy="126" r="12"/><circle cx="398" cy="140" r="12"/><circle cx="592" cy="156" r="12"/></g>
+  <path d="M130 170h540c0 150-90 246-200 246H330c-110 0-200-96-200-246z" fill="none" stroke="#fff" stroke-width="12"/><path d="M172 206c8 70 36 120 74 154" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".7"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <circle cx="36" cy="36" r="34" fill="#0f7f86"/><circle cx="36" cy="36" r="28" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M18 34h36v7a16 16 0 0 1-16 15h-4a16 16 0 0 1-16-15z" fill="#fff"/><path d="M16 28h40v5H16zM32 21h8v5h-8z" fill="#fff"/>
+</svg>
+~~~
+
+~~~svg images/mahshi.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240">
+  <rect width="360" height="240" fill="#f7d9a0"/><ellipse cx="180" cy="128" rx="140" ry="92" fill="#0002"/><ellipse cx="180" cy="120" rx="140" ry="92" fill="#fff"/><g fill="#5f8f3e" stroke="#3f6d29" stroke-width="4"><rect x="88" y="79" width="60" height="26" rx="13" transform="rotate(0 118 92)"/><rect x="148" y="71" width="60" height="26" rx="13" transform="rotate(0 178 84)"/><rect x="208" y="81" width="60" height="26" rx="13" transform="rotate(0 238 94)"/><rect x="70" y="123" width="60" height="26" rx="13" transform="rotate(0 100 136)"/><rect x="132" y="117" width="60" height="26" rx="13" transform="rotate(-12 162 130)"/><rect x="194" y="123" width="60" height="26" rx="13" transform="rotate(12 224 136)"/><rect x="110" y="157" width="60" height="26" rx="13" transform="rotate(12 140 170)"/><rect x="174" y="159" width="60" height="26" rx="13" transform="rotate(-12 204 172)"/></g><circle cx="254" cy="168" r="20" fill="#f3df5b"/>
+</svg>
+~~~
+
+~~~svg images/om-ali.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240">
+  <rect width="360" height="240" fill="#f3b9a9"/><ellipse cx="180" cy="128" rx="140" ry="92" fill="#0002"/><ellipse cx="180" cy="120" rx="140" ry="92" fill="#fff"/><ellipse cx="180" cy="120" rx="112" ry="70" fill="#0f7f86"/><ellipse cx="180" cy="114" rx="98" ry="58" fill="#f0c877"/><g fill="#c98132"><path d="M110 104l40-20 16 24-36 16zM180 80l44 10-14 26-40-8zM214 118l40-6-6 30-40 6zM138 134l44-8 8 26-44 6z"/></g><g fill="#7fa650"><circle cx="160" cy="118" r="5"/><circle cx="200" cy="138" r="5"/><circle cx="232" cy="106" r="5"/><circle cx="124" cy="126" r="5"/></g>
+</svg>
+~~~`, sol: R`**ترتيب البناء:**
 
 1. اكتب الـ [[<header>]] (اسم الموقع وقايمة التنقل) والـ [[<footer>]] مرة واحدة في [[index.html]]، واتأكد منهم.
 2. انسخهم زي ما هم للصفحتين التانيين، وغيّر حاجة واحدة بس: مكان [[aria-current="page"]].
@@ -392,366 +1147,484 @@ salma-kitchen/
 5. ارجع للرئيسية وحط اللينكات.
 6. عدّي التلاتة على الـ validator، ودوس على كل لينك.
 
-> المعاينات اللي تحت كل واحدة صفحة لوحدها، فاللينكات بين الصفحات مش هتشتغل هنا. احفظ التلات ملفات في فولدر واحد على جهازك وافتح [[index.html]].
+## الرئيسية
 
-### index.html
-
-~~~live 480 index.html
+~~~live 900 1300 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مطبخ سلمى</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مطبخ سلمى</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <a href="index.html">مطبخ سلمى</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="index.html" aria-current="page">الرئيسية</a></li>
-      <li><a href="koshary.html">وصفة الكشري</a></li>
-      <li><a href="glossary.html">قاموس المطبخ</a></li>
-    </ul>
-  </nav>
-</header>
-<main>
-  <h1>مطبخ سلمى</h1>
-  <p>وصفات مصرية مجرّبة، مكتوبة خطوة خطوة.</p>
-  <section aria-labelledby="top-title">
-    <h2 id="top-title">أكتر ٣ وصفات اتفتحت الشهر ده</h2>
-    <ol>
-      <li><a href="koshary.html">الكشري</a></li>
-      <li>المحشي (قريب)</li>
-      <li>أم علي (قريب)</li>
-    </ol>
-  </section>
-  <section aria-labelledby="said-title">
-    <h2 id="said-title">قالوا عن الوصفات</h2>
-    <figure>
-      <blockquote>
-        <p>أول مرة الكشري يطلع معايا زي بتاع المحل.</p>
-      </blockquote>
-      <figcaption>منى سامي</figcaption>
-    </figure>
-    <figure>
-      <blockquote>
-        <p>الخطوات واضحة حتى للي أول مرة يدخل المطبخ.</p>
-      </blockquote>
-      <figcaption>كريم عادل</figcaption>
-    </figure>
-  </section>
-</main>
-<footer>
-  <nav aria-label="روابط الفوتر">
-    <ul>
-      <li><a href="glossary.html">قاموس المطبخ</a></li>
-      <li><a href="mailto:hello@example.test">راسلنا</a></li>
-    </ul>
-  </nav>
-  <p>مطبخ سلمى، ٢٠٢٦.</p>
-</footer>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="72" height="72"> مطبخ سلمى</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html" aria-current="page">الرئيسية</a></li>
+        <li><a href="koshary.html">وصفة الكشري</a></li>
+        <li><a href="glossary.html">قاموس المطبخ</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <img src="images/kitchen.svg" alt="" width="1200" height="420">
+    <h1>مطبخ سلمى</h1>
+    <p>وصفات مصرية مجرّبة، مكتوبة خطوة خطوة.</p>
+    <section aria-labelledby="top-title">
+      <h2 id="top-title">أكتر ٣ وصفات اتفتحت الشهر ده</h2>
+      <ol>
+        <li><img src="images/koshary-small.svg" alt="" width="360" height="240"> <a href="koshary.html">الكشري</a></li>
+        <li><img src="images/mahshi.svg" alt="" width="360" height="240"> المحشي (قريب)</li>
+        <li><img src="images/om-ali.svg" alt="" width="360" height="240"> أم علي (قريب)</li>
+      </ol>
+    </section>
+    <section aria-labelledby="said-title">
+      <h2 id="said-title">قالوا عن الوصفات</h2>
+      <figure>
+        <blockquote>
+          <p>أول مرة الكشري يطلع معايا زي بتاع المحل.</p>
+        </blockquote>
+        <figcaption>منى سامي</figcaption>
+      </figure>
+      <figure>
+        <blockquote>
+          <p>الخطوات واضحة حتى للي أول مرة يدخل المطبخ.</p>
+        </blockquote>
+        <figcaption>كريم عادل</figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer>
+    <nav aria-label="روابط الفوتر">
+      <ul>
+        <li><a href="glossary.html">قاموس المطبخ</a></li>
+        <li><a href="mailto:hello@example.test">راسلنا</a></li>
+      </ul>
+    </nav>
+    <p>مطبخ سلمى، ٢٠٢٦.</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-- «أكتر ٣ وصفات» [[<ol>]]: ده ترتيب. والتانية والتالتة نص من غير لينك لأن صفحاتهم لسه مش موجودة. لينك لصفحة مش موجودة أسوأ من مفيش لينك.
+- «أكتر ٣ وصفات» [[<ol>]]: ده ترتيب، والدايرة الحمرا بتكتب رقم المكان. والتانية والتالتة نص من غير لينك لأن صفحاتهم لسه مش موجودة. لينك لصفحة مش موجودة أسوأ من مفيش لينك.
 - كل رأي [[<figure>]] لوحده.
 - الفوتر فيه [[<nav>]] تاني باسم مختلف.
+- صورة المطبخ وصور القايمة [[alt=""]]: الاسم مكتوب جنب كل واحدة.
 
-### koshary.html
+## صفحة الكشري
 
-~~~live 480 koshary.html
+~~~live 1000 1600 koshary.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الكشري | مطبخ سلمى</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الكشري | مطبخ سلمى</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <a href="index.html">مطبخ سلمى</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="koshary.html" aria-current="page">وصفة الكشري</a></li>
-      <li><a href="glossary.html">قاموس المطبخ</a></li>
-    </ul>
-  </nav>
-</header>
-<main>
-  <nav aria-label="مسار الصفحة">
-    <ol>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="koshary.html" aria-current="page">الكشري</a></li>
-    </ol>
-  </nav>
-  <article>
-    <h1>الكشري</h1>
-    <dl>
-      <dt>بيكفّي</dt>
-      <dd>٤ أفراد</dd>
-      <dt>الوقت</dt>
-      <dd>ساعة</dd>
-      <dt>الصعوبة</dt>
-      <dd>متوسطة</dd>
-    </dl>
-    <figure>
-      <svg role="img" aria-label="طبق كشري: رز وعدس تحت، وصلصة حمرا في النص، وبصل بني فوق" width="200" height="110" viewBox="0 0 200 110">
-        <ellipse cx="100" cy="70" rx="95" ry="35" fill="#e5e7eb" stroke="#555"/>
-        <ellipse cx="100" cy="62" rx="75" ry="25" fill="#d6b88a"/>
-        <ellipse cx="100" cy="56" rx="45" ry="14" fill="#b91c1c"/>
-        <ellipse cx="100" cy="50" rx="22" ry="7" fill="#78350f"/>
-      </svg>
-      <figcaption>شكل ١: الطبق بعد التقديم.</figcaption>
-    </figure>
-    <h2>المكونات</h2>
-    <ul>
-      <li>للطبق
-        <ul>
-          <li>كوباية رز</li>
-          <li>كوباية عدس بجبة</li>
-          <li>كوباية مكرونة صغيرة</li>
-        </ul>
-      </li>
-      <li>للصلصة
-        <ul>
-          <li>٤ طماطم</li>
-          <li>٣ فصوص توم</li>
-          <li>معلقة خل</li>
-        </ul>
-      </li>
-      <li>للوش
-        <ul>
-          <li>بصلتين كبار</li>
-          <li>حمص مسلوق</li>
-        </ul>
-      </li>
-    </ul>
-    <h2>الطريقة</h2>
-    <ol>
-      <li>اسلق العدس ١٥ دقيقة.</li>
-      <li>ضيف الرز على العدس وسيبهم على نار هادية ٢٠ دقيقة.</li>
-      <li>اسلق المكرونة في حلة تانية.</li>
-      <li>اعمل الصلصة:
-        <ol>
-          <li>حمّر التوم.</li>
-          <li>ضيف الطماطم المضروبة والخل.</li>
-          <li>سيبها تتسبك ١٠ دقايق.</li>
-        </ol>
-      </li>
-      <li>حمّر البصل لحد ما يبقى بني ومقرمش (شوف <a href="glossary.html#taqliya">التقلية</a> في القاموس).</li>
-      <li>رص الرز والعدس، وبعدهم المكرونة، وبعدهم الصلصة، والبصل والحمص على الوش (شكل ١).</li>
-    </ol>
-    <h2>نصيحة</h2>
-    <figure>
-      <blockquote>
-        <p>زيت تحمير البصل متكبّوش: حط منه معلقتين على الرز وهتلاقي الطعم اتغيّر.</p>
-      </blockquote>
-      <figcaption>تيتة نعمات، في <cite>دفتر وصفات العيلة</cite></figcaption>
-    </figure>
-  </article>
-</main>
-<footer>
-  <nav aria-label="روابط الفوتر">
-    <ul>
-      <li><a href="glossary.html">قاموس المطبخ</a></li>
-      <li><a href="mailto:hello@example.test">راسلنا</a></li>
-    </ul>
-  </nav>
-  <p>مطبخ سلمى، ٢٠٢٦.</p>
-</footer>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="72" height="72"> مطبخ سلمى</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="koshary.html" aria-current="page">وصفة الكشري</a></li>
+        <li><a href="glossary.html">قاموس المطبخ</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="مسار الصفحة">
+      <ol>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="koshary.html" aria-current="page">الكشري</a></li>
+      </ol>
+    </nav>
+    <article>
+      <h1>الكشري</h1>
+      <dl>
+        <dt>بيكفّي</dt>
+        <dd>٤ أفراد</dd>
+        <dt>الوقت</dt>
+        <dd>ساعة</dd>
+        <dt>الصعوبة</dt>
+        <dd>متوسطة</dd>
+      </dl>
+      <figure>
+        <img src="images/koshary.svg" alt="طبق كشري إزاز: رز وعدس تحت، وفوقهم مكرونة، وصلصة حمرا، وبصل بني وحمص على الوش" width="800" height="480">
+        <figcaption>شكل ١: الطبق بعد التقديم.</figcaption>
+      </figure>
+      <h2>المكونات</h2>
+      <ul>
+        <li>للطبق
+          <ul>
+            <li>كوباية رز</li>
+            <li>كوباية عدس بجبة</li>
+            <li>كوباية مكرونة صغيرة</li>
+          </ul>
+        </li>
+        <li>للصلصة
+          <ul>
+            <li>٤ طماطم</li>
+            <li>٣ فصوص توم</li>
+            <li>معلقة خل</li>
+          </ul>
+        </li>
+        <li>للوش
+          <ul>
+            <li>بصلتين كبار</li>
+            <li>حمص مسلوق</li>
+          </ul>
+        </li>
+      </ul>
+      <h2>الطريقة</h2>
+      <ol>
+        <li>اسلق العدس ١٥ دقيقة.</li>
+        <li>ضيف الرز على العدس وسيبهم على نار هادية ٢٠ دقيقة.</li>
+        <li>اسلق المكرونة في حلة تانية.</li>
+        <li>اعمل الصلصة:
+          <ol>
+            <li>حمّر التوم.</li>
+            <li>ضيف الطماطم المضروبة والخل.</li>
+            <li>سيبها تتسبك ١٠ دقايق.</li>
+          </ol>
+        </li>
+        <li>حمّر البصل لحد ما يبقى بني ومقرمش (شوف <a href="glossary.html#taqliya">التقلية</a> في القاموس).</li>
+        <li>رص الرز والعدس، وبعدهم المكرونة، وبعدهم الصلصة، والبصل والحمص على الوش (شكل ١).</li>
+      </ol>
+      <h2>نصيحة</h2>
+      <figure>
+        <blockquote>
+          <p>زيت تحمير البصل متكبّوش: حط منه معلقتين على الرز وهتلاقي الطعم اتغيّر.</p>
+        </blockquote>
+        <figcaption>تيتة نعمات، في <cite>دفتر وصفات العيلة</cite></figcaption>
+      </figure>
+    </article>
+  </main>
+  <footer>
+    <nav aria-label="روابط الفوتر">
+      <ul>
+        <li><a href="glossary.html">قاموس المطبخ</a></li>
+        <li><a href="mailto:hello@example.test">راسلنا</a></li>
+      </ul>
+    </nav>
+    <p>مطبخ سلمى، ٢٠٢٦.</p>
+  </footer>
 </body>
 </html>
 ~~~
 
 - بيانات الوصفة (بيكفّي، الوقت، الصعوبة) [[<dl>]]: اسم وقيمة.
-- المكونات [[<ul>]] من مستويين: ٣ مجموعات (للطبق، للصلصة، للوش) وتحت كل واحدة مكوناتها.
+- المكونات [[<ul>]] من مستويين: ٣ مجموعات (للطبق، للصلصة، للوش) وتحت كل واحدة مكوناتها. التصميم فرشهم على صينية مينا.
 - الطريقة [[<ol>]]، والخطوة ٤ جواها [[<ol>]] فرعية لأن الصلصة ليها ٣ خطوات مترتبة. والترقيم بعدها بيكمّل 5 و 6 لوحده.
 - لينك «التقلية» [[href="glossary.html#taqliya"]]: اسم الملف وبعده [[#]] والـ [[id]]. بيفتح الصفحة وينزل للكلمة.
 - النصيحة منقولة من حد، فهي [[<blockquote>]] جوه [[<figure>]]، واسم الدفتر جوه [[<cite>]].
-- الطبق بيتشاور عليه «شكل ١» في آخر خطوة.
+- الطبق بيتشاور عليه «شكل ١» في آخر خطوة، ووصف الصورة بيقول الطبقات بالترتيب: دي المعلومة اللي الصورة جاية عشانها.
 
-### glossary.html
+## القاموس
 
-~~~live 480 glossary.html
+~~~live 620 900 glossary.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قاموس المطبخ | مطبخ سلمى</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>قاموس المطبخ | مطبخ سلمى</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <a href="index.html">مطبخ سلمى</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="koshary.html">وصفة الكشري</a></li>
-      <li><a href="glossary.html" aria-current="page">قاموس المطبخ</a></li>
-    </ul>
-  </nav>
-</header>
-<main>
-  <nav aria-label="مسار الصفحة">
-    <ol>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="glossary.html" aria-current="page">قاموس المطبخ</a></li>
-    </ol>
-  </nav>
-  <h1>قاموس المطبخ</h1>
-  <p>الكلمات اللي بتتكرر في الوصفات ومعناها.</p>
-  <dl>
-    <div id="taqliya">
-      <dt>التقلية</dt>
-      <dd>بصل أو توم متحمّر في الزيت لحد ما يبقى بني.</dd>
-    </div>
-    <div id="tasbeek">
-      <dt>التسبيك</dt>
-      <dd>إن الصلصة تتساب على النار لحد ما تتقل.</dd>
-    </div>
-    <div id="nar-hadya">
-      <dt>نار هادية</dt>
-      <dt>نار واطية</dt>
-      <dd>أصغر شعلة في البوتاجاز.</dd>
-    </div>
-    <div id="rashet">
-      <dt>رشّة</dt>
-      <dd>أقل من ربع معلقة صغيرة.</dd>
-      <dd>في الملح: اللي بيتمسك بين صباعين.</dd>
-    </div>
-  </dl>
-</main>
-<footer>
-  <nav aria-label="روابط الفوتر">
-    <ul>
-      <li><a href="glossary.html">قاموس المطبخ</a></li>
-      <li><a href="mailto:hello@example.test">راسلنا</a></li>
-    </ul>
-  </nav>
-  <p>مطبخ سلمى، ٢٠٢٦.</p>
-</footer>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="72" height="72"> مطبخ سلمى</a>
+    <nav aria-label="الرئيسية">
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="koshary.html">وصفة الكشري</a></li>
+        <li><a href="glossary.html" aria-current="page">قاموس المطبخ</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="مسار الصفحة">
+      <ol>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="glossary.html" aria-current="page">قاموس المطبخ</a></li>
+      </ol>
+    </nav>
+    <h1>قاموس المطبخ</h1>
+    <p>الكلمات اللي بتتكرر في الوصفات ومعناها.</p>
+    <dl>
+      <div id="taqliya">
+        <dt>التقلية</dt>
+        <dd>بصل أو توم متحمّر في الزيت لحد ما يبقى بني.</dd>
+      </div>
+      <div id="tasbeek">
+        <dt>التسبيك</dt>
+        <dd>إن الصلصة تتساب على النار لحد ما تتقل.</dd>
+      </div>
+      <div id="nar-hadya">
+        <dt>نار هادية</dt>
+        <dt>نار واطية</dt>
+        <dd>أصغر شعلة في البوتاجاز.</dd>
+      </div>
+      <div id="rashet">
+        <dt>رشّة</dt>
+        <dd>أقل من ربع معلقة صغيرة.</dd>
+        <dd>في الملح: اللي بيتمسك بين صباعين.</dd>
+      </div>
+    </dl>
+  </main>
+  <footer>
+    <nav aria-label="روابط الفوتر">
+      <ul>
+        <li><a href="glossary.html">قاموس المطبخ</a></li>
+        <li><a href="mailto:hello@example.test">راسلنا</a></li>
+      </ul>
+    </nav>
+    <p>مطبخ سلمى، ٢٠٢٦.</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-- كل مجموعة في [[<div>]] وعليه الـ [[id]]. كده اللينك بينزل للمجموعة كلها (الاسم وتعريفه).
+- كل مجموعة في [[<div>]] وعليه الـ [[id]]. كده اللينك بينزل للمجموعة كلها (الاسم وتعريفه)، والتصميم بيلوّنها كلها.
 - «نار هادية» و «نار واطية» اتنين [[<dt>]] لتعريف واحد. و «رشّة» ليها اتنين [[<dd>]].
 
 **اللي بيتكرر في التلات صفحات:** الـ header والـ footer حرف بحرف، ما عدا [[aria-current]]. في HTML لوحده مفيش طريقة تكتبهم مرة واحدة، وده من الأسباب اللي بتخلي الناس تستخدم أدوات بناء و frameworks بعدين.
 
-**الغلطات اللي الناس بتقع فيها في المشروع ده:**
+## الغلطات اللي بتقابلك هنا
 
-- الـ [[id]] على الـ [[<dt>]] بدل الـ [[<div>]]: لما المجموعة يبقى فيها اتنين [[<dt>]] مش هتعرف تحطه على مين. على الـ [[<div>]] بيغطّي المجموعة كلها.
-- القوايم كتير، فأسهل غلطة إن [[</li>]] يتقفل قبل القايمة الفرعية. الشكل مش هيتغيّر، والـ validator هو اللي هيمسكها.
-- تنسخ الـ header وتنسى تنقل [[aria-current="page"]]، فتلاقي صفحة القاموس بتقول إنك في الرئيسية.
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| كل حاجة شكلها مظبوط، والـ validator بيقول [[Element “ol” not allowed as child of element “ol”]] | [[</li>]] اتقفل بعد «اعمل الصلصة:» قبل القايمة الفرعية. جرّبتها: الشكل والأرقام متغيّروش، فمش هتعرف من غير الـ validator | [[</li>]] بعد [[</ol>]] الداخلية |
+| دوست «التقلية» والقاموس فتح، بس مفيش كلمة صفرا | الـ [[id]] على الـ [[<dt>]]. ولما المجموعة يبقى فيها اتنين [[<dt>]] مش هتعرف تحطه على مين | على الـ [[<div>]] |
+| صفحة القاموس والأحمر على «الرئيسية» | الهيدر اتنسخ و [[aria-current]] متنقلش | خطوة 2 في كل صفحة جديدة |
 
-~~~text الناتج
-index.html:     nav=2  ul=2  ol=1  li=8   figure=2  blockquote=2                          Nu Html Checker: صفر errors
-koshary.html:   nav=3  ul=6  ol=3  li=27  dl=1  dt=3  dd=3  figure=2  blockquote=1  cite=1   Nu Html Checker: صفر errors
-glossary.html:  nav=3  ul=2  ol=1  li=7   dl=1  dt=5  dd=5                                Nu Html Checker: صفر errors
+~~~text الناتج (Chrome 159)
+index.html:     nav=2  ul=2  ol=1  li=8   figure=2  blockquote=2
+koshary.html:   nav=3  ul=6  ol=3  li=27  dl=1  dt=3  dd=3  figure=2  blockquote=1  cite=1
+glossary.html:  nav=3  ul=2  ol=1  li=7   dl=1  dt=5  dd=5
 علامات «الطريقة» في koshary.html:  1 2 3 4 (1 2 3) 5 6
 aria-current="page" في قايمة التنقل:  index ← الرئيسية   koshary ← وصفة الكشري   glossary ← قاموس المطبخ
-كل لينك بين الصفحات بيشاور على ملف موجود: true      glossary.html#taqliya ليه id موجود: true
-على عرض 360: مفيش scroll أفقي في التلاتة
+دوس «التقلية»:  glossary.html#taqliya  ، والهدف div وخلفيته rgb(255, 217, 119)
+عرض 360 في التلاتة:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'فكرة', dir: "my-shelf", t: R`رف كتبك (أو أفلامك أو ألعابك)`, what: R`صفحة عن الحاجات اللي بتحبها: أحسن ٣ مرتبين، وكل واحد تحته بياناته، وحاجة بتتابعها دلوقتي مع جملة منها عجبتك، وقايمة «بعدين». انت اللي بتختار الموضوع (كتب، أفلام، ألعاب، ألبومات) والأجزاء.`, done: R`فيها على الأقل قايمة مرقّمة وقايمة بنقط و [[<dl>]] واقتباس بمصدره، وكل عنوان عمل جوه [[<cite>]]، والـ validator صفر errors، وواحد صاحبك قراها وعرف أحسن حاجة عندك إيه من غير ما تقوله.`, ext: R`زوّد لكل عمل لينك لصفحته، وصورة غلاف جوه [[<figure>]]. ولما توصل لوحدة الـ CSS خلّي كل عمل كارت.`, sol: R`نسخة نموذجية (أسماء الكتب متخيلة):
+        { lvl: 'فكرة', dir: "my-shelf", site: 1, pic: "my-shelf", t: R`رف كتبك (أو أفلامك أو ألعابك)`, what: R`صفحة عن الحاجات اللي بتحبها: كتب، أفلام، ألعاب، ألبومات. انت اللي بتختار. التصميم رف محايد: هياخد لونك وأغلفتك، والترقيم عليه.
+• [[header]]: [[h1]]، و [[nav]] بقايمة لينكات لأجزاء الصفحة.
+• [[section]] أحسن ٣: [[<ol>]]، وكل [[<li>]] فيه صورة الغلاف، والاسم في [[<cite>]]، وبياناته [[<dl>]].
+• [[section]] الحاجة اللي بتتابعها دلوقتي: صورتها، وفقرة، وجملة منها عجبتك في [[<figure>]] و [[<blockquote>]].
+• [[section]] «بعدين»: [[<ul>]].
+• في أول [[css/site.css]] لونين: [[--accent]] و [[--accent-dark]]. غيّرهم، وبدّل الصور اللي في [[images]].`, tree: R`my-shelf/ | فولدر الرف
+  index.html | الرف كله
+  css/ | ملفات الشكل
+    site.css | رف محايد، ولونك في أول سطر
+  images/ | الأغلفة، وكلها بتتبدّل بتوعك
+    cover-1.svg | غلاف المركز الأول | الرقم في الاسم هو المركز. لو الترتيب اتغيّر، بدّل الـ src في الصفحة ومتغيّرش أسامي الملفات
+    cover-2.svg | غلاف المركز التاني
+    cover-3.svg | غلاف المركز التالت
+    now.svg | غلاف اللي بتقراه دلوقتي`, done: R`فيها على الأقل قايمة مرقّمة وقايمة بنقط و [[<dl>]] واقتباس بمصدره، وكل عنوان عمل جوه [[<cite>]]، والأغلفة التلاتة واقفين على الرف، والـ validator صفر errors، ومفيش ولا اسم باقي من النسخة النموذجية. وواحد صاحبك قراها وعرف أحسن حاجة عندك إيه من غير ما تقوله.`, ext: R`زوّد لكل عمل لينك لصفحته، وصفحة لوحدها للي خد المركز الأول. ولما توصل لوحدات الـ CSS افتح [[css/site.css]] وخلي الرف يشيل أربعة.`, ready: R`فك الفولدر واعمل جواه [[index.html]]. الأغلفة اللي فيه مرسومة مؤقتًا عشان الرف ميبقاش فاضي: اكتب كلامك الأول، وبعدين بدّلها.
 
-~~~live 480 رف كتب كريم
+~~~css css/site.css
+/* تصميم محايد لرف حاجاتك. غيّر السطرين دول للونك، والباقي بياخد منهم. */
+:root { --accent: #b9552f; --accent-dark: #7a3216 }
+
+:root { --ink: #26231f; --soft: #665f56; --wall: #f1ede6; --line: #cfc7ba }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 19px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0 }
+cite { font-style: normal; font-weight: 800 }
+:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 40px; max-width: 1080px; margin-inline: auto; padding: 48px 20px 10px }
+h1 { font-size: 66px; font-weight: 900; line-height: 1.2 }
+nav ul { display: flex; flex-wrap: wrap; gap: 6px 26px; list-style: none }
+nav a { color: var(--accent-dark); font-weight: 700; text-underline-offset: 6px }
+main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 60px; max-width: 1080px; margin-inline: auto; padding: 0 20px 70px }
+section { padding-top: 40px }
+h2 { color: var(--accent-dark); font-size: 28px; font-weight: 900; line-height: 1.4 }
+
+/* الرف: التلاتة واقفين على لوح خشب واحد */
+section:nth-of-type(1) { grid-column: 1 / -1 }
+section:nth-of-type(1) ol { counter-reset: place; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none }
+section:nth-of-type(1) li { counter-increment: place; align-content: start; position: relative; display: grid; grid-template-rows: 390px auto auto; justify-items: center }
+section:nth-of-type(1) li::before { content: counter(place); position: absolute; top: 10px; inset-inline-start: 6px; color: var(--accent); font-size: 92px; font-weight: 900; line-height: 1 }
+section:nth-of-type(1) li img { align-self: end; width: min(230px, 62%); box-shadow: -8px 0 14px #0003 }
+section:nth-of-type(1) li cite { justify-self: stretch; margin-bottom: 8px; padding: 24px 26px 0; border-top: 18px solid var(--accent-dark); font-size: 26px; line-height: 1.4 }
+section:nth-of-type(1) dl { justify-self: stretch; margin-inline: 26px }
+dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-content: start }
+dt { grid-column: 1; color: var(--soft) }
+dd { grid-column: 2; font-weight: 700 }
+
+/* بقرا دلوقتي */
+section:nth-of-type(2) { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 30px; align-content: start }
+section:nth-of-type(2) h2 { grid-column: 1 / -1; margin-bottom: 14px }
+section:nth-of-type(2) > img { grid-row: 2 / span 2; width: 190px; box-shadow: -6px 0 12px #0003 }
+blockquote { margin-top: 12px; padding-inline-start: 18px; border-inline-start: 5px solid var(--accent); font-size: 25px; font-weight: 700; line-height: 1.6 }
+figcaption { margin-top: 8px; padding-inline-start: 23px; color: var(--soft); font-size: 17px }
+
+/* هقرا بعدين */
+section:nth-of-type(3) ul { margin-top: 8px; padding-inline-start: 24px }
+section:nth-of-type(3) li { padding-block: 10px; border-bottom: 1px solid var(--line) }
+section:nth-of-type(3) li::marker { color: var(--accent); font-size: 26px }
+
+footer { padding: 20px max(20px, calc(50% - 520px)); background: var(--ink); color: #fff; font-size: 17px }
+
+@media (max-width: 760px) {
+  header { padding-top: 30px }
+  h1 { font-size: 42px }
+  main { grid-template-columns: minmax(0, 1fr) }
+  section:nth-of-type(1) ol { grid-template-columns: minmax(0, 1fr); gap: 34px }
+  section:nth-of-type(1) li { grid-template-rows: 270px auto auto }
+  section:nth-of-type(1) li img { width: auto; height: 250px }
+  section:nth-of-type(2) { grid-template-columns: 110px minmax(0, 1fr); gap: 0 18px }
+  section:nth-of-type(2) > img { width: 110px }
+  blockquote { font-size: 21px }
+}
+~~~
+
+~~~svg images/cover-1.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <rect width="240" height="340" fill="#2e4a62"/><path d="M0 250l70-96 50 60 46-74 74 110v90H0z" fill="#16283a"/><circle cx="170" cy="84" r="34" fill="#f0c27a"/><path d="M30 34h90v10H30zM30 54h56v8H30z" fill="#fff"/><path d="M0 0h12v340H0z" fill="#0003"/>
+</svg>
+~~~
+
+~~~svg images/cover-2.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300">
+  <rect width="240" height="300" fill="#efe3cf"/><g fill="#c4552d"><rect x="50" y="220" width="22" height="30"/><rect x="80" y="188" width="22" height="62"/><rect x="110" y="156" width="22" height="94"/><rect x="140" y="124" width="22" height="126"/><rect x="170" y="92" width="22" height="158"/></g><path d="M40 40h130v12H40zM40 62h84v8H40z" fill="#3a2b20"/><path d="M0 0h12v300H0z" fill="#0002"/>
+</svg>
+~~~
+
+~~~svg images/cover-3.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <rect width="240" height="360" fill="#3d3a7c"/><circle cx="124" cy="142" r="72" fill="#f6e7b4"/><path d="M76 260v-84l48-42 48 42v84z" fill="#191741"/><path d="M112 260v-34h24v34z" fill="#ffb84d"/><path d="M0 260h240v100H0z" fill="#191741"/><path d="M52 300h144v10H52zM80 320h88v7H80z" fill="#f6e7b4"/><path d="M0 0h12v360H0z" fill="#0003"/>
+</svg>
+~~~
+
+~~~svg images/now.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <rect width="240" height="340" fill="#d9e4e2"/><path d="M116 340q-50-90 10-150t-4-110l12 0q66 60 6 116t56 144z" fill="#fff"/><path d="M0 120h240" stroke="#5f7f7c" stroke-width="4"/><circle cx="60" cy="86" r="22" fill="#c4552d"/><path d="M30 26h120v11H30zM30 46h70v8H30z" fill="#22383a"/><path d="M0 0h12v340H0z" fill="#0002"/>
+</svg>
+~~~`, sol: R`نسخة نموذجية لواحد متخيل اسمه كريم (وأسماء الكتب متخيلة). رفك هيبقى بكلامك ولونك وأغلفتك.
+
+~~~live 1000 1900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رف كتب كريم</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رف كتب كريم</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <h1>رف كتب كريم</h1>
-  <nav aria-label="أجزاء الصفحة">
-    <ul>
-      <li><a href="#top3">أحسن ٣ كتب</a></li>
-      <li><a href="#now">بقرا دلوقتي</a></li>
-      <li><a href="#next">هقرا بعدين</a></li>
-    </ul>
-  </nav>
-</header>
-<main>
-  <section aria-labelledby="top3">
-    <h2 id="top3">أحسن ٣ كتب قريتهم السنة دي</h2>
-    <ol>
-      <li>
-        <cite>ظل الجبل</cite>
-        <dl>
-          <dt>النوع</dt>
-          <dd>رواية</dd>
-          <dt>خلّصته في</dt>
-          <dd>٣ أيام</dd>
-        </dl>
-      </li>
-      <li>
-        <cite>عادات صغيرة</cite>
-        <dl>
-          <dt>النوع</dt>
-          <dd>تطوير ذات</dd>
-          <dt>خلّصته في</dt>
-          <dd>أسبوعين</dd>
-        </dl>
-      </li>
-      <li>
-        <cite>بيت القمر</cite>
-        <dl>
-          <dt>النوع</dt>
-          <dd>رواية</dd>
-          <dd>غموض</dd>
-          <dt>خلّصته في</dt>
-          <dd>أسبوع</dd>
-        </dl>
-      </li>
-    </ol>
-  </section>
-  <section aria-labelledby="now">
-    <h2 id="now">بقرا دلوقتي</h2>
-    <p><cite>طريق الملح</cite>، ووصلت لنصه.</p>
-    <figure>
-      <blockquote>
-        <p>الطريق مكانش طويل، إحنا اللي كنا بنمشي ببطء.</p>
-      </blockquote>
-      <figcaption>من <cite>طريق الملح</cite>، صفحة ٨٨</figcaption>
-    </figure>
-  </section>
-  <section aria-labelledby="next">
-    <h2 id="next">هقرا بعدين</h2>
-    <ul>
-      <li><cite>آخر القطارات</cite></li>
-      <li><cite>حديقة الرماد</cite></li>
-    </ul>
-  </section>
-</main>
-<footer>
-  <p>كل الكتب دي أسماء متخيلة للتمرين.</p>
-</footer>
+  <header>
+    <h1>رف كتب كريم</h1>
+    <nav aria-label="أجزاء الصفحة">
+      <ul>
+        <li><a href="#top3">أحسن ٣ كتب</a></li>
+        <li><a href="#now">بقرا دلوقتي</a></li>
+        <li><a href="#next">هقرا بعدين</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="top3">
+      <h2 id="top3">أحسن ٣ كتب قريتهم السنة دي</h2>
+      <ol>
+        <li>
+          <img src="images/cover-1.svg" alt="" width="240" height="340">
+          <cite>ظل الجبل</cite>
+          <dl>
+            <dt>النوع</dt>
+            <dd>رواية</dd>
+            <dt>خلّصته في</dt>
+            <dd>٣ أيام</dd>
+          </dl>
+        </li>
+        <li>
+          <img src="images/cover-2.svg" alt="" width="240" height="300">
+          <cite>عادات صغيرة</cite>
+          <dl>
+            <dt>النوع</dt>
+            <dd>تطوير ذات</dd>
+            <dt>خلّصته في</dt>
+            <dd>أسبوعين</dd>
+          </dl>
+        </li>
+        <li>
+          <img src="images/cover-3.svg" alt="" width="240" height="360">
+          <cite>بيت القمر</cite>
+          <dl>
+            <dt>النوع</dt>
+            <dd>رواية</dd>
+            <dd>غموض</dd>
+            <dt>خلّصته في</dt>
+            <dd>أسبوع</dd>
+          </dl>
+        </li>
+      </ol>
+    </section>
+    <section aria-labelledby="now">
+      <h2 id="now">بقرا دلوقتي</h2>
+      <img src="images/now.svg" alt="" width="240" height="340">
+      <p><cite>طريق الملح</cite>، ووصلت لنصه.</p>
+      <figure>
+        <blockquote>
+          <p>الطريق مكانش طويل، إحنا اللي كنا بنمشي ببطء.</p>
+        </blockquote>
+        <figcaption>من <cite>طريق الملح</cite>، صفحة ٨٨</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="next">
+      <h2 id="next">هقرا بعدين</h2>
+      <ul>
+        <li><cite>آخر القطارات</cite></li>
+        <li><cite>حديقة الرماد</cite></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p>كل الكتب دي أسماء متخيلة للتمرين.</p>
+  </footer>
 </body>
 </html>
 ~~~
 
+**هتشوف إيه:** تلات كتب بأطوال مختلفة واقفين على لوح خشب واحد، وفوق كل واحد رقم مركزه. وتحتهم الكتاب اللي في إيده دلوقتي بجملة منه، والقايمة اللي لسه مبدأهاش.
+
 **ليه التصميم ده:**
 
 - **أحسن ٣ [[<ol>]]:** ده ترتيب، والأول أحسن من التاني.
-- **[[<dl>]] جوه كل [[<li>]]:** الـ [[<li>]] بيقبل أي محتوى، فكل كتاب عنصر في القايمة وجواه بياناته. ده بيجمع نوعين من القوايم من غير ما واحدة تتحايل على التانية.
+- **[[<dl>]] جوه كل [[<li>]]:** الـ [[<li>]] بيقبل أي محتوى، فكل كتاب عنصر في القايمة وجواه صورته واسمه وبياناته.
 - **اسم الكتاب [[<cite>]] مش عنوان:** العناوين [[<h2>]] لأجزاء الصفحة. لو كل كتاب بقى ليه شرح طويل، ساعتها كل واحد يبقى [[<article>]] بعنوانه.
 - **الجملة من الكتاب [[<figure>]]:** فيها الاقتباس ومصدره (الكتاب والصفحة).
 - **«هقرا بعدين» [[<ul>]]:** لسه مرتبتهمش.
-- **قايمة تنقل لأجزاء الصفحة:** [[<ul>]] جوه [[<nav>]] بلينكات [[#top3]] وأخواتها.
+- **الأغلفة [[alt=""]]:** اسم الكتاب مكتوب تحت الغلاف على طول. لو غلافك عليه حاجة مهمة غير الاسم، اكتبها في الـ [[alt]].
 
 **اختيارات تانية كانت ممكنة:** جدول بدل الـ [[<dl>]] (الأسماء بتتكرر لتلات كتب، فالجدول منطقي لو عايز القارئ يقارن). اخترت [[<dl>]] لأن المهم هنا الترتيب، مش المقارنة.
 
-~~~text الناتج
+## خلّيها بتاعتك، بالترتيب
+
+1. اختار موضوع واحد، واكتب التلاتة بترتيبهم. لو محتار بين اتنين، اكتب ليه في [[<dd>]].
+2. غيّر أسماء البيانات على موضوعك: فيلم (المخرج، السنة)، لعبة (الجهاز، ساعات اللعب).
+3. غيّر اللونين. [[--accent-dark]] هو لون العناوين واللينكات والخشب، فخليه غامق عشان يتقري.
+4. بدّل الأغلفة. الصورة اللي نازلة من النت حقوقها لصاحبها: صوّر نسختك انت، وراجع الـ [[width]] والـ [[height]].
+
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| حتة من الرف ناقصة تحت كتاب | اسمه مش جوه [[<cite>]]، والخشب مرسوم على الـ [[<cite>]] | لف الاسم |
+| الرف طلع لفوق عند كتاب واحد | الـ [[<img>]] بتاعته ناقصة | الترتيب جوه كل [[<li>]]: صورة، اسم، بيانات |
+
+~~~text الناتج (Chrome 159)
 ol=1  ul=2  li=8  dl=3  dt=6  dd=7  figure=1  blockquote=1  cite=7  nav=1  section=3
 كل عنوان كتاب جوه cite: 7 من 7
-Nu Html Checker: صفر errors      على عرض 360: مفيش scroll أفقي
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
       ],
       items: [
