@@ -1896,6 +1896,280 @@ node -e 'const r=(f)=>new Map(JSON.parse(require("fs").readFileSync(f,"utf8")).m
 cp good.json db.json; sha1sum -c before.sha1`, expect: [R`db.json: OK`, R`changed: exit 1`, R`~ 1 Sara test name`, R`+ 3  new`] },
           ],
         },
+        {
+          cmd: "dry-run بيقرا الحقيقي",
+          title: "وضع التجربة منع الضغطات، ولسه بيقرا الشاشة والحافظة والملفات بتوع الجهاز الحقيقي",
+          desc: R`أداة بتتحكم في جهاز: بتاخد صورة الشاشة، وتقرا الحافظة، وتعرض الملفات، وتدوس. عملنا [[dry-run]] عشان نختبرها من غير ضرر، وفعلًا مفيش ولا ضغطة حصلت. بعدها فتحنا ناتج الاختبار ولقينا فيه **أسامي الشبابيك المفتوحة ومحتوى الحافظة الحقيقي**.
+
+الشرط كان على **الكتابة** بس. والقراية افتكرناها آمنة لأنها «مبتغيّرش حاجة». بس اللي اتقرا بيروح في لوج، وصورة، وتقرير، وشاشة حد تاني.
+
+القاعدة: في وضع التجربة **المصدر كله وهمي**، مش الأفعال بس. واختبار بيثبت إن الجهاز الحقيقي متلمسش.`,
+          example: R`export function device(mode) {
+  if (mode === 'real') return real;
+  if (mode === 'dry') return fake;
+  throw new Error($__btmode must be "real" or "dry", got "$__{mode}"$__bt);
+}`,
+          lines: [
+            R`مكان **واحد** بيختار الجهاز. باقي البرنامج مبيعرفش هو في أنهي وضع.`,
+            R`الحقيقي لازم يتطلب بالاسم.`,
+            R`التجربة بترجّع جهاز تاني خالص، مش الحقيقي ومتشال منه حاجات.`,
+            R`أي قيمة تانية (ناسي المتغير، أو [[Dry]]) بتوقف البرنامج. مفيش «افتراضي» ممكن يطلع الحقيقي.`,
+            R`قفلة الدالة. مفيش طريق رابع.`,
+          ],
+          try: R`دوّر في مشروع عندك: [[grep -rnE "dry.?run|isTest|NODE_ENV" src]]. كل نتيجة جوه [[if]] حوالين كتابة، اسأل: والقراية اللي فوقها؟`,
+          pre: [{ to: "quality/الاختبار كتب في الداتا الحقيقية", why: R`الناحية التانية: هناك اختبار **كتب**، وهنا اختبار **قرا**` }, { to: "quality/0 نتيجة مش دليل", why: R`ليه بنكسر الاختبار بإيدنا الأول` }],
+          teach: R`## ١. المعمل
+
+كل البيانات هنا مخترعة، والجهاز «الحقيقي» نفسه تمثيل: دوال بتسجّل إنها اتلمست. الفولدرات:
+
+~~~bash
+mkdir -p real-home lab-files
+echo 'salary 9000' > real-home/private.txt
+echo 'hello from the lab' > lab-files/note.txt
+~~~
+
+~~~js real.mjs
+// الجهاز الحقيقي. كل دالة بتسجّل إنها اتلمست، عشان الاختبار يشوفها
+import { readdirSync } from 'node:fs';
+export const touched = [];
+export const real = {
+  screen() { touched.push('screen'); return ['-f', 'gdigrab', '-i', 'desktop']; },
+  clipboard() { touched.push('clipboard'); return 'my bank code'; },
+  windows() { touched.push('windows'); return ['Bank - Chrome', 'Chat with Mona']; },
+  files() { touched.push('files'); return readdirSync('real-home'); },
+  click(x, y) { touched.push('click'); return $__btclicked $__{x},$__{y}$__bt; },
+};
+~~~
+
+~~~js fake.mjs
+import { readdirSync } from 'node:fs';
+export const fake = {
+  screen: () => ['-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30'],
+  clipboard: () => 'lab clipboard',
+  windows: () => ['Lab window 1', 'Lab window 2'],
+  files: () => readdirSync('lab-files'),
+  click: (x, y) => $__btwould click $__{x},$__{y}$__bt,
+};
+~~~
+
+~~~js agent.mjs
+import { real } from './real.mjs';
+import { fake } from './fake.mjs';
+
+// قبل: الشرط جوه الضغطة بس
+export const halfDry = (dry) => ({ ...real, click: dry ? fake.click : real.click });
+
+// بعد: المصدر كله بيتختار مرة واحدة، ومفيش خلط
+export function device(mode) {
+  if (mode === 'real') return real;
+  if (mode === 'dry') return fake;
+  throw new Error($__btmode must be "real" or "dry", got "$__{mode}"$__bt);
+}
+
+export const session = (d) => ({
+  screen: d.screen().join(' '), clipboard: d.clipboard(), windows: d.windows(), files: d.files(), click: d.click(40, 20),
+});
+~~~
+
+~~~js show.mjs
+import { halfDry, device, session } from './agent.mjs';
+import { touched } from './real.mjs';
+console.log('half', session(halfDry(true)), 'touched:', touched.splice(0));
+console.log('full', session(device('dry')), 'touched:', touched);
+~~~
+
+~~~text node show.mjs
+half {
+  screen: '-f gdigrab -i desktop',
+  clipboard: 'my bank code',
+  windows: [ 'Bank - Chrome', 'Chat with Mona' ],
+  files: [ 'private.txt' ],
+  click: 'would click 40,20'
+} touched: [ 'screen', 'clipboard', 'windows', 'files' ]
+full {
+  screen: '-f lavfi -i testsrc2=size=1280x720:rate=30',
+  clipboard: 'lab clipboard',
+  windows: [ 'Lab window 1', 'Lab window 2' ],
+  files: [ 'note.txt' ],
+  click: 'would click 40,20'
+} touched: []
+~~~
+
+[[click]] في الاتنين [[would click]]. لو بصّيت على السطر ده بس، هتقول الوضعين زي بعض.
+
+---
+
+## ٢. إزاي عرفنا، وليه بالترتيب ده
+
+1. **افتح الناتج نفسه** (اللوج، والصور، والتقرير) واقراه كأنك حد غريب. الاختبار الأخضر مبيقولش إيه اللي اتكتب جواه.
+2. **اعمل قايمة بكل نقطة تماس مع الجهاز**، قراية وكتابة: شاشة، وحافظة، وشبابيك، وملفات، ولوحة مفاتيح، وشبكة، ومتغيرات بيئة.
+3. **قدام كل واحدة:** في وضع التجربة بترجّع إيه؟ أربعة من خمسة رجّعوا الحقيقي.
+4. **السبب:** [[{ ...real, click: fake.click }]]. القايمة بدأت من الحقيقي وشالت اللي افتكرناه خطر. أي حاجة تتنسي أو تتزوّد بعدين بتطلع **حقيقية**.
+
+الاتجاه هو المشكلة: ابدأ من الوهمي، مش من الحقيقي.
+
+---
+
+## ٣. الحل: جهاز وهمي كامل
+
+| القراية | البديل الوهمي |
+|---|---|
+| شاشة | [[ffmpeg -f lavfi -i testsrc2]]: فيديو متولّد، متحرّك، وعليه عدّاد، فتعرف إن البث ماشي |
+| الحافظة | متغيّر في الذاكرة بنص ثابت |
+| الشبابيك | قايمة ثابتة مكتوبة في الكود |
+| الملفات | فولدر معمل بتعمله إنت |
+
+ونتأكد إن مصدر الشاشة الوهمي بيطلّع صورة فعلًا:
+
+~~~bash
+ffmpeg -nostdin -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=30 -frames:v 1 frame.png
+~~~
+
+وفايدة زيادة: بيانات ثابتة = اختبار بيطلّع نفس الناتج على أي جهاز وفي CI من غير شاشة.
+
+---
+
+## ٤. اختبار يمسك الغلطة
+
+~~~js agent.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { device, session } from './agent.mjs';
+import { real, touched } from './real.mjs';
+import { fake } from './fake.mjs';
+
+test('dry mode never touches the real device', () => {
+  touched.length = 0;
+  session(device('dry'));
+  assert.deepEqual(touched, []);
+});
+test('every real function has a fake one', () => {
+  assert.deepEqual(Object.keys(fake).sort(), Object.keys(real).sort());
+});
+test('a missing or misspelled mode stops the program', () => {
+  for (const mode of [undefined, '', 'Dry', 'true']) assert.throws(() => device(mode), /mode must be/);
+});
+~~~
+
+~~~text node --test --test-reporter=spec agent.test.mjs
+✔ dry mode never touches the real device (2.1119ms)
+✔ every real function has a fake one (0.538ms)
+✔ a missing or misspelled mode stops the program (0.6336ms)
+~~~
+
+أخضر مش كفاية. جرّبه على النسخة القديمة [[halfDry(true)]] ولازم يقع:
+
+~~~text
+✖ dry mode never touches the real device (3.2708ms)
+  + actual - expected
+  + [
+  +   'screen',
+  +   'clipboard',
+  +   'windows',
+  +   'files'
+  + ]
+  - []
+~~~
+
+والرسالة بتقول بالاسم إيه اللي اتلمس.
+
+| البديل | ليه لأ |
+|---|---|
+| [[if (dry)]] جوه كل دالة | دالة جديدة من غير الشرط = تسريب، ومحدش هياخد باله |
+| تمسح الحساس من اللوج بعدين | لازم تتوقع شكل كل حاجة حساسة، والصورة مبتتمسحش بـ regex |
+| «هقفل الشبابيك قبل ما أجرّب» | معتمد على إنك تفتكر كل مرة |
+| جهاز وهمي (VM) منفصل | أقوى عزل، وكويس فوق ده. بس أبطأ، ومش كل اللي في الفريق هيشغّله |
+
+---
+
+## ٥. حصل خلاص؟
+
+1. وقّف التشغيل، واعرف الناتج راح فين: ملف محلي، ولا CI، ولا اتبعت لحد؟
+2. امسح النسخ اللي تقدر توصلها (artifacts ولوجات).
+3. أي سر ظهر (باسورد، كود، توكن) **اعتبره اتسرّب وغيّره**. المسح مش بيرجّعه سر.
+4. لو البيانات بتاعة حد تاني، قوله.
+
+## الخلاصة
+
+| السؤال | الإجابة الصح |
+|---|---|
+| dry-run بيمنع إيه؟ | أي لمس للحقيقي: قراية وكتابة |
+| بتبدأ منين؟ | من الوهمي وتطلب الحقيقي بالاسم |
+| المتغير ناقص؟ | البرنامج يقف |
+| إزاي تتأكد؟ | اختبار بيعدّ اللمسات، ووقع على النسخة الغلط |`,
+          deep: {
+            why: R`ناتج الاختبار بيتشارك أكتر من البرنامج نفسه: بيتلزق في issue، وبيترفع artifact في CI، وبيتبعت سكرين شوت. فبيانات حقيقية في وضع التجربة بتوصل لناس أكتر من وضع التشغيل العادي.`,
+            how: R`كلمة dry-run جاية من أدوات زي [[rsync --dry-run]]: بتقرا فعلًا وتقول كانت هتعمل إيه، وده مقصود هناك لأن القراية هي الفايدة. الغلط إننا ننقل نفس المعنى لأداة شغلها **هو** القراية. الحل اسمه المعروف fake أو test double: كائن بنفس الشكل بالظبط، وباقي الكود مبيفرّقش. و [[Object.keys]] في الاختبار بيضمن إن الشكلين فاضلين زي بعض.`,
+            when: R`أي أداة بتلمس بيانات ناس: تحكم عن بعد، ونسخ احتياطي، وسكربت على قاعدة إنتاج، وإضافة متصفح. ولو أداتك من نوع [[rsync]]، سمّي الوضع باسمه: [[--dry-run]] للي بيقرا الحقيقي، و [[--demo]] للي كله وهمي، واكتب الفرق في [[--help]].`,
+            mistakes: R`تعتبر القراية من غير أثر. وتخلّي القيمة الافتراضية [[real]]. وتستخدم نسخة من بيانات عملاء حقيقية كـ «بيانات تجربة». وتكتب اختبار بيتأكد إن مفيش ضغطات ومبيسألش عن القراية. وتنسى رسايل الخطأ: مسار فيه اسم المستخدم بيتطبع في كل stack trace.`,
+          },
+          sol: R`اتشغّل بـ Node 24.22 و ffmpeg 9.0.2 على ويندوز 11. مفيش ولا شاشة ولا حافظة حقيقية اتقرت: [[real.mjs]] تمثيل، و [[gdigrab]] نص بيتطبع ومتشغّلش.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا ولقّط:** أداة بتبعت تقرير يومي للعملاء. في وضع التجربة أنهي سطر بيسرّب؟
+
+~~~js
+const rows = await db.query('select name, phone, total from orders');
+console.log(rows[0]);
+if (!dry) await mailer.send(rows);
+console.log('would send to', rows.map((r) => r.phone));
+~~~`, done: R`لقيت التلات سطور، مش سطر واحد.`, sol: R`~~~text الإجابة
+السطر ١  بيقرا عملاء حقيقيين في وضع التجربة. ده الأصل
+السطر ٢  بيطبع اسم ورقم أول عميل في اللوج
+السطر ٤  «would send» بتطبع كل الأرقام
+~~~
+
+- السطر الوحيد السليم هو اللي عليه [[if]].
+- الحل: [[db]] و [[mailer]] ييجوا من [[device(mode)]]، وفي التجربة [[db]] فيها تلات صفوف مخترعة.
+- رسايل [[would …]] بالذات بتسرّب كتير، لأنها اتكتبت «عشان نشوف».` },
+            { lvl: 'تطبيق', t: R`**حد زوّد ميزة:** دالة [[notifications()]] في [[real.mjs]] بس، ونسي الوهمي. شغّل الاختبارات من غير ما تغيّر فيها حاجة. مين هيمسكها؟`, done: R`اختبار every real function has a fake one وقع وقال notifications بالاسم.`, sol: R`~~~js real.mjs (السطر اللي زاد)
+  notifications() { touched.push('notifications'); return ['Mona: call me']; },
+~~~
+
+~~~text الناتج
+✔ dry mode never touches the real device (1.7445ms)
+✖ every real function has a fake one (1.3335ms)
+✔ a missing or misspelled mode stops the program (0.4936ms)
+
+    [
+      'click',
+      'clipboard',
+      'files',
+  -   'notifications',
+      'screen',
+      'windows'
+    ]
+~~~
+
+- الاختبار الأول **عدّى**، لأن [[session]] لسه مبتناديش الدالة الجديدة. من غير التاني كنت هتفتكر إنك مغطّي.
+- لو حد نادى [[notifications]] في التجربة قبل ما يضيفها للوهمي، البرنامج هيقع بـ [[is not a function]]. وقعة أحسن من رسالة حقيقية في اللوج.` },
+            { lvl: 'تطبيق', t: R`**اثبت إن الاختبار بيمسك:** شغّل نفس الملف على [[halfDry(true)]] بدل [[device('dry')]]، من غير ما تعدّل الأصلي.`, done: R`اختبار واحد وقع من تلاتة، وقال الأربع قرايات بالاسم.`, sol: R`~~~bash
+sed "s/device('dry')/halfDry(true)/; s/import { device, session }/import { device, halfDry, session }/" agent.test.mjs > half.test.mjs
+node --test --test-reporter=spec half.test.mjs
+~~~
+
+~~~text الناتج (أهم السطور)
+✖ dry mode never touches the real device (3.2708ms)
+ℹ pass 2
+ℹ fail 1
+~~~
+
+- [[sed]] من غير [[-i]] بيكتب نسخة جديدة، والأصلي زي ما هو. امسح [[half.test.mjs]] بعدها، وإلا هيقع في CI.
+- اختبار عمره ما وقع قدامك، متعرفش بيمسك إيه.` },
+          ],
+          ref: [
+            { t: "ffmpeg: testsrc2 (مصادر وهمية)", url: "https://ffmpeg.org/ffmpeg-filters.html" },
+            { t: "Node.js: Test runner", url: "https://nodejs.org/api/test.html" },
+            { t: "Martin Fowler: TestDouble", url: "https://martinfowler.com/bliki/TestDouble.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`const touched = [];
+const real = { clipboard() { touched.push("clipboard"); return "real"; }, click() { touched.push("click"); return "clicked"; } };
+const fake = { clipboard: () => "lab", click: () => "would click" };
+const half = { ...real, click: fake.click };
+console.log(half.clipboard(), half.click(), "touched", touched.splice(0).join());
+console.log(fake.clipboard(), fake.click(), "touched", touched.length);`, expect: [R`real would click touched clipboard`, R`lab would click touched 0`] },
+          ],
+        }
       ]
     },
 ]);

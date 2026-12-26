@@ -946,6 +946,283 @@ uses-permission: name='android.permission.INTERNET'
 • Content rating و target audience.
 • Store listing: أيقونة 512×512، و feature graphic 1024×500، وعلى الأقل ٢ screenshots.
 • Internal testing الأول، وبعدين closed test بـ 12 tester لـ 14 يوم (للحساب الشخصي الجديد)، وبعدين تطلب production.`
+        },
+        {
+          cmd: "-keep لكلاس بتناديه مكتبة native",
+          title: "debug شغال و release بيقع أول ما يفتح: R8 شال كلاس محدش في Kotlin بيناديه، بس الـ .so بينادي عليه",
+          desc: R`زوّدت مكتبة فيها كود native (ملف [[.so]]، زي WebRTC أو SQLCipher). نسخة debug تمام. نسخة release بتتبني من غير ولا تحذير، وتتسطّب، وأول ما تفتح **تختفي**.
+1. **العَرَض:** release بس، والتطبيق بيقفل في نص ثانية.
+2. **التضييق:** [[logcat]] فيه [[JNI DETECTED ERROR]]، وتحته بسطر [[ClassNotFoundException]] واسم كلاس. الكلاس موجود في debug ومش موجود في release.
+3. **السبب:** R8 بيشيل أي كلاس محدش بيناديه، وهو بيبص في كود Kotlin و Java بس. المكتبة native بتنادي الكلاس **بالاسم** من C++، وده R8 مش شايفه.
+4. **الحل:** قاعدة [[-keep]] للـ packages اللي الـ [[.so]] بيناديها.
+5. **التأكيد:** تشغّل نسخة الـ **release** نفسها، مش debug.`,
+          example: R`-keep class org.webrtc.** { *; }
+-keep class org.jni_zero.** { *; }
+-dontwarn org.jni_zero.JniZeroJni`,
+          lines: [
+            R`متشيلش ومتغيّرش اسم أي كلاس تحت [[org.webrtc]]، ولا أي حاجة جواه. الـ [[.so]] بينادي على الكلاسات والدوال دي بأساميها.`,
+            R`نفس الكلام لـ package صغيرة جوه نفس المكتبة: الطبقة اللي بتوصل C++ بـ Java. دي اللي وقّعت التطبيق الأول، واسمها مش باين إنه تبع WebRTC.`,
+            R`كلاس مكتوب في الكود ومش موجود في المكتبة أصلًا. من غير السطر ده البناء بيقف بـ [[Missing class]]. حطيناه بعد ما R8 نفسه اقترحه.`,
+          ],
+          try: R`امسح أول سطر وابني release وشغّله. هيقع برضه، بس اسم الكلاس في اللوج هيتغيّر. قارنه بالقسم ٣.`,
+          pre: [{ to: "kotlin/R8 و ProGuard", why: R`R8 بيشتغل إزاي وشكل القواعد` }, { to: "kotlin/Logcat و debugging", why: R`هنقرا منه السبب` }, { to: "apps/emulator -no-window", why: R`هنشغّل نسخة الـ release من الترمنال` }],
+          teach: R`## ١. المعمل
+
+نفس تطبيق desk-link الصغير، وعليه مكتبة WebRTC من Maven. [[app/build.gradle.kts]]:
+
+~~~kotlin app/build.gradle.kts
+plugins { id("com.android.application") }
+
+android {
+    namespace = "lab.desklink"
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig {
+        applicationId = "lab.desklink"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+        ndk { abiFilters += (System.getenv("ABI") ?: "x86_64").split(",") }
+    }
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KEY_FILE") ?: "missing.p12")
+            storePassword = System.getenv("KEY_PASS")
+            keyAlias = "desklink"
+            keyPassword = System.getenv("KEY_PASS")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro")
+            signingConfig = signingConfigs["release"]
+        }
+    }
+}
+
+dependencies { implementation("io.github.webrtc-sdk:android:150.7871.10") }
+~~~
+
+~~~kotlin MainActivity.kt
+package lab.desklink
+
+import android.app.Activity
+import android.os.Bundle
+import android.util.Log
+import android.widget.TextView
+import org.webrtc.PeerConnectionFactory
+
+class MainActivity : Activity() {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val view = TextView(this).apply { text = "starting" }
+        setContentView(view)
+        PeerConnectionFactory.initialize(
+            PeerConnectionFactory.InitializationOptions.builder(applicationContext).createInitializationOptions(),
+        )
+        val factory = PeerConnectionFactory.builder().createPeerConnectionFactory()
+        view.text = "native ready"
+        Log.i("desklink", "native ready")
+        factory.dispose()
+    }
+}
+~~~
+
+- **[[isMinifyEnabled = true]]** على release بس: ده الفرق الوحيد اللي يهمنا بين النسختين.
+- **[[keep.pro]]** ملف القواعد بتاعنا، وبيبدأ **فاضي**.
+- **[[abiFilters]]:** المكتبة فيها [[.so]] لأربع معالجات، وإحنا بناخد بتاع الفون الوهمي بس عشان الحجم.
+
+~~~bash run.sh   ($1 = اسم الجهاز، $2 = الـ APK)
+A="adb -s $1"
+$A uninstall lab.desklink >/dev/null 2>&1
+$A install "$2" 2>&1 | tail -1
+sleep 2
+$A logcat -c
+$A shell am start -n lab.desklink/.MainActivity >/dev/null
+sleep 5
+echo "pid: [$($A shell pidof lab.desklink)]"
+$A logcat -d | tr -d '\r' | grep -E 'desklink: native|JNI DETECTED|ClassNotFound|NoSuchMethod|Abort message' | sort -u | cut -c1-200 | head -8
+~~~
+
+~~~text debug ثم release
+$ sh run.sh emulator-5580 debug.apk
+Success
+pid: [2471]
+I desklink: native ready
+
+$ sh run.sh emulator-5580 broken.apk
+Success
+pid: []
+F lab.desklink: java_vm_ext.cc:591] JNI DETECTED ERROR IN APPLICATION: java_class == null
+F lab.desklink: runtime.cc:691] Pending exception java.lang.ClassNotFoundException: org.jni_zero.JniZero
+~~~
+
+[[pid]] فاضي = التطبيق مات. ده فحص أصدق من «سطّب بنجاح».
+
+---
+
+## ٢. التضييق، وليه بالترتيب ده
+
+| # | السؤال | إزاي | طلع إيه |
+|---|---|---|---|
+| ١ | إيه الفرق بين النسختين؟ | [[buildTypes]] | R8 والتوقيع. مفيش حاجة تانية |
+| ٢ | مات إزاي؟ | [[logcat]] من غير فلتر على الـ tag بتاعك | [[Fatal signal 6 (SIGABRT)]]: الموت من ناحية الـ native |
+| ٣ | السبب إيه؟ | السطر اللي فيه [[Pending exception]] | كلاس اسمه [[org.jni_zero.JniZero]] مش موجود |
+| ٤ | راح فين؟ | نقارن كلاسات النسختين | موجود في debug، ومتشال من release |
+
+الخطوة ٢ فيها فخ: السطر الأول ([[java_class == null]]) كلام عام، والناس بتنسخه وتدوّر عليه. **الاسم المفيد في السطر اللي بعده.** و [[try/catch]] في Kotlin مش هيمسكه: ده [[abort]] من جوه النظام مش exception عادية.
+
+### مين اتشال؟
+
+~~~bash classes.sh
+for apk in "$@"; do
+  dir=$(mktemp -d)
+  /c/Windows/System32/tar.exe -xf "$apk" -C "$(cygpath -w "$dir")" '*.dex'
+  for dex in "$dir"/*.dex; do dexdump "$(cygpath -w "$dex")"; done 2>/dev/null |
+    sed -n "s/.*Class descriptor *: 'L\(.*\);'/\1/p" | tr / . | sort > "$apk.classes"
+done
+comm -23 "$1.classes" "$2.classes"
+~~~
+
+~~~bash
+bash classes.sh debug.apk broken.apk | wc -l
+bash classes.sh debug.apk broken.apk | grep -c '^org.webrtc\.'
+bash classes.sh debug.apk broken.apk | grep '^org.webrtc' | head -3
+~~~
+
+~~~text الناتج
+2418
+480
+org.webrtc.AddIceObserver
+org.webrtc.AndroidVideoDecoder
+org.webrtc.AndroidVideoDecoder$1
+~~~
+
+- [[tar]] بتاع ويندوز بيفك zip، والـ APK هو zip. على لينكس استخدم [[unzip]].
+- الرقم فيه اللي اتشال واللي **اسمه اتغيّر** مع بعض: الاتنين بالنسبة لـ C++ حاجة واحدة، الاسم مش موجود.
+
+و R8 نفسه بيكتب القايمة في [[app/build/outputs/mapping/release/usage.txt]].
+
+---
+
+## ٣. الحل خطوة خطوة (كل خطوة وقعت لحد الأخيرة)
+
+**الخطوة ١:** نحمي الكلاس اللي اللوج قال عليه:
+
+~~~text keep.pro
+-keep class org.jni_zero.** { *; }
+~~~
+
+البناء نفسه وقف:
+
+~~~text
+ERROR: Missing classes detected while running R8. Please add the missing classes or apply additional
+keep rules that are generated in …\app\build\outputs\mapping\release\missing_rules.txt.
+ERROR: R8: Missing class org.jni_zero.JniZeroJni (referenced from: void org.jni_zero.JniZero.setJniClassLoader(java.lang.ClassLoader))
+~~~
+
+لما الكلاس اتحفظ، R8 راجع كل اللي جواه ولقى إشارة لكلاس **مش موجود في المكتبة أصلًا**. وكتب الاقتراح في [[missing_rules.txt]]: [[-dontwarn org.jni_zero.JniZeroJni]].
+
+> [[-dontwarn]] بتسكّت، مبتصلّحش. استخدمها لاسم محدد فهمت ليه مش موجود. [[-dontwarn **]] بتخبّي غلطات حقيقية.
+
+**الخطوة ٢:** بالسطرين، البناء نجح، والتطبيق وقع بـ **اسم جديد**:
+
+~~~text
+Pending exception java.lang.ClassNotFoundException: Didn't find class "org.webrtc.WebRtcClassLoader" on path: DexPathList[…
+~~~
+
+اسم جديد = تقدّم. أول كلاس اتحل، وظهر اللي بعده.
+
+**الخطوة ٣:** بدل ما نصطاد كلاس كلاس، المكتبة بتنادي عشرات. نحمي الـ package كلها (المثال فوق):
+
+~~~text
+Success
+pid: [2862]
+I desklink: native ready
+~~~
+
+---
+
+## ٤. البديل اللي مغري
+
+أسهل حاجة: [[isMinifyEnabled = false]]. شغال، بس بص على التمن:
+
+| النسخة | الحجم بالبايت |
+|---|---|
+| R8 من غير قواعد (بتقع) | 16,242,385 |
+| R8 ومعاه القواعد (شغالة) | 16,406,225 |
+| من غير R8 | 17,110,737 |
+
+القواعد كلّفت ١٦٠ KB بس، وقفل R8 كلّف ٨٦٨ KB، وكمان التطبيق كله بقى بأسماء كلاساته الحقيقية. (معظم الحجم هنا هو الـ [[.so]] نفسه، و R8 مبيلمسوش.)
+
+---
+
+## ٥. تمنعها إزاي
+
+- **جرّب release قبل كل نشر**، على الأقل: سطّب، افتح، [[pidof]] مش فاضي، ووصلت لأول شاشة بتستخدم المكتبة.
+- لما تزوّد مكتبة، شوف وثائقها فيها قواعد R8 ولا لأ. مكتبات كتير بتحط قواعدها جوه الـ AAR في ملف [[proguard.txt]] فبتشتغل لوحدها. دي مكانش فيها.
+- **اكتب ليه** فوق كل قاعدة. بعد سنة محدش هيعرف ينفع تتمسح ولا لأ.
+
+## الخلاصة
+
+| شفت | يعني |
+|---|---|
+| debug تمام و release بيقع | R8 أول مشتبه فيه |
+| [[JNI DETECTED ERROR … java_class == null]] | الـ native دوّر على كلاس مش لاقيه |
+| [[ClassNotFoundException]] باسم مش بتاعك | [[-keep]] للـ package دي |
+| [[Missing class … referenced from]] وقت البناء | اقرا [[missing_rules.txt]] وافهم قبل [[-dontwarn]] |
+| اسم الكلاس اتغيّر بعد التصليح | إنت ماشي صح، كمّل |`,
+          deep: {
+            why: R`العطل ده بيوصل للمستخدمين لأن المطوّر بيشتغل طول اليوم على debug. ومفيش تحذير وقت البناء، والرسالة شكلها غلطة في C++ مش في إعداد.`,
+            how: R`R8 بيبدأ من نقط دخول معروفة (الـ Activity اللي في الـ manifest، والقواعد)، ويمشي على كل نداء، واللي ميوصلوش يتشال أو اسمه يتغيّر. كود C++ بينادي عن طريق [[FindClass("org/webrtc/…")]]، وده نص جوه ملف [[.so]]. نفس المشكلة بتحصل مع أي نداء بالاسم: [[Class.forName]]، ومكتبات JSON اللي بتقرا أسماء الحقول.`,
+            when: R`أي مكتبة native، وأي كلاس فيه دوال بيناديها C++، والـ reflection. ولو إنت اللي كاتب كود الـ JNI، [[@Keep]] من androidx فوق الكلاس أوضح من قاعدة في ملف بعيد.`,
+            mistakes: R`تدوّر على أول سطر في اللوج بس. وتقفل R8. وتكتب [[-keep class ** { *; }]] (كأنك قفلته). و [[-dontwarn **]]. وتختبر release بعد التصليح على نسخة قديمة: لو البناء وقع، الـ APK القديم لسه مكانه، وهتفتكر إن القاعدة منفعتش. حصلت معانا.`,
+          },
+          sol: R`اتشغّل على ويندوز 11: AGP 9.5.3 و R8 9.5.29 و Gradle 9.9.4، ومكتبة [[io.github.webrtc-sdk:android]] 150، على فون وهمي Android 14 x86_64. أرقام العمليات بتتغيّر، وأسماء الكلاسات والأحجام من نفس التشغيل.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** عندك تلات كلاسات. أنهي واحد R8 هيشيله أو يغيّر اسمه في release ويوقّع التطبيق؟
+١) [[MainActivity]] مكتوبة في الـ manifest.
+٢) [[Reader]] بتتعمل بـ [[Class.forName(config.readerName)]].
+٣) [[Formatter]] بتتنادى من [[MainActivity]] عادي.`, done: R`اخترت رقم ٢، وعرفت ليه ١ و ٣ في أمان من غير قاعدة.`, sol: R`~~~text الإجابة
+٢ بس.
+١) أدوات البناء بتعمل قاعدة keep لوحدها لأي حاجة في الـ manifest.
+٣) R8 شايف النداء. ممكن يغيّر الاسم، بس بيغيّره في المكانين.
+٢) الاسم جاي من config وقت التشغيل: R8 شايف نص، مش نداء.
+~~~
+
+- القاعدة: **نداء بالاسم = لازم keep.** مهما كان اللي بينادي: C++ أو config أو JSON.
+- لو الاسم ثابت في الكود ([[Class.forName("lab.Reader")]]) R8 الحديث ممكن يفهمه، بس متعتمدش على ده.` },
+            { lvl: 'تطبيق', t: R`**ابني أداة:** سكربت ياخد نسختين APK ويطبع الكلاسات اللي في الأولى ومش في التانية. استخدمه تتأكد إن قواعدك رجّعت [[org.webrtc]].`, done: R`قبل القواعد ٤٨٠ كلاس ناقص تحت org.webrtc، وبعدها ٧١ بس.`, sol: R`السكربت هو [[classes.sh]] في القسم ٢:
+
+~~~bash
+bash classes.sh debug.apk broken.apk | grep -c '^org.webrtc\.'
+bash classes.sh debug.apk keep2.apk  | grep -c '^org.webrtc\.'
+~~~
+
+~~~text الناتج
+480
+71
+~~~
+
+- [[dexdump]] بيطبع كل كلاس جوه الـ dex، والـ [[sed]] بياخد الاسم بس ويحوّل [[org/webrtc/X]] لـ [[org.webrtc.X]].
+- **[[comm -23]]** = السطور اللي في الأول بس، ومحتاجة الملفين مترتبين، فـ [[sort]] ضرورية.
+- الـ ٧١ دول مش ناقصين فعلًا: ٥٣ منهم اسمهم فيه [[$$ExternalSyntheticLambda]] و ١٨ آخرهم [[-IA]]. دي كلاسات أدوات البناء بتولّدها ومش مكتوبة في المكتبة، فأساميها بتختلف من بناء لبناء، ومفيش C++ بينادي عليها.
+- الدرس هنا: لما الرقم ميبقاش صفر، بص على الأسامي قبل ما تقلق أو تطمن.` },
+            { lvl: 'تطبيق', t: R`**اكشف نتيجة كدابة:** زوّدت القاعدة، والبناء طلّع [[BUILD FAILED]]، وبعدين شغّلت [[run.sh]] ولقيت نفس العطل، فاستنتجت إن القاعدة غلط. إيه اللي حصل، وإزاي تخلي السكربت يمنع ده؟`, done: R`عرفت إن الـ APK قديم، والسكربت بقى يقف لو البناء وقع.`, sol: R`~~~bash
+D=app/build/outputs/apk/release/app-release.apk
+gradle assembleRelease -q && cp "$D" keep1.apk && sh run.sh emulator-5580 keep1.apk
+~~~
+
+- البناء وقع **قبل** ما يكتب APK جديد، والملف القديم فضل مكانه، فإنت اختبرت النسخة اللي قبل القاعدة.
+- **[[&&]]** بتوقف السلسلة عند أول فشل. من غيرها السكربت بيكمّل على حاجة قديمة ومحدش بيقولك.
+- [[| tail]] بعد [[gradle]] بتبلع كود الخروج كمان: الـ pipe بيرجّع كود آخر أمر. [[set -o pipefail]] بترجّعه.` },
+          ],
+          ref: [
+            { t: "Android: R8 keep rules", url: "https://developer.android.com/topic/performance/app-optimization/keep-rules-overview" },
+            { t: "Android: JNI tips", url: "https://developer.android.com/training/articles/perf-jni" },
+            { t: "R8: compatibility and FAQ", url: "https://r8.googlesource.com/r8/+/refs/heads/main/compatibility-faq.md" },
+          ],
         }
       ]
     }

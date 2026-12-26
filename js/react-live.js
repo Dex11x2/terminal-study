@@ -185,6 +185,18 @@ function rxFrame(msg){
   window.alert = m => line('info', 'alert: '+show(m, 0, []));
   window.confirm = m => { line('info', 'confirm: '+show(m, 0, [])+' (رجّعت true)'); return true; };
   let reloading = false;
+  // location.reload() in the learner's code: the frame itself can't be reloaded (it would ask for the code again and start for ever), so the run starts from the
+  // beginning with what localStorage holds, as after a form nobody stopped. Going to another page only says so
+  let again = 0;
+  const gone = u => line('info', 'الكود كان هيسيب الصفحة ويفتح '+u+' (المعاينة وقفته)');
+  const reload = () => {
+    if (probe && ++again > 5) return line('error', 'الصفحة بتحمّل نفسها كل مرة من غير ما تقف');
+    if (probe) reloading = 'الصفحة اتحمّلت من الأول'; else send({reload: 'الصفحة اتحمّلت من الأول'});
+  };
+  window.__rxLoc = new Proxy({}, {
+    get: (_, k) => k === 'reload' ? reload : k === 'assign' || k === 'replace' ? gone : typeof location[k] === 'function' ? location[k].bind(location) : location[k],
+    set: (_, k, v) => { if (k === 'hash') location.hash = v; else gone(v); return true; }
+  });
   // after React's own listeners: a link or a form nobody stopped would replace the frame with another page
   window.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
@@ -322,11 +334,12 @@ function rxFrame(msg){
       let out;
       try{ out = L.sucrase().transform(guard(f.code, jsx, ts), {transforms: ['imports'].concat(jsx ? 'jsx' : [], ts ? 'typescript' : []), jsxRuntime: 'automatic', filePath: f.name}).code; }
       catch(e){ syntax(f.name, e); return false; }
+      out = out.replace(/\bwindow\.location(?=\.(?:reload|assign|replace)\(|(?:\.href)?\s*=[^=])/g, '__rxLoc');
       compiling = f.name; broken = null;
       // a drill's component('Card'): what the file defines at its own level, exported or not. A component defined inside another one isn't there
       if (probe) out += '\n;require.known({'+[...new Set([...f.code.matchAll(/^(?:export\s+(?:default\s+)?)?(?:function|class|const|let|var)\s+([A-Z]\w*)/gm)].map(m => m[1]))].map(n => n+':typeof '+n+'==="undefined"?undefined:'+n).join()+'})';
       // import * as x: Sucrase passes it through its own helper, and the last function of that name in the file wins
-      script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}\n//# sourceURL='+f.name);
+      script('__rxD['+JSON.stringify(f.name)+']=function(location){return function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}}(__rxLoc)\n//# sourceURL='+f.name);
       compiling = null;
       if (broken){ syntax(f.name, {message: broken.text.replace(/^SyntaxError: /, ''), line: broken.line}); return false; }
     }
@@ -469,6 +482,7 @@ function rxFrame(msg){
     played = null; crash = null; errs = []; known = {}; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
+    if (!reload) again = 0;
     await act(start);
   }
   const squash = s => String(s).replace(/\s+/g, ' ').trim();
@@ -669,6 +683,10 @@ if (typeof document !== 'undefined' && typeof IntersectionObserver !== 'undefine
     if (Array.isArray(d.checks)) return rxChecked(f, d.checks.map(Boolean), (d.why || []).map(String), d.logs);
     if (d.ls && typeof d.ls === 'object') f.rxLs = d.ls;
     if (d.focus && f.rxMay > Date.now()) return f.focus({preventScroll: true});
+    if (d.reload){   // one that reloads as it opens would never stop
+      const t = Date.now(); f.rxRe = (f.rxRe || []).filter(x => x > t - 4000).concat(t);
+      if (f.rxRe.length > 5) return box && rxLog(box, [{k: 'error', t: 'الصفحة بتحمّل نفسها كل مرة من غير ما تقف، فوقفناها'}], 0);
+    }
     if (d.reload) return rxRestart(f, {rxSay: String(d.reload), rxFocus: true});
     if (box && d.clear) rxClear(box);
     if (box && Array.isArray(d.log)) rxLog(box, d.log, +d.lost || 0);
