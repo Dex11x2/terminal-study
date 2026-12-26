@@ -444,10 +444,11 @@ body { margin: 0; background: #fff; }
 • فرع تاني: القديم يفضل باهت لحد ما اسم الجديد يوصل، ومفيش تقييمات فرع تحت اسم فرع تاني.
 • ترتيب التقييمات: القديمة تفضل لحد الجديدة.
 • التقييمات فشلت؟ باقي الصفحة شغال، ومعاها «حاول تاني».
+• بيانات الفرع نفسها فشلت؟ أزرار الفروع تفضل، وفرع تاني يفتح عادي.
 • الصعب: الطلبين يبدأوا سوا مع الدوسة، مش ورا بعض.
 من درس «Suspense boundaries».`,
-          done: R`بدّل الفرع: الاسم بعد 0.5 ثانية، والتقييمات بعد 1.2 مش 1.7. وجرّب فرع وترتيب بسرعة ورا بعض: الاتنين اتطبقوا. و ٥ اختبارات خضرا.`,
-          ext: R`زوّد قسم «مواعيد النهارده» بياخد 0.3 ثانية. مع بيانات الفرع في نفس الـ boundary، ولا له مكان لوحده؟ اكتب الترتيب اللي عايز المستخدم يشوفه الأول، وبعدها قرر. وكمان: التقييمات فشلت، والمستخدم غيّر الترتيب. الرسالة بتفضل مع إن التقييمات الجديدة وصلت. تصلّحها إزاي من غير ما القديم يختفي مع كل ترتيب؟`,
+          done: R`بدّل الفرع: الاسم بعد 0.5 ثانية، والتقييمات بعد 1.2 مش 1.7. وجرّب فرع وترتيب بسرعة ورا بعض: الاتنين اتطبقوا. و ٨ اختبارات خضرا.`,
+          ext: R`زوّد قسم «مواعيد النهارده» بياخد 0.3 ثانية. مع بيانات الفرع في نفس الـ boundary، ولا له مكان لوحده؟ اكتب الترتيب اللي عايز المستخدم يشوفه الأول، وبعدها قرر.`,
           ready: R`السيرفر الوهمي:
 
 ~~~ts src/api.ts
@@ -503,7 +504,7 @@ export async function askReviews(id: number, order: Order) {
 ~~~react 560 App.tsx
 import { Suspense, use, useDeferredValue, useRef, useState } from 'react'
 import type { Order } from './api'
-import { forgetReviews, getBranch, getReviews } from './data'
+import { forgetBranch, forgetReviews, getBranch, getReviews } from './data'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Reviews, ReviewsSkeleton } from './Reviews'
 import './App.css'
@@ -532,7 +533,7 @@ export default function App() {
   const [view, setView] = useState<View>({ id: 1, order: 'newest' })
   const shown = useDeferredValue(view)
   const isPending = shown !== view
-  const titleRef = useRef<HTMLHeadingElement>(null)
+  const placeRef = useRef<HTMLElement>(null)
 
   function change(part: Partial<View>) {
     const next = { ...view, ...part }
@@ -541,8 +542,13 @@ export default function App() {
     setView(next)
   }
 
-  function handleRetry() {
-    titleRef.current?.focus()
+  function retryBranch() {
+    placeRef.current?.focus()
+    forgetBranch(shown.id)
+  }
+
+  function retryReviews() {
+    placeRef.current?.focus()
     forgetReviews(shown.id, shown.order)
   }
 
@@ -566,19 +572,26 @@ export default function App() {
         {isPending && 'بيحدّث…'}
       </p>
 
-      <Suspense fallback={<p className="first">بيجيب الفرع…</p>}>
-        <article aria-busy={isPending}>
-          <BranchInfo id={shown.id} />
-          <h2 ref={titleRef} tabIndex={-1}>
-            التقييمات
-          </h2>
-          <ErrorBoundary key={shown.id} message="التقييمات منزلتش. باقي الصفحة شغال." onRetry={handleRetry}>
-            <Suspense fallback={<ReviewsSkeleton />}>
-              <Reviews id={shown.id} order={shown.order} />
-            </Suspense>
-          </ErrorBoundary>
-        </article>
-      </Suspense>
+      <section ref={placeRef} tabIndex={-1} aria-label="الفرع">
+        <ErrorBoundary resetKey={shown.id} message="الفرع منزلش. اختار فرع تاني، أو حاول تاني." onRetry={retryBranch}>
+          <Suspense fallback={<p className="first">بيجيب الفرع…</p>}>
+            <article aria-busy={isPending}>
+              <BranchInfo id={shown.id} />
+              <h2>التقييمات</h2>
+              <ErrorBoundary
+                key={shown.id}
+                resetKey={shown.order}
+                message="التقييمات منزلتش. باقي الصفحة شغال."
+                onRetry={retryReviews}
+              >
+                <Suspense fallback={<ReviewsSkeleton />}>
+                  <Reviews id={shown.id} order={shown.order} />
+                </Suspense>
+              </ErrorBoundary>
+            </article>
+          </Suspense>
+        </ErrorBoundary>
+      </section>
     </main>
   )
 }
@@ -625,18 +638,24 @@ function once<T>(key: string, ask: () => Promise<T>) {
 
 export const getBranch = (id: number) => once($__btbranch/$__{id}$__bt, () => askBranch(id))
 export const getReviews = (id: number, order: Order) => once($__btreviews/$__{id}/$__{order}$__bt, () => askReviews(id, order))
+export const forgetBranch = (id: number) => cache.delete($__btbranch/$__{id}$__bt)
 export const forgetReviews = (id: number, order: Order) => cache.delete($__btreviews/$__{id}/$__{order}$__bt)
 export const clearData = () => cache.clear()
 //// ErrorBoundary.tsx
 import { Component, type ReactNode } from 'react'
 
-type Props = { children: ReactNode; message: string; onRetry: () => void }
+type Props = { children: ReactNode; message: string; resetKey: string | number; onRetry: () => void }
+type State = { hasError: boolean }
 
-export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
+export class ErrorBoundary extends Component<Props, State> {
   state = { hasError: false }
 
   static getDerivedStateFromError() {
     return { hasError: true }
+  }
+
+  componentDidUpdate(before: Props, stateBefore: State) {
+    if (stateBefore.hasError && before.resetKey !== this.props.resetKey) this.setState({ hasError: false })
   }
 
   handleRetry = () => {
@@ -827,13 +846,48 @@ it('التقييمات فشلت: الصفحة شغالة، و«حاول تاني
   expect(screen.getByText('هادي')).toBeVisible()
   expect(api.askReviews).toHaveBeenCalledTimes(2)
 })
+
+it('بيانات الفرع فشلت: الأزرار شغالة، وفرع تاني يفتح', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await act(async () => start())
+  await refuse('branch1')
+  expect(screen.getByRole('alert')).toHaveTextContent('الفرع منزلش')
+
+  await act(async () => click('المنصورة'))
+  await reply('branch2', branch('فرع المنصورة'))
+  expect(screen.getByRole('heading', { name: 'فرع المنصورة' })).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('بيانات الفرع فشلت: «حاول تاني» بيطلبها من جديد', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await act(async () => start())
+  await refuse('branch1')
+
+  await act(async () => click('حاول تاني'))
+  await reply('branch1', branch('فرع طنطا'))
+  expect(screen.getByRole('heading', { name: 'فرع طنطا' })).toBeVisible()
+  expect(api.askBranch).toHaveBeenCalledTimes(2)
+})
+
+it('التقييمات فشلت، والترتيب اتغير ونجح: الرسالة تروح', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await act(async () => start())
+  await reply('branch1', branch('فرع طنطا'))
+  await refuse('reviews1newest')
+
+  await act(async () => sortBy('oldest'))
+  await reply('reviews1oldest', reviews('هادي'))
+  expect(screen.getByText('هادي')).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
 ~~~
 
 ~~~powershell
 npm test -- --run
 ~~~
 
-لازم تشوف [[5 passed]].
+لازم تشوف [[8 passed]].
 
 **ليه كده:**
 
@@ -841,22 +895,25 @@ npm test -- --run
 - **[[view]] واحدة فيها الفرع والترتيب، و [[useDeferredValue]] عليها:** الزراير والقايمة من [[view]] فورًا، والمحتوى من [[shown]] لما يجهز. و [[shown !== view]] هي «بيحدّث…».
 - **[[getBranch]] و [[getReviews]] في [[change]]:** الطلبين يبدأوا مع الدوسة، مهما كان ترتيب الرسم. شيلناهم وجرّبنا: نفس الأرقام هنا، لأن React بترسم التقييمات بدري وهي مستنية الاسم. بس مع [[key]] على الـ boundary اللي برّه، التقييمات استنت الاسم: 1.75 ثانية.
 - **[[key={shown.id}]] على الـ boundary اللي جوه:** فرع جديد = مكان جديد للتقييمات، فالاسم ميستناهمش. من غيرها الصفحة كلها بتستنى 1.2 ثانية. والترتيب مش في الـ [[key]]، فالقديم يفضل.
-- **[[ErrorBoundary]] حوالين التقييمات بس:** فشلهم ميشيلش السعر.
+- **[[ErrorBoundary]] جوه وبرّه:** فشل التقييمات ميشيلش السعر، وفشل الفرع ميشيلش الأزرار. من غير اللي برّه الصفحة كلها كانت بتبقى بيضا.
+- **[[resetKey]]، مش [[key]]، على اللي برّه:** [[key]] جديد كان هيخفي الفرع القديم مع كل دوسة. [[resetKey]] بتشيل الخطأ بس، لو كان فيه. وعلى التقييمات فيها الترتيب: ترتيب جديد بيطلب من جديد، فالرسالة تروح.
+- **[[placeRef]]:** «حاول تاني» بيختفي مع الدوسة، فالمؤشر بيروح لمكان الفرع.
 - **الـ [[ul]] والـ skeleton نفس الـ class:** نفس الارتفاع، فمفيش نطة.
 - **في الاختبار، [[hold]]:** السيرفر بيرد لما الاختبار يقول، فمفيش وقت ولا حظ. و [[await act(async () => …)]] حوالين كل حاجة ممكن توقف على promise: من غيرها الرسمة بتفضل واقفة. و [[start]] دالة لوحدها عشان الـ linter بيعترض على [[render]] مكتوبة جوه [[act]] على طول.
 
 **الغلطات اللي هتقابلك:** [[key={shown.id}]] على الـ [[<Suspense>]] اللي برّه: الاسم القديم يختفي مع كل دوسة، ويظهر «بيجيب الفرع…». و [[change]] تقرا من [[shown]]: الترتيب بيرجّعك للفرع القديم.
 
-**اتجرّب.** ٥ من ٥. وفي Chrome: أول فتح 0.5 و 1.2. وفرع جديد: القديم فضل، والاسم بعد 0.5، والتقييمات بعد 1.2. والرجوع لترتيب اتجاب قبل كده على طول. وعلى 320 من غير scroll بالعرض.` },
+**اتجرّب.** ٨ من ٨. وفي Chrome: أول فتح 0.5 و 1.2. وفرع جديد: القديم فضل، والاسم بعد 0.5، والتقييمات بعد 1.2. والرجوع لترتيب اتجاب قبل كده على طول. وعلى 320 من غير scroll بالعرض.` },
         { lvl: "متوسط", dir: "visit-tabs", t: R`تابات الكشف بتفتكر اللي اتكتب`,
           what: R`صفحة كشف فيها ٤ تابات: الملحوظة، ورسالة المريض (صوت)، والتحاليل، والطابور.
 • الملحوظة ونوع الكشف يفضلوا مهما لفّيت.
 • التحاليل بتاخد 1.2 ثانية، وتبقى جاهزة قبل ما تفتحها.
 • الصوت يقف لما تسيب تابه.
 • الطابور بيسأل السيرفر كل ٣ ثواني، وتابه مفتوح بس.
+• التحاليل فشلت؟ تابها بس اللي بيقول، ومعاه «حاول تاني».
 • الصعب: مريض تاني = ملحوظة فاضية.
 من درس «Activity».`,
-          done: R`اكتب ملحوظة، ولفّ على الأربعة وارجع: مكانها. وشغّل الصوت واخرج: وقف. و «سؤال عن الطابور» في الـ Console بيقف لما تسيب تابه. و ٥ اختبارات خضرا.`,
+          done: R`اكتب ملحوظة، ولفّ على الأربعة وارجع: مكانها. وشغّل الصوت واخرج: وقف. و «سؤال عن الطابور» في الـ Console بيقف لما تسيب تابه. وكريم: أول طلب لتحاليله بيفشل، والملحوظة مكانها، و«حاول تاني» بيجيبها. و ٦ اختبارات خضرا.`,
           ext: R`روح لكريم وارجع لسلمى: ملحوظتها راحت، لأنها مش محفوظة في حتة. احفظ مسودة لكل مريض. فين؟ وإمتى تتمسح؟`,
           ready: R`السيرفر الوهمي، والصوت:
 
@@ -866,10 +923,16 @@ const tests: Record<string, string[]> = {
   'كريم علي': ['سكر صايم: 132', 'كوليسترول: 210'],
 }
 let waiting = 12
+let isDown = true
 
+// أول طلب لتحاليل كريم بيفشل
 export async function askTests(patient: string) {
   console.log('طلب تحاليل ' + patient)
   await new Promise((done) => setTimeout(done, 1200))
+  if (patient === 'كريم علي' && isDown) {
+    isDown = false
+    throw new Error('السيرفر رد بـ 500')
+  }
   return tests[patient]
 }
 
@@ -907,14 +970,17 @@ export const voiceUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav
           sol: R`**الشكل النهائي.** اكتب ملحوظة، وشغّل الصوت، ولفّ على التابات:
 
 ~~~react 480 App.tsx
-import { Activity, Suspense, useState } from 'react'
+import { Activity, Suspense, useRef, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Note, Queue, Tests, Voice } from './panels'
+import { forgetTests } from './tests-cache'
 import './App.css'
 
 const PATIENTS = ['سلمى حسن', 'كريم علي']
 
 function VisitTabs({ patient }: { patient: string }) {
   const [openId, setOpenId] = useState('note')
+  const tabsRef = useRef<HTMLDivElement>(null)
   const tabs = [
     { id: 'note', name: 'الملحوظة', panel: <Note /> },
     { id: 'voice', name: 'رسالة المريض', panel: <Voice /> },
@@ -922,9 +988,14 @@ function VisitTabs({ patient }: { patient: string }) {
     { id: 'queue', name: 'الطابور', panel: <Queue /> },
   ]
 
+  function handleRetry() {
+    tabsRef.current?.focus()
+    forgetTests(patient)
+  }
+
   return (
     <>
-      <div className="tabs">
+      <div className="tabs" ref={tabsRef} tabIndex={-1} role="group" aria-label="أجزاء الكشف">
         {tabs.map(({ id, name }) => (
           <button key={id} type="button" aria-pressed={id === openId} onClick={() => setOpenId(id)}>
             {name}
@@ -934,7 +1005,9 @@ function VisitTabs({ patient }: { patient: string }) {
       {tabs.map(({ id, name, panel }) => (
         <Activity key={id} mode={id === openId ? 'visible' : 'hidden'}>
           <section>
-            <Suspense fallback={<p role="status">بيحمّل {name}…</p>}>{panel}</Suspense>
+            <ErrorBoundary message={$__bt$__{name}: حصلت مشكلة. باقي التابات شغالة.$__bt} onRetry={handleRetry}>
+              <Suspense fallback={<p role="status">بيحمّل {name}…</p>}>{panel}</Suspense>
+            </ErrorBoundary>
           </section>
         </Activity>
       ))}
@@ -1036,17 +1109,53 @@ export function getTests(patient: string) {
   return cache.get(patient)!
 }
 
+export const forgetTests = (patient: string) => cache.delete(patient)
 export const clearTests = () => cache.clear()
+//// ErrorBoundary.tsx
+import { Component, type ReactNode } from 'react'
+
+type Props = { children: ReactNode; message: string; onRetry: () => void }
+
+export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return (
+      <div className="card" role="alert">
+        <p>{this.props.message}</p>
+        <button type="button" onClick={this.handleRetry}>
+          حاول تاني
+        </button>
+      </div>
+    )
+  }
+}
 //// api.ts helper
 const tests: Record<string, string[]> = {
   'سلمى حسن': ['سكر صايم: 95', 'ضغط: 120/80'],
   'كريم علي': ['سكر صايم: 132', 'كوليسترول: 210'],
 }
 let waiting = 12
+let isDown = true
 
+// أول طلب لتحاليل كريم بيفشل
 export async function askTests(patient: string) {
   console.log('طلب تحاليل ' + patient)
   await new Promise((done) => setTimeout(done, 1200))
+  if (patient === 'كريم علي' && isDown) {
+    isDown = false
+    throw new Error('السيرفر رد بـ 500')
+  }
   return tests[patient]
 }
 
@@ -1091,6 +1200,7 @@ body { margin: 0; background: #fff; }
 .page section { box-sizing: border-box; min-height: 220px; padding: 16px 18px; border: 1px solid #e2d6b8; border-radius: 12px; background: #faf6ec; }
 .page section label { display: block; margin-bottom: 12px; }
 .page audio { width: 100%; }
+.page section [role='alert'] { padding: 10px 14px; border: 1px solid #b3261e; border-radius: 12px; background: #fff; }
 ~~~
 
 **الاختبارات:**
@@ -1173,14 +1283,34 @@ it('التحاليل جاهزة قبل الدوسة', async () => {
   await open('التحاليل')
   expect(screen.getByText('سكر صايم: 95')).toBeVisible()
 })
+
+it('التحاليل فشلت: تابها بس اللي بيقول، والملحوظة مكانها', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const askTests = vi.spyOn(api, 'askTests').mockRejectedValueOnce(new Error('500'))
+  await act(async () => start())
+  type('الملحوظة', 'ضغط عالي')
+
+  await open('التحاليل')
+  expect(screen.getByRole('alert')).toHaveTextContent('التحاليل: حصلت مشكلة')
+  await open('الملحوظة')
+  expect(screen.getByLabelText('الملحوظة')).toHaveValue('ضغط عالي')
+
+  await open('التحاليل')
+  await open('حاول تاني')
+  await pass(1300)
+  expect(screen.getByText('سكر صايم: 95')).toBeVisible()
+  expect(askTests).toHaveBeenCalledTimes(2)
+})
 ~~~
 
-لازم تشوف [[5 passed]].
+لازم تشوف [[6 passed]].
 
 **ليه كده:**
 
 - **[[<Activity>]] مش [[&&]]:** الملحوظة [[<textarea>]] من غير state، واللي مكتوب فيها عايش في الـ DOM. [[&&]] كانت هتشيله.
 - **[[<Suspense>]] جوه كل [[<Activity>]]:** التحاليل لسه بتحمّل وفتحتها؟ البديل في التاب بس، والتابات فوق شغالة.
+- **و [[ErrorBoundary]] جوه كل [[<Activity>]] كمان:** تحاليل كريم فشلت وتابها مقفول، ومفيش حاجة بانت. من غيرها، أول ما تفتحه الصفحة كلها بتبيضّ، والملحوظة اللي مش محفوظة بتروح.
+- **[[forgetTests]] في [[handleRetry]]:** الـ promise الفاشلة محفوظة. من غيرها «حاول تاني» بيلاقي نفس الفشل.
 - **[[use]] في [[Tests]]:** المتخبي بيترسم، فبيطلب التحاليل من بدري. لو الطلب في effect، مكانش هيبدأ غير مع الفتح.
 - **[[setInterval]] في effect بـ cleanup:** نفس الكود اللي تعرفه. [[<Activity>]] بتشغّل الـ cleanup مع التخبية، فالأسئلة بتقف لوحدها.
 - **[[pause()]] في cleanup بتاع [[useLayoutEffect]]:** عنصر الصوت لسه في الصفحة، ومفيش حاجة هتوقفه غيرك.
@@ -1189,7 +1319,7 @@ it('التحاليل جاهزة قبل الدوسة', async () => {
 
 **الغلطات اللي هتقابلك:** الـ [[key]] على كل [[<Activity>]] بـ [[openId]]: كل لفّة بتبدأ من جديد، وكل اللي اتكتب راح. و boundary واحدة حوالين كل التابات: تفتح التحاليل بدري، فالبديل ياخد مكان الأربعة.
 
-**اتجرّب.** ٥ من ٥. وفي Chrome: الصوت وقف عند 0.4 ثانية مع الخروج، والتحاليل ظهرت مع الدوسة، والطابور ولا سؤال في 3.5 ثانية برّه تابه. وعلى 320 من غير scroll بالعرض.` },
+**اتجرّب.** ٦ من ٦. وفي Chrome: الصوت وقف عند 0.4 ثانية مع الخروج، والتحاليل ظهرت مع الدوسة، والطابور ولا سؤال في 3.5 ثانية برّه تابه. وعلى 320 من غير scroll بالعرض.` },
         { lvl: "فكرة", dir: "promise-cache", t: R`cache صغير للـ promises`,
           what: R`[[createCache(load, { maxAge, maxSize })]] في ملف لوحده، ينفع لأي طلب:
 • [[get(key)]]: نفس الـ promise لحد ما تقدم.
