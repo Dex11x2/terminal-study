@@ -3647,6 +3647,1647 @@ export default function App() {
             { t: "MDN: KeyboardEvent.isComposing", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/isComposing" },
             { t: "MDN: keydown event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event" }
           ]
+        },
+        {
+          cmd: "drag و clipboard",
+          title: "سحب وإفلات، ولزق جدول من Excel، و contentEditable",
+          learn: R`تنقل عنصر من مكان لمكان بالسحب، وتدّي اللي مش بيسحب طريق تاني، وتاخد صفوف منسوخة من Excel وتحوّلها لبيانات.`,
+          out: R`لوحة مواعيد تنقل فيها الحجز بالسحب أو بالكيبورد، وخانة تلزق فيها كشف كامل.`,
+          pre: [{ to: "react/mouse و pointer events", why: R`إيه اللي بيحصل للمؤشر` }, { to: "react/keyboard و focus events", why: R`[[relatedTarget]]، والمؤشر اللي بيضيع` }, { to: "react/immutable updates", why: R`تغيير عنصر واحد بنسخة` }, { to: "js/drag and drop و progress", why: R`سحب ملف من الجهاز على الصفحة` }],
+          desc: R`المتصفح عنده سحب جاهز: بيعمل صورة ماشية مع الماوس، وبيشيل معاها بيانات. هنا هتشغّله في React، وتعمل جنبه طريق من غير سحب، وتستقبل نص ملزوق من برنامج تاني.`,
+          example: R`import { useState } from 'react'
+
+export default function Waiting() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function handleDrop(e) {
+    e.preventDefault()
+    const name = e.dataTransfer.getData('text/plain')
+    setNames(names.filter(n => n !== name))
+  }
+
+  return (
+    <main>
+      {names.map(name => (
+        <p key={name} draggable onDragStart={e => e.dataTransfer.setData('text/plain', name)}>{name}</p>
+      ))}
+      <section onDragOver={e => e.preventDefault()} onDrop={handleDrop}>ارمي هنا اللي مشي</section>
+    </main>
+  )
+}`,
+          try: R`(١) امسح [[onDragOver]] كلها واسحب «كريم» للمنطقة. (٢) رجّعها، واكتب «منى» في خانة، وظلّل الكلمة واسحبها هي للمنطقة. توقّع: هيحصل إيه في كل مرة؟`,
+          flag: "script",
+          deep: {
+            why: R`نقل حجز من ساعة لساعة بفورم خمس خطوات. بالسحب حركة واحدة. و ٤٠ مريض في ملف Excel محدش هيكتبهم تاني بإيده.`,
+            how: R`السحب بيبدأ من [[draggable]]، و [[dataTransfer]] شنطة بتمشي مع الماوس: بتتملي في [[onDragStart]] وتتفتح في [[onDrop]]. واللزق نفس الفكرة: [[clipboardData]] شنطة فيها نفس الكلام بكذا شكل.`,
+            when: R`السحب ده لنقل حاجة من مكان لمكان على الكمبيوتر. شد مقبض، أو رسم، أو سحب بالصباع: pointer events من درس «mouse و pointer events».`,
+            mistakes: R`[[onDrop]] مبتتناداش (قسم ١). بتستنى [[onDragEnd]] ومبتجيش (قسم ١). السحب هو الطريق الوحيد (قسم ٢). بتقرا الـ HTML الملزوق (قسم ٣). state مع كل حرف في [[contentEditable]] (قسم ٤).`
+          },
+          teach: R`## المشكلة: [[onDrop]] موجودة، ومفيش حاجة بتحصل
+
+اسحب «كريم» لـ ٥:٠٠ وسيبه. وبص في الـ Console:
+
+~~~react 200 اسحب كريم لـ 5:00 App.jsx
+export default function App() {
+  return (
+    <main>
+      <p draggable onDragStart={() => console.log('بدأ السحب')} onDragEnd={() => console.log('خلص السحب')}>
+        كريم
+      </p>
+      <section style={{ border: '2px dashed #0b7a6f', padding: 24 }} onDrop={() => console.log('نزل عند 5:00')}>
+        5:00
+      </section>
+    </main>
+  )
+}
+~~~
+
+بدأ، وخلص، ومنزلش. زوّد السطر ده للـ [[<section>]] وجرّب تاني:
+
+~~~jsx
+onDragOver={e => e.preventDefault()}
+~~~
+
+أي عنصر بيرفض السحب إلا لو قال إنه بيقبل. و [[preventDefault]] في [[onDragOver]] هي اللي بتقول. مفيش error ومفيش تحذير لو نسيتها.
+
+---
+
+## ١. لوحة المواعيد: [[dataTransfer]]
+
+~~~react 330 انقل سلمى وكريم بين المواعيد App.jsx
+import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+  const [over, setOver] = useState(null)
+
+  function handleLeave(e, hour) {
+    if (e.currentTarget.contains(e.relatedTarget)) return
+    setOver(now => (now === hour ? null : now))
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    setOver(null)
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8, background: over === hour ? '#7fc8bd' : 'none' }}
+          onDragEnter={() => setOver(hour)}
+          onDragLeave={e => handleLeave(e, hour)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p
+              key={b.id}
+              draggable
+              onDragStart={e => {
+                e.dataTransfer.setData('text/plain', b.id)
+                e.dataTransfer.effectAllowed = 'move'
+              }}
+              onDragEnd={() => setOver(null)}
+            >
+              {b.name}
+            </p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}
+~~~
+
+- **الشنطة نص بس:** حطينا [[1]] وطلعت [["1"]]، فلازم [[Number]]. وابعت الـ id، مش الـ object.
+- **مقفولة في الطريق:** في [[onDragOver]] الـ [[getData]] بترجّع نص فاضي. اللي ينفع تشوفه [[types]].
+- **بتنوّر وتطفي؟** الخروج من [[<section>]] لـ [[<p>]] جواه بيبعت [[onDragLeave]]. نفس شرط الكارت من درس «keyboard و focus events». ودخول الجديد بييجي **قبل** خروج القديم، فالخروج بيطفي نفسه هو بس.
+- **[[onDragEnd]] مجتش مع النقل الناجح.** سلمى راحت [[<section>]] تاني، فالـ [[<p>]] القديم اتشال، والحدث كان رايحله. عشان كده [[setOver(null)]] في [[onDrop]] **كمان**. لو نزلت برّه أو دست Esc، [[onDragEnd]] بتيجي.
+- أول ما السحب يبدأ المتصفح بيبعت [[onPointerCancel]]: يا سحب المتصفح، يا سحبك انت من درس «mouse و pointer events».
+
+---
+
+## ٢. نفس النقلة من غير سحب
+
+السحب محتاج ماوس وإيد ثابتة. اللي بالكيبورد، واللي إيده بترتعش، واللي على موبايل مفيهوش سحب، محتاجين طريق تاني **لنفس الأمر**:
+
+~~~react 300 Tab للقايمة، واختار 5:00 بالسهم App.jsx
+import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+  const [movedId, setMovedId] = useState(null)
+  const moved = bookings.find(b => b.id === movedId)
+
+  function handleMove(id, hour) {
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+    setMovedId(id)
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section key={hour} style={{ borderBottom: '1px solid #0b7a6f', padding: 8 }}>
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id}>
+              {b.name}{' '}
+              <select
+                aria-label={'انقل ' + b.name}
+                autoFocus={b.id === movedId}
+                value={hour}
+                onChange={e => handleMove(b.id, e.target.value)}
+              >
+                {hours.map(h => <option key={h}>{h}</option>)}
+              </select>
+            </p>
+          ))}
+        </section>
+      ))}
+      <p role="status">{moved && moved.name + ' اتنقلت لـ ' + moved.hour}</p>
+    </main>
+  )
+}
+~~~
+
+- الـ [[<select>]] اللي كنت عليها اتشالت مع الـ [[<section>]] القديم. [[autoFocus]] بترجّع المؤشر للجديدة. امسحها واختار مرتين ورا بعض: التانية مبتشتغلش، لأن المؤشر ضاع.
+- [[role="status"]] بتقول النتيجة للي مش شايف الشاشة.
+- في اللوحة الحقيقية الاتنين مع بعض، وبينادوا نفس الـ [[handleMove]].
+
+---
+
+## ٣. لزق صفوف من Excel: [[onPaste]]
+
+ظلّل الجدول ده بالماوس وانسخه، والزقه في الخانة. وعندك Excel؟ انسخ منه كام خانة:
+
+~~~react 260 انسخ الجدول والزقه تحت App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [rows, setRows] = useState([])
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    console.log(e.clipboardData.types.join(' | '), JSON.stringify(text))
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const lines = text.replace(/\r?\n$/, '').split(/\r?\n/)
+    setRows(lines.map(line => line.split('\t')))
+  }
+
+  return (
+    <main>
+      <table border="1">
+        <tbody>
+          <tr><td>سلمى</td><td>01000000001</td><td>4:00</td></tr>
+          <tr><td>كريم</td><td>01000000002</td><td>4:30</td></tr>
+        </tbody>
+      </table>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      <ol>{rows.map((cells, i) => <li key={i}>{cells.join(' / ')}</li>)}</ol>
+    </main>
+  )
+}
+~~~
+
+- **الجدول بيتنسخ نص:** [[\t]] بين الخانات وسطر جديد بين الصفوف. ويندوز بيكتب السطر الجديد [[\r\n]]، فـ [[split('\n')]] لوحدها بتسيب [[\r]] في آخر خانة.
+- **[[trim()]] لأ:** لو آخر خانة في الجدول فاضية هتمسح الـ [[\t]] بتاعتها، والصف الأخير يطلع ناقص خانة.
+- **من غير [[\t]]؟** كلمة عادية، سيبها تتلزق.
+- **[[text/html]] موجودة كمان، ومتلمسهاش.** دي صفحة كتبها برنامج تاني، وممكن موقع تاني. عرضها بـ [[dangerouslySetInnerHTML]] بيشغّل اللي جواها (درس «dangerouslySetInnerHTML»). الـ [[text/plain]] كفاية هنا.
+- واللي ملزوق بيانات من برّه: راجع كل صف (الاسم فاضي؟ الميعاد موجود؟) قبل ما تحفظه.
+
+(تجاربنا هنا بحدث [[paste]] مصنوع بنص زي بتاع Excel. من Excel نفسه الـ [[types]] عندك ممكن يبقى فيها أكتر.)
+
+---
+
+## ٤. نص بيتعدّل في مكانه: [[contentEditable]]
+
+~~~react 130 دوس على العنوان وعدّله، ودوس برّه App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  return (
+    <main>
+      <h3
+        contentEditable="plaintext-only"
+        suppressContentEditableWarning
+        onBlur={e => setTitle(e.currentTarget.textContent)}
+      >
+        {title}
+      </h3>
+      <p>اتحفظ: {title}</p>
+    </main>
+  )
+}
+~~~
+
+المتصفح هو اللي بيغيّر الـ DOM هنا، من ورا React. وده اللي حصل عندنا لما كسرنا كل قاعدة:
+
+| القاعدة | من غيرها |
+|---|---|
+| اقرا في [[onBlur]]، مش مع كل حرف | المؤشر بينط لأول الكلمة بعد كل حرف: كتبنا [[abc]] طلعوا [[cb]] في الأول و [[a]] في الآخر |
+| نص واحد بس جوه، من غير tags | مسحنا [[<i>]] بالكيبورد، ولما React جه يشيلها: [[NotFoundError: Failed to execute 'removeChild' on 'Node']] |
+| [["plaintext-only"]] مش [[true]] | Enter عملت [[<div>]] جوه العنوان، واللزق بيجيب ألوانه معاه |
+
+و [[suppressContentEditableWarning]] بتسكّت التحذير ده بعد ما تلتزم بالتلاتة:
+
+~~~text التحذير
+A component is $__btcontentEditable$__bt and contains $__btchildren$__bt managed by React. It is now your
+responsibility to guarantee that none of those nodes are unexpectedly modified or duplicated.
+This is probably not intentional.
+~~~
+
+لأي حاجة أكبر من عنوان: [[<input>]] أو [[<textarea>]]. ولمحرر فيه Bold وصور: مكتبة، زي Lexical اللي الوثائق مسمّياها.
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| العنصر يتسحب | [[draggable]]، و [[setData]] في [[onDragStart]] |
+| المكان يقبل | [[preventDefault]] في [[onDragOver]] **و** [[onDrop]] |
+| اللي مش بيسحب | [[<select>]] أو زراير تنادي نفس الـ function |
+| كشف ملزوق | [[getData('text/plain')]]، سطور، وبعدها [[\t]] |
+
+---
+
+## للرجوع: السحب والنسخ وكل أنواع الأحداث
+
+كله من تشغيل Chrome 159 مع React 19.3.1، والسحب بماوس حقيقي. اللي من الوثائق بس مكتوب جنبه.
+
+### أحداث السحب بالترتيب
+
+| الحدث | عند مين | بييجي إمتى |
+|---|---|---|
+| [[onDragStart]] | المسحوب | أول ما الماوس يتحرك وهو دايس. املا الشنطة هنا |
+| [[onDrag]] | المسحوب | كل شوية طول السحب. نادرًا ما تحتاجها |
+| [[onDragEnter]] | المكان | دخل فوقه أو فوق حاجة جواه |
+| [[onDragOver]] | المكان | بتتكرر حتى لو الماوس واقف. متعملش فيها شغل تقيل |
+| [[onDragLeave]] | المكان | خرج منه أو من حاجة جواه |
+| [[onDrop]] | المكان | نزل، والمكان كان قابل |
+| [[onDragEnd]] | المسحوب | خلص بأي نتيجة، إلا لو العنصر نفسه اتشال من الصفحة |
+
+### خانات [[e.dataTransfer]]
+
+| الخانة | فيها |
+|---|---|
+| [[setData(type, text)]] و [[getData(type)]] | الكتابة في [[onDragStart]] بس، والقراية في [[onDrop]] بس |
+| [[types]] | الأنواع اللي جوه، متاحة طول الطريق |
+| [[files]] | ملفات من الجهاز (درس «drag and drop و progress» في JavaScript) |
+| [[effectAllowed]] و [[dropEffect]] | نقل ولا نسخ: شكل المؤشر. وفي [[onDragEnd]] لو [[dropEffect]] بـ [["none"]] يبقى منزلش |
+| [[setDragImage(node, x, y)]] | صورة غير صورة العنصر (من الوثائق) |
+
+### [[onCopy]] و [[onCut]] و [[onPaste]]
+
+| الحدث | بييجي إمتى | تعمل فيه إيه |
+|---|---|---|
+| [[onCopy]] | قبل النسخ | [[e.clipboardData.setData('text/plain', …)]] و [[preventDefault]] مع بعض، عشان المنسوخ يبقى اللي انت كاتبه |
+| [[onCut]] | قبل القص | زيها، وعليك تمسح الأصل بنفسك |
+| [[onPaste]] | قبل ما يتلزق | [[getData]]، و [[clipboardData.files]] لصورة منسوخة |
+
+زرار «انسخ» مش محتاجهم: [[navigator.clipboard.writeText]].
+
+### كل أنواع الـ handlers
+
+النوع بيقول الـ [[e]] فيه إيه زيادة. في TypeScript بتكتب [[React.DragEvent<HTMLElement>]] وهكذا.
+
+| النوع | الأحداث | الزيادة |
+|---|---|---|
+| [[MouseEvent]] | [[onClick]] و [[onMouseEnter]] و [[onContextMenu]] | درس «mouse و pointer events» |
+| [[PointerEvent]] | [[onPointerDown]] وأخواتها | نفس الدرس |
+| [[TouchEvent]] | [[onTouchStart]] وأخواتها | [[touches]]، نفس الدرس |
+| [[WheelEvent]] | [[onWheel]] | [[deltaY]] و [[deltaMode]]، نفس الدرس |
+| [[KeyboardEvent]] | [[onKeyDown]] و [[onKeyUp]] | درس «keyboard و focus events» |
+| [[FocusEvent]] | [[onFocus]] و [[onBlur]] | [[relatedTarget]] |
+| [[CompositionEvent]] | [[onCompositionStart]] وأخواتها | [[data]] |
+| [[InputEvent]] | [[onBeforeInput]] | [[data]] |
+| [[DragEvent]] | الجدول اللي فوق | [[dataTransfer]] |
+| [[ClipboardEvent]] | [[onCopy]] و [[onCut]] و [[onPaste]] | [[clipboardData]] |
+| [[AnimationEvent]] | [[onAnimationStart]] و [[onAnimationIteration]] و [[onAnimationEnd]] | [[animationName]] و [[elapsedTime]] بالثواني |
+| [[TransitionEvent]] | [[onTransitionEnd]] | [[propertyName]]. بتيجي مرة لكل خاصية اتحركت |
+| [[UIEvent]] | [[onScroll]] | مفيش. اقرا من [[e.currentTarget.scrollTop]] |
+| [[Event]] | [[onLoad]] و [[onError]] وأحداث الفيديو | مفيش |
+
+### الـ event object بتاع React
+
+| الخانة | فيها |
+|---|---|
+| [[target]] و [[currentTarget]] | مين بدأ، ومين بيسمع (درس «انتشار الـ events») |
+| [[nativeEvent]] | حدث المتصفح نفسه. ساعات نوعه غير: [[onMouseLeave]] جاية من [[mouseout]] |
+| [[preventDefault()]] و [[isDefaultPrevented()]] | امنع، واتمنع ولا لأ |
+| [[stopPropagation()]] و [[isPropagationStopped()]] | وقّف الطلوع، ووقف ولا لأ |
+| [[persist()]] | مبتعملش حاجة على الويب. في كود قديم بس |
+| [[isTrusted]] و [[timeStamp]] و [[type]] | من مستخدم ولا من كود، وإمتى، واسمه |
+
+### الـ [[ref]] callback
+
+[[ref]] بتاخد function كمان: React بتناديها بالعنصر لما يدخل الصفحة، وتنادي الـ cleanup اللي رجّعتها لما يخرج. ولو الـ function جديدة مع كل render، بتتنادى cleanup وبعدها setup في كل render. ومن غير cleanup بتيجي تاني بـ [[null]]. الشرح في درس «DOM refs».`,
+          lines: [
+            R`القايمة هتنقص لما حد ينزل في المنطقة.`,
+            R`المستنيين، بصفحة صغيرة.`,
+            R`التلات أسماء اللي مستنيين.`,
+            R`بتتنادى لما المسحوب ينزل.`,
+            R`من غيرها المتصفح ممكن يفتح المسحوب.`,
+            R`بنفتح الشنطة وناخد الاسم.`,
+            R`نسخة من القايمة من غيره.`,
+            R`قفلة [[handleDrop]].`,
+            R`من هنا الأسماء والمنطقة.`,
+            R`عنصر الصفحة الأساسي.`,
+            R`سطر لكل اسم.`,
+            R`[[draggable]] بتخلّيه يتسحب، والاسم بيدخل الشنطة أول السحب.`,
+            R`قفلة الـ [[map]] بتاعة الأسماء.`,
+            R`[[onDragOver]] بتقول «بقبل»، و [[onDrop]] بتستلم.`,
+            R`قفلة [[<main>]] وكل اللي جواه.`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة الـ component كله.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** ده اللي جه من Excel، صفين. اكتب اللي هيتطبع بالحرف، وبعدها شغّله في الـ Console. فيه كام حاجة غلط في النتيجة؟ (من قسم ٣)
+
+~~~js
+const text = 'سلمى\t4:00\r\nكريم\t4:30\r\n'
+console.log(JSON.stringify(text.split('\n').map(line => line.split('\t'))))
+~~~`,
+              done: R`كتبت الناتج قبل ما تشغّل، ولقيت الغلطتين، وغيّرت الـ [[split]] لحد ما طلعوا صفين نضاف.`,
+              sol: R`~~~text الـ Console
+[["سلمى","4:00\r"],["كريم","4:30\r"],[""]]
+~~~
+
+غلطتين:
+
+- [[\r]] لزقت في الميعاد. على الشاشة مش باينة، بس [["4:00\r" === "4:00"]] بـ [[false]]، فالحجز مش هيلاقي ميعاده.
+- صف تالت فاضي، من السطر الجديد اللي في الآخر.
+
+~~~js
+const rows = text.replace(/\r?\n$/, '').split(/\r?\n/).map(line => line.split('\t'))
+console.log(JSON.stringify(rows))
+~~~
+
+~~~text الـ Console
+[["سلمى","4:00"],["كريم","4:30"]]
+~~~
+
+**الغلطة الشائعة:** تطبع [[rows]] في الصفحة وتشوفها سليمة. الحروف اللي مبتبانش بتظهر في [[JSON.stringify]].` },
+            { lvl: "تطبيق", t: R`**الميعاد المشغول.** اللوحة دي مبتقبلش أي سحب. شغّلها، بس الميعاد اللي فيه حد يرفض. (من قسم ١)`,
+              done: R`سلمى راحت ٥:٠٠. كريم على ميعاد فيه حد: رجع مكانه، والمؤشر قال ممنوع وهو فوقيه. ونص مسحوب من صفحة تانية مبيغيّرش حاجة.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = e.dataTransfer.getData('text/plain')
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`سلمى لـ 5:00: اتنقلت، وكريم مكانه`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const at = i => $$('section')[i], card = n => $$('[draggable=true]').find(p => p.textContent.includes(n)), where = n => $$('section').findIndex(s => s.textContent.includes(n)); const ok = await drag(card('سلمى'), at(2)); return ok && where('سلمى') === 2 && where('كريم') === 1` },
+                  { say: R`كريم على ميعاد سلمى: الميعاد بيرفض من وهو فوقيه`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const at = i => $$('section')[i], card = n => $$('[draggable=true]').find(p => p.textContent.includes(n)), where = n => $$('section').findIndex(s => s.textContent.includes(n)); const ok = await drag(card('كريم'), at(0)); return !ok && await drag(card('سلمى'), at(1)) === false && where('كريم') === 1 && where('سلمى') === 0 && await drag(card('كريم'), at(2)) === true` },
+                  { say: R`الميعاد اللي فضي بيقبل، واللي اتملى بيرفض`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const at = i => $$('section')[i], card = n => $$('[draggable=true]').find(p => p.textContent.includes(n)), where = n => $$('section').findIndex(s => s.textContent.includes(n)); await drag(card('سلمى'), at(2)); const no = await drag(card('كريم'), at(2)); const yes = await drag(card('كريم'), at(0)); return !no && yes && where('كريم') === 0 && where('سلمى') === 2` },
+                  { say: R`نص من برّه: مفيش حجز اتغيّر، ومفيش أخطاء`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const at = i => $$('section')[i], card = n => $$('[draggable=true]').find(p => p.textContent.includes(n)), where = n => $$('section').findIndex(s => s.textContent.includes(n)); await drag(null, at(2), 'أي كلام'); const same = where('سلمى') === 0 && where('كريم') === 1; await drag(card('سلمى'), at(2)); return same && errors().length === 0 && where('سلمى') === 2` },
+                  { say: R`اسم واحد لكل حجز: النقل مش نسخ`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const at = i => $$('section')[i], card = n => $$('[draggable=true]').find(p => p.textContent.includes(n)), where = n => $$('section').findIndex(s => s.textContent.includes(n)); await drag(card('سلمى'), at(2)); return $$('[draggable=true]').length === 2 && where('سلمى') === 2` }
+                ],
+                bad: [
+                  { why: "بيقبل أي ميعاد: اتنين في نفس الساعة", code: R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings.every(b => b.hour !== hour)
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}` },
+                  { why: "الرفض في [[onDrop]] بس: المتصفح لسه بيقول «ينفع»", code: R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings.every(b => b.hour !== hour)
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    if (!isFree(hour)) return
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}` },
+                  { why: "نسي [[Number]]: مفيش id بيطابق", code: R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings.every(b => b.hour !== hour)
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = e.dataTransfer.getData('text/plain')
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={e => isFree(hour) && e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}` },
+                  { why: "حط [[preventDefault]] في [[onDragEnter]] بس", code: R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings.every(b => b.hour !== hour)
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragEnter={e => isFree(hour) && e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}` },
+                  { why: "بيقفل الميعاد الأول بس", code: R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings[0].hour !== hour
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={e => isFree(hour) && e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings.every(b => b.hour !== hour)
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={isFree(hour) ? e => e.preventDefault() : undefined}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = e.dataTransfer.getData('text/plain')
+    setBookings(bookings.map(b => (String(b.id) === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={e => { if (!bookings.some(b => b.hour === hour)) e.preventDefault() }}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: '4:00' },
+    { id: 2, name: 'كريم', hour: '4:30' },
+  ])
+
+  function isFree(hour) {
+    return bookings.every(b => b.hour !== hour)
+  }
+
+  function handleDrop(e, hour) {
+    e.preventDefault()
+    const id = Number(e.dataTransfer.getData('text/plain'))
+    setBookings(bookings.map(b => (b.id === id ? { ...b, hour } : b)))
+  }
+
+  return (
+    <main>
+      {hours.map(hour => (
+        <section
+          key={hour}
+          style={{ border: '2px dashed #0b7a6f', padding: 8 }}
+          onDragOver={e => isFree(hour) && e.preventDefault()}
+          onDrop={e => handleDrop(e, hour)}
+        >
+          {hour}
+          {bookings.filter(b => b.hour === hour).map(b => (
+            <p key={b.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', b.id)}>{b.name}</p>
+          ))}
+        </section>
+      ))}
+    </main>
+  )
+}
+~~~
+
+- القبول والرفض سطر واحد: بتنادي [[preventDefault]] في [[onDragOver]] أو لأ. والمتصفح بيغيّر شكل المؤشر لوحده.
+- نص من برّه: [[Number('أي كلام')]] بـ [[NaN]]، ومفيش [[id]] بيساويه.
+- **الغلطة الشائعة:** ترفض في [[onDrop]] بس. اللي بيسحب شايف «ينفع»، وبيسيب، ومفيش حاجة بتحصل.
+- والسيرفر لازم يراجع برضه: ممكن حد تاني حجز ٥:٠٠ من ثانية.` },
+            { lvl: "تطبيق", t: R`**رتّب من غير ماوس.** الترتيب بالسحب شغال. زوّد في كل صف زرار ▲ اسمه «قدّم كريم» وزرار ▼ اسمه «أخّر كريم». (من قسم ٢)`,
+              done: R`«قدّم كريم»: بقى الأول، والمؤشر لسه على نفس الزرار. ودوسة كمان وهو الأول: مفيش حاجة، والمؤشر مكانه. والسحب لسه شغال.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}`,
+                checks: [
+                  { say: R`«قدّم كريم» و «أخّر سلمى» بينقلوا خطوة`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const names = () => $$('li span').map(s => s.textContent).join(' '), li = i => $$('li')[i], btn = l => $$('button').find(b => b.getAttribute('aria-label') === l), press2 = async l => { const b = btn(l); if (!b) return false; b.focus(); b.click(); await wait(25); return document.activeElement === btn(l) && !btn(l).disabled }; await press2('قدّم كريم'); const a = names() === 'كريم سلمى منى'; await press2('أخّر سلمى'); return a && names() === 'كريم منى سلمى'` },
+                  { say: R`المؤشر فضل على الزرار، حتى لما وصل للأول`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const names = () => $$('li span').map(s => s.textContent).join(' '), li = i => $$('li')[i], btn = l => $$('button').find(b => b.getAttribute('aria-label') === l), press2 = async l => { const b = btn(l); if (!b) return false; b.focus(); b.click(); await wait(25); return document.activeElement === btn(l) && !btn(l).disabled }; const a = await press2('قدّم منى'), n1 = names(), b = await press2('قدّم منى'); return a && b && n1 === 'سلمى منى كريم' && names() === 'منى سلمى كريم'` },
+                  { say: R`دوسة زيادة على الحافة مبتغيّرش الترتيب`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const names = () => $$('li span').map(s => s.textContent).join(' '), li = i => $$('li')[i], btn = l => $$('button').find(b => b.getAttribute('aria-label') === l), press2 = async l => { const b = btn(l); if (!b) return false; b.focus(); b.click(); await wait(25); return document.activeElement === btn(l) && !btn(l).disabled }; await press2('قدّم سلمى'); await press2('أخّر منى'); return $$('button').length === 6 && names() === 'سلمى كريم منى' && errors().length === 0` },
+                  { say: R`السحب لسه شغال، والنص الغريب مبيزوّدش صف`, run: R`const ev = (el, t, bag, o = {}) => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: bag, ...o }); el.dispatchEvent(e); return e }
+const drag = async (from, to, text) => { const bag = new DataTransfer(); if (from) ev(from, 'dragstart', bag); else bag.setData('text/plain', text); await wait(15); ev(to, 'dragenter', bag); await wait(15)
+  const ok = ev(to, 'dragover', bag).defaultPrevented; await wait(10); if (ok) ev(to, 'drop', bag); else ev(to, 'dragleave', bag, { relatedTarget: document.body }); await wait(15); if (from && from.isConnected) ev(from, 'dragend', bag); await wait(20); return ok }
+const names = () => $$('li span').map(s => s.textContent).join(' '), li = i => $$('li')[i], btn = l => $$('button').find(b => b.getAttribute('aria-label') === l), press2 = async l => { const b = btn(l); if (!b) return false; b.focus(); b.click(); await wait(25); return document.activeElement === btn(l) && !btn(l).disabled }; await drag(li(2), li(0)); const a = names() === 'منى سلمى كريم'; await drag(null, li(0), 'أي كلام'); return a && names() === 'منى سلمى كريم' && $$('button').length === 6` }
+                ],
+                bad: [
+                  { why: "[[disabled]] عند الحافة: المؤشر ضاع أول ما وصل", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}` },
+                  { why: "من غير حدود: الأول بينط للآخر", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name)) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} aria-disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}` },
+                  { why: "[[key={i}]]: المؤشر فضل على الصف القديم", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={i}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} aria-disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}` },
+                  { why: "كل الزراير اسمها ▲ و ▼", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}` },
+                  { why: "شال السحب", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} aria-disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    setNames(all => {
+      if (!all.includes(name) || to < 0 || to >= all.length) return all
+      const rest = all.filter(n => n !== name)
+      return [...rest.slice(0, to), name, ...rest.slice(to)]
+    })
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} aria-disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+
+  function move(name, to) {
+    if (!names.includes(name) || to < 0 || to >= names.length) return
+    const next = names.filter(n => n !== name)
+    next.splice(to, 0, name)
+    setNames(next)
+  }
+
+  return (
+    <ol>
+      {names.map((name, i) => (
+        <li
+          key={name}
+          draggable
+          onDragStart={e => e.dataTransfer.setData('text/plain', name)}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), i) }}
+        >
+          <span>{name}</span>{' '}
+          <button aria-label={'قدّم ' + name} aria-disabled={i === 0} onClick={() => move(name, i - 1)}>▲</button>
+          <button aria-label={'أخّر ' + name} aria-disabled={i === names.length - 1} onClick={() => move(name, i + 1)}>▼</button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+~~~
+
+- الزراير والسحب بينادوا نفس [[move]]، فالحدود متكتوبة مرة واحدة.
+- React نقلت الصف نفسه عشان [[key]] ثابتة، ورجّعت المؤشر عليه بعد النقل.
+- **الغلطة الشائعة:** [[disabled]] على الحافة. الزرار اللي إيدك عليه بيموت، والمؤشر بيسيبه: [[document.activeElement]] بقت [[body]]، والأسهم و Enter ملهمش حد يسمعهم. [[aria-disabled]] بتقول «مفيش تاني» وبتسيبه مكانه.` },
+            { lvl: "تطبيق", t: R`**لزق الكشف.** اللزق بيدخّل صفوف فاضية، ومسافات، وصف من غير موبايل، وكلمة عادية بتبقى مريض. خلّيه ينضّف: الناقص يتساب ويتعدّ. (من قسم ٣)`,
+              done: R`صفين سليمين اتزوّدوا على سلمى، بالاسم والموبايل بس. وصف من غير موبايل: «صفوف ناقصة اتسابت: ١». وكلمة عادية اتلزقت في الخانة ومبقتش مريض.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    const rows = text.split('\n').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name, phone }
+    })
+    setPatients([...patients, ...rows])
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`صفين من ويندوز: اتزوّدوا نضاف، والخانة متلزقش فيها`, run: R`const paste = async (t, h) => { const d = new DataTransfer(); d.setData('text/plain', t); if (h) d.setData('text/html', h); const e = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }); $('textarea').dispatchEvent(e); await wait(25); return e.defaultPrevented }, li = () => $$('li').map(l => l.textContent); const p = await paste('كريم\t01000000002\r\nمنى\t01000000003\r\n', '<table></table>'); return p && JSON.stringify(li()) === JSON.stringify(['سلمى: 01000000001', 'كريم: 01000000002', 'منى: 01000000003'])` },
+                  { say: R`صف ناقص: اتساب واتعدّ. والسطر الفاضي مش محسوب`, run: R`const paste = async (t, h) => { const d = new DataTransfer(); d.setData('text/plain', t); if (h) d.setData('text/html', h); const e = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }); $('textarea').dispatchEvent(e); await wait(25); return e.defaultPrevented }, li = () => $$('li').map(l => l.textContent); await paste('كريم\t01000000002\r\nمنى\t\r\n\t01000000009\r\n\r\n'); const s = text('[role=status]') ?? ''; return li().length === 2 && /[2٢]/.test(s)` },
+                  { say: R`المسافات حوالين الكلام بتتشال`, run: R`const paste = async (t, h) => { const d = new DataTransfer(); d.setData('text/plain', t); if (h) d.setData('text/html', h); const e = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }); $('textarea').dispatchEvent(e); await wait(25); return e.defaultPrevented }, li = () => $$('li').map(l => l.textContent); await paste(' كريم \t 01000000002 \n'); return li()[1] === 'كريم: 01000000002'` },
+                  { say: R`كلمة عادية: بتتلزق في الخانة، ومبتبقاش مريض`, run: R`const paste = async (t, h) => { const d = new DataTransfer(); d.setData('text/plain', t); if (h) d.setData('text/html', h); const e = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }); $('textarea').dispatchEvent(e); await wait(25); return e.defaultPrevented }, li = () => $$('li').map(l => l.textContent); const p = await paste('ملحوظة للدكتور'); return !p && li().length === 1 && (await paste('كريم\t0100'), li().length === 2)` },
+                  { say: R`لزقتين ورا بعض: الاتنين موجودين، والعدّاد بتاع الأخيرة`, run: R`const paste = async (t, h) => { const d = new DataTransfer(); d.setData('text/plain', t); if (h) d.setData('text/html', h); const e = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }); $('textarea').dispatchEvent(e); await wait(25); return e.defaultPrevented }, li = () => $$('li').map(l => l.textContent); await paste('كريم\t0100\nخالد\t'); await paste('منى\t0111'); return li().length === 3 && !$('[role=status]')` }
+                ],
+                bad: [
+                  { why: "[[split]] بـ [[\\n]] من غير trim: [[\\r]] في الموبايل", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.split('\n').filter(line => line.trim() !== '').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: phone ?? '' }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients([...patients, ...good])
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "منع كل لزق: الكلمة العادية مبتتلزقش", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    e.preventDefault()
+    if (!text.includes('\t')) return
+    const rows = text.split(/\r?\n/).filter(line => line.trim() !== '').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: (phone ?? '').trim() }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients([...patients, ...good])
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "الناقص دخل القايمة", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.split(/\r?\n/).filter(line => line.trim() !== '').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: (phone ?? '').trim() }
+    })
+    const good = rows
+    setPatients([...patients, ...good])
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "اللي ملزوق مسح القديم", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.split(/\r?\n/).filter(line => line.trim() !== '').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: (phone ?? '').trim() }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients(good)
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "العدّاد بيجمع اللي فات", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.split(/\r?\n/).filter(line => line.trim() !== '').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: (phone ?? '').trim() }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients([...patients, ...good])
+    setSkipped(skipped + rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.split(/\r?\n/).filter(line => line.trim() !== '').map(line => {
+      const [name = '', phone = ''] = line.split('\t').map(cell => cell.trim())
+      return { name, phone }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients([...patients, ...good])
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.trim().split('\n').filter(line => line.trim()).map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: (phone ?? '').trim() }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients([...patients, ...good])
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [patients, setPatients] = useState([{ name: 'سلمى', phone: '01000000001' }])
+  const [skipped, setSkipped] = useState(0)
+
+  function handlePaste(e) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const rows = text.split(/\r?\n/).filter(line => line.trim() !== '').map(line => {
+      const [name, phone] = line.split('\t')
+      return { name: name.trim(), phone: (phone ?? '').trim() }
+    })
+    const good = rows.filter(row => row.name !== '' && row.phone !== '')
+    setPatients([...patients, ...good])
+    setSkipped(rows.length - good.length)
+  }
+
+  return (
+    <main>
+      <textarea aria-label="الصق الكشف" onPaste={handlePaste} />
+      {skipped > 0 && <p role="status">صفوف ناقصة اتسابت: {skipped}</p>}
+      <ul>{patients.map((p, i) => <li key={i}>{p.name}: {p.phone}</li>)}</ul>
+    </main>
+  )
+}
+~~~
+
+- الترتيب مهم: كلمة عادية؟ اخرج **قبل** [[preventDefault]].
+- [[phone ?? '']]: صف من خلية واحدة ملوش خانة تانية، و [[undefined.trim()]] كان هيرمي error.
+- **الغلطة الشائعة:** تسيب الناقص من غير ما تقول. الموظف لزق ٤٠ ودخل ٣٨، ومش عارف.
+- [[key={i}]] سليمة هنا: القايمة بتزيد من الآخر بس.` },
+            { lvl: "تحدي", t: R`**العنوان اللي حروفه بتتعكس.** اكتب حرفين ورا بعض في العنوان وشوف بيروحوا فين. صلّحه، وخلّي Enter تحفظ، و Esc ترجّع القديم، والفاضي ميتحفظش. (من قسم ٤)`,
+              done: R`كتبت كلمة: مكانها. Enter: اتحفظت من غير سطر جديد. Esc: رجع القديم على الشاشة وفي «اتحفظ». ومسحت كله وخرجت: رجع القديم. والتحذير اختفى.`,
+              work: { react: true, h: 130, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  return (
+    <main>
+      <h3 contentEditable onInput={e => setTitle(e.currentTarget.textContent)}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`وانت بتكتب مفيش حفظ، ولما تخرج بيتحفظ`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async k => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('كشف جديد'); const a = saved() === 'كشف متابعة'; await out(); return a && saved() === 'كشف جديد' && h().textContent === 'كشف جديد'` },
+                  { say: R`Enter بتحفظ وبتخرج، ومن غير سطر جديد`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async k => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('استشارة'); const p = await key('Enter'); return p && saved() === 'استشارة' && document.activeElement !== h()` },
+                  { say: R`Esc بترجّع القديم على الشاشة، ومبتحفظش`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async k => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('غلط'); await key('Escape'); await out(); const a = h().textContent === 'كشف متابعة' && saved() === 'كشف متابعة'; await put('تاني'); await out(); return a && saved() === 'تاني'` },
+                  { say: R`الفاضي (أو مسافات) بيرجّع القديم`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async k => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; await put('  '); await out(); const a = h().textContent === 'كشف متابعة' && saved() === 'كشف متابعة'; await put('تاني'); await out(); return a && saved() === 'تاني'` },
+                  { say: R`نص بس، ومن غير تحذير`, run: R`const h = () => $('h3'), saved = () => text('#saved').replace('اتحفظ:', '').trim(), put = async t => { h().focus(); h().textContent = t; h().dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(20) }
+const key = async k => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); h().dispatchEvent(e); await wait(25); return e.defaultPrevented }, out = async () => { h().blur(); await wait(25) }; return h().getAttribute('contenteditable') === 'plaintext-only' && errors().length === 0 && !logs().some(l => l.includes('contentEditable'))` }
+                ],
+                bad: [
+                  { why: "Esc خرجت من غير ما ترجّع النص، فالخروج حفظه", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "الفاضي: ساب الـ state، والشاشة فضلت فاضية", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text !== '') setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "[[setTitle(title)]] عشان يرجّع: نفس القيمة، فـ React معملتش حاجة", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') setTitle(title)
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "Enter من غير [[preventDefault]]: سطر جديد في العنوان", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "لسه بيحفظ مع كل حرف", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onInput={e => setTitle(e.currentTarget.textContent)} onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` },
+                  { why: "[[contentEditable]] من غير [[\"plaintext-only\"]]", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = ''
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') {
+      e.currentTarget.textContent = title
+      return
+    }
+    setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [title, setTitle] = useState('كشف متابعة')
+
+  function handleBlur(e) {
+    const text = e.currentTarget.textContent.trim()
+    if (text === '') e.currentTarget.textContent = title
+    else setTitle(text)
+  }
+
+  function handleKeyDown(e) {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      e.currentTarget.textContent = title
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <main>
+      <h3 contentEditable="plaintext-only" suppressContentEditableWarning onBlur={handleBlur} onKeyDown={handleKeyDown}>{title}</h3>
+      <p id="saved">اتحفظ: {title}</p>
+    </main>
+  )
+}
+~~~
+
+- الكتابة غيّرت الـ DOM، و React مش عارفة. لو الـ state متغيّرش، هي شايفة إن مفيش حاجة تتعمل، فالشاشة بتفضل على اللي اتكتب. عشان كده الرجوع بـ [[textContent]] بإيدك.
+- Esc بترجّع النص **قبل** [[blur()]]، لأن [[blur()]] بتنادي [[handleBlur]] على طول.
+- **الغلطة الشائعة:** [[setTitle(title)]] عشان «ترجّع القديم». نفس القيمة، يعني مفيش render.
+- عنوان في [[<input>]] مكانش هيحتاج ولا سطر من دول.` }
+          ],
+          sol: R`(١) ولا حاجة: الاسم بيرجع مكانه، ومفيش error. (٢) «منى» بتتشال! الكلمة المتظللة بتتسحب هي كمان، ونصها دخل نفس الشنطة. فاللي ينزل عندك مش شرط يكون من صفحتك: دوّر عليه في بياناتك قبل ما تصدّقه.`,
+          ref: [
+            { t: "react.dev: common components, props and handler types", url: "https://react.dev/reference/react-dom/components/common" },
+            { t: "MDN: HTML Drag and Drop API", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API" },
+            { t: "MDN: Element paste event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event" },
+            { t: "MDN: contenteditable", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable" },
+            { t: "W3C: Dragging Movements (WCAG 2.5.7)", url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements" }
+          ]
         }
       ]
     }
