@@ -296,338 +296,547 @@ signup.html?plan=year      الاختيار المتعلّم عليه: year
 عرض 360                     الأربع أعمدة ظاهرين، و scrollWidth = 360
 axe: 0 violations   الـ validator: مفيش رسايل
 ~~~` },
-        { lvl: 'صغير', dir: "clinic-hours", t: R`مواعيد عيادة على الموبايل`, what: R`جدول مواعيد أطبا لـ «عيادة الشفاء» فيه ٧ أعمدة (أيام الأسبوع) جوه wrapper بـ [[overflow-x: auto]] و [[tabindex="0"]] و [[role="region"]]، وأول عمود (اسم الدكتور) [[position: sticky]] على [[inset-inline-start: 0]] عشان يفضل ظاهر وانت بتعمل scroll. من درس «جدول responsive».`, done: R`على 360px الصفحة مفيهاش scroll أفقي ([[document.documentElement.scrollWidth]] = 360) والجدول بس اللي بيتحرك، واسم الدكتور فاضل مكانه وانت بتتحرك، والـ wrapper بياخد focus بـ Tab والأسهم بتحرّكه.`, sol: R`~~~html index.html
+        { lvl: 'صغير', dir: "clinic-hours", site: 1, pic: "clinic-hours", t: R`مواعيد عيادة على الموبايل`, what: R`«عيادات النبض» (اسم متخيل) فيها خمس دكاترة، وكل واحد له أيامه. الجدول ٨ أعمدة، والناس بتفتحه من الموبايل. المصمم سلّمك الشكل في [[css/site.css]] وصور الدكاترة، وساب اللي بيخلي الجدول يشتغل على الموبايل ليك: ملف [[css/table.css]] انت اللي بتكتبه.
+• [[index.html]]: الهيدر، والجدول، وقسم «قبل ما تيجي» بقايمة. وفي الـ [[head]] لينكين CSS: [[site.css]] وبعده [[table.css]].
+• الجدول: عمود لكل يوم بـ [[scope="col"]]، وصف لكل دكتور بـ [[scope="row"]] فيه صورته واسمه وتخصصه في [[small]]. واليوم اللي مش موجود فيه: خلية [[class="off"]] مكتوب فيها «إجازة».
+• الجدول جوه [[<div class="scroll">]] عليه [[tabindex="0"]] و [[role="region"]] و [[aria-labelledby]] بيشاور على الـ [[caption]].
+• [[table.css]]: الصندوق بيعمل scroll بالعرض ([[overflow-x: auto]])، والجدول [[min-width: 820px]]، واسم الدكتور [[position: sticky]] على [[inset-inline-start: 0]].
+من درس «جدول responsive».`, tree: R`clinic-hours/ | فولدر العيادات
+  index.html | المواعيد، انت اللي بتكتبها
+  css/ | ملفات الشكل، وبقوا ملفين
+    site.css | شكل الموقع، من المصمم | متعدّلش فيه: لو بعتلك نسخة أحدث هتحطها مكانه من غير ما تخاف على شغلك
+    table.css | سلوك الجدول، انت اللي بتكتبه | لوحده عشان تعرف إيه بتاعك، وبعد site.css في الـ head عشان لو الاتنين قالوا حاجتين يكسب هو
+  images/ | الصور
+    logo.svg | اللوجو
+    pulse.svg | خط رسم القلب، خلفية الهيدر
+    paper.svg | مربع من ورق رسم القلب، والـ CSS بيكرره
+    salma.svg | د. سلمى
+    karim.svg | د. كريم
+    hala.svg | د. هالة
+    sherif.svg | د. شريف
+    nada.svg | د. ندى`, done: R`على 360 الصفحة مفيهاش scroll أفقي ([[document.documentElement.scrollWidth]] = 360) والجدول بس اللي بيتحرك، واسم الدكتور فاضل مكانه وانت بتتحرك. و Tab بيقف على الصندوق (برواز أزرق) والأسهم بتحرّكه.`, ready: R`فك فولدر [[clinic-hours]]، واعمل جواه [[index.html]]، وجوه [[css]] اعمل ملف فاضي اسمه [[table.css]]. اكتب الـ HTML الأول وافتحه على عرض 360: هتشوف المشكلة بعينك، وبعدين اكتب [[table.css]] وحلّها.
+
+~~~css css/site.css
+/* تصميم عيادات النبض: ورق رسم القلب ورا، وشاشة الجهاز فوق. */
+:root { --ink: #1f2a33; --red: #b3202e; --pink: #fbe4e0; --green: #1f6b45 }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: url("../images/paper.svg"); color: var(--ink); font: 17px/1.7 "Segoe UI", Tahoma, sans-serif }
+h1, h2, p, ul { margin: 0 }
+img { display: block; max-width: 100% }
+a { color: var(--red) }
+:focus-visible { outline: 4px solid #1668c7; outline-offset: 3px }
+
+/* الهيدر: شاشة جهاز رسم القلب */
+header { padding: 14px max(16px, calc(50% - 540px)) 0; background: var(--ink) url("../images/pulse.svg") center bottom 6px / 1200px auto no-repeat; color: #fff }
+header > p { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #4a5863; font-size: 20px; font-weight: 800 }
+header > p a { margin-inline-start: auto; color: #fff; font-size: 16px; font-weight: 400 }
+h1 { padding-top: 20px; font-size: clamp(32px, 5vw, 50px); font-weight: 900; line-height: 1.3 }
+h1 + p { max-width: 54ch; padding-bottom: 176px; color: #d3dbe1; font-size: 18px; font-weight: 400 }
+
+main { width: min(1080px, 100% - 24px); margin: -26px auto 0; padding-bottom: 56px }
+
+/* الجدول */
+table { width: 100%; background: #fff; border-collapse: collapse }
+caption { padding: 16px 18px; background: var(--red); color: #fff; font-size: 19px; font-weight: 800; text-align: start }
+th, td { padding: 12px; border-bottom: 1px solid #ecd6d2; text-align: center }
+thead th { background: var(--pink); font-weight: 800 }
+thead th:first-child { text-align: start }
+tbody th { background: #fff; text-align: start; line-height: 1.4 }
+tbody th img { float: inline-start; width: 46px; margin-inline-end: 12px }
+tbody th small { display: block; color: #5b6771; font-size: 14px; font-weight: 400 }
+tbody td { color: var(--green); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums }
+tbody td.off { background: #faf6f5; color: #6b6461; font-size: 15px; font-weight: 400 }
+
+section { margin-top: 30px; padding: 22px 26px; background: #fff; border-top: 5px solid var(--red) }
+h2 { font-size: 23px; line-height: 1.4 }
+ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 4px 40px; padding: 8px 20px 0 0 }
+li { padding: 3px 0 }
+li::marker { color: var(--red) }
+
+footer { margin-top: auto; padding: 20px max(16px, calc(50% - 540px)); background: var(--ink); color: #d3dbe1 }
+
+@media (max-width: 640px) {
+  header { background-size: 760px auto }
+  h1 + p { padding-bottom: 136px }
+  tbody th img { float: none; width: 40px; margin: 0 0 4px }
+}
+~~~
+
+~~~svg images/hala.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="48" fill="#ffe6b8"/><path d="M14 90c2-22 16-30 34-30s32 8 34 30a48 48 0 0 1-68 0z" fill="#fff"/><path d="M38 60h20l-10 20z" fill="#c77a1b"/><path d="M40 50h16v12l-8 8-8-8z" fill="#c98a5b"/><ellipse cx="48" cy="38" rx="15" ry="18" fill="#c98a5b"/><path d="M48 12c-16 0-20 12-19 26 0 10-1 18-5 24 8 2 12-2 14-6-6-6-6-14-5-22 8 0 16-4 20-10 4 6 8 8 10 10 1 8 1 16-5 22 2 4 6 8 14 6-4-6-5-14-5-24 1-14-3-26-19-26z" fill="#6b3a24"/><path d="M42 39v2M54 39v2" stroke="#2b1c18" stroke-width="3" stroke-linecap="round"/><path d="M42 47q6 5 12 0" stroke="#2b1c18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 62c-6 10-2 18 4 20" stroke="#1f2a33" stroke-width="3" fill="none"/><circle cx="41" cy="83" r="4" fill="#1f2a33"/>
+</svg>
+~~~
+
+~~~svg images/karim.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="48" fill="#cfe6d6"/><path d="M14 90c2-22 16-30 34-30s32 8 34 30a48 48 0 0 1-68 0z" fill="#fff"/><path d="M38 60h20l-10 20z" fill="#2f6b4f"/><path d="M40 50h16v12l-8 8-8-8z" fill="#b97b50"/><ellipse cx="48" cy="38" rx="15" ry="18" fill="#b97b50"/><path d="M32 34c-2-18 8-22 17-22s18 4 15 22c-3-8-6-10-16-10s-13 2-16 10z" fill="#2b1c18"/><path d="M34 44c2 14 8 16 14 16s12-2 14-16c0 8-6 8-14 6-8 2-14 2-14-6z" fill="#2b1c18"/><path d="M42 39v2M54 39v2" stroke="#2b1c18" stroke-width="3" stroke-linecap="round"/><path d="M42 47q6 5 12 0" stroke="#2b1c18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 62c-6 10-2 18 4 20" stroke="#1f2a33" stroke-width="3" fill="none"/><circle cx="41" cy="83" r="4" fill="#1f2a33"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect width="96" height="96" rx="22" fill="#b3202e"/><path d="M12 52h20l8-22 14 42 10-28 5 8h15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+~~~
+
+~~~svg images/nada.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="48" fill="#f6cfe0"/><path d="M14 90c2-22 16-30 34-30s32 8 34 30a48 48 0 0 1-68 0z" fill="#fff"/><path d="M38 60h20l-10 20z" fill="#2f6b4f"/><path d="M40 50h16v12l-8 8-8-8z" fill="#8d5a3a"/><ellipse cx="48" cy="38" rx="15" ry="18" fill="#8d5a3a"/><path d="M48 12c-20 0-26 16-25 32 1 12 6 20 14 24-4-8-7-18-7-28 0-12 7-18 18-18s18 6 18 18c0 10-3 20-7 28 8-4 13-12 14-24 1-16-5-32-25-32z" fill="#2f6b4f"/><path d="M34 62q14 12 28 0l4 10q-18 12-36 0z" fill="#2f6b4f"/><path d="M42 39v2M54 39v2" stroke="#2b1c18" stroke-width="3" stroke-linecap="round"/><path d="M42 47q6 5 12 0" stroke="#2b1c18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 62c-6 10-2 18 4 20" stroke="#1f2a33" stroke-width="3" fill="none"/><circle cx="41" cy="83" r="4" fill="#1f2a33"/>
+</svg>
+~~~
+
+~~~svg images/paper.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
+  <rect width="60" height="60" fill="#fff6f4"/><path d="M12 0v60M24 0v60M36 0v60M48 0v60M0 12h60M0 24h60M0 36h60M0 48h60" stroke="#fbe4e0"/><path d="M0 0v60M0 0h60" stroke="#f5cdc7" stroke-width="2"/>
+</svg>
+~~~
+
+~~~svg images/pulse.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 170" width="1200" height="170">
+  <path d="M-20 96h60l12-14 12 14h16l8 10 14-86 16 122 12-46h18q16-34 34 0h60l12-14 12 14h16l8 10 14-86 16 122 12-46h18q16-34 34 0h60l12-14 12 14h16l8 10 14-86 16 122 12-46h18q16-34 34 0h60l12-14 12 14h16l8 10 14-86 16 122 12-46h18q16-34 34 0h60l12-14 12 14h16l8 10 14-86 16 122 12-46h18q16-34 34 0h60l12-14 12 14h16l8 10 14-86 16 122 12-46h18q16-34 34 0h60" fill="none" stroke="#5be08a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/salma.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="48" fill="#ffd9d2"/><path d="M14 90c2-22 16-30 34-30s32 8 34 30a48 48 0 0 1-68 0z" fill="#fff"/><path d="M38 60h20l-10 20z" fill="#b3202e"/><path d="M40 50h16v12l-8 8-8-8z" fill="#d9a077"/><ellipse cx="48" cy="38" rx="15" ry="18" fill="#d9a077"/><path d="M48 12c-20 0-26 16-25 32 1 12 6 20 14 24-4-8-7-18-7-28 0-12 7-18 18-18s18 6 18 18c0 10-3 20-7 28 8-4 13-12 14-24 1-16-5-32-25-32z" fill="#b3202e"/><path d="M34 62q14 12 28 0l4 10q-18 12-36 0z" fill="#b3202e"/><path d="M42 39v2M54 39v2" stroke="#2b1c18" stroke-width="3" stroke-linecap="round"/><path d="M42 47q6 5 12 0" stroke="#2b1c18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 62c-6 10-2 18 4 20" stroke="#1f2a33" stroke-width="3" fill="none"/><circle cx="41" cy="83" r="4" fill="#1f2a33"/>
+</svg>
+~~~
+
+~~~svg images/sherif.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="48" fill="#d7dde3"/><path d="M14 90c2-22 16-30 34-30s32 8 34 30a48 48 0 0 1-68 0z" fill="#fff"/><path d="M38 60h20l-10 20z" fill="#1f2a33"/><path d="M40 50h16v12l-8 8-8-8z" fill="#e0ac84"/><ellipse cx="48" cy="38" rx="15" ry="18" fill="#e0ac84"/><path d="M31 36c-1-6 0-10 2-13l2 9zM65 36c1-6 0-10-2-13l-2 9z" fill="#9aa4ad"/><path d="M36 36h10v8H36zM50 36h10v8H50zM46 39h4" fill="none" stroke="#1f2a33" stroke-width="2.5"/><path d="M40 47q8-5 16 0-8 4-16 0z" fill="#9aa4ad"/><path d="M42 39v2M54 39v2" stroke="#2b1c18" stroke-width="3" stroke-linecap="round"/><path d="M42 47q6 5 12 0" stroke="#2b1c18" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 62c-6 10-2 18 4 20" stroke="#1f2a33" stroke-width="3" fill="none"/><circle cx="41" cy="83" r="4" fill="#1f2a33"/>
+</svg>
+~~~`, sol: R`~~~live 880 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مواعيد الأطبا: عيادة الشفاء</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 0; padding: 16px; background: #f0f9ff; color: #0c4a6e; }
-  h1 { font-size: 22px; margin: 0 0 12px; }
-  /* only this box scrolls sideways, never the page */
-  .scroll { overflow-x: auto; border-radius: 12px; background: white; }
-  .scroll:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  table { border-collapse: separate; border-spacing: 0; min-width: 760px; }
-  caption { text-align: start; padding: 12px; font-weight: 700; }
-  th, td { padding: 10px 12px; border-block-end: 1px solid #e0f2fe; white-space: nowrap; text-align: center; }
-  thead th { background: #e0f2fe; }
-  /* the doctor's name stays on the start side while the days move under it */
-  tbody th, thead th:first-child { position: sticky; inset-inline-start: 0; background: white; text-align: start; box-shadow: -1px 0 0 #bae6fd inset; }
-  thead th:first-child { background: #e0f2fe; z-index: 1; }
-  .off { color: #94a3b8; }
-</style>
+<title>مواعيد الدكاترة | عيادات النبض</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/table.css">
 </head>
 <body>
+<header>
+  <p><img src="images/logo.svg" alt="" width="44" height="44"> عيادات النبض <a href="tel:+200000000000">احجز بالتليفون</a></p>
+  <h1>مواعيد الدكاترة</h1>
+  <p>خمس تخصصات تحت سقف واحد. شوف يوم الدكتور قبل ما تنزل من البيت.</p>
+</header>
 <main>
-<h1>مواعيد الأطبا</h1>
-<div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
-  <table>
-    <caption id="cap">مواعيد الأسبوع (حرّك الجدول بالعرض)</caption>
-    <thead>
-      <tr><th scope="col">الدكتور</th><th scope="col">السبت</th><th scope="col">الحد</th><th scope="col">الاتنين</th><th scope="col">التلات</th><th scope="col">الأربع</th><th scope="col">الخميس</th><th scope="col">الجمعة</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">د. سلمى فؤاد (قلب)</th><td>٥–٩</td><td class="off">إجازة</td><td>٥–٩</td><td class="off">إجازة</td><td>٥–٩</td><td>١٠–٢</td><td class="off">إجازة</td></tr>
-      <tr><th scope="row">د. كريم ناجي (عظام)</th><td class="off">إجازة</td><td>٤–٨</td><td class="off">إجازة</td><td>٤–٨</td><td class="off">إجازة</td><td>٤–٨</td><td class="off">إجازة</td></tr>
-      <tr><th scope="row">د. هالة سمير (جلدية)</th><td>١٠–٢</td><td>١٠–٢</td><td>١٠–٢</td><td class="off">إجازة</td><td>٦–١٠</td><td class="off">إجازة</td><td class="off">إجازة</td></tr>
-    </tbody>
-  </table>
-</div>
+  <div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
+    <table>
+      <caption id="cap">مواعيد الأسبوع</caption>
+      <thead>
+        <tr>
+          <th scope="col">الدكتور</th>
+          <th scope="col">السبت</th>
+          <th scope="col">الحد</th>
+          <th scope="col">الاتنين</th>
+          <th scope="col">التلات</th>
+          <th scope="col">الأربع</th>
+          <th scope="col">الخميس</th>
+          <th scope="col">الجمعة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><img src="images/salma.svg" alt="" width="46" height="46"> د. سلمى فؤاد <small>قلب</small></th>
+          <td>٥–٩</td>
+          <td class="off">إجازة</td>
+          <td>٥–٩</td>
+          <td class="off">إجازة</td>
+          <td>٥–٩</td>
+          <td>١٠–٢</td>
+          <td class="off">إجازة</td>
+        </tr>
+        <tr>
+          <th scope="row"><img src="images/karim.svg" alt="" width="46" height="46"> د. كريم ناجي <small>عظام</small></th>
+          <td class="off">إجازة</td>
+          <td>٤–٨</td>
+          <td class="off">إجازة</td>
+          <td>٤–٨</td>
+          <td class="off">إجازة</td>
+          <td>٤–٨</td>
+          <td class="off">إجازة</td>
+        </tr>
+        <tr>
+          <th scope="row"><img src="images/hala.svg" alt="" width="46" height="46"> د. هالة سمير <small>جلدية</small></th>
+          <td>١٠–٢</td>
+          <td>١٠–٢</td>
+          <td>١٠–٢</td>
+          <td class="off">إجازة</td>
+          <td>٦–١٠</td>
+          <td class="off">إجازة</td>
+          <td class="off">إجازة</td>
+        </tr>
+        <tr>
+          <th scope="row"><img src="images/sherif.svg" alt="" width="46" height="46"> د. شريف منير <small>باطنة</small></th>
+          <td>٦–١٠</td>
+          <td class="off">إجازة</td>
+          <td>٦–١٠</td>
+          <td>٦–١٠</td>
+          <td class="off">إجازة</td>
+          <td>٦–١٠</td>
+          <td class="off">إجازة</td>
+        </tr>
+        <tr>
+          <th scope="row"><img src="images/nada.svg" alt="" width="46" height="46"> د. ندى جلال <small>أطفال</small></th>
+          <td>٤–٨</td>
+          <td>٤–٨</td>
+          <td class="off">إجازة</td>
+          <td>١٠–٢</td>
+          <td>٤–٨</td>
+          <td>٤–٨</td>
+          <td>٥–٨</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <section aria-labelledby="before">
+    <h2 id="before">قبل ما تيجي</h2>
+    <ul>
+      <li>اوصل قبل ميعادك بعشر دقايق.</li>
+      <li>هات آخر تحاليل وأشعة عندك، حتى لو قديمة.</li>
+      <li>لو مش هتقدر تيجي، كلّمنا قبلها بيوم.</li>
+    </ul>
+  </section>
 </main>
+<footer>
+  <p>عيادات النبض، ١٥ شارع السلام، الدور التالت. الطوارئ مش بالحجز.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 300 300 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مواعيد الأطبا: عيادة الشفاء</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 0; padding: 16px; background: #f0f9ff; color: #0c4a6e; }
-  h1 { font-size: 22px; margin: 0 0 12px; }
-  /* only this box scrolls sideways, never the page */
-  .scroll { overflow-x: auto; border-radius: 12px; background: white; }
-  .scroll:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  table { border-collapse: separate; border-spacing: 0; min-width: 760px; }
-  caption { text-align: start; padding: 12px; font-weight: 700; }
-  th, td { padding: 10px 12px; border-block-end: 1px solid #e0f2fe; white-space: nowrap; text-align: center; }
-  thead th { background: #e0f2fe; }
-  /* the doctor's name stays on the start side while the days move under it */
-  tbody th, thead th:first-child { position: sticky; inset-inline-start: 0; background: white; text-align: start; box-shadow: -1px 0 0 #bae6fd inset; }
-  thead th:first-child { background: #e0f2fe; z-index: 1; }
-  .off { color: #94a3b8; }
-</style>
-</head>
-<body>
-<main>
-<h1>مواعيد الأطبا</h1>
-<div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
-  <table>
-    <caption id="cap">مواعيد الأسبوع (حرّك الجدول بالعرض)</caption>
-    <thead>
-      <tr><th scope="col">الدكتور</th><th scope="col">السبت</th><th scope="col">الحد</th><th scope="col">الاتنين</th><th scope="col">التلات</th><th scope="col">الأربع</th><th scope="col">الخميس</th><th scope="col">الجمعة</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">د. سلمى فؤاد (قلب)</th><td>٥–٩</td><td class="off">إجازة</td><td>٥–٩</td><td class="off">إجازة</td><td>٥–٩</td><td>١٠–٢</td><td class="off">إجازة</td></tr>
-      <tr><th scope="row">د. كريم ناجي (عظام)</th><td class="off">إجازة</td><td>٤–٨</td><td class="off">إجازة</td><td>٤–٨</td><td class="off">إجازة</td><td>٤–٨</td><td class="off">إجازة</td></tr>
-      <tr><th scope="row">د. هالة سمير (جلدية)</th><td>١٠–٢</td><td>١٠–٢</td><td>١٠–٢</td><td class="off">إجازة</td><td>٦–١٠</td><td class="off">إجازة</td><td class="off">إجازة</td></tr>
-    </tbody>
-  </table>
-</div>
-</main>
-</body>
-</html>
+~~~css css/table.css
+/* الصندوق ده بس اللي بيتحرك بالعرض، مش الصفحة */
+.scroll { overflow-x: auto; background: white; }
+.scroll:focus-visible { outline: 4px solid #1668c7; outline-offset: 3px; }
+
+/* كل كلمة على سطر واحد، فالجدول بيبقى أعرض من الموبايل */
+.scroll table { min-width: 820px; border-collapse: separate; border-spacing: 0; }
+.scroll th, .scroll td { white-space: nowrap; }
+
+/* اسم الدكتور بيفضل مكانه، والأيام بتعدّي تحته */
+tbody th, thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  border-inline-end: 2px solid #b3202e;
+}
+thead th:first-child { z-index: 1; }
 ~~~
 
-**هتشوف إيه:** على الكمبيوتر الجدول كله ظاهر. على «موبايل» بتشوف عمود الدكتور وجنبه يومين تلاتة بس، والصندوق الأبيض بيتحرك بالعرض (بالصباع أو بالأسهم) والصفحة نفسها ثابتة. وانت بتحرّكه اسم الدكتور فاضل مكانه والأيام بتعدّي تحته.
+**هتشوف إيه:** خط رسم قلب أخضر على شاشة غامقة، وتحته الجدول على ورق رسم قلب. على الكمبيوتر الأسبوع كله ظاهر. على «موبايل» الدكتور وجنبه السبت والحد وحتة من الاتنين، والحتة المقصوصة دي بتقول للقارئ إن فيه حاجة يسحبها.
 
 **ليه كده:**
-- **[[overflow-x: auto]] على الـ div، مش على الجدول ولا الصفحة:** الجدول نفسه عرضه 760px ([[min-width]])، والصندوق بس اللي بيعمل scroll. الصفحة عرضها 360 زي ما هي.
-- **[[tabindex="0"]]:** من غيره الصندوق مبياخدش focus، واللي معهوش ماوس ولا صباع (كيبورد بس) ميقدرش يحرّكه. و [[role="region"]] و [[aria-labelledby]] بيدّوه اسم، عشان قارئ الشاشة يقول إيه اللي واقف عليه.
-- **[[position: sticky]] و [[inset-inline-start: 0]] على أول عمود:** [[inset-inline-start]] معناها «أول السطر»، يعني اليمين في صفحة عربي والشمال في صفحة إنجليزي. ولازم الخلية يبقى ليها [[background]]، وإلا الأيام اللي بتعدّي تحتها هتبان من وراها.
-- **[[border-collapse: separate]]:** مع [[collapse]] الحدود ممكن تختفي من الخلية اللازقة وانت بتعمل scroll، فبنستخدم [[box-shadow]] كخط فاصل.
-- **[[white-space: nowrap]]:** «د. سلمى فؤاد (قلب)» تفضل سطر واحد.
 
-**فخ اتقاس:** في صفحة [[dir="rtl"]] الـ [[scrollLeft]] بيبدأ من [[0]] ويروح **بالسالب** وانت بتتحرك (اتقاس: [[-120]] بعد ٣ أسهم). لو كتبت JavaScript بيقول «لو [[scrollLeft > 0]] يبقى المستخدم اتحرك»، مش هيشتغل في العربي أبدًا. استخدم [[Math.abs(box.scrollLeft)]].
+- **[[overflow-x: auto]] على الـ [[div]]، مش على الجدول ولا الصفحة:** الجدول عرضه 820، والصندوق بس اللي بيعمل scroll. الصفحة عرضها 360 زي ما هي.
+- **[[tabindex="0"]]:** عشان اللي بالكيبورد يقف على الصندوق ويحرّكه بالأسهم. جرّبت أشيله في Chrome 159 والصندوق فضل بياخد focus، لأن Chrome بقى بيعمل كده لوحده للصندوق اللي بيعمل scroll ومفيهوش حاجة بتاخد focus. مش كل المتصفحات كده، فاكتبها. و [[role="region"]] و [[aria-labelledby]] بيدّوه اسم، عشان قارئ الشاشة يقول واقف على إيه.
+- **[[position: sticky]] و [[inset-inline-start: 0]]:** [[inset-inline-start]] معناها «أول السطر»: يمين في العربي وشمال في الإنجليزي.
+- **[[z-index: 1]] على خانة «الدكتور»:** هي لازقة وجنبها عناوين الأيام، فلازم تبقى فوقهم.
+- **[[border-collapse: separate]]:** مع [[collapse]] الخط الأحمر اللي جنب الاسم اختفى وانت بتسحب (جرّبتها). الحدود المشتركة بتتبع الجدول، مش الخلية اللازقة.
+- **[[white-space: nowrap]]:** «١٠–٢» و «د. سلمى فؤاد» كل واحدة على سطر.
+- **«إجازة» مكتوبة مش خانة فاضية:** الخانة الفاضية ممكن تتفهم «نسينا نكتب».
+- صورة الدكتور [[alt=""]]: اسمه مكتوب جنبها، ولو اتوصفت هيتقري مرتين.
 
-~~~text الناتج (Chrome، موبايل 360)
+**فخ اتقاس:** في صفحة [[dir="rtl"]] الـ [[scrollLeft]] بيبدأ من [[0]] ويروح **بالسالب**: بعد ٣ أسهم بقى [[-120]]. لو كتبت JavaScript بيقول «لو [[scrollLeft > 0]] يبقى المستخدم اتحرك»، مش هيشتغل في العربي أبدًا. استخدم [[Math.abs(box.scrollLeft)]].
+
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| الصفحة كلها بتتحرك بالعرض، والهيدر مقصوص ([[scrollWidth]] = 832 على شاشة 360) | الجدول عليه [[min-width]] ومفيش [[overflow-x: auto]] على الصندوق | [[overflow-x: auto]] على [[.scroll]] |
+| المواعيد باينة من ورا اسم الدكتور وراكبة عليه | الخلية اللازقة من غير لون. هنا [[site.css]] حاطط [[background: #fff]]. جرّبت أشيله | [[background]] على كل خلية لازقة |
+| اسم الدكتور بيتحرك مع الأيام | [[left: 0]] بدل [[inset-inline-start: 0]]: الاسم في العربي على اليمين، فـ [[left]] مش ناحيته | [[inset-inline-start: 0]] |
+
+~~~text الناتج (Chrome 159، موبايل 360)
 الصفحة                scrollWidth = 360 من 360 (مفيش scroll أفقي)
-الصندوق               scrollWidth = 760 جوه 328
+الصندوق               scrollWidth = 820 جوه 336
 Tab                   الـ focus على .scroll
 ٣ ضغطات سهم شمال      scrollLeft = -120
-اسم الدكتور           حافته فضلت عند 344 قبل وبعد
-أول يوم (السبت)        حافته اتحركت من 145 لـ 265 (دخل تحت عمود الاسم)
-axe: 0 violations   الـ validator: مفيش رسايل
+اسم الدكتور           حافته عند 348 قبل وبعد
+السبت                 حافته اتحركت من 193 لـ 313 (دخل تحت عمود الاسم)
+على 1200              الجدول 1080 جوه 1080، الأسبوع كله ظاهر
+axe: 0 violations     الـ validator: مفيش رسايل
 ~~~` },
-        { lvl: 'صغير', dir: "progress-report", t: R`تقرير تقدّم مشروع: كروت أرقام وجدول بأشرطة`, what: R`صفحة واحدة غامقة بـ HTML و CSS بس (من غير JavaScript) لتقرير أسبوعي عن تطبيق متخيل اسمه «رسمة»: فوق ٤ كروت أرقام كبيرة ([[<ul>]]، و grid بـ [[auto-fit]] و [[minmax(min(160px, 100%), 1fr)]])، وتحت جدول الأجزاء: اسم الجزء [[<th scope="row">]]، وشريط تقدّم عرضه جاي من رقم مكتوب في الـ HTML نفسه ([[style="--p: 85"]] و [[width: calc(var(--p) * 1%)]])، والرقم جنبه مكتوب كلام، وعمود اختبارات بـ [[tabular-nums]]، وشارة حالة ملوّنة. نمط تقارير التقدّم اللي أي فريق بيبعتها كل أسبوع. من دروس «table» و «جدول responsive».`, done: R`تغيير [[--p]] في سطر واحد في الـ HTML بيغيّر طول الشريط بس (من غير ما تلمس الـ CSS)، والشرايط بتطلع 100% و 85% و 70% و 40% و 0% من عرض مكانها، والكروت ٤ جنب بعض على 800 وواحد في السطر على 360 من غير scroll أفقي، و axe صفر violations (التباين كمان على الخلفية الغامقة).`, sol: R`~~~html index.html
+        { lvl: 'صغير', dir: "progress-report", site: 1, pic: "progress-report", t: R`تقرير تقدّم مشروع: كروت أرقام وجدول بأشرطة`, what: R`«رسمة» (اسم متخيل) برنامج رسوم متحركة لسه بيتبني، والفريق بيبعت كل أسبوع تقرير من صفحة واحدة: وصلنا لفين؟ نمط أي فريق هيطلبه منك. HTML و CSS بس، من غير JavaScript. المصمم سلّمك الألوان والكادرات في [[css/site.css]]، والشغل اللي الدرس عليه في ملف [[css/report.css]] بتكتبه انت:
+• [[index.html]]: الهيدر بصورة البرنامج، و ٤ كروت أرقام في [[<ul class="kpis">]]، والجدول، و «الأسبوع الجاي» في [[ol]].
+• الكروت grid بـ [[auto-fit]] و [[minmax(min(150px, 100%), 1fr)]].
+• الجدول: اسم الجزء [[<th scope="row">]]، وشريط تقدّم، والاختبارات [[class="num"]]، وشارة حالة [[class="badge done"]] أو [[doing]] أو [[todo]].
+• الشريط عرضه جاي من رقم مكتوب في الـ HTML نفسه: [[style="--p: 85"]] و [[width: calc(var(--p) * 1%)]]، والرقم مكتوب جنبه كلام.
+من دروس «table» و «جدول responsive».`, tree: R`progress-report/ | فولدر التقرير
+  index.html | التقرير، انت اللي بتكتبه | الأرقام كلها هنا: تقرير الأسبوع الجاي نسخة منه بأرقام جديدة
+  css/ | ملفات الشكل
+    site.css | ألوان البرنامج وكادرات الفيلم، من المصمم
+    report.css | الكروت والشرايط، انت اللي بتكتبه | مفيهوش ولا رقم من التقرير، فمش هيتلمس الأسبوع الجاي
+  images/ | الرسومات
+    logo.svg | لوجو رسمة
+    studio.svg | شاشة البرنامج: كورة بتنط والتايم لاين تحتها`, done: R`تغيير [[--p]] في سطر واحد في الـ HTML بيغيّر طول الشريط ده بس (من غير ما تلمس الـ CSS). والشرايط 100% و 85% و 70% و 40% و 0% من عرض مكانها. والكروت ٤ جنب بعض على 800، واتنين في السطر على 360 من غير scroll أفقي. و axe صفر violations (التباين كمان على الخلفية الغامقة).`, ready: R`فك فولدر [[progress-report]]، واعمل جواه [[index.html]]، وجوه [[css]] ملف [[report.css]]. في الـ [[head]] لينكين: [[css/site.css]] وبعده [[css/report.css]].
+
+~~~css css/site.css
+/* تصميم تقرير «رسمة»: ألوان برنامج رسوم متحركة، والكروت كادرات فيلم */
+:root { --bg: #1c1e24; --panel: #2a2d35; --edge: #3f4450; --text: #f0ede6; --soft: #b9beca; --lime: #d4f55c; --sky: #58c4ff; --coral: #ff7a5c }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--bg); color: var(--text); font: 17px/1.7 "Segoe UI", Tahoma, sans-serif }
+h1, h2, p, ul, ol { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--sky) }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px }
+
+/* الهيدر: الكلام في ناحية وشاشة البرنامج في الناحية التانية */
+header { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 12px 56px; width: min(1080px, 100% - 32px); margin: 0 auto; padding: 44px 0 40px }
+header > * { grid-column: 1 }
+header > p:first-child { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; align-self: end }
+h1 { font-size: clamp(36px, 5.4vw, 62px); font-weight: 900; line-height: 1.2 }
+header > p:last-of-type { align-self: start; color: var(--soft); font-size: 18px }
+header > img { grid-column: 2; grid-row: 1 / 4 }
+
+main { width: min(1080px, 100% - 32px); margin: 0 auto; padding-bottom: 64px }
+
+/* الكروت: كادرات فيلم بخرومه */
+.kpis { padding: 0; list-style: none }
+.kpis li { padding: 30px 18px 26px; background: radial-gradient(circle, var(--bg) 0 4.5px, transparent 5px) 0 5px / 22px 14px repeat-x, radial-gradient(circle, var(--bg) 0 4.5px, transparent 5px) 0 calc(100% - 5px) / 22px 14px repeat-x, var(--panel) }
+.kpis b { display: block; color: var(--lime); font-size: 42px; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums }
+.kpis li:nth-child(2) b { color: var(--sky) }
+.kpis li:nth-child(3) b { color: #ffd166 }
+.kpis li:nth-child(4) b { color: #ff9c85 }
+.kpis span { color: var(--soft) }
+
+/* الجدول: تايم لاين، وكل صف طبقة */
+table { width: 100%; margin-top: 44px; border-collapse: collapse; background: var(--panel) }
+caption { padding-bottom: 12px; font-size: 25px; font-weight: 900; text-align: start }
+th, td { padding: 13px 16px; border-bottom: 2px solid var(--bg); text-align: start }
+thead th { background: var(--edge); color: var(--text); font-size: 15px; font-weight: 600 }
+tbody th { font-weight: 700 }
+thead th:nth-child(2) { width: 44% }
+.num { text-align: end; font-variant-numeric: tabular-nums }
+.meter { display: flex; align-items: center; gap: 14px }
+.meter span { min-width: 3.2em; font-weight: 700; font-variant-numeric: tabular-nums }
+.meter i { flex: 1; height: 22px; border-radius: 5px; background: repeating-linear-gradient(to left, transparent 0 calc(10% - 1px), #59606f calc(10% - 1px) 10%) var(--bg); color: var(--sky) }
+tr:has(.done) i { color: var(--lime) }
+.badge { display: inline-block; padding: 2px 12px; border-radius: 5px; font-size: 15px; font-weight: 800; white-space: nowrap }
+.done { background: var(--lime); color: #1c1e24 }
+.doing { background: var(--sky); color: #0d2230 }
+.todo { box-shadow: inset 0 0 0 2px #8f96a6; color: var(--text) }
+
+section { margin-top: 48px; padding-inline-start: 22px; border-inline-start: 6px solid var(--coral) }
+h2 { font-size: 25px; font-weight: 900; line-height: 1.4 }
+ol { padding: 6px 22px 0 0 }
+li::marker { color: var(--coral); font-weight: 800 }
+
+footer { margin-top: auto; padding: 18px max(16px, calc(50% - 540px)); background: var(--panel); color: var(--soft) }
+
+@media (max-width: 720px) {
+  header { grid-template-columns: 1fr; padding: 24px 0 }
+  header > img { grid-column: 1; grid-row: auto }
+  th, td { padding: 11px 8px; font-size: 15px }
+  thead th { font-size: 14px }
+  thead th:nth-child(2) { width: auto }
+  .kpis li { padding-inline: 12px }
+  .meter { flex-direction: column-reverse; align-items: stretch; gap: 3px }
+  .meter i { flex: none; height: 14px }
+  .badge { padding-inline: 8px; font-size: 14px }
+}
+@media (max-width: 340px) { main { width: calc(100% - 20px) } th, td { padding-inline: 6px } thead th { font-size: 13px } }
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect width="96" height="96" rx="20" fill="#d4f55c"/><path d="M22 74l6-22 34-34 16 16-34 34z" fill="#1c1e24"/><path d="M28 52l16 16M56 24l16 16" stroke="#d4f55c" stroke-width="4"/><circle cx="74" cy="74" r="8" fill="#ff7a5c"/>
+</svg>
+~~~
+
+~~~svg images/studio.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <rect width="640" height="400" rx="16" fill="#2a2d35"/><path d="M0 16A16 16 0 0 1 16 0h608a16 16 0 0 1 16 16v26H0z" fill="#383c47"/><g fill="#ff7a5c"><circle cx="24" cy="21" r="6"/></g><circle cx="44" cy="21" r="6" fill="#ffd166"/><circle cx="64" cy="21" r="6" fill="#d4f55c"/>
+  <rect x="70" y="54" width="556" height="214" fill="#f4f1ea"/><path d="M70 268V240h556v28z" fill="#e0dbcf"/><path d="M566 236Q386-90 206 236" fill="none" stroke="#9a9486" stroke-width="3" stroke-dasharray="4 9"/><g transform="translate(566 236) scale(1 1)" opacity="0.14"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><g transform="translate(506 150) scale(1 1)" opacity="0.23"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><g transform="translate(446 96) scale(1 1)" opacity="0.32"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><g transform="translate(386 82) scale(1 1)" opacity="0.41000000000000003"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><g transform="translate(326 104) scale(1 1)" opacity="0.5"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><g transform="translate(266 166) scale(1 1)" opacity="0.59"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><g transform="translate(206 218) scale(1.22 0.74)" opacity="1"><circle r="34" fill="#ff7a5c"/><circle cx="-11" cy="-12" r="8" fill="#ffc0b0"/></g><ellipse cx="206" cy="250" rx="50" ry="7" fill="#b8b1a1"/>
+  <g transform="translate(14 60)"><rect width="42" height="200" rx="8" fill="#383c47"/><rect x="5" y="6" width="32" height="32" rx="6" fill="#58c4ff"/><g stroke="#aeb4c2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 30l4-11 9-6 4 5-7 8zM12 68l18-12M12 58l8 14" transform="translate(0 -1)"/><circle cx="21" cy="104" r="9"/><path d="M12 146h18v-16H12zM13 180q8-20 16 0"/></g><path d="M14 29l4-10 9-5 3 5-7 7z" fill="#1c1e24"/></g>
+  <g transform="translate(14 280)"><rect width="612" height="106" rx="8" fill="#1c1e24"/><g fill="#6b7182"><path d="M16 0h2v12h-2z"/><path d="M36 0h2v6h-2z"/><path d="M56 0h2v6h-2z"/><path d="M76 0h2v6h-2z"/><path d="M96 0h2v6h-2z"/><path d="M116 0h2v12h-2z"/><path d="M136 0h2v6h-2z"/><path d="M156 0h2v6h-2z"/><path d="M176 0h2v6h-2z"/><path d="M196 0h2v6h-2z"/><path d="M216 0h2v12h-2z"/><path d="M236 0h2v6h-2z"/><path d="M256 0h2v6h-2z"/><path d="M276 0h2v6h-2z"/><path d="M296 0h2v6h-2z"/><path d="M316 0h2v12h-2z"/><path d="M336 0h2v6h-2z"/><path d="M356 0h2v6h-2z"/><path d="M376 0h2v6h-2z"/><path d="M396 0h2v6h-2z"/><path d="M416 0h2v12h-2z"/><path d="M436 0h2v6h-2z"/><path d="M456 0h2v6h-2z"/><path d="M476 0h2v6h-2z"/><path d="M496 0h2v6h-2z"/><path d="M516 0h2v12h-2z"/><path d="M536 0h2v6h-2z"/><path d="M556 0h2v6h-2z"/><path d="M576 0h2v6h-2z"/><path d="M596 0h2v6h-2z"/></g><rect x="60" y="20" width="430" height="20" rx="5" fill="#ff7a5c"/><rect x="180" y="47" width="380" height="20" rx="5" fill="#58c4ff"/><rect x="30" y="74" width="250" height="20" rx="5" fill="#d4f55c"/><g fill="#1c1e24"><path d="M100 24l6 6-6 6-6-6zM220 24l6 6-6 6-6-6zM400 24l6 6-6 6-6-6zM240 51l6 6-6 6-6-6zM460 51l6 6-6 6-6-6zM90 78l6 6-6 6-6-6z"/></g><path d="M330 0v106" stroke="#fff" stroke-width="3"/><path d="M320 0h20l-10 14z" fill="#fff"/></g>
+</svg>
+~~~`, sol: R`~~~live 880 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تقرير تقدّم: تطبيق «رسمة»</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 820px; margin-inline: auto; }
-  h1 { margin: 0 0 4px; font-size: 24px; }
-  .sub { margin: 0 0 16px; color: #94a3b8; }
-
-  /* the KPI cards: as many as fit, never narrower than 160px */
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; }
-  .kpis li { padding: 14px; border-radius: 14px; background: #1e293b; }
-  .kpis b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; color: white; }
-  .kpis span { color: #94a3b8; font-size: 14px; }
-
-  table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 14px; overflow: hidden; }
-  caption { text-align: start; font-weight: 700; padding-block-end: 8px; }
-  th, td { padding: 10px 12px; text-align: start; border-block-end: 1px solid #334155; }
-  thead th { color: #94a3b8; font-weight: 600; font-size: 13px; }
-  .num { text-align: end; font-variant-numeric: tabular-nums; }
-
-  /* the bar's width comes from the number in the HTML: style="--p: 72" */
-  .meter { display: flex; align-items: center; gap: 8px; }
-  .meter i { flex: 1; height: 8px; border-radius: 99px; background: #334155; overflow: hidden; }
-  .meter i::before { content: ""; display: block; height: 100%; width: calc(var(--p) * 1%); background: #38bdf8; border-radius: inherit; }
-
-  .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; }
-  .done { background: #14532d; color: #bbf7d0; }
-  .doing { background: #713f12; color: #fde68a; }
-  .todo { background: #334155; color: #e2e8f0; }
-</style>
+<title>تقرير الأسبوع ٤٧ | رسمة</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/report.css">
 </head>
 <body>
+<header>
+  <p><img src="images/logo.svg" alt="" width="46" height="46"> رسمة</p>
+  <h1>وصلنا لفين الأسبوع ده؟</h1>
+  <p>الأسبوع ٤٧: التايم لاين خلص، والصوت لسه مبدأش.</p>
+  <img src="images/studio.svg" alt="شاشة برنامج رسمة: كورة بتنط، وتحتها التايم لاين" width="640" height="400">
+</header>
 <main>
-  <h1>تقرير تقدّم: تطبيق «رسمة»</h1>
-  <p class="sub">الأسبوع ٤٧ · مقارنة بالأداة المرجعية</p>
-
   <ul class="kpis">
-    <li><b>٧٢٪</b><span>الميزات اللي خلصت</span></li>
-    <li><b>٤٧٨/٤٨٠</b><span>فريم مطابق للمرجع</span></li>
-    <li><b>١٢</b><span>باج اتقفل الأسبوع ده</span></li>
-    <li><b>٣</b><span>مفتوح لسه</span></li>
+    <li><b>٧٢٪</b> <span>من الميزات خلصت</span></li>
+    <li><b>٤٧٨</b> <span>فريم من ٤٨٠ زي المرجع</span></li>
+    <li><b>١٢</b> <span>باج اتقفل الأسبوع ده</span></li>
+    <li><b>٣</b> <span>لسه مفتوحين</span></li>
   </ul>
-
   <table>
-    <caption>الأجزاء</caption>
-    <thead><tr><th scope="col">الجزء</th><th scope="col">التقدّم</th><th scope="col" class="num">الاختبارات</th><th scope="col">الحالة</th></tr></thead>
+    <caption>أجزاء البرنامج</caption>
+    <thead>
+      <tr>
+        <th scope="col">الجزء</th>
+        <th scope="col">التقدّم</th>
+        <th scope="col" class="num">الاختبارات</th>
+        <th scope="col">الحالة</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><th scope="row">التايم لاين</th><td><div class="meter"><i style="--p: 100" aria-hidden="true"></i><span>١٠٠٪</span></div></td><td class="num">٤٢</td><td><span class="badge done">خلص</span></td></tr>
-      <tr><th scope="row">أدوات الرسم</th><td><div class="meter"><i style="--p: 85" aria-hidden="true"></i><span>٨٥٪</span></div></td><td class="num">٣١</td><td><span class="badge doing">شغالين</span></td></tr>
-      <tr><th scope="row">الطبقات</th><td><div class="meter"><i style="--p: 70" aria-hidden="true"></i><span>٧٠٪</span></div></td><td class="num">١٨</td><td><span class="badge doing">شغالين</span></td></tr>
-      <tr><th scope="row">التصدير</th><td><div class="meter"><i style="--p: 40" aria-hidden="true"></i><span>٤٠٪</span></div></td><td class="num">٦</td><td><span class="badge doing">شغالين</span></td></tr>
-      <tr><th scope="row">الصوت</th><td><div class="meter"><i style="--p: 0" aria-hidden="true"></i><span>٠٪</span></div></td><td class="num">٠</td><td><span class="badge todo">لسه</span></td></tr>
+      <tr>
+        <th scope="row">التايم لاين</th>
+        <td><div class="meter"><i style="--p: 100" aria-hidden="true"></i><span>١٠٠٪</span></div></td>
+        <td class="num">٤٢</td>
+        <td><span class="badge done">خلص</span></td>
+      </tr>
+      <tr>
+        <th scope="row">أدوات الرسم</th>
+        <td><div class="meter"><i style="--p: 85" aria-hidden="true"></i><span>٨٥٪</span></div></td>
+        <td class="num">٣١</td>
+        <td><span class="badge doing">شغالين</span></td>
+      </tr>
+      <tr>
+        <th scope="row">الطبقات</th>
+        <td><div class="meter"><i style="--p: 70" aria-hidden="true"></i><span>٧٠٪</span></div></td>
+        <td class="num">١٨</td>
+        <td><span class="badge doing">شغالين</span></td>
+      </tr>
+      <tr>
+        <th scope="row">التصدير</th>
+        <td><div class="meter"><i style="--p: 40" aria-hidden="true"></i><span>٤٠٪</span></div></td>
+        <td class="num">٦</td>
+        <td><span class="badge doing">شغالين</span></td>
+      </tr>
+      <tr>
+        <th scope="row">الصوت</th>
+        <td><div class="meter"><i style="--p: 0" aria-hidden="true"></i><span>٠٪</span></div></td>
+        <td class="num">٠</td>
+        <td><span class="badge todo">لسه</span></td>
+      </tr>
     </tbody>
   </table>
+  <section aria-labelledby="next">
+    <h2 id="next">الأسبوع الجاي</h2>
+    <ol>
+      <li>التصدير MP4 يوصل لـ ٧٠٪.</li>
+      <li>أول تجربة لتسجيل الصوت جنب التايم لاين.</li>
+      <li>نقفل التلات باجات المفتوحين.</li>
+    </ol>
+  </section>
 </main>
+<footer>
+  <p>كتبته منى سامي يوم <time datetime="2026-11-19">١٩ نوفمبر ٢٠٢٦</time>. المرجع: النسخة ٣ من البرنامج.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 560 900 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تقرير تقدّم: تطبيق «رسمة»</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 820px; margin-inline: auto; }
-  h1 { margin: 0 0 4px; font-size: 24px; }
-  .sub { margin: 0 0 16px; color: #94a3b8; }
+~~~css css/report.css
+/* الكروت: كل ما الشاشة تكفّي زوّد كارت في السطر، ومفيش كارت أضيق من 150px */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+}
 
-  /* the KPI cards: as many as fit, never narrower than 160px */
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; }
-  .kpis li { padding: 14px; border-radius: 14px; background: #1e293b; }
-  .kpis b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; color: white; }
-  .kpis span { color: #94a3b8; font-size: 14px; }
-
-  table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 14px; overflow: hidden; }
-  caption { text-align: start; font-weight: 700; padding-block-end: 8px; }
-  th, td { padding: 10px 12px; text-align: start; border-block-end: 1px solid #334155; }
-  thead th { color: #94a3b8; font-weight: 600; font-size: 13px; }
-  .num { text-align: end; font-variant-numeric: tabular-nums; }
-
-  /* the bar's width comes from the number in the HTML: style="--p: 72" */
-  .meter { display: flex; align-items: center; gap: 8px; }
-  .meter i { flex: 1; height: 8px; border-radius: 99px; background: #334155; overflow: hidden; }
-  .meter i::before { content: ""; display: block; height: 100%; width: calc(var(--p) * 1%); background: #38bdf8; border-radius: inherit; }
-
-  .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; }
-  .done { background: #14532d; color: #bbf7d0; }
-  .doing { background: #713f12; color: #fde68a; }
-  .todo { background: #334155; color: #e2e8f0; }
-</style>
-</head>
-<body>
-<main>
-  <h1>تقرير تقدّم: تطبيق «رسمة»</h1>
-  <p class="sub">الأسبوع ٤٧ · مقارنة بالأداة المرجعية</p>
-
-  <ul class="kpis">
-    <li><b>٧٢٪</b><span>الميزات اللي خلصت</span></li>
-    <li><b>٤٧٨/٤٨٠</b><span>فريم مطابق للمرجع</span></li>
-    <li><b>١٢</b><span>باج اتقفل الأسبوع ده</span></li>
-    <li><b>٣</b><span>مفتوح لسه</span></li>
-  </ul>
-
-  <table>
-    <caption>الأجزاء</caption>
-    <thead><tr><th scope="col">الجزء</th><th scope="col">التقدّم</th><th scope="col" class="num">الاختبارات</th><th scope="col">الحالة</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">التايم لاين</th><td><div class="meter"><i style="--p: 100" aria-hidden="true"></i><span>١٠٠٪</span></div></td><td class="num">٤٢</td><td><span class="badge done">خلص</span></td></tr>
-      <tr><th scope="row">أدوات الرسم</th><td><div class="meter"><i style="--p: 85" aria-hidden="true"></i><span>٨٥٪</span></div></td><td class="num">٣١</td><td><span class="badge doing">شغالين</span></td></tr>
-      <tr><th scope="row">الطبقات</th><td><div class="meter"><i style="--p: 70" aria-hidden="true"></i><span>٧٠٪</span></div></td><td class="num">١٨</td><td><span class="badge doing">شغالين</span></td></tr>
-      <tr><th scope="row">التصدير</th><td><div class="meter"><i style="--p: 40" aria-hidden="true"></i><span>٤٠٪</span></div></td><td class="num">٦</td><td><span class="badge doing">شغالين</span></td></tr>
-      <tr><th scope="row">الصوت</th><td><div class="meter"><i style="--p: 0" aria-hidden="true"></i><span>٠٪</span></div></td><td class="num">٠</td><td><span class="badge todo">لسه</span></td></tr>
-    </tbody>
-  </table>
-</main>
-</body>
-</html>
+/* الشريط: عرضه من الرقم المكتوب في الـ HTML، يعني style="--p: 85" */
+.meter i::before {
+  content: "";
+  display: block;
+  width: calc(var(--p) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
 ~~~
 
-**هتشوف إيه:** خلفية كحلي غامق جدًا، وعنوان أبيض، وتحته ٤ كروت أغمق شوية كل واحد فيه رقم كبير أبيض وكلمة رمادي تحته. وبعدهم جدول كل صف فيه اسم الجزء، وشريط رمادي جواه لون لبني على قد النسبة، والرقم جنبه، وشارة: أخضر «خلص»، وبني «شغالين»، ورمادي «لسه».
+**هتشوف إيه:** شاشة برنامج رسوم متحركة فيها كورة بتنط، وتحتها ٤ كادرات فيلم كل واحد فيه رقم كبير. وبعدهم الجدول: كل صف طبقة في التايم لاين، والشريط واقف عند نسبته على مسطرة من ١٠ خانات، ولونه أخضر فاقع لو الجزء خلص.
 
 **ليه كده:**
+
 - **الشريط من متغيّر:** [[style="--p: 85"]] على العنصر، والـ CSS بيقول [[width: calc(var(--p) * 1%)]]. الرقم في مكان واحد، ولما التقرير يتعمل من بيانات (في كورس JavaScript) السكربت هيغيّر [[--p]] بس.
+- **[[background: currentColor]]:** لون الشريط هو لون الكلام في العنصر. المصمم مدّي [[.meter i]] لون لبني، ومدّيه أخضر في الصف اللي فيه [[.done]]. فالشريط بيتلوّن لوحده من غير كلاس زيادة.
 - **الشريط [[aria-hidden="true"]] والرقم مكتوب جنبه:** الشريط شكل بس، والرقم هو المعلومة. كده قارئ الشاشة بيقرا «٨٥٪» مرة واحدة. (البديل [[<progress>]] أو [[<meter>]]، بس تلوينهم في كل المتصفحات أصعب بكتير.)
-- **الكروت [[<ul>]]:** ٤ حاجات من نفس النوع، فهي لستة. وقارئ الشاشة بيقول «list, 4 items».
-- **[[minmax(min(160px, 100%), 1fr)]]:** الكارت ميصغرش عن 160px، و [[min(..., 100%)]] بتمنعه يطلع برّه الشاشة لو هي أضيق من 160.
-- **الألوان على خلفية غامقة:** الكلام الرمادي [[#94a3b8]] على [[#1e293b]]، والشارات كلامها فاتح على خلفية غامقة من نفس اللون. axe بيقيس التباين فعلًا، وطلع صفر مشاكل.
+- **الكروت [[<ul>]]:** ٤ حاجات من نفس النوع، فهي قايمة. قارئ الشاشة بيقول إنها قايمة من ٤.
+- **[[minmax(min(150px, 100%), 1fr)]]:** الكارت ميصغرش عن 150px، و [[min(..., 100%)]] بتمنعه يطلع برّه الشاشة لو هي أضيق منه.
+- **الشارة كلام مع اللون:** «خلص» و «شغالين» و «لسه» مكتوبين، فاللي مبيفرّقش بين الأخضر والأزرق فاهم برضه.
 
-~~~text الناتج (Chrome)
-عرض الشرايط من مكانها     100% 85% 70% 40% 0%
-الكروت على 800            4 أعمدة كل واحد 182.2px
-الكروت على 360            عمود واحد، و overflow = 0
-axe: 0 violations   الـ validator: مفيش رسايل
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| كل الشرايط مليانة للآخر | [[width: var(--p)%]]: الـ CSS مبيلزقش رقم في علامة %، فالسطر كله اتجاهل والعرض فضل كامل | [[calc(var(--p) * 1%)]] |
+| شريط واحد بس مليان، والباقي مظبوط | الرقم مكتوب [[--p: 85%]] في الـ HTML، و [[85% * 1%]] مش حسبة مسموحة | الرقم لوحده: [[--p: 85]] |
+| الكروت طالعة برّه الشاشة على الموبايل | [[minmax(340px, 1fr)]] من غير [[min(..., 100%)]]: على شاشة 300 الكارت فضل 340 والصفحة بقت 356 | [[minmax(min(340px, 100%), 1fr)]] |
+
+~~~text الناتج (Chrome 159)
+عرض الشرايط من مكانها     100% 85% 70% 40% 0%      (على 360 و 800 و 1200)
+--p: 85 بقت --p: 60       شريط «أدوات الرسم» بس بقى 60%
+الكروت على 800            ٤ أعمدة كل واحد 184.5px
+الكروت على 360            عمودين كل واحد 159px، و scrollWidth = 360
+axe: 0 violations         الـ validator: مفيش رسايل
 ~~~` },
-        { lvl: 'متوسط', dir: "orders-board", t: R`لوحة طلبات لمتجر متخيل`, what: R`جدول طلبات فيه ٣٠ طلب من JSON: عناوين لازقة فوق، وصفوف مخططة، وحالة كل طلب شارة ملوّنة (مدفوع، مستني، ملغي) بلون خلفية فاتح ولون كلام غامق من نفس العيلة، وعمود أرقام [[tabular-nums]]، وترتيب بأزرار جوه الـ th و [[aria-sort]]، والحالة كلها في الـ URL. من دروس الوحدة كلها.`, done: R`الضغط على «الإجمالي» بيرتب تصاعدي وتاني ضغطة تنازلي، والـ URL بيتغيّر و Back بيرجّع الترتيب اللي قبله، والـ refresh بيفتح على نفس الترتيب، وكل شارة تباينها 4.5:1 أو أكتر في DevTools، و axe صفر violations.`, sol: R`~~~text
-orders-board/
-├── index.html   الجدول فاضي (العناوين بس)
-├── style.css    الصندوق والعناوين اللازقة والشارات
-├── orders.js    بيانات ٣٠ طلب
-└── app.js       الرسم والترتيب والـ URL
+        { lvl: 'متوسط', dir: "orders-board", site: 1, pic: "orders-board", t: R`لوحة طلبات لمتجر متخيل`, what: R`«متجر نسمة» (اسم متخيل) بيبيع مراوح أونلاين، وفريق الشحن عايز لوحة واحدة فيها كل الطلبات. المصمم بعت الكراتين والملصق في [[css/site.css]]، وزميلك بعت الطلبات في [[js/orders.js]]. عليك الباقي:
+• [[index.html]]: الهيدر، والملخص (كام طلب مدفوع ومستني وملغي) في [[dl]]، والجدول فاضي: العناوين بس، وزرار جوه كل [[th]].
+• [[css/board.css]]: صندوق [[max-height: 70vh]] بيعمل scroll، والعناوين لازقة فوق، والصفوف مخططة، والأرقام [[tabular-nums]]، وحالة كل طلب شارة لونها فاتح وكلامها غامق من نفس العيلة.
+• [[js/app.js]]: بيرسم الـ ٣٠ طلب، وبيرتّبهم لما تدوس على العنوان، وبيحط [[aria-sort]]، والترتيب كله في الـ URL.
+من دروس الوحدة كلها.`, tree: R`orders-board/ | فولدر اللوحة
+  index.html | الهيكل: الجدول فيه العناوين بس | الصفوف بتيجي من js، فلو الطلبات زادت الملف ده مش هيتلمس
+  css/ | ملفات الشكل
+    site.css | الكرتون والملصق، من المصمم
+    board.css | الجدول من جوه، انت اللي بتكتبه
+  js/ | الكود اللي بيشتغل في المتصفح | نوع تالت من الملفات، فخد فولدر لوحده زي css و images
+    orders.js | الطلبات، من زميلك: بيانات بس | البيانات في ملف والكود في ملف: لما الطلبات تيجي من سيرفر، ده بس اللي بيتشال
+    app.js | الرسم والترتيب والـ URL، انت اللي بتكتبه
+  images/ | الرسومات
+    logo.svg | لوجو المتجر
+    belt.svg | سير الكراتين، أول الصفحة
+    barcode.svg | الباركود اللي تحت الجدول`, done: R`الضغط على «الإجمالي» بيرتب تصاعدي وتاني ضغطة تنازلي، والـ URL بيتغيّر و Back بيرجّع الترتيب اللي قبله، والـ refresh بيفتح على نفس الترتيب، وكل شارة تباينها 4.5:1 أو أكتر في DevTools، والملخص مكتوب فيه ١٥ و ١٠ و ٥، و axe صفر violations.`, ready: R`فك فولدر [[orders-board]]، واعمل جواه [[index.html]]، وجوه [[css]] ملف [[board.css]]، وجوه [[js]] ملف [[app.js]]. في الـ [[head]]: لينك [[site.css]] وبعده [[board.css]]، وبعدهم سكربت [[orders.js]] وبعده [[app.js]]، والاتنين عليهم [[defer]].
+
+~~~css css/site.css
+/* تصميم متجر نسمة: كرتون وشريط لازق، والجدول ملصق شحن. الجدول نفسه من جوه في board.css */
+:root { --kraft: #dcbb8d; --box: #c4915a; --ink: #2a1d12; --label: #fffdf7; --tape: #b23a26 }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--kraft); color: var(--ink); font: 16px/1.6 "Segoe UI", Tahoma, sans-serif }
+h1, p, dl, dd { margin: 0 }
+img { display: block; max-width: 100% }
+:focus-visible { outline: 3px solid #1257a8; outline-offset: 3px }
+
+header { background: #f0dfc3 }
+header > p { display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc(50% - 540px)); font-size: 20px; font-weight: 800 }
+header > img { width: 100%; height: max(120px, 18.8vw); object-fit: cover; object-position: center bottom }
+
+main { width: min(1080px, 100% - 24px); margin: 0 auto; padding: 28px 0 48px }
+
+/* العنوان والملخص */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; margin-bottom: 20px }
+h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 900; line-height: 1.2 }
+dl { display: flex; flex-wrap: wrap; gap: 8px 30px }
+dl div { display: flex; align-items: baseline; gap: 8px; padding-top: 4px; border-top: 4px solid var(--ink) }
+dd { font-size: 28px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums }
+
+/* ملصق الشحن: شريط أحمر فوق، وباركود تحت */
+.label { background: var(--label); border-top: 12px solid var(--tape); box-shadow: 0 3px 0 var(--box) }
+.label > p { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 16px; border-top: 2px dashed var(--ink); font-size: 15px }
+.label > p img { width: 150px; height: 36px; object-fit: cover }
+
+footer { margin-top: auto; padding: 16px max(16px, calc(50% - 540px)); background: var(--ink); color: #ecd9bb }
+
+@media (max-width: 560px) {
+  dl { gap: 8px 18px }
+  dd { font-size: 23px }
+}
 ~~~
 
-**ليه البيانات في [[orders.js]] مش [[orders.json]]:** [[fetch('orders.json')]] مبيشتغلش لو فتحت الصفحة كملف ([[file://]]). [[orders.js]] فيه نفس شكل الـ JSON بالظبط، وبيشتغل من غير سيرفر. ولما الطلبات تيجي من API حقيقي، السطر ده بس اللي بيتغيّر.
-
-~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الطلبات: متجر نسمة</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main>
-<h1>الطلبات</h1>
-<div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
-  <table>
-    <caption id="cap">آخر ٣٠ طلب في متجر نسمة</caption>
-    <thead>
-      <tr>
-        <th scope="col" data-key="id"><button type="button">رقم الطلب</button></th>
-        <th scope="col" data-key="name"><button type="button">العميل</button></th>
-        <th scope="col" data-key="date"><button type="button">التاريخ</button></th>
-        <th scope="col" data-key="items" class="num"><button type="button">القطع</button></th>
-        <th scope="col" data-key="total" class="num"><button type="button">الإجمالي</button></th>
-        <th scope="col">الحالة</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-</div>
-</main>
-<script src="orders.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
-~~~
-
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-main { max-width: 900px; margin-inline: auto; }
-h1 { margin: 0 0 12px; }
-
-/* the box scrolls both ways, so the sticky header sticks to the box, not the page */
-.scroll { max-height: 70vh; overflow: auto; border-radius: 12px; background: white; }
-.scroll:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-table { width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0; }
-caption { padding: 12px; text-align: start; font-weight: 700; }
-th, td { padding: 8px 12px; text-align: start; border-block-end: 1px solid #e2e8f0; }
-
-thead th { position: sticky; top: 0; z-index: 1; background: #1e293b; color: white; }
-thead button { all: unset; cursor: pointer; font-weight: 700; }
-thead button:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
-/* the arrow comes from aria-sort itself, so the look and what a screen reader hears can't disagree */
-th[aria-sort="ascending"] button::after { content: " ▲"; }
-th[aria-sort="descending"] button::after { content: " ▼"; }
-
-tbody tr:nth-child(even) { background: #f8fafc; }
-tbody tr:hover { background: #eef2ff; }
-.num { text-align: end; font-variant-numeric: tabular-nums; }
-
-.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.paid { background: #dcfce7; color: #166534; }
-.pending { background: #fef3c7; color: #92400e; }
-.cancelled { background: #fee2e2; color: #991b1b; }
-~~~
-
-~~~js orders.js
-// 30 orders of an invented shop (the same shape an API would send as JSON)
+~~~js js/orders.js
+// ٣٠ طلب لمتجر متخيل: نفس شكل الـ JSON اللي السيرفر هيبعته بعدين
 const ORDERS = [
   { id: 1001, name: "منى سامي", date: "2026-11-01", items: 1, total: 120, status: "paid" },
   { id: 1002, name: "ياسين طارق", date: "2026-11-01", items: 2, total: 257, status: "pending" },
@@ -662,155 +871,124 @@ const ORDERS = [
 ];
 ~~~
 
-~~~js app.js
-const rows = document.getElementById('rows');
-const heads = [...document.querySelectorAll('th[data-key]')];
-const LABEL = { paid: 'مدفوع', pending: 'مستني', cancelled: 'ملغي' };
-const money = n => n.toLocaleString('ar-EG') + ' ج';
-
-// the sort lives in the URL: ?sort=total&dir=desc
-function readState() {
-  const p = new URLSearchParams(location.search);
-  const sort = heads.some(h => h.dataset.key === p.get('sort')) ? p.get('sort') : 'id';
-  const dir = p.get('dir') === 'desc' ? 'desc' : 'asc';
-  return { sort, dir };
-}
-
-function render() {
-  const { sort, dir } = readState();
-  const list = [...ORDERS].sort((a, b) => {
-    const x = a[sort], y = b[sort];
-    const c = typeof x === 'number' ? x - y : x.localeCompare(y, 'ar');
-    return dir === 'asc' ? c : -c;
-  });
-  rows.innerHTML = '';
-  for (const o of list) {
-    const tr = document.createElement('tr');
-    tr.innerHTML =
-      '<td>' + o.id + '</td><td></td><td>' + o.date + '</td>' +
-      '<td class="num">' + o.items + '</td><td class="num">' + money(o.total) + '</td>' +
-      '<td><span class="badge ' + o.status + '">' + LABEL[o.status] + '</span></td>';
-    tr.children[1].textContent = o.name; // a name typed by a customer is text, never HTML
-    rows.append(tr);
-  }
-  for (const h of heads) {
-    if (h.dataset.key === sort) h.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
-    else h.removeAttribute('aria-sort');
-  }
-}
-
-for (const h of heads) {
-  h.querySelector('button').addEventListener('click', () => {
-    const { sort, dir } = readState();
-    const next = sort === h.dataset.key && dir === 'asc' ? 'desc' : 'asc';
-    // pushState: every sort is a step in history, so Back returns to the one before
-    history.pushState(null, '', '?sort=' + h.dataset.key + '&dir=' + next);
-    render();
-  });
-}
-window.addEventListener('popstate', render);
-render();
+~~~svg images/barcode.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" width="220" height="64">
+  <path d="M0 0h4v64h-4zM8 0h2v64h-2zM14 0h4v64h-4zM20 0h4v64h-4zM26 0h6v64h-6zM34 0h6v64h-6zM42 0h2v64h-2zM50 0h2v64h-2zM58 0h4v64h-4zM68 0h4v64h-4zM76 0h4v64h-4zM82 0h2v64h-2zM88 0h6v64h-6zM96 0h2v64h-2zM102 0h6v64h-6zM112 0h2v64h-2zM116 0h4v64h-4zM126 0h2v64h-2zM130 0h4v64h-4zM138 0h6v64h-6zM148 0h6v64h-6zM156 0h4v64h-4zM166 0h2v64h-2zM170 0h6v64h-6zM180 0h4v64h-4zM186 0h2v64h-2zM194 0h2v64h-2zM202 0h4v64h-4zM212 0h2v64h-2z" fill="#2a1d12"/>
+</svg>
 ~~~
 
-~~~view 560 600 الشكل النهائي
+~~~svg images/belt.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 226" width="1200" height="226">
+  <g transform="scale(.75)"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"><path d="M470 52q40-30 80 0t80-6M500 84q34-24 66 0t70-8M150 40q30-22 60 0t60-6"/></g>
+  <g transform="translate(70 124)"><rect width="170" height="120" fill="#b98350"/><path d="M0 0h170v8H0z" fill="#000" opacity=".1"/><rect x="71" width="28" height="120" fill="#e8d9bd"/><g transform="translate(12 60)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g><g transform="translate(118 20)" stroke="#7a4a22" stroke-width="5" fill="none"><path d="M10 34V8M2 16l8-9 8 9M34 34V8M26 16l8-9 8 9M0 42h44"/></g></g><g transform="translate(96 48)"><rect width="120" height="76" fill="#cf9d66"/><path d="M0 0h120v8H0z" fill="#000" opacity=".1"/><rect x="46" width="28" height="76" fill="#e8d9bd"/><g transform="translate(14 16)" fill="#7a4a22"><path d="M4 0h28l-4 20a11 11 0 0 1-20 0zM16 28h4v12h-4zM8 40h20v5H8z"/></g></g>
+  <g transform="translate(330 152)"><rect width="150" height="92" fill="#cf9d66"/><path d="M0 0h150v8H0z" fill="#000" opacity=".1"/><rect x="61" width="28" height="92" fill="#c4452f"/><g transform="translate(74 32)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g></g>
+  <path d="M560 244V128l-34-26h250l-34 26v116z" fill="#a87440"/><path d="M560 128h182v116H560z" fill="#b98350"/><g transform="translate(651 88)"><path d="M-6 60h12v44H-6zM-34 104h68v12h-68z" fill="#2f4858"/><circle r="62" fill="#eaf4f4"/><g fill="#4f9da6"><path d="M0 0C-30-14-34-46-10-54 8-50 12-24 0 0zM0 0c28-18 58-4 54 20C38 34 14 22 0 0zM0 0c2 32-24 50-42 34C-46 14-24 0 0 0z"/></g><circle r="11" fill="#2f4858"/><circle r="62" fill="none" stroke="#2f4858" stroke-width="7"/><circle r="40" fill="none" stroke="#2f4858" stroke-width="2.5"/></g><path d="M560 150h182v94H560z" fill="#c4915a"/><path d="M560 150h182v8H560z" fill="#000" opacity=".12"/><g transform="translate(576 176)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g><g transform="translate(676 176)" stroke="#7a4a22" stroke-width="5" fill="none"><path d="M10 34V8M2 16l8-9 8 9M34 34V8M26 16l8-9 8 9M0 42h44"/></g>
+  <g transform="translate(820 94)"><rect width="120" height="150" fill="#c4915a"/><path d="M0 0h120v8H0z" fill="#000" opacity=".1"/><rect x="46" width="28" height="150" fill="#e8d9bd"/><g transform="translate(10 86)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g><g transform="translate(76 20)" fill="#7a4a22"><path d="M4 0h28l-4 20a11 11 0 0 1-20 0zM16 28h4v12h-4zM8 40h20v5H8z"/></g></g><g transform="translate(960 140)"><rect width="176" height="104" fill="#b98350"/><path d="M0 0h176v8H0z" fill="#000" opacity=".1"/><rect x="74" width="28" height="104" fill="#c4452f"/><g transform="translate(12 42)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g><g transform="translate(116 46)" stroke="#7a4a22" stroke-width="5" fill="none"><path d="M10 34V8M2 16l8-9 8 9M34 34V8M26 16l8-9 8 9M0 42h44"/></g></g><g transform="translate(990 76)"><rect width="96" height="64" fill="#cf9d66"/><path d="M0 0h96v8H0z" fill="#000" opacity=".1"/><rect x="34" width="28" height="64" fill="#e8d9bd"/></g>
+  <g transform="translate(1180 158)"><rect width="130" height="86" fill="#cf9d66"/><path d="M0 0h130v8H0z" fill="#000" opacity=".1"/><rect x="51" width="28" height="86" fill="#e8d9bd"/><g transform="translate(12 34)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g></g><g transform="translate(1350 108)"><rect width="180" height="136" fill="#b98350"/><path d="M0 0h180v8H0z" fill="#000" opacity=".1"/><rect x="76" width="28" height="136" fill="#c4452f"/><g transform="translate(12 80)"><rect width="66" height="46" fill="#fffdf7"/><path d="M8 9h30v5H8zM8 19h42v4H8z" fill="#3b2a1a"/><path d="M8 29v10M12 29v10M18 29v10M21 29v10M27 29v10M33 29v10M36 29v10M42 29v10M48 29v10M54 29v10" stroke="#3b2a1a" stroke-width="2.4"/></g><g transform="translate(136 24)" fill="#7a4a22"><path d="M4 0h28l-4 20a11 11 0 0 1-20 0zM16 28h4v12h-4zM8 40h20v5H8z"/></g><g transform="translate(122 84)" stroke="#7a4a22" stroke-width="5" fill="none"><path d="M10 34V8M2 16l8-9 8 9M34 34V8M26 16l8-9 8 9M0 42h44"/></g></g><g transform="translate(1390 50)"><rect width="90" height="58" fill="#cf9d66"/><path d="M0 0h90v8H0z" fill="#000" opacity=".1"/><rect x="31" width="28" height="58" fill="#e8d9bd"/></g><rect y="244" width="1600" height="26" fill="#2b2f33"/><path d="M0 244h1600v5H0z" fill="#4a5056"/><g fill="#6d747b"><circle cx="30" cy="258" r="8"/><circle cx="87" cy="258" r="8"/><circle cx="144" cy="258" r="8"/><circle cx="201" cy="258" r="8"/><circle cx="258" cy="258" r="8"/><circle cx="315" cy="258" r="8"/><circle cx="372" cy="258" r="8"/><circle cx="429" cy="258" r="8"/><circle cx="486" cy="258" r="8"/><circle cx="543" cy="258" r="8"/><circle cx="600" cy="258" r="8"/><circle cx="657" cy="258" r="8"/><circle cx="714" cy="258" r="8"/><circle cx="771" cy="258" r="8"/><circle cx="828" cy="258" r="8"/><circle cx="885" cy="258" r="8"/><circle cx="942" cy="258" r="8"/><circle cx="999" cy="258" r="8"/><circle cx="1056" cy="258" r="8"/><circle cx="1113" cy="258" r="8"/><circle cx="1170" cy="258" r="8"/><circle cx="1227" cy="258" r="8"/><circle cx="1284" cy="258" r="8"/><circle cx="1341" cy="258" r="8"/><circle cx="1398" cy="258" r="8"/><circle cx="1455" cy="258" r="8"/><circle cx="1512" cy="258" r="8"/><circle cx="1569" cy="258" r="8"/></g><path d="M0 270h1600v32H0z" fill="#3b2a1a"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <path d="M10 30L48 12l38 18v40L48 88 10 70z" fill="#c4915a"/><path d="M10 30l38 18v40L10 70z" fill="#a87440"/><path d="M10 30L48 12l38 18-38 18z" fill="#dcb27c"/><path d="M29 21l38 18v14l-9-4V44L20 26z" fill="#f4ead6"/><path d="M58 66q8-7 14-2t14-3M58 76q8-7 14-2t10-2" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
+~~~`, sol: R`~~~live 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الطلبات: متجر نسمة</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-main { max-width: 900px; margin-inline: auto; }
-h1 { margin: 0 0 12px; }
+<title>الطلبات | متجر نسمة</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/board.css">
+<script src="js/orders.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><img src="images/logo.svg" alt="" width="46" height="46"> متجر نسمة</p>
+  <img src="images/belt.svg" alt="" width="1200" height="226">
+</header>
+<main>
+  <div class="top">
+    <h1>الطلبات</h1>
+    <dl>
+      <div><dt>مدفوع</dt><dd id="paid"></dd></div>
+      <div><dt>مستني</dt><dd id="pending"></dd></div>
+      <div><dt>ملغي</dt><dd id="cancelled"></dd></div>
+    </dl>
+  </div>
+  <div class="label">
+    <div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
+      <table>
+        <caption id="cap">آخر ٣٠ طلب</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-key="id"><button type="button">رقم الطلب</button></th>
+            <th scope="col" data-key="name"><button type="button">العميل</button></th>
+            <th scope="col" data-key="date"><button type="button">التاريخ</button></th>
+            <th scope="col" data-key="items" class="num"><button type="button">القطع</button></th>
+            <th scope="col" data-key="total" class="num"><button type="button">الإجمالي</button></th>
+            <th scope="col">الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p>دوس على عنوان أي عمود عشان ترتّب بيه. <img src="images/barcode.svg" alt="" width="220" height="64"></p>
+  </div>
+</main>
+<footer>
+  <p>متجر نسمة للمراوح والتكييف. الصفحة دي لفريق الشحن بس.</p>
+</footer>
+</body>
+</html>
+~~~
 
-/* the box scrolls both ways, so the sticky header sticks to the box, not the page */
-.scroll { max-height: 70vh; overflow: auto; border-radius: 12px; background: white; }
-.scroll:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-table { width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0; }
-caption { padding: 12px; text-align: start; font-weight: 700; }
-th, td { padding: 8px 12px; text-align: start; border-block-end: 1px solid #e2e8f0; }
+~~~css css/board.css
+/* الصندوق بيعمل scroll في الاتجاهين، فالعناوين بتلزق في أوله هو مش في أول الصفحة */
+.scroll { max-height: 70vh; overflow: auto; }
+.scroll:focus-visible { outline: 3px solid #1257a8; outline-offset: 3px; }
+table { width: 100%; min-width: 610px; border-collapse: separate; border-spacing: 0; }
+caption { padding: 14px 16px; font-size: 18px; font-weight: 800; text-align: start; }
+th, td { padding: 10px 16px; border-bottom: 1px solid #e6d8c0; text-align: start; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
 
-thead th { position: sticky; top: 0; z-index: 1; background: #1e293b; color: white; }
-thead button { all: unset; cursor: pointer; font-weight: 700; }
-thead button:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
-/* the arrow comes from aria-sort itself, so the look and what a screen reader hears can't disagree */
+thead th { position: sticky; top: 0; z-index: 1; padding: 0; background: #2a1d12; color: white; }
+thead th:last-child { padding: 10px 16px; }
+thead button { width: 100%; padding: 10px 16px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: inherit; white-space: nowrap; cursor: pointer; }
+thead button:hover { background: #4b3522; }
+thead button:focus-visible { outline: 3px solid #ffd166; outline-offset: -5px; }
+
+/* السهم جاي من aria-sort نفسه: اللي باين واللي قارئ الشاشة بيقوله مستحيل يختلفوا */
+th[aria-sort] { background: #b23a26; }
 th[aria-sort="ascending"] button::after { content: " ▲"; }
 th[aria-sort="descending"] button::after { content: " ▼"; }
 
-tbody tr:nth-child(even) { background: #f8fafc; }
-tbody tr:hover { background: #eef2ff; }
-.num { text-align: end; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) { background: #f8f0e1; }
+tbody tr:hover { background: #f0dfc3; }
 
-.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.paid { background: #dcfce7; color: #166534; }
-.pending { background: #fef3c7; color: #92400e; }
-.cancelled { background: #fee2e2; color: #991b1b; }
-</style>
-</head>
-<body>
-<main>
-<h1>الطلبات</h1>
-<div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
-  <table>
-    <caption id="cap">آخر ٣٠ طلب في متجر نسمة</caption>
-    <thead>
-      <tr>
-        <th scope="col" data-key="id"><button type="button">رقم الطلب</button></th>
-        <th scope="col" data-key="name"><button type="button">العميل</button></th>
-        <th scope="col" data-key="date"><button type="button">التاريخ</button></th>
-        <th scope="col" data-key="items" class="num"><button type="button">القطع</button></th>
-        <th scope="col" data-key="total" class="num"><button type="button">الإجمالي</button></th>
-        <th scope="col">الحالة</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-</div>
-</main>
-<script>
-// 30 orders of an invented shop (the same shape an API would send as JSON)
-const ORDERS = [
-  { id: 1001, name: "منى سامي", date: "2026-11-01", items: 1, total: 120, status: "paid" },
-  { id: 1002, name: "ياسين طارق", date: "2026-11-01", items: 2, total: 257, status: "pending" },
-  { id: 1003, name: "ليلى فؤاد", date: "2026-11-02", items: 3, total: 394, status: "paid" },
-  { id: 1004, name: "كريم ناجي", date: "2026-11-02", items: 4, total: 531, status: "cancelled" },
-  { id: 1005, name: "هدى رمزي", date: "2026-11-03", items: 1, total: 668, status: "paid" },
-  { id: 1006, name: "عمر خالد", date: "2026-11-04", items: 2, total: 805, status: "pending" },
-  { id: 1007, name: "سارة علي", date: "2026-11-04", items: 3, total: 942, status: "paid" },
-  { id: 1008, name: "آدم شريف", date: "2026-11-05", items: 4, total: 199, status: "pending" },
-  { id: 1009, name: "نور حسام", date: "2026-11-05", items: 1, total: 336, status: "paid" },
-  { id: 1010, name: "حسن عادل", date: "2026-11-06", items: 2, total: 473, status: "cancelled" },
-  { id: 1011, name: "منى سامي", date: "2026-11-07", items: 3, total: 610, status: "paid" },
-  { id: 1012, name: "ياسين طارق", date: "2026-11-07", items: 4, total: 747, status: "pending" },
-  { id: 1013, name: "ليلى فؤاد", date: "2026-11-08", items: 1, total: 884, status: "paid" },
-  { id: 1014, name: "كريم ناجي", date: "2026-11-08", items: 2, total: 141, status: "pending" },
-  { id: 1015, name: "هدى رمزي", date: "2026-11-09", items: 3, total: 278, status: "paid" },
-  { id: 1016, name: "عمر خالد", date: "2026-11-10", items: 4, total: 415, status: "cancelled" },
-  { id: 1017, name: "سارة علي", date: "2026-11-10", items: 1, total: 552, status: "paid" },
-  { id: 1018, name: "آدم شريف", date: "2026-11-11", items: 2, total: 689, status: "pending" },
-  { id: 1019, name: "نور حسام", date: "2026-11-11", items: 3, total: 826, status: "paid" },
-  { id: 1020, name: "حسن عادل", date: "2026-11-12", items: 4, total: 963, status: "pending" },
-  { id: 1021, name: "منى سامي", date: "2026-11-13", items: 1, total: 220, status: "paid" },
-  { id: 1022, name: "ياسين طارق", date: "2026-11-13", items: 2, total: 357, status: "cancelled" },
-  { id: 1023, name: "ليلى فؤاد", date: "2026-11-14", items: 3, total: 494, status: "paid" },
-  { id: 1024, name: "كريم ناجي", date: "2026-11-14", items: 4, total: 631, status: "pending" },
-  { id: 1025, name: "هدى رمزي", date: "2026-11-15", items: 1, total: 768, status: "paid" },
-  { id: 1026, name: "عمر خالد", date: "2026-11-16", items: 2, total: 905, status: "pending" },
-  { id: 1027, name: "سارة علي", date: "2026-11-16", items: 3, total: 162, status: "paid" },
-  { id: 1028, name: "آدم شريف", date: "2026-11-17", items: 4, total: 299, status: "cancelled" },
-  { id: 1029, name: "نور حسام", date: "2026-11-17", items: 1, total: 436, status: "paid" },
-  { id: 1030, name: "حسن عادل", date: "2026-11-18", items: 2, total: 573, status: "pending" }
-];
-</script>
-<script>
+.badge { display: inline-block; padding: 2px 12px; border-radius: 4px; font-size: 14px; font-weight: 800; }
+.paid { background: #d5ecd8; color: #14532d; }
+.pending { background: #fbe6b0; color: #6b3f05; }
+.cancelled { background: #f7d5cf; color: #8c1d18; }
+~~~
+
+~~~js js/app.js
 const rows = document.getElementById('rows');
 const heads = [...document.querySelectorAll('th[data-key]')];
 const LABEL = { paid: 'مدفوع', pending: 'مستني', cancelled: 'ملغي' };
+const num = n => n.toLocaleString('ar-EG', { useGrouping: false });
 const money = n => n.toLocaleString('ar-EG') + ' ج';
+// التاريخ من غير ساعة بيتقرا بتوقيت UTC، فلازم يتكتب بيه برضه
+const day = d => new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-// the sort lives in the URL: ?sort=total&dir=desc
+// الملخص اللي فوق: كام طلب في كل حالة
+for (const status in LABEL) {
+  document.getElementById(status).textContent = ORDERS.filter(o => o.status === status).length.toLocaleString('ar-EG');
+}
+
+// الترتيب عايش في الـ URL: ?sort=total&dir=desc
 function readState() {
   const p = new URLSearchParams(location.search);
   const sort = heads.some(h => h.dataset.key === p.get('sort')) ? p.get('sort') : 'id';
@@ -829,10 +1007,10 @@ function render() {
   for (const o of list) {
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td>' + o.id + '</td><td></td><td>' + o.date + '</td>' +
-      '<td class="num">' + o.items + '</td><td class="num">' + money(o.total) + '</td>' +
+      '<td>' + num(o.id) + '</td><td></td><td>' + day(o.date) + '</td>' +
+      '<td class="num">' + num(o.items) + '</td><td class="num">' + money(o.total) + '</td>' +
       '<td><span class="badge ' + o.status + '">' + LABEL[o.status] + '</span></td>';
-    tr.children[1].textContent = o.name; // a name typed by a customer is text, never HTML
+    tr.children[1].textContent = o.name; // اسم كتبه عميل: نص، مش HTML أبدًا
     rows.append(tr);
   }
   for (const h of heads) {
@@ -845,153 +1023,118 @@ for (const h of heads) {
   h.querySelector('button').addEventListener('click', () => {
     const { sort, dir } = readState();
     const next = sort === h.dataset.key && dir === 'asc' ? 'desc' : 'asc';
-    // pushState: every sort is a step in history, so Back returns to the one before
+    // pushState: كل ترتيب خطوة في الـ history، فـ Back بيرجّع اللي قبله
     history.pushState(null, '', '?sort=' + h.dataset.key + '&dir=' + next);
     render();
   });
 }
 window.addEventListener('popstate', render);
 render();
-</script>
-</body>
-</html>
 ~~~
 
-**هتشوف إيه:** صندوق أبيض فيه صف عناوين كحلي غامق، والصفوف مخططة أبيض ورمادي فاتح، وكل طلب جنبه شارة مدوّرة: خضرا «مدفوع»، وصفرا «مستني»، وحمرا «ملغي». دوس «الإجمالي» وجنبه يظهر ▲ والطلبات تترتب من الأرخص، ودوسة تانية ▼ من الأغلى. انزل جوه الصندوق وصف العناوين يفضل فوق.
+**هتشوف إيه:** سير كراتين وفي نصه مروحة طالعة من كرتونتها، وتحته ملصق شحن فيه الجدول. العمود اللي مترتب بيه عنوانه أحمر وجنبه سهم. دوس «الإجمالي» والطلبات تترتب من الأرخص، ودوسة تانية من الأغلى. وانزل جوه الصندوق: صف العناوين بيفضل فوق.
+
+**ليه البيانات في [[orders.js]] مش [[orders.json]]:** [[fetch('orders.json')]] مبيشتغلش لو فتحت الصفحة كملف ([[file://]]). [[orders.js]] فيه نفس شكل الـ JSON بالظبط، وبيشتغل من غير سيرفر.
 
 **ليه كده:**
-- **العناوين لازقة جوه الصندوق:** [[position: sticky]] و [[top: 0]] على الـ [[th]]. الصندوق عليه [[overflow: auto]]، فالعناوين بتلزق في أوله هو مش في أول الصفحة. وده سبب [[max-height: 70vh]]: من غيره الصندوق بيطول على قد الجدول ومفيش scroll جواه يلزق فيه.
+
+- **[[defer]] وترتيب السكربتات:** [[defer]] بيستنى الصفحة تتقري، وبيشغّل الملفات بترتيب كتابتها. فـ [[app.js]] بيلاقي الجدول موجود و [[ORDERS]] معرّفة.
+- **العناوين لازقة جوه الصندوق:** [[position: sticky]] و [[top: 0]] على الـ [[th]]. الصندوق عليه [[overflow: auto]]، فالعناوين بتلزق في أوله هو مش في أول الصفحة. وده سبب [[max-height: 70vh]]: جرّبت أشيلها ونزلت بالصفحة، والعناوين طلعت برّه الشاشة، لأن الصندوق بقى طويل على قد الجدول ومفيش scroll جواه يلزق فيه.
 - **زرار جوه الـ [[th]]:** العنوان نفسه مش بيتداس بالكيبورد. الزرار بيتوصله بـ Tab وبيشتغل بـ Enter والمسافة.
-- **السهم من [[aria-sort]]:** [[th[aria-sort="ascending"] button::after]]. حالة واحدة بيقراها قارئ الشاشة («sorted ascending») وبيشوفها اللي بيبص، فمستحيل الاتنين يختلفوا.
+- **السهم من [[aria-sort]]:** [[th[aria-sort="ascending"] button::after]]. حالة واحدة بيقراها قارئ الشاشة وبيشوفها اللي بيبص، فمستحيل الاتنين يختلفوا.
 - **الترتيب في الـ URL بـ [[pushState]]:** كل ترتيب خطوة في الـ history، فـ Back بيرجّع اللي قبله، و [[popstate]] بيعيد الرسم. والـ refresh بيقرا الـ URL فبيفتح على نفس الترتيب، واللينك اللي تبعته لحد بيفتح عنده بنفس الترتيب.
-- **اسم العميل [[textContent]] مش [[innerHTML]]:** الاسم كتبه عميل. لو كتب [[<img src=x onerror=...>]] وحطيناه بـ [[innerHTML]] السكربت بتاعه هيشتغل عندك في لوحة الأدمن.
-- **[[tabular-nums]]:** كل الأرقام نفس العرض، فالإجماليات تحت بعض بالظبط.
+- **[[readState()]] مبتصدّقش الـ URL:** أي حد ممكن يكتب [[?sort=hack]]. لو الاسم مش عمود عندنا، بنرجع لرقم الطلب (جرّبتها).
+- **اسم العميل [[textContent]] مش [[innerHTML]]:** الاسم كتبه عميل. غيّرت اسم في البيانات لـ [[<img src=x onerror=...>]] وحطيته بـ [[innerHTML]]: السكربت اللي جواه اشتغل. بـ [[textContent]] طلع كلام عادي في الخلية.
 - **الشارات:** خلفية فاتحة وكلام غامق من نفس اللون. قست التباين: كلهم فوق 6:1 (المطلوب 4.5:1).
 
-~~~text الناتج (Chrome)
-أول فتح                      أول ٣ إجماليات: ١٢٠ ج | ٢٥٧ ج | ٣٩٤ ج   (بالترتيب الأصلي)
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| الجدول فاضي، و Console فيه [[ORDERS is not defined]] | [[app.js]] مكتوب قبل [[orders.js]] | البيانات الأول، وبعدها الكود اللي بيستخدمها |
+| الجدول فاضي، و Console فيه [[Cannot set properties of null (setting 'textContent')]] | السكربتات في الـ [[head]] من غير [[defer]]، فاشتغلت قبل ما الـ [[body]] يتقري | [[defer]] على الاتنين |
+| Back بيخرّجك من الصفحة بدل ما يرجّع الترتيب | كتبت [[replaceState]]: بتغيّر الـ URL من غير ما تزوّد خطوة | [[pushState]] |
+
+~~~text الناتج (Chrome 159)
+أول فتح                      ١٢٠ ج | ٢٥٧ ج | ٣٩٤ ج   (الترتيب برقم الطلب)   ملخص: ١٥ و ١٠ و ٥
 ضغطة على «الإجمالي»           ?sort=total&dir=asc    ١٢٠ ج | ١٤١ ج | ١٦٢ ج   aria-sort=ascending
 ضغطة تانية                   ?sort=total&dir=desc   ٩٦٣ ج | ٩٤٢ ج | ٩٠٥ ج   aria-sort=descending
 Back                         ?sort=total&dir=asc    ١٢٠ ج | ١٤١ ج | ١٦٢ ج
 Refresh                      ?sort=total&dir=asc    نفس الترتيب
-scroll 400 جوه الصندوق        مكان صف العناوين: 47px من فوق قبل، و 0px بعد (لزق)
-تباين الشارات                 مدفوع 6.49:1   مستني 6.37:1   ملغي 6.80:1
-axe: 0 violations   الـ validator: مفيش رسايل   overflow على 360: 0
+scroll 400 جوه الصندوق        مكان صف العناوين: 57px من فوق قبل، و 0px بعد (لزق)
+تباين الشارات                 مدفوع 7.30:1   مستني 7.29:1   ملغي 6.67:1
+عرض 360                      الصفحة scrollWidth = 360، والجدول 610 جوه صندوق 336
+axe: 0 violations   الـ validator: مفيش رسايل
 ~~~` },
-        { lvl: 'متوسط', dir: "books-catalog", t: R`كتالوج كتب بالبحث والصفحات`, what: R`جدول ١٠٠ كتاب لـ «مكتبة الحروف» (اسم متخيل): حقل بحث بيفلتر بالعنوان أو الكاتب ويكتب [[?q=]] بـ [[replaceState]] (مش مع كل حرف خطوة history)، وصفحات ٢٠ كتاب بأزرار «اللي قبله» و «اللي بعده» وأرقام، وعداد «لقينا ١٢ كتاب» عليه [[aria-live="polite"]]. من درس «ترتيب وصفحات في الـ URL».`, done: R`كتابة «نجيب» بتفلتر من غير reload وزرار Back بيرجّعك للصفحة اللي قبل البحث بضغطة واحدة، و [[?page=99]] بيفتح آخر صفحة مش صفحة فاضية، و [[?q=]] بكلمة عربي بيشتغل لو اتبعت لحد تاني.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كتالوج مكتبة الحروف</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #fffbeb; color: #292524; font: 15px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 760px; margin-inline: auto; }
-  h1 { margin: 0 0 12px; }
-  .search { display: grid; gap: 4px; margin-block-end: 8px; font-weight: 600; }
-  .search input { font: inherit; padding: 10px 12px; border: 1px solid #a8a29e; border-radius: 10px; }
-  #count { margin: 0 0 8px; color: #57534e; }
-  table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-  th, td { padding: 8px 12px; text-align: start; border-block-end: 1px solid #f5f5f4; }
-  thead th { background: #78350f; color: #fffbeb; }
-  .num { font-variant-numeric: tabular-nums; }
-  nav ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 12px 0 0; list-style: none; }
-  nav a { display: inline-block; min-width: 40px; padding: 6px 10px; border: 1px solid #d6d3d1; border-radius: 8px; text-align: center; color: inherit; text-decoration: none; background: white; }
-  nav a[aria-current="page"] { background: #78350f; border-color: #78350f; color: white; }
-  nav a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
-</style>
-</head>
-<body>
-<main>
-  <h1>كتالوج مكتبة الحروف</h1>
-  <label class="search">دوّر بالعنوان أو الكاتب
-    <input id="q" type="search" autocomplete="off">
-  </label>
-  <p id="count" aria-live="polite"></p>
-  <table>
-    <thead><tr><th scope="col">العنوان</th><th scope="col">الكاتب</th><th scope="col" class="num">السنة</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <nav aria-label="صفحات النتايج"><ul id="pages"></ul></nav>
-</main>
-<script src="books.js"></script>
-<script>
-  const PER = 20;
-  const q = document.getElementById('q');
-  // أ إ آ → ا، ة → ه، ى → ي، ومن غير تشكيل: «أحمد» و «احمد» يلاقوا نفس الكتب
-  const norm = s => s.normalize('NFKD').replace(/[ً-ٟ]/g, '')
-    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim();
+        { lvl: 'متوسط', dir: "books-catalog", site: 1, pic: "books-catalog", t: R`كتالوج كتب بالبحث والصفحات`, what: R`«دار الورّاق» (اسم متخيل) مكتبة استعارة فيها ١٠٠ كتاب، والناس كانت بتدوّر في أدراج كروت. المصمم رسم الأدراج والكارت، وعليك تخلّي الكارت يدوّر بنفسه. التصميم كله جاهز، وشغلك في ملفين:
+• [[index.html]]: الهيدر، وخانة بحث [[type="search"]] جوه [[label]]، وعداد [[<p id="count" aria-live="polite">]]، وجدول فيه العناوين بس، و [[nav]] فيه [[ul]] فاضية لأرقام الصفحات.
+• [[js/app.js]]: بحث بالعنوان أو الكاتب بيكتب [[?q=]] في الـ URL بـ [[replaceState]] (مش خطوة history لكل حرف)، وصفحات ٢٠ كتاب بأرقام ولينكين «اللي قبلها» و «اللي بعدها»، والعداد بيقول لقينا كام.
+من درس «ترتيب وصفحات في الـ URL».`, tree: R`books-catalog/ | فولدر الفهرس
+  index.html | الهيكل: الجدول وأرقام الصفحات فاضيين، انت اللي بتكتبه
+  css/ | ملفات الشكل
+    site.css | الأدراج والكارت، جاهز
+  js/ | البيانات والكود
+    books.js | الـ ١٠٠ كتاب، جاهز | بيانات بس، من غير ولا سطر منطق
+    app.js | البحث والصفحات والـ URL، انت اللي بتكتبه | كتاب زيادة بيتكتب في books.js والملف ده مش هيحس
+  images/ | الرسومات
+    logo.svg | كارت الفهرس، اللوجو
+    cabinet.svg | الأدراج، أول الصفحة
+    cards.svg | درج مفتوح جنب العنوان`, done: R`كتابة «نجيب» بتفلتر من غير reload وزرار Back بيرجّعك للصفحة اللي قبل البحث بضغطة واحدة، و [[?page=99]] بيفتح آخر صفحة مش صفحة فاضية، و [[?q=]] بكلمة عربي بيشتغل لو اتبعت لحد تاني، والكلمة نفسها مكتوبة في خانة البحث عنده.`, ready: R`فك فولدر [[books-catalog]]، واعمل جواه [[index.html]]، وجوه [[js]] ملف [[app.js]]. في الـ [[head]]: لينك التصميم، وبعده [[books.js]] وبعده [[app.js]]، والاتنين عليهم [[defer]].
 
-  function state() {
-    const p = new URLSearchParams(location.search);
-    return { q: p.get('q') || '', page: parseInt(p.get('page'), 10) || 1 };
-  }
-  function url(s) {
-    const p = new URLSearchParams();
-    if (s.q) p.set('q', s.q);
-    if (s.page > 1) p.set('page', s.page);
-    return '?' + p.toString();
-  }
+~~~css css/site.css
+/* تصميم دار الورّاق: دولاب أدراج معدن، والجدول كارت فهرس طالع من الدرج */
+:root { --wine: #571722; --metal: #8a2f3b; --brass: #d9b25a; --card: #fffaf0; --ink: #33131a; --rule: #cfdfe6 }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--wine); color: var(--ink); font: 17px/1.6 "Segoe UI", Tahoma, sans-serif }
+h1, p, ul { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+:focus-visible { outline: 3px solid #1a62b5; outline-offset: 2px }
 
-  function render() {
-    const s = state();
-    const found = BOOKS.filter(b => norm(b.title + ' ' + b.author).includes(norm(s.q)));
-    const last = Math.max(1, Math.ceil(found.length / PER));
-    // ?page=99 → the last page, never an empty one
-    const page = Math.min(Math.max(1, s.page), last);
-    if (page !== s.page) history.replaceState(null, '', url({ q: s.q, page }));
+header { background: #3f0f18; color: #fbf0dc }
+header > p { display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc(50% - 520px)); font-size: 21px; font-weight: 800 }
+header > img { width: 100%; height: max(130px, 17.7vw); object-fit: cover }
 
-    document.getElementById('count').textContent = 'لقينا ' + found.length + ' كتاب' + (last > 1 ? '، صفحة ' + page + ' من ' + last : '');
-    const tbody = document.getElementById('rows');
-    tbody.innerHTML = '';
-    for (const b of found.slice((page - 1) * PER, page * PER)) {
-      const tr = tbody.insertRow();
-      tr.insertCell().textContent = b.title;
-      tr.insertCell().textContent = b.author;
-      const y = tr.insertCell(); y.textContent = b.year; y.className = 'num';
-    }
+/* كارت الفهرس: خط أحمر تحت العنوان وسطور زرقا */
+main { width: min(1040px, 100% - 24px); margin: 0 auto; padding: 34px clamp(14px, 4vw, 48px) 26px; background: var(--card); box-shadow: 0 -14px 0 -7px #e9dcc0, 0 -26px 0 -14px #d8c8a6 }
+.top { display: grid; grid-template-columns: 1fr 250px; gap: 8px 40px; align-items: center }
+h1 { font-size: clamp(32px, 5vw, 50px); font-weight: 900; line-height: 1.25 }
+.search { display: grid; gap: 6px; max-width: 520px; margin-top: 14px; font-weight: 700 }
+.search input { width: 100%; padding: 11px 14px; border: 2px solid var(--metal); border-radius: 0; background: #fff; color: inherit; font: inherit }
+#count { min-height: 1.6em; margin-top: 20px; padding-bottom: 8px; border-bottom: 3px solid #b23a4a; font-weight: 700 }
 
-    const ul = document.getElementById('pages');
-    ul.innerHTML = '';
-    const link = (text, n, label) => {
-      const a = document.createElement('a');
-      a.textContent = text;
-      a.href = url({ q: s.q, page: n });
-      if (label) a.setAttribute('aria-label', label);
-      if (n === page && !label) a.setAttribute('aria-current', 'page');
-      if (n < 1 || n > last) a.setAttribute('aria-disabled', 'true');
-      const li = document.createElement('li'); li.append(a); ul.append(li);
-    };
-    link('‹', page - 1, 'الصفحة اللي قبلها');
-    for (let n = 1; n <= last; n++) link(String(n), n);
-    link('›', page + 1, 'الصفحة اللي بعدها');
-    if (document.activeElement !== q) q.value = s.q;
-  }
+table { width: 100%; border-collapse: collapse }
+th, td { padding: 9px 10px; border-bottom: 1.5px solid var(--rule); text-align: start }
+thead th { color: #7a1f2d; font-size: 15px }
+tbody td:first-child { font-weight: 700 }
+tbody tr:hover { background: #fbeecb }
+.num { font-variant-numeric: tabular-nums }
 
-  // typing replaces the current URL (no history step per letter); Back leaves the search in one press
-  q.addEventListener('input', () => {
-    history.replaceState(null, '', url({ q: q.value.trim(), page: 1 }));
-    render();
-  });
-  // page links: a real step in history, without reloading
-  document.getElementById('pages').addEventListener('click', e => {
-    const a = e.target.closest('a');
-    if (!a || a.getAttribute('aria-disabled') === 'true') return;
-    e.preventDefault();
-    history.pushState(null, '', a.getAttribute('href'));
-    render();
-  });
-  window.addEventListener('popstate', render);
-  render();
-</script>
-</body>
-</html>
+/* الصفحات: لوحات نحاس زي اللي على الأدراج */
+nav ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 24px 0 0; list-style: none }
+nav a { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 10px; background: #f4e3b4; border: 2px solid var(--brass); border-radius: 4px; color: var(--ink); font-size: 18px; font-weight: 800; text-decoration: none }
+nav a:hover { background: var(--brass) }
+nav a[aria-current="page"] { background: var(--wine); border-color: var(--wine); color: #fff }
+nav a[aria-disabled="true"] { background: none; border-color: #d9cdb4; color: #6f6250; pointer-events: none }
+
+/* كلام لقارئ الشاشة بس */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* خرم الكارت */
+main::after { content: ""; display: block; width: 26px; height: 26px; margin: 26px auto 0; border-radius: 50%; background: var(--wine) }
+
+footer { margin-top: auto; padding: 26px max(16px, calc(50% - 520px)); color: #f3dcc9 }
+
+@media (max-width: 640px) {
+  .top { grid-template-columns: 1fr }
+  .top img { display: none }
+  th, td { padding-inline: 6px }
+  nav ul { gap: 6px }
+  nav a { min-width: 40px; height: 44px; padding: 0 6px }
+}
 ~~~
 
-~~~js books.js
-// 100 invented books of an invented library
+~~~js js/books.js
+// ١٠٠ كتاب متخيل
 const BOOKS = [
   { id: 1, title: "ليالي البحر", author: "نجيب سالم", year: 1990 },
   { id: 2, title: "بيت البحر", author: "منى فهمي", year: 1997 },
@@ -1096,276 +1239,444 @@ const BOOKS = [
 ];
 ~~~
 
-~~~view 620 760 الشكل النهائي
+~~~svg images/cabinet.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 212" width="1200" height="212">
+  <rect width="1200" height="212" fill="#571722"/><g transform="translate(1008 8)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">أ</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(808 8)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ب</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(608 8)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ت ث</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(408 8)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ج</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(208 8)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ح خ</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(8 8)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">د</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(1008 110)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ر ز</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(808 110)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">س</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(608 110)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ش ص</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(408 110)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ع</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(208 110)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ف ق</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+  <g transform="translate(8 110)"><rect width="184" height="92" rx="5" fill="#8a2f3b"/><path d="M5 5h174v5H5z" fill="#fff" opacity=".12"/><path d="M5 84h174v4H5z" fill="#000" opacity=".22"/><rect x="52" y="14" width="80" height="34" rx="3" fill="#d9b25a"/><rect x="57" y="19" width="70" height="24" fill="#fbf5e3"/><text x="92" y="38" font-family="Segoe UI,Tahoma,sans-serif" font-size="20" font-weight="700" fill="#4a121b" text-anchor="middle">ك</text><path d="M72 58h40v5a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14z" fill="#d9b25a"/><path d="M72 58h40v5H72z" fill="#f0d48c"/></g>
+</svg>
+~~~
+
+~~~svg images/cards.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300">
+  <g transform="translate(30 20)"><path d="M0 110h360v160H0z" fill="#8a2f3b"/><path d="M0 110h360v14H0z" fill="#571722"/><g transform="translate(44 6) "><path d="M0 0h272v60H0z" fill="#fffaf0" stroke="#cdbb95" stroke-width="1.5"/><path d="M46 0v-15a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V0z" fill="#b9d0c4"/></g><g transform="translate(39 21) "><path d="M0 0h282v60H0z" fill="#f3e9d0" stroke="#cdbb95" stroke-width="1.5"/><path d="M92 0v-15a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V0z" fill="#d9b25a"/></g><g transform="translate(34 36) "><path d="M0 0h292v60H0z" fill="#fffaf0" stroke="#cdbb95" stroke-width="1.5"/><path d="M138 0v-15a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V0z" fill="#e7a49a"/></g><g transform="translate(29 51) "><path d="M0 0h302v60H0z" fill="#f3e9d0" stroke="#cdbb95" stroke-width="1.5"/><path d="M184 0v-15a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V0z" fill="#b9d0c4"/></g><g transform="translate(24 66) "><path d="M0 0h312v60H0z" fill="#fffaf0" stroke="#cdbb95" stroke-width="1.5"/><path d="M230 0v-15a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V0z" fill="#d9b25a"/></g><path d="M0 124h360v146H0z" fill="#8a2f3b"/><path d="M8 132h344v6H8z" fill="#fff" opacity=".12"/><rect x="120" y="156" width="120" height="44" rx="4" fill="#d9b25a"/><rect x="127" y="163" width="106" height="30" fill="#fbf5e3"/><path d="M146 174h68v5h-68zM158 183h44v4h-44z" fill="#4a121b"/><path d="M148 214h64v8a22 22 0 0 1-22 22h-20a22 22 0 0 1-22-22z" fill="#d9b25a"/><path d="M148 214h64v8h-64z" fill="#f0d48c"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect width="96" height="96" rx="12" fill="#d9b25a"/><path d="M16 24h64v48H16z" fill="#fffaf0"/><path d="M16 34h64" stroke="#b23a4a" stroke-width="3"/><path d="M26 44h44M26 52h34" stroke="#4a121b" stroke-width="4"/><circle cx="48" cy="64" r="4" fill="#d9b25a"/><path d="M44 24v-8h22v8z" fill="#8a2f3b"/>
+</svg>
+~~~`, sol: R`~~~live 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كتالوج مكتبة الحروف</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #fffbeb; color: #292524; font: 15px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 760px; margin-inline: auto; }
-  h1 { margin: 0 0 12px; }
-  .search { display: grid; gap: 4px; margin-block-end: 8px; font-weight: 600; }
-  .search input { font: inherit; padding: 10px 12px; border: 1px solid #a8a29e; border-radius: 10px; }
-  #count { margin: 0 0 8px; color: #57534e; }
-  table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-  th, td { padding: 8px 12px; text-align: start; border-block-end: 1px solid #f5f5f4; }
-  thead th { background: #78350f; color: #fffbeb; }
-  .num { font-variant-numeric: tabular-nums; }
-  nav ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 12px 0 0; list-style: none; }
-  nav a { display: inline-block; min-width: 40px; padding: 6px 10px; border: 1px solid #d6d3d1; border-radius: 8px; text-align: center; color: inherit; text-decoration: none; background: white; }
-  nav a[aria-current="page"] { background: #78350f; border-color: #78350f; color: white; }
-  nav a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
-</style>
+<title>فهرس الكتب | دار الورّاق</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/books.js" defer></script>
+<script src="js/app.js" defer></script>
 </head>
 <body>
+<header>
+  <p><img src="images/logo.svg" alt="" width="46" height="46"> دار الورّاق</p>
+  <img src="images/cabinet.svg" alt="" width="1200" height="212">
+</header>
 <main>
-  <h1>كتالوج مكتبة الحروف</h1>
-  <label class="search">دوّر بالعنوان أو الكاتب
-    <input id="q" type="search" autocomplete="off">
-  </label>
+  <div class="top">
+    <div>
+      <h1>فهرس الكتب</h1>
+      <label class="search">دوّر بالعنوان أو الكاتب
+        <input id="q" type="search" autocomplete="off">
+      </label>
+    </div>
+    <img src="images/cards.svg" alt="" width="420" height="300">
+  </div>
   <p id="count" aria-live="polite"></p>
   <table>
-    <thead><tr><th scope="col">العنوان</th><th scope="col">الكاتب</th><th scope="col" class="num">السنة</th></tr></thead>
+    <caption class="visually-hidden">كتب دار الورّاق</caption>
+    <thead>
+      <tr>
+        <th scope="col">العنوان</th>
+        <th scope="col">الكاتب</th>
+        <th scope="col">السنة</th>
+      </tr>
+    </thead>
     <tbody id="rows"></tbody>
   </table>
-  <nav aria-label="صفحات النتايج"><ul id="pages"></ul></nav>
+  <nav aria-label="صفحات الفهرس">
+    <ul id="pages"></ul>
+  </nav>
 </main>
-<script>
-// 100 invented books of an invented library
-const BOOKS = [
-  { id: 1, title: "ليالي البحر", author: "نجيب سالم", year: 1990 },
-  { id: 2, title: "بيت البحر", author: "منى فهمي", year: 1997 },
-  { id: 3, title: "رسايل البحر", author: "طارق شاكر", year: 2004 },
-  { id: 4, title: "حكايات البحر", author: "ليلى عادل", year: 2011 },
-  { id: 5, title: "أسرار البحر", author: "نجيب حمدي", year: 2018 },
-  { id: 6, title: "طريق البحر", author: "هالة نصر", year: 1990 },
-  { id: 7, title: "مدينة البحر", author: "يوسف عادل", year: 1997 },
-  { id: 8, title: "نجوم البحر", author: "سلوى رأفت", year: 2004 },
-  { id: 9, title: "بحر البحر", author: "نجيب سالم", year: 2011 },
-  { id: 10, title: "شتا البحر", author: "منى فهمي", year: 2018 },
-  { id: 11, title: "ليالي الجدة", author: "طارق شاكر", year: 1990 },
-  { id: 12, title: "بيت الجدة", author: "ليلى عادل", year: 1997 },
-  { id: 13, title: "رسايل الجدة", author: "نجيب حمدي", year: 2004 },
-  { id: 14, title: "حكايات الجدة", author: "هالة نصر", year: 2011 },
-  { id: 15, title: "أسرار الجدة", author: "يوسف عادل", year: 2018 },
-  { id: 16, title: "طريق الجدة", author: "سلوى رأفت", year: 1990 },
-  { id: 17, title: "مدينة الجدة", author: "نجيب سالم", year: 1997 },
-  { id: 18, title: "نجوم الجدة", author: "منى فهمي", year: 2004 },
-  { id: 19, title: "بحر الجدة", author: "طارق شاكر", year: 2011 },
-  { id: 20, title: "شتا الجدة", author: "ليلى عادل", year: 2018 },
-  { id: 21, title: "ليالي الصحرا", author: "نجيب حمدي", year: 1990 },
-  { id: 22, title: "بيت الصحرا", author: "هالة نصر", year: 1997 },
-  { id: 23, title: "رسايل الصحرا", author: "يوسف عادل", year: 2004 },
-  { id: 24, title: "حكايات الصحرا", author: "سلوى رأفت", year: 2011 },
-  { id: 25, title: "أسرار الصحرا", author: "نجيب سالم", year: 2018 },
-  { id: 26, title: "طريق الصحرا", author: "منى فهمي", year: 1990 },
-  { id: 27, title: "مدينة الصحرا", author: "طارق شاكر", year: 1997 },
-  { id: 28, title: "نجوم الصحرا", author: "ليلى عادل", year: 2004 },
-  { id: 29, title: "بحر الصحرا", author: "نجيب حمدي", year: 2011 },
-  { id: 30, title: "شتا الصحرا", author: "هالة نصر", year: 2018 },
-  { id: 31, title: "ليالي القمر", author: "يوسف عادل", year: 1990 },
-  { id: 32, title: "بيت القمر", author: "سلوى رأفت", year: 1997 },
-  { id: 33, title: "رسايل القمر", author: "نجيب سالم", year: 2004 },
-  { id: 34, title: "حكايات القمر", author: "منى فهمي", year: 2011 },
-  { id: 35, title: "أسرار القمر", author: "طارق شاكر", year: 2018 },
-  { id: 36, title: "طريق القمر", author: "ليلى عادل", year: 1990 },
-  { id: 37, title: "مدينة القمر", author: "نجيب حمدي", year: 1997 },
-  { id: 38, title: "نجوم القمر", author: "هالة نصر", year: 2004 },
-  { id: 39, title: "بحر القمر", author: "يوسف عادل", year: 2011 },
-  { id: 40, title: "شتا القمر", author: "سلوى رأفت", year: 2018 },
-  { id: 41, title: "ليالي الغريب", author: "نجيب سالم", year: 1990 },
-  { id: 42, title: "بيت الغريب", author: "منى فهمي", year: 1997 },
-  { id: 43, title: "رسايل الغريب", author: "طارق شاكر", year: 2004 },
-  { id: 44, title: "حكايات الغريب", author: "ليلى عادل", year: 2011 },
-  { id: 45, title: "أسرار الغريب", author: "نجيب حمدي", year: 2018 },
-  { id: 46, title: "طريق الغريب", author: "هالة نصر", year: 1990 },
-  { id: 47, title: "مدينة الغريب", author: "يوسف عادل", year: 1997 },
-  { id: 48, title: "نجوم الغريب", author: "سلوى رأفت", year: 2004 },
-  { id: 49, title: "بحر الغريب", author: "نجيب سالم", year: 2011 },
-  { id: 50, title: "شتا الغريب", author: "منى فهمي", year: 2018 },
-  { id: 51, title: "ليالي النيل", author: "طارق شاكر", year: 1990 },
-  { id: 52, title: "بيت النيل", author: "ليلى عادل", year: 1997 },
-  { id: 53, title: "رسايل النيل", author: "نجيب حمدي", year: 2004 },
-  { id: 54, title: "حكايات النيل", author: "هالة نصر", year: 2011 },
-  { id: 55, title: "أسرار النيل", author: "يوسف عادل", year: 2018 },
-  { id: 56, title: "طريق النيل", author: "سلوى رأفت", year: 1990 },
-  { id: 57, title: "مدينة النيل", author: "نجيب سالم", year: 1997 },
-  { id: 58, title: "نجوم النيل", author: "منى فهمي", year: 2004 },
-  { id: 59, title: "بحر النيل", author: "طارق شاكر", year: 2011 },
-  { id: 60, title: "شتا النيل", author: "ليلى عادل", year: 2018 },
-  { id: 61, title: "ليالي الحارة", author: "نجيب حمدي", year: 1990 },
-  { id: 62, title: "بيت الحارة", author: "هالة نصر", year: 1997 },
-  { id: 63, title: "رسايل الحارة", author: "يوسف عادل", year: 2004 },
-  { id: 64, title: "حكايات الحارة", author: "سلوى رأفت", year: 2011 },
-  { id: 65, title: "أسرار الحارة", author: "نجيب سالم", year: 2018 },
-  { id: 66, title: "طريق الحارة", author: "منى فهمي", year: 1990 },
-  { id: 67, title: "مدينة الحارة", author: "طارق شاكر", year: 1997 },
-  { id: 68, title: "نجوم الحارة", author: "ليلى عادل", year: 2004 },
-  { id: 69, title: "بحر الحارة", author: "نجيب حمدي", year: 2011 },
-  { id: 70, title: "شتا الحارة", author: "هالة نصر", year: 2018 },
-  { id: 71, title: "ليالي الشمال", author: "يوسف عادل", year: 1990 },
-  { id: 72, title: "بيت الشمال", author: "سلوى رأفت", year: 1997 },
-  { id: 73, title: "رسايل الشمال", author: "نجيب سالم", year: 2004 },
-  { id: 74, title: "حكايات الشمال", author: "منى فهمي", year: 2011 },
-  { id: 75, title: "أسرار الشمال", author: "طارق شاكر", year: 2018 },
-  { id: 76, title: "طريق الشمال", author: "ليلى عادل", year: 1990 },
-  { id: 77, title: "مدينة الشمال", author: "نجيب حمدي", year: 1997 },
-  { id: 78, title: "نجوم الشمال", author: "هالة نصر", year: 2004 },
-  { id: 79, title: "بحر الشمال", author: "يوسف عادل", year: 2011 },
-  { id: 80, title: "شتا الشمال", author: "سلوى رأفت", year: 2018 },
-  { id: 81, title: "ليالي المطر", author: "نجيب سالم", year: 1990 },
-  { id: 82, title: "بيت المطر", author: "منى فهمي", year: 1997 },
-  { id: 83, title: "رسايل المطر", author: "طارق شاكر", year: 2004 },
-  { id: 84, title: "حكايات المطر", author: "ليلى عادل", year: 2011 },
-  { id: 85, title: "أسرار المطر", author: "نجيب حمدي", year: 2018 },
-  { id: 86, title: "طريق المطر", author: "هالة نصر", year: 1990 },
-  { id: 87, title: "مدينة المطر", author: "يوسف عادل", year: 1997 },
-  { id: 88, title: "نجوم المطر", author: "سلوى رأفت", year: 2004 },
-  { id: 89, title: "بحر المطر", author: "نجيب سالم", year: 2011 },
-  { id: 90, title: "شتا المطر", author: "منى فهمي", year: 2018 },
-  { id: 91, title: "ليالي الحديقة", author: "طارق شاكر", year: 1990 },
-  { id: 92, title: "بيت الحديقة", author: "ليلى عادل", year: 1997 },
-  { id: 93, title: "رسايل الحديقة", author: "نجيب حمدي", year: 2004 },
-  { id: 94, title: "حكايات الحديقة", author: "هالة نصر", year: 2011 },
-  { id: 95, title: "أسرار الحديقة", author: "يوسف عادل", year: 2018 },
-  { id: 96, title: "طريق الحديقة", author: "سلوى رأفت", year: 1990 },
-  { id: 97, title: "مدينة الحديقة", author: "نجيب سالم", year: 1997 },
-  { id: 98, title: "نجوم الحديقة", author: "منى فهمي", year: 2004 },
-  { id: 99, title: "بحر الحديقة", author: "طارق شاكر", year: 2011 },
-  { id: 100, title: "شتا الحديقة", author: "ليلى عادل", year: 2018 }
-];
-</script>
-<script>
-  const PER = 20;
-  const q = document.getElementById('q');
-  // أ إ آ → ا، ة → ه، ى → ي، ومن غير تشكيل: «أحمد» و «احمد» يلاقوا نفس الكتب
-  const norm = s => s.normalize('NFKD').replace(/[ً-ٟ]/g, '')
-    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim();
-
-  function state() {
-    const p = new URLSearchParams(location.search);
-    return { q: p.get('q') || '', page: parseInt(p.get('page'), 10) || 1 };
-  }
-  function url(s) {
-    const p = new URLSearchParams();
-    if (s.q) p.set('q', s.q);
-    if (s.page > 1) p.set('page', s.page);
-    return '?' + p.toString();
-  }
-
-  function render() {
-    const s = state();
-    const found = BOOKS.filter(b => norm(b.title + ' ' + b.author).includes(norm(s.q)));
-    const last = Math.max(1, Math.ceil(found.length / PER));
-    // ?page=99 → the last page, never an empty one
-    const page = Math.min(Math.max(1, s.page), last);
-    if (page !== s.page) history.replaceState(null, '', url({ q: s.q, page }));
-
-    document.getElementById('count').textContent = 'لقينا ' + found.length + ' كتاب' + (last > 1 ? '، صفحة ' + page + ' من ' + last : '');
-    const tbody = document.getElementById('rows');
-    tbody.innerHTML = '';
-    for (const b of found.slice((page - 1) * PER, page * PER)) {
-      const tr = tbody.insertRow();
-      tr.insertCell().textContent = b.title;
-      tr.insertCell().textContent = b.author;
-      const y = tr.insertCell(); y.textContent = b.year; y.className = 'num';
-    }
-
-    const ul = document.getElementById('pages');
-    ul.innerHTML = '';
-    const link = (text, n, label) => {
-      const a = document.createElement('a');
-      a.textContent = text;
-      a.href = url({ q: s.q, page: n });
-      if (label) a.setAttribute('aria-label', label);
-      if (n === page && !label) a.setAttribute('aria-current', 'page');
-      if (n < 1 || n > last) a.setAttribute('aria-disabled', 'true');
-      const li = document.createElement('li'); li.append(a); ul.append(li);
-    };
-    link('‹', page - 1, 'الصفحة اللي قبلها');
-    for (let n = 1; n <= last; n++) link(String(n), n);
-    link('›', page + 1, 'الصفحة اللي بعدها');
-    if (document.activeElement !== q) q.value = s.q;
-  }
-
-  // typing replaces the current URL (no history step per letter); Back leaves the search in one press
-  q.addEventListener('input', () => {
-    history.replaceState(null, '', url({ q: q.value.trim(), page: 1 }));
-    render();
-  });
-  // page links: a real step in history, without reloading
-  document.getElementById('pages').addEventListener('click', e => {
-    const a = e.target.closest('a');
-    if (!a || a.getAttribute('aria-disabled') === 'true') return;
-    e.preventDefault();
-    history.pushState(null, '', a.getAttribute('href'));
-    render();
-  });
-  window.addEventListener('popstate', render);
-  render();
-</script>
+<footer>
+  <p>دار الورّاق، ٢١ شارع المطبعة. الاستعارة أسبوعين، وكتابين في المرة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** خلفية كريمي، وحقل بحث، وتحته «لقينا 100 كتاب، صفحة 1 من 5»، وجدول بصف عناوين بني غامق، وتحت الجدول أزرار صفحات صغيرة (‹ 1 2 3 4 5 ›) والصفحة اللي انت فيها بني. اكتب «نجيب» والجدول بيتفلتر وانت بتكتب.
+~~~js js/app.js
+const PER = 20;
+const q = document.getElementById('q');
+const count = document.getElementById('count');
+const rows = document.getElementById('rows');
+const pages = document.getElementById('pages');
+const num = n => n.toLocaleString('ar-EG', { useGrouping: false });
+
+// أ إ آ → ا، ة → ه، ى → ي، ومن غير تشكيل: «أسرار» و «اسرار» يلاقوا نفس الكتب
+const norm = s => s.normalize('NFKD').replace(/[ً-ٟ]/g, '')
+  .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim();
+
+function state() {
+  const p = new URLSearchParams(location.search);
+  return { q: p.get('q') || '', page: parseInt(p.get('page'), 10) || 1 };
+}
+function url(s) {
+  const p = new URLSearchParams();
+  if (s.q) p.set('q', s.q);
+  if (s.page > 1) p.set('page', s.page);
+  return '?' + p.toString();
+}
+
+function render() {
+  const s = state();
+  const found = BOOKS.filter(b => norm(b.title + ' ' + b.author).includes(norm(s.q)));
+  const last = Math.max(1, Math.ceil(found.length / PER));
+  // ?page=99 → آخر صفحة، مش صفحة فاضية
+  const page = Math.min(Math.max(1, s.page), last);
+  if (page !== s.page) history.replaceState(null, '', url({ q: s.q, page }));
+
+  count.textContent = !found.length ? 'مفيش كتاب بالاسم ده. جرّب كلمة أقصر.'
+    : 'لقينا ' + num(found.length) + ' كتاب' + (last > 1 ? '، صفحة ' + num(page) + ' من ' + num(last) : '');
+  rows.innerHTML = '';
+  for (const b of found.slice((page - 1) * PER, page * PER)) {
+    const tr = rows.insertRow();
+    tr.insertCell().textContent = b.title;
+    tr.insertCell().textContent = b.author;
+    const y = tr.insertCell(); y.textContent = num(b.year); y.className = 'num';
+  }
+
+  pages.innerHTML = '';
+  const link = (text, n, label) => {
+    const a = document.createElement('a');
+    a.textContent = text;
+    a.href = url({ q: s.q, page: n });
+    if (label) a.setAttribute('aria-label', label);
+    if (n === page && !label) a.setAttribute('aria-current', 'page');
+    if (n < 1 || n > last) a.setAttribute('aria-disabled', 'true');
+    const li = document.createElement('li'); li.append(a); pages.append(li);
+  };
+  link('‹', page - 1, 'الصفحة اللي قبلها');
+  for (let n = 1; n <= last; n++) link(num(n), n);
+  link('›', page + 1, 'الصفحة اللي بعدها');
+}
+
+// الكتابة بتغيّر الـ URL في مكانه (مفيش خطوة history لكل حرف)، فـ Back بيخرج من البحث بضغطة
+q.addEventListener('input', () => {
+  history.replaceState(null, '', url({ q: q.value.trim(), page: 1 }));
+  render();
+});
+// لينكات الصفحات: خطوة في الـ history من غير reload
+pages.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || a.getAttribute('aria-disabled') === 'true') return;
+  e.preventDefault();
+  history.pushState(null, '', a.getAttribute('href'));
+  render();
+});
+// Back و Forward و الـ refresh: خانة البحث تتكتب من الـ URL هي كمان
+function fromURL() { q.value = state().q; render(); }
+window.addEventListener('popstate', fromURL);
+fromURL();
+~~~
+
+**هتشوف إيه:** دولاب أدراج معدن بلوحات نحاس، وتحته كارت فهرس فيه خانة بحث، و «لقينا ١٠٠ كتاب، صفحة ١ من ٥»، و ٢٠ كتاب، وتحتهم أرقام الصفحات. اكتب «نجيب» والكتب بتتفلتر وانت بتكتب.
 
 **ليه كده:**
-- **البحث بـ [[replaceState]]:** كل حرف بيغيّر الـ URL من غير ما يزوّد خطوة في الـ history. لو استخدمت [[pushState]]، «نجيب» = ٤ خطوات، والمستخدم هيدوس Back ٤ مرات عشان يخرج.
-- **الصفحات بـ [[pushState]]:** تقليب الصفحات خطوة حقيقية، فـ Back بيرجّع الصفحة اللي قبلها. والأزرار لينكات [[<a href="?page=2">]] حقيقية (تتفتح في تاب جديد بالضغط الوسطاني)، والـ JavaScript بيمنع الـ reload بس.
+
+- **البحث بـ [[replaceState]]:** كل حرف بيغيّر الـ URL من غير ما يزوّد خطوة في الـ history. جرّبتها بـ [[pushState]]: «نجيب» زوّدت ٤ خطوات، يعني ٤ ضغطات Back عشان تخرج.
+- **الصفحات بـ [[pushState]]:** تقليب الصفحات خطوة حقيقية، فـ Back بيرجّع الصفحة اللي قبلها. والأرقام لينكات [[<a href="?page=2">]] حقيقية (تتفتح في تاب جديد بالضغطة الوسطانية)، والـ JavaScript بيمنع الـ reload بس.
 - **[[?page=99]]:** بنحسب آخر صفحة ونرجع لها، وبنصلّح الـ URL بـ [[replaceState]] عشان ميفضلش 99.
 - **بحث عربي سليم:** [[norm()]] بتشيل التشكيل وبتخلي [[أ إ آ]] = [[ا]] و [[ة]] = [[ه]] و [[ى]] = [[ي]]. الناس بتكتب «اسرار» من غير همزة، والكتاب اسمه «أسرار».
 - **[[URLSearchParams]]:** بيعمل encode للعربي لوحده ([[?q=%D9%86%D8%AC...]]) وبيرجّعه نص لما تقراه، فاللينك العربي بيشتغل لو اتبعت.
-- **العداد [[aria-live="polite"]]:** قارئ الشاشة بيقول «لقينا 25 كتاب» بعد ما تخلص كتابة.
+- **[[fromURL()]]:** الـ URL هو المرجع. أول ما الصفحة تفتح، ومع كل Back، خانة البحث والجدول بيتكتبوا منه.
+- **العداد [[aria-live="polite"]]:** قارئ الشاشة بيقول «لقينا ٢٥ كتاب» بعد ما تخلص كتابة.
 - **[[aria-current="page"]]** على رقم الصفحة الحالية، و [[aria-label]] على ‹ و › لأن السهم لوحده ملوش اسم.
+- **الـ [[<caption>]] مخفي بالشكل** ([[visually-hidden]]): العنوان الكبير فوقه بيقول نفس الكلام للي شايف، والجدول لازم يفضل ليه اسم.
 
-~~~text الناتج (Chrome)
-أول فتح                     لقينا 100 كتاب، صفحة 1 من 5   (7 لينكات: ‹ 1 2 3 4 5 ›)
-كتبت «نجيب» بالكيبورد        ?q=نجيب   لقينا 25 كتاب، صفحة 1 من 2   أول كتاب: ليالي البحر · نجيب سالم · 1990
-history.length              14 قبل الكتابة و 14 بعدها (مفيش خطوة لكل حرف)
-Back                        رجّعني للصفحة اللي قبل الكتالوج على طول
-?page=99                    الـ URL بقى ?page=5   لقينا 100 كتاب، صفحة 5 من 5   20 صف
-?q=اسرار (رابط متبعت)        لقينا 10 كتاب، أولهم «أسرار البحر»
-axe: 0 violations   الـ validator: مفيش رسايل   overflow على 360: 0
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| Back رجّع كل الكتب، ولسه «نجيب» مكتوبة في الخانة | [[popstate]] بينادي [[render]] بس، ومحدش بيرجّع يكتب الخانة. ده باج كان في حلي الأول | [[fromURL]]: الخانة والجدول من نفس المكان |
+| دوست «٣» والصفحة عملت reload | نسيت [[e.preventDefault()]]: اللينك حقيقي، فالمتصفح راح له | أول سطر بعد ما تتأكد إن اللي اتداس لينك شغال |
+| «اسرار» بتطلّع «مفيش كتاب بالاسم ده» | المقارنة من غير [[norm()]] على الناحيتين | [[norm]] على كلام القارئ وعلى اسم الكتاب |
+
+~~~text الناتج (Chrome 159)
+أول فتح                     لقينا ١٠٠ كتاب، صفحة ١ من ٥   (٧ لينكات: ‹ ١ ٢ ٣ ٤ ٥ ›)
+كتبت «نجيب» بالكيبورد        ?q=نجيب   لقينا ٢٥ كتاب، صفحة ١ من ٢   أول كتاب: ليالي البحر · نجيب سالم · ١٩٩٠
+history.length              3 قبل الكتابة و 3 بعدها (مفيش خطوة لكل حرف)
+Back                        رجّعني للصفحة اللي قبل الفهرس على طول
+?page=99                    الـ URL بقى ?page=5   صفحة ٥ من ٥   20 صف
+?q=اسرار (لينك متبعت)        لقينا ١٠ كتاب، أولهم «أسرار البحر»، و «اسرار» مكتوبة في الخانة
+?q=zzz                      مفيش كتاب بالاسم ده. جرّب كلمة أقصر.
+axe: 0 violations   الـ validator: مفيش رسايل   عرض 360: التلات أعمدة ظاهرين، و scrollWidth = 360
 ~~~` },
-        { lvl: 'كبير', dir: "shop-invoice", t: R`فاتورة ومخزن لمحل متخيل`, what: R`أداة لمحل أدوات منزلية متخيل: فورم بيزوّد صنف (الاسم، والكمية، والسعر) لجدول الفاتورة، والإجمالي والضريبة بيتحسبوا في الـ tfoot، وحذف صنف بزرار ليه [[aria-label]] باسم الصنف، والفاتورة بتتحفظ في localStorage وترجع بعد الـ refresh، ورقم الفاتورة بيزيد لوحده. وصفحة الطباعة: A4 بهامش 12mm، ورقم «صفحة ١ من ٢» تحت، والـ thead والـ tfoot بيتكرروا، والصف مبيتقطعش، والأزرار والفورم مخفيين، وشعار المحل ولون عنوان الجدول بيتطبعوا. يجمع الوحدة دي مع وحدة الفورم.`, done: R`بـ ٤٠ صنف الـ Save as PDF بيطلع أكتر من ورقة وكل ورقة فيها العناوين فوق والإجمالي تحت ورقمها، ومفيش زرار ولا حقل في الورق، والرقم الغلط (كمية 0 أو سعر سالب) بيترفض برسالة جنب الحقل، والـ refresh مبيضيّعش الفاتورة، والطباعة مرتين ورا بعض بتطلع نفس الـ PDF، و axe صفر violations على الشاشة.`, ext: R`زوّد تصدير CSV بزرار، وفلتر بالتاريخ، ونسخة «إيصال كاشير» بـ [[size: 80mm 200mm]]، وخلي الـ PDF يتعمل في السيرفر بـ Playwright ([[page.pdf]]) لما تتعلم Node.`, sol: R`~~~text
-shop-invoice/
-├── index.html   الهيدر والفورم والجدول
-├── style.css    الشاشة، والورق (@page و @media print)
-└── app.js       الحساب والحفظ والإضافة والحذف
+        { lvl: 'كبير', dir: "shop-invoice", site: 1, pic: "shop-invoice", t: R`فاتورة ومخزن لمحل متخيل`, what: R`«أدوات البيت» (محل متخيل) شغّال بدفتر ورق، وصاحبه عايز برنامج صغير يفتح في المتصفح: يعمل فاتورة، ويطبعها، ويعرف فاضل إيه على الرف. من غير سيرفر: كل حاجة محفوظة على جهاز المحل. التصميم جاهز في [[css/site.css]] والأصناف في [[js/data.js]]، وعليك أربع صفحات بنفس الهيدر:
+• [[index.html]]: **فاتورة جديدة**. فورم (الصنف، والكمية، والسعر) بيزوّد سطر في الجدول، والضريبة والإجمالي في الـ [[tfoot]]، وحذف سطر بزرار ليه [[aria-label]] باسم الصنف، و «احفظ الفاتورة».
+• [[invoice.html?n=3]]: **الورقة**. نفس الجدول من غير حذف، وزرار «اطبع».
+• [[invoices.html]]: **الدفتر**. كل الفواتير، والأحدث فوق، والرقم لينك للورقة.
+• [[stock.html]]: **المخزن**. الموجود من كل صنف وحالته، وفورم «بضاعة وصلت». وحفظ الفاتورة بيخصم منه لوحده.
+• الغلط بيترفض برسالة جنب الحقل: اسم فاضي، أو كمية 0، أو سعر سالب، أو كمية أكتر من الموجود.
+• [[css/print.css]]: ورقة A4 بهامش 12mm، ورقم «صفحة ١ من ٢» تحت، والـ [[thead]] والـ [[tfoot]] بيتكرروا، والصف مبيتقطعش، ومفيش زرار ولا قايمة في الورق، واللوجو ولون صف العناوين بيتطبعوا.
+يجمع الوحدة دي مع وحدة الفورم.`, tree: R`shop-invoice/ | فولدر المحل
+  index.html | فاتورة جديدة | أكتر صفحة هتتفتح في اليوم، فهي اللي بتفتح لوحدها
+  invoice.html | ورقة الفاتورة | صفحة واحدة لكل الفواتير: رقم الفاتورة بييجي بعد ?n=
+  invoices.html | الدفتر
+  stock.html | المخزن
+  css/ | ملفات الشكل
+    site.css | الشاشة، من المصمم
+    print.css | الورق، انت اللي بتكتبه | بتلينك عليه invoice.html بس: هي الوحيدة اللي بتتطبع
+  js/ | الكود، كل ملف له شغلانة
+    data.js | الأصناف أول يوم، جاهز
+    store.js | الحفظ والقراية من localStorage | المكان الوحيد اللي بيكلّم التخزين: لما يبقى فيه سيرفر، هو بس اللي هيتغيّر
+    table.js | الحساب ورسم سطور الفاتورة | صفحتين محتاجينه، فاتكتب مرة واحدة
+    new.js | صفحة الفاتورة الجديدة | ملف لكل صفحة: لو المخزن فيه غلطة، تفتح stock.js على طول
+    invoice.js | صفحة الورقة
+    invoices.js | صفحة الدفتر
+    stock.js | صفحة المخزن
+  images/ | الرسومات
+    logo.svg | اللوجو، في الهيدر وعلى الورقة
+    shelf.svg | الرف، أول الصفحة
+    broom.svg | مقشة
+    bucket.svg | جردل
+    pot.svg | حلة
+    kettle.svg | براد
+    mugs.svg | كوباية
+    bulb.svg | لمبة
+    knife.svg | سكينة
+    driver.svg | مفك`, done: R`زوّدت «حلة صاج» والسعر اتكتب لوحده، والـ refresh مضيّعش الفاتورة، وكمية ٦ اترفضت لأن الموجود ٥. دوست «احفظ»: الورقة فتحت برقمها، والدفتر زاد سطر، والحلل في المخزن نقصت. وبـ ٤٠ صنف الـ Save as PDF بيطلّع ورقتين، كل ورقة فيها العناوين فوق والإجمالي تحت ورقمها، ومفيش زرار ولا حقل في الورق. والطباعة مرتين ورا بعض بتطلّع نفس الكلام، و axe صفر violations على الشاشة.`, ext: R`زوّد تصدير CSV بزرار في الدفتر، وفلتر بالتاريخ في الـ URL، و «إلغاء فاتورة» بيرجّع الكمية للمخزن، ونسخة «إيصال كاشير» بـ [[size: 80mm 200mm]]. وخلي الـ PDF يتعمل في السيرفر بـ Playwright ([[page.pdf]]) لما تتعلم Node.`, ready: R`فك فولدر [[shop-invoice]] وافتحه في VS Code. اللي ناقص: الأربع صفحات، و [[css/print.css]]، وجوه [[js]]: [[store.js]] و [[table.js]] و [[new.js]] و [[invoice.js]] و [[invoices.js]] و [[stock.js]]. اعمل ملف واحد وجرّبه قبل ما تعمل اللي بعده. الترتيب في أول الحل.
+
+~~~css css/site.css
+/* تصميم أدوات البيت: صاج أبيض بحافة زرقا، زي البراد والحلة. الشاشة بس، والورق في print.css */
+:root { --rim: #1d3f94; --deep: #10265e; --enamel: #fdfdfa; --wall: #c9d6de; --red: #c22f1e; --ink: #1b2333; --line: #d6dee4 }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--wall); color: var(--ink); font: 17px/1.6 "Segoe UI", Tahoma, sans-serif }
+h1, p { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+[hidden] { display: none !important }
+a { color: var(--rim) }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px }
+
+/* الهيدر: يافطة صاج، واللينكات عليها */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 30px; padding: 12px max(16px, calc(50% - 520px)); background: var(--enamel); border-bottom: 7px solid var(--rim) }
+header > a { display: flex; align-items: center; gap: 12px; color: var(--deep); font-size: 23px; font-weight: 900; text-decoration: none }
+nav { display: flex; gap: 6px }
+nav a { padding: 8px 16px; border-radius: 10px; font-weight: 700; text-decoration: none }
+nav a:hover { background: #e4eaf6 }
+nav a[aria-current="page"] { background: var(--rim); color: #fff }
+
+/* المحتوى: صينية صاج */
+main { width: min(1040px, 100% - 24px); margin: 34px auto 48px; padding: clamp(16px, 3.4vw, 34px); background: var(--enamel); border: 8px solid var(--rim); border-radius: 30px }
+main > img { width: calc(100% + 2 * clamp(16px, 3.4vw, 34px)); max-width: none; height: clamp(96px, 13vw, 150px); margin: calc(-1 * clamp(16px, 3.4vw, 34px)); margin-bottom: 26px; border-radius: 20px 20px 0 0; object-fit: cover }
+h1 { font-size: clamp(28px, 4.6vw, 44px); font-weight: 900; line-height: 1.3 }
+main > p { margin-top: 18px }
+
+/* الفورم */
+form { display: grid; grid-template-columns: 2.2fr 1fr 1.2fr auto; gap: 6px 14px; align-items: start; margin: 18px 0 26px; padding: 16px 18px 12px; background: #e4eaf6; border-radius: 16px }
+#in { grid-template-columns: 2fr 1fr auto }
+.field { display: grid; gap: 4px; min-width: 0 }
+label { font-weight: 700 }
+input, select { width: 100%; height: 48px; padding: 8px 12px; border: 2px solid #6d7f9f; border-radius: 10px; background: #fff; color: inherit; font: inherit }
+[aria-invalid="true"] { border-color: var(--red); background: #fdeeeb }
+.err { min-height: 1.6em; color: #a8230f; font-size: 15px; font-weight: 600 }
+#in .field { margin-bottom: 8px }
+form button { margin-top: 31px }
+button { height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--red); color: #fff; font: inherit; font-weight: 800; cursor: pointer }
+button:hover { background: #96200f }
+button:disabled { background: #e3e6ea; color: #5d6673; cursor: not-allowed }
+td button { height: 36px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 2px var(--red); color: var(--red); font-size: 15px }
+td button:hover { color: #fff }
+
+/* الجداول */
+.scroll { overflow-x: auto }
+.scroll table { min-width: 560px }
+table { width: 100%; border-collapse: collapse }
+caption { padding-bottom: 10px; font-weight: 700; text-align: start }
+th, td { padding: 11px 12px; border-bottom: 2px solid var(--line); text-align: start }
+thead th, thead td { background: var(--rim); color: #fff; font-size: 16px }
+thead > tr > :first-child { border-start-start-radius: 12px }
+thead > tr > :last-child { border-start-end-radius: 12px }
+.num { text-align: end; font-variant-numeric: tabular-nums }
+tbody th { font-weight: 700 }
+tbody th::before { content: ""; display: inline-block; width: 46px; height: 46px; margin-inline-end: 12px; background: var(--wall) center / 36px no-repeat; border-radius: 10px; vertical-align: middle }
+[data-pic="broom"]::before { background-image: url("../images/broom.svg") }
+[data-pic="bucket"]::before { background-image: url("../images/bucket.svg") }
+[data-pic="pot"]::before { background-image: url("../images/pot.svg") }
+[data-pic="kettle"]::before { background-image: url("../images/kettle.svg") }
+[data-pic="mugs"]::before { background-image: url("../images/mugs.svg") }
+[data-pic="bulb"]::before { background-image: url("../images/bulb.svg") }
+[data-pic="knife"]::before { background-image: url("../images/knife.svg") }
+[data-pic="driver"]::before { background-image: url("../images/driver.svg") }
+tfoot th { font-weight: 600; text-align: end }
+tfoot tr:last-child > * { border-bottom: 0; color: var(--deep); font-size: 21px; font-weight: 900 }
+#empty { padding: 20px; border: 3px dashed #a9b9d6; border-radius: 14px; text-align: center }
+
+/* حالة المخزن */
+.badge { display: inline-block; padding: 2px 12px; border-radius: 99px; font-size: 15px; font-weight: 800; white-space: nowrap }
+.ok { background: #d9ecd9; color: #1c5226 }
+.low { background: #ffe3a3; color: #653f00 }
+.out { background: var(--red); color: #fff }
+
+/* الورقة على الشاشة */
+#paper { padding: 26px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 0 -5px #eef1f4, 0 11px 0 -5px var(--line) }
+.shop { display: flex; align-items: center; gap: 16px; margin-bottom: 22px }
+.shop h1 { font-size: 32px }
+#paper > p { margin-top: 20px }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+footer { margin-top: auto; padding: 16px max(16px, calc(50% - 520px)); background: var(--deep); color: #d5dff5 }
+
+@media (max-width: 700px) {
+  nav { width: 100% }
+  nav a { flex: 1; padding-inline: 4px; text-align: center }
+  main { margin-block: 16px 30px; border-width: 6px; border-radius: 22px }
+  form, #in { grid-template-columns: 1fr 1fr }
+  form .field:first-child, form button { grid-column: 1 / -1 }
+  form button { margin-top: 0 }
+  th, td { padding: 9px 6px; font-size: 15px }
+  thead th { font-size: 14px }
+  tbody th::before { display: block; margin: 0 }
+  .scroll table { min-width: 0 }
+  .scroll :is(th, td) { padding-inline: 4px }
+  td button { padding: 0 7px; font-size: 14px }
+  #paper { padding: 14px 8px }
+  .shop h1 { font-size: 25px }
+}
+@media (max-width: 340px) { .badge { padding-inline: 7px; font-size: 13px; white-space: normal } }
 ~~~
 
-**ترتيب البناء:** (١) الجدول بـ [[thead]] و [[tbody]] و [[tfoot]] وصفين مكتوبين بإيدك عشان تظبط الشكل. (٢) الـ CSS للشاشة. (٣) [[app.js]]: [[render()]] من مصفوفة، وبعدين الإضافة، وبعدين الحذف، وبعدين [[localStorage]]. (٤) آخر حاجة الطباعة: اضغط Ctrl+P وانت شغال، أو DevTools › Rendering › Emulate CSS media type › print.
+~~~js js/data.js
+// أصناف المحل أول يوم: السعر بالجنيه، و low هو العدد اللي لو وصلنا له نطلب بضاعة
+const PRODUCTS = [
+  { name: "مقشة", price: 85, stock: 24, low: 6, pic: "broom" },
+  { name: "جردل", price: 60, stock: 18, low: 6, pic: "bucket" },
+  { name: "حلة صاج", price: 320, stock: 5, low: 5, pic: "pot" },
+  { name: "براد شاي", price: 145, stock: 9, low: 4, pic: "kettle" },
+  { name: "كوباية صاج", price: 45.5, stock: 60, low: 20, pic: "mugs" },
+  { name: "لمبة LED", price: 38.25, stock: 3, low: 15, pic: "bulb" },
+  { name: "سكينة مطبخ", price: 70, stock: 0, low: 5, pic: "knife" },
+  { name: "مفك", price: 55, stock: 31, low: 8, pic: "driver" }
+];
 
-~~~html index.html
+// فاتورتين قدام عشان الدفتر ميبدأش فاضي
+const INVOICES = [
+  { number: 1, date: "2026-12-20", items: [{ name: "جردل", qty: 2, price: 60 }, { name: "مقشة", qty: 1, price: 85 }] },
+  { number: 2, date: "2026-12-21", items: [{ name: "كوباية صاج", qty: 6, price: 45.5 }, { name: "براد شاي", qty: 1, price: 145 }] }
+];
+~~~
+
+~~~svg images/broom.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <path d="M34 4h6v36h-6z" fill="#c98b4a"/><path d="M22 40h30v10H22z" fill="#1d3f94"/><path d="M22 50h30l6 20H16z" fill="#e6b44c"/><path d="M26 52l-3 17M33 52l-1 17M41 52l1 17M48 52l3 17" stroke="#b5832a" stroke-width="2"/>
+</svg>
+~~~
+
+~~~svg images/bucket.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <path d="M14 24a23 20 0 0 1 46 0" fill="none" stroke="#6b7480" stroke-width="3.5"/><path d="M12 26h50l-6 42H18z" fill="#fdfdfa"/><path d="M12 26h50l-1 7H13z" fill="#1d3f94"/><path d="M26 56l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/><path d="M18 68h38l1-5H17z" fill="#cfd9e2"/>
+</svg>
+~~~
+
+~~~svg images/bulb.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <path d="M37 6a22 22 0 0 0-12 40c3 3 3 6 3 9h18c0-3 0-6 3-9A22 22 0 0 0 37 6z" fill="#ffd75e"/><path d="M29 28l8 8 8-8M37 36v18" fill="none" stroke="#b5832a" stroke-width="3"/><path d="M28 56h18v5H28zM30 63h14v5H30z" fill="#6b7480"/>
+</svg>
+~~~
+
+~~~svg images/driver.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <g transform="rotate(40 37 37)"><path d="M34 34h6v28l2 8H32l2-8z" fill="#8c96a3"/><path d="M27 2h20l2 26-6 8H31l-6-8z" fill="#d23c2a"/><path d="M33 5v25M41 5v25" stroke="#9e2416" stroke-width="3"/></g>
+</svg>
+~~~
+
+~~~svg images/kettle.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <path d="M18 30q20-30 40 0" fill="none" stroke="#1d3f94" stroke-width="5"/><path d="M58 44l14-14v10L60 58z" fill="#fdfdfa"/><path d="M58 44l14-14v5L59 49z" fill="#1d3f94"/><path d="M12 62q-2-32 26-32t26 32q0 8-8 8H20q-8 0-8-8z" fill="#fdfdfa"/><path d="M26 32q12-10 24 0z" fill="#1d3f94"/><circle cx="38" cy="24" r="4" fill="#1d3f94"/><path d="M20 70h36q6 0 8-5H12q2 5 8 5z" fill="#1d3f94"/><path d="M26 52l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/>
+</svg>
+~~~
+
+~~~svg images/knife.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <g transform="rotate(35 37 37)"><path d="M30 2q14 16 14 42H30z" fill="#cfd9e2"/><path d="M30 2v42h4V8z" fill="#fff"/><path d="M28 44h18v5H28z" fill="#6b7480"/><path d="M30 49h13v22q-6 4-13 0z" fill="#1d3f94"/><circle cx="36" cy="56" r="2" fill="#fff"/><circle cx="36" cy="64" r="2" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="#fdfdfa" stroke="#1d3f94" stroke-width="8"/><path d="M24 50L48 26l24 24" fill="none" stroke="#1d3f94" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 50v20h28V50" fill="none" stroke="#1d3f94" stroke-width="7"/><path d="M44 70V58h8v12" fill="#d23c2a"/>
+</svg>
+~~~
+
+~~~svg images/mugs.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <path d="M44 34h16v14H44" fill="none" stroke="#1d3f94" stroke-width="4"/><path d="M8 22h38v46H8z" fill="#fdfdfa"/><path d="M8 22h38v6H8zM8 63h38v5H8z" fill="#1d3f94"/><path d="M20 40l7 7 11-12" fill="none" stroke="#d23c2a" stroke-width="4"/><path d="M12 54l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/>
+</svg>
+~~~
+
+~~~svg images/pot.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" width="74" height="74">
+  <path d="M2 36h70v7H2z" fill="#1d3f94"/><path d="M12 30h50v32a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#fdfdfa"/><path d="M10 26h54v7H10z" fill="#1d3f94"/><path d="M16 26q21-16 42 0z" fill="#fdfdfa"/><circle cx="37" cy="14" r="5" fill="#1d3f94"/><path d="M44 52l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/>
+</svg>
+~~~
+
+~~~svg images/shelf.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 170" width="1200" height="170">
+  <rect width="1200" height="170" fill="#c9d6de"/><path d="M0 0h1200v14H0z" fill="#b3c3cd"/><g fill="#dbe5ea"><path d="M0 14h1200v4H0z"/></g><g transform="translate(60 38) scale(1.55)"><path d="M18 30q20-30 40 0" fill="none" stroke="#1d3f94" stroke-width="5"/><path d="M58 44l14-14v10L60 58z" fill="#fdfdfa"/><path d="M58 44l14-14v5L59 49z" fill="#1d3f94"/><path d="M12 62q-2-32 26-32t26 32q0 8-8 8H20q-8 0-8-8z" fill="#fdfdfa"/><path d="M26 32q12-10 24 0z" fill="#1d3f94"/><circle cx="38" cy="24" r="4" fill="#1d3f94"/><path d="M20 70h36q6 0 8-5H12q2 5 8 5z" fill="#1d3f94"/><path d="M26 52l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/></g><g transform="translate(220 40) scale(1.55)"><path d="M44 34h16v14H44" fill="none" stroke="#1d3f94" stroke-width="4"/><path d="M8 22h38v46H8z" fill="#fdfdfa"/><path d="M8 22h38v6H8zM8 63h38v5H8z" fill="#1d3f94"/><path d="M20 40l7 7 11-12" fill="none" stroke="#d23c2a" stroke-width="4"/><path d="M12 54l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/></g><g transform="translate(290 40) scale(1.55)"><path d="M44 34h16v14H44" fill="none" stroke="#1d3f94" stroke-width="4"/><path d="M8 22h38v46H8z" fill="#fdfdfa"/><path d="M8 22h38v6H8zM8 63h38v5H8z" fill="#1d3f94"/><path d="M20 40l7 7 11-12" fill="none" stroke="#d23c2a" stroke-width="4"/><path d="M12 54l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/></g><g transform="translate(420 36) scale(1.55)"><path d="M2 36h70v7H2z" fill="#1d3f94"/><path d="M12 30h50v32a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#fdfdfa"/><path d="M10 26h54v7H10z" fill="#1d3f94"/><path d="M16 26q21-16 42 0z" fill="#fdfdfa"/><circle cx="37" cy="14" r="5" fill="#1d3f94"/><path d="M44 52l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/></g><g transform="translate(600 40) scale(1.55)"><path d="M14 24a23 20 0 0 1 46 0" fill="none" stroke="#6b7480" stroke-width="3.5"/><path d="M12 26h50l-6 42H18z" fill="#fdfdfa"/><path d="M12 26h50l-1 7H13z" fill="#1d3f94"/><path d="M26 56l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/><path d="M18 68h38l1-5H17z" fill="#cfd9e2"/></g><g transform="translate(760 36) scale(1.55)"><path d="M34 4h6v36h-6z" fill="#c98b4a"/><path d="M22 40h30v10H22z" fill="#1d3f94"/><path d="M22 50h30l6 20H16z" fill="#e6b44c"/><path d="M26 52l-3 17M33 52l-1 17M41 52l1 17M48 52l3 17" stroke="#b5832a" stroke-width="2"/></g><g transform="translate(860 40) scale(1.55)"><path d="M37 6a22 22 0 0 0-12 40c3 3 3 6 3 9h18c0-3 0-6 3-9A22 22 0 0 0 37 6z" fill="#ffd75e"/><path d="M29 28l8 8 8-8M37 36v18" fill="none" stroke="#b5832a" stroke-width="3"/><path d="M28 56h18v5H28zM30 63h14v5H30z" fill="#6b7480"/></g><g transform="translate(950 36) scale(1.55)"><path d="M2 36h70v7H2z" fill="#1d3f94"/><path d="M12 30h50v32a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#fdfdfa"/><path d="M10 26h54v7H10z" fill="#1d3f94"/><path d="M16 26q21-16 42 0z" fill="#fdfdfa"/><circle cx="37" cy="14" r="5" fill="#1d3f94"/><path d="M44 52l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/></g><g transform="translate(1076 40) scale(1.55)"><path d="M44 34h16v14H44" fill="none" stroke="#1d3f94" stroke-width="4"/><path d="M8 22h38v46H8z" fill="#fdfdfa"/><path d="M8 22h38v6H8zM8 63h38v5H8z" fill="#1d3f94"/><path d="M20 40l7 7 11-12" fill="none" stroke="#d23c2a" stroke-width="4"/><path d="M12 54l7-4 6 5-2 7-8 1z" fill="#2a2f3a"/></g><path d="M0 148h1200v22H0z" fill="#1d3f94"/><path d="M0 148h1200v5H0z" fill="#4a6bc0"/>
+</svg>
+~~~`, sol: R`**ترتيب البناء** (كل خطوة بتتجرّب لوحدها):
+
+1. [[index.html]] بسطرين مكتوبين بإيدك في الـ [[tbody]]، لحد ما الشكل يظبط. وبعدين امسحهم.
+2. [[table.js]]: الحساب والرسم. جرّبه من الـ Console: [[totals([{ name: 'مقشة', qty: 2, price: 0.1 }])]].
+3. [[store.js]]: اقرا واحفظ. وبعده [[new.js]]: ارسم، وبعدين زوّد، وبعدين احذف، وبعدين رسايل الغلط.
+4. [[invoice.html]] و [[invoice.js]]، وبعدها زرار «احفظ» في [[new.js]].
+5. الدفتر، وبعده المخزن.
+6. آخر حاجة الورق: اضغط Ctrl+P وانت واقف على الورقة، أو DevTools › Rendering › Emulate CSS media type › print.
+
+## فاتورة جديدة
+
+~~~live 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فاتورة: أدوات البيت</title>
-<link rel="stylesheet" href="style.css">
+<title>فاتورة جديدة | أدوات البيت</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/table.js" defer></script>
+<script src="js/new.js" defer></script>
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="50" height="50"> أدوات البيت</a>
+  <nav aria-label="صفحات المحل">
+    <a href="index.html" aria-current="page">فاتورة جديدة</a>
+    <a href="stock.html">المخزن</a>
+    <a href="invoices.html">الدفتر</a>
+  </nav>
+</header>
 <main>
-  <header class="shop">
-    <svg class="logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#b45309"/><path d="M10 28V16l10-7 10 7v12H24v-7h-8v7z" fill="white"/></svg>
-    <div>
-      <h1>أدوات البيت</h1>
-      <p>فاتورة رقم <b id="number"></b> · <span id="today"></span></p>
-    </div>
-  </header>
-
-  <form id="add" class="no-print" novalidate>
-    <div class="field name">
+  <img src="images/shelf.svg" alt="" width="1200" height="170">
+  <h1>فاتورة رقم <span id="number"></span></h1>
+  <form id="add" novalidate>
+    <div class="field">
       <label for="item">الصنف</label>
-      <input id="item" name="item" required maxlength="60" aria-describedby="item-err">
+      <input id="item" name="item" list="names" autocomplete="off" maxlength="60" required aria-describedby="item-err">
       <span class="err" id="item-err"></span>
     </div>
+    <datalist id="names"></datalist>
     <div class="field">
       <label for="qty">الكمية</label>
       <input id="qty" name="qty" type="number" min="1" step="1" value="1" required aria-describedby="qty-err">
@@ -1378,611 +1689,814 @@ shop-invoice/
     </div>
     <button>زوّد</button>
   </form>
-
-  <table>
-    <caption>الأصناف</caption>
-    <thead>
-      <tr><th scope="col">#</th><th scope="col">الصنف</th><th scope="col" class="num">الكمية</th><th scope="col" class="num">السعر</th><th scope="col" class="num">المجموع</th><th scope="col" class="no-print"><span class="visually-hidden">حذف</span></th></tr>
-    </thead>
-    <tbody id="rows"></tbody>
-    <tfoot>
-      <tr><th scope="row" colspan="4">قبل الضريبة</th><td class="num" id="sub"></td><td class="no-print"></td></tr>
-      <tr><th scope="row" colspan="4">ضريبة ١٤٪</th><td class="num" id="vat"></td><td class="no-print"></td></tr>
-      <tr class="grand"><th scope="row" colspan="4">الإجمالي</th><td class="num" id="total"></td><td class="no-print"></td></tr>
-    </tfoot>
-  </table>
-  <p id="empty" class="empty">الفاتورة لسه فاضية. زوّد أول صنف من فوق.</p>
-
-  <div class="actions no-print">
-    <button type="button" id="print">اطبع</button>
-    <button type="button" id="fresh">فاتورة جديدة</button>
+  <div class="scroll" role="region" aria-labelledby="cap" tabindex="0">
+    <table>
+      <caption id="cap">أصناف الفاتورة</caption>
+      <thead>
+        <tr>
+          <th scope="col">م</th>
+          <th scope="col">الصنف</th>
+          <th scope="col" class="num">الكمية</th>
+          <th scope="col" class="num">السعر</th>
+          <th scope="col" class="num">المجموع</th>
+          <td></td>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="4">قبل الضريبة</th>
+          <td class="num" data-total="sub"></td>
+          <td></td>
+        </tr>
+        <tr>
+          <th scope="row" colspan="4">ضريبة ١٤٪</th>
+          <td class="num" data-total="vat"></td>
+          <td></td>
+        </tr>
+        <tr>
+          <th scope="row" colspan="4">الإجمالي</th>
+          <td class="num" data-total="total"></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
   </div>
+  <p id="empty">الفاتورة لسه فاضية. زوّد أول صنف من فوق.</p>
+  <p><button type="button" id="done">احفظ الفاتورة</button></p>
 </main>
-<script src="app.js"></script>
+<footer>
+  <p>أدوات البيت، ٨ شارع السوق. البيانات محفوظة على الجهاز ده بس.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f5f5f4; color: #1c1917; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-main { max-width: 820px; margin-inline: auto; padding: 20px; background: white; border-radius: 14px; }
+~~~js js/store.js
+// كل اللي المحل بيفتكره: المخزن، والفواتير المحفوظة، والفاتورة اللي لسه مفتوحة. مفيش ملف تاني بيكلّم localStorage
+const KEY = 'home-tools';
 
-.shop { display: flex; gap: 12px; align-items: center; margin-block-end: 16px; }
-.shop h1 { margin: 0; font-size: 22px; }
-.shop p { margin: 0; color: #57534e; }
-
-form { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; margin-block-end: 16px; padding: 12px; border-radius: 12px; background: #fafaf9; }
-@media (min-width: 640px) { form { grid-template-columns: 2fr 1fr 1fr auto; } form button { margin-block-start: 26px; } }
-.field { display: grid; gap: 4px; min-width: 0; }
-label { font-weight: 600; }
-input { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid #a8a29e; border-radius: 8px; }
-[aria-invalid="true"] { border-color: #b91c1c; background: #fef2f2; }
-.err { min-height: 1.2em; color: #b91c1c; font-size: 13px; }
-button { font: inherit; font-weight: 700; padding: 8px 16px; border: 0; border-radius: 8px; background: #b45309; color: white; cursor: pointer; }
-
-table { width: 100%; border-collapse: collapse; }
-caption { text-align: start; font-weight: 700; padding-block-end: 6px; }
-th, td { padding: 8px 10px; text-align: start; border-block-end: 1px solid #e7e5e4; }
-thead th { background: #b45309; color: white; }
-.num { text-align: end; font-variant-numeric: tabular-nums; }
-tfoot th { text-align: end; font-weight: 600; }
-.grand th, .grand td { font-size: 18px; font-weight: 800; border-block-start: 2px solid #1c1917; }
-.del { padding: 4px 10px; background: transparent; color: #b91c1c; border: 1px solid #fca5a5; }
-.empty { color: #78716c; }
-.actions { display: flex; gap: 8px; margin-block-start: 16px; }
-.actions #fresh { background: white; color: #b45309; border: 1px solid #b45309; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* ---------- the paper ---------- */
-@page {
-  size: A4;
-  margin: 12mm;
-  @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font: 10px system-ui, sans-serif; color: #57534e; }
-}
-@media print {
-  body { padding: 0; background: white; }
-  main { max-width: none; padding: 0; border-radius: 0; }
-  .no-print, .empty { display: none !important; }
-  /* thead and tfoot repeat on every page by default (table-header-group / table-footer-group); a row never splits */
-  tr { break-inside: avoid; }
-  /* without this the browser drops background colors to save ink: the header row and the logo would print white */
-  thead th, .logo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-}
-~~~
-
-~~~js app.js
-const KEY = 'home-tools-invoice';
-const VAT = 0.14;
-const form = document.getElementById('add');
-const rows = document.getElementById('rows');
-const money = n => n.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-// ---------- saved state: { number, items: [{ name, qty, price }] } ----------
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.items) && Number.isInteger(s.number)) return s;
+    if (s && [s.products, s.invoices, s.draft].every(Array.isArray)) return s;
   } catch {}
-  return { number: 1, items: [] };
+  return { products: PRODUCTS, invoices: INVOICES, draft: [] };
 }
-let invoice = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(invoice)); } catch {} }
 
-// ---------- the table ----------
-function render() {
-  document.getElementById('number').textContent = String(invoice.number).padStart(4, '0');
-  document.getElementById('today').textContent = new Date().toLocaleDateString('ar-EG', { dateStyle: 'long' });
-  rows.innerHTML = '';
-  // money in piasters (whole numbers) so 0.1 + 0.2 never becomes 0.30000000000000004
-  let sub = 0;
-  invoice.items.forEach((it, i) => {
-    const line = Math.round(it.price * 100) * it.qty;
-    sub += line;
-    const tr = rows.insertRow();
-    tr.insertCell().textContent = i + 1;
-    tr.insertCell().textContent = it.name;
-    const q = tr.insertCell(); q.textContent = it.qty; q.className = 'num';
-    const p = tr.insertCell(); p.textContent = money(it.price); p.className = 'num';
-    const l = tr.insertCell(); l.textContent = money(line / 100); l.className = 'num';
-    const d = tr.insertCell(); d.className = 'no-print';
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'del'; b.textContent = 'احذف';
-    b.setAttribute('aria-label', 'احذف ' + it.name);
-    b.addEventListener('click', () => { invoice.items.splice(i, 1); save(); render(); });
-    d.append(b);
-  });
+const shop = load();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(shop)); } catch {}
+}
+
+const findProduct = name => shop.products.find(p => p.name === name);
+const nextNumber = () => Math.max(0, ...shop.invoices.map(i => i.number)) + 1;
+~~~
+
+~~~js js/table.js
+// الحساب والرسم اللي كذا صفحة محتاجاه
+const VAT = 0.14;
+
+const money = n => n.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = n => n.toLocaleString('ar-EG');
+const serial = n => n.toLocaleString('ar-EG', { minimumIntegerDigits: 4, useGrouping: false });
+const day = d => new Date(d).toLocaleDateString('ar-EG', { dateStyle: 'long', timeZone: 'UTC' });
+
+// الفلوس بالقروش (أرقام صحيحة)، عشان 0.1 + 0.2 متبقاش 0.30000000000000004
+const lineTotal = it => Math.round(it.price * 100) * it.qty / 100;
+function totals(items) {
+  const sub = items.reduce((sum, it) => sum + Math.round(it.price * 100) * it.qty, 0);
   const vat = Math.round(sub * VAT);
-  document.getElementById('sub').textContent = money(sub / 100);
-  document.getElementById('vat').textContent = money(vat / 100);
-  document.getElementById('total').textContent = money((sub + vat) / 100);
-  document.getElementById('empty').hidden = invoice.items.length > 0;
+  return { sub: sub / 100, vat: vat / 100, total: (sub + vat) / 100 };
 }
 
-// ---------- add an item, the error next to its field ----------
-form.addEventListener('submit', e => {
-  e.preventDefault();
+function addCell(tr, text, className) {
+  const td = tr.insertCell();
+  td.textContent = text;
+  if (className) td.className = className;
+  return td;
+}
+
+// أصناف فاتورة في جدول: صفحة «فاتورة جديدة» وصفحة الورقة بيستخدموها هي هي
+function drawItems(table, items) {
+  const body = table.tBodies[0];
+  body.innerHTML = '';
+  items.forEach((it, i) => {
+    const tr = body.insertRow();
+    addCell(tr, num(i + 1));
+    addCell(tr, it.name);
+    addCell(tr, num(it.qty), 'num');
+    addCell(tr, money(it.price), 'num');
+    addCell(tr, money(lineTotal(it)), 'num');
+  });
+  const t = totals(items);
+  for (const k in t) table.querySelector('[data-total="' + k + '"]').textContent = money(t[k]);
+}
+~~~
+
+~~~js js/new.js
+// صفحة «فاتورة جديدة»
+const form = document.getElementById('add');
+const table = document.querySelector('table');
+const SAY = { item: 'اكتب اسم الصنف.', qty: 'الكمية رقم صحيح، من ١ وطالع.', price: 'السعر أكبر من صفر.' };
+
+function render() {
+  document.getElementById('number').textContent = serial(nextNumber());
+  drawItems(table, shop.draft);
+  [...table.tBodies[0].rows].forEach((tr, i) => {
+    const name = shop.draft[i].name;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'احذف';
+    b.setAttribute('aria-label', 'احذف ' + name);
+    b.addEventListener('click', () => { shop.draft.splice(i, 1); save(); render(); });
+    tr.insertCell().append(b);
+  });
+  document.getElementById('empty').hidden = shop.draft.length > 0;
+  document.getElementById('done').disabled = shop.draft.length === 0;
+}
+
+for (const p of shop.products) document.getElementById('names').append(new Option('', p.name));
+
+// اختار صنف من المخزن: سعره بيتكتب لوحده
+form.item.addEventListener('change', () => {
+  const p = findProduct(form.item.value.trim());
+  if (p) form.price.value = p.price;
+});
+
+// كل خطأ بيتكتب جنب الحقل بتاعه
+function check() {
+  const name = form.item.value.trim(), p = findProduct(name);
+  const before = shop.draft.filter(it => it.name === name).reduce((n, it) => n + it.qty, 0);
+  const tooMany = p && before + form.qty.valueAsNumber > p.stock;
+  form.qty.setCustomValidity(tooMany ? 'الموجود في المخزن ' + num(p.stock) + ' بس.' : '');
   let first = null;
-  for (const f of form.elements) {
-    // the submit button is in form.elements too, and willValidate is true for it: only fields that have an error line
-    const err = document.getElementById(f.id + '-err');
-    if (!f.willValidate || !err) continue;
-    const ok = f.checkValidity();
+  for (const id in SAY) {
+    const f = form[id], ok = f.checkValidity();
     f.setAttribute('aria-invalid', String(!ok));
-    err.textContent = ok ? '' : f.validationMessage;
+    document.getElementById(id + '-err').textContent = ok ? '' : f.validity.customError ? f.validationMessage : SAY[id];
     if (!ok && !first) first = f;
   }
-  if (first) { first.focus(); return; }
-  invoice.items.push({ name: form.item.value.trim(), qty: form.qty.valueAsNumber, price: form.price.valueAsNumber });
+  if (first) first.focus();
+  return !first;
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!check()) return;
+  shop.draft.push({ name: form.item.value.trim(), qty: form.qty.valueAsNumber, price: form.price.valueAsNumber });
   save();
   render();
   form.reset();
   form.item.focus();
 });
 
-document.getElementById('print').addEventListener('click', () => print());
-document.getElementById('fresh').addEventListener('click', () => {
-  if (invoice.items.length && !confirm('تبدأ فاتورة جديدة؟ الحالية هتتمسح من الشاشة.')) return;
-  invoice = { number: invoice.number + 1, items: [] };
-  save();
-  render();
-});
-render();
-~~~
-
-~~~view 640 900 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فاتورة: أدوات البيت</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f5f5f4; color: #1c1917; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-main { max-width: 820px; margin-inline: auto; padding: 20px; background: white; border-radius: 14px; }
-
-.shop { display: flex; gap: 12px; align-items: center; margin-block-end: 16px; }
-.shop h1 { margin: 0; font-size: 22px; }
-.shop p { margin: 0; color: #57534e; }
-
-form { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; margin-block-end: 16px; padding: 12px; border-radius: 12px; background: #fafaf9; }
-@media (min-width: 640px) { form { grid-template-columns: 2fr 1fr 1fr auto; } form button { margin-block-start: 26px; } }
-.field { display: grid; gap: 4px; min-width: 0; }
-label { font-weight: 600; }
-input { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid #a8a29e; border-radius: 8px; }
-[aria-invalid="true"] { border-color: #b91c1c; background: #fef2f2; }
-.err { min-height: 1.2em; color: #b91c1c; font-size: 13px; }
-button { font: inherit; font-weight: 700; padding: 8px 16px; border: 0; border-radius: 8px; background: #b45309; color: white; cursor: pointer; }
-
-table { width: 100%; border-collapse: collapse; }
-caption { text-align: start; font-weight: 700; padding-block-end: 6px; }
-th, td { padding: 8px 10px; text-align: start; border-block-end: 1px solid #e7e5e4; }
-thead th { background: #b45309; color: white; }
-.num { text-align: end; font-variant-numeric: tabular-nums; }
-tfoot th { text-align: end; font-weight: 600; }
-.grand th, .grand td { font-size: 18px; font-weight: 800; border-block-start: 2px solid #1c1917; }
-.del { padding: 4px 10px; background: transparent; color: #b91c1c; border: 1px solid #fca5a5; }
-.empty { color: #78716c; }
-.actions { display: flex; gap: 8px; margin-block-start: 16px; }
-.actions #fresh { background: white; color: #b45309; border: 1px solid #b45309; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* ---------- the paper ---------- */
-@page {
-  size: A4;
-  margin: 12mm;
-  @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font: 10px system-ui, sans-serif; color: #57534e; }
-}
-@media print {
-  body { padding: 0; background: white; }
-  main { max-width: none; padding: 0; border-radius: 0; }
-  .no-print, .empty { display: none !important; }
-  /* thead and tfoot repeat on every page by default (table-header-group / table-footer-group); a row never splits */
-  tr { break-inside: avoid; }
-  /* without this the browser drops background colors to save ink: the header row and the logo would print white */
-  thead th, .logo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-}
-</style>
-</head>
-<body>
-<main>
-  <header class="shop">
-    <svg class="logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#b45309"/><path d="M10 28V16l10-7 10 7v12H24v-7h-8v7z" fill="white"/></svg>
-    <div>
-      <h1>أدوات البيت</h1>
-      <p>فاتورة رقم <b id="number"></b> · <span id="today"></span></p>
-    </div>
-  </header>
-
-  <form id="add" class="no-print" novalidate>
-    <div class="field name">
-      <label for="item">الصنف</label>
-      <input id="item" name="item" required maxlength="60" aria-describedby="item-err">
-      <span class="err" id="item-err"></span>
-    </div>
-    <div class="field">
-      <label for="qty">الكمية</label>
-      <input id="qty" name="qty" type="number" min="1" step="1" value="1" required aria-describedby="qty-err">
-      <span class="err" id="qty-err"></span>
-    </div>
-    <div class="field">
-      <label for="price">سعر الوحدة</label>
-      <input id="price" name="price" type="number" min="0.01" step="0.01" required aria-describedby="price-err">
-      <span class="err" id="price-err"></span>
-    </div>
-    <button>زوّد</button>
-  </form>
-
-  <table>
-    <caption>الأصناف</caption>
-    <thead>
-      <tr><th scope="col">#</th><th scope="col">الصنف</th><th scope="col" class="num">الكمية</th><th scope="col" class="num">السعر</th><th scope="col" class="num">المجموع</th><th scope="col" class="no-print"><span class="visually-hidden">حذف</span></th></tr>
-    </thead>
-    <tbody id="rows"></tbody>
-    <tfoot>
-      <tr><th scope="row" colspan="4">قبل الضريبة</th><td class="num" id="sub"></td><td class="no-print"></td></tr>
-      <tr><th scope="row" colspan="4">ضريبة ١٤٪</th><td class="num" id="vat"></td><td class="no-print"></td></tr>
-      <tr class="grand"><th scope="row" colspan="4">الإجمالي</th><td class="num" id="total"></td><td class="no-print"></td></tr>
-    </tfoot>
-  </table>
-  <p id="empty" class="empty">الفاتورة لسه فاضية. زوّد أول صنف من فوق.</p>
-
-  <div class="actions no-print">
-    <button type="button" id="print">اطبع</button>
-    <button type="button" id="fresh">فاتورة جديدة</button>
-  </div>
-</main>
-<script>
-const KEY = 'home-tools-invoice';
-const VAT = 0.14;
-const form = document.getElementById('add');
-const rows = document.getElementById('rows');
-const money = n => n.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-// ---------- saved state: { number, items: [{ name, qty, price }] } ----------
-function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.items) && Number.isInteger(s.number)) return s;
-  } catch {}
-  return { number: 7, items: [{ name: "مقشة", qty: 2, price: 45 }, { name: "جردل", qty: 1, price: 60 }, { name: "ممسحة", qty: 1, price: 85.5 }, { name: "صابون سايل", qty: 3, price: 32.75 }] };
-}
-let invoice = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(invoice)); } catch {} }
-
-// ---------- the table ----------
-function render() {
-  document.getElementById('number').textContent = String(invoice.number).padStart(4, '0');
-  document.getElementById('today').textContent = new Date().toLocaleDateString('ar-EG', { dateStyle: 'long' });
-  rows.innerHTML = '';
-  // money in piasters (whole numbers) so 0.1 + 0.2 never becomes 0.30000000000000004
-  let sub = 0;
-  invoice.items.forEach((it, i) => {
-    const line = Math.round(it.price * 100) * it.qty;
-    sub += line;
-    const tr = rows.insertRow();
-    tr.insertCell().textContent = i + 1;
-    tr.insertCell().textContent = it.name;
-    const q = tr.insertCell(); q.textContent = it.qty; q.className = 'num';
-    const p = tr.insertCell(); p.textContent = money(it.price); p.className = 'num';
-    const l = tr.insertCell(); l.textContent = money(line / 100); l.className = 'num';
-    const d = tr.insertCell(); d.className = 'no-print';
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'del'; b.textContent = 'احذف';
-    b.setAttribute('aria-label', 'احذف ' + it.name);
-    b.addEventListener('click', () => { invoice.items.splice(i, 1); save(); render(); });
-    d.append(b);
-  });
-  const vat = Math.round(sub * VAT);
-  document.getElementById('sub').textContent = money(sub / 100);
-  document.getElementById('vat').textContent = money(vat / 100);
-  document.getElementById('total').textContent = money((sub + vat) / 100);
-  document.getElementById('empty').hidden = invoice.items.length > 0;
-}
-
-// ---------- add an item, the error next to its field ----------
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  let first = null;
-  for (const f of form.elements) {
-    // the submit button is in form.elements too, and willValidate is true for it: only fields that have an error line
-    const err = document.getElementById(f.id + '-err');
-    if (!f.willValidate || !err) continue;
-    const ok = f.checkValidity();
-    f.setAttribute('aria-invalid', String(!ok));
-    err.textContent = ok ? '' : f.validationMessage;
-    if (!ok && !first) first = f;
+// احفظ: الفاتورة تدخل الدفتر، والكمية تتخصم من المخزن، وتفتح الورقة
+document.getElementById('done').addEventListener('click', () => {
+  const invoice = { number: nextNumber(), date: new Date().toISOString().slice(0, 10), items: shop.draft };
+  for (const it of invoice.items) {
+    const p = findProduct(it.name);
+    if (p) p.stock -= it.qty;
   }
-  if (first) { first.focus(); return; }
-  invoice.items.push({ name: form.item.value.trim(), qty: form.qty.valueAsNumber, price: form.price.valueAsNumber });
+  shop.invoices.push(invoice);
+  shop.draft = [];
   save();
-  render();
-  form.reset();
-  form.item.focus();
+  location.href = 'invoice.html?n=' + invoice.number;
 });
 
-document.getElementById('print').addEventListener('click', () => print());
-document.getElementById('fresh').addEventListener('click', () => {
-  if (invoice.items.length && !confirm('تبدأ فاتورة جديدة؟ الحالية هتتمسح من الشاشة.')) return;
-  invoice = { number: invoice.number + 1, items: [] };
-  save();
-  render();
-});
 render();
-</script>
-</body>
-</html>
 ~~~
 
-**هتشوف إيه:** ورقة بيضا فيها لوجو بني صغير (بيت) واسم المحل ورقم الفاتورة والتاريخ، وتحتها فورم من ٣ حقول وزرار «زوّد»، وبعدين الجدول بصف عناوين بني والأصناف، وتحت: قبل الضريبة، والضريبة ١٤٪، والإجمالي بخط تقيل. (المعاينة فيها ٤ أصناف مثال. عندك هتبدأ فاضية.)
-
-**الحساب:**
+- **مين بيعمل إيه:** [[store.js]] بيفتكر، و [[table.js]] بيحسب ويرسم، و [[new.js]] بيسمع اللي بيحصل في الصفحة دي بس. كل صفحة بتحمّل التلاتة بالترتيب ده بـ [[defer]]، وبعدهم ملفها.
 - **الفلوس بالقروش:** [[Math.round(price * 100) * qty]] وبنقسم على 100 في الآخر بس. لأن الكسور في JavaScript مش مظبوطة: [[0.1 + 0.2]] = [[0.30000000000000004]]، ومع فاتورة طويلة الفرق بيبان في آخر رقم.
-- **[[toLocaleString('ar-EG', { minimumFractionDigits: 2 })]]:** أرقام عربي و رقمين بعد العلامة دايمًا ([[٠٫٤٠]] مش [[٠٫٤]]).
+- **[[minimumFractionDigits: 2]]:** رقمين بعد العلامة دايمًا ([[٤٥٫٥٠]] مش [[٤٥٫٥]])، فالأرقام بتقف تحت بعض.
+- **[[load()]] بتتأكد من الشكل** قبل ما تصدّق البيانات. لو حد عدّلها من DevTools بإيده، البرنامج بيبدأ من [[data.js]] ومبيقعش.
+- **الأخطاء جنب الحقل:** [[novalidate]] على الفورم عشان رسايلنا تظهر في السطر اللي تحت الحقل ([[aria-describedby]] بيربطهم) بدل فقاعة المتصفح. وفحص المخزن بـ [[setCustomValidity]]: بيخلي الحقل «غلط» بقاعدة من عندنا، والباقي بيتعامل معاه زي أي غلط.
+- **[[datalist]]:** اقتراحات من المخزن، ومسموح تكتب حاجة تانية. «توصيل» مش صنف، فبيتكتب بسعره ومبيتخصمش من حتة.
+- **الحذف:** كل زرار [[aria-label="احذف مقشة"]]، لأن «احذف» عشرين مرة في لستة الأزرار ملهاش معنى.
 
-**الأخطاء جنب الحقل:** [[min="1"]] و [[step="1"]] للكمية، و [[min="0.01"]] للسعر، و [[novalidate]] على الفورم عشان رسالة كل حقل تظهر في السطر اللي تحته ([[aria-describedby]] بيربطهم) بدل فقاعة واحدة.
+## الورقة
 
-**باج لقيته في حلي وانا بجرّب:** النسخة الأولى كانت بتلف على كل [[form.elements]] وتكتب الرسالة في [[document.getElementById(f.id + '-err')]]. زرار «زوّد» نفسه جوه [[form.elements]] و [[willValidate]] بتاعه [[true]]، وملوش id، فـ [[getElementById('-err')]] رجّع [[null]] والـ handler وقع بـ [[Cannot set properties of null]]. ولأن [[preventDefault()]] كان أول سطر، الصفحة مكانتش بتعمل أي حاجة ومفيش رسالة للمستخدم. الحل: اتأكد إن العنصر ليه سطر خطأ قبل ما تكتب فيه.
+~~~html invoice.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاتورة | أدوات البيت</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css">
+<script src="js/data.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/table.js" defer></script>
+<script src="js/invoice.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="50" height="50"> أدوات البيت</a>
+  <nav aria-label="صفحات المحل">
+    <a href="index.html">فاتورة جديدة</a>
+    <a href="stock.html">المخزن</a>
+    <a href="invoices.html" aria-current="page">الدفتر</a>
+  </nav>
+</header>
+<main>
+  <article id="paper">
+    <div class="shop">
+      <img src="images/logo.svg" alt="" width="64" height="64">
+      <div>
+        <h1>فاتورة <span id="number"></span></h1>
+        <p>أدوات البيت، ٨ شارع السوق. <span id="date"></span></p>
+      </div>
+    </div>
+    <table>
+      <caption class="visually-hidden">أصناف الفاتورة</caption>
+      <thead>
+        <tr>
+          <th scope="col">م</th>
+          <th scope="col">الصنف</th>
+          <th scope="col" class="num">الكمية</th>
+          <th scope="col" class="num">السعر</th>
+          <th scope="col" class="num">المجموع</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="4">قبل الضريبة</th>
+          <td class="num" data-total="sub"></td>
+        </tr>
+        <tr>
+          <th scope="row" colspan="4">ضريبة ١٤٪</th>
+          <td class="num" data-total="vat"></td>
+        </tr>
+        <tr>
+          <th scope="row" colspan="4">الإجمالي</th>
+          <td class="num" data-total="total"></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p>الاستبدال خلال ١٤ يوم بالفاتورة دي.</p>
+    <p class="no-print"><button type="button" id="print">اطبع</button></p>
+  </article>
+</main>
+<footer>
+  <p>أدوات البيت، ٨ شارع السوق. البيانات محفوظة على الجهاز ده بس.</p>
+</footer>
+</body>
+</html>
+~~~
 
-**الحفظ:** الفاتورة كلها ([[{ number, items }]]) بتتحفظ بعد كل تغيير، وبترجع مع الـ refresh. و [[load()]] بتتأكد من الشكل ([[Array.isArray]] و [[Number.isInteger]]) قبل ما تصدّق البيانات، عشان لو حد عدّلها من DevTools بإيده الصفحة متقعش. و «فاتورة جديدة» بتزوّد الرقم.
+~~~js js/invoice.js
+// صفحة الورقة: invoice.html?n=2
+const n = Number(new URLSearchParams(location.search).get('n'));
+const invoice = shop.invoices.find(i => i.number === n);
 
-**الحذف:** كل زرار [[aria-label="احذف مقشة"]]، لأن «احذف» عشرين مرة في لستة الأزرار ملهاش معنى.
+if (invoice) {
+  document.title = 'فاتورة ' + serial(invoice.number) + ' | أدوات البيت';
+  document.getElementById('number').textContent = serial(invoice.number);
+  document.getElementById('date').textContent = day(invoice.date);
+  drawItems(document.querySelector('table'), invoice.items);
+  document.getElementById('print').addEventListener('click', () => print());
+} else {
+  document.querySelector('main').innerHTML = '<h1>مفيش فاتورة بالرقم ده</h1><p>شوف كل الفواتير في <a href="invoices.html">الدفتر</a>.</p>';
+}
+~~~
 
-**الورق:**
-- [[@page { size: A4; margin: 12mm; }]]، وجواها [[@bottom-center]] فيه [[counter(page)]] و [[counter(pages)]]: رقم الصفحة من عدد الصفحات تحت كل ورقة. (Chrome بيدعم مربعات هامش الصفحة دي من نسخة 131.)
-- [[thead]] و [[tfoot]] بيتكرروا في كل ورقة لوحدهم: ده سلوكهم الافتراضي في الطباعة ([[table-header-group]] و [[table-footer-group]]). يعني متكتبش [[display: block]] عليهم.
-- [[tr { break-inside: avoid; }]]: الصف ميتقسمش نصه في ورقة ونصه في اللي بعدها.
-- [[.no-print]]: الفورم والأزرار وعمود الحذف مالهمش لازمة في الورق.
-- [[print-color-adjust: exact]] على صف العناوين واللوجو: نافذة الطباعة في Chrome فيها خيار «Background graphics» مقفول من الأول، والمتصفح بيشيل الخلفيات عشان الحبر. الـ property دي بتقول للمتصفح إن اللون ده جزء من المعنى (من وثائق MDN). ملحوظة: في اختباري بـ [[--print-to-pdf]] (Chrome من غير شاشة) الخلفية اتطبعت في الحالتين، فجرّب انت من نافذة الطباعة الحقيقية.
+~~~css css/print.css
+/* الورق: مقاس الورقة وهوامشها، ورقمها تحت */
+@page {
+  size: A4;
+  margin: 12mm;
+  @bottom-center { content: "صفحة " counter(page) " من " counter(pages); font: 10pt "Segoe UI", Tahoma, sans-serif; }
+}
 
-~~~text الناتج (Chrome)
-كمية 0 وسعر -5          Value must be greater than or equal to 1.   /   Value must be greater than or equal to 0.01.
+@media print {
+  /* اللي مالوش لازمة في الورق */
+  header, footer, .no-print { display: none !important; }
+
+  /* الورقة هي الإطار: شيل الصينية والظل */
+  body { display: block; background: none; }
+  main { width: auto; margin: 0; padding: 0; border: 0; }
+  #paper { padding: 0; box-shadow: none; }
+
+  /* خط الورق أصغر من الشاشة: فاتورة ٤٠ صنف تطلع في ورقتين بدل تلاتة */
+  body { font-size: 11pt; }
+  #paper :is(th, td) { padding: 5px 8px; font-size: 11pt; }
+
+  /* الصف ميتقسمش بين ورقتين */
+  tr { break-inside: avoid; }
+
+  /* لون صف العناوين واللوجو يتطبعوا حتى لو الخلفيات مقفولة في نافذة الطباعة */
+  thead th, .shop img { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+~~~
+
+- **[[?n=3]]:** صفحة واحدة لكل الفواتير، والرقم بيقولها ترسم أنهي. ولو الرقم مش موجود بتقول كده وبتدّيك لينك الدفتر.
+- **[[@page { size: A4; margin: 12mm; }]]**، وجواها [[@bottom-center]] فيه [[counter(page)]] و [[counter(pages)]]: رقم الصفحة من عدد الصفحات. (Chrome بيدعم مربعات هامش الصفحة دي من نسخة 131.)
+- **[[thead]] و [[tfoot]] بيتكرروا في كل ورقة لوحدهم**، ده سلوكهم الافتراضي في الطباعة. متكتبش [[display: block]] عليهم.
+- **[[tr { break-inside: avoid; }]]:** الصف ميتقسمش نصه في ورقة ونصه في اللي بعدها.
+- **الخط بـ [[pt]]:** مقاس الورق. بخط الشاشة الـ ٤٠ صنف طلعوا في ٣ ورقات، وبـ [[11pt]] وحشو أقل طلعوا في اتنين.
+- **[[print-color-adjust: exact]]:** نافذة الطباعة فيها «Background graphics» مقفولة من الأول. جرّبت من غير السطر ده والخلفيات مقفولة: الأزرق اختفى، والكلام الأبيض اتطبع رمادي باهت.
+
+## الدفتر
+
+~~~live 560 640 invoices.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدفتر | أدوات البيت</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/table.js" defer></script>
+<script src="js/invoices.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="50" height="50"> أدوات البيت</a>
+  <nav aria-label="صفحات المحل">
+    <a href="index.html">فاتورة جديدة</a>
+    <a href="stock.html">المخزن</a>
+    <a href="invoices.html" aria-current="page">الدفتر</a>
+  </nav>
+</header>
+<main>
+  <h1>دفتر الفواتير</h1>
+  <table>
+    <caption>الأحدث فوق. دوس على الرقم عشان تفتح الورقة.</caption>
+    <thead>
+      <tr>
+        <th scope="col">الرقم</th>
+        <th scope="col">اليوم</th>
+        <th scope="col" class="num">الأصناف</th>
+        <th scope="col" class="num">الإجمالي</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="3">المجموع</th>
+        <td class="num" id="sum"></td>
+      </tr>
+    </tfoot>
+  </table>
+</main>
+<footer>
+  <p>أدوات البيت، ٨ شارع السوق. البيانات محفوظة على الجهاز ده بس.</p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~js js/invoices.js
+// صفحة الدفتر: كل الفواتير، الأحدث فوق
+const table = document.querySelector('table');
+let sum = 0;
+
+for (const inv of [...shop.invoices].reverse()) {
+  const tr = table.tBodies[0].insertRow(), t = totals(inv.items).total;
+  sum += Math.round(t * 100);
+  const a = document.createElement('a');
+  a.href = 'invoice.html?n=' + inv.number;
+  a.textContent = serial(inv.number);
+  tr.insertCell().append(a);
+  addCell(tr, day(inv.date));
+  addCell(tr, num(inv.items.length), 'num');
+  addCell(tr, money(t), 'num');
+}
+document.getElementById('sum').textContent = money(sum / 100);
+~~~
+
+- [[[...shop.invoices].reverse()]]: نسخة بالعكس. [[reverse()]] لوحدها بتقلب المصفوفة الأصلية نفسها، وأول حفظ بعدها كان هيلخبط الدفتر.
+
+## المخزن
+
+~~~live 900 1100 stock.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المخزن | أدوات البيت</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/table.js" defer></script>
+<script src="js/stock.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="50" height="50"> أدوات البيت</a>
+  <nav aria-label="صفحات المحل">
+    <a href="index.html">فاتورة جديدة</a>
+    <a href="stock.html" aria-current="page">المخزن</a>
+    <a href="invoices.html">الدفتر</a>
+  </nav>
+</header>
+<main>
+  <h1>المخزن</h1>
+  <form id="in">
+    <div class="field">
+      <label for="product">بضاعة وصلت</label>
+      <select id="product" name="product"></select>
+    </div>
+    <div class="field">
+      <label for="count">العدد</label>
+      <input id="count" name="count" type="number" min="1" step="1" required>
+    </div>
+    <button>سجّل</button>
+  </form>
+  <p id="said" role="status"></p>
+  <table>
+    <caption>الموجود على الرف</caption>
+    <thead>
+      <tr>
+        <th scope="col">الصنف</th>
+        <th scope="col" class="num">السعر</th>
+        <th scope="col" class="num">الموجود</th>
+        <th scope="col">الحالة</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</main>
+<footer>
+  <p>أدوات البيت، ٨ شارع السوق. البيانات محفوظة على الجهاز ده بس.</p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~js js/stock.js
+// صفحة المخزن: الموجود من كل صنف، وتسجيل بضاعة جديدة
+const form = document.getElementById('in');
+const body = document.querySelector('tbody');
+
+const state = p => p.stock === 0 ? ['out', 'خلص'] : p.stock <= p.low ? ['low', 'اطلب بضاعة'] : ['ok', 'تمام'];
+
+function render() {
+  body.innerHTML = '';
+  for (const p of shop.products) {
+    const tr = body.insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.dataset.pic = p.pic; // site.css بيحط الرسمة من الاسم ده
+    th.textContent = p.name;
+    tr.append(th);
+    addCell(tr, money(p.price), 'num');
+    addCell(tr, num(p.stock), 'num');
+    const [className, text] = state(p), badge = document.createElement('span');
+    badge.className = 'badge ' + className;
+    badge.textContent = text;
+    tr.insertCell().append(badge);
+  }
+}
+
+for (const p of shop.products) form.product.append(new Option(p.name));
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const p = findProduct(form.product.value);
+  p.stock += form.count.valueAsNumber;
+  save();
+  render();
+  document.getElementById('said').textContent = 'اتسجّل: ' + p.name + ' بقى ' + num(p.stock) + '.';
+  form.reset();
+});
+
+render();
+~~~
+
+- الرسمة جنب الصنف زينة، فمكانها الـ CSS: [[stock.js]] بيكتب اسمها بس ([[th.dataset.pic = p.pic]])، و [[site.css]] عنده قاعدة لكل اسم.
+- الحالة كلام ولون: «تمام»، و «اطلب بضاعة» لما نوصل لحد الطلب، و «خلص» عند الصفر.
+- [[<p id="said" role="status">]]: بعد ما تسجّل بضاعة، قارئ الشاشة بيقول «اتسجّل: سكينة مطبخ بقى ١٢» من غير ما الفوكس يتنقل.
+
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| زرار «زوّد» مبيعملش حاجة، و Console فيه [[Cannot set properties of null]] | بتلف على كل [[form.elements]]، والزرار نفسه واحد منهم وملوش سطر خطأ. ده باج كان في حلي الأول | لف على الحقول اللي ليها رسالة بس ([[for (const id in SAY)]]) |
+| في الورق عمود «م» عريض قوي، والعناوين مش فوق أعمدتها ومش بتتكرر | [[thead, tfoot { display: block; }]]: مبقوش جزء من الجدول | سيب الـ [[display]] زي ما هو |
+| الحلل نقصت مرتين | دوست «احفظ» مرتين والفاتورة لسه مفتوحة | [[shop.draft = []]] قبل ما تنقل للورقة، والزرار [[disabled]] لما الفاتورة تبقى فاضية |
+
+~~~text الناتج (Chrome 159)
+كمية 0 وسعر -5          الكمية رقم صحيح، من ١ وطالع.  /  السعر أكبر من صفر.
                         الـ focus راح لـ #qty، ومفيش صف اتزوّد
-الصنف فاضي              Please fill out this field.
-مقشة 2 × 0.1 + جردل 1 × 0.2
-                        قبل الضريبة ٠٫٤٠   الضريبة ٠٫٠٦   الإجمالي ٠٫٤٦
-زرار الحذف               aria-label="احذف مقشة"
-localStorage            {"number":1,"items":[{"name":"مقشة","qty":2,"price":0.1},{"name":"جردل","qty":1,"price":0.2}]}
+الصنف فاضي              اكتب اسم الصنف.
+٦ حلل والموجود ٥        الموجود في المخزن ٥ بس.
+٢ حلة + ٦ كوبايات + ٣ لمبات
+                        قبل الضريبة ١٬٠٢٧٫٧٥   الضريبة ١٤٣٫٨٩   الإجمالي ١٬١٧١٫٦٤   (وبعد الـ refresh نفسهم)
+زرار الحذف               aria-label="احذف حلة صاج"
+احفظ                    فتحت invoice.html?n=3 ، والتاب «فاتورة ٠٠٠٣ | أدوات البيت»
+المخزن بعدها             حلة صاج ٥ ← ٣ «اطلب بضاعة»   كوباية صاج ٦٠ ← ٥٤   لمبة LED ٣ ← ٠ «خلص»
+الدفتر                   ٣ فواتير، والمجموع ١٬٨٨١٫٨٦ ، والفاتورة الجاية رقم ٠٠٠٤
 
-الطباعة بـ 40 صنف (--print-to-pdf مرتين):
-  ورقتين A4 (595 × 842 نقطة)
-  ورقة 1: «صفحة 1 من 2»، وفيها صف العناوين، وتحت: قبل الضريبة والضريبة والإجمالي
-  ورقة 2: «صفحة 2 من 2»، وأولها صف العناوين تاني، وفي الآخر الإجمالي تاني
-  الـ 40 صنف موجودين، و «احذف» و «زوّد» و «اطبع» و «فاتورة جديدة»: 0 مرة في الورق
-  الطبعتين: نفس النص بالظبط (الملفين بيختلفوا في CreationDate بس)
-axe: 0 violations   الـ validator: مفيش رسايل   overflow على 360: 0
+الطباعة بـ 40 صنف (والخلفيات مقفولة):
+  ورقتين A4: من ١ لـ ٢٢ في الأولى، ومن ٢٣ لـ ٤٠ في التانية
+  كل ورقة: صف العناوين فوق، والتلات سطور بتوع الإجمالي تحت، و «صفحة 1 من 2» و «صفحة 2 من 2»
+  «احذف» و «زوّد» و «اطبع» وقايمة الصفحات: مش موجودين في الورق
+  الطبعتين: نفس النص بالظبط
+axe: 0 violations في الأربع صفحات   الـ validator: مفيش رسايل   عرض 360: scrollWidth = 360
 ~~~` },
-        { lvl: 'فكرة', dir: "my-tracker", t: R`جدول لحاجة بتتابعها انت`, what: R`مصاريفك، أو ماتشات فريقك، أو مذاكرتك: جدول بياناته حقيقية من عندك، بترتيب وبحث وصفحة طباعة. انت اللي تحدد الأعمدة.`, done: R`فيه ٣٠ صف حقيقي على الأقل، والترتيب والبحث في الـ URL، والطباعة نضيفة، وواحد صاحبك فتح اللينك وشاف نفس الترتيب.`, ext: R`زوّد رسم بياني بسيط بـ SVG أو CSS (أعمدة بـ [[height]] من متغير) جنب الجدول.`, sol: R`نسخة نموذجية: مصاريف شهر واحد (٣٠ بند، والأرقام متخيلة). انت هتحط بياناتك الحقيقية مكان [[DATA]].
+        { lvl: 'فكرة', dir: "my-tracker", site: 1, pic: "my-tracker", t: R`جدول لحاجة بتتابعها انت`, what: R`مصاريفك، أو ماتشات فريقك، أو مذاكرتك: جدول بياناته حقيقية من عندك، بترتيب وبحث وصفحة طباعة. انت اللي تحدد الأعمدة. التصميم الجاهز طابعة قديمة، والجدول هو الورقة المخططة اللي طالعة منها، ولون الورقة والطابعة متغيرات في أول [[css/site.css]] لو عايز تغيّرهم. وعليك:
+• [[index.html]]: العنوان، وشاشة الطابعة [[<p id="lcd" role="status">]]، وخانة البحث، وزرار «اطبع»، والجدول.
+• [[js/data.js]]: بياناتك انت، ٣٠ صف على الأقل.
+• [[js/app.js]]: الترتيب والبحث، والاتنين في الـ URL.
+• [[css/print.css]]: الورقة بس، من غير الطابعة ولا البحث.`, tree: R`my-tracker/ | فولدر المتابعة
+  index.html | الصفحة، والجدول فيها فاضي
+  css/ | ملفات الشكل
+    site.css | الطابعة والورقة، جاهز
+    print.css | ورقة A4، انت اللي بتكتبه
+  js/ | بياناتك والكود
+    data.js | الصفوف بتاعتك | كل يوم هتفتح الملف ده بس، فمفيش فيه كود يتكسر
+    app.js | الترتيب والبحث والـ URL
+  images/ | الرسومات
+    printer.svg | الطابعة، أول الصفحة
+    logo.svg | أيقونة التاب`, done: R`فيه ٣٠ صف حقيقي على الأقل، والترتيب والبحث في الـ URL، والطباعة نضيفة، وواحد صاحبك فتح اللينك وشاف نفس الترتيب.`, ext: R`زوّد رسم بياني بسيط بـ SVG أو CSS (أعمدة بـ [[height]] من متغير) جنب الجدول. وشهر تاني في ملف بيانات لوحده.`, ready: R`فك فولدر [[my-tracker]]، واعمل جواه [[index.html]] و [[css/print.css]] وفولدر [[js]] فيه [[data.js]] و [[app.js]].
 
-~~~html index.html
+~~~css css/site.css
+/* تصميم «مصاريفي»: طابعة قديمة، والجدول هو الورقة المخططة اللي طالعة منها */
+:root { --desk: #b7ad97; --body: #e6dfcd; --edge: #c3b9a1; --paper: #fbfdf7; --bar: #dcf0dc; --green: #1f5c38; --ink: #202b24; --hot: #b53f1b }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--desk); color: var(--ink); font: 17px/1.6 "Segoe UI", Tahoma, sans-serif }
+h1, p { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+:focus-visible { outline: 3px solid #0b57a4; outline-offset: 2px }
+
+/* جسم الطابعة: العنوان والبحث والشاشة الصغيرة */
+header { width: min(1040px, 100% - 24px); margin: 26px auto 0 }
+.panel { position: relative; display: grid; margin-inline: 2.3%; grid-template-columns: 1fr auto; gap: 18px 34px; align-items: center; padding: 24px clamp(18px, 8vw, 104px) 40px; background: var(--body); border-bottom: 12px solid #26332c; border-radius: 0 0 26px 26px }
+.panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--edge) }
+h1 { font-size: clamp(32px, 5.4vw, 54px); font-weight: 900; line-height: 1.2 }
+.lcd { min-width: 230px; padding: 10px 18px; background: #203a2b; border: 4px solid #9c937d; border-radius: 10px; color: #c9f7b4; font: 700 22px/1.5 Consolas, "Courier New", monospace; text-align: center }
+.tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: end }
+.tools label { flex: 1 1 240px; display: grid; gap: 4px; font-weight: 700 }
+.tools input { width: 100%; padding: 11px 14px; background: #fff; border: 2px solid #7a7260; border-radius: 10px; color: inherit; font: inherit }
+.tools button { padding: 11px 30px; background: var(--hot); border: 2px solid var(--hot); border-bottom: 6px solid #7d2709; border-radius: 12px; color: #fff; font: inherit; font-weight: 800; cursor: pointer }
+.tools button:hover { background: #9c3413 }
+.tools button:active { transform: translateY(3px); border-bottom-width: 3px }
+
+/* الورقة: خرمين على الجنب، وسطر أخضر وسطر أبيض */
+main { width: min(860px, 100% - 40px); margin: -12px auto 0; padding: 26px 48px 30px; position: relative; background-color: var(--paper); background-image: radial-gradient(circle at 50% 50%, #978d76 6.5px, transparent 7.2px), radial-gradient(circle at 50% 50%, #978d76 6.5px, transparent 7.2px); background-size: 40px 28px; background-repeat: repeat-y; background-position: left top, right top; box-shadow: 0 16px 0 -6px #e3e6d9, inset 0 14px 14px -10px #0007 }
+main::before { content: ""; position: absolute; inset: 0 40px; border-inline: 2px dashed #b9c9b6; pointer-events: none }
+table { position: relative; width: 100%; border-collapse: collapse }
+caption { padding: 0 14px 12px; text-align: start; color: #4b5a4f }
+th, td { padding: 8px 14px; text-align: start }
+thead th { border-block: 3px double var(--green); padding-block: 0 }
+thead button { all: unset; box-sizing: border-box; width: 100%; padding: 9px 0; color: var(--green); font-weight: 800; cursor: pointer; white-space: nowrap }
+thead button:hover { text-decoration: underline }
+thead button:focus-visible { outline: 3px solid #0b57a4 }
+/* السهم من aria-sort، فالشكل والمعنى مبيختلفوش */
+thead button::after { content: "\00a0↕"; color: #6c7c70; font-weight: 400 }
+[aria-sort="ascending"] button::after { content: "\00a0▲"; color: var(--hot) }
+[aria-sort="descending"] button::after { content: "\00a0▼"; color: var(--hot) }
+tbody tr:nth-child(odd) { background: var(--bar) }
+tbody tr:hover { background: #ffeeb8 }
+.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap }
+tfoot :is(th, td) { border-top: 3px double var(--green); padding-top: 12px; font-size: 21px; font-weight: 900 }
+
+footer { margin-top: auto; padding: 44px 20px 24px; text-align: center }
+
+@media (max-width: 640px) {
+  .panel { grid-template-columns: 1fr; gap: 14px; padding: 16px 16px 30px }
+  .lcd { min-width: 0 }
+  .tools button { flex: 1 }
+  main { padding-inline: 24px; background-size: 22px 28px }
+  caption { padding-inline: 6px }
+  main::before { inset-inline: 22px }
+  main { background-image: radial-gradient(circle at 50% 50%, #978d76 4.5px, transparent 5.2px), radial-gradient(circle at 50% 50%, #978d76 4.5px, transparent 5.2px) }
+  th, td { padding-inline: 5px }
+  body { font-size: 16px }
+}
+@media (max-width: 340px) { body { font-size: 14px } main { width: calc(100% - 24px); padding-inline: 22px } th, td { padding-inline: 2px } thead button::after { content: none } }
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect width="96" height="96" rx="18" fill="#1f5c38"/><path d="M22 14h52v68H22z" fill="#fbfdf7"/><path d="M32 24h32v10H32zM32 44h32v10H32zM32 64h32v10H32z" fill="#9fd1a5"/><path d="M27 20v56M69 20v56" stroke="#1f5c38" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 9"/>
+</svg>
+~~~
+
+~~~svg images/printer.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 190" width="1040" height="190">
+  <path d="M210 0h620v96H210z" fill="#fbfdf7"/><path d="M246 8h548v16H246z" fill="#cfe8d0"/><path d="M246 40h548v16H246z" fill="#cfe8d0"/><path d="M246 72h548v16H246z" fill="#cfe8d0"/><path d="M246 0v96M794 0v96" stroke="#b9c9b6" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="228" cy="8" r="3.6" fill="#a9a08b"/><circle cx="228" cy="24" r="3.6" fill="#a9a08b"/><circle cx="228" cy="40" r="3.6" fill="#a9a08b"/><circle cx="228" cy="56" r="3.6" fill="#a9a08b"/><circle cx="228" cy="72" r="3.6" fill="#a9a08b"/><circle cx="228" cy="88" r="3.6" fill="#a9a08b"/><circle cx="812" cy="8" r="3.6" fill="#a9a08b"/><circle cx="812" cy="24" r="3.6" fill="#a9a08b"/><circle cx="812" cy="40" r="3.6" fill="#a9a08b"/><circle cx="812" cy="56" r="3.6" fill="#a9a08b"/><circle cx="812" cy="72" r="3.6" fill="#a9a08b"/><circle cx="812" cy="88" r="3.6" fill="#a9a08b"/>
+  <path d="M300 13h150M300 29h220M300 45h120M300 61h190M620 13h60M640 29h60M620 45h80M630 61h50" stroke="#5a6b5c" stroke-width="4" stroke-dasharray="4 3"/>
+  <path d="M24 190V120a34 34 0 0 1 34-34h924a34 34 0 0 1 34 34v70z" fill="#e6dfcd"/><path d="M58 86h924a34 34 0 0 1 34 34v6H24v-6a34 34 0 0 1 34-34z" fill="#f3eee0"/>
+  <rect x="170" y="112" width="700" height="52" rx="10" fill="#26332c"/><path d="M170 146h700v8a10 10 0 0 1-10 10H180a10 10 0 0 1-10-10z" fill="#151d19"/><path d="M186 137h668" stroke="#8fa096" stroke-width="5"/>
+  <rect x="560" y="118" width="76" height="38" rx="6" fill="#d9542b"/><rect x="570" y="126" width="56" height="8" rx="2" fill="#fbd9c6"/><path d="M584 156h28l-6 8h-16z" fill="#2b2b2b"/><path d="M636 128c60-14 130-12 200 4" fill="none" stroke="#d8d0bb" stroke-width="7"/><path d="M636 128c60-14 130-12 200 4" fill="none" stroke="#8d8471" stroke-width="7" stroke-dasharray="1.5 5"/>
+  <path d="M8 142h16v36H8a8 8 0 0 1-8-8v-20a8 8 0 0 1 8-8zM1016 142h16a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-16z" fill="#5f5a4d"/><path d="M6 146v28M12 146v28M18 146v28M1022 146v28M1028 146v28M1034 146v28" stroke="#3d392f" stroke-width="2.5"/>
+</svg>
+~~~`, sol: R`نسخة نموذجية: مصاريف شهر واحد (٣٠ بند، والأرقام متخيلة). انت هتحط بياناتك الحقيقية مكان [[DATA]].
+
+~~~live 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مصاريفي في نوفمبر</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #f0fdf4; color: #14532d; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 720px; margin-inline: auto; }
-  h1 { margin: 0 0 4px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-block: 12px; }
-  .bar label { display: grid; gap: 2px; font-weight: 600; flex: 1 1 200px; }
-  input { font: inherit; padding: 8px 10px; border: 1px solid #86efac; border-radius: 8px; }
-  button { font: inherit; font-weight: 700; padding: 8px 14px; border: 1px solid #15803d; border-radius: 8px; background: white; color: #15803d; }
-  table { width: 100%; border-collapse: collapse; background: white; }
-  th, td { padding: 6px 10px; text-align: start; border-block-end: 1px solid #dcfce7; }
-  thead th { background: #15803d; color: white; }
-  thead button { all: unset; cursor: pointer; }
-  th[aria-sort="ascending"] button::after { content: " ▲"; }
-  th[aria-sort="descending"] button::after { content: " ▼"; }
-  .num { text-align: end; font-variant-numeric: tabular-nums; }
-  tfoot td, tfoot th { font-weight: 800; border-block-start: 2px solid #14532d; }
-  @page { size: A4; margin: 12mm; }
-  @media print {
-    body { background: white; padding: 0; }
-    .bar { display: none; }
-    thead th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    tr { break-inside: avoid; }
-  }
-</style>
+<title>مصاريف نوفمبر</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/data.js" defer></script>
+<script src="js/app.js" defer></script>
 </head>
 <body>
-<main>
-  <h1>مصاريفي في نوفمبر</h1>
-  <div class="bar">
-    <label>دوّر في البند أو القسم <input id="q" type="search" autocomplete="off"></label>
-    <button type="button" id="print">اطبع</button>
+<header>
+  <img src="images/printer.svg" alt="" width="1040" height="190">
+  <div class="panel">
+    <h1>مصاريف نوفمبر</h1>
+    <p class="lcd" id="lcd" role="status"></p>
+    <div class="tools">
+      <label>دوّر في البند أو القسم
+        <input id="q" type="search" autocomplete="off">
+      </label>
+      <button type="button" id="print">اطبع</button>
+    </div>
   </div>
+</header>
+<main>
   <table>
-    <thead><tr>
-      <th scope="col" data-key="day"><button type="button">اليوم</button></th>
-      <th scope="col" data-key="what"><button type="button">البند</button></th>
-      <th scope="col" data-key="kind"><button type="button">القسم</button></th>
-      <th scope="col" data-key="amount" class="num"><button type="button">المبلغ</button></th>
-    </tr></thead>
+    <caption>دوس على اسم العمود عشان ترتّب بيه.</caption>
+    <thead>
+      <tr>
+        <th scope="col" data-key="day"><button type="button">اليوم</button></th>
+        <th scope="col" data-key="what"><button type="button">البند</button></th>
+        <th scope="col" data-key="kind"><button type="button">القسم</button></th>
+        <th scope="col" data-key="amount" class="num"><button type="button">المبلغ</button></th>
+      </tr>
+    </thead>
     <tbody id="rows"></tbody>
-    <tfoot><tr><th scope="row" colspan="3" id="label">المجموع</th><td class="num" id="sum"></td></tr></tfoot>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="3">المجموع</th>
+        <td class="num" id="sum"></td>
+      </tr>
+    </tfoot>
   </table>
 </main>
-<script>
-  // my real month, 30 lines (the amounts are made up for the example)
-  const DATA = [
-    [1,'مواصلات الشغل','مواصلات',45],[1,'فطار','أكل',35],[2,'شحن موبايل','فواتير',100],[3,'خضار وفاكهة','بيت',180],
-    [4,'مواصلات الشغل','مواصلات',45],[5,'غدا مع أصحابي','أكل',150],[6,'كتاب برمجة','تعليم',320],[7,'مواصلات الشغل','مواصلات',45],
-    [8,'فاتورة النت','فواتير',350],[9,'قهوة','أكل',40],[10,'جيم (شهر)','صحة',500],[11,'مواصلات الشغل','مواصلات',45],
-    [12,'هدية عيد ميلاد','هدايا',250],[13,'فطار','أكل',35],[14,'سوبر ماركت','بيت',420],[15,'كورس أونلاين','تعليم',600],
-    [16,'مواصلات الشغل','مواصلات',45],[17,'أدوية','صحة',210],[18,'عشا برّه','أكل',260],[19,'فاتورة الكهربا','فواتير',280],
-    [20,'مواصلات الشغل','مواصلات',45],[21,'قهوة','أكل',40],[22,'تصليح جزمة','بيت',60],[23,'سينما','خروج',180],
-    [24,'مواصلات الشغل','مواصلات',45],[25,'سوبر ماركت','بيت',390],[26,'فطار','أكل',35],[27,'تاكسي متأخر','مواصلات',120],
-    [28,'شحن موبايل','فواتير',100],[30,'خروجة آخر الشهر','خروج',300],
-  ].map(([day, what, kind, amount]) => ({ day, what, kind, amount }));
-  const heads = [...document.querySelectorAll('th[data-key]')];
-  const q = document.getElementById('q');
-
-  function state() {
-    const p = new URLSearchParams(location.search);
-    return { q: p.get('q') || '', sort: p.get('sort') || 'day', dir: p.get('dir') === 'desc' ? 'desc' : 'asc' };
-  }
-  function go(s, push) {
-    const p = new URLSearchParams();
-    if (s.q) p.set('q', s.q);
-    p.set('sort', s.sort); p.set('dir', s.dir);
-    history[push ? 'pushState' : 'replaceState'](null, '', '?' + p);
-    render();
-  }
-  function render() {
-    const s = state();
-    const list = DATA.filter(r => (r.what + ' ' + r.kind).includes(s.q))
-      .sort((a, b) => { const x = a[s.sort], y = b[s.sort]; const c = typeof x === 'number' ? x - y : x.localeCompare(y, 'ar'); return s.dir === 'asc' ? c : -c; });
-    const tb = document.getElementById('rows'); tb.innerHTML = '';
-    for (const r of list) {
-      const tr = tb.insertRow();
-      tr.insertCell().textContent = r.day + ' نوفمبر';
-      tr.insertCell().textContent = r.what;
-      tr.insertCell().textContent = r.kind;
-      const a = tr.insertCell(); a.textContent = r.amount.toLocaleString('ar-EG') + ' ج'; a.className = 'num';
-    }
-    document.getElementById('label').textContent = 'المجموع (' + list.length + ' بند)';
-    document.getElementById('sum').textContent = list.reduce((n, r) => n + r.amount, 0).toLocaleString('ar-EG') + ' ج';
-    for (const h of heads) h.dataset.key === s.sort ? h.setAttribute('aria-sort', s.dir === 'asc' ? 'ascending' : 'descending') : h.removeAttribute('aria-sort');
-    if (document.activeElement !== q) q.value = s.q;
-  }
-  for (const h of heads) h.querySelector('button').addEventListener('click', () => {
-    const s = state();
-    go({ ...s, sort: h.dataset.key, dir: s.sort === h.dataset.key && s.dir === 'asc' ? 'desc' : 'asc' }, true);
-  });
-  q.addEventListener('input', () => go({ ...state(), q: q.value.trim() }, false));
-  document.getElementById('print').addEventListener('click', () => print());
-  window.addEventListener('popstate', render);
-  render();
-</script>
+<footer>
+  <p>اللينك بيفتكر الترتيب والبحث. ابعته زي ما هو.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 640 760 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مصاريفي في نوفمبر</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #f0fdf4; color: #14532d; font: 15px/1.5 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 720px; margin-inline: auto; }
-  h1 { margin: 0 0 4px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-block: 12px; }
-  .bar label { display: grid; gap: 2px; font-weight: 600; flex: 1 1 200px; }
-  input { font: inherit; padding: 8px 10px; border: 1px solid #86efac; border-radius: 8px; }
-  button { font: inherit; font-weight: 700; padding: 8px 14px; border: 1px solid #15803d; border-radius: 8px; background: white; color: #15803d; }
-  table { width: 100%; border-collapse: collapse; background: white; }
-  th, td { padding: 6px 10px; text-align: start; border-block-end: 1px solid #dcfce7; }
-  thead th { background: #15803d; color: white; }
-  thead button { all: unset; cursor: pointer; }
-  th[aria-sort="ascending"] button::after { content: " ▲"; }
-  th[aria-sort="descending"] button::after { content: " ▼"; }
-  .num { text-align: end; font-variant-numeric: tabular-nums; }
-  tfoot td, tfoot th { font-weight: 800; border-block-start: 2px solid #14532d; }
-  @page { size: A4; margin: 12mm; }
-  @media print {
-    body { background: white; padding: 0; }
-    .bar { display: none; }
-    thead th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    tr { break-inside: avoid; }
-  }
-</style>
-</head>
-<body>
-<main>
-  <h1>مصاريفي في نوفمبر</h1>
-  <div class="bar">
-    <label>دوّر في البند أو القسم <input id="q" type="search" autocomplete="off"></label>
-    <button type="button" id="print">اطبع</button>
-  </div>
-  <table>
-    <thead><tr>
-      <th scope="col" data-key="day"><button type="button">اليوم</button></th>
-      <th scope="col" data-key="what"><button type="button">البند</button></th>
-      <th scope="col" data-key="kind"><button type="button">القسم</button></th>
-      <th scope="col" data-key="amount" class="num"><button type="button">المبلغ</button></th>
-    </tr></thead>
-    <tbody id="rows"></tbody>
-    <tfoot><tr><th scope="row" colspan="3" id="label">المجموع</th><td class="num" id="sum"></td></tr></tfoot>
-  </table>
-</main>
-<script>
-  // my real month, 30 lines (the amounts are made up for the example)
-  const DATA = [
-    [1,'مواصلات الشغل','مواصلات',45],[1,'فطار','أكل',35],[2,'شحن موبايل','فواتير',100],[3,'خضار وفاكهة','بيت',180],
-    [4,'مواصلات الشغل','مواصلات',45],[5,'غدا مع أصحابي','أكل',150],[6,'كتاب برمجة','تعليم',320],[7,'مواصلات الشغل','مواصلات',45],
-    [8,'فاتورة النت','فواتير',350],[9,'قهوة','أكل',40],[10,'جيم (شهر)','صحة',500],[11,'مواصلات الشغل','مواصلات',45],
-    [12,'هدية عيد ميلاد','هدايا',250],[13,'فطار','أكل',35],[14,'سوبر ماركت','بيت',420],[15,'كورس أونلاين','تعليم',600],
-    [16,'مواصلات الشغل','مواصلات',45],[17,'أدوية','صحة',210],[18,'عشا برّه','أكل',260],[19,'فاتورة الكهربا','فواتير',280],
-    [20,'مواصلات الشغل','مواصلات',45],[21,'قهوة','أكل',40],[22,'تصليح جزمة','بيت',60],[23,'سينما','خروج',180],
-    [24,'مواصلات الشغل','مواصلات',45],[25,'سوبر ماركت','بيت',390],[26,'فطار','أكل',35],[27,'تاكسي متأخر','مواصلات',120],
-    [28,'شحن موبايل','فواتير',100],[30,'خروجة آخر الشهر','خروج',300],
-  ].map(([day, what, kind, amount]) => ({ day, what, kind, amount }));
-  const heads = [...document.querySelectorAll('th[data-key]')];
-  const q = document.getElementById('q');
+~~~js js/app.js
+const q = document.getElementById('q');
+const rows = document.getElementById('rows');
+const heads = document.querySelectorAll('th[data-key]');
+const num = n => n.toLocaleString('ar-EG');
 
-  function state() {
-    const p = new URLSearchParams(location.search);
-    return { q: p.get('q') || '', sort: p.get('sort') || 'day', dir: p.get('dir') === 'desc' ? 'desc' : 'asc' };
-  }
-  function go(s, push) {
-    const p = new URLSearchParams();
-    if (s.q) p.set('q', s.q);
-    p.set('sort', s.sort); p.set('dir', s.dir);
-    history[push ? 'pushState' : 'replaceState'](null, '', '?' + p);
-    render();
-  }
-  function render() {
-    const s = state();
-    const list = DATA.filter(r => (r.what + ' ' + r.kind).includes(s.q))
-      .sort((a, b) => { const x = a[s.sort], y = b[s.sort]; const c = typeof x === 'number' ? x - y : x.localeCompare(y, 'ar'); return s.dir === 'asc' ? c : -c; });
-    const tb = document.getElementById('rows'); tb.innerHTML = '';
-    for (const r of list) {
-      const tr = tb.insertRow();
-      tr.insertCell().textContent = r.day + ' نوفمبر';
-      tr.insertCell().textContent = r.what;
-      tr.insertCell().textContent = r.kind;
-      const a = tr.insertCell(); a.textContent = r.amount.toLocaleString('ar-EG') + ' ج'; a.className = 'num';
-    }
-    document.getElementById('label').textContent = 'المجموع (' + list.length + ' بند)';
-    document.getElementById('sum').textContent = list.reduce((n, r) => n + r.amount, 0).toLocaleString('ar-EG') + ' ج';
-    for (const h of heads) h.dataset.key === s.sort ? h.setAttribute('aria-sort', s.dir === 'asc' ? 'ascending' : 'descending') : h.removeAttribute('aria-sort');
-    if (document.activeElement !== q) q.value = s.q;
-  }
-  for (const h of heads) h.querySelector('button').addEventListener('click', () => {
-    const s = state();
-    go({ ...s, sort: h.dataset.key, dir: s.sort === h.dataset.key && s.dir === 'asc' ? 'desc' : 'asc' }, true);
+// الـ URL هو المرجع: ?q=مواصلات&sort=amount&dir=desc
+function state() {
+  const p = new URLSearchParams(location.search);
+  const sort = [...heads].some(h => h.dataset.key === p.get('sort')) ? p.get('sort') : 'day';
+  return { q: p.get('q') || '', sort, dir: p.get('dir') === 'desc' ? 'desc' : 'asc' };
+}
+function url(s) {
+  const p = new URLSearchParams();
+  if (s.q) p.set('q', s.q);
+  p.set('sort', s.sort);
+  p.set('dir', s.dir);
+  return '?' + p;
+}
+
+function render() {
+  const s = state();
+  const list = DATA.filter(r => (r.what + ' ' + r.kind).includes(s.q));
+  list.sort((a, b) => {
+    const x = a[s.sort], y = b[s.sort];
+    const c = typeof x === 'number' ? x - y : x.localeCompare(y, 'ar');
+    return s.dir === 'asc' ? c : -c;
   });
-  q.addEventListener('input', () => go({ ...state(), q: q.value.trim() }, false));
-  document.getElementById('print').addEventListener('click', () => print());
-  window.addEventListener('popstate', render);
+
+  rows.innerHTML = '';
+  for (const r of list) {
+    const tr = rows.insertRow();
+    tr.insertCell().textContent = num(r.day);
+    tr.insertCell().textContent = r.what;
+    tr.insertCell().textContent = r.kind;
+    const amount = tr.insertCell();
+    amount.textContent = num(r.amount);
+    amount.className = 'num';
+  }
+  // المجموع للي ظاهر بس
+  const sum = num(list.reduce((n, r) => n + r.amount, 0)) + ' ج';
+  document.getElementById('sum').textContent = sum;
+  document.getElementById('lcd').textContent = list.length ? 'البنود ' + num(list.length) + ' = ' + sum : 'مفيش بند كده';
+
+  for (const h of heads) {
+    if (h.dataset.key === s.sort) h.setAttribute('aria-sort', s.dir === 'asc' ? 'ascending' : 'descending');
+    else h.removeAttribute('aria-sort');
+  }
+}
+
+for (const h of heads) {
+  h.querySelector('button').addEventListener('click', () => {
+    const s = state();
+    const dir = s.sort === h.dataset.key && s.dir === 'asc' ? 'desc' : 'asc';
+    history.pushState(null, '', url({ ...s, sort: h.dataset.key, dir }));
+    render();
+  });
+}
+q.addEventListener('input', () => {
+  history.replaceState(null, '', url({ ...state(), q: q.value.trim() }));
   render();
-</script>
-</body>
-</html>
+});
+document.getElementById('print').addEventListener('click', () => print());
+
+// أول فتح، و Back، و Forward: خانة البحث والجدول من الـ URL
+function fromURL() { q.value = state().q; render(); }
+window.addEventListener('popstate', fromURL);
+fromURL();
 ~~~
 
-**هتشوف إيه:** خلفية خضرا فاتحة، وحقل بحث وزرار «اطبع»، وجدول بصف عناوين أخضر، وفي آخره سطر «المجموع (30 بند)» والرقم. دوس «المبلغ» مرتين والأغلى بيطلع فوق. اكتب «مواصلات» والمجموع بيتحسب للمواصلات بس.
+~~~css css/print.css
+/* الورقة بس: مفيش طابعة ولا بحث */
+@page { size: A4; margin: 12mm; }
+header img, .lcd, .tools, caption, footer { display: none; }
+body { display: block; background: none; font-size: 11pt; }
+header, main { width: auto; margin: 0; padding: 0; background: none; box-shadow: none; }
+main::before { content: none; }
+.panel { display: block; padding: 0 0 5mm; background: none; border: 0; }
+h1 { font-size: 20pt; }
+th, td { padding-block: 3px; }
+thead button { display: contents; }
+thead button::after { content: none; } /* سهم العمود المترتب بيفضل */
+tbody tr { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+~~~
+
+**هتشوف إيه:** طابعة عليها «مصاريف نوفمبر»، وشاشة خضرا مكتوب فيها «البنود ٣٠ = ٥٬٢٧٠ ج»، وورقة بسطر أخضر وسطر أبيض. دوس «المبلغ» مرتين والأغلى بيطلع فوق. اكتب «مواصلات» والشاشة بتقول «البنود ٨ = ٤٣٥ ج».
 
 **ليه كده:**
+
 - **كل حاجة بتتغيّر بتتكتب في الـ URL:** البحث بـ [[replaceState]] والترتيب بـ [[pushState]]، والقراية من الـ URL بس ([[state()]]). فاللينك اللي تبعته لصاحبك بيفتح عنده بنفس البحث والترتيب.
+- **[[?sort=zzz]]:** أي حد يقدر يكتب أي حاجة في اللينك، فـ [[state()]] بتقبل أسماء الأعمدة الموجودة بس، وغير كده بترجع لليوم.
 - **المجموع للي ظاهر بس:** بيتحسب من [[list]] بعد الفلتر، مش من كل البيانات. ده اللي بيخلي الجدول يجاوب على سؤال حقيقي: «صرفت كام على المواصلات؟».
-- **الطباعة:** البحث والزرار مخفيين، والعناوين بلونها، والصف ميتقسمش.
+- **اليوم رقم بس:** اسم الشهر في العنوان، فمتكررش في ٣٠ صف. وده اللي خلّى الأربع أعمدة يدخلوا عرض الموبايل.
+- **[[media="print"]] على لينك [[print.css]]:** الملف كله للورق، فمحتاجش [[@media print]] جواه.
+- **الطباعة:** الأسطر الخضرا بتتطبع ([[print-color-adjust: exact]])، والصف ميتقسمش، والـ ٣٠ بند في ورقة واحدة.
 - **ليه الشكل ده:** جدول واحد بيعمل حاجة واحدة كويس أحسن من dashboard كبير مش بتستخدمه. لو حسيت إنك محتاج رسم، ده الـ «خليه بتاعك».
 
-~~~text الناتج (Chrome)
-أول فتح                  30 صف، المجموع ٥٬٢٧٠ ج
-«المبلغ» مرتين            ?sort=amount&dir=desc   أول صف: 15 نوفمبر · كورس أونلاين · تعليم · ٦٠٠ ج
-كتبت «مواصلات»           ?q=مواصلات&sort=amount&dir=desc   المجموع (8 بند) = ٤٣٥ ج
-نفس اللينك في صفحة تانية   المجموع (8 بند)، وأول صف: 27 نوفمبر · تاكسي متأخر · مواصلات · ١٢٠ ج
-axe: 0 violations   الـ validator: مفيش رسايل   overflow على 360: 0
+## الغلطة اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| طبعت ٦٠ بند في ورقتين، وصف العناوين في الورقة التانية فاضي: الخطوط موجودة والأسامي لأ | الأسامي جوه [[<button>]]، و Chrome بيكرر الـ [[thead]] من غير الزراير اللي جواه. حصلت معايا | [[thead button { display: contents; }]] في [[print.css]]: الزرار بيختفي كصندوق ويفضل كلامه نص عادي جوه الـ [[th]] |
+
+~~~text الناتج (Chrome 159)
+أول فتح                   البنود ٣٠ = ٥٬٢٧٠ ج
+«المبلغ» مرتين             ?sort=amount&dir=desc   أول صف: ١٥ · كورس أونلاين · تعليم · ٦٠٠
+كتبت «مواصلات»            ?q=مواصلات&sort=amount&dir=desc   البنود ٨ = ٤٣٥ ج
+Back                      ?sort=amount&dir=asc   ٣٠ بند، وخانة البحث فضيت
+نفس اللينك في تاب جديد     البنود ٨ = ٤٣٥ ج، وأول صف: ٢٧ · تاكسي متأخر · مواصلات · ١٢٠
+?sort=zzz                 متترتبة باليوم
+?q=zzz                    مفيش بند كده
+Save as PDF               ٣٠ بند: ورقة A4 واحدة.   ٦٠ بند: ورقتين، والعناوين فوق الاتنين
+axe: 0 violations   الـ validator: مفيش رسايل   عرض 360: scrollWidth = 360
+~~~
+
+## للرجوع: ملف البيانات
+
+~~~js js/data.js
+// مصاريف شهر، ٣٠ بند (أرقام متخيلة). حط بياناتك انت هنا
+const DATA = [
+  { day: 1, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 1, what: 'فطار', kind: 'أكل', amount: 35 },
+  { day: 2, what: 'شحن موبايل', kind: 'فواتير', amount: 100 },
+  { day: 3, what: 'خضار وفاكهة', kind: 'بيت', amount: 180 },
+  { day: 4, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 5, what: 'غدا مع أصحابي', kind: 'أكل', amount: 150 },
+  { day: 6, what: 'كتاب برمجة', kind: 'تعليم', amount: 320 },
+  { day: 7, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 8, what: 'فاتورة النت', kind: 'فواتير', amount: 350 },
+  { day: 9, what: 'قهوة', kind: 'أكل', amount: 40 },
+  { day: 10, what: 'جيم (شهر)', kind: 'صحة', amount: 500 },
+  { day: 11, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 12, what: 'هدية عيد ميلاد', kind: 'هدايا', amount: 250 },
+  { day: 13, what: 'فطار', kind: 'أكل', amount: 35 },
+  { day: 14, what: 'سوبر ماركت', kind: 'بيت', amount: 420 },
+  { day: 15, what: 'كورس أونلاين', kind: 'تعليم', amount: 600 },
+  { day: 16, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 17, what: 'أدوية', kind: 'صحة', amount: 210 },
+  { day: 18, what: 'عشا برّه', kind: 'أكل', amount: 260 },
+  { day: 19, what: 'فاتورة الكهربا', kind: 'فواتير', amount: 280 },
+  { day: 20, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 21, what: 'قهوة', kind: 'أكل', amount: 40 },
+  { day: 22, what: 'تصليح جزمة', kind: 'بيت', amount: 60 },
+  { day: 23, what: 'سينما', kind: 'خروج', amount: 180 },
+  { day: 24, what: 'مواصلات الشغل', kind: 'مواصلات', amount: 45 },
+  { day: 25, what: 'سوبر ماركت', kind: 'بيت', amount: 390 },
+  { day: 26, what: 'فطار', kind: 'أكل', amount: 35 },
+  { day: 27, what: 'تاكسي متأخر', kind: 'مواصلات', amount: 120 },
+  { day: 28, what: 'شحن موبايل', kind: 'فواتير', amount: 100 },
+  { day: 30, what: 'خروجة آخر الشهر', kind: 'خروج', amount: 300 }
+];
 ~~~` },
       ],
       l: 1,
