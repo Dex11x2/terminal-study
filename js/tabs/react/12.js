@@ -3843,296 +3843,2009 @@ onClick={() => start(() => { throw new Error('وقع') })}                  // 5
         },
         {
           cmd: "form actions",
-          title: "React 19: action على الفورم، و useActionState و useOptimistic من غير Next",
-          desc: R`في React 19 تقدر تدّي [[<form action={fn}>]] دالة (حتى في Vite من غير سيرفر)، و React بتناديها بالـ [[FormData]] جوه transition، وبتعمل reset للفورم لما تخلص بنجاح. و [[useActionState(action, initial)]] بيدّيك الـ state اللي الـ action رجّعتها (أخطاء أو نتيجة) و [[isPending]]، و [[useFormStatus()]] في أي component جوه الفورم يعرف إنه بيتبعت.
-
-و [[useOptimistic(value, reducer)]] بيعرض قيمة متفائلة وانت مستني الـ action، وبترجع للقيمة الحقيقية لوحدها لما الـ action تخلص، سواء نجحت أو فشلت. في Next.js نفس الـ hooks مع Server Actions (تاب Next.js، درس useActionState).`,
-          example: R`import { useActionState, useOptimistic } from 'react'
+          title: "action على الفورم: إرسال، وانتظار، وإمتى الخانات بتفضى",
+          learn: R`تبعت فورم من غير [[preventDefault]] ولا [[isBusy]]، والزرار يعرف لوحده إنه بيتبعت، واللي المستخدم كتبه ميضيعش لما السيرفر يرفض.`,
+          out: R`فورم كشف بزرارين: «سجّل» و«مسودة»، بيحتفظ بالكلام مع الخطأ، ويفضى مع النجاح.`,
+          pre: [{ to: "react/async transitions", why: R`الدالة هنا بتشتغل جوه transition` }, { to: "react/uncontrolled و FormData", why: R`الخانات ليها [[name]] و [[defaultValue]]` }, { to: "react/ErrorBoundary", why: R`لو الدالة رمت` }],
+          desc: R`في React 19 الـ [[<form>]] بياخد دالة في [[action]]. React بتمنع إعادة التحميل، وتنادي دالتك بـ [[FormData]]، وتعرف الزرار إن فيه إرسال، وتفضّي الخانات في الآخر. الأخيرة دي هي اللي بتفاجئ: بتحصل حتى لو السيرفر رفض.`,
+          example: R`import { startTransition, useState } from 'react'
 import { useFormStatus } from 'react-dom'
+import { saveVisit } from './api'
 
-type State = { error: string | null; saved: string | null; email: string }
-function SubmitButton() {
+function SaveButton() {
   const { pending } = useFormStatus()
-  return <button disabled={pending}>{pending ? 'Saving...' : 'Save'}</button>
-}
-export function NewsletterForm({ subscribe }: { subscribe: (email: string) => Promise<void> }) {
-  const [state, formAction, isPending] = useActionState(async (_prev: State, formData: FormData): Promise<State> => {
-    const email = String(formData.get('email') ?? '').trim()
-    if (!email.includes('@')) return { error: 'Enter a valid email', saved: null, email }
-    try {
-      await subscribe(email)
-      return { error: null, saved: email, email: '' }
-    } catch {
-      return { error: 'Server error, try again', saved: null, email }
-    }
-  }, { error: null, saved: null, email: '' })
   return (
-    <form action={formAction}>
-      <input name="email" aria-label="Email" defaultValue={state.email} />
-      <SubmitButton />
-      {state.error && <p role="alert">{state.error}</p>}
-      {state.saved && !isPending && <p role="status">Subscribed {state.saved}</p>}
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيتبعت…' : 'سجّل الكشف'}
+    </button>
+  )
+}
+
+export default function VisitForm() {
+  const [typed, setTyped] = useState({ name: '', note: '' })
+  const [error, setError] = useState('')
+
+  async function saveAction(formData) {
+    const visit = Object.fromEntries(formData)
+    const result = await saveVisit(visit)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(result.error ? visit : { name: '', note: '' })
+    })
+  }
+
+  return (
+    <form action={saveAction}>
+      <label>المريض <input name="name" defaultValue={typed.name} /></label>
+      <label>ملحوظة <textarea name="note" defaultValue={typed.note} /></label>
+      <SaveButton />
+      <p role="alert">{error}</p>
+    </form>
+  )
+}`,
+          try: R`خلّي [[saveVisit]] ترمي بدل ما ترجّع [[{ error }]]، والفورم جوه [[ErrorBoundary]]. اللي اتكتب راح فين؟ وبعد «حاول تاني»؟`,
+          flag: "script",
+          deep: {
+            why: R`كل فورم كان محتاج نفس الخمس سطور: [[preventDefault]]، و [[isBusy]]، و [[try/finally]]، و [[FormData]]، و [[reset]]. وكل سطر منهم بيتنسي في فورم. ولما الزرار في component لوحده، لازم تبعتله [[isBusy]] كـ prop.`,
+            how: R`React بتسمع [[submit]]. لو [[action]] دالة: بتمنع إرسال المتصفح، وتلم الخانات في [[FormData]]، وتنادي الدالة جوه transition، وتسجّل على الفورم إنه «بيتبعت»، وده اللي [[useFormStatus]] بيقراه. لما الـ promise تخلص من غير خطأ، React بترسم الـ state الجديدة **الأول**، وبعدها تنادي [[form.reset()]]. عشان كده [[defaultValue]] الجديدة بتلحق.`,
+            when: R`أي فورم بيبعت حاجة والخانات فيه [[uncontrolled]]. خانة محتاج قيمتها وهي بتتكتب؟ خلّيها هي بس controlled. عايز نتيجة الـ action في state جاهزة؟ «useActionState». فورم كبير برسالة تحت كل خانة وانت بتكتب؟ «react-hook-form + zod».`,
+            mistakes: R`[[useFormStatus]] في نفس الـ component بتاع الفورم (قسم ٢). تفتكر إن رسالة الخطأ هتحمي اللي اتكتب (قسم ٣). [[defaultValue]] على [[<select>]] وتفتكرها كفاية (قسم ٤). زرار «امسح» أو «رجوع» من غير [[type="button"]]، فبيبعت الفورم.`
+          },
+          teach: R`## المشكلة: خمس سطور حوالين كل إرسال
+
+ده فورم من اللي كتبناه قبل كده:
+
+~~~jsx
+async function handleSubmit(e) {
+  e.preventDefault()                         // 1
+  const form = e.currentTarget
+  setIsBusy(true)                            // 2
+  try {
+    await saveVisit(new FormData(form))      // 3
+    form.reset()                             // 4
+  } finally {
+    setIsBusy(false)                         // 5
+  }
+}
+~~~
+
+سطر واحد بس بتاعنا: [[saveVisit]]. الباقي بيتكرر في كل فورم.
+
+---
+
+## ١. [[action]] بتاخد دالة
+
+~~~react 190 App.jsx
+import { saveVisit } from './api'
+
+export default function App() {
+  async function saveAction(formData) {
+    console.log('الدالة استلمت:', formData.get('name'))
+    await saveVisit()
+    console.log('خلصت')
+  }
+
+  return (
+    <form action={saveAction} onReset={() => console.log('الخانات اتصفّرت')}>
+      <label>المريض <input name="name" /></label>{' '}
+      <button>سجّل الكشف</button>
     </form>
   )
 }
-export function LikeButton({ likes, onLike }: { likes: number; onLike: () => Promise<void> }) {
-  const [optimisticLikes, addOptimistic] = useOptimistic(likes, (current, delta: number) => current + delta)
-  async function likeAction() {
-    addOptimistic(1)
-    await onLike()
-  }
-  return <form action={likeAction}><button>♥ {optimisticLikes}</button></form>
-}`,
-          try: R`ارسم NewsletterForm بـ subscribe بتستنى ثانيتين. اكتب «bad» وابعت: الرسالة تظهر والنص يفضل في الخانة. امسح [[defaultValue={state.email}]] وكرّر: النص بيتمسح مع الخطأ. بعدين ارسم LikeButton جوه أب عنده [[likes]] في state، و onLike بتفشل مرة وتنجح مرة (وفي النجاح الأب يزوّد likes)، ودوس.`,
-          flag: "script",
-          deep: {
-            why: R`الفورم العادي في React فيه كود بيتكرر: [[e.preventDefault()]]، و isSubmitting، و try/catch، و state للخطأ، و reset بعد النجاح، وزرار مقفول. الـ Actions بتعمل الدورة دي جاهزة، ومع Next.js نفس الفورم بيشتغل حتى قبل ما الـ JS يتحمّل. و useOptimistic بيدّيك الـ optimistic update من غير كاش ومن غير rollback بإيدك.`,
-            how: R`[[action={fn}]] على [[<form>]]: React بتمنع الإرسال العادي وتنادي fn بـ [[FormData]] (كل خانة ليها name). وده بيحصل جوه transition، فالواجهة مبتهنّجش، وأي [[useFormStatus]] تحته بيقول [[pending: true]]. و [[useFormStatus]] بيقرا حالة الفورم الأب، فلازم يتنادى في component جوه [[<form>]] مش في الـ component اللي بيرسم الفورم نفسه.
+//// api.js
+export const saveVisit = () => new Promise(done => setTimeout(done, 1000))
+~~~
 
-[[useActionState(fn, initial)]] بيلف الـ action: fn بتاخد الـ state اللي فاتت والـ FormData، واللي بترجّعه بيبقى [[state]] الجديدة. الأخطاء المتوقعة (validation، وإيميل مستخدم) بترجع كقيمة مش throw: أي throw بيروح لأقرب ErrorBoundary. و [[isPending]] true طول ما شغالة، وطلبات ورا بعض بتتنفذ بالترتيب.
+اكتب اسم وابعت. الصفحة متحمّلتش من جديد، والخانة فضيت بعد ثانية. React عملت:
 
-الـ reset: بعد ما الـ action تخلص، React بتعمل [[form.reset()]] للـ uncontrolled inputs، يعني كل خانة ترجع لـ defaultValue بتاعها. ده كويس بعد النجاح، ومزعج بعد الخطأ (المستخدم يكتب تاني من الأول). الحل في المثال: الـ state بترجّع الإيميل اللي اتكتب، و [[defaultValue={state.email}]]، فالـ reset بيرجّع الخانة لنفس النص في الخطأ، ولفاضي في النجاح (متجرّب).
-
-[[useOptimistic(likes, reducer)]]: طول ما مفيش action شغالة، [[optimisticLikes]] = [[likes]]. جوه action، [[addOptimistic(1)]] بيعرض [[likes + 1]] فورًا. لما الـ action تخلص، React بترمي القيمة المتفائلة وترجع لـ [[likes]] الحقيقية: لو الأب زوّدها (نجاح) تفضل 11، لو لأ (فشل) ترجع 10 لوحدها. و addOptimistic لازم تتنادى جوه action أو transition، وإلا React بتطبع warning.
-
-والفرق عن React Query: useOptimistic للحالات البسيطة اللي الـ state فيها في component واحد، و [[onMutate]] بتاع Query لما نفس البيانات معروضة في كذا مكان من الكاش.`,
-            when: R`فورمات بسيطة لحد متوسطة في React 19 (اشتراك، وتعليق، وإعدادات)، وأي فورم في Next.js مع Server Actions. و useOptimistic لـ like و toggle وإضافة تعليق. ولفورم كبير بـ validation لحظي ورسايل لكل خانة، react-hook-form لسه أقوى (وممكن يتجمع مع actions).`,
-            mistakes: R`[[useFormStatus]] في نفس الـ component اللي بيرسم الـ form فيرجّع دايمًا false. و throw للأخطاء المتوقعة فالصفحة تروح للـ ErrorBoundary بدل رسالة تحت الخانة. ونسيان الـ reset: المستخدم يفقد اللي كتبه بعد خطأ. و [[value]] (controlled) على الخانات مع actions، فالـ reset ملوش أثر والـ state متلخبطة. و [[addOptimistic]] برا action. و [[onSubmit]] و [[action]] الاتنين على نفس الفورم.`
-          },
-          teach: R`## الفكرة: الفورم بياخد دالة، و React بتعمل الباقي
-
-[[NewsletterForm]] فورم اشتراك من غير [[onSubmit]] ولا [[preventDefault]] ولا [[useState]] للخطأ أو للتحميل: [[<form action={formAction}>]] بيبعت الـ FormData لدالة، و [[useActionState]] بيمسك اللي الدالة رجّعته، و [[useFormStatus]] بيعرف إن الفورم بيتبعت. و [[LikeButton]] بيزوّد الرقم فورًا بـ [[useOptimistic]] قبل ما الطلب يخلص.
-
-اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، بالـ LikeHost اللي في الـ solCode، و [[subscribe]] بتستنى ثانيتين (وخلّيناها تفشل في المرة التانية عشان نشوف الـ catch).
+1. منعت إرسال المتصفح.
+2. نادت الدالة بـ [[FormData]] فيها كل خانة ليها [[name]].
+3. شغّلتها جوه transition، زي [[ActionButton]] في الدرس اللي فات. فكل كلامه عن [[await]] والأخطاء ماشي هنا.
+4. صفّرت الخانات لما خلصت.
 
 ---
 
-## ١. الـ imports
+## ٢. الزرار يعرف لوحده: [[useFormStatus]]
 
-~~~text المثال
-import { useActionState, useOptimistic } from 'react'
+الـ hook ده من [[react-dom]]، وبيقول الفورم **اللي فوقه** بيتبعت ولا لأ. ابعت، وشوف السطرين:
+
+~~~react 230 App.jsx
 import { useFormStatus } from 'react-dom'
-~~~
+import { saveVisit } from './api'
 
-[[useFormStatus]] من [[react-dom]] مش [[react]]، لأنه مربوط بعنصر [[<form>]] في الـ DOM.
+function SaveButton() {
+  const { pending, data } = useFormStatus()
+  return (
+    <>
+      <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+        {pending ? 'بيتبعت…' : 'سجّل الكشف'}
+      </button>
+      <p>في الابن: {String(pending)} {pending && '(بيسجّل ' + data.get('name') + ')'}</p>
+    </>
+  )
+}
 
-## ٢. شكل الـ state
-
-~~~text المثال
-type State = { error: string | null; saved: string | null; email: string }
-~~~
-
-- [[error]]: رسالة خطأ أو [[null]].
-- [[saved]]: الإيميل اللي اشترك أو [[null]].
-- [[email]]: النص اللي هيرجع في الخانة بعد ما الـ action تخلص (هتفهم ليه تحت).
-
-## ٣. زرار بيعرف حالة الفورم
-
-~~~text المثال
-function SubmitButton() {
+export default function App() {
   const { pending } = useFormStatus()
-  return <button disabled={pending}>{pending ? 'Saving...' : 'Save'}</button>
+
+  return (
+    <form action={saveVisit}>
+      <label>المريض <input name="name" defaultValue="سلمى" /></label>{' '}
+      <SaveButton />
+      <p>في نفس الـ component: {String(pending)}</p>
+    </form>
+  )
 }
+//// api.js
+export const saveVisit = () => new Promise(done => setTimeout(done, 2000))
 ~~~
 
-- [[useFormStatus()]]: بيقرا حالة أقرب [[<form>]] **فوقه**. عشان كده هو component لوحده جوه الفورم، مش في NewsletterForm نفسه (هناك الفورم تحته مش فوقه، فـ [[pending]] هتفضل false).
-- [[disabled={pending}]]: الزرار مقفول وهو بيتبعت، فمفيش ضغطتين.
-- [[<button>]] من غير [[type]] جوه فورم = submit.
+[[App]] بترسم الفورم، فالفورم **تحتها**. هتفضل [[false]] للأبد، ومن غير أي تحذير. الحل: component صغير جوه الفورم.
 
-## ٤. الـ action
+و [[data]] هي الـ [[FormData]] اللي بتتبعت دلوقتي.
 
-~~~text المثال
-const [state, formAction, isPending] = useActionState(async (_prev: State, formData: FormData): Promise<State> => {
-~~~
+### الدوسة التانية
 
-- [[useActionState(fn, initial)]] بيرجّع ٣ حاجات: [[state]] (آخر حاجة [[fn]] رجّعتها، أو [[initial]] في الأول)، و [[formAction]] (نسخة ملفوفة من fn تحطها على الفورم)، و [[isPending]].
-- [[async]]: الدالة بترجّع promise، فينفع جواها [[await]].
-- [[_prev]]: الـ state اللي فاتت (مش محتاجينها، فالـ [[_]] في أول الاسم عرف إنها مش مستخدمة).
-- [[formData: FormData]]: كل خانات الفورم اللي ليها [[name]]. React بتبعتها لوحدها.
-- [[: Promise<State>]]: الدالة بترجّع (بعد الانتظار) State.
-
-~~~text المثال
-const email = String(formData.get('email') ?? '').trim()
-if (!email.includes('@')) return { error: 'Enter a valid email', saved: null, email }
-~~~
-
-- [[formData.get('email')]]: قيمة الخانة اللي [[name="email"]]. نوعها [[string | File | null]]، فـ [[?? '']] و [[String(...)]] بيضمنوا نص.
-- [[.trim()]]: شيل المسافات من الأول والآخر.
-- الخطأ المتوقع بيرجع **كقيمة** مش [[throw]]. ومعاه [[email]] اللي اتكتب.
-
-~~~text المثال
-try {
-  await subscribe(email)
-  return { error: null, saved: email, email: '' }
-} catch {
-  return { error: 'Server error, try again', saved: null, email }
-}
-~~~
-
-- [[try / catch]]: لو [[subscribe]] رمت error، الـ catch بيمسكها ويرجّع رسالة بدل ما الصفحة تقع. ([[catch]] من غير [[(e)]] مسموح لو مش محتاج الـ error نفسه.)
-- النجاح: [[email: '']] عشان الخانة تفضى.
-
-~~~text المثال
-}, { error: null, saved: null, email: '' })
-~~~
-
-القيمة الأولى لـ [[state]].
-
-## ٥. الـ JSX
-
-~~~text المثال
-<form action={formAction}>
-  <input name="email" aria-label="Email" defaultValue={state.email} />
-  <SubmitButton />
-  {state.error && <p role="alert">{state.error}</p>}
-  {state.saved && !isPending && <p role="status">Subscribed {state.saved}</p>}
-</form>
-~~~
-
-- [[action={formAction}]]: React بتمنع الإرسال العادي (مفيش reload)، وتنادي الدالة بالـ FormData جوه transition.
-- [[defaultValue={state.email}]]: الخانة uncontrolled. بعد ما الـ action تخلص، React بتعمل [[form.reset()]]، يعني كل خانة ترجع لـ [[defaultValue]] بتاعها. وبما إن [[defaultValue]] = [[state.email]]: بعد الخطأ ترجع للنص اللي اتكتب، وبعد النجاح تفضى.
-- [[role="alert"]] و [[role="status"]]: قارئ الشاشة بيقرا الرسالة لوحده لما تظهر.
-- [[!isPending]]: متعرضش «Subscribed» القديمة وفيه إرسال جديد شغال.
-
-### اللي حصل
-
-~~~text الناتج (Chrome)
-   843ms submit "bad"           input="bad"      button="Save"       disabled=false  msg="Enter a valid email"
-  1110ms submit a@b.com         input="a@b.com"  button="Saving..."  disabled=true   msg="Enter a valid email"
-  3221ms after 2s               input=""         button="Save"       disabled=false  msg="Subscribed a@b.com"
-  5475ms c@d.com (server fails) input="c@d.com"  button="Save"       disabled=false  msg="Server error, try again"
-~~~
-
-- [[bad]]: الرسالة ظهرت والنص فضل في الخانة.
-- [[a@b.com]]: الزرار بقى «Saving...» ومقفول على طول. والرسالة القديمة لسه ظاهرة لأن [[state]] مبتتغيرش غير لما الـ action تخلص.
-- بعد ثانيتين: «Subscribed a@b.com» والخانة فضيت.
-- الطلب اللي فشل: الـ catch رجّع الرسالة، والإيميل فضل في الخانة.
-
-ومن غير [[defaultValue={state.email}]]:
-
-~~~text الناتج (Chrome)
-submit "bad"   input=""   msg="Enter a valid email"
-~~~
-
-الخطأ ظهر بس الخانة اتمسحت: الـ reset بيحصل بعد أي action، ناجحة أو لأ.
+React مبتمنعهاش: ٣ دوسات سريعة وصلوا السيرفر ٣ طلبات. و [[disabled={pending}]] بتمنع، بس بترمي المؤشر من على الزرار (جرّبناها في الدرس اللي فات). فإحنا بـ [[aria-disabled]]، ومعاها [[preventDefault]] على الـ [[click]]: من غير click مفيش submit. وده بيغطي Enter كمان، لأن Enter في خانة بيدوس على زرار الإرسال.
 
 ---
 
-## ٦. [[useOptimistic]]
+## ٣. الخانات بتتصفّر إمتى؟
 
-~~~text المثال
-export function LikeButton({ likes, onLike }: { likes: number; onLike: () => Promise<void> }) {
-  const [optimisticLikes, addOptimistic] = useOptimistic(likes, (current, delta: number) => current + delta)
-~~~
+السيرفر رفض، والدالة رجّعت رسالة خطأ. اكتب حاجة في كل خانة وابعتها:
 
-- [[useOptimistic(value, reducer)]]: بيرجّع [[optimisticLikes]] (اللي هيتعرض) و [[addOptimistic]] (تضيف تعديل متفائل).
-- طول ما مفيش action شغالة: [[optimisticLikes]] = [[likes]] بالظبط.
-- الـ reducer [[(current, delta) => current + delta]]: لما تنادي [[addOptimistic(1)]]، React بتنادي الـ reducer بالقيمة الحالية و [[1]].
+~~~react 270 App.jsx
+import { Component } from 'react'
 
-~~~text المثال
-async function likeAction() {
-  addOptimistic(1)
-  await onLike()
+const wait = () => new Promise(done => setTimeout(done, 300))
+
+const actions = {
+  'خلصت عادي': async () => { await wait() },
+  'رجّعت خطأ': async () => { await wait(); return { error: 'الميعاد محجوز' } },
+  'رمت': async () => { await wait(); throw new Error('الميعاد محجوز') },
 }
-return <form action={likeAction}><button>♥ {optimisticLikes}</button></form>
-~~~
 
-- [[addOptimistic(1)]]: الرقم يزيد على الشاشة فورًا.
-- [[await onLike()]]: الطلب الحقيقي. لما يخلص، الـ action خلصت، و React بترمي التعديل المتفائل وترجع لـ [[likes]] اللي جاية من الأب.
-- [[<form action={likeAction}>]]: الـ action لازم تبقى جوه action أو transition عشان [[addOptimistic]] يشتغل، والفورم بيوفر ده.
+class Boundary extends Component {
+  state = { hasError: false }
+  static getDerivedStateFromError() { return { hasError: true } }
+  render() { return this.state.hasError ? <p>الـ boundary مكان الفورم</p> : this.props.children }
+}
 
-### الـ solCode: أب بيفشل مرة وينجح مرة
-
-~~~text solCode
-const [likes, setLikes] = useState(10)
-const attempt = useRef(0)
-async function onLike() {
-  await new Promise(r => setTimeout(r, 1000))
-  attempt.current++
-  if (attempt.current % 2 === 1) return // فشل: مفيش تحديث
-  setLikes(l => l + 1)
+export default function App() {
+  return Object.entries(actions).map(([name, action]) => (
+    <Boundary key={name}>
+      <form action={action} onReset={() => console.log(name + ': الخانة اتصفّرت')}>
+        <input name="note" aria-label={name} /> <button>{name}</button>
+      </form>
+    </Boundary>
+  ))
 }
 ~~~
 
-- [[new Promise(r => setTimeout(r, 1000))]]: promise بتخلص بعد ثانية، يعني «استنى ثانية».
-- [[attempt]]: ref بيعد المحاولات (مش ظاهر، فمش state).
-- [[% 2 === 1]]: المحاولة الفردية (1، 3...) «تفشل»: ترجع من غير ما تزوّد. الزوجية تزوّد [[likes]].
+| الدالة | الخانة |
+|---|---|
+| خلصت عادي | اتصفّرت |
+| رجّعت [[{ error }]]، أو مسكت الخطأ بـ [[catch]] | **اتصفّرت برضه** |
+| رمت | متصفّرتش، بس الفورم كله اتشال والـ boundary مكانه |
 
-~~~text الناتج (Chrome)
-click 1: right after = ♥ 11
-click 1: after 1.2s  = ♥ 10
-click 2: right after = ♥ 11
-click 2: after 1.2s  = ♥ 11
+«نجحت» عند React معناها «مرمتش». هي متعرفش إن اللي راجع ده خطأ. فالمستخدم شايف «الميعاد محجوز» جنب خانات فاضية.
+
+---
+
+## ٤. سيب اللي اتكتب
+
+الـ reset بترجّع كل خانة لـ [[defaultValue]]. فخلّي [[defaultValue]] هي اللي اتكتب. رقم الحجز لازم يبدأ بـ B:
+
+~~~react 260 App.jsx
+import { startTransition, useState } from 'react'
+import { saveVisit } from './api'
+
+const empty = { code: '', kind: 'كشف' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function saveAction(formData) {
+    const visit = Object.fromEntries(formData)
+    const result = await saveVisit(visit)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(result.error ? visit : empty)
+    })
+  }
+
+  return (
+    <form action={saveAction}>
+      <label>رقم الحجز <input name="code" defaultValue={typed.code} /></label>{' '}
+      <label>النوع{' '}
+        <select name="kind" key={typed.kind} defaultValue={typed.kind}>
+          <option>كشف</option>
+          <option>استشارة</option>
+        </select>
+      </label>{' '}
+      <button>سجّل</button>
+      <p role="alert">{error}</p>
+    </form>
+  )
+}
+//// api.js
+export async function saveVisit(visit) {
+  await new Promise(done => setTimeout(done, 400))
+  return visit.code.startsWith('B') ? {} : { error: 'الرقم لازم يبدأ بـ B' }
+}
 ~~~
 
-- الدوسة الأولى: 11 فورًا، والطلب «فشل» فالأب فضل 10، والرقم رجع 10 لوحده. مفيش rollback كتبناه.
-- التانية: 11 فورًا، والأب زوّد فعلًا، فالرقم الحقيقي بقى 11 وفضل.
+React بترسم الـ state الجديدة، **وبعدها** تصفّر. فالخطأ بيرجّع نفس الكلام، والنجاح بيفضّي.
+
+### [[<select>]] محتاجة [[key]]
+
+شيل [[key]] من الصندوق، واختار «استشارة» مع رقم غلط: القايمة بترجع «كشف». جرّبنا [[input]] و [[textarea]] و checkbox و radio، وكلهم حافظوا على قيمتهم إلا دي. [[key={typed.kind}]] بتعمل قايمة جديدة بالقيمة الصح.
+
+---
+
+## ٥. زرارين: [[formAction]]
+
+[[formAction]] على زرار بتشتغل **بدل** [[action]] بتاعة الفورم:
+
+~~~react 210 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [log, setLog] = useState('')
+  const sendAction = formData => setLog('اتبعت للدكتور: ' + formData.get('note'))
+  const draftAction = formData => setLog('مسودة: ' + formData.get('note'))
+
+  return (
+    <form action={sendAction}>
+      <label>ملحوظة <input name="note" required defaultValue="حساسية" /></label>{' '}
+      <button>ابعت</button>{' '}
+      <button formAction={draftAction} formNoValidate>مسودة</button>
+      <p role="status">{log}</p>
+    </form>
+  )
+}
+~~~
+
+- Enter بيدوس على **أول** زرار إرسال في الفورم. فحط المهم الأول.
+- المسودة ممكن تبقى ناقصة، فـ [[formNoValidate]] بتعدّي [[required]].
+
+---
+
+## ٦. [[onSubmit]] مع [[action]]
+
+مسموحين سوا. طبعنا سطر في كل واحدة: [[onClick]]، وبعدها [[onSubmit]]، وبعدها [[action]]. ولو [[onSubmit]] نادت [[preventDefault()]]، الـ [[action]] مبتشتغلش. فمكانها سؤال قبل الإرسال:
+
+~~~jsx
+<form action={cancelAction} onSubmit={e => {
+  if (!confirm('تلغي الحجز؟')) e.preventDefault()
+}}>
+~~~
 
 ---
 
 ## الخلاصة
 
-| الأداة | بتدّيك |
+- [[action={fn}]]: الدالة بتاخد [[FormData]]، وبتشتغل جوه transition.
+- [[useFormStatus]]: في component **جوه** الفورم.
+- الـ reset: أي نهاية من غير throw. رجّع اللي اتكتب في [[defaultValue]].
+- الدوسة التانية: امنعها بإيدك.
+
+---
+
+## للرجوع: التفاصيل
+
+### [[action]] و [[formAction]]
+
+| القيمة | بيحصل إيه |
 |---|---|
-| [[<form action={fn}>]] | FormData، من غير preventDefault، جوه transition، و reset بعد ما تخلص |
-| [[useActionState(fn, initial)]] | [[state]] اللي fn رجّعتها، و [[formAction]]، و [[isPending]] |
-| [[useFormStatus()]] | [[pending]] للفورم اللي فوقه (في component جوه الفورم) |
-| [[useOptimistic(value, reducer)]] | قيمة متفائلة وقت الـ action، وترجع للحقيقية لوحدها |
+| نص (رابط) | فورم HTML عادي: المتصفح بيبعت ويفتح الرابط |
+| دالة | كل اللي فوق. متكتبش [[method]] معاها: React بتطبع إنها هتتجاهلها |
 
-- الأخطاء المتوقعة ترجع كقيمة، مش [[throw]].
-- الـ reset بيمسح الخانات: رجّع اللي اتكتب في الـ state واستخدمه [[defaultValue]].`,
-          lines: [
-            R`[[useActionState]] بيشغّل دالة (action) لما الفورم يتبعت ويحفظ اللي بترجّعه كـ state ومعاه [[isPending]]، و [[useOptimistic]] بيعرض قيمة مؤقتة على الشاشة لحد ما الـ action تخلص. الاتنين من React 19.`,
-            R`ده من [[react-dom]] مش [[react]] لأنه خاص بعنصر [[<form>]] في الـ DOM. بيقول لأي component جوه الفورم هل الفورم ده بيتبعت دلوقتي.`,
-            R`شكل اللي الـ action بترجّعه كل مرة: [[error]] رسالة خطأ أو [[null]]، و [[saved]] الإيميل اللي اتسجّل أو [[null]]، و [[email]] القيمة اللي الخانة ترجع لها بعد الإرسال.`,
-            R`زرار الإرسال في component لوحده، ودي مش مسألة ترتيب وبس: [[useFormStatus]] بيقرا حالة أقرب [[<form>]] **فوقه** في الشجرة، فلازم يتنادى في component مترسوم جوه الفورم، مش في الـ component اللي بيرسم الفورم نفسه.`,
-            R`[[pending]] بيبقى [[true]] من ساعة ما الفورم يتبعت لحد ما الـ action تخلص، والزرار بيترسم تاني لما يتغير. لو ناديت [[useFormStatus]] في [[NewsletterForm]] نفسه (برّه الفورم) هيرجّع [[false]] على طول.`,
-            R`وقت الإرسال الزرار بيتقفل فالمستخدم ميعرفش يبعت مرتين، والنص بيتغير لـ «Saving...» عشان يعرف إن فيه حاجة شغالة. ومن غير [[type]] الزرار اللي جوه فورم بيبقى [[submit]] تلقائي، فالضغطة بتبعت الفورم.`,
-            R`قفلة [[SubmitButton]].`,
-            R`فورم الاشتراك. [[subscribe]] جاي من الأب، ودي الدالة اللي بتكلم السيرفر فعلًا وبترجّع Promise؛ بنستقبلها كـ prop عشان الفورم ميعرفش تفاصيل الـ API، ونقدر نختبره بدالة وهمية.`,
-            R`بيرجّع تلاتة: [[state]] آخر حاجة الـ action رجّعتها، و [[formAction]] نسخة ملفوفة من الـ action هنحطها على الفورم، و [[isPending]] هل لسه شغالة. الـ action بتاخد الـ state اللي فاتت (مش محتاجينها فاسمها [[_prev]]) و [[FormData]] فيها كل خانات الفورم، واللي بترجّعه بيبقى [[state]] الجديدة ويعمل re-render.`,
-            R`[[get('email')]] بتقرا الخانة اللي [[name]] بتاعها [[email]]. بترجّع [[null]] لو مش موجودة، فـ [[String(... ?? '')]] بتضمن إن معانا نص، و [[trim]] بتشيل المسافات اللي في الأول والآخر.`,
-            R`خطأ متوقع (المستخدم كتب غلط) بنرجّعه كقيمة في الـ state مش بـ [[throw]]، فيظهر تحت الخانة. وبنرجّع [[email]] اللي كتبه عشان الفورم بيعمل reset بعد كل action، والخانة ترجع بنفس الكلام بدل ما تتمسح.`,
-            R`بنحاول نكلم السيرفر، ولو رمى error نمسكه تحت ونحوّله لرسالة بدل ما يطلع للـ error boundary ويشيل الصفحة.`,
-            R`بيستنى طلب الاشتراك يخلص. وطول ما احنا مستنيين، [[isPending]] و [[pending]] بتاع الزرار قيمتهم [[true]].`,
-            R`نجح: مفيش خطأ، و [[saved]] فيه الإيميل عشان رسالة النجاح، و [[email]] فاضي فالـ reset يفضّي الخانة للاشتراك الجاي.`,
-            R`لو [[subscribe]] رمت (السيرفر واقع أو النت قطع) بنيجي هنا. من غير اسم متغير بعد [[catch]] لأننا مش هنستخدم الـ error نفسه.`,
-            R`رسالة للمستخدم، والإيميل يفضل في الخانة عشان يدوس Save تاني من غير ما يكتبه من الأول.`,
-            R`قفلة الـ [[catch]].`,
-            R`التاني لـ [[useActionState]] هو الـ state الأولى قبل أي إرسال: مفيش خطأ ولا نجاح، والخانة فاضية.`,
-            R`بداية الـ JSX. القوس بيخلي الـ JSX ينفع يتكتب على كذا سطر من غير ما JS يحط [[;]] بعد [[return]] لوحده ويرجّع [[undefined]].`,
-            R`بنحط [[formAction]] على [[action]] بتاع الفورم، و React بيمنع الـ reload لوحده، ويجمع الخانات في [[FormData]]، وينادي الـ action جوه transition. فمفيش [[onSubmit]] ولا [[preventDefault]]. وبعد ما الـ action تخلص React بيعمل reset للخانات الـ uncontrolled.`,
-            R`[[name]] هو المفتاح اللي [[formData.get]] بتقرا بيه. الخانة uncontrolled ([[defaultValue]] مش [[value]])، فالمتصفح ماسك الكلام ومفيش re-render مع كل حرف، ولما الفورم يعمل reset بيرجّعها لـ [[state.email]] الجديدة. و [[aria-label]] اسم للخانة يقراه قارئ الشاشة، لأن مفيش label ظاهر.`,
-            R`الزرار مترسوم جوه الـ [[<form>]]، فـ [[useFormStatus]] اللي جواه يقدر يشوف حالة الفورم ده.`,
-            R`لو فيه خطأ بيتعرض: [[&&]] بترسم الـ [[<p>]] بس لو [[state.error]] نص مش فاضي. و [[role="alert"]] بيخلي قارئ الشاشة يقرا الرسالة أول ما تظهر.`,
-            R`رسالة النجاح بتظهر لو فيه إيميل اتسجّل ومفيش إرسال جديد شغال، فمتفضلش ظاهرة وانت بتبعت تاني. و [[role="status"]] بيتقري بهدوء من غير ما يقاطع المستخدم.`,
-            R`قفلة الفورم؛ أي خانة أو زرار جواه بيتبعت معاه وبيشوف حالته.`,
-            R`قفلة قوس الـ [[return]].`,
-            R`قفلة [[NewsletterForm]].`,
-            R`زرار like بيزوّد الرقم على الشاشة فورًا قبل ما السيرفر يرد. [[likes]] القيمة الحقيقية من الأب، و [[onLike]] الطلب اللي بيسجّل الـ like.`,
-            R`[[optimisticLikes]] هي اللي بنعرضها: في العادي بتساوي [[likes]]، ووقت الـ action بتبقى [[likes]] زائد كل اللي اتضاف بـ [[addOptimistic]]، والدالة التانية بتقول إزاي يتطبّق التعديل. أول ما الـ action تخلص القيمة المتفائلة بتتشال وترجع [[likes]]، فلو الأب محدّثش [[likes]] الرقم بيرجع زي ما كان.`,
-            R`الـ action اللي هتتحط على الفورم. [[addOptimistic]] لازم يتنادى جوه action أو transition، وده متحقق هنا لأن React بينادي أي دالة على [[<form action>]] جوه transition.`,
-            R`بيزوّد 1 على الشاشة فورًا من غير ما يستنى الشبكة، فالضغطة تحس إنها سريعة.`,
-            R`بيبعت الطلب ويستنى، وطول ما هو شغال الرقم المتفائل ظاهر. لما يخلص القيمة المتفائلة بتتشال، فالمفروض الأب يكون حدّث [[likes]] بالرقم الجديد (من الكاش أو الـ state)، وإلا الرقم يرجع للقديم.`,
-            R`قفلة [[likeAction]].`,
-            R`فورم صغير فيه زرار بس: الضغطة بتبعت الفورم، فـ React ينادي [[likeAction]] جوه transition، وده اللي بيخلي [[useOptimistic]] يشتغل. والزرار بيعرض [[optimisticLikes]] مش [[likes]].`,
-            R`قفلة [[LikeButton]].`,
-          ],
-          sol: R`«bad»: رسالة «Enter a valid email» والنص «bad» فاضل في الخانة. إيميل سليم: الزرار «Saving...» ومقفول ثانيتين، وبعدين «Subscribed a@b.com» والخانة فاضية. من غير [[defaultValue={state.email}]]: الخطأ بيظهر والخانة بتتمسح، لأن React بتعمل reset بعد أي action خلصت.
+### خانات controlled جوه [[action]]
 
-LikeButton: الرقم بيبقى ♥ 11 فورًا. لو onLike فشلت (والأب مزوّدش)، بيرجع ♥ 10 لوحده لما الـ promise تخلص. لو نجحت والأب زوّد، بيفضل 11. (الاتنين متجرّبين في اختبار بـ user-event.)`,
-          solCode: R`function LikeHost() {
-  const [likes, setLikes] = useState(10)
-  const attempt = useRef(0)
-  async function onLike() {
-    await new Promise(r => setTimeout(r, 1000))
-    attempt.current++
-    if (attempt.current % 2 === 1) return // فشل: مفيش تحديث
-    setLikes(l => l + 1)
-  }
-  return <LikeButton likes={likes} onLike={onLike} />
+الوثائق بتقول التصفير للـ uncontrolled بس. جرّبنا كل نوع في 19.3.1: [[input]] و [[textarea]] فضلوا على الـ state. بس [[<select value>]] و checkbox و radio **رجعوا لأول حالة على الشاشة، والـ state زي ما هي**. المستخدم شايف «كشف»، والكود عنده «استشارة». لو الفورم كله controlled، وقّف الـ reset وفضّي الـ state بنفسك:
+
+~~~jsx
+<form action={saveAction} onReset={e => e.preventDefault()}>
+~~~
+
+### بيانات زيادة مع الفورم
+
+| الطريقة | بتوصل إزاي |
+|---|---|
+| [[<input type="hidden" name="id" value={7} />]] | نص: [["7"]] |
+| [[saveVisit.bind(null, 7)]] | أول argument قبل [[formData]]، ولسه رقم |
+| دالة جوه الـ component بتقرا الـ prop | زي ما هي |
+| [[name]] و [[value]] على الزرار نفسه | في [[formData]]، للزرار اللي اتداس بس |
+
+التلاتة الأولانيين جايين من المتصفح، والمستخدم يقدر يغيّرهم. السيرفر لازم يتأكد إن الحجز 7 بتاعه.
+
+### تتحكم في الـ reset
+
+- **مش عايزه خالص:** [[onSubmit]] مع [[preventDefault()]]، وجواها [[startTransition(async () => …)]]. الـ reset مبيحصلش، و [[useFormStatus]] لسه شغالة.
+- **دلوقتي حالًا:** [[form.reset()]].
+- **الفورم والـ state سوا:** غيّر [[key]] بتاع الـ component.
+
+### [[requestFormReset(form)]]
+
+من [[react-dom]]. بترجّع الـ reset لو بتبعت بـ [[onSubmit]] بنفسك:
+
+~~~jsx
+function handleSubmit(e) {
+  e.preventDefault()
+  const form = e.currentTarget
+  const formData = new FormData(form)
+  startTransition(async () => {
+    requestFormReset(form)          // قبل أي await
+    await saveVisit(formData)
+  })
 }
-<NewsletterForm subscribe={() => new Promise(r => setTimeout(r, 2000))} />`
+~~~
+
+مكتوبة في الأول، والخانات بتفضى **في الآخر**، لما الـ action تخلص. بعد [[await]] أو برّه transition بتصفّر فورًا، ومعاها تحذير:
+
+~~~text
+requestFormReset was called outside a transition or action. To fix, move to an action, or wrap with startTransition.
+~~~
+
+### [[useFormStatus()]] بترجّع إيه؟
+
+| | وهو بيتبعت | غير كده |
+|---|---|---|
+| [[pending]] | [[true]] | [[false]] |
+| [[data]] | الـ [[FormData]] | [[null]] |
+| [[method]] | [['get']] | [[null]] |
+| [[action]] | الدالة اللي على الفورم، أو [[null]] مع [[onSubmit]] | [[null]] |
+
+الوثائق بتقول [[POST]] مع الدوال، واللي طلع معانا في 19.3.1 [['get']]. متبنيش عليها حاجة.
+
+### قبل ما الـ JavaScript يحمّل
+
+في صفحة Vite، الفورم من غير JavaScript مبيعملش حاجة. فورم بيتبعت قبل ما الصفحة تصحى محتاج framework فيه سيرفر: درس «Server Functions».`,
+          lines: [
+            R`[[startTransition]] للـ [[set]] اللي بعد [[await]]`,
+            R`من [[react-dom]] مش [[react]]: ده خاص بعنصر [[<form>]]`,
+            R`الطلب. بيرجّع [[{}]] أو [[{ error }]]`,
+            R`الزرار component لوحده، عشان يبقى **جوه** الفورم`,
+            R`الفورم اللي فوقي بيتبعت؟`,
+            R`الشكل`,
+            R`مشغول؟ الـ click بيتلغي، فمفيش submit تاني. والمؤشر بيفضل مكانه`,
+            R`الكلام بيتغير طول الإرسال`,
+            R`آخر الزرار. من غير [[type]]، يعني بيبعت`,
+            R`آخر الـ JSX`,
+            R`آخر [[SaveButton]]`,
+            R`الفورم`,
+            R`اللي الخانات هترجعله بعد الـ reset`,
+            R`رسالة السيرفر`,
+            R`الـ action: React بتناديها بالخانات`,
+            R`object فيه [[name]] و [[note]]`,
+            R`استنى الرد. طول ده الزرار «بيتبعت…»`,
+            R`إحنا بعد [[await]]، فلفّة`,
+            R`فيه خطأ اعرضه، مفيش امسح القديم`,
+            R`خطأ: سيب اللي اتكتب. نجاح: فضّي`,
+            R`آخر اللفّة`,
+            R`خلصت من غير throw، فـ React هتصفّر الخانات بعد الرسمة`,
+            R`الشكل`,
+            R`دالة مكان الرابط`,
+            R`[[name]] هو المفتاح في [[FormData]]، و [[defaultValue]] هي اللي الـ reset بيرجعلها`,
+            R`نفس الكلام لـ [[textarea]]`,
+            R`جوه الفورم، فـ [[useFormStatus]] شايفه`,
+            R`موجود من الأول وفاضي، فالرسالة بتتقري أول ما تتكتب`,
+            R`آخر الفورم`,
+            R`آخر الـ JSX`,
+            R`آخر [[VisitForm]]`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**الخانة فيها إيه؟** المستخدم كتب «سلمى» وبعت، والدالة خلصت. الخانة فيها إيه دلوقتي؟ (من أقسام ٣ و ٤ و«للرجوع»)
+
+1. [[<input name="n" />]]، والدالة رجّعت [[{ error: 'الاسم ناقص' }]].
+2. [[<input name="n" />]]، والدالة مسكت الخطأ بـ [[catch]] وعملت [[setError]].
+3. [[<input name="n" />]]، والدالة رمت، وفيه [[ErrorBoundary]] حوالين الفورم.
+4. [[<input name="n" value={name} onChange={…} />]]، والدالة خلصت عادي.
+5. [[<input name="n" defaultValue="منى" />]]، والدالة خلصت عادي.
+6. [[<input name="n" />]]، والإرسال بـ [[onSubmit]] فيها [[preventDefault()]] و [[startTransition]].`,
+              done: R`٦ إجابات، واتنين بس منهم «فاضية».`,
+              sol: R`| | الخانة | ليه |
+|---|---|---|
+| 1 | فاضية | رجوع قيمة = خلصت من غير throw |
+| 2 | فاضية | الخطأ اتمسك، فـ React مشافتوش |
+| 3 | مفيش خانة | الـ boundary شال الفورم. الـ reset محصلش، بس الكلام راح برضه |
+| 4 | سلمى | controlled: الـ reset ملوش دعوة بيها، والـ state زي ما هي |
+| 5 | منى | الـ reset بترجّع لـ [[defaultValue]]، مش لفاضي |
+| 6 | سلمى | الـ [[action]] مش مستخدمة، فمفيش reset |
+
+**الغلطة الشائعة:** 1 و 2: «السيرفر رفض، يبقى أكيد الخانة مستنية». React بتبص على حاجة واحدة: رمت ولا لأ.` },
+            { lvl: "تطبيق", t: R`**«بيتبعت…» عمرها ما ظهرت:** الفورم بيستنى السيرفر 0.6 ثانية، والزرار ولا كأنه. خلّيه يقول «بيتبعت…» لحد ما الرد يوصل، ودوستين = طلب واحد، والمؤشر يفضل عليه. (من قسم ٢)`,
+              done: R`الزرار بيتغير مع الإرسال وبيرجع، والسيرفر وصله طلب واحد.`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+export default function App() {
+  const { pending } = useFormStatus()
+
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <button disabled={pending}>{pending ? 'بيتبعت…' : 'ابعت'}</button>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}`,
+                checks: [
+                  { say: R`«بيتبعت…» طول الإرسال، وبعدها «ابعت»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = () => $('main form button'), busy = () => b().textContent.includes('بيتبعت'); await remount(); const { sent } = exports('api'); sent.length = 0; if (busy()) return false; await click(b()); if (!await until(busy)) return false; await pass(500); if (!busy()) return false; await pass(200); return await until(() => !busy() && b().textContent.includes('ابعت')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`٣ دوسات بسرعة: طلب واحد، وفيه الملحوظة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = () => $('main form button'), busy = () => b().textContent.includes('بيتبعت'); await remount(); const { sent } = exports('api'); sent.length = 0; await click(b()); await until(busy, 300); await click(b()); await click(b()); await pass(700); await pass(700); await pass(700); return sent.join() === 'صايم' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`المؤشر فاضل على الزرار وهو مشغول`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = () => $('main form button'), busy = () => b().textContent.includes('بيتبعت'); await remount(); const { sent } = exports('api'); sent.length = 0; b().focus(); await click(b()); if (!await until(busy)) return false; return document.activeElement === b() && !b().disabled && b().getAttribute('aria-disabled') === 'true' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وبعد الرد ينفع تبعت تاني`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = () => $('main form button'), busy = () => b().textContent.includes('بيتبعت'); await remount(); const { sent } = exports('api'); sent.length = 0; await click(b()); if (!await until(busy)) return false; await pass(700); if (!await until(() => !busy() && b().getAttribute('aria-disabled') !== 'true')) return false; await click(b()); return await until(() => sent.length === 2) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "component جديد، بس الـ hook لسه في App وبيتبعت prop", code: R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton({ pending }) {
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  const { pending } = useFormStatus()
+
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton pending={pending} />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}` },
+                  { why: "disabled: المؤشر بيضيع", code: R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button disabled={pending}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}` },
+                  { why: "aria-disabled من غير منع", code: R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}` },
+                  { why: "الزرار برّه الفورم", code: R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+      </form>
+      <SendButton />
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}` },
+                  { why: "الدالة مش مستنية الطلب", code: R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  async function sendAction(formData) {
+    sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}` }
+                ],
+                also: [R`import { useTransition } from 'react'
+import { sendNote } from './api'
+
+function SendButton({ pending }) {
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [isPending, startSend] = useTransition()
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const note = new FormData(e.currentTarget).get('note')
+    startSend(async () => {
+      await sendNote(note)
+    })
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton pending={isPending} />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}`,
+                  R`import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => { if (pending) e.preventDefault() }} type="submit">
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}`]
+              },
+              sol: R`~~~react 140 الحل App.jsx
+import { useFormStatus } from 'react-dom'
+import { sendNote } from './api'
+
+function SendButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيتبعت…' : 'ابعت'}
+    </button>
+  )
+}
+
+export default function App() {
+  async function sendAction(formData) {
+    await sendNote(formData.get('note'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>ملحوظة <input name="note" defaultValue="صايم" /></label>{' '}
+        <SendButton />
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const sent = []
+
+export function sendNote(note) {
+  sent.push(note)
+  return new Promise(done => setTimeout(done, 600))
+}
+~~~
+
+- [[useFormStatus]] بتبص على الفورم اللي **فوقها**. [[App]] هي اللي بترسم الفورم، فمفيش فورم فوقها، و [[pending]] كانت [[false]] على طول من غير تحذير.
+- [[aria-disabled]] و [[preventDefault]] على الـ click: مفيش submit تاني، ولا من Enter.
+- **الغلطة الشائعة:** تعمل الـ component الجديد، وتسيب الـ hook في [[App]] وتبعت [[pending]] كـ prop. نفس المشكلة، مكان أبعد.` },
+            { lvl: "تطبيق", t: R`**الميعاد اتحجز، والكلام اتمسح:** لو 5:30 محجوز، الرسالة بتظهر جنب فورم فاضي. خلّي **كل** خانة تفضل زي ما المستخدم سابها لما السيرفر يرفض، وتفضى لما الحجز ينجح. (من قسم ٤)`,
+              done: R`«سلمى» و«معاها أشعة» و 5:30، وابعت: التلاتة مكانهم. غيّر لـ 6:00 وابعت: الفورم رجع زي أول مرة.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+export default function App() {
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time">
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}`,
+                checks: [
+                  { say: R`السيرفر رفض: الرسالة ظهرت، والاسم والملحوظة مكانهم`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { taken, got } = exports('api'); const send = async (n, t, w) => { put(F('name'), n); put(F('note'), t); put(F('time'), w); await click('main form button'); await pass(350); return until(() => got.length > 0) }, err = () => $('main [role=alert]')?.textContent.trim() || ''; await send('سلمى', 'معاها أشعة', '5:30'); return await until(() => err().includes('5:30')) && await until(() => F('name').value === 'سلمى' && F('note').value === 'معاها أشعة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`والميعاد المختار كمان`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { taken, got } = exports('api'); const send = async (n, t, w) => { put(F('name'), n); put(F('note'), t); put(F('time'), w); await click('main form button'); await pass(350); return until(() => got.length > 0) }, err = () => $('main [role=alert]')?.textContent.trim() || ''; taken.push('6:00'); await send('منى', '', '6:00'); if (!await until(() => err().includes('6:00'))) return false; await wait(30); return F('time').value === '6:00' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الإرسال التاني بيبعت اللي ظاهر على الشاشة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { taken, got } = exports('api'); const send = async (n, t, w) => { put(F('name'), n); put(F('note'), t); put(F('time'), w); await click('main form button'); await pass(350); return until(() => got.length > 0) }, err = () => $('main [role=alert]')?.textContent.trim() || ''; await send('كريم', 'متابعة', '5:30'); if (!await until(() => err().includes('5:30'))) return false; await wait(30); await click('main form button'); await pass(350); return await until(() => got.length === 2) && got[1].name === 'كريم' && got[1].note === 'متابعة' && got[1].time === '5:30' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`نجح: الرسالة اختفت، والخانات زي أول مرة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { taken, got } = exports('api'); const send = async (n, t, w) => { put(F('name'), n); put(F('note'), t); put(F('time'), w); await click('main form button'); await pass(350); return until(() => got.length > 0) }, err = () => $('main [role=alert]')?.textContent.trim() || ''; await send('كريم', 'متابعة', '5:30'); if (!await until(() => err().includes('5:30'))) return false; await wait(30); put(F('time'), '6:00'); await click('main form button'); await pass(350); return await until(() => got.length === 2 && err() === '' && F('name').value === '' && F('note').value === '' && F('time').value === '5:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "القايمة من غير key: بترجع 5:00", code: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(result.error ? booking : empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}` },
+                  { why: "controlled: القايمة على الشاشة رجعت 5:00، والـ state لسه 5:30", code: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const change = e => setTyped({ ...typed, [e.target.name]: e.target.value })
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+      if (!result.error) setTyped(empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" value={typed.name} onChange={change} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" value={typed.note} onChange={change} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" value={typed.time} onChange={change}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}` },
+                  { why: "الملحوظة اتنست", code: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(result.error ? booking : empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" key={typed.time} defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}` },
+                  { why: "الكلام بيفضل بعد النجاح كمان", code: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(booking)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" key={typed.time} defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}` },
+                  { why: "الدالة بترمي بدل ما ترجّع", code: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    if (result.error) throw new Error(result.error)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(result.error ? booking : empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" key={typed.time} defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}` },
+                  { why: "الرسالة مبتتمسحش", code: R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      if (result.error) setError(result.error)
+      setTyped(result.error ? booking : empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" key={typed.time} defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}` }
+                ],
+                also: [R`import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const change = e => setTyped({ ...typed, [e.target.name]: e.target.value })
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+      if (!result.error) setTyped(empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction} onReset={e => e.preventDefault()}>
+        <p><label>المريض <input name="name" value={typed.name} onChange={change} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" value={typed.note} onChange={change} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" value={typed.time} onChange={change}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}`,
+                  R`import { useTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const typed = empty
+  const [error, setError] = useState('')
+
+  const [, startBook] = useTransition()
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    startBook(async () => {
+      const result = await bookSlot(Object.fromEntries(new FormData(form)))
+      setError(result.error ?? '')
+      if (!result.error) form.reset()
+    })
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}`]
+              },
+              sol: R`~~~react 260 الحل App.jsx
+import { startTransition, useState } from 'react'
+import { bookSlot } from './api'
+
+const empty = { name: '', note: '', time: '5:00' }
+
+export default function App() {
+  const [typed, setTyped] = useState(empty)
+  const [error, setError] = useState('')
+
+  async function bookAction(formData) {
+    const booking = Object.fromEntries(formData)
+    const result = await bookSlot(booking)
+    startTransition(() => {
+      setError(result.error ?? '')
+      setTyped(result.error ? booking : empty)
+    })
+  }
+
+  return (
+    <main>
+      <form action={bookAction}>
+        <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
+        <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
+        <p>
+          <label>الميعاد{' '}
+            <select name="time" key={typed.time} defaultValue={typed.time}>
+              <option>5:00</option>
+              <option>5:30</option>
+              <option>6:00</option>
+            </select>
+          </label>{' '}
+          <button>احجز</button>
+        </p>
+        <p role="alert">{error}</p>
+      </form>
+    </main>
+  )
+}
+//// api.js
+export const taken = ['5:30']
+export const got = []
+
+export async function bookSlot(booking) {
+  got.push(booking)
+  await new Promise(done => setTimeout(done, 300))
+  return taken.includes(booking.time) ? { error: 'ميعاد ' + booking.time + ' اتحجز' } : {}
+}
+~~~
+
+- React بترسم [[typed]] الجديدة، وبعدها تنادي [[form.reset()]]. كل خانة رجعت لـ [[defaultValue]]، وهي اللي اتكتب.
+- [[<select>]] لوحدها مبتسمعش [[defaultValue]] الجديدة. [[key]] بتعمل واحدة جديدة بالقيمة الصح.
+- خطر القايمة إنها **بتبعت** الغلط: المستخدم اختار 5:30، والفورم رجّعها 5:00 في سكوت، والإرسال التاني حجز 5:00.
+- [[onSubmit]] مع [[startTransition]] و [[form.reset()]] عند النجاح بس: حل سليم برضه، ومن غير [[typed]] خالص.
+- وخانات [[value]]؟ القايمة بترجع 5:00 على الشاشة والـ state لسه 5:30. لو كلها controlled، وقّف الـ reset: [[onReset={e => e.preventDefault()}]].
+- **الغلطة الشائعة:** تجرّب بخانة نص واحدة وتقول «تمام». جرّب بكل نوع خانة عندك.` },
+            { lvl: "تطبيق", t: R`**«مسودة» بعتت الروشتة:** الزرارين بيعملوا نفس الحاجة. خلّي «مسودة» تحفظ بـ [[status]] اسمها [['draft']]، وتشتغل حتى والخانة فاضية. و«ابعت للصيدلية» تفضل زي ما هي، وEnter يبعت. (من قسم ٥)`,
+              done: R`«مسودة» على خانة فاضية: «اتحفظت مسودة». «ابعت» على خانة فاضية: المتصفح بيوقفها.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}`,
+                checks: [
+                  { say: R`«مسودة» بتحفظ اللي اتكتب، مسودة، ومبتبعتش`, run: R`const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { saved } = exports('api'); saved.length = 0; const btn = t => $$('main button').find(x => x.textContent.includes(t)), log = () => JSON.stringify(saved); put(F('drug'), 'باراسيتامول'); await click(btn('مسودة')); return await until(() => log() === '[{"drug":"باراسيتامول","status":"draft"}]' && $('main [role=status]').textContent.includes('مسودة'))` },
+                  { say: R`«مسودة» على خانة فاضية بتتحفظ`, run: R`const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { saved } = exports('api'); saved.length = 0; const btn = t => $$('main button').find(x => x.textContent.includes(t)), log = () => JSON.stringify(saved); await click(btn('مسودة')); return await until(() => log() === '[{"drug":"","status":"draft"}]')` },
+                  { say: R`«ابعت» بتبعت`, run: R`const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { saved } = exports('api'); saved.length = 0; const btn = t => $$('main button').find(x => x.textContent.includes(t)), log = () => JSON.stringify(saved); put(F('drug'), 'فيتامين د'); await click(btn('ابعت')); return await until(() => log() === '[{"drug":"فيتامين د","status":"sent"}]')` },
+                  { say: R`«ابعت» على خانة فاضية: المتصفح بيوقفها`, run: R`const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { saved } = exports('api'); saved.length = 0; const btn = t => $$('main button').find(x => x.textContent.includes(t)), log = () => JSON.stringify(saved); await click(btn('ابعت')); await wait(60); if (log() !== '[]') return false; await click(btn('مسودة')); return await until(() => saved.length === 1)` },
+                  { say: R`أول زرار إرسال، وهو بتاع Enter، هو «ابعت»`, run: R`const put = (n, v) => { const P = { INPUT: HTMLInputElement, TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[n.tagName].prototype; Object.getOwnPropertyDescriptor(P, 'value').set.call(n, v); n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) }, F = n => $('main [name=' + n + ']'); await remount(); const { saved } = exports('api'); saved.length = 0; const btn = t => $$('main button').find(x => x.textContent.includes(t)), log = () => JSON.stringify(saved); const f = F('drug').form, first = [...f.elements].find(x => x.type === 'submit'); return first === btn('ابعت') && btn('مسودة').form === f` }
+                ],
+                bad: [
+                  { why: "من غير formNoValidate: المسودة الفاضية بتقف", code: R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button formAction={draftAction}>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}` },
+                  { why: "شال required بدل ما يستثني المسودة", code: R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button formAction={draftAction}>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}` },
+                  { why: "noValidate على الفورم كله: «ابعت» الفاضية عدّت", code: R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction} noValidate>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button formAction={draftAction} formNoValidate>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}` },
+                  { why: "onClick على المسودة من غير منع الإرسال: بتتحفظ وتتبعت", code: R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button onClick={e => draftAction(new FormData(e.currentTarget.form))}>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}` },
+                  { why: "المسودة الأول: Enter بقى يحفظ مسودة", code: R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button formAction={draftAction} formNoValidate>مسودة</button>{' '}
+        <button>ابعت للصيدلية</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function saveAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), formData.get('status')))
+  }
+
+  return (
+    <main>
+      <form action={saveAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button name="status" value="sent">ابعت للصيدلية</button>{' '}
+        <button name="status" value="draft" formNoValidate>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}`,
+                  R`import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button type="button" onClick={e => draftAction(new FormData(e.currentTarget.form))}>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useState } from 'react'
+import { savePrescription } from './api'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function sendAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'sent'))
+  }
+
+  async function draftAction(formData) {
+    setMessage(await savePrescription(formData.get('drug'), 'draft'))
+  }
+
+  return (
+    <main>
+      <form action={sendAction}>
+        <label>الدوا <input name="drug" required /></label>{' '}
+        <button>ابعت للصيدلية</button>{' '}
+        <button formAction={draftAction} formNoValidate>مسودة</button>
+      </form>
+      <p role="status">{message}</p>
+    </main>
+  )
+}
+//// api.js
+export const saved = []
+
+export async function savePrescription(drug, status) {
+  saved.push({ drug, status })
+  return status === 'sent' ? 'اتبعتت للصيدلية' : 'اتحفظت مسودة'
+}
+~~~
+
+- [[formAction]] على الزرار بتشتغل بدل [[action]] بتاعة الفورم، وبنفس الـ [[FormData]].
+- [[formNoValidate]] بتعدّي الفحص للزرار ده بس. [[noValidate]] على الفورم بتعدّيه للكل.
+- حل تاني سليم: [[name="status" value="draft"]] على الزرار، ودالة واحدة بتقرا [[formData.get('status')]].
+- **الغلطة الشائعة:** [[onClick]] على زرار إرسال. الـ click اشتغلت، وبعدها الفورم اتبعت برضه.` },
+            { lvl: "تطبيق", t: R`**«إلغاء» مبيلغيش:** الزرار بيقول «بيلغي…» وبيرجع، والحجز مكانه، ومفيش خطأ. لاقي السبب وصلّحه، والسيرفر لازم يوصله الرقم رقم. (من «للرجوع»)`,
+              done: R`الحجز اللي اتداس عليه بيختفي لوحده، و [[cancelled]] عند السيرفر فيها [[7]] مش [["7"]].`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(formData) {
+    const id = formData.get('id')
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction}>
+              <input type="hidden" name="id" value={booking.id} />
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}`,
+                checks: [
+                  { say: R`إلغاء سلمى: اختفت لوحدها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { cancelled } = exports('api'); cancelled.length = 0; const rows = () => $$('main li').map(x => x.textContent), hit = n => click($$('main li').find(x => x.textContent.includes(n)).querySelector('button')); await hit('سلمى'); await pass(450); return await until(() => rows().length === 2 && !rows().join().includes('سلمى')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`السيرفر وصله [[7]] رقم`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { cancelled } = exports('api'); cancelled.length = 0; const rows = () => $$('main li').map(x => x.textContent), hit = n => click($$('main li').find(x => x.textContent.includes(n)).querySelector('button')); await hit('سلمى'); await pass(450); return await until(() => cancelled.length === 1) && cancelled[0] === 7 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«بيلغي…» على صفها بس`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { cancelled } = exports('api'); cancelled.length = 0; const rows = () => $$('main li').map(x => x.textContent), hit = n => click($$('main li').find(x => x.textContent.includes(n)).querySelector('button')); await hit('كريم'); if (!await until(() => rows().some(x => x.includes('بيلغي')))) return false; const r = rows().filter(x => x.includes('بيلغي')); return r.length === 1 && r[0].includes('كريم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`اتنين بسرعة: الاتنين اختفوا، ومنى فاضلة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { cancelled } = exports('api'); cancelled.length = 0; const rows = () => $$('main li').map(x => x.textContent), hit = n => click($$('main li').find(x => x.textContent.includes(n)).querySelector('button')); await hit('سلمى'); await hit('كريم'); await pass(450); await pass(450); return await until(() => rows().length === 1 && rows()[0].includes('منى')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "مقارنة بـ != : الصف اختفى، والسيرفر لسه وصله نص", code: R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(formData) {
+    const id = formData.get('id')
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id != id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction}>
+              <input type="hidden" name="id" value={booking.id} />
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}` },
+                  { why: "bind، بس الدالة لسه مستنية formData الأول", code: R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(formData, id) {
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction.bind(null, booking.id)}>
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}` },
+                  { why: "الدالة اتنادت وقت الرسم", code: R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(id) {
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction(booking.id)}>
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}` },
+                  { why: "filter على النسخة القديمة: اتنين بسرعة بيرجّعوا واحد", code: R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(id) {
+    await cancelBooking(id)
+    startTransition(() => setBookings(bookings.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction.bind(null, booking.id)}>
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}` }
+                ],
+                also: [R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(id) {
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={() => cancelAction(booking.id)}>
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}`,
+                  R`import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(formData) {
+    const id = Number(formData.get('id'))
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction}>
+              <input type="hidden" name="id" value={booking.id} />
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { startTransition, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { cancelBooking } from './api'
+
+function CancelButton() {
+  const { pending } = useFormStatus()
+  return (
+    <button aria-disabled={pending} onClick={e => pending && e.preventDefault()}>
+      {pending ? 'بيلغي…' : 'إلغاء'}
+    </button>
+  )
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 7, name: 'سلمى' },
+    { id: 8, name: 'كريم' },
+    { id: 9, name: 'منى' },
+  ])
+
+  async function cancelAction(id) {
+    await cancelBooking(id)
+    startTransition(() => setBookings(old => old.filter(booking => booking.id !== id)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {bookings.map(booking => (
+          <li key={booking.id}>
+            <form action={cancelAction.bind(null, booking.id)}>
+              {booking.name} <CancelButton />
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// api.js
+export const cancelled = []
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 400))
+  cancelled.push(id)
+}
+~~~
+
+- كل حاجة خارجة من [[FormData]] نص: [["7"]]. و [[7 !== "7"]] دايمًا صح، فالـ filter مشالش حد.
+- [[bind(null, booking.id)]] بتحط الرقم أول argument، وبيفضل رقم. [[() => cancelAction(booking.id)]] نفس النتيجة هنا.
+- أو سيب الخانة المخفية واكتب [[Number(formData.get('id'))]].
+- كل صف فورم لوحده، فـ [[useFormStatus]] عارف مين اللي بيتلغي.
+- **الغلطة الشائعة:** [[!=]] مكان [[!==]]. الشاشة اتصلحت، والسيرفر لسه بيستلم نص.` },
+            { lvl: "تحدي", t: R`**المؤشر راح فين؟** في [[react-lab]]، قارن [[disabled]] بـ [[aria-disabled]] بالكيبورد. (من قسم ٢)
+
+1. فورم فيه خانة وزرار إرسال، والدالة بتستنى ثانيتين. الزرار فيه [[disabled={pending}]].
+2. [[npm run dev]]، وافتح الـ Console واكتب:
+
+~~~js
+setInterval(() => console.log(document.activeElement.tagName), 500)
+~~~
+
+3. دوس في الصفحة، وروح للزرار بـ Tab، ودوس Enter، واستنى الرد.
+4. نفس الكلام بـ [[aria-disabled]] و [[preventDefault]].`,
+              done: R`سطرين من الـ Console لكل نسخة: وهو بيتبعت، وبعد الرد.`,
+              sol: R`اللي طلع معانا (React 19.3.1، و Chrome 159):
+
+| | قبل | وهو بيتبعت | بعد الرد |
+|---|---|---|---|
+| [[disabled]] | BUTTON | BODY | BODY |
+| [[aria-disabled]] | BUTTON | BUTTON | BUTTON |
+
+- عنصر [[disabled]] مينفعش يبقى عليه المؤشر، فـ Chrome بيشيله. ولما الزرار يرجع شغال، محدش بيرجّع المؤشر.
+- قارئ الشاشة بيقرا من مكان المؤشر. على [[body]] هو تايه، ومسمعش «اتسجل».
+- **الغلطة الشائعة:** تجرّب بالماوس بس. بالماوس النسختين شكلهم واحد.` }
+          ],
+          sol: R`الـ throw مبيصفّرش الخانات، بس الـ boundary بيشيل الفورم كله وفيه اللي اتكتب. «حاول تاني» بيرسم فورم جديد فاضي. فالخطأ المتوقع يرجع كقيمة، والـ throw للي مش متوقع.`,
+          ref: [
+            { t: "react.dev: <form>", url: "https://react.dev/reference/react-dom/components/form" },
+            { t: "react.dev: useFormStatus", url: "https://react.dev/reference/react-dom/hooks/useFormStatus" },
+            { t: "react.dev: requestFormReset", url: "https://react.dev/reference/react-dom/requestFormReset" }
+          ]
         }
       ]
     }
