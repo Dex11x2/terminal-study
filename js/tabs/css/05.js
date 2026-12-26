@@ -17,17 +17,292 @@ MORE("css", [
         R`تبني موقع من كذا صفحة في فولدرات، كل لينكاته شغالة بدبل كليك ومن سيرفر وبعد نقل الفولدر.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "ride-guide", t: R`دليل العناية بالعجلة (صفحة واحدة بفهرس)`, what: R`صفحة واحدة لـ «نادي العجلة» (نادي متخيل) بـ HTML بس، بيقراها عضو جديد عايز يعرف يعتني بعجلته. فيها: العنوان الرئيسي ومعاه سطر تعريفي جوه [[<hgroup>]]، وفهرس محتويات مرقّم من مستويين جوه [[<nav>]] وكل بند فيه لينك [[#id]]، وتلات أقسام ([[<h2>]]) تحت اتنين منهم أقسام فرعية ([[<h3>]])، ولينك «روح للمحتوى» أول حاجة في الصفحة، ولينك «ارجع لأول الصفحة» في آخرها. من دروس «h1 لحد h6» و «#id و mailto و tel»، وشكل الفهرس من درس «قوايم جوه قوايم».`, done: R`فيها [[<h1>]] واحد، والعناوين نازلة من غير نطّ (h1 ثم h2 ثم h3)، وشكل الفهرس مطابق لترتيب العناوين، وكل لينك في الفهرس بينزّلك لعنوانه، وأول Tab بيقف على «روح للمحتوى»، ومفيش [[id]] متكرر.`, sol: R`~~~live 480 index.html
+        { lvl: 'صغير', dir: "ride-guide", site: 1, pic: "ride-guide", t: R`دليل العناية بالعجلة (صفحة واحدة بفهرس)`, what: R`صفحة واحدة لـ «نادي العجلة» (نادي متخيل)، بيقراها عضو جديد عايز يعرف يعتني بعجلته. مصمم النادي سلّمك الشكل جاهز ([[css/site.css]]) والرسومات ([[images]])، وانت عليك الـ HTML:
+• سطر واحد في الـ [[head]] بيربط التصميم: [[<link rel="stylesheet" href="css/site.css">]].
+• لينك «روح للمحتوى» أول حاجة في الـ [[body]].
+• [[<header>]] فيه بالترتيب: صورة [[images/workshop.svg]] بوصفها، والعنوان الرئيسي ومعاه سطر تعريفي جوه [[<hgroup>]]، وفهرس مرقّم من مستويين جوه [[<nav>]]، وكل بند فيه لينك [[#id]].
+• [[<main>]] فيه تلات أقسام ([[<h2>]]): التنضيف، والهوا والكاوتش، والفرامل. اتنين منهم تحتهم أقسام فرعية ([[<h3>]]). وبعد كل [[<h2>]] على طول [[<figure>]] فيه رسمته.
+• لينك «ارجع لأول الصفحة» في آخرها، وبعده [[<footer>]].
+من دروس «h1 لحد h6» و «#id و mailto و tel»، وشكل الفهرس من درس «قوايم جوه قوايم».`, tree: R`ride-guide/ | فولدر المشروع: كل حاجة تخصّ الصفحة جواه | كل مسار جوه الصفحة بيتحسب من مكانها، فتنقل الفولدر كله ويفضل شغال
+  index.html | الدليل نفسه | جنبها [[css]] و [[images]] على طول، فبتوصلهم باسم الفولدر: [[css/site.css]]
+  css/ | ملفات الشكل | الشكل مفصول عن الكلام: تغيّر واحد من غير ما تلمس التاني
+    site.css | تصميم النادي، جاهز. نفس الملف بالحرف هيفضل معاك في مشاريع النادي الخمسة
+  images/ | كل الرسومات | الصفحات تفضل باينة أول ما تفتح الفولدر، والصور مهما كترت في مكان واحد
+    workshop.svg | رسمة الورشة، في أول الصفحة
+    chain.svg | لقسم التنضيف | الاسم بيقول اللي جوه الصورة، مش [[img1.svg]]
+    tire.svg | لقسم الهوا
+    brake.svg | لقسم الفرامل
+    icons/ | رسومات صغيرة بيستخدمها [[site.css]] لوحده على اللينكات | في فولدر لوحدها لأنك مش هتكتب اسمها في أي صفحة. أول ظهور ليها في المشروع الجاي
+      go.svg | سهم
+      mail.svg | ظرف
+      phone.svg | سماعة
+      download.svg | تنزيل
+      out.svg | خروج لموقع تاني`, done: R`فيها [[<h1>]] واحد، والعناوين نازلة من غير نطّ (h1 ثم h2 ثم h3)، وشكل الفهرس مطابق لترتيب العناوين، وكل لينك في الفهرس بينزّلك لعنوانه، وأول Tab بيظهّر «روح للمحتوى» فوق على اليمين، ومفيش [[id]] متكرر. والفهرس طالع خط رحلة ومحطات، وكل رسمة واقفة جنب قسمها على الكمبيوتر وتحت عنوانه على الموبايل.`, ready: R`الزرار بينزّل فولدر [[ride-guide]] وفيه [[css]] و [[images]] بملفاتهم. فكّه في فولدر مشاريعك، واعمل جواه [[index.html]]. ودي الملفات نفسها لو عايز تقراها:
+
+~~~css css/site.css
+/* تصميم نادي العجلة: تيشيرت المتصدّر الأصفر، وأسفلت، ويفط طريق.
+   كل قاعدة بتمسك tag أو attribute، ومفيش ولا class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --sun: #ffc928; --ink: #1d2430; --road: #343b47; --blue: #0f4fa8; --fog: #e9edf1; --line: #cfd6de; --soft: #505a6b }
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--fog); color: var(--ink); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.3 }
+
+/* لينك «روح للمحتوى»: مستخبي لحد ما Tab يوصله */
+body > a[href="#main"] { position: absolute; inset: 0 0 auto auto; z-index: 2; padding: 10px 20px; background: var(--ink); color: #fff; font-weight: 700 }
+body > a[href="#main"]:not(:focus) { clip-path: inset(50%) }
+
+/* الهيدر: أصفر وتحته الطريق. والصفحة اللي من غير هيدر بتاخد نفس الشريط */
+body > header, body:not(:has(> header))::before { padding: 0 max(20px, calc(50% - 540px)) 20px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 64px) 0 calc(100% - 8px) / 100% 3px no-repeat, linear-gradient(var(--road) 0 0) 0 100% / 100% 20px no-repeat, var(--sun) }
+body:not(:has(> header))::before { content: ""; height: 60px }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 30px }
+header > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); font-size: 24px; font-weight: 800; text-decoration: none }
+header nav ul { display: flex; flex-wrap: wrap; gap: 4px }
+header nav ul a { position: relative; display: block; padding: 20px 14px 36px; color: var(--ink); font-weight: 600; text-decoration: none }
+header nav ul a:hover { text-decoration: underline; text-underline-offset: 6px }
+/* الصفحة المفتوحة: عجلة واقفة على الطريق تحت اسمها */
+header nav ul a[aria-current] { font-weight: 800 }
+header nav ul a[aria-current]::after { content: ""; position: absolute; inset: auto calc(50% - 20px) -9px; width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 4px), repeating-conic-gradient(var(--ink) 0 6deg, #fff 6deg 60deg) }
+
+/* البحث: في الهيدر، أو لوحده في صفحة المدونة */
+search form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0 }
+search label { flex-basis: 100%; font-size: 15px; font-weight: 700; line-height: 1.4 }
+search input { flex: 1; min-width: 0; width: 180px; height: 42px; padding: 0 12px; border: 2px solid var(--ink); border-inline-end: 0; border-radius: 0 8px 8px 0; background: #fff; color: inherit; font: inherit }
+search button { height: 42px; padding: 0 18px; border: 0; border-radius: 8px 0 0 8px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+search button:hover { background: var(--blue) }
+header search { margin-inline-start: auto }
+main > search { max-width: 460px; margin-top: 18px }
+
+/* الورقة البيضا اللي فيها الكلام */
+main { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 40px 64px; background: #fff }
+main p, main li { max-width: 66ch; text-wrap: pretty }
+main > h1 { margin-top: 44px }
+h1 + p { margin-top: 8px; color: var(--soft); font-size: 20px }
+main > img:first-child, article > img:first-child { width: calc(100% + 80px); max-width: none; margin-inline: -40px }
+
+/* hgroup: رقم المتسابق اللي بيتعلّق على الضهر، بخرمين فوق */
+hgroup { justify-self: start; position: relative; margin-top: 40px; padding: 30px 34px 20px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+hgroup h1 + p { margin: 0 }
+img + hgroup { margin-top: -64px }
+hgroup + p { margin-top: 24px; font-size: 20px }
+
+/* العناوين: علامة المنعطف اللي على الطريق */
+h2 { display: flex; align-items: center; gap: 14px; margin-top: 46px; font-size: 28px; line-height: 1.4 }
+h2::before { content: ""; flex: none; width: 42px; height: 28px; border-radius: 4px; background: linear-gradient(-45deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 100% / 20px 14px, linear-gradient(225deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 0 / 20px 14px, var(--ink); background-repeat: repeat-x; transform: scaleX(-1) }
+h3 { margin-top: 24px; font-size: 21px; line-height: 1.5 }
+h2 + p, h2 + figure + p { margin-top: 12px }
+p + p, ul + p, ol + p, dl + p { margin-top: 14px }
+a[href="#top"] { font-weight: 700 }
+
+/* لينك لوحده في سطر من قايمة = يفطة طريق. الرسمة اللي عليها من نوع اللينك نفسه */
+main > ul, article + nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px }
+main > ul > li > a, article + nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 14px 20px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); margin: 3px; background: var(--blue); color: #fff; font-weight: 700; line-height: 1.5; text-decoration: none }
+main > ul > li > a::after, article + nav a::after { content: ""; flex: none; width: 26px; height: 26px; background: url("../images/icons/go.svg") center / contain no-repeat }
+main > ul > li > a:hover, article + nav a:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[href^="mailto:"]::after { background-image: url("../images/icons/mail.svg") }
+main > ul > li > a[href^="tel:"]::after { background-image: url("../images/icons/phone.svg") }
+main > ul > li > a[download]::after { background-image: url("../images/icons/download.svg") }
+/* اللي بيطلّعك برّه الموقع يفطته بيضا */
+main > ul > li > a[rel~="external"] { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[rel~="external"]::after { background-image: url("../images/icons/out.svg") }
+main > ul > li > a[rel~="external"]:hover { background: var(--sun); border-color: var(--sun) }
+article + nav a[rel="prev"] { flex-direction: row-reverse; justify-content: flex-end }
+article + nav a[rel="prev"]::after { transform: scaleX(-1) }
+
+/* كارت المقال: لينك حوالين رسمة وعنوان وفقرة */
+main > ul > li > a:has(h3) { display: block; height: 100%; margin: 0; padding: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-bottom: 8px solid var(--sun); box-shadow: none; background: #fff; color: inherit; font-weight: 400 }
+main > ul > li > a:has(h3)::after { display: none }
+main > ul > li > a:has(h3):hover { background: #fff; border-color: var(--ink); box-shadow: none }
+a h3, a h3 + p { margin: 14px 20px 0 }
+a h3 + p { margin-top: 4px; color: var(--soft) }
+a:hover h3 { text-decoration: underline; text-underline-offset: 6px }
+
+/* قايمة مرقّمة = مراحل: كل رقم على يفطة صفرا */
+main > ol, article ol { counter-reset: n; margin-top: 16px }
+main > ol > li, article ol > li { counter-increment: n; position: relative; max-width: none; min-height: 60px; padding: 12px 62px 12px 0; border-top: 1px solid var(--line) }
+main > ol > li::before, article ol > li::before { content: counter(n, arabic-indic); position: absolute; inset: 11px 0 auto auto; width: 42px; height: 38px; border-radius: 6px; background: var(--sun); font-weight: 800; line-height: 38px; text-align: center }
+article ul { margin-top: 12px }
+article ul li { position: relative; padding: 5px 26px 5px 0 }
+article ul li::before { content: ""; position: absolute; inset: 17px 2px auto auto; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun) }
+time { white-space: nowrap }
+
+/* dl = عداد العجلة: شاشة غامقة وأرقام صفرا */
+dl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 14px; background: var(--ink); color: #fff; overflow: hidden }
+dl div { flex: 1 1 130px; padding: 10px 16px; background: var(--road) }
+dt { font-size: 15px; line-height: 1.5 }
+dd { color: var(--sun); font-size: 21px; font-weight: 800; line-height: 1.5 }
+
+/* رسمة جنب الكلام */
+figure img { width: 100%; border-radius: 12px }
+figcaption { margin-top: 6px; color: var(--soft); font-size: 15px; line-height: 1.6 }
+
+/* الفهرس: خط الرحلة ومحطاته */
+nav:has(ol ol) > ol > li { position: relative; padding: 0 32px 10px 0 }
+nav:has(ol ol) > ol > li::before { content: ""; position: absolute; inset: 8px 0 auto auto; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sun) }
+header nav:has(ol ol) > ol > li::before { background: #fff }
+nav:has(ol ol) > ol > li:not(:last-child)::after { content: ""; position: absolute; inset: 34px 10px -6px auto; border-inline-start: 4px dotted var(--ink) }
+nav:has(ol ol) a { display: inline-block; padding: 2px 4px; color: var(--ink); font-weight: 700 }
+nav:has(ol ol) ol ol a { font-weight: 400 }
+
+/* مسار الصفحة: أسهم على الطريق، وانت في آخر واحد */
+body > nav { width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px 40px; background: #fff }
+body > nav ol { display: flex; flex-wrap: wrap; gap: 6px 0 }
+body > nav a { display: block; padding: 5px 20px 5px 30px; background: var(--fog); clip-path: polygon(0 50%, 16px 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 16px 100%); color: var(--ink); font-size: 16px; font-weight: 600 }
+body > nav li + li a { padding-inline-start: 28px }
+body > nav li:first-child a { clip-path: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%) }
+body > nav a[aria-current] { background: var(--sun); text-decoration: none }
+
+/* المقال */
+article h1 { margin-top: 30px }
+article > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 36px; padding-top: 14px; border-top: 4px solid var(--ink) }
+article > footer p { margin: 0 }
+a[rel="tag"] { padding: 2px 14px; border-radius: 20px; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none }
+a[rel="tag"]:hover { text-decoration: underline }
+
+/* الفوتر */
+body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; padding: 24px max(20px, calc(50% - 540px)); background: var(--ink); color: #fff }
+body > footer ul { display: flex; flex-wrap: wrap; gap: 4px 22px }
+body > footer a { color: var(--sun) }
+
+/* الهيدر اللي فيه العنوان نفسه (صفحة الدليل لوحدها): الرقم على ناحية والفهرس على التانية */
+body > header:has(> hgroup) { display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 0 48px; padding-bottom: 52px }
+header:has(> hgroup) > img { grid-column: 1 / -1; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); max-height: 380px; object-fit: cover }
+header:has(> hgroup) > nav { padding-top: 26px }
+
+@media (min-width: 900px) {
+  /* رسمة جنب القسم: بتقف في العمود التاني قدام أول أربع سطور منه */
+  main:has(> figure) { grid-template-columns: minmax(0, 1fr) 270px; column-gap: 36px }
+  main:has(> figure) > * { grid-column: 1 / -1 }
+  main:has(> figure) > :is(h2, h3, p, ol, dl) { grid-column: 1 }
+  main > figure { grid-column: 2 !important; grid-row: span 4; margin-top: 54px }
+  /* وفي الدليل جوه الموقع الفهرس بيمشي معاك وانت نازل */
+  main:has(> nav > ol) { grid-template-columns: 210px minmax(0, 1fr) 250px }
+  main:has(> nav > ol) > :is(h2, h3, p, ol, dl) { grid-column: 2 }
+  main:has(> nav > ol) > figure { grid-column: 3 !important }
+  main > nav:has(> ol) { grid-column: 1 !important; grid-row: 3 / span 40; align-self: start; position: sticky; top: 24px; margin-top: 54px }
+}
+@media (max-width: 899px) {
+  body > header { padding-bottom: 32px }
+  header nav ul { gap: 0 }
+  header nav ul a { padding: 6px 9px; font-size: 17px }
+  header nav ul a[aria-current] { border-radius: 8px; background: var(--ink); color: var(--sun) }
+  header nav ul a[aria-current]::after { display: none }
+  header search { flex-basis: 100%; margin-top: 12px }
+  header nav { margin-inline: -8px }
+  body > header:has(> hgroup) { grid-template-columns: minmax(0, 1fr) }
+  main { padding: 0 20px 48px }
+  main > img:first-child, article > img:first-child { width: calc(100% + 40px); margin-inline: -20px; height: 190px; object-fit: cover }
+  header:has(> hgroup) > img { height: 190px }
+  img + hgroup { margin-top: -40px }
+  hgroup { padding: 28px 22px 18px }
+  main > figure, main > nav { margin-top: 22px }
+  body > nav { padding: 14px 20px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+~~~
+
+~~~svg images/brake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#dfe5ea"/><path d="M96 250V120q0-84 84-84t84 84v130" fill="none" stroke="#1d2430" stroke-width="42"/><path d="M126 250V122q0-54 54-54t54 54v128" fill="none" stroke="#c4ccd6" stroke-width="16"/>
+  <g fill="#c2321f"><rect x="128" y="140" width="22" height="56" rx="4"/><rect x="210" y="140" width="22" height="56" rx="4"/></g><path d="M128 154h22M128 168h22M128 182h22M210 154h22M210 168h22M210 182h22" stroke="#7d1d10" stroke-width="3"/>
+  <g fill="none" stroke="#0f4fa8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M148 168h18l6-88M212 168h-18l-6-88"/></g><path d="M180 78V0" stroke="#1d2430" stroke-width="5"/><circle cx="180" cy="82" r="13" fill="#ffc928" stroke="#1d2430" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/chain.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#dfe5ea"/>
+  <g fill="none" stroke="#1d2430"><circle cx="66" cy="140" r="44" stroke-width="10"/><circle cx="66" cy="140" r="12" stroke-width="6"/></g><path d="M112 140L124 140M106 163L116 169M89 180L95 190M66 186L66 198M43 180L37 190M26 163L16 169M20 140L8 140M26 117L16 111M43 100L37 90M66 94L66 82M89 100L95 90M106 117L116 111" stroke="#1d2430" stroke-width="9"/>
+  <g transform="translate(66 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(124 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#8a94a3"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(182 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(240 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#8a94a3"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(298 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g>
+  <g transform="rotate(24 240 30)"><rect x="226" y="-34" width="38" height="58" rx="7" fill="#ffc928"/><path d="M236 24h18l-6 18h-6z" fill="#1d2430"/></g><path d="M222 54q-8 12 0 17q9-4 0-17z" fill="#b67a12"/>
+  <path d="M170 176q60-20 150 0l10 50q-90 18-170 0z" fill="#fff"/><path d="M190 186q50-10 116 2M184 204q60-8 130 2" fill="none" stroke="#c4ccd6" stroke-width="5" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/tire.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#ffe28a"/><path d="M0 206h360v44H0z" fill="#343b47"/><path d="M0 230h360" stroke="#fff" stroke-width="4" stroke-dasharray="30 22"/>
+  <g fill="none"><circle cx="126" cy="116" r="78" stroke="#1d2430" stroke-width="22"/><circle cx="126" cy="116" r="60" stroke="#c4ccd6" stroke-width="7"/><path d="M126 58v116M68 116h116M85 75l82 82M167 75l-82 82" stroke="#1d2430" stroke-width="2.5"/></g><circle cx="126" cy="116" r="11" fill="#1d2430"/>
+  <path d="M180 146q50 30 70-20" fill="none" stroke="#1d2430" stroke-width="7"/>
+  <circle cx="276" cy="92" r="50" fill="#fff" stroke="#1d2430" stroke-width="8"/><path d="M242 108a37 37 0 0 1 14-46" stroke="#c2321f" stroke-width="8" fill="none"/><path d="M262 58a37 37 0 0 1 48 48" stroke="#3c7355" stroke-width="8" fill="none"/><path d="M276 92l18-20" stroke="#1d2430" stroke-width="6" stroke-linecap="round"/><circle cx="276" cy="92" r="7" fill="#1d2430"/>
+</svg>
+~~~
+
+~~~svg images/workshop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#dfe5ea"/><path d="M0 330h1200v70H0z" fill="#8a94a3"/><path d="M0 330h1200v7H0z" fill="#6f7989"/>
+  <rect x="70" y="40" width="330" height="200" rx="8" fill="#e9cf9f"/><g fill="#c9ab74"><circle cx="94" cy="64" r="3"/><circle cx="125" cy="64" r="3"/><circle cx="156" cy="64" r="3"/><circle cx="187" cy="64" r="3"/><circle cx="218" cy="64" r="3"/><circle cx="249" cy="64" r="3"/><circle cx="280" cy="64" r="3"/><circle cx="311" cy="64" r="3"/><circle cx="342" cy="64" r="3"/><circle cx="373" cy="64" r="3"/><circle cx="94" cy="114" r="3"/><circle cx="125" cy="114" r="3"/><circle cx="156" cy="114" r="3"/><circle cx="187" cy="114" r="3"/><circle cx="218" cy="114" r="3"/><circle cx="249" cy="114" r="3"/><circle cx="280" cy="114" r="3"/><circle cx="311" cy="114" r="3"/><circle cx="342" cy="114" r="3"/><circle cx="373" cy="114" r="3"/><circle cx="94" cy="164" r="3"/><circle cx="125" cy="164" r="3"/><circle cx="156" cy="164" r="3"/><circle cx="187" cy="164" r="3"/><circle cx="218" cy="164" r="3"/><circle cx="249" cy="164" r="3"/><circle cx="280" cy="164" r="3"/><circle cx="311" cy="164" r="3"/><circle cx="342" cy="164" r="3"/><circle cx="373" cy="164" r="3"/><circle cx="94" cy="214" r="3"/><circle cx="125" cy="214" r="3"/><circle cx="156" cy="214" r="3"/><circle cx="187" cy="214" r="3"/><circle cx="218" cy="214" r="3"/><circle cx="249" cy="214" r="3"/><circle cx="280" cy="214" r="3"/><circle cx="311" cy="214" r="3"/><circle cx="342" cy="214" r="3"/><circle cx="373" cy="214" r="3"/></g>
+  <g fill="none" stroke-linecap="round"><path d="M120 86v96" stroke="#c2321f" stroke-width="13"/><path d="M120 86a14 14 0 1 1 .1 0z" stroke="#1d2430" stroke-width="7"/><path d="M182 76v116M182 76h26" stroke="#1d2430" stroke-width="8"/><path d="M246 78v52" stroke="#ffc928" stroke-width="17"/><path d="M246 138v52" stroke="#1d2430" stroke-width="6"/><circle cx="330" cy="130" r="40" stroke="#1d2430" stroke-width="9"/><path d="M330 92v76M292 130h76" stroke="#1d2430" stroke-width="2"/></g>
+  <rect x="800" y="60" width="330" height="12" fill="#8a5a34"/><rect x="800" y="166" width="330" height="12" fill="#8a5a34"/>
+  <g><rect x="826" y="18" width="34" height="42" rx="4" fill="#0f4fa8"/><path d="M836 18v-10h14v10z" fill="#1d2430"/><rect x="872" y="26" width="30" height="34" rx="4" fill="#c2321f"/><rect x="920" y="14" width="66" height="46" rx="4" fill="#fff"/><path d="M930 28h46M930 40h30" stroke="#8a94a3" stroke-width="5"/><path d="M1012 60v-26q0-20 32-20t34 20v26z" fill="#ffc928"/><path d="M1024 60V38M1044 60V34M1064 60V38" stroke="#1d2430" stroke-width="5"/><rect x="830" y="122" width="80" height="44" rx="4" fill="#c9ab74"/><path d="M830 138h80" stroke="#a98850" stroke-width="4"/><path d="M930 166v-34h22v34zM962 166v-50h22v50z" fill="#5b8f73"/><circle cx="1060" cy="140" r="26" fill="none" stroke="#1d2430" stroke-width="9"/></g>
+  <g><path d="M600 336V120" stroke="#1d2430" stroke-width="12"/><path d="M530 344l70-26 70 26" stroke="#1d2430" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 148h50" stroke="#c2321f" stroke-width="14" stroke-linecap="round"/></g>
+  <g transform="translate(748 262) scale(-1.36 1.36)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#ffc928" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#ffc928" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/></g>
+  <g><path d="M250 344v-96h26v96z" fill="#0f4fa8"/><path d="M263 248v-40M236 206h54" stroke="#1d2430" stroke-width="8" stroke-linecap="round"/><path d="M276 330q70 10 90-30t84 6" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M236 344h54" stroke="#1d2430" stroke-width="10" stroke-linecap="round"/></g>
+  <g><path d="M980 344l-10-70h96l-10 70z" fill="#c2321f"/><path d="M972 274q46-60 92 0" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M984 274q34-22 68 0z" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/icons/download.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M6 10l6 6 6-6M4 21h16"/>
+</svg>
+~~~
+
+~~~svg images/icons/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10 5l-7 7 7 7"/>
+</svg>
+~~~
+
+~~~svg images/icons/mail.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/>
+</svg>
+~~~
+
+~~~svg images/icons/out.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#1d2430" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 5H4v15h15v-6M20 4l-9 9M14 3h7v7"/>
+</svg>
+~~~
+
+~~~svg images/icons/phone.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>
+</svg>
+~~~`, sol: R`~~~text شكل الفولدر
+ride-guide/
+├── css/
+│   └── site.css
+├── images/
+│   ├── icons/   (٥ رسومات صغيرة)
+│   ├── brake.svg
+│   ├── chain.svg
+│   ├── tire.svg
+│   └── workshop.svg
+└── index.html
+~~~
+
+~~~live 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دليل العناية بالعجلة | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
+  <img src="images/workshop.svg" alt="ورشة النادي: عجلة صفرا على الحامل، ومنفاخ، والعِدة متعلّقة على الحيطة" width="1200" height="400">
   <hgroup>
     <h1>دليل العناية بالعجلة</h1>
     <p>كل اللي عجلتك محتاجاه في ٢٠ دقيقة كل أسبوع</p>
@@ -51,17 +326,49 @@ MORE("css", [
 </header>
 <main id="main">
   <h2 id="clean">التنضيف</h2>
-  <p>العجلة النضيفة بتعيش أكتر، والتراب أول عدو للجنزير.</p>
+  <figure>
+    <img src="images/chain.svg" alt="نقطة زيت نازلة على حلقة من الجنزير، وتحتها فوطة" width="360" height="250">
+    <figcaption>نقطة واحدة على كل حلقة تكفّي</figcaption>
+  </figure>
+  <p>العجلة النضيفة بتعيش أكتر، والتراب أول عدو للجنزير. نضّفها مرة كل أسبوع، ومرة زيادة بعد أي رحلة في مطرة.</p>
   <h3 id="clean-frame">الجسم</h3>
-  <p>امسحه بفوطة مبلولة وصابون خفيف، ومتستخدمش خرطوم ضغطه عالي.</p>
+  <p>امسحه بفوطة مبلولة وصابون خفيف، من فوق لتحت، ومتستخدمش خرطوم ضغطه عالي: المية بتدخل في الرولمان. ونشّفها قبل ما تركنها.</p>
   <h3 id="clean-chain">الجنزير</h3>
-  <p>امسحه بفوطة ناشفة، وحط نقطة زيت على كل حلقة، وامسح الزيادة.</p>
+  <ol>
+    <li>لف البدّال لورا والفوطة الناشفة ماسكة الجنزير.</li>
+    <li>حط نقطة زيت جنازير على كل حلقة. زيت الأكل بيلزّق ويلمّ تراب.</li>
+    <li>لف البدّال عشر لفات، وسيبه خمس دقايق.</li>
+    <li>امسح الزيادة اللي من برّه.</li>
+  </ol>
   <h2 id="air">الهوا والكاوتش</h2>
+  <figure>
+    <img src="images/tire.svg" alt="كاوتش متوصّل بعداد الضغط" width="360" height="250">
+    <figcaption>العداد أدق من صباعك</figcaption>
+  </figure>
   <p>اضغط على الكاوتش بصباعك قبل كل مشوار: لو بيغطس، انفخه.</p>
+  <p>الرقم المظبوط مكتوب على جنب الكاوتش نفسه. ودي أرقام تبدأ بيها، بوحدة PSI:</p>
+  <dl>
+    <div>
+      <dt>عجلة سباق</dt>
+      <dd>٨٠ لـ ١٠٠</dd>
+    </div>
+    <div>
+      <dt>عجلة شارع</dt>
+      <dd>٥٠ لـ ٧٠</dd>
+    </div>
+    <div>
+      <dt>عجلة جبل</dt>
+      <dd>٢٥ لـ ٣٥</dd>
+    </div>
+  </dl>
   <h2 id="brakes">الفرامل</h2>
-  <p>اقفش الفرامل وزق العجلة: لو اتحركت، الفرامل محتاجة تتشد.</p>
+  <figure>
+    <img src="images/brake.svg" alt="تيل الفرامل الأحمر على جنبين العجلة" width="360" height="250">
+    <figcaption>التيل بيقفش على الجنط، مش على الكاوتش</figcaption>
+  </figure>
+  <p>اقفش الفرامل وزق العجلة: لو اتحركت، الفرامل محتاجة تتشد. ومتطلعش بيها الشارع قبل ما تتصلّح.</p>
   <h3 id="brakes-pads">تيل الفرامل</h3>
-  <p>لو الخطوط اللي على التيل اختفت، غيّره.</p>
+  <p>لو الخطوط اللي على التيل اختفت، غيّره. وغيّر الناحيتين مع بعض عشان الفرملة تفضل متساوية.</p>
   <p><a href="#top">ارجع لأول الصفحة</a></p>
 </main>
 <footer>
@@ -78,8 +385,14 @@ MORE("css", [
 3. الفهرس: [[<ol>]] جوه [[<nav>]]، والأقسام الفرعية [[<ol>]] تانية **جوه** الـ [[<li>]] بتاع أبوها. كل [[href]] هو [[#]] وبعده نفس الـ [[id]] بالحرف.
 4. [[<hgroup>]] حوالين الـ [[<h1>]] والسطر اللي تحته: السطر ده تعريف بالعنوان مش عنوان تاني، فهو [[<p>]] مش [[<h2>]].
 5. لينك «روح للمحتوى» أول عنصر في [[<body>]] وبيشاور على [[id="main"]] اللي على [[<main>]]، ولينك [[#top]] في الآخر.
+6. الكلام والرسومات: [[<figure>]] بعد كل [[<h2>]] على طول، وأرقام الضغط [[<dl>]] (اسم وقيمة)، وخطوات الجنزير [[<ol>]] لأن ترتيبها بيفرق.
+7. آخر حاجة سطر التصميم في الـ [[head]]. لو الصفحة فضلت بيضا، المسار هو أول حاجة تبص عليها.
+
+**التصميم بيمسك إيه:** [[site.css]] مفيهوش ولا class. فهرس جواه [[<ol>]] جوه [[<ol>]] بيبقى خط محطات، و [[<hgroup>]] بيبقى رقم متسابق بخرمين، و [[<dl>]] بيبقى عداد. جرّب: اكتب الفهرس مستوى واحد بس، والمحطات هتختفي. يعني الشكل هنا بيقولك إذا كان الهيكل صح.
 
 **ليه [[#top]] من غير عنصر عليه [[id="top"]]:** المتصفح بيفهم [[#top]] لوحده إنه أول الصفحة (اتقاس في درس «#id و mailto و tel»).
+
+**ليه «روح للمحتوى» مش باين:** التصميم مخبّيه لحد ما ياخد الـ focus. اللي بيتنقّل بالكيبورد بيلاقيه أول Tab، واللي بالماوس مش محتاجه. وهو في الـ HTML طول الوقت، فقارئ الشاشة بيقراه.
 
 **الغلطة الشائعة:** تكتب الفهرس الأول وتنسى تحدّثه لما تغيّر عنوان أو [[id]]. اللينك اللي الـ [[id]] بتاعه مش موجود مبيطلّعش أي خطأ: بتدوس ومبيحصلش حاجة. فبعد أي تعديل دوس على كل بند في الفهرس.
 
@@ -90,19 +403,253 @@ index.html
   landmarks: banner ، navigation "في الصفحة دي" ، main ، contentinfo
 لينك بيشاور على id مش موجود: 0      id متكرر: 0      صفحات فيها scroll أفقي على 360: 0
 ~~~` },
-        { lvl: 'صغير', dir: "club-contact", t: R`صفحة التواصل وملف القواعد`, what: R`زي المشروع اللي فات (عناوين مترتبة و [[id]] على كل قسم)، وزوّد عليه اللينكات اللي بتطلّعك برّه الصفحة. ملفين في نفس الفولدر لنفس النادي. [[index.html]] فيها: «كلّمنا» (إيميل بـ [[mailto:]] وعنوان الرسالة جاهز، وتليفون بـ [[tel:]])، و «تابعنا» (لينك خارجي بيفتح تاب جديدة ومكتوب في نصه كده، ولينك لمتجر عليه [[rel="external nofollow"]])، و «ملفات» (لينك يفتح [[rules.html]] ولينك ينزّلها بـ [[download]]). و [[rules.html]] فيها قواعد النادي في تلات أقسام ولينك رجوع. من دروس «#id و mailto و tel» و «target و rel» و «download و نص اللينك».`, done: R`كل لينك نصه بيقول هيوديك فين من غير ما تقرا اللي حواليه، واللينك اللي بيفتح تاب جديدة مكتوب عليه كده وعليه [[rel="noopener noreferrer"]]، ورقم التليفون في الـ [[href]] دولي ومن غير مسافات، وعنوان الإيميل ظاهر في نص اللينك، ولينك التحميل بينزّل ملف اسمه [[club-rules.html]] (جرّبه من سيرفر محلي: من [[file:///]] المتصفح بيفتح الملف بدل ما ينزّله)، ولينك الرجوع في [[rules.html]] بيرجّعك.`, sol: R`~~~text شجرة الملفات
+        { lvl: 'صغير', dir: "club-contact", site: 1, pic: "club-contact", t: R`صفحة التواصل وملف القواعد`, what: R`زي المشروع اللي فات (عناوين مترتبة و [[id]] على كل قسم، ونفس تصميم النادي بنفس السطر في الـ [[head]])، وزوّد عليه اللينكات اللي بتطلّعك برّه الصفحة. ملفين في فولدر واحد:
+• [[index.html]]: [[h1]] وفقرة، وبعدهم أربع أقسام، وكل لينك في [[<li>]] لوحده جوه [[<ul>]].
+• «كلّمنا»: إيميل بـ [[mailto:]] وعنوان الرسالة جاهز، وتليفون بـ [[tel:]].
+• «تابعنا»: لينك خارجي بيفتح تاب جديدة ومكتوب في نصه كده، ولينك لمتجر عليه [[rel="external nofollow"]].
+• «ملفات»: لينك يفتح [[rules.html]] ولينك ينزّلها بـ [[download]].
+• «مكاننا»: [[<figure>]] فيه [[images/map.svg]] بوصف يغني عنها، وفقرة بالطريق، والمواعيد [[<dl>]].
+• [[rules.html]]: قواعد النادي في تلات أقسام ولينك رجوع.
+من دروس «#id و mailto و tel» و «target و rel» و «download و نص اللينك».`, tree: R`club-contact/ | فولدر المشروع
+  index.html | صفحة التواصل | الصفحتين جنب بعض، فكل واحدة بتوصل للتانية باسمها بس: [[rules.html]]
+  rules.html | قواعد النادي | ملف لوحده لأنه بيتفتح وبيتنزّل. والرجوع منه [[index.html]]
+  css/ | ملفات الشكل
+    site.css | تصميم النادي، نفس الملف | مسارات الرسومات اللي جواه بتبدأ بـ [[../]]: بيطلع من [[css]] وبعدين يدخل [[images/icons]]
+  images/ | الرسومات
+    map.svg | خريطة المكان
+    icons/ | الأيقونات اللي على اللينكات | [[site.css]] بيختار الرسمة من اللينك نفسه: [[mailto:]] ظرف، و [[tel:]] سماعة، و [[download]] سهم لتحت
+      go.svg | أي لينك جوه الموقع
+      mail.svg | الإيميل
+      phone.svg | التليفون
+      download.svg | التنزيل
+      out.svg | موقع تاني`, done: R`كل لينك نصه بيقول هيوديك فين من غير ما تقرا اللي حواليه، واللينك اللي بيفتح تاب جديدة مكتوب عليه كده وعليه [[rel="noopener noreferrer"]]، ورقم التليفون في الـ [[href]] دولي ومن غير مسافات، وعنوان الإيميل ظاهر في نص اللينك، ولينك الرجوع في [[rules.html]] بيرجّعك. ولينك التحميل بينزّل ملف اسمه [[club-rules.html]] (جرّبه من سيرفر محلي: من [[file:///]] المتصفح بيفتح الملف بدل ما ينزّله). وكل يفطة عليها الرسمة الصح: ظرف، وسماعة، وسهم، وتنزيل، واللينكين الخارجيين يفطتهم بيضا.`, ready: R`نفس [[site.css]] بتاع المشروع اللي فات، ومعاه خريطة المكان. الزرار بينزّل فولدر [[club-contact]] جاهز، وانت تعمل جواه الصفحتين.
+
+~~~css css/site.css
+/* تصميم نادي العجلة: تيشيرت المتصدّر الأصفر، وأسفلت، ويفط طريق.
+   كل قاعدة بتمسك tag أو attribute، ومفيش ولا class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --sun: #ffc928; --ink: #1d2430; --road: #343b47; --blue: #0f4fa8; --fog: #e9edf1; --line: #cfd6de; --soft: #505a6b }
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--fog); color: var(--ink); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.3 }
+
+/* لينك «روح للمحتوى»: مستخبي لحد ما Tab يوصله */
+body > a[href="#main"] { position: absolute; inset: 0 0 auto auto; z-index: 2; padding: 10px 20px; background: var(--ink); color: #fff; font-weight: 700 }
+body > a[href="#main"]:not(:focus) { clip-path: inset(50%) }
+
+/* الهيدر: أصفر وتحته الطريق. والصفحة اللي من غير هيدر بتاخد نفس الشريط */
+body > header, body:not(:has(> header))::before { padding: 0 max(20px, calc(50% - 540px)) 20px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 64px) 0 calc(100% - 8px) / 100% 3px no-repeat, linear-gradient(var(--road) 0 0) 0 100% / 100% 20px no-repeat, var(--sun) }
+body:not(:has(> header))::before { content: ""; height: 60px }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 30px }
+header > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); font-size: 24px; font-weight: 800; text-decoration: none }
+header nav ul { display: flex; flex-wrap: wrap; gap: 4px }
+header nav ul a { position: relative; display: block; padding: 20px 14px 36px; color: var(--ink); font-weight: 600; text-decoration: none }
+header nav ul a:hover { text-decoration: underline; text-underline-offset: 6px }
+/* الصفحة المفتوحة: عجلة واقفة على الطريق تحت اسمها */
+header nav ul a[aria-current] { font-weight: 800 }
+header nav ul a[aria-current]::after { content: ""; position: absolute; inset: auto calc(50% - 20px) -9px; width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 4px), repeating-conic-gradient(var(--ink) 0 6deg, #fff 6deg 60deg) }
+
+/* البحث: في الهيدر، أو لوحده في صفحة المدونة */
+search form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0 }
+search label { flex-basis: 100%; font-size: 15px; font-weight: 700; line-height: 1.4 }
+search input { flex: 1; min-width: 0; width: 180px; height: 42px; padding: 0 12px; border: 2px solid var(--ink); border-inline-end: 0; border-radius: 0 8px 8px 0; background: #fff; color: inherit; font: inherit }
+search button { height: 42px; padding: 0 18px; border: 0; border-radius: 8px 0 0 8px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+search button:hover { background: var(--blue) }
+header search { margin-inline-start: auto }
+main > search { max-width: 460px; margin-top: 18px }
+
+/* الورقة البيضا اللي فيها الكلام */
+main { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 40px 64px; background: #fff }
+main p, main li { max-width: 66ch; text-wrap: pretty }
+main > h1 { margin-top: 44px }
+h1 + p { margin-top: 8px; color: var(--soft); font-size: 20px }
+main > img:first-child, article > img:first-child { width: calc(100% + 80px); max-width: none; margin-inline: -40px }
+
+/* hgroup: رقم المتسابق اللي بيتعلّق على الضهر، بخرمين فوق */
+hgroup { justify-self: start; position: relative; margin-top: 40px; padding: 30px 34px 20px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+hgroup h1 + p { margin: 0 }
+img + hgroup { margin-top: -64px }
+hgroup + p { margin-top: 24px; font-size: 20px }
+
+/* العناوين: علامة المنعطف اللي على الطريق */
+h2 { display: flex; align-items: center; gap: 14px; margin-top: 46px; font-size: 28px; line-height: 1.4 }
+h2::before { content: ""; flex: none; width: 42px; height: 28px; border-radius: 4px; background: linear-gradient(-45deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 100% / 20px 14px, linear-gradient(225deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 0 / 20px 14px, var(--ink); background-repeat: repeat-x; transform: scaleX(-1) }
+h3 { margin-top: 24px; font-size: 21px; line-height: 1.5 }
+h2 + p, h2 + figure + p { margin-top: 12px }
+p + p, ul + p, ol + p, dl + p { margin-top: 14px }
+a[href="#top"] { font-weight: 700 }
+
+/* لينك لوحده في سطر من قايمة = يفطة طريق. الرسمة اللي عليها من نوع اللينك نفسه */
+main > ul, article + nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px }
+main > ul > li > a, article + nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 14px 20px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); margin: 3px; background: var(--blue); color: #fff; font-weight: 700; line-height: 1.5; text-decoration: none }
+main > ul > li > a::after, article + nav a::after { content: ""; flex: none; width: 26px; height: 26px; background: url("../images/icons/go.svg") center / contain no-repeat }
+main > ul > li > a:hover, article + nav a:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[href^="mailto:"]::after { background-image: url("../images/icons/mail.svg") }
+main > ul > li > a[href^="tel:"]::after { background-image: url("../images/icons/phone.svg") }
+main > ul > li > a[download]::after { background-image: url("../images/icons/download.svg") }
+/* اللي بيطلّعك برّه الموقع يفطته بيضا */
+main > ul > li > a[rel~="external"] { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[rel~="external"]::after { background-image: url("../images/icons/out.svg") }
+main > ul > li > a[rel~="external"]:hover { background: var(--sun); border-color: var(--sun) }
+article + nav a[rel="prev"] { flex-direction: row-reverse; justify-content: flex-end }
+article + nav a[rel="prev"]::after { transform: scaleX(-1) }
+
+/* كارت المقال: لينك حوالين رسمة وعنوان وفقرة */
+main > ul > li > a:has(h3) { display: block; height: 100%; margin: 0; padding: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-bottom: 8px solid var(--sun); box-shadow: none; background: #fff; color: inherit; font-weight: 400 }
+main > ul > li > a:has(h3)::after { display: none }
+main > ul > li > a:has(h3):hover { background: #fff; border-color: var(--ink); box-shadow: none }
+a h3, a h3 + p { margin: 14px 20px 0 }
+a h3 + p { margin-top: 4px; color: var(--soft) }
+a:hover h3 { text-decoration: underline; text-underline-offset: 6px }
+
+/* قايمة مرقّمة = مراحل: كل رقم على يفطة صفرا */
+main > ol, article ol { counter-reset: n; margin-top: 16px }
+main > ol > li, article ol > li { counter-increment: n; position: relative; max-width: none; min-height: 60px; padding: 12px 62px 12px 0; border-top: 1px solid var(--line) }
+main > ol > li::before, article ol > li::before { content: counter(n, arabic-indic); position: absolute; inset: 11px 0 auto auto; width: 42px; height: 38px; border-radius: 6px; background: var(--sun); font-weight: 800; line-height: 38px; text-align: center }
+article ul { margin-top: 12px }
+article ul li { position: relative; padding: 5px 26px 5px 0 }
+article ul li::before { content: ""; position: absolute; inset: 17px 2px auto auto; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun) }
+time { white-space: nowrap }
+
+/* dl = عداد العجلة: شاشة غامقة وأرقام صفرا */
+dl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 14px; background: var(--ink); color: #fff; overflow: hidden }
+dl div { flex: 1 1 130px; padding: 10px 16px; background: var(--road) }
+dt { font-size: 15px; line-height: 1.5 }
+dd { color: var(--sun); font-size: 21px; font-weight: 800; line-height: 1.5 }
+
+/* رسمة جنب الكلام */
+figure img { width: 100%; border-radius: 12px }
+figcaption { margin-top: 6px; color: var(--soft); font-size: 15px; line-height: 1.6 }
+
+/* الفهرس: خط الرحلة ومحطاته */
+nav:has(ol ol) > ol > li { position: relative; padding: 0 32px 10px 0 }
+nav:has(ol ol) > ol > li::before { content: ""; position: absolute; inset: 8px 0 auto auto; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sun) }
+header nav:has(ol ol) > ol > li::before { background: #fff }
+nav:has(ol ol) > ol > li:not(:last-child)::after { content: ""; position: absolute; inset: 34px 10px -6px auto; border-inline-start: 4px dotted var(--ink) }
+nav:has(ol ol) a { display: inline-block; padding: 2px 4px; color: var(--ink); font-weight: 700 }
+nav:has(ol ol) ol ol a { font-weight: 400 }
+
+/* مسار الصفحة: أسهم على الطريق، وانت في آخر واحد */
+body > nav { width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px 40px; background: #fff }
+body > nav ol { display: flex; flex-wrap: wrap; gap: 6px 0 }
+body > nav a { display: block; padding: 5px 20px 5px 30px; background: var(--fog); clip-path: polygon(0 50%, 16px 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 16px 100%); color: var(--ink); font-size: 16px; font-weight: 600 }
+body > nav li + li a { padding-inline-start: 28px }
+body > nav li:first-child a { clip-path: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%) }
+body > nav a[aria-current] { background: var(--sun); text-decoration: none }
+
+/* المقال */
+article h1 { margin-top: 30px }
+article > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 36px; padding-top: 14px; border-top: 4px solid var(--ink) }
+article > footer p { margin: 0 }
+a[rel="tag"] { padding: 2px 14px; border-radius: 20px; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none }
+a[rel="tag"]:hover { text-decoration: underline }
+
+/* الفوتر */
+body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; padding: 24px max(20px, calc(50% - 540px)); background: var(--ink); color: #fff }
+body > footer ul { display: flex; flex-wrap: wrap; gap: 4px 22px }
+body > footer a { color: var(--sun) }
+
+/* الهيدر اللي فيه العنوان نفسه (صفحة الدليل لوحدها): الرقم على ناحية والفهرس على التانية */
+body > header:has(> hgroup) { display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 0 48px; padding-bottom: 52px }
+header:has(> hgroup) > img { grid-column: 1 / -1; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); max-height: 380px; object-fit: cover }
+header:has(> hgroup) > nav { padding-top: 26px }
+
+@media (min-width: 900px) {
+  /* رسمة جنب القسم: بتقف في العمود التاني قدام أول أربع سطور منه */
+  main:has(> figure) { grid-template-columns: minmax(0, 1fr) 270px; column-gap: 36px }
+  main:has(> figure) > * { grid-column: 1 / -1 }
+  main:has(> figure) > :is(h2, h3, p, ol, dl) { grid-column: 1 }
+  main > figure { grid-column: 2 !important; grid-row: span 4; margin-top: 54px }
+  /* وفي الدليل جوه الموقع الفهرس بيمشي معاك وانت نازل */
+  main:has(> nav > ol) { grid-template-columns: 210px minmax(0, 1fr) 250px }
+  main:has(> nav > ol) > :is(h2, h3, p, ol, dl) { grid-column: 2 }
+  main:has(> nav > ol) > figure { grid-column: 3 !important }
+  main > nav:has(> ol) { grid-column: 1 !important; grid-row: 3 / span 40; align-self: start; position: sticky; top: 24px; margin-top: 54px }
+}
+@media (max-width: 899px) {
+  body > header { padding-bottom: 32px }
+  header nav ul { gap: 0 }
+  header nav ul a { padding: 6px 9px; font-size: 17px }
+  header nav ul a[aria-current] { border-radius: 8px; background: var(--ink); color: var(--sun) }
+  header nav ul a[aria-current]::after { display: none }
+  header search { flex-basis: 100%; margin-top: 12px }
+  header nav { margin-inline: -8px }
+  body > header:has(> hgroup) { grid-template-columns: minmax(0, 1fr) }
+  main { padding: 0 20px 48px }
+  main > img:first-child, article > img:first-child { width: calc(100% + 40px); margin-inline: -20px; height: 190px; object-fit: cover }
+  header:has(> hgroup) > img { height: 190px }
+  img + hgroup { margin-top: -40px }
+  hgroup { padding: 28px 22px 18px }
+  main > figure, main > nav { margin-top: 22px }
+  body > nav { padding: 14px 20px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" width="480" height="330">
+  <rect width="480" height="330" fill="#e6ead9"/><path d="M286 0h194v150q-90 34-150-20T286 0z" fill="#8fc7e2"/><path d="M340 40h60M372 74h70M350 104h40" stroke="#c9e6f3" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#cfd6bd"><rect x="24" y="24" width="96" height="66" rx="4"/><rect x="156" y="24" width="80" height="66" rx="4"/><rect x="24" y="146" width="96" height="60" rx="4"/><rect x="24" y="246" width="96" height="60" rx="4"/><rect x="320" y="246" width="130" height="60" rx="4"/></g>
+  <g fill="none" stroke="#fff" stroke-width="24"><path d="M0 118h270q80 60 210 60M138 0v330M0 226h480M284 330V130"/></g>
+  <path d="M138 330V226H284V178" fill="none" stroke="#0f4fa8" stroke-width="7" stroke-dasharray="14 9"/>
+  <g fill="#5b8f73"><circle cx="180" cy="160" r="13"/><circle cx="206" cy="186" r="13"/><circle cx="176" cy="190" r="13"/><circle cx="330" cy="210" r="13"/><circle cx="420" cy="206" r="13"/></g>
+  <path d="M284 178l-30-50a35 35 0 1 1 60 0z" fill="#c2321f"/><circle cx="284" cy="110" r="21" fill="#fff"/><circle cx="284" cy="110" r="13" fill="none" stroke="#1d2430" stroke-width="4"/><path d="M284 97v26M271 110h26" stroke="#1d2430" stroke-width="2"/>
+  <circle cx="138" cy="306" r="12" fill="#ffc928" stroke="#1d2430" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/icons/download.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M6 10l6 6 6-6M4 21h16"/>
+</svg>
+~~~
+
+~~~svg images/icons/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10 5l-7 7 7 7"/>
+</svg>
+~~~
+
+~~~svg images/icons/mail.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/>
+</svg>
+~~~
+
+~~~svg images/icons/out.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#1d2430" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 5H4v15h15v-6M20 4l-9 9M14 3h7v7"/>
+</svg>
+~~~
+
+~~~svg images/icons/phone.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>
+</svg>
+~~~`, sol: R`~~~text شكل الفولدر
 club-contact/
+├── css/
+│   └── site.css
+├── images/
+│   ├── icons/   (٥ رسومات صغيرة)
+│   └── map.svg
 ├── index.html
 └── rules.html
 ~~~
 
-~~~html index.html
+~~~live 900 1100 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تواصل | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <main>
@@ -111,7 +658,7 @@ club-contact/
   <h2 id="call">كلّمنا</h2>
   <ul>
     <li><a href="mailto:info@example.test?subject=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%AC%D8%AF%D9%8A%D8%AF">ابعت إيميل اشتراك لـ info@example.test</a></li>
-    <li><a href="tel:+201000000000">اتصل على <bdi dir="ltr">+20 100 000 0000</bdi></a></li>
+    <li><a href="tel:+200000000000">اتصل على <bdi dir="ltr">+20 000 000 0000</bdi></a></li>
   </ul>
   <h2 id="follow">تابعنا</h2>
   <ul>
@@ -121,8 +668,24 @@ club-contact/
   <h2 id="files">ملفات</h2>
   <ul>
     <li><a href="rules.html">اقرا قواعد النادي</a></li>
-    <li><a href="rules.html" download="club-rules.html">حمّل قواعد النادي (HTML، أقل من ١ كيلوبايت)</a></li>
+    <li><a href="rules.html" download="club-rules.html">حمّل قواعد النادي (HTML، أقل من ٢ كيلوبايت)</a></li>
   </ul>
+  <h2 id="where">مكاننا</h2>
+  <figure>
+    <img src="images/map.svg" alt="خريطة: من شارع الساقية يمين، وبعدين أول شمال، والنادي على البحيرة" width="480" height="330">
+  </figure>
+  <p>النادي على أول طريق البحيرة. من شارع الساقية خد أول يمين، وبعدين أول شمال.</p>
+  <p>بنتجمّع قدام البوابة، والرحلة بتتحرك في ميعادها.</p>
+  <dl>
+    <div>
+      <dt>التجمّع</dt>
+      <dd>الجمعة ٦:٣٠ الصبح</dd>
+    </div>
+    <div>
+      <dt>المكتب</dt>
+      <dd>كل يوم ٩ لـ ٦</dd>
+    </div>
+  </dl>
 </main>
 </body>
 </html>
@@ -135,18 +698,21 @@ club-contact/
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قواعد النادي | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <main>
   <h1>قواعد نادي العجلة</h1>
+  <p>تلات أقسام قصيّرة. اقراهم قبل أول رحلة.</p>
   <h2 id="terms">شروط الاشتراك</h2>
   <ol>
     <li>الخوذة إجبارية في كل الرحلات.</li>
     <li>الاشتراك شهري، وبيتجدد أول كل شهر.</li>
     <li>الرحلة بتتحرك في ميعادها ومبتستناش حد.</li>
+    <li>اللي تحت ١٦ سنة بييجي معاه حد كبير.</li>
   </ol>
   <h2 id="privacy">بياناتك عندنا</h2>
-  <p>بنحتفظ باسمك ورقم موبايلك بس، ومبنديهمش لحد.</p>
+  <p>بنحتفظ باسمك ورقم موبايلك بس، ومبنديهمش لحد. ولو سبت النادي بنمسحهم في نفس الأسبوع.</p>
   <h2 id="license">حقوق المحتوى</h2>
   <p>مقالات الموقع تقدر تنقلها بشرط تذكر اسم النادي.</p>
   <p><a href="index.html">ارجع لصفحة التواصل</a></p>
@@ -155,55 +721,27 @@ club-contact/
 </html>
 ~~~
 
-~~~view 422 index.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تواصل | نادي العجلة</title>
-</head>
-<body>
-<main>
-  <h1>تواصل مع نادي العجلة</h1>
-  <p>بنرد على الرسايل في نفس اليوم، من ٩ الصبح لـ ٦ بالليل.</p>
-  <h2 id="call">كلّمنا</h2>
-  <ul>
-    <li><a href="mailto:info@example.test?subject=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%AC%D8%AF%D9%8A%D8%AF">ابعت إيميل اشتراك لـ info@example.test</a></li>
-    <li><a href="tel:+201000000000">اتصل على <bdi dir="ltr">+20 100 000 0000</bdi></a></li>
-  </ul>
-  <h2 id="follow">تابعنا</h2>
-  <ul>
-    <li><a href="#" rel="noopener noreferrer external">فيديوهات رحلات النادي (بتفتح في تاب جديدة)</a></li>
-    <li><a href="#" rel="external nofollow">متجر العجل اللي بنتعامل معاه</a></li>
-  </ul>
-  <h2 id="files">ملفات</h2>
-  <ul>
-    <li><a href="#">اقرا قواعد النادي</a></li>
-    <li><a href="#">حمّل قواعد النادي (HTML، أقل من ١ كيلوبايت)</a></li>
-  </ul>
-</main>
-</body>
-</html>
-~~~
-
-> المعاينة صندوق معزول فيه صفحة واحدة، فاللينكات اللي بتروح لملف تاني أو موقع تاني متعطّلة فيها. الكود اللي فوق هو اللي بيتكتب في الملفات، وفيه المسارات الحقيقية.
+> المعاينة اللي فوق صندوق معزول فيه صفحة واحدة. عشان تتنقّل بين الصفحتين استخدم «افتح الموقع وهو شغال» اللي فوق، أو ملفاتك.
 
 **كل لينك اتكتب ليه كده:**
 
 - **الإيميل:** [[mailto:]] وبعده العنوان، وبعد [[?subject=]] عنوان الرسالة «اشتراك جديد» متشفّر (المسافة [[%20]] والحروف العربي بالـ [[%]])، من درس «#id و mailto و tel». ونص اللينك فيه العنوان نفسه، عشان اللي معندوش برنامج إيميل ينسخه.
-- **التليفون:** في الـ [[href]] الرقم دولي ومن غير مسافات ([[+201000000000]])، وفي النص مكتوب بمسافات جوه [[<bdi dir="ltr">]] عشان يتقري صح وسط العربي (درس «lang و dir»).
+- **التليفون:** في الـ [[href]] الرقم دولي ومن غير مسافات ([[+200000000000]])، وفي النص مكتوب بمسافات جوه [[<bdi dir="ltr">]] عشان يتقري صح وسط العربي (درس «lang و dir»).
 - **الفيديوهات:** [[target="_blank"]] لأن الزائر غالبًا هيرجع يكمّل قراية، والنص بيقول «بتفتح في تاب جديدة»، و [[rel="noopener noreferrer"]] بيقفل [[window.opener]] وميبعتش الـ Referer، و [[external]] بيقول إنه موقع تاني.
 - **المتجر:** في نفس التاب (الافتراضي)، و [[nofollow]] معناها «اللينك ده مش تزكية مننا».
 - **القواعد:** لينكين لنفس الملف: واحد بيفتحه، وواحد بـ [[download="club-rules.html"]] بينزّله بالاسم ده. ونص التاني فيه النوع والحجم.
 
+**الأيقونات منين؟** مش مكتوبة في الـ HTML. [[site.css]] فيه قاعدة لكل لينك الـ [[href]] بتاعه أوله [[tel:]]، وقاعدة للي أوله [[mailto:]]، وكل قاعدة بتحط رسمة. فلو كتبت [[href="+200000000000"]] ونسيت [[tel:]]، السماعة هتختفي ويطلع مكانها السهم العادي: غلطة في اللينك بقت باينة بعينك.
+
 **ليه [[rules.html]] مسارها اسم الملف بس:** الملفين في نفس الفولدر، فالمسار النسبي هو الاسم (درس «المسارات: مطلق ونسبي»).
+
+**الملف اللي اتنزّل هيفتح أبيض:** جواه [[href="css/site.css"]]، والمسار ده بيتحسب من مكان الملف. وهو دلوقتي في فولدر التنزيلات، وجنبه مفيش [[css]]. الكلام كله موجود بس الشكل فضل في الموقع. عشان كده الملفات اللي معمولة للتنزيل بتبقى PDF غالبًا: ملف واحد شكله جواه.
 
 **الغلطة الشائعة:** نص لينك زي «اضغط هنا» أو «من هنا». قارئ الشاشة بيعرض اللينكات كقايمة لوحدها، فلو كلهم «اضغط هنا» محدش هيعرف مين بيودّي فين.
 
 ~~~text الناتج
 index.html
-  العناوين: h1 h2 h2 h2   (h1 = 1، من غير نطّ)
+  العناوين: h1 h2 h2 h2 h2   (h1 = 1، من غير نطّ)
   اللينكات: 6 = 2 لصفحات تانية + 0 جوه الصفحة + 2 خارجي + 2 mailto و tel
   landmarks: main
 rules.html
@@ -220,32 +758,352 @@ rules.html
 لينك التحميل من http://127.0.0.1:8125 : اتنزّل ملف اسمه club-rules.html والصفحة فضلت مكانها
 أسامي اللينكات في شجرة الـ accessibility (index.html):
   link "ابعت إيميل اشتراك لـ info@example.test"
-  link "اتصل على +20 100 000 0000"
+  link "اتصل على +20 000 000 0000"
   link "فيديوهات رحلات النادي (بتفتح في تاب جديدة)"
   link "متجر العجل اللي بنتعامل معاه"
   link "اقرا قواعد النادي"
-  link "حمّل قواعد النادي (HTML، أقل من ١ كيلوبايت)"
+  link "حمّل قواعد النادي (HTML، أقل من ٢ كيلوبايت)"
 ~~~` },
-        { lvl: 'متوسط', dir: "club-pages", t: R`موقع من ٤ صفحات في فولدر واحد`, what: R`خد صفحة الدليل (المشروع الأول) وصفحتي التواصل والقواعد (التاني) زي ما هم وحطهم في فولدر واحد، وزوّد عليهم حاجتين: رئيسية [[index.html]]، و [[<header>]] واحد في أول كل صفحة فيه اسم النادي لينك للرئيسية و [[<nav>]] جواه قايمة بالصفحات، والصفحة الحالية عليها [[aria-current="page"]]. الرئيسية فيها: عنوان بسطر تعريفي، و «ابدأ من هنا» (٣ لينكات: للدليل، ولقسم الجنزير جوه الدليل [[guide.html#clean-chain]]، ولقسم «كلّمنا» في التواصل)، و «رحلات الشهر» قايمة مرقّمة. كل المسارات نسبية للملف، من درس «المسارات: مطلق ونسبي». صفحة الدليل اسمها هنا [[guide.html]] وصفحة التواصل [[contact.html]].`, done: R`من أي صفحة توصل لأي صفحة تانية بضغطة واحدة، ولينك [[guide.html#clean-chain]] بيفتح الدليل ونازل على قسم الجنزير، وفي كل صفحة لينك واحد بس عليه [[aria-current="page"]] (وصفحة القواعد مفيهاش لأنها مش في القايمة)، ومفيش ولا مسار بيبدأ بـ [[/]] أو بـ [[C:]]، والموقع بيشتغل لما تفتح [[index.html]] بدبل كليك ولما تنقل الفولدر كله لمكان تاني.`, sol: R`~~~text شجرة الملفات
+        { lvl: 'متوسط', dir: "club-pages", site: 1, pic: "club-pages", t: R`موقع من ٤ صفحات في فولدر واحد`, what: R`خد صفحة الدليل (المشروع الأول) وصفحتي التواصل والقواعد (التاني) زي ما هم وحطهم في فولدر واحد، وزوّد عليهم حاجتين: رئيسية، وهيدر واحد لكل الصفحات. صفحة الدليل اسمها هنا [[guide.html]] وصفحة التواصل [[contact.html]].
+• [[<header>]] في أول كل صفحة: لينك للرئيسية فيه اللوجو ([[images/logo.svg]] بـ [[alt=""]] ومقاس 48) واسم النادي، وبعده [[<nav>]] جواه قايمة بالصفحات، والصفحة الحالية عليها [[aria-current="page"]]. وفي آخر كل صفحة نفس الـ [[<footer>]].
+• [[index.html]]: صورة [[images/lake.svg]]، وعنوان بسطر تعريفي جوه [[<hgroup>]]، وفقرة ترحيب.
+• وتحتهم «ابدأ من هنا» (٣ لينكات: للدليل، ولقسم الجنزير جوه الدليل [[guide.html#clean-chain]]، ولقسم «كلّمنا» في التواصل)، و «رحلات الشهر» قايمة مرقّمة.
+• كل المسارات نسبية للملف، من درس «المسارات: مطلق ونسبي».`, tree: R`club-pages/ | فولدر الموقع: كل الصفحات فيه جنب بعض
+  index.html | الرئيسية | لازم الاسم ده بالذات: السيرفر بيفتحه لما حد يكتب عنوان الموقع من غير اسم صفحة
+  guide.html | دليل العناية (كان [[index.html]] في المشروع الأول) | في موقع واحد مينفعش اتنين [[index.html]] في نفس الفولدر، فاتسمّى باللي جواه
+  contact.html | التواصل (كان [[index.html]] في التاني)
+  rules.html | القواعد | الأربعة في نفس المستوى، فأي صفحة بتوصل لأي صفحة باسمها بس، والرجوع للرئيسية من أي واحدة: [[index.html]]
+  css/ | ملفات الشكل | ملف واحد والأربع صفحات بتشاور عليه: لون يتغيّر مرة، فيتغيّر في الأربعة
+    site.css | تصميم النادي
+  images/ | رسومات الموقع كله | لوجو واحد هنا بيظهر في هيدر الأربع صفحات، مش أربع نسخ
+    logo.svg | اللوجو، في كل هيدر
+    lake.svg | الرئيسية
+    workshop.svg | أول الدليل
+    chain.svg | الدليل
+    tire.svg | الدليل
+    brake.svg | الدليل
+    map.svg | التواصل
+    icons/ | الأيقونات اللي [[site.css]] بيحطها على اللينكات
+      go.svg | لينك جوه الموقع
+      mail.svg | إيميل
+      phone.svg | تليفون
+      download.svg | تنزيل
+      out.svg | موقع تاني`, done: R`من أي صفحة توصل لأي صفحة تانية بضغطة واحدة، ولينك [[guide.html#clean-chain]] بيفتح الدليل ونازل على قسم الجنزير، وفي كل صفحة لينك واحد بس عليه [[aria-current="page"]] والعجلة واقفة تحته على الطريق (وصفحة القواعد مفيهاش لأنها مش في القايمة)، ومفيش ولا مسار بيبدأ بـ [[/]] أو بـ [[C:]]، والموقع بيشتغل لما تفتح [[index.html]] بدبل كليك ولما تنقل الفولدر كله لمكان تاني.`, ready: R`الزرار بينزّل فولدر [[club-pages]] فيه [[css]] وكل رسومات الموقع (اللي في المشروعين اللي فاتوا، ومعاهم اللوجو وصورة الرئيسية). انقل جواه صفحاتك القديمة بأساميها الجديدة.
+
+~~~css css/site.css
+/* تصميم نادي العجلة: تيشيرت المتصدّر الأصفر، وأسفلت، ويفط طريق.
+   كل قاعدة بتمسك tag أو attribute، ومفيش ولا class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --sun: #ffc928; --ink: #1d2430; --road: #343b47; --blue: #0f4fa8; --fog: #e9edf1; --line: #cfd6de; --soft: #505a6b }
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--fog); color: var(--ink); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.3 }
+
+/* لينك «روح للمحتوى»: مستخبي لحد ما Tab يوصله */
+body > a[href="#main"] { position: absolute; inset: 0 0 auto auto; z-index: 2; padding: 10px 20px; background: var(--ink); color: #fff; font-weight: 700 }
+body > a[href="#main"]:not(:focus) { clip-path: inset(50%) }
+
+/* الهيدر: أصفر وتحته الطريق. والصفحة اللي من غير هيدر بتاخد نفس الشريط */
+body > header, body:not(:has(> header))::before { padding: 0 max(20px, calc(50% - 540px)) 20px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 64px) 0 calc(100% - 8px) / 100% 3px no-repeat, linear-gradient(var(--road) 0 0) 0 100% / 100% 20px no-repeat, var(--sun) }
+body:not(:has(> header))::before { content: ""; height: 60px }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 30px }
+header > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); font-size: 24px; font-weight: 800; text-decoration: none }
+header nav ul { display: flex; flex-wrap: wrap; gap: 4px }
+header nav ul a { position: relative; display: block; padding: 20px 14px 36px; color: var(--ink); font-weight: 600; text-decoration: none }
+header nav ul a:hover { text-decoration: underline; text-underline-offset: 6px }
+/* الصفحة المفتوحة: عجلة واقفة على الطريق تحت اسمها */
+header nav ul a[aria-current] { font-weight: 800 }
+header nav ul a[aria-current]::after { content: ""; position: absolute; inset: auto calc(50% - 20px) -9px; width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 4px), repeating-conic-gradient(var(--ink) 0 6deg, #fff 6deg 60deg) }
+
+/* البحث: في الهيدر، أو لوحده في صفحة المدونة */
+search form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0 }
+search label { flex-basis: 100%; font-size: 15px; font-weight: 700; line-height: 1.4 }
+search input { flex: 1; min-width: 0; width: 180px; height: 42px; padding: 0 12px; border: 2px solid var(--ink); border-inline-end: 0; border-radius: 0 8px 8px 0; background: #fff; color: inherit; font: inherit }
+search button { height: 42px; padding: 0 18px; border: 0; border-radius: 8px 0 0 8px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+search button:hover { background: var(--blue) }
+header search { margin-inline-start: auto }
+main > search { max-width: 460px; margin-top: 18px }
+
+/* الورقة البيضا اللي فيها الكلام */
+main { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 40px 64px; background: #fff }
+main p, main li { max-width: 66ch; text-wrap: pretty }
+main > h1 { margin-top: 44px }
+h1 + p { margin-top: 8px; color: var(--soft); font-size: 20px }
+main > img:first-child, article > img:first-child { width: calc(100% + 80px); max-width: none; margin-inline: -40px }
+
+/* hgroup: رقم المتسابق اللي بيتعلّق على الضهر، بخرمين فوق */
+hgroup { justify-self: start; position: relative; margin-top: 40px; padding: 30px 34px 20px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+hgroup h1 + p { margin: 0 }
+img + hgroup { margin-top: -64px }
+hgroup + p { margin-top: 24px; font-size: 20px }
+
+/* العناوين: علامة المنعطف اللي على الطريق */
+h2 { display: flex; align-items: center; gap: 14px; margin-top: 46px; font-size: 28px; line-height: 1.4 }
+h2::before { content: ""; flex: none; width: 42px; height: 28px; border-radius: 4px; background: linear-gradient(-45deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 100% / 20px 14px, linear-gradient(225deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 0 / 20px 14px, var(--ink); background-repeat: repeat-x; transform: scaleX(-1) }
+h3 { margin-top: 24px; font-size: 21px; line-height: 1.5 }
+h2 + p, h2 + figure + p { margin-top: 12px }
+p + p, ul + p, ol + p, dl + p { margin-top: 14px }
+a[href="#top"] { font-weight: 700 }
+
+/* لينك لوحده في سطر من قايمة = يفطة طريق. الرسمة اللي عليها من نوع اللينك نفسه */
+main > ul, article + nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px }
+main > ul > li > a, article + nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 14px 20px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); margin: 3px; background: var(--blue); color: #fff; font-weight: 700; line-height: 1.5; text-decoration: none }
+main > ul > li > a::after, article + nav a::after { content: ""; flex: none; width: 26px; height: 26px; background: url("../images/icons/go.svg") center / contain no-repeat }
+main > ul > li > a:hover, article + nav a:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[href^="mailto:"]::after { background-image: url("../images/icons/mail.svg") }
+main > ul > li > a[href^="tel:"]::after { background-image: url("../images/icons/phone.svg") }
+main > ul > li > a[download]::after { background-image: url("../images/icons/download.svg") }
+/* اللي بيطلّعك برّه الموقع يفطته بيضا */
+main > ul > li > a[rel~="external"] { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[rel~="external"]::after { background-image: url("../images/icons/out.svg") }
+main > ul > li > a[rel~="external"]:hover { background: var(--sun); border-color: var(--sun) }
+article + nav a[rel="prev"] { flex-direction: row-reverse; justify-content: flex-end }
+article + nav a[rel="prev"]::after { transform: scaleX(-1) }
+
+/* كارت المقال: لينك حوالين رسمة وعنوان وفقرة */
+main > ul > li > a:has(h3) { display: block; height: 100%; margin: 0; padding: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-bottom: 8px solid var(--sun); box-shadow: none; background: #fff; color: inherit; font-weight: 400 }
+main > ul > li > a:has(h3)::after { display: none }
+main > ul > li > a:has(h3):hover { background: #fff; border-color: var(--ink); box-shadow: none }
+a h3, a h3 + p { margin: 14px 20px 0 }
+a h3 + p { margin-top: 4px; color: var(--soft) }
+a:hover h3 { text-decoration: underline; text-underline-offset: 6px }
+
+/* قايمة مرقّمة = مراحل: كل رقم على يفطة صفرا */
+main > ol, article ol { counter-reset: n; margin-top: 16px }
+main > ol > li, article ol > li { counter-increment: n; position: relative; max-width: none; min-height: 60px; padding: 12px 62px 12px 0; border-top: 1px solid var(--line) }
+main > ol > li::before, article ol > li::before { content: counter(n, arabic-indic); position: absolute; inset: 11px 0 auto auto; width: 42px; height: 38px; border-radius: 6px; background: var(--sun); font-weight: 800; line-height: 38px; text-align: center }
+article ul { margin-top: 12px }
+article ul li { position: relative; padding: 5px 26px 5px 0 }
+article ul li::before { content: ""; position: absolute; inset: 17px 2px auto auto; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun) }
+time { white-space: nowrap }
+
+/* dl = عداد العجلة: شاشة غامقة وأرقام صفرا */
+dl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 14px; background: var(--ink); color: #fff; overflow: hidden }
+dl div { flex: 1 1 130px; padding: 10px 16px; background: var(--road) }
+dt { font-size: 15px; line-height: 1.5 }
+dd { color: var(--sun); font-size: 21px; font-weight: 800; line-height: 1.5 }
+
+/* رسمة جنب الكلام */
+figure img { width: 100%; border-radius: 12px }
+figcaption { margin-top: 6px; color: var(--soft); font-size: 15px; line-height: 1.6 }
+
+/* الفهرس: خط الرحلة ومحطاته */
+nav:has(ol ol) > ol > li { position: relative; padding: 0 32px 10px 0 }
+nav:has(ol ol) > ol > li::before { content: ""; position: absolute; inset: 8px 0 auto auto; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sun) }
+header nav:has(ol ol) > ol > li::before { background: #fff }
+nav:has(ol ol) > ol > li:not(:last-child)::after { content: ""; position: absolute; inset: 34px 10px -6px auto; border-inline-start: 4px dotted var(--ink) }
+nav:has(ol ol) a { display: inline-block; padding: 2px 4px; color: var(--ink); font-weight: 700 }
+nav:has(ol ol) ol ol a { font-weight: 400 }
+
+/* مسار الصفحة: أسهم على الطريق، وانت في آخر واحد */
+body > nav { width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px 40px; background: #fff }
+body > nav ol { display: flex; flex-wrap: wrap; gap: 6px 0 }
+body > nav a { display: block; padding: 5px 20px 5px 30px; background: var(--fog); clip-path: polygon(0 50%, 16px 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 16px 100%); color: var(--ink); font-size: 16px; font-weight: 600 }
+body > nav li + li a { padding-inline-start: 28px }
+body > nav li:first-child a { clip-path: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%) }
+body > nav a[aria-current] { background: var(--sun); text-decoration: none }
+
+/* المقال */
+article h1 { margin-top: 30px }
+article > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 36px; padding-top: 14px; border-top: 4px solid var(--ink) }
+article > footer p { margin: 0 }
+a[rel="tag"] { padding: 2px 14px; border-radius: 20px; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none }
+a[rel="tag"]:hover { text-decoration: underline }
+
+/* الفوتر */
+body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; padding: 24px max(20px, calc(50% - 540px)); background: var(--ink); color: #fff }
+body > footer ul { display: flex; flex-wrap: wrap; gap: 4px 22px }
+body > footer a { color: var(--sun) }
+
+/* الهيدر اللي فيه العنوان نفسه (صفحة الدليل لوحدها): الرقم على ناحية والفهرس على التانية */
+body > header:has(> hgroup) { display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 0 48px; padding-bottom: 52px }
+header:has(> hgroup) > img { grid-column: 1 / -1; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); max-height: 380px; object-fit: cover }
+header:has(> hgroup) > nav { padding-top: 26px }
+
+@media (min-width: 900px) {
+  /* رسمة جنب القسم: بتقف في العمود التاني قدام أول أربع سطور منه */
+  main:has(> figure) { grid-template-columns: minmax(0, 1fr) 270px; column-gap: 36px }
+  main:has(> figure) > * { grid-column: 1 / -1 }
+  main:has(> figure) > :is(h2, h3, p, ol, dl) { grid-column: 1 }
+  main > figure { grid-column: 2 !important; grid-row: span 4; margin-top: 54px }
+  /* وفي الدليل جوه الموقع الفهرس بيمشي معاك وانت نازل */
+  main:has(> nav > ol) { grid-template-columns: 210px minmax(0, 1fr) 250px }
+  main:has(> nav > ol) > :is(h2, h3, p, ol, dl) { grid-column: 2 }
+  main:has(> nav > ol) > figure { grid-column: 3 !important }
+  main > nav:has(> ol) { grid-column: 1 !important; grid-row: 3 / span 40; align-self: start; position: sticky; top: 24px; margin-top: 54px }
+}
+@media (max-width: 899px) {
+  body > header { padding-bottom: 32px }
+  header nav ul { gap: 0 }
+  header nav ul a { padding: 6px 9px; font-size: 17px }
+  header nav ul a[aria-current] { border-radius: 8px; background: var(--ink); color: var(--sun) }
+  header nav ul a[aria-current]::after { display: none }
+  header search { flex-basis: 100%; margin-top: 12px }
+  header nav { margin-inline: -8px }
+  body > header:has(> hgroup) { grid-template-columns: minmax(0, 1fr) }
+  main { padding: 0 20px 48px }
+  main > img:first-child, article > img:first-child { width: calc(100% + 40px); margin-inline: -20px; height: 190px; object-fit: cover }
+  header:has(> hgroup) > img { height: 190px }
+  img + hgroup { margin-top: -40px }
+  hgroup { padding: 28px 22px 18px }
+  main > figure, main > nav { margin-top: 22px }
+  body > nav { padding: 14px 20px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+~~~
+
+~~~svg images/brake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#dfe5ea"/><path d="M96 250V120q0-84 84-84t84 84v130" fill="none" stroke="#1d2430" stroke-width="42"/><path d="M126 250V122q0-54 54-54t54 54v128" fill="none" stroke="#c4ccd6" stroke-width="16"/>
+  <g fill="#c2321f"><rect x="128" y="140" width="22" height="56" rx="4"/><rect x="210" y="140" width="22" height="56" rx="4"/></g><path d="M128 154h22M128 168h22M128 182h22M210 154h22M210 168h22M210 182h22" stroke="#7d1d10" stroke-width="3"/>
+  <g fill="none" stroke="#0f4fa8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M148 168h18l6-88M212 168h-18l-6-88"/></g><path d="M180 78V0" stroke="#1d2430" stroke-width="5"/><circle cx="180" cy="82" r="13" fill="#ffc928" stroke="#1d2430" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/chain.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#dfe5ea"/>
+  <g fill="none" stroke="#1d2430"><circle cx="66" cy="140" r="44" stroke-width="10"/><circle cx="66" cy="140" r="12" stroke-width="6"/></g><path d="M112 140L124 140M106 163L116 169M89 180L95 190M66 186L66 198M43 180L37 190M26 163L16 169M20 140L8 140M26 117L16 111M43 100L37 90M66 94L66 82M89 100L95 90M106 117L116 111" stroke="#1d2430" stroke-width="9"/>
+  <g transform="translate(66 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(124 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#8a94a3"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(182 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(240 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#8a94a3"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(298 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g>
+  <g transform="rotate(24 240 30)"><rect x="226" y="-34" width="38" height="58" rx="7" fill="#ffc928"/><path d="M236 24h18l-6 18h-6z" fill="#1d2430"/></g><path d="M222 54q-8 12 0 17q9-4 0-17z" fill="#b67a12"/>
+  <path d="M170 176q60-20 150 0l10 50q-90 18-170 0z" fill="#fff"/><path d="M190 186q50-10 116 2M184 204q60-8 130 2" fill="none" stroke="#c4ccd6" stroke-width="5" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/lake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#bfe0f0"/>
+  <circle cx="965" cy="86" r="44" fill="#ffc928"/>
+  <g fill="#fff"><path d="M150 96q4-26 32-24q12-24 38-14q20-10 30 12q24 0 22 26z"/><path d="M640 62q4-18 24-18q10-16 28-8q16-6 22 10q18 0 16 16z" opacity=".8"/></g>
+  <path d="M0 214L150 120L270 188L420 96L590 200L720 140L860 206L1010 124L1200 214V260H0z" fill="#7ea9a4"/><path d="M420 96l-42 26 24 8 14-6 22 14 28-10z" fill="#e9f3f3"/>
+  <path d="M0 224q180-26 380-8t420-2 400 4v120H0z" fill="#5b8f73"/>
+  <path d="M120 262q240-34 520-20t440 16q-40 34-300 36t-660-32z" fill="#3f8fbf"/><path d="M300 262h120M520 274h170M760 260h90M430 282h60" stroke="#a9d6ec" stroke-width="4" stroke-linecap="round"/>
+  <g><path d="M986 262h58l-10 14h-38z" fill="#c2321f"/><path d="M1014 258v-42l24 38z" fill="#fff"/></g>
+  <path d="M60 196v39" stroke="#5a4632" stroke-width="7"/><circle cx="60" cy="196" r="26" fill="#3c7355"/><path d="M104 208v30" stroke="#5a4632" stroke-width="5"/><circle cx="104" cy="208" r="20" fill="#3c7355"/><path d="M1130 196v42" stroke="#5a4632" stroke-width="7"/><circle cx="1130" cy="196" r="28" fill="#3c7355"/><path d="M1086 210v30" stroke="#5a4632" stroke-width="5"/><circle cx="1086" cy="210" r="20" fill="#3c7355"/><path d="M1172 212v33" stroke="#5a4632" stroke-width="6"/><circle cx="1172" cy="212" r="22" fill="#3c7355"/><path d="M212 214v21" stroke="#5a4632" stroke-width="4"/><circle cx="212" cy="214" r="14" fill="#3c7355"/><path d="M880 208v21" stroke="#5a4632" stroke-width="4"/><circle cx="880" cy="208" r="14" fill="#3c7355"/>
+  <path d="M0 304q300-22 600-12t600 4V400H0z" fill="#86b06a"/>
+  <path d="M0 330Q300 306 600 318T1200 322V392Q900 380 600 388T0 396z" fill="#343b47"/><path d="M0 362Q300 344 600 352T1200 356" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="44 36"/>
+  <g transform="translate(400 336) scale(-0.86 0.86)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#0f4fa8" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#0f4fa8" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#c98b5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#c98b5f"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#c2321f"/></g><g transform="translate(650 334) scale(-0.8 0.8)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#c2321f" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#c2321f" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#fff"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#8d5a3b"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#0f4fa8"/></g><g transform="translate(890 336) scale(-0.76 0.76)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#1d2430" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#1d2430" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#e0ad85" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#e0ad85"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#1d2430"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="46" fill="#1d2430"/><circle cx="48" cy="48" r="33" fill="none" stroke="#ffc928" stroke-width="7"/>
+  <path d="M48 18v60M18 48h60M27 27l42 42M69 27L27 69" stroke="#ffc928" stroke-width="2.5"/><circle cx="48" cy="48" r="9" fill="#ffc928"/><circle cx="48" cy="48" r="3.5" fill="#1d2430"/>
+</svg>
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" width="480" height="330">
+  <rect width="480" height="330" fill="#e6ead9"/><path d="M286 0h194v150q-90 34-150-20T286 0z" fill="#8fc7e2"/><path d="M340 40h60M372 74h70M350 104h40" stroke="#c9e6f3" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#cfd6bd"><rect x="24" y="24" width="96" height="66" rx="4"/><rect x="156" y="24" width="80" height="66" rx="4"/><rect x="24" y="146" width="96" height="60" rx="4"/><rect x="24" y="246" width="96" height="60" rx="4"/><rect x="320" y="246" width="130" height="60" rx="4"/></g>
+  <g fill="none" stroke="#fff" stroke-width="24"><path d="M0 118h270q80 60 210 60M138 0v330M0 226h480M284 330V130"/></g>
+  <path d="M138 330V226H284V178" fill="none" stroke="#0f4fa8" stroke-width="7" stroke-dasharray="14 9"/>
+  <g fill="#5b8f73"><circle cx="180" cy="160" r="13"/><circle cx="206" cy="186" r="13"/><circle cx="176" cy="190" r="13"/><circle cx="330" cy="210" r="13"/><circle cx="420" cy="206" r="13"/></g>
+  <path d="M284 178l-30-50a35 35 0 1 1 60 0z" fill="#c2321f"/><circle cx="284" cy="110" r="21" fill="#fff"/><circle cx="284" cy="110" r="13" fill="none" stroke="#1d2430" stroke-width="4"/><path d="M284 97v26M271 110h26" stroke="#1d2430" stroke-width="2"/>
+  <circle cx="138" cy="306" r="12" fill="#ffc928" stroke="#1d2430" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/tire.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#ffe28a"/><path d="M0 206h360v44H0z" fill="#343b47"/><path d="M0 230h360" stroke="#fff" stroke-width="4" stroke-dasharray="30 22"/>
+  <g fill="none"><circle cx="126" cy="116" r="78" stroke="#1d2430" stroke-width="22"/><circle cx="126" cy="116" r="60" stroke="#c4ccd6" stroke-width="7"/><path d="M126 58v116M68 116h116M85 75l82 82M167 75l-82 82" stroke="#1d2430" stroke-width="2.5"/></g><circle cx="126" cy="116" r="11" fill="#1d2430"/>
+  <path d="M180 146q50 30 70-20" fill="none" stroke="#1d2430" stroke-width="7"/>
+  <circle cx="276" cy="92" r="50" fill="#fff" stroke="#1d2430" stroke-width="8"/><path d="M242 108a37 37 0 0 1 14-46" stroke="#c2321f" stroke-width="8" fill="none"/><path d="M262 58a37 37 0 0 1 48 48" stroke="#3c7355" stroke-width="8" fill="none"/><path d="M276 92l18-20" stroke="#1d2430" stroke-width="6" stroke-linecap="round"/><circle cx="276" cy="92" r="7" fill="#1d2430"/>
+</svg>
+~~~
+
+~~~svg images/workshop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#dfe5ea"/><path d="M0 330h1200v70H0z" fill="#8a94a3"/><path d="M0 330h1200v7H0z" fill="#6f7989"/>
+  <rect x="70" y="40" width="330" height="200" rx="8" fill="#e9cf9f"/><g fill="#c9ab74"><circle cx="94" cy="64" r="3"/><circle cx="125" cy="64" r="3"/><circle cx="156" cy="64" r="3"/><circle cx="187" cy="64" r="3"/><circle cx="218" cy="64" r="3"/><circle cx="249" cy="64" r="3"/><circle cx="280" cy="64" r="3"/><circle cx="311" cy="64" r="3"/><circle cx="342" cy="64" r="3"/><circle cx="373" cy="64" r="3"/><circle cx="94" cy="114" r="3"/><circle cx="125" cy="114" r="3"/><circle cx="156" cy="114" r="3"/><circle cx="187" cy="114" r="3"/><circle cx="218" cy="114" r="3"/><circle cx="249" cy="114" r="3"/><circle cx="280" cy="114" r="3"/><circle cx="311" cy="114" r="3"/><circle cx="342" cy="114" r="3"/><circle cx="373" cy="114" r="3"/><circle cx="94" cy="164" r="3"/><circle cx="125" cy="164" r="3"/><circle cx="156" cy="164" r="3"/><circle cx="187" cy="164" r="3"/><circle cx="218" cy="164" r="3"/><circle cx="249" cy="164" r="3"/><circle cx="280" cy="164" r="3"/><circle cx="311" cy="164" r="3"/><circle cx="342" cy="164" r="3"/><circle cx="373" cy="164" r="3"/><circle cx="94" cy="214" r="3"/><circle cx="125" cy="214" r="3"/><circle cx="156" cy="214" r="3"/><circle cx="187" cy="214" r="3"/><circle cx="218" cy="214" r="3"/><circle cx="249" cy="214" r="3"/><circle cx="280" cy="214" r="3"/><circle cx="311" cy="214" r="3"/><circle cx="342" cy="214" r="3"/><circle cx="373" cy="214" r="3"/></g>
+  <g fill="none" stroke-linecap="round"><path d="M120 86v96" stroke="#c2321f" stroke-width="13"/><path d="M120 86a14 14 0 1 1 .1 0z" stroke="#1d2430" stroke-width="7"/><path d="M182 76v116M182 76h26" stroke="#1d2430" stroke-width="8"/><path d="M246 78v52" stroke="#ffc928" stroke-width="17"/><path d="M246 138v52" stroke="#1d2430" stroke-width="6"/><circle cx="330" cy="130" r="40" stroke="#1d2430" stroke-width="9"/><path d="M330 92v76M292 130h76" stroke="#1d2430" stroke-width="2"/></g>
+  <rect x="800" y="60" width="330" height="12" fill="#8a5a34"/><rect x="800" y="166" width="330" height="12" fill="#8a5a34"/>
+  <g><rect x="826" y="18" width="34" height="42" rx="4" fill="#0f4fa8"/><path d="M836 18v-10h14v10z" fill="#1d2430"/><rect x="872" y="26" width="30" height="34" rx="4" fill="#c2321f"/><rect x="920" y="14" width="66" height="46" rx="4" fill="#fff"/><path d="M930 28h46M930 40h30" stroke="#8a94a3" stroke-width="5"/><path d="M1012 60v-26q0-20 32-20t34 20v26z" fill="#ffc928"/><path d="M1024 60V38M1044 60V34M1064 60V38" stroke="#1d2430" stroke-width="5"/><rect x="830" y="122" width="80" height="44" rx="4" fill="#c9ab74"/><path d="M830 138h80" stroke="#a98850" stroke-width="4"/><path d="M930 166v-34h22v34zM962 166v-50h22v50z" fill="#5b8f73"/><circle cx="1060" cy="140" r="26" fill="none" stroke="#1d2430" stroke-width="9"/></g>
+  <g><path d="M600 336V120" stroke="#1d2430" stroke-width="12"/><path d="M530 344l70-26 70 26" stroke="#1d2430" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 148h50" stroke="#c2321f" stroke-width="14" stroke-linecap="round"/></g>
+  <g transform="translate(748 262) scale(-1.36 1.36)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#ffc928" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#ffc928" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/></g>
+  <g><path d="M250 344v-96h26v96z" fill="#0f4fa8"/><path d="M263 248v-40M236 206h54" stroke="#1d2430" stroke-width="8" stroke-linecap="round"/><path d="M276 330q70 10 90-30t84 6" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M236 344h54" stroke="#1d2430" stroke-width="10" stroke-linecap="round"/></g>
+  <g><path d="M980 344l-10-70h96l-10 70z" fill="#c2321f"/><path d="M972 274q46-60 92 0" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M984 274q34-22 68 0z" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/icons/download.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M6 10l6 6 6-6M4 21h16"/>
+</svg>
+~~~
+
+~~~svg images/icons/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10 5l-7 7 7 7"/>
+</svg>
+~~~
+
+~~~svg images/icons/mail.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/>
+</svg>
+~~~
+
+~~~svg images/icons/out.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#1d2430" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 5H4v15h15v-6M20 4l-9 9M14 3h7v7"/>
+</svg>
+~~~
+
+~~~svg images/icons/phone.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>
+</svg>
+~~~`, sol: R`~~~text شكل الفولدر
 club-pages/
+├── css/
+│   └── site.css
+├── images/
+│   ├── icons/   (٥ رسومات صغيرة)
+│   └── …        (٧ رسومات)
 ├── contact.html
 ├── guide.html
 ├── index.html
 └── rules.html
 ~~~
 
-~~~html index.html
+~~~live 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
-  <a href="index.html">نادي العجلة</a>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="index.html" aria-current="page">الرئيسية</a></li>
@@ -255,10 +1113,12 @@ club-pages/
   </nav>
 </header>
 <main id="main">
+  <img src="images/lake.svg" alt="تلاتة من النادي سايقين على طريق البحيرة" width="1200" height="400">
   <hgroup>
     <h1>نادي العجلة</h1>
     <p>رحلة كل جمعة، ومكان لكل المستويات</p>
   </hgroup>
+  <p>بنطلع مع بعض من سنة ٢٠٢١. معاك عجلة وخوذة؟ يبقى مكانك محجوز، ومحدش بيتساب ورا.</p>
   <h2 id="start">ابدأ من هنا</h2>
   <ul>
     <li><a href="guide.html">اقرا دليل العناية بالعجلة</a></li>
@@ -267,9 +1127,9 @@ club-pages/
   </ul>
   <h2 id="rides">رحلات الشهر</h2>
   <ol>
-    <li>الجمعة ٦ مارس: حوالين البحيرة، ٢٤ كيلو.</li>
-    <li>الجمعة ١٣ مارس: الكورنيش بالليل، ١٥ كيلو.</li>
-    <li>الجمعة ٢٠ مارس: طريق المزارع، ٤٠ كيلو.</li>
+    <li>الجمعة ٦ مارس: <strong>حوالين البحيرة</strong>، ٢٤ كيلو.</li>
+    <li>الجمعة ١٣ مارس: <strong>الكورنيش بالليل</strong>، ١٥ كيلو.</li>
+    <li>الجمعة ٢٠ مارس: <strong>طريق المزارع</strong>، ٤٠ كيلو.</li>
   </ol>
 </main>
 <footer>
@@ -279,18 +1139,19 @@ club-pages/
 </html>
 ~~~
 
-~~~html guide.html
+~~~live 900 1000 guide.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دليل العناية بالعجلة | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
-  <a href="index.html">نادي العجلة</a>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="index.html">الرئيسية</a></li>
@@ -300,6 +1161,7 @@ club-pages/
   </nav>
 </header>
 <main id="main">
+  <img src="images/workshop.svg" alt="ورشة النادي: عجلة صفرا على الحامل، ومنفاخ، والعِدة متعلّقة على الحيطة" width="1200" height="400">
   <hgroup>
     <h1>دليل العناية بالعجلة</h1>
     <p>كل اللي عجلتك محتاجاه في ٢٠ دقيقة كل أسبوع</p>
@@ -321,17 +1183,49 @@ club-pages/
     </ol>
   </nav>
   <h2 id="clean">التنضيف</h2>
-  <p>العجلة النضيفة بتعيش أكتر، والتراب أول عدو للجنزير.</p>
+  <figure>
+    <img src="images/chain.svg" alt="نقطة زيت نازلة على حلقة من الجنزير، وتحتها فوطة" width="360" height="250">
+    <figcaption>نقطة واحدة على كل حلقة تكفّي</figcaption>
+  </figure>
+  <p>العجلة النضيفة بتعيش أكتر، والتراب أول عدو للجنزير. نضّفها مرة كل أسبوع، ومرة زيادة بعد أي رحلة في مطرة.</p>
   <h3 id="clean-frame">الجسم</h3>
-  <p>امسحه بفوطة مبلولة وصابون خفيف، ومتستخدمش خرطوم ضغطه عالي.</p>
+  <p>امسحه بفوطة مبلولة وصابون خفيف، من فوق لتحت، ومتستخدمش خرطوم ضغطه عالي: المية بتدخل في الرولمان. ونشّفها قبل ما تركنها.</p>
   <h3 id="clean-chain">الجنزير</h3>
-  <p>امسحه بفوطة ناشفة، وحط نقطة زيت على كل حلقة، وامسح الزيادة.</p>
+  <ol>
+    <li>لف البدّال لورا والفوطة الناشفة ماسكة الجنزير.</li>
+    <li>حط نقطة زيت جنازير على كل حلقة. زيت الأكل بيلزّق ويلمّ تراب.</li>
+    <li>لف البدّال عشر لفات، وسيبه خمس دقايق.</li>
+    <li>امسح الزيادة اللي من برّه.</li>
+  </ol>
   <h2 id="air">الهوا والكاوتش</h2>
+  <figure>
+    <img src="images/tire.svg" alt="كاوتش متوصّل بعداد الضغط" width="360" height="250">
+    <figcaption>العداد أدق من صباعك</figcaption>
+  </figure>
   <p>اضغط على الكاوتش بصباعك قبل كل مشوار: لو بيغطس، انفخه.</p>
+  <p>الرقم المظبوط مكتوب على جنب الكاوتش نفسه. ودي أرقام تبدأ بيها، بوحدة PSI:</p>
+  <dl>
+    <div>
+      <dt>عجلة سباق</dt>
+      <dd>٨٠ لـ ١٠٠</dd>
+    </div>
+    <div>
+      <dt>عجلة شارع</dt>
+      <dd>٥٠ لـ ٧٠</dd>
+    </div>
+    <div>
+      <dt>عجلة جبل</dt>
+      <dd>٢٥ لـ ٣٥</dd>
+    </div>
+  </dl>
   <h2 id="brakes">الفرامل</h2>
-  <p>اقفش الفرامل وزق العجلة: لو اتحركت، الفرامل محتاجة تتشد.</p>
+  <figure>
+    <img src="images/brake.svg" alt="تيل الفرامل الأحمر على جنبين العجلة" width="360" height="250">
+    <figcaption>التيل بيقفش على الجنط، مش على الكاوتش</figcaption>
+  </figure>
+  <p>اقفش الفرامل وزق العجلة: لو اتحركت، الفرامل محتاجة تتشد. ومتطلعش بيها الشارع قبل ما تتصلّح.</p>
   <h3 id="brakes-pads">تيل الفرامل</h3>
-  <p>لو الخطوط اللي على التيل اختفت، غيّره.</p>
+  <p>لو الخطوط اللي على التيل اختفت، غيّره. وغيّر الناحيتين مع بعض عشان الفرملة تفضل متساوية.</p>
   <p><a href="#top">ارجع لأول الصفحة</a></p>
 </main>
 <footer>
@@ -341,6 +1235,52 @@ club-pages/
 </html>
 ~~~
 
+**ترتيب البناء:**
+
+1. انسخ [[index.html]] بتاعة المشروع الأول باسم [[guide.html]]، و [[index.html]] بتاعة التاني باسم [[contact.html]]، و [[rules.html]] زي ما هي.
+2. اكتب الـ [[<header>]] مرة واحدة والصقه في الأربع صفحات، وغيّر مكان [[aria-current="page"]] بس.
+3. في [[guide.html]]: الصورة والعنوان والفهرس اتنقلوا من الـ [[<header>]] القديم لأول [[<main>]]، لأن الـ [[<header>]] بقى بتاع الموقع كله.
+4. اكتب الرئيسية.
+5. في [[rules.html]] غيّر لينك الرجوع من [[index.html]] لـ [[contact.html]]: صفحة التواصل اسمها اتغيّر.
+
+**الخطوة ٥ هي درس المشروع:** لما تغيّر اسم ملف أو مكانه، كل لينك بيشاور عليه لازم يتغيّر، ومفيش حاجة هتنبّهك. دوّر في VS Code بـ [[Ctrl+Shift+F]] على الاسم القديم. وسطر التصميم والصور متغيّروش: الصفحات غيّرت أساميها بس، ومكانها جنب [[css]] و [[images]] زي ما هو.
+
+**ليه [[aria-current="page"]]:** قارئ الشاشة بيقول «الصفحة الحالية» على اللينك ده، والتصميم بيمسك نفس الـ attribute ويرسم تحته العجلة. حاجة واحدة كتبتها ونفعت الاتنين. واللينك بيفضل لينك (مبنشيلش الـ [[href]]).
+
+**اللوجو [[alt=""]] فاضي:** اسم النادي مكتوب جنبه جوه نفس اللينك، فلو كتبت وصف هيتقري الاسم مرتين.
+
+**ليه مفيش [[/]] في أول المسارات:** [[/guide.html]] معناها «من جذر الموقع». لما تفتح الملف بدبل كليك الجذر بيبقى القرص نفسه ([[file:///C:/guide.html]])، ولما الموقع يترفع جوه فولدر الجذر بيبقى فوق فولدرك. [[guide.html]] من غير [[/]] بتتحسب من مكان الصفحة، فبتشتغل في كل الحالات. ونفس الكلام على [[css/site.css]] و [[images/logo.svg]].
+
+**الغلطة الشائعة:** تنسخ الـ [[<header>]] وتسيب [[aria-current]] على «الرئيسية» في كل الصفحات. هنا هتشوفها على طول: العجلة واقفة في المكان الغلط.
+
+~~~text الناتج
+index.html
+  العناوين: h1 h2 h2   (h1 = 1، من غير نطّ)
+  اللينكات: 8 = 7 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
+  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
+guide.html
+  العناوين: h1 h2 h3 h3 h2 h2 h3   (h1 = 1، من غير نطّ)
+  اللينكات: 12 = 4 لصفحات تانية + 8 جوه الصفحة + 0 خارجي + 0 mailto و tel
+  landmarks: banner ، navigation "الرئيسية" ، main ، navigation "في الصفحة دي" ، contentinfo
+contact.html
+  العناوين: h1 h2 h2 h2 h2   (h1 = 1، من غير نطّ)
+  اللينكات: 11 = 6 لصفحات تانية + 1 جوه الصفحة + 2 خارجي + 2 mailto و tel
+  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
+rules.html
+  العناوين: h1 h2 h2 h2   (h1 = 1، من غير نطّ)
+  اللينكات: 6 = 5 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
+  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
+
+لينكات لصفحات تانية في الموقع: 22
+  اتفتحت من http://127.0.0.1:8125 : 22 من 22
+  اتفتحت من file:/// : 22 من 22
+  بعد نقل الفولدر كله لمكان تاني (file:///) : 22 من 22
+  مسارات بتبدأ بـ / : 0
+لينك بيشاور على id مش موجود: 0      id متكرر: 0      صفحات فيها scroll أفقي على 360: 0
+~~~
+
+## للرجوع: الصفحتين التانيين كاملين
+
 ~~~html contact.html
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -348,11 +1288,12 @@ club-pages/
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تواصل | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
-  <a href="index.html">نادي العجلة</a>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="index.html">الرئيسية</a></li>
@@ -367,7 +1308,7 @@ club-pages/
   <h2 id="call">كلّمنا</h2>
   <ul>
     <li><a href="mailto:info@example.test?subject=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%AC%D8%AF%D9%8A%D8%AF">ابعت إيميل اشتراك لـ info@example.test</a></li>
-    <li><a href="tel:+201000000000">اتصل على <bdi dir="ltr">+20 100 000 0000</bdi></a></li>
+    <li><a href="tel:+200000000000">اتصل على <bdi dir="ltr">+20 000 000 0000</bdi></a></li>
   </ul>
   <h2 id="follow">تابعنا</h2>
   <ul>
@@ -377,8 +1318,24 @@ club-pages/
   <h2 id="files">ملفات</h2>
   <ul>
     <li><a href="rules.html">اقرا قواعد النادي</a></li>
-    <li><a href="rules.html" download="club-rules.html">حمّل قواعد النادي (HTML، أقل من ١ كيلوبايت)</a></li>
+    <li><a href="rules.html" download="club-rules.html">حمّل قواعد النادي (HTML، أقل من ٢ كيلوبايت)</a></li>
   </ul>
+  <h2 id="where">مكاننا</h2>
+  <figure>
+    <img src="images/map.svg" alt="خريطة: من شارع الساقية يمين، وبعدين أول شمال، والنادي على البحيرة" width="480" height="330">
+  </figure>
+  <p>النادي على أول طريق البحيرة. من شارع الساقية خد أول يمين، وبعدين أول شمال.</p>
+  <p>بنتجمّع قدام البوابة، والرحلة بتتحرك في ميعادها.</p>
+  <dl>
+    <div>
+      <dt>التجمّع</dt>
+      <dd>الجمعة ٦:٣٠ الصبح</dd>
+    </div>
+    <div>
+      <dt>المكتب</dt>
+      <dd>كل يوم ٩ لـ ٦</dd>
+    </div>
+  </dl>
 </main>
 <footer>
   <p>نادي العجلة: رحلة كل جمعة.</p>
@@ -394,11 +1351,12 @@ club-pages/
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قواعد النادي | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
-  <a href="index.html">نادي العجلة</a>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="index.html">الرئيسية</a></li>
@@ -409,14 +1367,16 @@ club-pages/
 </header>
 <main id="main">
   <h1>قواعد نادي العجلة</h1>
+  <p>تلات أقسام قصيّرة. اقراهم قبل أول رحلة.</p>
   <h2 id="terms">شروط الاشتراك</h2>
   <ol>
     <li>الخوذة إجبارية في كل الرحلات.</li>
     <li>الاشتراك شهري، وبيتجدد أول كل شهر.</li>
     <li>الرحلة بتتحرك في ميعادها ومبتستناش حد.</li>
+    <li>اللي تحت ١٦ سنة بييجي معاه حد كبير.</li>
   </ol>
   <h2 id="privacy">بياناتك عندنا</h2>
-  <p>بنحتفظ باسمك ورقم موبايلك بس، ومبنديهمش لحد.</p>
+  <p>بنحتفظ باسمك ورقم موبايلك بس، ومبنديهمش لحد. ولو سبت النادي بنمسحهم في نفس الأسبوع.</p>
   <h2 id="license">حقوق المحتوى</h2>
   <p>مقالات الموقع تقدر تنقلها بشرط تذكر اسم النادي.</p>
   <p><a href="contact.html">ارجع لصفحة التواصل</a></p>
@@ -426,98 +1386,287 @@ club-pages/
 </footer>
 </body>
 </html>
-~~~
-
-~~~view 480 index.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="#">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="#" aria-current="page">الرئيسية</a></li>
-      <li><a href="#">دليل العناية</a></li>
-      <li><a href="#">تواصل</a></li>
-    </ul>
-  </nav>
-</header>
-<main id="main">
-  <hgroup>
-    <h1>نادي العجلة</h1>
-    <p>رحلة كل جمعة، ومكان لكل المستويات</p>
-  </hgroup>
-  <h2 id="start">ابدأ من هنا</h2>
-  <ul>
-    <li><a href="#">اقرا دليل العناية بالعجلة</a></li>
-    <li><a href="#">اتعلّم تنضيف الجنزير</a></li>
-    <li><a href="#">اشترك في النادي بالتليفون أو الإيميل</a></li>
-  </ul>
-  <h2 id="rides">رحلات الشهر</h2>
-  <ol>
-    <li>الجمعة ٦ مارس: حوالين البحيرة، ٢٤ كيلو.</li>
-    <li>الجمعة ١٣ مارس: الكورنيش بالليل، ١٥ كيلو.</li>
-    <li>الجمعة ٢٠ مارس: طريق المزارع، ٤٠ كيلو.</li>
-  </ol>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-</footer>
-</body>
-</html>
-~~~
-
-> في المعاينة اللينكات اللي بتروح لصفحة تانية متعطّلة (صندوق معزول فيه صفحة واحدة). في ملفاتك الحقيقية كل لينك بيفتح صفحته.
-
-**ترتيب البناء:**
-
-1. انسخ [[index.html]] بتاعة المشروع الأول باسم [[guide.html]]، و [[index.html]] بتاعة التاني باسم [[contact.html]]، و [[rules.html]] زي ما هي.
-2. اكتب الـ [[<header>]] مرة واحدة والصقه في الأربع صفحات، وغيّر مكان [[aria-current="page"]] بس.
-3. في [[guide.html]]: العنوان والفهرس اتنقلوا من الـ [[<header>]] القديم لأول [[<main>]]، لأن الـ [[<header>]] بقى بتاع الموقع كله.
-4. اكتب الرئيسية.
-5. في [[rules.html]] غيّر لينك الرجوع من [[index.html]] لـ [[contact.html]]: صفحة التواصل اسمها اتغيّر.
-
-**الخطوة ٥ هي درس المشروع:** لما تغيّر اسم ملف أو مكانه، كل لينك بيشاور عليه لازم يتغيّر، ومفيش حاجة هتنبّهك. دوّر في VS Code بـ [[Ctrl+Shift+F]] على الاسم القديم.
-
-**ليه [[aria-current="page"]]:** قارئ الشاشة بيقول «الصفحة الحالية» على اللينك ده، وفي وحدة الـ CSS هتلوّنه بيه. واللينك بيفضل لينك (مبنشيلش الـ [[href]]).
-
-**ليه مفيش [[/]] في أول المسارات:** [[/guide.html]] معناها «من جذر الموقع». لما تفتح الملف بدبل كليك الجذر بيبقى القرص نفسه ([[file:///C:/guide.html]])، ولما الموقع يترفع جوه فولدر الجذر بيبقى فوق فولدرك. [[guide.html]] من غير [[/]] بتتحسب من مكان الصفحة، فبتشتغل في كل الحالات.
-
-**الغلطة الشائعة:** تنسخ الـ [[<header>]] وتسيب [[aria-current]] على «الرئيسية» في كل الصفحات.
-
-~~~text الناتج
-index.html
-  العناوين: h1 h2 h2   (h1 = 1، من غير نطّ)
-  اللينكات: 8 = 7 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
-  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
-guide.html
-  العناوين: h1 h2 h3 h3 h2 h2 h3   (h1 = 1، من غير نطّ)
-  اللينكات: 12 = 4 لصفحات تانية + 8 جوه الصفحة + 0 خارجي + 0 mailto و tel
-  landmarks: banner ، navigation "الرئيسية" ، main ، navigation "في الصفحة دي" ، contentinfo
-contact.html
-  العناوين: h1 h2 h2 h2   (h1 = 1، من غير نطّ)
-  اللينكات: 11 = 6 لصفحات تانية + 1 جوه الصفحة + 2 خارجي + 2 mailto و tel
-  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
-rules.html
-  العناوين: h1 h2 h2 h2   (h1 = 1، من غير نطّ)
-  اللينكات: 6 = 5 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
-  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
-
-لينكات لصفحات تانية في الموقع: 22
-  اتفتحت من http://127.0.0.1:8125 : 22 من 22
-  اتفتحت من file:/// : 22 من 22
-  بعد نقل الفولدر كله لمكان تاني (file:///) : 22 من 22
-  مسارات بتبدأ بـ / : 0
-لينك بيشاور على id مش موجود: 0      id متكرر: 0      صفحات فيها scroll أفقي على 360: 0
 ~~~` },
-        { lvl: 'متوسط', dir: "club-blog", t: R`مدونة النادي: فولدر جوه فولدر`, what: R`زي اللي فات (صفحات بتشاور على بعض بمسارات نسبية)، وزوّد عليه إن الصفحات مش في نفس الفولدر، فهتحتاج [[../]]. مدونة «نادي العجلة»: [[index.html]] فيها فورم بحث جوه [[<search>]]، و «أحدث المقالات» قايمة كل عنصر فيها كارت كله لينك ([[<a>]] حوالين [[<h3>]] وفقرة)، وقسم «مين بيكتب». وفولدر [[posts]] فيه مقالين، وكل مقال فيه: مسار الصفحة (breadcrumb) [[<ol>]] جوه [[<nav>]]، و [[<article>]] فيه العنوان واسم الكاتبة ([[rel="author"]]) والتاريخ ([[<time>]]) وقسمين، وفوتر فيه الموضوع ([[rel="tag"]]) والرابط الدايم ([[rel="bookmark"]])، وتحته لينك للمقال التاني ([[rel="next"]] في الأول و [[rel="prev"]] في التاني). من دروس «المسارات: مطلق ونسبي» و «target و rel» و «download و نص اللينك» و «search».`, done: R`من الفهرس بتفتح المقالين، ومن كل مقال بترجع للفهرس بـ [[../index.html]] وبتروح للمقال التاني باسم الملف بس، ولينك الكاتبة بيفتح الفهرس ونازل على «مين بيكتب»، وكل كارت اسمه في شجرة الـ accessibility عنوانه ووصفه مع بعض، وفورم البحث لما تكتب فيه «خوذة» وتبعته الـ URL بيبقى آخره [[?q=]] وبعدها الكلمة، ومفيش مسار بيبدأ بـ [[/]].`, sol: R`~~~text شجرة الملفات
+        { lvl: 'متوسط', dir: "club-blog", site: 1, pic: "club-blog", t: R`مدونة النادي: فولدر جوه فولدر`, what: R`زي اللي فات (صفحات بتشاور على بعض بمسارات نسبية، ونفس تصميم النادي)، وزوّد عليه إن الصفحات مش في نفس الفولدر، فهتحتاج [[../]] في اللينكات وفي سطر التصميم وفي الصور. مدونة «نادي العجلة»:
+• [[index.html]]: عنوان وفقرة، وفورم بحث جوه [[<search>]]، و «أحدث المقالات» قايمة كل عنصر فيها كارت كله لينك ([[<a>]] حوالين صورة و [[<h3>]] وفقرة)، وقسم «مين بيكتب».
+• فولدر [[posts]] فيه مقالين. كل مقال أوله مسار الصفحة (breadcrumb): [[<ol>]] جوه [[<nav>]].
+• وبعده [[<article>]] فيه الصورة، والعنوان، واسم الكاتبة ([[rel="author"]]) والتاريخ ([[<time>]])، وأرقام الرحلة [[<dl>]]، وقسمين، وفوتر فيه الموضوع ([[rel="tag"]]) والرابط الدايم ([[rel="bookmark"]]).
+• وتحته لينك للمقال التاني ([[rel="next"]] في الأول و [[rel="prev"]] في التاني).
+من دروس «المسارات: مطلق ونسبي» و «target و rel» و «download و نص اللينك» و «search».`, tree: R`club-blog/ | فولدر المدونة
+  index.html | الفهرس: كروت المقالات والبحث | في الجذر، فالمقالات **تحته**: بينزلّها بـ [[posts/first-ride.html]]
+  posts/ | المقالات، كل مقال ملف | مقال كل أسبوع يعني خمسين ملف في السنة. في فولدر لوحدهم الجذر بيفضل نضيف
+    first-ride.html | أول رحلة | للبيت: [[../index.html]]. الـ [[../]] معناها اطلع فولدر واحد
+    night-ride.html | رحلة الليل | جنب أخوه، فبيوصلّه باسمه بس: [[first-ride.html]]
+  css/ | ملفات الشكل | مرة واحدة في الجذر، مش نسخة جوه [[posts]]. المقال بيوصلّه بـ [[../css/site.css]]
+    site.css | تصميم النادي
+  images/ | الرسومات | كل صورة بتستخدمها صفحتين: كارت الفهرس ([[images/lake.svg]]) والمقال نفسه ([[../images/lake.svg]]). ملف واحد ومسارين
+    lake.svg | لأول رحلة
+    night.svg | لرحلة الليل
+    icons/ | الأيقونات اللي [[site.css]] بيحطها
+      go.svg | سهم المقال اللي بعده
+      mail.svg | مش هتظهر هنا
+      phone.svg | مش هتظهر هنا
+      download.svg | مش هتظهر هنا
+      out.svg | مش هتظهر هنا`, done: R`من الفهرس بتفتح المقالين، ومن كل مقال بترجع للفهرس بـ [[../index.html]] وبتروح للمقال التاني باسم الملف بس، ولينك الكاتبة بيفتح الفهرس ونازل على «مين بيكتب»، وكل كارت اسمه في شجرة الـ accessibility عنوانه ووصفه مع بعض. والمقالين بنفس شكل الفهرس وصورهم ظاهرة (يعني [[../css]] و [[../images]] صح)، وفورم البحث لما تكتب فيه «خوذة» وتبعته الـ URL بيبقى آخره [[?q=]] وبعدها الكلمة، ومفيش مسار بيبدأ بـ [[/]].`, ready: R`الزرار بينزّل فولدر [[club-blog]] فيه [[css]] و [[images]]. فولدر [[posts]] مش جواه: ده بتاعك انت.
+
+~~~css css/site.css
+/* تصميم نادي العجلة: تيشيرت المتصدّر الأصفر، وأسفلت، ويفط طريق.
+   كل قاعدة بتمسك tag أو attribute، ومفيش ولا class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --sun: #ffc928; --ink: #1d2430; --road: #343b47; --blue: #0f4fa8; --fog: #e9edf1; --line: #cfd6de; --soft: #505a6b }
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--fog); color: var(--ink); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.3 }
+
+/* لينك «روح للمحتوى»: مستخبي لحد ما Tab يوصله */
+body > a[href="#main"] { position: absolute; inset: 0 0 auto auto; z-index: 2; padding: 10px 20px; background: var(--ink); color: #fff; font-weight: 700 }
+body > a[href="#main"]:not(:focus) { clip-path: inset(50%) }
+
+/* الهيدر: أصفر وتحته الطريق. والصفحة اللي من غير هيدر بتاخد نفس الشريط */
+body > header, body:not(:has(> header))::before { padding: 0 max(20px, calc(50% - 540px)) 20px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 64px) 0 calc(100% - 8px) / 100% 3px no-repeat, linear-gradient(var(--road) 0 0) 0 100% / 100% 20px no-repeat, var(--sun) }
+body:not(:has(> header))::before { content: ""; height: 60px }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 30px }
+header > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); font-size: 24px; font-weight: 800; text-decoration: none }
+header nav ul { display: flex; flex-wrap: wrap; gap: 4px }
+header nav ul a { position: relative; display: block; padding: 20px 14px 36px; color: var(--ink); font-weight: 600; text-decoration: none }
+header nav ul a:hover { text-decoration: underline; text-underline-offset: 6px }
+/* الصفحة المفتوحة: عجلة واقفة على الطريق تحت اسمها */
+header nav ul a[aria-current] { font-weight: 800 }
+header nav ul a[aria-current]::after { content: ""; position: absolute; inset: auto calc(50% - 20px) -9px; width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 4px), repeating-conic-gradient(var(--ink) 0 6deg, #fff 6deg 60deg) }
+
+/* البحث: في الهيدر، أو لوحده في صفحة المدونة */
+search form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0 }
+search label { flex-basis: 100%; font-size: 15px; font-weight: 700; line-height: 1.4 }
+search input { flex: 1; min-width: 0; width: 180px; height: 42px; padding: 0 12px; border: 2px solid var(--ink); border-inline-end: 0; border-radius: 0 8px 8px 0; background: #fff; color: inherit; font: inherit }
+search button { height: 42px; padding: 0 18px; border: 0; border-radius: 8px 0 0 8px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+search button:hover { background: var(--blue) }
+header search { margin-inline-start: auto }
+main > search { max-width: 460px; margin-top: 18px }
+
+/* الورقة البيضا اللي فيها الكلام */
+main { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 40px 64px; background: #fff }
+main p, main li { max-width: 66ch; text-wrap: pretty }
+main > h1 { margin-top: 44px }
+h1 + p { margin-top: 8px; color: var(--soft); font-size: 20px }
+main > img:first-child, article > img:first-child { width: calc(100% + 80px); max-width: none; margin-inline: -40px }
+
+/* hgroup: رقم المتسابق اللي بيتعلّق على الضهر، بخرمين فوق */
+hgroup { justify-self: start; position: relative; margin-top: 40px; padding: 30px 34px 20px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+hgroup h1 + p { margin: 0 }
+img + hgroup { margin-top: -64px }
+hgroup + p { margin-top: 24px; font-size: 20px }
+
+/* العناوين: علامة المنعطف اللي على الطريق */
+h2 { display: flex; align-items: center; gap: 14px; margin-top: 46px; font-size: 28px; line-height: 1.4 }
+h2::before { content: ""; flex: none; width: 42px; height: 28px; border-radius: 4px; background: linear-gradient(-45deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 100% / 20px 14px, linear-gradient(225deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 0 / 20px 14px, var(--ink); background-repeat: repeat-x; transform: scaleX(-1) }
+h3 { margin-top: 24px; font-size: 21px; line-height: 1.5 }
+h2 + p, h2 + figure + p { margin-top: 12px }
+p + p, ul + p, ol + p, dl + p { margin-top: 14px }
+a[href="#top"] { font-weight: 700 }
+
+/* لينك لوحده في سطر من قايمة = يفطة طريق. الرسمة اللي عليها من نوع اللينك نفسه */
+main > ul, article + nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px }
+main > ul > li > a, article + nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 14px 20px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); margin: 3px; background: var(--blue); color: #fff; font-weight: 700; line-height: 1.5; text-decoration: none }
+main > ul > li > a::after, article + nav a::after { content: ""; flex: none; width: 26px; height: 26px; background: url("../images/icons/go.svg") center / contain no-repeat }
+main > ul > li > a:hover, article + nav a:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[href^="mailto:"]::after { background-image: url("../images/icons/mail.svg") }
+main > ul > li > a[href^="tel:"]::after { background-image: url("../images/icons/phone.svg") }
+main > ul > li > a[download]::after { background-image: url("../images/icons/download.svg") }
+/* اللي بيطلّعك برّه الموقع يفطته بيضا */
+main > ul > li > a[rel~="external"] { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[rel~="external"]::after { background-image: url("../images/icons/out.svg") }
+main > ul > li > a[rel~="external"]:hover { background: var(--sun); border-color: var(--sun) }
+article + nav a[rel="prev"] { flex-direction: row-reverse; justify-content: flex-end }
+article + nav a[rel="prev"]::after { transform: scaleX(-1) }
+
+/* كارت المقال: لينك حوالين رسمة وعنوان وفقرة */
+main > ul > li > a:has(h3) { display: block; height: 100%; margin: 0; padding: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-bottom: 8px solid var(--sun); box-shadow: none; background: #fff; color: inherit; font-weight: 400 }
+main > ul > li > a:has(h3)::after { display: none }
+main > ul > li > a:has(h3):hover { background: #fff; border-color: var(--ink); box-shadow: none }
+a h3, a h3 + p { margin: 14px 20px 0 }
+a h3 + p { margin-top: 4px; color: var(--soft) }
+a:hover h3 { text-decoration: underline; text-underline-offset: 6px }
+
+/* قايمة مرقّمة = مراحل: كل رقم على يفطة صفرا */
+main > ol, article ol { counter-reset: n; margin-top: 16px }
+main > ol > li, article ol > li { counter-increment: n; position: relative; max-width: none; min-height: 60px; padding: 12px 62px 12px 0; border-top: 1px solid var(--line) }
+main > ol > li::before, article ol > li::before { content: counter(n, arabic-indic); position: absolute; inset: 11px 0 auto auto; width: 42px; height: 38px; border-radius: 6px; background: var(--sun); font-weight: 800; line-height: 38px; text-align: center }
+article ul { margin-top: 12px }
+article ul li { position: relative; padding: 5px 26px 5px 0 }
+article ul li::before { content: ""; position: absolute; inset: 17px 2px auto auto; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun) }
+time { white-space: nowrap }
+
+/* dl = عداد العجلة: شاشة غامقة وأرقام صفرا */
+dl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 14px; background: var(--ink); color: #fff; overflow: hidden }
+dl div { flex: 1 1 130px; padding: 10px 16px; background: var(--road) }
+dt { font-size: 15px; line-height: 1.5 }
+dd { color: var(--sun); font-size: 21px; font-weight: 800; line-height: 1.5 }
+
+/* رسمة جنب الكلام */
+figure img { width: 100%; border-radius: 12px }
+figcaption { margin-top: 6px; color: var(--soft); font-size: 15px; line-height: 1.6 }
+
+/* الفهرس: خط الرحلة ومحطاته */
+nav:has(ol ol) > ol > li { position: relative; padding: 0 32px 10px 0 }
+nav:has(ol ol) > ol > li::before { content: ""; position: absolute; inset: 8px 0 auto auto; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sun) }
+header nav:has(ol ol) > ol > li::before { background: #fff }
+nav:has(ol ol) > ol > li:not(:last-child)::after { content: ""; position: absolute; inset: 34px 10px -6px auto; border-inline-start: 4px dotted var(--ink) }
+nav:has(ol ol) a { display: inline-block; padding: 2px 4px; color: var(--ink); font-weight: 700 }
+nav:has(ol ol) ol ol a { font-weight: 400 }
+
+/* مسار الصفحة: أسهم على الطريق، وانت في آخر واحد */
+body > nav { width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px 40px; background: #fff }
+body > nav ol { display: flex; flex-wrap: wrap; gap: 6px 0 }
+body > nav a { display: block; padding: 5px 20px 5px 30px; background: var(--fog); clip-path: polygon(0 50%, 16px 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 16px 100%); color: var(--ink); font-size: 16px; font-weight: 600 }
+body > nav li + li a { padding-inline-start: 28px }
+body > nav li:first-child a { clip-path: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%) }
+body > nav a[aria-current] { background: var(--sun); text-decoration: none }
+
+/* المقال */
+article h1 { margin-top: 30px }
+article > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 36px; padding-top: 14px; border-top: 4px solid var(--ink) }
+article > footer p { margin: 0 }
+a[rel="tag"] { padding: 2px 14px; border-radius: 20px; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none }
+a[rel="tag"]:hover { text-decoration: underline }
+
+/* الفوتر */
+body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; padding: 24px max(20px, calc(50% - 540px)); background: var(--ink); color: #fff }
+body > footer ul { display: flex; flex-wrap: wrap; gap: 4px 22px }
+body > footer a { color: var(--sun) }
+
+/* الهيدر اللي فيه العنوان نفسه (صفحة الدليل لوحدها): الرقم على ناحية والفهرس على التانية */
+body > header:has(> hgroup) { display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 0 48px; padding-bottom: 52px }
+header:has(> hgroup) > img { grid-column: 1 / -1; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); max-height: 380px; object-fit: cover }
+header:has(> hgroup) > nav { padding-top: 26px }
+
+@media (min-width: 900px) {
+  /* رسمة جنب القسم: بتقف في العمود التاني قدام أول أربع سطور منه */
+  main:has(> figure) { grid-template-columns: minmax(0, 1fr) 270px; column-gap: 36px }
+  main:has(> figure) > * { grid-column: 1 / -1 }
+  main:has(> figure) > :is(h2, h3, p, ol, dl) { grid-column: 1 }
+  main > figure { grid-column: 2 !important; grid-row: span 4; margin-top: 54px }
+  /* وفي الدليل جوه الموقع الفهرس بيمشي معاك وانت نازل */
+  main:has(> nav > ol) { grid-template-columns: 210px minmax(0, 1fr) 250px }
+  main:has(> nav > ol) > :is(h2, h3, p, ol, dl) { grid-column: 2 }
+  main:has(> nav > ol) > figure { grid-column: 3 !important }
+  main > nav:has(> ol) { grid-column: 1 !important; grid-row: 3 / span 40; align-self: start; position: sticky; top: 24px; margin-top: 54px }
+}
+@media (max-width: 899px) {
+  body > header { padding-bottom: 32px }
+  header nav ul { gap: 0 }
+  header nav ul a { padding: 6px 9px; font-size: 17px }
+  header nav ul a[aria-current] { border-radius: 8px; background: var(--ink); color: var(--sun) }
+  header nav ul a[aria-current]::after { display: none }
+  header search { flex-basis: 100%; margin-top: 12px }
+  header nav { margin-inline: -8px }
+  body > header:has(> hgroup) { grid-template-columns: minmax(0, 1fr) }
+  main { padding: 0 20px 48px }
+  main > img:first-child, article > img:first-child { width: calc(100% + 40px); margin-inline: -20px; height: 190px; object-fit: cover }
+  header:has(> hgroup) > img { height: 190px }
+  img + hgroup { margin-top: -40px }
+  hgroup { padding: 28px 22px 18px }
+  main > figure, main > nav { margin-top: 22px }
+  body > nav { padding: 14px 20px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+~~~
+
+~~~svg images/lake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#bfe0f0"/>
+  <circle cx="965" cy="86" r="44" fill="#ffc928"/>
+  <g fill="#fff"><path d="M150 96q4-26 32-24q12-24 38-14q20-10 30 12q24 0 22 26z"/><path d="M640 62q4-18 24-18q10-16 28-8q16-6 22 10q18 0 16 16z" opacity=".8"/></g>
+  <path d="M0 214L150 120L270 188L420 96L590 200L720 140L860 206L1010 124L1200 214V260H0z" fill="#7ea9a4"/><path d="M420 96l-42 26 24 8 14-6 22 14 28-10z" fill="#e9f3f3"/>
+  <path d="M0 224q180-26 380-8t420-2 400 4v120H0z" fill="#5b8f73"/>
+  <path d="M120 262q240-34 520-20t440 16q-40 34-300 36t-660-32z" fill="#3f8fbf"/><path d="M300 262h120M520 274h170M760 260h90M430 282h60" stroke="#a9d6ec" stroke-width="4" stroke-linecap="round"/>
+  <g><path d="M986 262h58l-10 14h-38z" fill="#c2321f"/><path d="M1014 258v-42l24 38z" fill="#fff"/></g>
+  <path d="M60 196v39" stroke="#5a4632" stroke-width="7"/><circle cx="60" cy="196" r="26" fill="#3c7355"/><path d="M104 208v30" stroke="#5a4632" stroke-width="5"/><circle cx="104" cy="208" r="20" fill="#3c7355"/><path d="M1130 196v42" stroke="#5a4632" stroke-width="7"/><circle cx="1130" cy="196" r="28" fill="#3c7355"/><path d="M1086 210v30" stroke="#5a4632" stroke-width="5"/><circle cx="1086" cy="210" r="20" fill="#3c7355"/><path d="M1172 212v33" stroke="#5a4632" stroke-width="6"/><circle cx="1172" cy="212" r="22" fill="#3c7355"/><path d="M212 214v21" stroke="#5a4632" stroke-width="4"/><circle cx="212" cy="214" r="14" fill="#3c7355"/><path d="M880 208v21" stroke="#5a4632" stroke-width="4"/><circle cx="880" cy="208" r="14" fill="#3c7355"/>
+  <path d="M0 304q300-22 600-12t600 4V400H0z" fill="#86b06a"/>
+  <path d="M0 330Q300 306 600 318T1200 322V392Q900 380 600 388T0 396z" fill="#343b47"/><path d="M0 362Q300 344 600 352T1200 356" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="44 36"/>
+  <g transform="translate(400 336) scale(-0.86 0.86)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#0f4fa8" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#0f4fa8" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#c98b5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#c98b5f"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#c2321f"/></g><g transform="translate(650 334) scale(-0.8 0.8)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#c2321f" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#c2321f" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#fff"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#8d5a3b"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#0f4fa8"/></g><g transform="translate(890 336) scale(-0.76 0.76)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#1d2430" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#1d2430" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#e0ad85" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#e0ad85"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#1d2430"/></g>
+</svg>
+~~~
+
+~~~svg images/night.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#16213d"/><circle cx="250" cy="78" r="34" fill="#f4ecc8"/><circle cx="266" cy="70" r="29" fill="#16213d"/>
+  <g fill="#f4ecc8"><circle cx="90" cy="60" r="2"/><circle cx="400" cy="40" r="3"/><circle cx="520" cy="96" r="2"/><circle cx="700" cy="44" r="3"/><circle cx="840" cy="90" r="2"/><circle cx="980" cy="38" r="3"/><circle cx="1110" cy="84" r="2"/><circle cx="610" cy="30" r="3"/><circle cx="160" cy="130" r="2"/><circle cx="1050" cy="140" r="3"/></g>
+  <g fill="#24325a"><path d="M0 150h90v86h-90z"/><path d="M96 110h70v126h-70z"/><path d="M172 160h100v76h-100z"/><path d="M280 124h64v112h-64z"/><path d="M352 170h110v66h-110z"/><path d="M470 132h76v104h-76z"/><path d="M556 158h96v78h-96z"/><path d="M660 104h66v132h-66z"/><path d="M734 150h104v86h-104z"/><path d="M846 126h72v110h-72z"/><path d="M926 166h90v70h-90z"/><path d="M1024 116h74v120h-74z"/><path d="M1106 150h94v86h-94z"/></g>
+  <g fill="#ffc928" opacity=".75"><path d="M20 170h11v13h-11z"/><path d="M52 196h11v13h-11z"/><path d="M116 130h11v13h-11z"/><path d="M140 166h11v13h-11z"/><path d="M196 184h11v13h-11z"/><path d="M240 210h11v13h-11z"/><path d="M300 148h11v13h-11z"/><path d="M380 192h11v13h-11z"/><path d="M424 212h11v13h-11z"/><path d="M492 156h11v13h-11z"/><path d="M520 190h11v13h-11z"/><path d="M580 180h11v13h-11z"/><path d="M676 128h11v13h-11z"/><path d="M700 170h11v13h-11z"/><path d="M760 176h11v13h-11z"/><path d="M812 204h11v13h-11z"/><path d="M864 150h11v13h-11z"/><path d="M950 190h11v13h-11z"/><path d="M1046 140h11v13h-11z"/><path d="M1070 180h11v13h-11z"/><path d="M1130 176h11v13h-11z"/><path d="M1166 206h11v13h-11z"/></g>
+  <path d="M0 236h1200v70H0z" fill="#1d4668"/><path d="M60 256h90M240 270h130M470 252h70M620 276h150M840 256h90M1000 272h120" stroke="#f3cf6b" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M0 300h1200v14H0z" fill="#c9b489"/><path d="M0 268h1200" stroke="#c9b489" stroke-width="5"/><path d="M0 268v32M50 268v32M100 268v32M150 268v32M200 268v32M250 268v32M300 268v32M350 268v32M400 268v32M450 268v32M500 268v32M550 268v32M600 268v32M650 268v32M700 268v32M750 268v32M800 268v32M850 268v32M900 268v32M950 268v32M1000 268v32M1050 268v32M1100 268v32M1150 268v32M1200 268v32" stroke="#c9b489" stroke-width="4"/>
+  <path d="M180 310V150q0-18 20-18h18" stroke="#0c1326" stroke-width="7" fill="none"/><circle cx="224" cy="138" r="10" fill="#ffe9a3"/><path d="M224 146l-76 176h152z" fill="#ffe9a3" opacity=".13"/><path d="M560 310V150q0-18 20-18h18" stroke="#0c1326" stroke-width="7" fill="none"/><circle cx="604" cy="138" r="10" fill="#ffe9a3"/><path d="M604 146l-76 176h152z" fill="#ffe9a3" opacity=".13"/><path d="M940 310V150q0-18 20-18h18" stroke="#0c1326" stroke-width="7" fill="none"/><circle cx="984" cy="138" r="10" fill="#ffe9a3"/><path d="M984 146l-76 176h152z" fill="#ffe9a3" opacity=".13"/>
+  <path d="M0 314h1200v86H0z" fill="#2a3140"/><path d="M0 362h1200" stroke="#fff" stroke-width="4" stroke-dasharray="44 36" opacity=".8"/>
+  <path d="M320 270L140 236V372z" fill="#fff6cf" opacity=".28"/><g transform="translate(470 344) scale(-0.84 0.84)"><circle cx="0" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#5aa0e6" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#5aa0e6" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#0c1326" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#0c1326"/><circle cx="74" cy="6" r="13" fill="none" stroke="#0c1326" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#0c1326" stroke-width="2.5"/><circle r="7" fill="#0c1326"/><circle cx="172" r="5" fill="#0c1326"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#0c1326" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#c98b5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#c98b5f"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#fff"/></g><circle cx="318" cy="266" r="6" fill="#fff6cf"/><circle cx="452" cy="276" r="6" fill="#ff5038"/><path d="M650 270L470 236V372z" fill="#fff6cf" opacity=".28"/><g transform="translate(800 344) scale(-0.84 0.84)"><circle cx="0" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#c2321f" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#c2321f" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#0c1326" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#0c1326"/><circle cx="74" cy="6" r="13" fill="none" stroke="#0c1326" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#0c1326" stroke-width="2.5"/><circle r="7" fill="#0c1326"/><circle cx="172" r="5" fill="#0c1326"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#0c1326" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#fff"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#8d5a3b"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#fff"/></g><circle cx="648" cy="266" r="6" fill="#fff6cf"/><circle cx="782" cy="276" r="6" fill="#ff5038"/>
+</svg>
+~~~
+
+~~~svg images/icons/download.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M6 10l6 6 6-6M4 21h16"/>
+</svg>
+~~~
+
+~~~svg images/icons/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10 5l-7 7 7 7"/>
+</svg>
+~~~
+
+~~~svg images/icons/mail.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/>
+</svg>
+~~~
+
+~~~svg images/icons/out.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#1d2430" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 5H4v15h15v-6M20 4l-9 9M14 3h7v7"/>
+</svg>
+~~~
+
+~~~svg images/icons/phone.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>
+</svg>
+~~~`, sol: R`~~~text شكل الفولدر
 club-blog/
+├── css/
+│   └── site.css
+├── images/
+│   ├── icons/   (٥ رسومات صغيرة)
+│   ├── lake.svg
+│   └── night.svg
 ├── posts/
 │   ├── first-ride.html
 │   └── night-ride.html
@@ -536,17 +1685,19 @@ mkdir posts
 touch posts/first-ride.html posts/night-ride.html
 ~~~
 
-~~~html index.html
+~~~live 860 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مدونة نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <main>
   <h1>مدونة نادي العجلة</h1>
+  <p>حكايات الرحلات، واللي اتعلمناه في كل واحدة.</p>
   <search>
     <form action="index.html">
       <label for="q">دوّر في المقالات</label>
@@ -558,31 +1709,34 @@ touch posts/first-ride.html posts/night-ride.html
   <ul>
     <li>
       <a href="posts/night-ride.html">
+        <img src="images/night.svg" alt="" width="1200" height="400">
         <h3>رحلة بالليل على الكورنيش</h3>
         <p>١٥ كيلو بعد المغرب، ولازم كشّاف قدام وورا.</p>
       </a>
     </li>
     <li>
       <a href="posts/first-ride.html">
+        <img src="images/lake.svg" alt="" width="1200" height="400">
         <h3>أول رحلة للنادي</h3>
         <p>٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين.</p>
       </a>
     </li>
   </ul>
   <h2 id="authors">مين بيكتب</h2>
-  <p>سلمى فؤاد: مشرفة رحلات المبتدئين في النادي.</p>
+  <p><strong>سلمى فؤاد</strong>: مشرفة رحلات المبتدئين في النادي. بتكتب بعد كل رحلة، والعجلة لسه عليها تراب الطريق.</p>
 </main>
 </body>
 </html>
 ~~~
 
-~~~html posts/first-ride.html
+~~~live 900 1000 posts/first-ride.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أول رحلة للنادي | مدونة نادي العجلة</title>
+<link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
@@ -594,14 +1748,31 @@ touch posts/first-ride.html posts/night-ride.html
 </nav>
 <main id="main">
   <article>
+    <img src="../images/lake.svg" alt="تلاتة من النادي سايقين على طريق البحيرة" width="1200" height="400">
     <h1>أول رحلة للنادي</h1>
     <p>كتبتها <a href="../index.html#authors" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-06">٦ مارس ٢٠٢٦</time>.</p>
+    <dl>
+      <div>
+        <dt>المسافة</dt>
+        <dd>٢٤ كيلو</dd>
+      </div>
+      <div>
+        <dt>الوقت</dt>
+        <dd>ساعتين</dd>
+      </div>
+      <div>
+        <dt>المستوى</dt>
+        <dd>مبتدئ</dd>
+      </div>
+    </dl>
     <h2 id="route">المسار</h2>
-    <p>اتحركنا ٧ الصبح من بوابة النادي، ولفّينا حوالين البحيرة ٢٤ كيلو في ساعتين.</p>
+    <p>اتحركنا ٧ الصبح من بوابة النادي، ١١ عجلة، ولفّينا حوالين البحيرة ٢٤ كيلو في ساعتين.</p>
+    <p>وقفنا مرة واحدة عند المرسى نشرب شاي، ونستنى اللي كاوتشه نام.</p>
     <h2 id="lessons">اللي اتعلمناه</h2>
     <ul>
       <li>المية أهم من السرعة: كل واحد معاه إزازتين.</li>
       <li>اللي في الآخر هو اللي بيحدد سرعة المجموعة.</li>
+      <li>عِدة ترقيع واحدة تكفّي المجموعة كلها.</li>
     </ul>
     <footer>
       <p>الموضوع: <a href="../index.html?tag=beginners" rel="tag">للمبتدئين</a></p>
@@ -625,6 +1796,7 @@ touch posts/first-ride.html posts/night-ride.html
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>رحلة بالليل على الكورنيش | مدونة نادي العجلة</title>
+<link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
@@ -636,14 +1808,31 @@ touch posts/first-ride.html posts/night-ride.html
 </nav>
 <main id="main">
   <article>
+    <img src="../images/night.svg" alt="اتنين سايقين على الكورنيش بالليل بكشّافات" width="1200" height="400">
     <h1>رحلة بالليل على الكورنيش</h1>
     <p>كتبتها <a href="../index.html#authors" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-13">١٣ مارس ٢٠٢٦</time>.</p>
+    <dl>
+      <div>
+        <dt>المسافة</dt>
+        <dd>١٥ كيلو</dd>
+      </div>
+      <div>
+        <dt>الوقت</dt>
+        <dd>ساعة وربع</dd>
+      </div>
+      <div>
+        <dt>المستوى</dt>
+        <dd>متوسط</dd>
+      </div>
+    </dl>
     <h2 id="route">المسار</h2>
     <p>اتحركنا بعد المغرب ومشينا الكورنيش رايح جاي، ١٥ كيلو على مهلنا.</p>
+    <p>الطريق منوّر، بس العربيات بتشوفك متأخر، فمشينا صف واحد على اليمين.</p>
     <h2 id="lessons">اللي اتعلمناه</h2>
     <ul>
       <li>كشّاف أبيض قدام وأحمر ورا، من غيرهم مفيش رحلة.</li>
       <li>اللبس الفاتح بيتشاف من بعيد.</li>
+      <li>الهوا بالليل بيتغيّر: جاكت خفيف في الشنطة.</li>
     </ul>
     <footer>
       <p>الموضوع: <a href="../index.html?tag=night" rel="tag">رحلات الليل</a></p>
@@ -660,89 +1849,7 @@ touch posts/first-ride.html posts/night-ride.html
 </html>
 ~~~
 
-~~~view 405 index.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مدونة نادي العجلة</title>
-</head>
-<body>
-<main>
-  <h1>مدونة نادي العجلة</h1>
-  <search>
-    <form onsubmit="return false" action="index.html">
-      <label for="q">دوّر في المقالات</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-  <h2 id="latest">أحدث المقالات</h2>
-  <ul>
-    <li>
-      <a href="#">
-        <h3>رحلة بالليل على الكورنيش</h3>
-        <p>١٥ كيلو بعد المغرب، ولازم كشّاف قدام وورا.</p>
-      </a>
-    </li>
-    <li>
-      <a href="#">
-        <h3>أول رحلة للنادي</h3>
-        <p>٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين.</p>
-      </a>
-    </li>
-  </ul>
-  <h2 id="authors">مين بيكتب</h2>
-  <p>سلمى فؤاد: مشرفة رحلات المبتدئين في النادي.</p>
-</main>
-</body>
-</html>
-~~~
-
-~~~view 480 posts/first-ride.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أول رحلة للنادي | مدونة نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<nav aria-label="مسار الصفحة">
-  <ol>
-    <li><a href="#">المدونة</a></li>
-    <li><a href="#" aria-current="page">أول رحلة للنادي</a></li>
-  </ol>
-</nav>
-<main id="main">
-  <article>
-    <h1>أول رحلة للنادي</h1>
-    <p>كتبتها <a href="#" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-06">٦ مارس ٢٠٢٦</time>.</p>
-    <h2 id="route">المسار</h2>
-    <p>اتحركنا ٧ الصبح من بوابة النادي، ولفّينا حوالين البحيرة ٢٤ كيلو في ساعتين.</p>
-    <h2 id="lessons">اللي اتعلمناه</h2>
-    <ul>
-      <li>المية أهم من السرعة: كل واحد معاه إزازتين.</li>
-      <li>اللي في الآخر هو اللي بيحدد سرعة المجموعة.</li>
-    </ul>
-    <footer>
-      <p>الموضوع: <a href="#" rel="tag">للمبتدئين</a></p>
-      <p><a href="#" rel="bookmark">الرابط الدايم للمقال</a></p>
-    </footer>
-  </article>
-  <nav aria-label="مقالات تانية">
-    <ul>
-      <li><a href="#" rel="next">المقال اللي بعده: رحلة بالليل على الكورنيش</a></li>
-    </ul>
-  </nav>
-</main>
-</body>
-</html>
-~~~
-
-> في المعاينتين اللينكات اللي بتروح لصفحة تانية والفورم متعطّلين (صندوق معزول). في ملفاتك الحقيقية بيشتغلوا.
+> المعاينتين اللي فوق كل واحدة صفحة لوحدها. عشان تتنقّل بين الفهرس والمقالات وتجرّب البحث: «افتح الموقع وهو شغال»، أو ملفاتك.
 
 **المسارات، وده قلب المشروع:**
 
@@ -753,10 +1860,14 @@ touch posts/first-ride.html posts/night-ride.html
 | [[posts/first-ride.html]] | المقال التاني | [[night-ride.html]] | نفس الفولدر: الاسم بس |
 | [[posts/first-ride.html]] | قسم في الفهرس | [[../index.html#authors]] | اطلع، وبعدين الـ [[id]] |
 | [[posts/first-ride.html]] | الفهرس ومعاه query | [[../index.html?tag=beginners]] | الصفحة الثابتة بتتجاهل اللي بعد [[?]] وتفتح عادي |
+| [[posts/first-ride.html]] | التصميم | [[../css/site.css]] | [[css]] فوق، جنب [[posts]] |
+| [[posts/first-ride.html]] | صورته | [[../images/lake.svg]] | اطلع، وادخل [[images]] |
 
-**قيم [[rel]] على المقال:** [[author]] لينك لمعلومات عن كاتبة أقرب [[<article>]]، و [[tag]] موضوع الصفحة دي، و [[bookmark]] الرابط الدايم لأقرب [[<article>]]، و [[next]] و [[prev]] إن المقالين سلسلة. ولا واحدة فيهم بتغيّر شكل اللينك أو سلوكه في المتصفح: دي معلومات لمحركات البحث والأدوات (درس «target و rel»).
+**لو مقال فتح أبيض ومن غير صورة:** نسيت [[../]] في سطر التصميم. من جوه [[posts]]، [[css/site.css]] معناها [[posts/css/site.css]]، وده مش موجود. افتح Console هتلاقي الملف اللي مش لاقيه بمساره كامل.
 
-**الكارت:** [[<a>]] حوالين [[<h3>]] وفقرة مسموح، بشرط ميبقاش جواه لينك تاني ولا زرار. اسم اللينك بقى العنوان والوصف مع بعض.
+**قيم [[rel]] على المقال:** [[author]] لينك لمعلومات عن كاتبة أقرب [[<article>]]، و [[tag]] موضوع الصفحة دي، و [[bookmark]] الرابط الدايم لأقرب [[<article>]]، و [[next]] و [[prev]] إن المقالين سلسلة. المتصفح لوحده مبيغيّرش شكل اللينك ولا سلوكه عشانهم: دي معلومات لمحركات البحث والأدوات (درس «target و rel»). بس تصميمنا بيستفيد منهم: [[tag]] طالع شارة صفرا، وسهم [[prev]] بيبص للناحية التانية.
+
+**الكارت:** [[<a>]] حوالين صورة و [[<h3>]] وفقرة مسموح، بشرط ميبقاش جواه لينك تاني ولا زرار. الصورة [[alt=""]] لأنها زينة في الكارت، فاسم اللينك بقى العنوان والوصف مع بعض. وفي المقال نفسه نفس الصورة ليها وصف، لأنها هناك محتوى.
 
 **فورم البحث:** [[<search>]] بيعمل landmark اسمه search، والفورم [[action="index.html"]] من غير [[method]] يعني GET، فالكلمة بتروح في الـ URL: [[index.html?q=خوذة]]. الصفحة ثابتة فمش هتفلتر حاجة: الفلترة محتاجة JavaScript أو سيرفر، وده في كورسات جاية. الهيكل هو المطلوب هنا.
 
@@ -787,13 +1898,363 @@ posts/night-ride.html
   link "أول رحلة للنادي ٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين."
 بعد كتابة «خوذة» في البحث ودوسة «دوّر»: /club-blog/index.html?q=%D8%AE%D9%88%D8%B0%D8%A9
 ~~~` },
-        { lvl: 'كبير', dir: "club-site", t: R`موقع نادي العجلة كامل (٧ صفحات في ٣ مستويات)`, what: R`اجمع المشروعين اللي فاتوا في موقع واحد: صفحات المشروع التالت ([[index.html]] و [[guide.html]] و [[contact.html]] و [[rules.html]]) في الجذر، ومدونة المشروع الرابع كلها جوه فولدر [[blog]] (فالمقالات بقت على عمق مستويين: [[blog/posts]]). وزوّد: (١) [[<header>]] واحد في السبع صفحات فيه لينك «روح للمحتوى»، واسم النادي، و [[<nav>]] بأربع صفحات، وفورم بحث جوه [[<search>]] بيبعت لـ [[blog/index.html]]؛ (٢) [[<footer>]] واحد فيه تلات لينكات لأقسام صفحة القواعد بـ [[rel="terms-of-service"]] و [[rel="privacy-policy"]] و [[rel="license"]]؛ (٣) في الرئيسية قسم «من المدونة» بكروت المقالين؛ (٤) في كل مقال مسار صفحة من تلات مستويات ولينك لقسم الفرامل في الدليل [[../../guide.html#brakes]]. كل المسارات نسبية للملف. بيجمع دروس الوحدة الستة.`, done: R`من أي صفحة توصل لأي صفحة بضغطتين بالكتير، وكل لينك جوه الموقع بيفتح سواء فتحت [[index.html]] بدبل كليك أو من سيرفر محلي أو بعد ما تنقل الفولدر كله، وكل صفحة فيها [[<h1>]] واحد وعناوين من غير نطّ ولينك واحد بالكتير عليه [[aria-current="page"]] في القايمة الرئيسية، ومفيش [[id]] متكرر ولا لينك بيشاور على [[id]] مش موجود، وشجرة الـ accessibility في كل صفحة فيها banner و navigation و search و main و contentinfo، وأسامي الملفات والفولدرات كلها حروف صغيرة من غير مسافات.`, ext: R`زوّد صفحة [[blog/tags/beginners.html]] فيها مقالات الموضوع ده وخلّي لينك [[rel="tag"]] يشاور عليها بدل الـ query (المسار من المقال هيبقى [[../tags/beginners.html]]). وزوّد نسخة إنجليزي من الرئيسية في [[en/index.html]] ولينك ليها عليه [[hreflang="en"]] و [[lang="en"]]. وبعد وحدة الـ CSS: خبّي لينك «روح للمحتوى» لحد ما ياخد focus، ولوّن لينك الصفحة الحالية عن طريق الـ attribute بتاعه [[aria-current]].`, sol: R`~~~text شجرة الملفات
+        { lvl: 'كبير', dir: "club-site", site: 1, pic: "club-site", t: R`موقع نادي العجلة كامل (٧ صفحات في ٣ مستويات)`, what: R`اجمع المشروعين اللي فاتوا في موقع واحد: صفحات المشروع التالت ([[index.html]] و [[guide.html]] و [[contact.html]] و [[rules.html]]) في الجذر، ومدونة المشروع الرابع كلها جوه فولدر [[blog]] (فالمقالات بقت على عمق مستويين: [[blog/posts]]). فولدر [[css]] واحد وفولدر [[images]] واحد في الجذر، والسبع صفحات بتوصلّهم كل واحدة من مكانها. وزوّد:
+• [[<header>]] واحد في السبع صفحات: لينك «روح للمحتوى»، واللوجو واسم النادي، و [[<nav>]] بأربع صفحات، وفورم بحث جوه [[<search>]] بيبعت لـ [[blog/index.html]].
+• [[<footer>]] واحد فيه تلات لينكات لأقسام صفحة القواعد بـ [[rel="terms-of-service"]] و [[rel="privacy-policy"]] و [[rel="license"]].
+• في الرئيسية قسم «من المدونة» بكروت المقالين.
+• في كل مقال مسار صفحة من تلات مستويات، ولينك لقسم الفرامل في الدليل [[../../guide.html#brakes]].
+كل المسارات نسبية للملف. بيجمع دروس الوحدة الستة.`, tree: R`club-site/ | فولدر الموقع كله، والجذر اللي كل المسارات بتتقاس منه | ده اللي بيترفع على الاستضافة زي ما هو
+  index.html | الرئيسية | من الجذر كله بينزل: [[css/site.css]] و [[blog/index.html]]. مفيش [[../]] هنا خالص
+  guide.html | دليل العناية
+  contact.html | التواصل
+  rules.html | القواعد | الأربع صفحات دي في الجذر لأنها ثابتة وعددها مش هيزيد
+  blog/ | المدونة وحدها | قسم بيكبر كل أسبوع، فخد فولدر. وعنوانه للزائر بقى قصيّر ومفهوم: [[/blog/]]
+    index.html | فهرس المقالات | [[index.html]] تاني؟ آه: واحد لكل فولدر. ده اللي بيتفتح لما حد يكتب عنوان الفولدر بس. والبيت من هنا: [[../index.html]]
+    posts/ | المقالات | مفصولة عن الفهرس عشان لما تبقى خمسين مقال الفهرس يفضل باين
+      first-ride.html | أول رحلة | هنا أعمق نقطة: للبيت [[../../index.html]]، وللفهرس [[../index.html]]، ولأخوه اسمه بس
+      night-ride.html | رحلة الليل
+  css/ | ملفات الشكل | في الجذر مش جوه [[blog]]: اللي بيستخدمه الموقع كله مكانه فوق الكل. من المقال: [[../../css/site.css]]
+    site.css | تصميم النادي، ملف واحد للسبع صفحات
+  images/ | رسومات الموقع كله | نفس السبب. [[lake.svg]] بيظهر في الرئيسية وفي فهرس المدونة وفي المقال: ملف واحد وتلات مسارات
+    logo.svg | في هيدر السبع صفحات
+    lake.svg | الرئيسية وأول رحلة
+    night.svg | رحلة الليل
+    workshop.svg | الدليل
+    chain.svg | الدليل
+    tire.svg | الدليل
+    brake.svg | الدليل
+    map.svg | التواصل
+    icons/ | الأيقونات اللي [[site.css]] بيحطها على اللينكات | [[site.css]] بيوصلّها بـ [[../images/icons]]: المسار بيتحسب من مكان ملف الـ CSS، مش من مكان الصفحة. عشان كده شغّالة من أي عمق
+      go.svg | لينك جوه الموقع
+      mail.svg | إيميل
+      phone.svg | تليفون
+      download.svg | تنزيل
+      out.svg | موقع تاني`, done: R`من أي صفحة توصل لأي صفحة بضغطتين بالكتير، وكل لينك جوه الموقع بيفتح سواء فتحت [[index.html]] بدبل كليك أو من سيرفر محلي أو بعد ما تنقل الفولدر كله، والسبع صفحات بنفس الشكل وكل صورهم ظاهرة. وكل صفحة فيها [[<h1>]] واحد وعناوين من غير نطّ ولينك واحد بالكتير عليه [[aria-current="page"]] في القايمة الرئيسية، ومفيش [[id]] متكرر ولا لينك بيشاور على [[id]] مش موجود، وشجرة الـ accessibility في كل صفحة فيها banner و navigation و search و main و contentinfo، وأسامي الملفات والفولدرات كلها حروف صغيرة من غير مسافات.`, ext: R`زوّد صفحة [[blog/tags/beginners.html]] فيها مقالات الموضوع ده وخلّي لينك [[rel="tag"]] يشاور عليها بدل الـ query (المسار من المقال هيبقى [[../tags/beginners.html]]، وسطر التصميم من الصفحة الجديدة [[../../css/site.css]]). وزوّد نسخة إنجليزي من الرئيسية في [[en/index.html]] ولينك ليها عليه [[hreflang="en"]] و [[lang="en"]]. وغيّر لون [[--sun]] في أول [[css/site.css]]: كام صفحة اتغيّرت؟`, ready: R`الزرار بينزّل فولدر [[club-site]] فيه [[css]] وكل رسومات النادي. انقل جواه صفحات المشروعين اللي فاتوا: التالت في الجذر، والرابع جوه [[blog]].
+
+~~~css css/site.css
+/* تصميم نادي العجلة: تيشيرت المتصدّر الأصفر، وأسفلت، ويفط طريق.
+   كل قاعدة بتمسك tag أو attribute، ومفيش ولا class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --sun: #ffc928; --ink: #1d2430; --road: #343b47; --blue: #0f4fa8; --fog: #e9edf1; --line: #cfd6de; --soft: #505a6b }
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--fog); color: var(--ink); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.3 }
+
+/* لينك «روح للمحتوى»: مستخبي لحد ما Tab يوصله */
+body > a[href="#main"] { position: absolute; inset: 0 0 auto auto; z-index: 2; padding: 10px 20px; background: var(--ink); color: #fff; font-weight: 700 }
+body > a[href="#main"]:not(:focus) { clip-path: inset(50%) }
+
+/* الهيدر: أصفر وتحته الطريق. والصفحة اللي من غير هيدر بتاخد نفس الشريط */
+body > header, body:not(:has(> header))::before { padding: 0 max(20px, calc(50% - 540px)) 20px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 64px) 0 calc(100% - 8px) / 100% 3px no-repeat, linear-gradient(var(--road) 0 0) 0 100% / 100% 20px no-repeat, var(--sun) }
+body:not(:has(> header))::before { content: ""; height: 60px }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 30px }
+header > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); font-size: 24px; font-weight: 800; text-decoration: none }
+header nav ul { display: flex; flex-wrap: wrap; gap: 4px }
+header nav ul a { position: relative; display: block; padding: 20px 14px 36px; color: var(--ink); font-weight: 600; text-decoration: none }
+header nav ul a:hover { text-decoration: underline; text-underline-offset: 6px }
+/* الصفحة المفتوحة: عجلة واقفة على الطريق تحت اسمها */
+header nav ul a[aria-current] { font-weight: 800 }
+header nav ul a[aria-current]::after { content: ""; position: absolute; inset: auto calc(50% - 20px) -9px; width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 4px), repeating-conic-gradient(var(--ink) 0 6deg, #fff 6deg 60deg) }
+
+/* البحث: في الهيدر، أو لوحده في صفحة المدونة */
+search form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0 }
+search label { flex-basis: 100%; font-size: 15px; font-weight: 700; line-height: 1.4 }
+search input { flex: 1; min-width: 0; width: 180px; height: 42px; padding: 0 12px; border: 2px solid var(--ink); border-inline-end: 0; border-radius: 0 8px 8px 0; background: #fff; color: inherit; font: inherit }
+search button { height: 42px; padding: 0 18px; border: 0; border-radius: 8px 0 0 8px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+search button:hover { background: var(--blue) }
+header search { margin-inline-start: auto }
+main > search { max-width: 460px; margin-top: 18px }
+
+/* الورقة البيضا اللي فيها الكلام */
+main { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 40px 64px; background: #fff }
+main p, main li { max-width: 66ch; text-wrap: pretty }
+main > h1 { margin-top: 44px }
+h1 + p { margin-top: 8px; color: var(--soft); font-size: 20px }
+main > img:first-child, article > img:first-child { width: calc(100% + 80px); max-width: none; margin-inline: -40px }
+
+/* hgroup: رقم المتسابق اللي بيتعلّق على الضهر، بخرمين فوق */
+hgroup { justify-self: start; position: relative; margin-top: 40px; padding: 30px 34px 20px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+hgroup h1 + p { margin: 0 }
+img + hgroup { margin-top: -64px }
+hgroup + p { margin-top: 24px; font-size: 20px }
+
+/* العناوين: علامة المنعطف اللي على الطريق */
+h2 { display: flex; align-items: center; gap: 14px; margin-top: 46px; font-size: 28px; line-height: 1.4 }
+h2::before { content: ""; flex: none; width: 42px; height: 28px; border-radius: 4px; background: linear-gradient(-45deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 100% / 20px 14px, linear-gradient(225deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 0 / 20px 14px, var(--ink); background-repeat: repeat-x; transform: scaleX(-1) }
+h3 { margin-top: 24px; font-size: 21px; line-height: 1.5 }
+h2 + p, h2 + figure + p { margin-top: 12px }
+p + p, ul + p, ol + p, dl + p { margin-top: 14px }
+a[href="#top"] { font-weight: 700 }
+
+/* لينك لوحده في سطر من قايمة = يفطة طريق. الرسمة اللي عليها من نوع اللينك نفسه */
+main > ul, article + nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px }
+main > ul > li > a, article + nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 14px 20px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); margin: 3px; background: var(--blue); color: #fff; font-weight: 700; line-height: 1.5; text-decoration: none }
+main > ul > li > a::after, article + nav a::after { content: ""; flex: none; width: 26px; height: 26px; background: url("../images/icons/go.svg") center / contain no-repeat }
+main > ul > li > a:hover, article + nav a:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[href^="mailto:"]::after { background-image: url("../images/icons/mail.svg") }
+main > ul > li > a[href^="tel:"]::after { background-image: url("../images/icons/phone.svg") }
+main > ul > li > a[download]::after { background-image: url("../images/icons/download.svg") }
+/* اللي بيطلّعك برّه الموقع يفطته بيضا */
+main > ul > li > a[rel~="external"] { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 3px var(--ink) }
+main > ul > li > a[rel~="external"]::after { background-image: url("../images/icons/out.svg") }
+main > ul > li > a[rel~="external"]:hover { background: var(--sun); border-color: var(--sun) }
+article + nav a[rel="prev"] { flex-direction: row-reverse; justify-content: flex-end }
+article + nav a[rel="prev"]::after { transform: scaleX(-1) }
+
+/* كارت المقال: لينك حوالين رسمة وعنوان وفقرة */
+main > ul > li > a:has(h3) { display: block; height: 100%; margin: 0; padding: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-bottom: 8px solid var(--sun); box-shadow: none; background: #fff; color: inherit; font-weight: 400 }
+main > ul > li > a:has(h3)::after { display: none }
+main > ul > li > a:has(h3):hover { background: #fff; border-color: var(--ink); box-shadow: none }
+a h3, a h3 + p { margin: 14px 20px 0 }
+a h3 + p { margin-top: 4px; color: var(--soft) }
+a:hover h3 { text-decoration: underline; text-underline-offset: 6px }
+
+/* قايمة مرقّمة = مراحل: كل رقم على يفطة صفرا */
+main > ol, article ol { counter-reset: n; margin-top: 16px }
+main > ol > li, article ol > li { counter-increment: n; position: relative; max-width: none; min-height: 60px; padding: 12px 62px 12px 0; border-top: 1px solid var(--line) }
+main > ol > li::before, article ol > li::before { content: counter(n, arabic-indic); position: absolute; inset: 11px 0 auto auto; width: 42px; height: 38px; border-radius: 6px; background: var(--sun); font-weight: 800; line-height: 38px; text-align: center }
+article ul { margin-top: 12px }
+article ul li { position: relative; padding: 5px 26px 5px 0 }
+article ul li::before { content: ""; position: absolute; inset: 17px 2px auto auto; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun) }
+time { white-space: nowrap }
+
+/* dl = عداد العجلة: شاشة غامقة وأرقام صفرا */
+dl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 14px; background: var(--ink); color: #fff; overflow: hidden }
+dl div { flex: 1 1 130px; padding: 10px 16px; background: var(--road) }
+dt { font-size: 15px; line-height: 1.5 }
+dd { color: var(--sun); font-size: 21px; font-weight: 800; line-height: 1.5 }
+
+/* رسمة جنب الكلام */
+figure img { width: 100%; border-radius: 12px }
+figcaption { margin-top: 6px; color: var(--soft); font-size: 15px; line-height: 1.6 }
+
+/* الفهرس: خط الرحلة ومحطاته */
+nav:has(ol ol) > ol > li { position: relative; padding: 0 32px 10px 0 }
+nav:has(ol ol) > ol > li::before { content: ""; position: absolute; inset: 8px 0 auto auto; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sun) }
+header nav:has(ol ol) > ol > li::before { background: #fff }
+nav:has(ol ol) > ol > li:not(:last-child)::after { content: ""; position: absolute; inset: 34px 10px -6px auto; border-inline-start: 4px dotted var(--ink) }
+nav:has(ol ol) a { display: inline-block; padding: 2px 4px; color: var(--ink); font-weight: 700 }
+nav:has(ol ol) ol ol a { font-weight: 400 }
+
+/* مسار الصفحة: أسهم على الطريق، وانت في آخر واحد */
+body > nav { width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px 40px; background: #fff }
+body > nav ol { display: flex; flex-wrap: wrap; gap: 6px 0 }
+body > nav a { display: block; padding: 5px 20px 5px 30px; background: var(--fog); clip-path: polygon(0 50%, 16px 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 16px 100%); color: var(--ink); font-size: 16px; font-weight: 600 }
+body > nav li + li a { padding-inline-start: 28px }
+body > nav li:first-child a { clip-path: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%) }
+body > nav a[aria-current] { background: var(--sun); text-decoration: none }
+
+/* المقال */
+article h1 { margin-top: 30px }
+article > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 36px; padding-top: 14px; border-top: 4px solid var(--ink) }
+article > footer p { margin: 0 }
+a[rel="tag"] { padding: 2px 14px; border-radius: 20px; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none }
+a[rel="tag"]:hover { text-decoration: underline }
+
+/* الفوتر */
+body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; padding: 24px max(20px, calc(50% - 540px)); background: var(--ink); color: #fff }
+body > footer ul { display: flex; flex-wrap: wrap; gap: 4px 22px }
+body > footer a { color: var(--sun) }
+
+/* الهيدر اللي فيه العنوان نفسه (صفحة الدليل لوحدها): الرقم على ناحية والفهرس على التانية */
+body > header:has(> hgroup) { display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 0 48px; padding-bottom: 52px }
+header:has(> hgroup) > img { grid-column: 1 / -1; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); max-height: 380px; object-fit: cover }
+header:has(> hgroup) > nav { padding-top: 26px }
+
+@media (min-width: 900px) {
+  /* رسمة جنب القسم: بتقف في العمود التاني قدام أول أربع سطور منه */
+  main:has(> figure) { grid-template-columns: minmax(0, 1fr) 270px; column-gap: 36px }
+  main:has(> figure) > * { grid-column: 1 / -1 }
+  main:has(> figure) > :is(h2, h3, p, ol, dl) { grid-column: 1 }
+  main > figure { grid-column: 2 !important; grid-row: span 4; margin-top: 54px }
+  /* وفي الدليل جوه الموقع الفهرس بيمشي معاك وانت نازل */
+  main:has(> nav > ol) { grid-template-columns: 210px minmax(0, 1fr) 250px }
+  main:has(> nav > ol) > :is(h2, h3, p, ol, dl) { grid-column: 2 }
+  main:has(> nav > ol) > figure { grid-column: 3 !important }
+  main > nav:has(> ol) { grid-column: 1 !important; grid-row: 3 / span 40; align-self: start; position: sticky; top: 24px; margin-top: 54px }
+}
+@media (max-width: 899px) {
+  body > header { padding-bottom: 32px }
+  header nav ul { gap: 0 }
+  header nav ul a { padding: 6px 9px; font-size: 17px }
+  header nav ul a[aria-current] { border-radius: 8px; background: var(--ink); color: var(--sun) }
+  header nav ul a[aria-current]::after { display: none }
+  header search { flex-basis: 100%; margin-top: 12px }
+  header nav { margin-inline: -8px }
+  body > header:has(> hgroup) { grid-template-columns: minmax(0, 1fr) }
+  main { padding: 0 20px 48px }
+  main > img:first-child, article > img:first-child { width: calc(100% + 40px); margin-inline: -20px; height: 190px; object-fit: cover }
+  header:has(> hgroup) > img { height: 190px }
+  img + hgroup { margin-top: -40px }
+  hgroup { padding: 28px 22px 18px }
+  main > figure, main > nav { margin-top: 22px }
+  body > nav { padding: 14px 20px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+~~~
+
+~~~svg images/brake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#dfe5ea"/><path d="M96 250V120q0-84 84-84t84 84v130" fill="none" stroke="#1d2430" stroke-width="42"/><path d="M126 250V122q0-54 54-54t54 54v128" fill="none" stroke="#c4ccd6" stroke-width="16"/>
+  <g fill="#c2321f"><rect x="128" y="140" width="22" height="56" rx="4"/><rect x="210" y="140" width="22" height="56" rx="4"/></g><path d="M128 154h22M128 168h22M128 182h22M210 154h22M210 168h22M210 182h22" stroke="#7d1d10" stroke-width="3"/>
+  <g fill="none" stroke="#0f4fa8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M148 168h18l6-88M212 168h-18l-6-88"/></g><path d="M180 78V0" stroke="#1d2430" stroke-width="5"/><circle cx="180" cy="82" r="13" fill="#ffc928" stroke="#1d2430" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/chain.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#dfe5ea"/>
+  <g fill="none" stroke="#1d2430"><circle cx="66" cy="140" r="44" stroke-width="10"/><circle cx="66" cy="140" r="12" stroke-width="6"/></g><path d="M112 140L124 140M106 163L116 169M89 180L95 190M66 186L66 198M43 180L37 190M26 163L16 169M20 140L8 140M26 117L16 111M43 100L37 90M66 94L66 82M89 100L95 90M106 117L116 111" stroke="#1d2430" stroke-width="9"/>
+  <g transform="translate(66 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(124 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#8a94a3"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(182 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(240 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#8a94a3"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g><g transform="translate(298 82)"><rect x="0" y="-13" width="58" height="26" rx="13" fill="#5f6a7a"/><circle cx="13" r="6" fill="#dfe5ea"/><circle cx="45" r="6" fill="#dfe5ea"/></g>
+  <g transform="rotate(24 240 30)"><rect x="226" y="-34" width="38" height="58" rx="7" fill="#ffc928"/><path d="M236 24h18l-6 18h-6z" fill="#1d2430"/></g><path d="M222 54q-8 12 0 17q9-4 0-17z" fill="#b67a12"/>
+  <path d="M170 176q60-20 150 0l10 50q-90 18-170 0z" fill="#fff"/><path d="M190 186q50-10 116 2M184 204q60-8 130 2" fill="none" stroke="#c4ccd6" stroke-width="5" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/lake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#bfe0f0"/>
+  <circle cx="965" cy="86" r="44" fill="#ffc928"/>
+  <g fill="#fff"><path d="M150 96q4-26 32-24q12-24 38-14q20-10 30 12q24 0 22 26z"/><path d="M640 62q4-18 24-18q10-16 28-8q16-6 22 10q18 0 16 16z" opacity=".8"/></g>
+  <path d="M0 214L150 120L270 188L420 96L590 200L720 140L860 206L1010 124L1200 214V260H0z" fill="#7ea9a4"/><path d="M420 96l-42 26 24 8 14-6 22 14 28-10z" fill="#e9f3f3"/>
+  <path d="M0 224q180-26 380-8t420-2 400 4v120H0z" fill="#5b8f73"/>
+  <path d="M120 262q240-34 520-20t440 16q-40 34-300 36t-660-32z" fill="#3f8fbf"/><path d="M300 262h120M520 274h170M760 260h90M430 282h60" stroke="#a9d6ec" stroke-width="4" stroke-linecap="round"/>
+  <g><path d="M986 262h58l-10 14h-38z" fill="#c2321f"/><path d="M1014 258v-42l24 38z" fill="#fff"/></g>
+  <path d="M60 196v39" stroke="#5a4632" stroke-width="7"/><circle cx="60" cy="196" r="26" fill="#3c7355"/><path d="M104 208v30" stroke="#5a4632" stroke-width="5"/><circle cx="104" cy="208" r="20" fill="#3c7355"/><path d="M1130 196v42" stroke="#5a4632" stroke-width="7"/><circle cx="1130" cy="196" r="28" fill="#3c7355"/><path d="M1086 210v30" stroke="#5a4632" stroke-width="5"/><circle cx="1086" cy="210" r="20" fill="#3c7355"/><path d="M1172 212v33" stroke="#5a4632" stroke-width="6"/><circle cx="1172" cy="212" r="22" fill="#3c7355"/><path d="M212 214v21" stroke="#5a4632" stroke-width="4"/><circle cx="212" cy="214" r="14" fill="#3c7355"/><path d="M880 208v21" stroke="#5a4632" stroke-width="4"/><circle cx="880" cy="208" r="14" fill="#3c7355"/>
+  <path d="M0 304q300-22 600-12t600 4V400H0z" fill="#86b06a"/>
+  <path d="M0 330Q300 306 600 318T1200 322V392Q900 380 600 388T0 396z" fill="#343b47"/><path d="M0 362Q300 344 600 352T1200 356" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="44 36"/>
+  <g transform="translate(400 336) scale(-0.86 0.86)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#0f4fa8" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#0f4fa8" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#c98b5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#c98b5f"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#c2321f"/></g><g transform="translate(650 334) scale(-0.8 0.8)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#c2321f" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#c2321f" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#fff"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#8d5a3b"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#0f4fa8"/></g><g transform="translate(890 336) scale(-0.76 0.76)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#1d2430" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#1d2430" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#e0ad85" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#e0ad85"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#1d2430"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="46" fill="#1d2430"/><circle cx="48" cy="48" r="33" fill="none" stroke="#ffc928" stroke-width="7"/>
+  <path d="M48 18v60M18 48h60M27 27l42 42M69 27L27 69" stroke="#ffc928" stroke-width="2.5"/><circle cx="48" cy="48" r="9" fill="#ffc928"/><circle cx="48" cy="48" r="3.5" fill="#1d2430"/>
+</svg>
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" width="480" height="330">
+  <rect width="480" height="330" fill="#e6ead9"/><path d="M286 0h194v150q-90 34-150-20T286 0z" fill="#8fc7e2"/><path d="M340 40h60M372 74h70M350 104h40" stroke="#c9e6f3" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#cfd6bd"><rect x="24" y="24" width="96" height="66" rx="4"/><rect x="156" y="24" width="80" height="66" rx="4"/><rect x="24" y="146" width="96" height="60" rx="4"/><rect x="24" y="246" width="96" height="60" rx="4"/><rect x="320" y="246" width="130" height="60" rx="4"/></g>
+  <g fill="none" stroke="#fff" stroke-width="24"><path d="M0 118h270q80 60 210 60M138 0v330M0 226h480M284 330V130"/></g>
+  <path d="M138 330V226H284V178" fill="none" stroke="#0f4fa8" stroke-width="7" stroke-dasharray="14 9"/>
+  <g fill="#5b8f73"><circle cx="180" cy="160" r="13"/><circle cx="206" cy="186" r="13"/><circle cx="176" cy="190" r="13"/><circle cx="330" cy="210" r="13"/><circle cx="420" cy="206" r="13"/></g>
+  <path d="M284 178l-30-50a35 35 0 1 1 60 0z" fill="#c2321f"/><circle cx="284" cy="110" r="21" fill="#fff"/><circle cx="284" cy="110" r="13" fill="none" stroke="#1d2430" stroke-width="4"/><path d="M284 97v26M271 110h26" stroke="#1d2430" stroke-width="2"/>
+  <circle cx="138" cy="306" r="12" fill="#ffc928" stroke="#1d2430" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/night.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#16213d"/><circle cx="250" cy="78" r="34" fill="#f4ecc8"/><circle cx="266" cy="70" r="29" fill="#16213d"/>
+  <g fill="#f4ecc8"><circle cx="90" cy="60" r="2"/><circle cx="400" cy="40" r="3"/><circle cx="520" cy="96" r="2"/><circle cx="700" cy="44" r="3"/><circle cx="840" cy="90" r="2"/><circle cx="980" cy="38" r="3"/><circle cx="1110" cy="84" r="2"/><circle cx="610" cy="30" r="3"/><circle cx="160" cy="130" r="2"/><circle cx="1050" cy="140" r="3"/></g>
+  <g fill="#24325a"><path d="M0 150h90v86h-90z"/><path d="M96 110h70v126h-70z"/><path d="M172 160h100v76h-100z"/><path d="M280 124h64v112h-64z"/><path d="M352 170h110v66h-110z"/><path d="M470 132h76v104h-76z"/><path d="M556 158h96v78h-96z"/><path d="M660 104h66v132h-66z"/><path d="M734 150h104v86h-104z"/><path d="M846 126h72v110h-72z"/><path d="M926 166h90v70h-90z"/><path d="M1024 116h74v120h-74z"/><path d="M1106 150h94v86h-94z"/></g>
+  <g fill="#ffc928" opacity=".75"><path d="M20 170h11v13h-11z"/><path d="M52 196h11v13h-11z"/><path d="M116 130h11v13h-11z"/><path d="M140 166h11v13h-11z"/><path d="M196 184h11v13h-11z"/><path d="M240 210h11v13h-11z"/><path d="M300 148h11v13h-11z"/><path d="M380 192h11v13h-11z"/><path d="M424 212h11v13h-11z"/><path d="M492 156h11v13h-11z"/><path d="M520 190h11v13h-11z"/><path d="M580 180h11v13h-11z"/><path d="M676 128h11v13h-11z"/><path d="M700 170h11v13h-11z"/><path d="M760 176h11v13h-11z"/><path d="M812 204h11v13h-11z"/><path d="M864 150h11v13h-11z"/><path d="M950 190h11v13h-11z"/><path d="M1046 140h11v13h-11z"/><path d="M1070 180h11v13h-11z"/><path d="M1130 176h11v13h-11z"/><path d="M1166 206h11v13h-11z"/></g>
+  <path d="M0 236h1200v70H0z" fill="#1d4668"/><path d="M60 256h90M240 270h130M470 252h70M620 276h150M840 256h90M1000 272h120" stroke="#f3cf6b" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M0 300h1200v14H0z" fill="#c9b489"/><path d="M0 268h1200" stroke="#c9b489" stroke-width="5"/><path d="M0 268v32M50 268v32M100 268v32M150 268v32M200 268v32M250 268v32M300 268v32M350 268v32M400 268v32M450 268v32M500 268v32M550 268v32M600 268v32M650 268v32M700 268v32M750 268v32M800 268v32M850 268v32M900 268v32M950 268v32M1000 268v32M1050 268v32M1100 268v32M1150 268v32M1200 268v32" stroke="#c9b489" stroke-width="4"/>
+  <path d="M180 310V150q0-18 20-18h18" stroke="#0c1326" stroke-width="7" fill="none"/><circle cx="224" cy="138" r="10" fill="#ffe9a3"/><path d="M224 146l-76 176h152z" fill="#ffe9a3" opacity=".13"/><path d="M560 310V150q0-18 20-18h18" stroke="#0c1326" stroke-width="7" fill="none"/><circle cx="604" cy="138" r="10" fill="#ffe9a3"/><path d="M604 146l-76 176h152z" fill="#ffe9a3" opacity=".13"/><path d="M940 310V150q0-18 20-18h18" stroke="#0c1326" stroke-width="7" fill="none"/><circle cx="984" cy="138" r="10" fill="#ffe9a3"/><path d="M984 146l-76 176h152z" fill="#ffe9a3" opacity=".13"/>
+  <path d="M0 314h1200v86H0z" fill="#2a3140"/><path d="M0 362h1200" stroke="#fff" stroke-width="4" stroke-dasharray="44 36" opacity=".8"/>
+  <path d="M320 270L140 236V372z" fill="#fff6cf" opacity=".28"/><g transform="translate(470 344) scale(-0.84 0.84)"><circle cx="0" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#5aa0e6" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#5aa0e6" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#0c1326" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#0c1326"/><circle cx="74" cy="6" r="13" fill="none" stroke="#0c1326" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#0c1326" stroke-width="2.5"/><circle r="7" fill="#0c1326"/><circle cx="172" r="5" fill="#0c1326"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#0c1326" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#c98b5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#c98b5f"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#fff"/></g><circle cx="318" cy="266" r="6" fill="#fff6cf"/><circle cx="452" cy="276" r="6" fill="#ff5038"/><path d="M650 270L470 236V372z" fill="#fff6cf" opacity=".28"/><g transform="translate(800 344) scale(-0.84 0.84)"><circle cx="0" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#0c1326" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#0c1326" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#c2321f" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#c2321f" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#0c1326" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#0c1326"/><circle cx="74" cy="6" r="13" fill="none" stroke="#0c1326" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#0c1326" stroke-width="2.5"/><circle r="7" fill="#0c1326"/><circle cx="172" r="5" fill="#0c1326"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#0c1326" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#fff"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#8d5a3b"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#fff"/></g><circle cx="648" cy="266" r="6" fill="#fff6cf"/><circle cx="782" cy="276" r="6" fill="#ff5038"/>
+</svg>
+~~~
+
+~~~svg images/tire.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <rect width="360" height="250" fill="#ffe28a"/><path d="M0 206h360v44H0z" fill="#343b47"/><path d="M0 230h360" stroke="#fff" stroke-width="4" stroke-dasharray="30 22"/>
+  <g fill="none"><circle cx="126" cy="116" r="78" stroke="#1d2430" stroke-width="22"/><circle cx="126" cy="116" r="60" stroke="#c4ccd6" stroke-width="7"/><path d="M126 58v116M68 116h116M85 75l82 82M167 75l-82 82" stroke="#1d2430" stroke-width="2.5"/></g><circle cx="126" cy="116" r="11" fill="#1d2430"/>
+  <path d="M180 146q50 30 70-20" fill="none" stroke="#1d2430" stroke-width="7"/>
+  <circle cx="276" cy="92" r="50" fill="#fff" stroke="#1d2430" stroke-width="8"/><path d="M242 108a37 37 0 0 1 14-46" stroke="#c2321f" stroke-width="8" fill="none"/><path d="M262 58a37 37 0 0 1 48 48" stroke="#3c7355" stroke-width="8" fill="none"/><path d="M276 92l18-20" stroke="#1d2430" stroke-width="6" stroke-linecap="round"/><circle cx="276" cy="92" r="7" fill="#1d2430"/>
+</svg>
+~~~
+
+~~~svg images/workshop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#dfe5ea"/><path d="M0 330h1200v70H0z" fill="#8a94a3"/><path d="M0 330h1200v7H0z" fill="#6f7989"/>
+  <rect x="70" y="40" width="330" height="200" rx="8" fill="#e9cf9f"/><g fill="#c9ab74"><circle cx="94" cy="64" r="3"/><circle cx="125" cy="64" r="3"/><circle cx="156" cy="64" r="3"/><circle cx="187" cy="64" r="3"/><circle cx="218" cy="64" r="3"/><circle cx="249" cy="64" r="3"/><circle cx="280" cy="64" r="3"/><circle cx="311" cy="64" r="3"/><circle cx="342" cy="64" r="3"/><circle cx="373" cy="64" r="3"/><circle cx="94" cy="114" r="3"/><circle cx="125" cy="114" r="3"/><circle cx="156" cy="114" r="3"/><circle cx="187" cy="114" r="3"/><circle cx="218" cy="114" r="3"/><circle cx="249" cy="114" r="3"/><circle cx="280" cy="114" r="3"/><circle cx="311" cy="114" r="3"/><circle cx="342" cy="114" r="3"/><circle cx="373" cy="114" r="3"/><circle cx="94" cy="164" r="3"/><circle cx="125" cy="164" r="3"/><circle cx="156" cy="164" r="3"/><circle cx="187" cy="164" r="3"/><circle cx="218" cy="164" r="3"/><circle cx="249" cy="164" r="3"/><circle cx="280" cy="164" r="3"/><circle cx="311" cy="164" r="3"/><circle cx="342" cy="164" r="3"/><circle cx="373" cy="164" r="3"/><circle cx="94" cy="214" r="3"/><circle cx="125" cy="214" r="3"/><circle cx="156" cy="214" r="3"/><circle cx="187" cy="214" r="3"/><circle cx="218" cy="214" r="3"/><circle cx="249" cy="214" r="3"/><circle cx="280" cy="214" r="3"/><circle cx="311" cy="214" r="3"/><circle cx="342" cy="214" r="3"/><circle cx="373" cy="214" r="3"/></g>
+  <g fill="none" stroke-linecap="round"><path d="M120 86v96" stroke="#c2321f" stroke-width="13"/><path d="M120 86a14 14 0 1 1 .1 0z" stroke="#1d2430" stroke-width="7"/><path d="M182 76v116M182 76h26" stroke="#1d2430" stroke-width="8"/><path d="M246 78v52" stroke="#ffc928" stroke-width="17"/><path d="M246 138v52" stroke="#1d2430" stroke-width="6"/><circle cx="330" cy="130" r="40" stroke="#1d2430" stroke-width="9"/><path d="M330 92v76M292 130h76" stroke="#1d2430" stroke-width="2"/></g>
+  <rect x="800" y="60" width="330" height="12" fill="#8a5a34"/><rect x="800" y="166" width="330" height="12" fill="#8a5a34"/>
+  <g><rect x="826" y="18" width="34" height="42" rx="4" fill="#0f4fa8"/><path d="M836 18v-10h14v10z" fill="#1d2430"/><rect x="872" y="26" width="30" height="34" rx="4" fill="#c2321f"/><rect x="920" y="14" width="66" height="46" rx="4" fill="#fff"/><path d="M930 28h46M930 40h30" stroke="#8a94a3" stroke-width="5"/><path d="M1012 60v-26q0-20 32-20t34 20v26z" fill="#ffc928"/><path d="M1024 60V38M1044 60V34M1064 60V38" stroke="#1d2430" stroke-width="5"/><rect x="830" y="122" width="80" height="44" rx="4" fill="#c9ab74"/><path d="M830 138h80" stroke="#a98850" stroke-width="4"/><path d="M930 166v-34h22v34zM962 166v-50h22v50z" fill="#5b8f73"/><circle cx="1060" cy="140" r="26" fill="none" stroke="#1d2430" stroke-width="9"/></g>
+  <g><path d="M600 336V120" stroke="#1d2430" stroke-width="12"/><path d="M530 344l70-26 70 26" stroke="#1d2430" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 148h50" stroke="#c2321f" stroke-width="14" stroke-linecap="round"/></g>
+  <g transform="translate(748 262) scale(-1.36 1.36)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#ffc928" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#ffc928" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/></g>
+  <g><path d="M250 344v-96h26v96z" fill="#0f4fa8"/><path d="M263 248v-40M236 206h54" stroke="#1d2430" stroke-width="8" stroke-linecap="round"/><path d="M276 330q70 10 90-30t84 6" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M236 344h54" stroke="#1d2430" stroke-width="10" stroke-linecap="round"/></g>
+  <g><path d="M980 344l-10-70h96l-10 70z" fill="#c2321f"/><path d="M972 274q46-60 92 0" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M984 274q34-22 68 0z" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/icons/download.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M6 10l6 6 6-6M4 21h16"/>
+</svg>
+~~~
+
+~~~svg images/icons/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10 5l-7 7 7 7"/>
+</svg>
+~~~
+
+~~~svg images/icons/mail.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/>
+</svg>
+~~~
+
+~~~svg images/icons/out.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#1d2430" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 5H4v15h15v-6M20 4l-9 9M14 3h7v7"/>
+</svg>
+~~~
+
+~~~svg images/icons/phone.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>
+</svg>
+~~~`, sol: R`~~~text شكل الفولدر
 club-site/
 ├── blog/
 │   ├── posts/
 │   │   ├── first-ride.html
 │   │   └── night-ride.html
 │   └── index.html
+├── css/
+│   └── site.css
+├── images/
+│   ├── icons/   (٥ رسومات صغيرة)
+│   └── …        (٨ رسومات)
 ├── contact.html
 ├── guide.html
 ├── index.html
@@ -814,18 +2275,19 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
 
 [[mkdir blog/posts]] في PowerShell بيعمل الفولدرين مع بعض. في bash لازم [[-p]] (من parents) عشان يعمل [[blog]] الأول وبعدين [[posts]] جواه.
 
-~~~html index.html
+~~~live 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
-  <a href="index.html">نادي العجلة</a>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="index.html" aria-current="page">الرئيسية</a></li>
@@ -843,10 +2305,12 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
   </search>
 </header>
 <main id="main">
+  <img src="images/lake.svg" alt="تلاتة من النادي سايقين على طريق البحيرة" width="1200" height="400">
   <hgroup>
     <h1>نادي العجلة</h1>
     <p>رحلة كل جمعة، ومكان لكل المستويات</p>
   </hgroup>
+  <p>بنطلع مع بعض من سنة ٢٠٢١. معاك عجلة وخوذة؟ يبقى مكانك محجوز، ومحدش بيتساب ورا.</p>
   <h2 id="start">ابدأ من هنا</h2>
   <ul>
     <li><a href="guide.html">اقرا دليل العناية بالعجلة</a></li>
@@ -855,20 +2319,22 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
   </ul>
   <h2 id="rides">رحلات الشهر</h2>
   <ol>
-    <li>الجمعة ٦ مارس: حوالين البحيرة، ٢٤ كيلو.</li>
-    <li>الجمعة ١٣ مارس: الكورنيش بالليل، ١٥ كيلو.</li>
-    <li>الجمعة ٢٠ مارس: طريق المزارع، ٤٠ كيلو.</li>
+    <li>الجمعة ٦ مارس: <strong>حوالين البحيرة</strong>، ٢٤ كيلو.</li>
+    <li>الجمعة ١٣ مارس: <strong>الكورنيش بالليل</strong>، ١٥ كيلو.</li>
+    <li>الجمعة ٢٠ مارس: <strong>طريق المزارع</strong>، ٤٠ كيلو.</li>
   </ol>
   <h2 id="posts">من المدونة</h2>
   <ul>
     <li>
       <a href="blog/posts/first-ride.html">
+        <img src="images/lake.svg" alt="" width="1200" height="400">
         <h3>أول رحلة للنادي</h3>
         <p>٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين.</p>
       </a>
     </li>
     <li>
       <a href="blog/posts/night-ride.html">
+        <img src="images/night.svg" alt="" width="1200" height="400">
         <h3>رحلة بالليل على الكورنيش</h3>
         <p>١٥ كيلو بعد المغرب، ولازم كشّاف قدام وورا.</p>
       </a>
@@ -888,266 +2354,19 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
 </html>
 ~~~
 
-~~~html guide.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دليل العناية بالعجلة | نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="index.html">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="guide.html" aria-current="page">دليل العناية</a></li>
-      <li><a href="blog/index.html">المدونة</a></li>
-      <li><a href="contact.html">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form action="blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<main id="main">
-  <hgroup>
-    <h1>دليل العناية بالعجلة</h1>
-    <p>كل اللي عجلتك محتاجاه في ٢٠ دقيقة كل أسبوع</p>
-  </hgroup>
-  <nav aria-label="في الصفحة دي">
-    <ol>
-      <li><a href="#clean">التنضيف</a>
-        <ol>
-          <li><a href="#clean-frame">الجسم</a></li>
-          <li><a href="#clean-chain">الجنزير</a></li>
-        </ol>
-      </li>
-      <li><a href="#air">الهوا والكاوتش</a></li>
-      <li><a href="#brakes">الفرامل</a>
-        <ol>
-          <li><a href="#brakes-pads">تيل الفرامل</a></li>
-        </ol>
-      </li>
-    </ol>
-  </nav>
-  <h2 id="clean">التنضيف</h2>
-  <p>العجلة النضيفة بتعيش أكتر، والتراب أول عدو للجنزير.</p>
-  <h3 id="clean-frame">الجسم</h3>
-  <p>امسحه بفوطة مبلولة وصابون خفيف، ومتستخدمش خرطوم ضغطه عالي.</p>
-  <h3 id="clean-chain">الجنزير</h3>
-  <p>امسحه بفوطة ناشفة، وحط نقطة زيت على كل حلقة، وامسح الزيادة.</p>
-  <h2 id="air">الهوا والكاوتش</h2>
-  <p>اضغط على الكاوتش بصباعك قبل كل مشوار: لو بيغطس، انفخه.</p>
-  <h2 id="brakes">الفرامل</h2>
-  <p>اقفش الفرامل وزق العجلة: لو اتحركت، الفرامل محتاجة تتشد.</p>
-  <h3 id="brakes-pads">تيل الفرامل</h3>
-  <p>لو الخطوط اللي على التيل اختفت، غيّره.</p>
-  <p><a href="#top">ارجع لأول الصفحة</a></p>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="rules.html#license" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-~~~html contact.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تواصل | نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="index.html">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="guide.html">دليل العناية</a></li>
-      <li><a href="blog/index.html">المدونة</a></li>
-      <li><a href="contact.html" aria-current="page">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form action="blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<main id="main">
-  <h1>تواصل مع نادي العجلة</h1>
-  <p>بنرد على الرسايل في نفس اليوم، من ٩ الصبح لـ ٦ بالليل.</p>
-  <h2 id="call">كلّمنا</h2>
-  <ul>
-    <li><a href="mailto:info@example.test?subject=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%AC%D8%AF%D9%8A%D8%AF">ابعت إيميل اشتراك لـ info@example.test</a></li>
-    <li><a href="tel:+201000000000">اتصل على <bdi dir="ltr">+20 100 000 0000</bdi></a></li>
-  </ul>
-  <h2 id="follow">تابعنا</h2>
-  <ul>
-    <li><a href="https://example.test/club-videos" target="_blank" rel="noopener noreferrer external">فيديوهات رحلات النادي (بتفتح في تاب جديدة)</a></li>
-    <li><a href="https://example.test/bike-shop" rel="external nofollow">متجر العجل اللي بنتعامل معاه</a></li>
-  </ul>
-  <h2 id="files">ملفات</h2>
-  <ul>
-    <li><a href="rules.html">اقرا قواعد النادي</a></li>
-    <li><a href="rules.html" download="club-rules.html">حمّل قواعد النادي (HTML، أقل من ١ كيلوبايت)</a></li>
-  </ul>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="rules.html#license" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-~~~html rules.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قواعد النادي | نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="index.html">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="guide.html">دليل العناية</a></li>
-      <li><a href="blog/index.html">المدونة</a></li>
-      <li><a href="contact.html">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form action="blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<main id="main">
-  <h1>قواعد نادي العجلة</h1>
-  <h2 id="terms">شروط الاشتراك</h2>
-  <ol>
-    <li>الخوذة إجبارية في كل الرحلات.</li>
-    <li>الاشتراك شهري، وبيتجدد أول كل شهر.</li>
-    <li>الرحلة بتتحرك في ميعادها ومبتستناش حد.</li>
-  </ol>
-  <h2 id="privacy">بياناتك عندنا</h2>
-  <p>بنحتفظ باسمك ورقم موبايلك بس، ومبنديهمش لحد.</p>
-  <h2 id="license">حقوق المحتوى</h2>
-  <p>مقالات الموقع تقدر تنقلها بشرط تذكر اسم النادي.</p>
-  <p><a href="contact.html">ارجع لصفحة التواصل</a></p>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="rules.html#license" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-~~~html blog/index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المدونة | نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="../index.html">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="../index.html">الرئيسية</a></li>
-      <li><a href="../guide.html">دليل العناية</a></li>
-      <li><a href="../blog/index.html" aria-current="page">المدونة</a></li>
-      <li><a href="../contact.html">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form action="../blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<main id="main">
-  <h1>مدونة نادي العجلة</h1>
-  <h2 id="latest">أحدث المقالات</h2>
-  <ul>
-    <li>
-      <a href="posts/night-ride.html">
-        <h3>رحلة بالليل على الكورنيش</h3>
-        <p>١٥ كيلو بعد المغرب، ولازم كشّاف قدام وورا.</p>
-      </a>
-    </li>
-    <li>
-      <a href="posts/first-ride.html">
-        <h3>أول رحلة للنادي</h3>
-        <p>٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين.</p>
-      </a>
-    </li>
-  </ul>
-  <h2 id="authors">مين بيكتب</h2>
-  <p>سلمى فؤاد: مشرفة رحلات المبتدئين في النادي.</p>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="../rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="../rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="../rules.html#license" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-~~~html blog/posts/first-ride.html
+~~~live 900 1000 blog/posts/first-ride.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أول رحلة للنادي | نادي العجلة</title>
+<link rel="stylesheet" href="../../css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
 <header>
-  <a href="../../index.html">نادي العجلة</a>
+  <a href="../../index.html"><img src="../../images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="../../index.html">الرئيسية</a></li>
@@ -1173,14 +2392,31 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
 </nav>
 <main id="main">
   <article>
+    <img src="../../images/lake.svg" alt="تلاتة من النادي سايقين على طريق البحيرة" width="1200" height="400">
     <h1>أول رحلة للنادي</h1>
     <p>كتبتها <a href="../index.html#authors" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-06">٦ مارس ٢٠٢٦</time>.</p>
+    <dl>
+      <div>
+        <dt>المسافة</dt>
+        <dd>٢٤ كيلو</dd>
+      </div>
+      <div>
+        <dt>الوقت</dt>
+        <dd>ساعتين</dd>
+      </div>
+      <div>
+        <dt>المستوى</dt>
+        <dd>مبتدئ</dd>
+      </div>
+    </dl>
     <h2 id="route">المسار</h2>
-    <p>اتحركنا ٧ الصبح من بوابة النادي، ولفّينا حوالين البحيرة ٢٤ كيلو في ساعتين.</p>
+    <p>اتحركنا ٧ الصبح من بوابة النادي، ١١ عجلة، ولفّينا حوالين البحيرة ٢٤ كيلو في ساعتين.</p>
+    <p>وقفنا مرة واحدة عند المرسى نشرب شاي، ونستنى اللي كاوتشه نام.</p>
     <h2 id="lessons">اللي اتعلمناه</h2>
     <ul>
       <li>المية أهم من السرعة: كل واحد معاه إزازتين.</li>
       <li>اللي في الآخر هو اللي بيحدد سرعة المجموعة.</li>
+      <li>عِدة ترقيع واحدة تكفّي المجموعة كلها.</li>
     </ul>
     <p>قبل أي رحلة راجع <a href="../../guide.html#brakes">فحص الفرامل في دليل العناية</a>.</p>
     <footer>
@@ -1206,244 +2442,33 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
 </html>
 ~~~
 
-~~~html blog/posts/night-ride.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رحلة بالليل على الكورنيش | نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="../../index.html">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="../../index.html">الرئيسية</a></li>
-      <li><a href="../../guide.html">دليل العناية</a></li>
-      <li><a href="../../blog/index.html" aria-current="page">المدونة</a></li>
-      <li><a href="../../contact.html">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form action="../../blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<nav aria-label="مسار الصفحة">
-  <ol>
-    <li><a href="../../index.html">الرئيسية</a></li>
-    <li><a href="../index.html">المدونة</a></li>
-    <li><a href="night-ride.html" aria-current="page">رحلة بالليل على الكورنيش</a></li>
-  </ol>
-</nav>
-<main id="main">
-  <article>
-    <h1>رحلة بالليل على الكورنيش</h1>
-    <p>كتبتها <a href="../index.html#authors" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-13">١٣ مارس ٢٠٢٦</time>.</p>
-    <h2 id="route">المسار</h2>
-    <p>اتحركنا بعد المغرب ومشينا الكورنيش رايح جاي، ١٥ كيلو على مهلنا.</p>
-    <h2 id="lessons">اللي اتعلمناه</h2>
-    <ul>
-      <li>كشّاف أبيض قدام وأحمر ورا، من غيرهم مفيش رحلة.</li>
-      <li>اللبس الفاتح بيتشاف من بعيد.</li>
-    </ul>
-    <p>قبل أي رحلة راجع <a href="../../guide.html#brakes">فحص الفرامل في دليل العناية</a>.</p>
-    <footer>
-      <p>الموضوع: <a href="../index.html?tag=night" rel="tag">رحلات الليل</a></p>
-      <p><a href="night-ride.html" rel="bookmark">الرابط الدايم للمقال</a></p>
-    </footer>
-  </article>
-  <nav aria-label="مقالات تانية">
-    <ul>
-      <li><a href="first-ride.html" rel="prev">المقال اللي قبله: أول رحلة للنادي</a></li>
-    </ul>
-  </nav>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="../../rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="../../rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="../../rules.html#license" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-~~~view 480 index.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="#">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="#" aria-current="page">الرئيسية</a></li>
-      <li><a href="#">دليل العناية</a></li>
-      <li><a href="#">المدونة</a></li>
-      <li><a href="#">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form onsubmit="return false" action="blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<main id="main">
-  <hgroup>
-    <h1>نادي العجلة</h1>
-    <p>رحلة كل جمعة، ومكان لكل المستويات</p>
-  </hgroup>
-  <h2 id="start">ابدأ من هنا</h2>
-  <ul>
-    <li><a href="#">اقرا دليل العناية بالعجلة</a></li>
-    <li><a href="#">اتعلّم تنضيف الجنزير</a></li>
-    <li><a href="#">اشترك في النادي بالتليفون أو الإيميل</a></li>
-  </ul>
-  <h2 id="rides">رحلات الشهر</h2>
-  <ol>
-    <li>الجمعة ٦ مارس: حوالين البحيرة، ٢٤ كيلو.</li>
-    <li>الجمعة ١٣ مارس: الكورنيش بالليل، ١٥ كيلو.</li>
-    <li>الجمعة ٢٠ مارس: طريق المزارع، ٤٠ كيلو.</li>
-  </ol>
-  <h2 id="posts">من المدونة</h2>
-  <ul>
-    <li>
-      <a href="#">
-        <h3>أول رحلة للنادي</h3>
-        <p>٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين.</p>
-      </a>
-    </li>
-    <li>
-      <a href="#">
-        <h3>رحلة بالليل على الكورنيش</h3>
-        <p>١٥ كيلو بعد المغرب، ولازم كشّاف قدام وورا.</p>
-      </a>
-    </li>
-  </ul>
-  <p><a href="#">كل مقالات المدونة</a></p>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="#" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="#" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="#" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-~~~view 480 blog/posts/first-ride.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أول رحلة للنادي | نادي العجلة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <a href="#">نادي العجلة</a>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="#">الرئيسية</a></li>
-      <li><a href="#">دليل العناية</a></li>
-      <li><a href="#" aria-current="page">المدونة</a></li>
-      <li><a href="#">تواصل</a></li>
-    </ul>
-  </nav>
-  <search>
-    <form onsubmit="return false" action="../../blog/index.html">
-      <label for="q">دوّر في المدونة</label>
-      <input type="search" id="q" name="q">
-      <button type="submit">دوّر</button>
-    </form>
-  </search>
-</header>
-<nav aria-label="مسار الصفحة">
-  <ol>
-    <li><a href="#">الرئيسية</a></li>
-    <li><a href="#">المدونة</a></li>
-    <li><a href="#" aria-current="page">أول رحلة للنادي</a></li>
-  </ol>
-</nav>
-<main id="main">
-  <article>
-    <h1>أول رحلة للنادي</h1>
-    <p>كتبتها <a href="#" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-06">٦ مارس ٢٠٢٦</time>.</p>
-    <h2 id="route">المسار</h2>
-    <p>اتحركنا ٧ الصبح من بوابة النادي، ولفّينا حوالين البحيرة ٢٤ كيلو في ساعتين.</p>
-    <h2 id="lessons">اللي اتعلمناه</h2>
-    <ul>
-      <li>المية أهم من السرعة: كل واحد معاه إزازتين.</li>
-      <li>اللي في الآخر هو اللي بيحدد سرعة المجموعة.</li>
-    </ul>
-    <p>قبل أي رحلة راجع <a href="#">فحص الفرامل في دليل العناية</a>.</p>
-    <footer>
-      <p>الموضوع: <a href="#" rel="tag">للمبتدئين</a></p>
-      <p><a href="#" rel="bookmark">الرابط الدايم للمقال</a></p>
-    </footer>
-  </article>
-  <nav aria-label="مقالات تانية">
-    <ul>
-      <li><a href="#" rel="next">المقال اللي بعده: رحلة بالليل على الكورنيش</a></li>
-    </ul>
-  </nav>
-</main>
-<footer>
-  <p>نادي العجلة: رحلة كل جمعة.</p>
-  <ul>
-    <li><a href="#" rel="terms-of-service">شروط الاشتراك</a></li>
-    <li><a href="#" rel="privacy-policy">بياناتك عندنا</a></li>
-    <li><a href="#" rel="license">حقوق المحتوى</a></li>
-  </ul>
-</footer>
-</body>
-</html>
-~~~
-
-> في المعاينتين اللينكات اللي بتروح لصفحة تانية والفورم متعطّلين (صندوق معزول فيه صفحة واحدة). الصفحات الخمسة الباقية شكلها زي ما شفته في المشاريع اللي فاتت، وفوقها نفس الـ header وتحتها نفس الـ footer.
-
-**الصورة الكبيرة:** موقع ثابت (ملفات HTML بس) لنادي: الزائر يعرف النادي من الرئيسية، ويقرا الدليل والمدونة، ويتواصل. مفيش سيرفر بيكتب صفحات ولا قاعدة بيانات، فالموقع يترفع على أي استضافة ملفات زي ما هو.
+**الصورة الكبيرة:** موقع ثابت (ملفات بس) لنادي: الزائر يعرف النادي من الرئيسية، ويقرا الدليل والمدونة، ويتواصل. مفيش سيرفر بيكتب صفحات ولا قاعدة بيانات، فالموقع يترفع على أي استضافة ملفات زي ما هو.
 
 **ترتيب البناء:**
 
-1. اعمل الفولدرات والملفات فاضية (الأوامر فوق)، وانسخ ملفات المشروع التالت في الجذر، وملفات المشروع الرابع جوه [[blog]].
+1. فك الملفات الجاهزة، واعمل الفولدرات والملفات فاضية (الأوامر فوق)، وانسخ ملفات المشروع التالت في الجذر، وملفات المشروع الرابع جوه [[blog]].
 2. اكتب الـ [[<header>]] والـ [[<footer>]] الجداد مرة واحدة في [[index.html]] وجرّبهم.
 3. انسخهم لباقي صفحات الجذر وغيّر [[aria-current]] بس.
 4. انسخهم لـ [[blog/index.html]] وحط [[../]] قدام كل مسار فيهم، ولصفحتي [[blog/posts]] وحط [[../../]].
-5. زوّد قسم «من المدونة» في الرئيسية، والمستوى التالت في مسار الصفحة ولينك الدليل في كل مقال.
-6. افتح كل صفحة ودوس على **كل** لينك فيها.
+5. سطر التصميم والصور في صفحات المدونة زادوا خطوة: المدونة نزلت فولدر، و [[css]] و [[images]] فضلوا فوق.
+6. زوّد قسم «من المدونة» في الرئيسية، والمستوى التالت في مسار الصفحة ولينك الدليل في كل مقال.
+7. افتح كل صفحة ودوس على **كل** لينك فيها.
 
 **الـ header نفسه بتلات بدايات، حسب عمق الصفحة:**
 
-| الصفحة في | البداية | لينك الرئيسية | [[action]] بتاع البحث |
-|---|---|---|---|
-| الجذر | (فاضية) | [[index.html]] | [[blog/index.html]] |
-| [[blog]] | [[../]] | [[../index.html]] | [[../blog/index.html]] |
-| [[blog/posts]] | [[../../]] | [[../../index.html]] | [[../../blog/index.html]] |
+| الصفحة في | البداية | لينك الرئيسية | التصميم | [[action]] بتاع البحث |
+|---|---|---|---|---|
+| الجذر | (فاضية) | [[index.html]] | [[css/site.css]] | [[blog/index.html]] |
+| [[blog]] | [[../]] | [[../index.html]] | [[../css/site.css]] | [[../blog/index.html]] |
+| [[blog/posts]] | [[../../]] | [[../../index.html]] | [[../../css/site.css]] | [[../../blog/index.html]] |
+
+القاعدة: عدّ الفولدرات اللي بينك وبين الجذر، وحط [[../]] بعددهم.
 
 [[../blog/index.html]] من جوه [[blog]] شكله غريب (اطلع وانزل تاني لنفس الفولدر)، بس هو صح وبيخلّي الـ header يتنسخ زي ما هو والبداية بس اللي تتغيّر. ده تمن إن الموقع من غير أداة بتبني الصفحات: الـ header متكرر ٧ مرات، وأي تعديل فيه لازم يتعمل ٧ مرات. الأدوات اللي بتحل ده (templates و components) في كورسات جاية.
 
-**ليه نسبي للملف ومش [[/]]:** جرّبنا في درس «المسارات: مطلق ونسبي»: [[/guide.html]] بيبوظ من [[file:///]] وبيبوظ لو الموقع اترفع جوه فولدر. المسارات هنا اتجرّبت في التلات حالات (الأرقام تحت).
+**وليه الشكل مش متكرر ٧ مرات؟** لأنه في ملف لوحده والصفحات بتشاور عليه. تغيير لون الهيدر سطر واحد في [[css/site.css]]، وزيادة لينك في القايمة سبع ملفات. قارن الاتنين وهتفهم ليه كل حاجة مشتركة بتتفصل.
+
+**ليه نسبي للملف ومش [[/]]:** جرّبنا في درس «المسارات: مطلق ونسبي»: [[/guide.html]] بيبوظ من [[file:///]] وبيبوظ لو الموقع اترفع جوه فولدر. المسارات هنا اتجرّبت في التلات حالات (الأرقام تحت)، وكل صفحة اتفتحت بتصميمها وصورها.
 
 **قيم [[rel]] في الـ footer:** [[terms-of-service]] و [[privacy-policy]] و [[license]] بيقولوا للأدوات نوع الصفحة اللي اللينك رايح لها. ملهمش أثر ظاهر في Chrome.
 
@@ -1451,7 +2476,7 @@ touch blog/index.html blog/posts/first-ride.html blog/posts/night-ride.html
 
 **الفحص قبل ما تقول خلصت:** افتح الموقع بدبل كليك ولف عليه، وبعدين انقل الفولدر [[club-site]] كله لمكان تاني ولف تاني. وغيّر حرف في اسم ملف لحرف كبير وشوف: على ويندوز هيفضل شغال، وعلى سيرفر لينكس هيبقى 404 (درس «المسارات: مطلق ونسبي»)، فخليك في الحروف الصغيرة.
 
-**الغلطة الشائعة:** تنسخ الـ header لصفحة جوه [[blog/posts]] وتنسى [[../../]]: اللينكات هتشاور على [[blog/posts/guide.html]] وأخواتها، وكلها مش موجودة.
+**الغلطة الشائعة:** تنسخ الـ header لصفحة جوه [[blog/posts]] وتنسى [[../../]]: اللينكات هتشاور على [[blog/posts/guide.html]] وأخواتها، وكلها مش موجودة. ولو نسيتها في سطر التصميم الصفحة هتفتح بيضا، ودي أسرع علامة إن العمق غلط.
 
 ~~~text الناتج
 index.html
@@ -1463,7 +2488,7 @@ guide.html
   اللينكات: 16 = 8 لصفحات تانية + 8 جوه الصفحة + 0 خارجي + 0 mailto و tel
   landmarks: banner ، navigation "الرئيسية" ، search ، main ، navigation "في الصفحة دي" ، contentinfo
 contact.html
-  العناوين: h1 h2 h2 h2   (h1 = 1، من غير نطّ)
+  العناوين: h1 h2 h2 h2 h2   (h1 = 1، من غير نطّ)
   اللينكات: 15 = 10 لصفحات تانية + 1 جوه الصفحة + 2 خارجي + 2 mailto و tel
   landmarks: banner ، navigation "الرئيسية" ، search ، main ، contentinfo
 rules.html
@@ -1489,9 +2514,479 @@ blog/posts/night-ride.html
   بعد نقل الفولدر كله لمكان تاني (file:///) : 83 من 83
   مسارات بتبدأ بـ / : 0
 لينك بيشاور على id مش موجود: 0      id متكرر: 0      صفحات فيها scroll أفقي على 360: 0
+~~~
+
+## للرجوع: باقي الصفحات كاملة
+
+~~~html guide.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل العناية بالعجلة | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a href="#main">روح للمحتوى</a>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="guide.html" aria-current="page">دليل العناية</a></li>
+      <li><a href="blog/index.html">المدونة</a></li>
+      <li><a href="contact.html">تواصل</a></li>
+    </ul>
+  </nav>
+  <search>
+    <form action="blog/index.html">
+      <label for="q">دوّر في المدونة</label>
+      <input type="search" id="q" name="q">
+      <button type="submit">دوّر</button>
+    </form>
+  </search>
+</header>
+<main id="main">
+  <img src="images/workshop.svg" alt="ورشة النادي: عجلة صفرا على الحامل، ومنفاخ، والعِدة متعلّقة على الحيطة" width="1200" height="400">
+  <hgroup>
+    <h1>دليل العناية بالعجلة</h1>
+    <p>كل اللي عجلتك محتاجاه في ٢٠ دقيقة كل أسبوع</p>
+  </hgroup>
+  <nav aria-label="في الصفحة دي">
+    <ol>
+      <li><a href="#clean">التنضيف</a>
+        <ol>
+          <li><a href="#clean-frame">الجسم</a></li>
+          <li><a href="#clean-chain">الجنزير</a></li>
+        </ol>
+      </li>
+      <li><a href="#air">الهوا والكاوتش</a></li>
+      <li><a href="#brakes">الفرامل</a>
+        <ol>
+          <li><a href="#brakes-pads">تيل الفرامل</a></li>
+        </ol>
+      </li>
+    </ol>
+  </nav>
+  <h2 id="clean">التنضيف</h2>
+  <figure>
+    <img src="images/chain.svg" alt="نقطة زيت نازلة على حلقة من الجنزير، وتحتها فوطة" width="360" height="250">
+    <figcaption>نقطة واحدة على كل حلقة تكفّي</figcaption>
+  </figure>
+  <p>العجلة النضيفة بتعيش أكتر، والتراب أول عدو للجنزير. نضّفها مرة كل أسبوع، ومرة زيادة بعد أي رحلة في مطرة.</p>
+  <h3 id="clean-frame">الجسم</h3>
+  <p>امسحه بفوطة مبلولة وصابون خفيف، من فوق لتحت، ومتستخدمش خرطوم ضغطه عالي: المية بتدخل في الرولمان. ونشّفها قبل ما تركنها.</p>
+  <h3 id="clean-chain">الجنزير</h3>
+  <ol>
+    <li>لف البدّال لورا والفوطة الناشفة ماسكة الجنزير.</li>
+    <li>حط نقطة زيت جنازير على كل حلقة. زيت الأكل بيلزّق ويلمّ تراب.</li>
+    <li>لف البدّال عشر لفات، وسيبه خمس دقايق.</li>
+    <li>امسح الزيادة اللي من برّه.</li>
+  </ol>
+  <h2 id="air">الهوا والكاوتش</h2>
+  <figure>
+    <img src="images/tire.svg" alt="كاوتش متوصّل بعداد الضغط" width="360" height="250">
+    <figcaption>العداد أدق من صباعك</figcaption>
+  </figure>
+  <p>اضغط على الكاوتش بصباعك قبل كل مشوار: لو بيغطس، انفخه.</p>
+  <p>الرقم المظبوط مكتوب على جنب الكاوتش نفسه. ودي أرقام تبدأ بيها، بوحدة PSI:</p>
+  <dl>
+    <div>
+      <dt>عجلة سباق</dt>
+      <dd>٨٠ لـ ١٠٠</dd>
+    </div>
+    <div>
+      <dt>عجلة شارع</dt>
+      <dd>٥٠ لـ ٧٠</dd>
+    </div>
+    <div>
+      <dt>عجلة جبل</dt>
+      <dd>٢٥ لـ ٣٥</dd>
+    </div>
+  </dl>
+  <h2 id="brakes">الفرامل</h2>
+  <figure>
+    <img src="images/brake.svg" alt="تيل الفرامل الأحمر على جنبين العجلة" width="360" height="250">
+    <figcaption>التيل بيقفش على الجنط، مش على الكاوتش</figcaption>
+  </figure>
+  <p>اقفش الفرامل وزق العجلة: لو اتحركت، الفرامل محتاجة تتشد. ومتطلعش بيها الشارع قبل ما تتصلّح.</p>
+  <h3 id="brakes-pads">تيل الفرامل</h3>
+  <p>لو الخطوط اللي على التيل اختفت، غيّره. وغيّر الناحيتين مع بعض عشان الفرملة تفضل متساوية.</p>
+  <p><a href="#top">ارجع لأول الصفحة</a></p>
+</main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+  <ul>
+    <li><a href="rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
+    <li><a href="rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
+    <li><a href="rules.html#license" rel="license">حقوق المحتوى</a></li>
+  </ul>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html contact.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تواصل | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a href="#main">روح للمحتوى</a>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="guide.html">دليل العناية</a></li>
+      <li><a href="blog/index.html">المدونة</a></li>
+      <li><a href="contact.html" aria-current="page">تواصل</a></li>
+    </ul>
+  </nav>
+  <search>
+    <form action="blog/index.html">
+      <label for="q">دوّر في المدونة</label>
+      <input type="search" id="q" name="q">
+      <button type="submit">دوّر</button>
+    </form>
+  </search>
+</header>
+<main id="main">
+  <h1>تواصل مع نادي العجلة</h1>
+  <p>بنرد على الرسايل في نفس اليوم، من ٩ الصبح لـ ٦ بالليل.</p>
+  <h2 id="call">كلّمنا</h2>
+  <ul>
+    <li><a href="mailto:info@example.test?subject=%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%AC%D8%AF%D9%8A%D8%AF">ابعت إيميل اشتراك لـ info@example.test</a></li>
+    <li><a href="tel:+200000000000">اتصل على <bdi dir="ltr">+20 000 000 0000</bdi></a></li>
+  </ul>
+  <h2 id="follow">تابعنا</h2>
+  <ul>
+    <li><a href="https://example.test/club-videos" target="_blank" rel="noopener noreferrer external">فيديوهات رحلات النادي (بتفتح في تاب جديدة)</a></li>
+    <li><a href="https://example.test/bike-shop" rel="external nofollow">متجر العجل اللي بنتعامل معاه</a></li>
+  </ul>
+  <h2 id="files">ملفات</h2>
+  <ul>
+    <li><a href="rules.html">اقرا قواعد النادي</a></li>
+    <li><a href="rules.html" download="club-rules.html">حمّل قواعد النادي (HTML، أقل من ٣ كيلوبايت)</a></li>
+  </ul>
+  <h2 id="where">مكاننا</h2>
+  <figure>
+    <img src="images/map.svg" alt="خريطة: من شارع الساقية يمين، وبعدين أول شمال، والنادي على البحيرة" width="480" height="330">
+  </figure>
+  <p>النادي على أول طريق البحيرة. من شارع الساقية خد أول يمين، وبعدين أول شمال.</p>
+  <p>بنتجمّع قدام البوابة، والرحلة بتتحرك في ميعادها.</p>
+  <dl>
+    <div>
+      <dt>التجمّع</dt>
+      <dd>الجمعة ٦:٣٠ الصبح</dd>
+    </div>
+    <div>
+      <dt>المكتب</dt>
+      <dd>كل يوم ٩ لـ ٦</dd>
+    </div>
+  </dl>
+</main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+  <ul>
+    <li><a href="rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
+    <li><a href="rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
+    <li><a href="rules.html#license" rel="license">حقوق المحتوى</a></li>
+  </ul>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html rules.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قواعد النادي | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a href="#main">روح للمحتوى</a>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="guide.html">دليل العناية</a></li>
+      <li><a href="blog/index.html">المدونة</a></li>
+      <li><a href="contact.html">تواصل</a></li>
+    </ul>
+  </nav>
+  <search>
+    <form action="blog/index.html">
+      <label for="q">دوّر في المدونة</label>
+      <input type="search" id="q" name="q">
+      <button type="submit">دوّر</button>
+    </form>
+  </search>
+</header>
+<main id="main">
+  <h1>قواعد نادي العجلة</h1>
+  <p>تلات أقسام قصيّرة. اقراهم قبل أول رحلة.</p>
+  <h2 id="terms">شروط الاشتراك</h2>
+  <ol>
+    <li>الخوذة إجبارية في كل الرحلات.</li>
+    <li>الاشتراك شهري، وبيتجدد أول كل شهر.</li>
+    <li>الرحلة بتتحرك في ميعادها ومبتستناش حد.</li>
+    <li>اللي تحت ١٦ سنة بييجي معاه حد كبير.</li>
+  </ol>
+  <h2 id="privacy">بياناتك عندنا</h2>
+  <p>بنحتفظ باسمك ورقم موبايلك بس، ومبنديهمش لحد. ولو سبت النادي بنمسحهم في نفس الأسبوع.</p>
+  <h2 id="license">حقوق المحتوى</h2>
+  <p>مقالات الموقع تقدر تنقلها بشرط تذكر اسم النادي.</p>
+  <p><a href="contact.html">ارجع لصفحة التواصل</a></p>
+</main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+  <ul>
+    <li><a href="rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
+    <li><a href="rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
+    <li><a href="rules.html#license" rel="license">حقوق المحتوى</a></li>
+  </ul>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html blog/index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المدونة | نادي العجلة</title>
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<a href="#main">روح للمحتوى</a>
+<header>
+  <a href="../index.html"><img src="../images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="../index.html">الرئيسية</a></li>
+      <li><a href="../guide.html">دليل العناية</a></li>
+      <li><a href="../blog/index.html" aria-current="page">المدونة</a></li>
+      <li><a href="../contact.html">تواصل</a></li>
+    </ul>
+  </nav>
+  <search>
+    <form action="../blog/index.html">
+      <label for="q">دوّر في المدونة</label>
+      <input type="search" id="q" name="q">
+      <button type="submit">دوّر</button>
+    </form>
+  </search>
+</header>
+<main id="main">
+  <h1>مدونة نادي العجلة</h1>
+  <p>حكايات الرحلات، واللي اتعلمناه في كل واحدة.</p>
+  <h2 id="latest">أحدث المقالات</h2>
+  <ul>
+    <li>
+      <a href="posts/night-ride.html">
+        <img src="../images/night.svg" alt="" width="1200" height="400">
+        <h3>رحلة بالليل على الكورنيش</h3>
+        <p>١٥ كيلو بعد المغرب، ولازم كشّاف قدام وورا.</p>
+      </a>
+    </li>
+    <li>
+      <a href="posts/first-ride.html">
+        <img src="../images/lake.svg" alt="" width="1200" height="400">
+        <h3>أول رحلة للنادي</h3>
+        <p>٢٤ كيلو حوالين البحيرة، ومناسبة للمبتدئين.</p>
+      </a>
+    </li>
+  </ul>
+  <h2 id="authors">مين بيكتب</h2>
+  <p><strong>سلمى فؤاد</strong>: مشرفة رحلات المبتدئين في النادي. بتكتب بعد كل رحلة، والعجلة لسه عليها تراب الطريق.</p>
+</main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+  <ul>
+    <li><a href="../rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
+    <li><a href="../rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
+    <li><a href="../rules.html#license" rel="license">حقوق المحتوى</a></li>
+  </ul>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html blog/posts/night-ride.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة بالليل على الكورنيش | نادي العجلة</title>
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body>
+<a href="#main">روح للمحتوى</a>
+<header>
+  <a href="../../index.html"><img src="../../images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="../../index.html">الرئيسية</a></li>
+      <li><a href="../../guide.html">دليل العناية</a></li>
+      <li><a href="../../blog/index.html" aria-current="page">المدونة</a></li>
+      <li><a href="../../contact.html">تواصل</a></li>
+    </ul>
+  </nav>
+  <search>
+    <form action="../../blog/index.html">
+      <label for="q">دوّر في المدونة</label>
+      <input type="search" id="q" name="q">
+      <button type="submit">دوّر</button>
+    </form>
+  </search>
+</header>
+<nav aria-label="مسار الصفحة">
+  <ol>
+    <li><a href="../../index.html">الرئيسية</a></li>
+    <li><a href="../index.html">المدونة</a></li>
+    <li><a href="night-ride.html" aria-current="page">رحلة بالليل على الكورنيش</a></li>
+  </ol>
+</nav>
+<main id="main">
+  <article>
+    <img src="../../images/night.svg" alt="اتنين سايقين على الكورنيش بالليل بكشّافات" width="1200" height="400">
+    <h1>رحلة بالليل على الكورنيش</h1>
+    <p>كتبتها <a href="../index.html#authors" rel="author">سلمى فؤاد</a> يوم <time datetime="2026-03-13">١٣ مارس ٢٠٢٦</time>.</p>
+    <dl>
+      <div>
+        <dt>المسافة</dt>
+        <dd>١٥ كيلو</dd>
+      </div>
+      <div>
+        <dt>الوقت</dt>
+        <dd>ساعة وربع</dd>
+      </div>
+      <div>
+        <dt>المستوى</dt>
+        <dd>متوسط</dd>
+      </div>
+    </dl>
+    <h2 id="route">المسار</h2>
+    <p>اتحركنا بعد المغرب ومشينا الكورنيش رايح جاي، ١٥ كيلو على مهلنا.</p>
+    <p>الطريق منوّر، بس العربيات بتشوفك متأخر، فمشينا صف واحد على اليمين.</p>
+    <h2 id="lessons">اللي اتعلمناه</h2>
+    <ul>
+      <li>كشّاف أبيض قدام وأحمر ورا، من غيرهم مفيش رحلة.</li>
+      <li>اللبس الفاتح بيتشاف من بعيد.</li>
+      <li>الهوا بالليل بيتغيّر: جاكت خفيف في الشنطة.</li>
+    </ul>
+    <p>قبل أي رحلة راجع <a href="../../guide.html#brakes">فحص الفرامل في دليل العناية</a>.</p>
+    <footer>
+      <p>الموضوع: <a href="../index.html?tag=night" rel="tag">رحلات الليل</a></p>
+      <p><a href="night-ride.html" rel="bookmark">الرابط الدايم للمقال</a></p>
+    </footer>
+  </article>
+  <nav aria-label="مقالات تانية">
+    <ul>
+      <li><a href="first-ride.html" rel="prev">المقال اللي قبله: أول رحلة للنادي</a></li>
+    </ul>
+  </nav>
+</main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+  <ul>
+    <li><a href="../../rules.html#terms" rel="terms-of-service">شروط الاشتراك</a></li>
+    <li><a href="../../rules.html#privacy" rel="privacy-policy">بياناتك عندنا</a></li>
+    <li><a href="../../rules.html#license" rel="license">حقوق المحتوى</a></li>
+  </ul>
+</footer>
+</body>
+</html>
 ~~~` },
-        { lvl: 'فكرة', dir: "my-site", t: R`موقعك انت: ٣ صفحات لحاجة بتحبها`, what: R`موقع صغير من عندك: لفريقك، أو لهوايتك، أو لمحل حد من أهلك، أو لمادة بتذاكرها. انت اللي بتختار الموضوع والصفحات، بشرط يبقى فيه: رئيسية في الجذر وصفحتين على الأقل جوه فولدر، و [[<nav>]] واحد في كل الصفحات، وعنوان بسطر تعريفي، ولينك لقسم جوه صفحة تانية ([[صفحة.html#id]])، وطريقة تواصل بـ [[mailto:]] أو [[tel:]]. زي المشروع الكبير بس على قدّك.`, done: R`كل صفحة فيها [[<h1>]] واحد وعناوين من غير نطّ، وكل لينك نصه مفهوم لوحده، وكل اللينكات بتفتح بدبل كليك على [[index.html]] وبعد نقل الفولدر، ومفيش مسار بيبدأ بـ [[/]]، وواحد صاحبك فتح الموقع ووصل لطريقة التواصل من غير ما يسألك.`, ext: R`ارفعه على استضافة ملفات مجانية (GitHub Pages في كورس Git) وابعت الرابط لحد. ولو فيه حرف كبير في اسم ملف واللينك مكتوب بحرف صغير، هتكتشفها هناك: شغال عندك على ويندوز، و 404 على سيرفر لينكس.`, sol: R`~~~text شجرة الملفات
+        { lvl: 'فكرة', dir: "my-site", site: 1, pic: "my-site", t: R`موقعك انت: ٣ صفحات لحاجة بتحبها`, what: R`موقع صغير من عندك: لفريقك، أو لهوايتك، أو لمحل حد من أهلك، أو لمادة بتذاكرها. انت اللي بتختار الموضوع والصفحات، بشرط يبقى فيه: رئيسية في الجذر وصفحتين على الأقل جوه فولدر، و [[<nav>]] واحد في كل الصفحات، وعنوان بسطر تعريفي، ولينك لقسم جوه صفحة تانية ([[page.html#id]])، وطريقة تواصل بـ [[mailto:]] أو [[tel:]]. زي المشروع الكبير بس على قدّك.
+الشكل جاهز في [[css/site.css]]، وأول أربع سطور فيه ألوان: غيّرهم لألوان موضوعك.`, tree: R`my-site/ | فولدر جديد لموقع جديد
+  index.html | الرئيسية: مين، وإمتى، وروح فين | بتنزل للباقي: [[pages/players.html]]
+  pages/ | الصفحات اللي جوه | هنا صفحتين بس وممكن يعيشوا في الجذر. الفولدر للتمرين على الاتجاهين، وهتحتاجه لما الصفحات تكتر
+    players.html | اللعيبة | للبيت: [[../index.html]]
+    join.html | إزاي تنضم | سمّي صفحاتك باللي جواها، بحروف صغيرة ومن غير مسافات
+  css/ | ملفات الشكل | من [[pages]] بتوصلّه بـ [[../css/site.css]]
+    site.css | جاهز، وأول أربع سطور فيه ألوانك
+  images/ | الصور
+    board.svg | رسمة الخطة في النموذج | شيلها أو حط مكانها صورة تخصّ موضوعك`, done: R`كل صفحة فيها [[<h1>]] واحد وعناوين من غير نطّ، وكل لينك نصه مفهوم لوحده، وكل اللينكات بتفتح بدبل كليك على [[index.html]] وبعد نقل الفولدر، ومفيش مسار بيبدأ بـ [[/]]، والتلات صفحات بنفس الشكل وبألوانك انت، وواحد صاحبك فتح الموقع ووصل لطريقة التواصل من غير ما يسألك.`, ext: R`ارفعه على استضافة ملفات مجانية (GitHub Pages في كورس Git) وابعت الرابط لحد. ولو فيه حرف كبير في اسم ملف واللينك مكتوب بحرف صغير، هتكتشفها هناك: شغال عندك على ويندوز، و 404 على سيرفر لينكس.`, ready: R`حط فولدر [[css]] جوه [[my-site]]. ورسمة الخطة للنموذج بس.
+
+~~~css css/site.css
+/* شكل الموقع. الأربع ألوان دول بتوع الفريق: غيّرهم، وكل الصفحات هتتغيّر معاهم */
+:root {
+  --shirt: #8fd0f0;  /* لون التيشيرت: الخطوط والأرقام */
+  --dark: #14305c;   /* الغامق: العناوين والقايمة */
+  --action: #b83a0e; /* لون أي حاجة بتتداس */
+  --paper: #f7f9fb;  /* الخلفية */
+}
+*, ::before, ::after { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--paper); color: var(--dark); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+h1, h2, p, ul, ol { margin: 0; padding: 0 }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--action); font-weight: 600 }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px }
+body > a[href="#main"] { position: absolute; z-index: 2; inset: 0 0 auto auto; padding: 10px 20px; background: var(--dark); color: #fff }
+body > a[href="#main"]:not(:focus) { clip-path: inset(50%) }
+
+/* الهيدر: قماش التيشيرت، والقايمة رقعة عليه */
+body > header { padding: 26px 20px; background: repeating-linear-gradient(90deg, var(--shirt) 0 44px, #fff 44px 88px) }
+nav ul { display: flex; flex-wrap: wrap; justify-content: center; width: fit-content; margin: 0 auto; border-radius: 8px; background: var(--dark); list-style: none }
+nav a { display: block; padding: 10px 22px; color: #fff; text-decoration: none }
+nav a:hover { text-decoration: underline; text-underline-offset: 6px }
+nav a[aria-current] { box-shadow: inset 0 -5px var(--shirt) }
+
+main { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 0 24px 56px }
+main > img { width: 100%; margin-top: 28px; border-radius: 6px }
+h1 { margin-top: 32px; font-size: clamp(36px, 6vw, 60px); line-height: 1.25 }
+h1 + p { font-size: 21px }
+h2 { margin-top: 40px; font-size: 26px }
+h2::after { content: ""; display: block; width: 66px; height: 10px; margin-top: 4px; background: repeating-linear-gradient(90deg, var(--dark) 0 11px, var(--shirt) 11px 22px) }
+h2 + * { margin-top: 16px }
+p + p, ul + p, ol + p { margin-top: 24px }
+
+/* الماتش الجاي: لوحة النتيجة */
+#next + p { padding: 22px 26px; border-inline-start: 14px solid var(--shirt); background: var(--dark); color: #fff; font-size: 24px; font-weight: 700 }
+
+/* اللعيبة: كل اسم تيشيرت برقمه */
+#keepers + ul, #field + ul { display: flex; flex-wrap: wrap; gap: 20px; list-style: none }
+main { counter-reset: shirt }
+#keepers + ul li, #field + ul li { counter-increment: shirt; width: 118px; font-weight: 700; text-align: center; filter: drop-shadow(0 0 1px var(--dark)) }
+#keepers + ul li::before, #field + ul li::before { content: counter(shirt, arabic-indic); display: grid; place-items: center; height: 112px; background: repeating-linear-gradient(90deg, var(--shirt) 7px 21px, #fff 21px 35px); clip-path: polygon(24% 0, 38% 0, 50% 9%, 62% 0, 76% 0, 100% 20%, 87% 39%, 78% 33%, 78% 100%, 22% 100%, 22% 33%, 13% 39%, 0 20%); font-size: 46px; font-weight: 800; line-height: 1 }
+#keepers + ul li::before { background: var(--dark); color: #fff }
+
+#more + ul, #how + ol { padding-inline-start: 26px }
+main li { padding: 5px 0 }
+main li::marker { color: var(--action); font-weight: 800 }
+body > footer { padding: 22px; background: var(--dark); color: #fff; text-align: center }
+body > footer a { color: #fff }
+@media (max-width: 480px) { nav a { padding: 10px 14px } #next + p { font-size: 20px } }
+~~~
+
+~~~svg images/board.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340">
+  <rect width="1200" height="340" fill="#1d5a46"/><g fill="none" stroke="#fff" stroke-width="5" opacity=".85"><path d="M40 34h1120v272H40zM600 34v272M40 100h120v140H40M1160 100h-120v140h120"/><circle cx="600" cy="170" r="56"/></g><circle cx="600" cy="170" r="7" fill="#fff"/>
+  <g fill="none" stroke="#8fd0f0" stroke-width="9"><circle cx="250" cy="180" r="17"/><circle cx="380" cy="90" r="17"/><circle cx="400" cy="250" r="17"/><circle cx="530" cy="262" r="17"/><circle cx="96" cy="170" r="17"/></g>
+  <path d="M687 77l26 26M713 77l-26 26M707 237l26 26M733 237l-26 26M827 157l26 26M853 157l-26 26M947 107l26 26M973 107l-26 26M1093 157l26 26M1119 157l-26 26" stroke="#ffb27d" stroke-width="9" stroke-linecap="round"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M412 92q110-50 220 6M620 72l14 27-29 6" stroke-dasharray="18 13"/><path d="M588 172q120 84 300 60M864 214l26 17-22 23" stroke-dasharray="18 13"/></g>
+  <g><circle cx="1010" cy="232" r="17" fill="#fff"/><path d="M1010 223l9 7-3 10h-12l-3-10z" fill="#14305c"/></g>
+</svg>
+~~~`, sol: R`~~~text شكل الفولدر
 my-site/
+├── css/
+│   └── site.css
+├── images/
+│   └── board.svg
 ├── pages/
 │   ├── join.html
 │   └── players.html
@@ -1510,13 +3005,14 @@ mkdir pages
 touch pages/players.html pages/join.html
 ~~~
 
-~~~html index.html
+~~~live 900 760 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فريق النجمة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
@@ -1530,6 +3026,7 @@ touch pages/players.html pages/join.html
   </nav>
 </header>
 <main id="main">
+  <img src="images/board.svg" alt="لوحة الخطة: خمسة ضد خمسة، وسهمين بيوضّحوا اللعبة" width="1200" height="340">
   <hgroup>
     <h1>فريق النجمة</h1>
     <p>كورة الحي كل خميس بعد العشا</p>
@@ -1549,13 +3046,14 @@ touch pages/players.html pages/join.html
 </html>
 ~~~
 
-~~~html pages/players.html
+~~~live 760 1000 pages/players.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اللعيبة | فريق النجمة</title>
+<link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
@@ -1580,6 +3078,8 @@ touch pages/players.html pages/join.html
     <li>كريم</li>
     <li>يوسف</li>
     <li>مازن</li>
+    <li>علي</li>
+    <li>حسن</li>
   </ul>
   <p><a href="join.html">عايز اسمك هنا؟ انضم لينا</a></p>
 </main>
@@ -1597,6 +3097,7 @@ touch pages/players.html pages/join.html
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>انضم لينا | فريق النجمة</title>
+<link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
 <a href="#main">روح للمحتوى</a>
@@ -1615,7 +3116,7 @@ touch pages/players.html pages/join.html
   <h2 id="how">إزاي</h2>
   <ol>
     <li><a href="mailto:team@example.test?subject=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D9%84%D8%B9%D8%A8">ابعت إيميل للكابتن على team@example.test</a></li>
-    <li>أو <a href="tel:+201000000000">اتصل على <bdi dir="ltr">+20 100 000 0000</bdi></a></li>
+    <li>أو <a href="tel:+200000000000">اتصل على <bdi dir="ltr">+20 000 000 0000</bdi></a></li>
     <li>وتعالى الخميس قبل الماتش بنص ساعة.</li>
   </ol>
   <p><a href="players.html#field">شوف مين بيلعب دلوقتي</a></p>
@@ -1627,70 +3128,30 @@ touch pages/players.html pages/join.html
 </html>
 ~~~
 
-~~~view 432 index.html (المعاينة)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فريق النجمة</title>
-</head>
-<body>
-<a href="#main">روح للمحتوى</a>
-<header>
-  <nav aria-label="الرئيسية">
-    <ul>
-      <li><a href="#" aria-current="page">الرئيسية</a></li>
-      <li><a href="#">اللعيبة</a></li>
-      <li><a href="#">انضم لينا</a></li>
-    </ul>
-  </nav>
-</header>
-<main id="main">
-  <hgroup>
-    <h1>فريق النجمة</h1>
-    <p>كورة الحي كل خميس بعد العشا</p>
-  </hgroup>
-  <h2 id="next">الماتش الجاي</h2>
-  <p>الخميس <time datetime="2026-03-12">١٢ مارس</time> الساعة ٩، ملعب المدرسة.</p>
-  <h2 id="more">اعرف أكتر</h2>
-  <ul>
-    <li><a href="#">مين حرّاس المرمى؟</a></li>
-    <li><a href="#">إزاي تنضم للفريق</a></li>
-  </ul>
-</main>
-<footer>
-  <p>فريق النجمة.</p>
-</footer>
-</body>
-</html>
-~~~
-
-> في المعاينة اللينكات اللي بتروح لصفحة تانية متعطّلة (صندوق معزول).
-
 **ليه التصميم ده:**
 
 - **٣ صفحات بس:** رئيسية بتقول مين وإمتى، وصفحة للمحتوى (اللعيبة)، وصفحة للفعل اللي عايز الزائر يعمله (ينضم). ده أصغر موقع ليه معنى.
 - **الصفحتين جوه [[pages]]:** عشان تتمرّن على الاتجاهين: من الرئيسية نازل ([[pages/players.html]])، ومن جوه طالع ([[../index.html]])، وبين الجيران بالاسم بس ([[join.html]]).
-- **الـ nav واحد في التلاتة** والبداية بتتغيّر: فاضية في الجذر و [[../]] جوه [[pages]]. فلينك «اللعيبة» من جوه [[pages]] بقى [[../pages/players.html]]: طويل بس صح، وبيخلّيك تنسخ الـ nav زي ما هو.
+- **الـ nav واحد في التلاتة** والبداية بتتغيّر: فاضية في الجذر و [[../]] جوه [[pages]]. فلينك «اللعيبة» من جوه [[pages]] بقى [[../pages/players.html]]: طويل بس صح، وبيخلّيك تنسخ الـ nav زي ما هو. وسطر التصميم نفس القصة: [[css/site.css]] و [[../css/site.css]].
 - **لينك لقسم في صفحة تانية:** «مين حرّاس المرمى؟» بيفتح [[pages/players.html#keepers]] على القسم بتاعه على طول.
 - **نص اللينكات جُمل:** «إزاي تنضم للفريق» و «شوف مين بيلعب دلوقتي»، مش «اضغط هنا».
 - **التواصل:** إيميل بعنوان جاهز («عايز ألعب» متشفّرة) والعنوان ظاهر في النص، وتليفون دولي.
+- **الشكل من الموضوع:** الهيدر قماش التيشيرت، وكل لاعب تيشيرت برقمه. التيشيرتات من [[id="keepers"]] و [[id="field"]]: [[site.css]] بيمسك القايمة اللي بعدهم. لو موضوعك مش فريق، سمّي الـ [[id]] بحاجة تانية والقايمة هتطلع عادية.
 
-**الغلطة الشائعة في موقع أول مرة:** تبدأ بالشكل. ابدأ بالعناوين واللينكات بس، ولف على الموقع كله، وبعدين الشكل في وحدة الـ CSS.
+**الغلطة الشائعة في موقع أول مرة:** تبدأ بالشكل. ابدأ بالعناوين واللينكات بس، ولف على الموقع كله، وبعدين زوّد سطر التصميم وغيّر الألوان.
 
 ~~~text الناتج
 index.html
   العناوين: h1 h2 h2   (h1 = 1، من غير نطّ)
   اللينكات: 6 = 5 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
   landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
-pages/players.html
-  العناوين: h1 h2 h2   (h1 = 1، من غير نطّ)
-  اللينكات: 6 = 5 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
-  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
 pages/join.html
   العناوين: h1 h2   (h1 = 1، من غير نطّ)
   اللينكات: 8 = 5 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 2 mailto و tel
+  landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
+pages/players.html
+  العناوين: h1 h2 h2   (h1 = 1، من غير نطّ)
+  اللينكات: 6 = 5 لصفحات تانية + 1 جوه الصفحة + 0 خارجي + 0 mailto و tel
   landmarks: banner ، navigation "الرئيسية" ، main ، contentinfo
 
 لينكات لصفحات تانية في الموقع: 15

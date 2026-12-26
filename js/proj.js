@@ -110,7 +110,7 @@ function sitePage(files, page){
   const uri = (from, u) => { const f = relPath(from, u); return /\.svg$/.test(f) && files[f] ? uri64(files[f], 'image/svg+xml') : u; };
   const late = [];   // defer: runs after the page is read, in order, and every script sees the consts of the ones before it
   const html = files[page]
-    .replace(/(<script\b(?![^>]*\ssrc=)(?![^>]*\stype="application)[^>]*>)([\s\S]*?)<\/script>/g, (l, a, code) => a+siteJs(code)+'</script>')
+    .replace(/(<script\b(?![^>]*\ssrc=)(?![^>]*\stype="application)[^>]*>)([\s\S]*?)<\/script>/g, (l, a, code) => a+siteJs(code)+'<\/script>')
     .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^":]+)"[^>]*>/g, (l, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<style'+(/\smedia="[^"]*"/.exec(l) || [''])[0]+'>'+files[f].replace(/url\((["']?)([^"')]+)\1\)/g, (x, q, v) => 'url("'+uri(f, v)+'")')+'</style>'; })
     .replace(/<script\b([^>]*)\ssrc="([^":]+)"([^>]*)><\/script>/g, (l, a, u) => { const f = relPath(page, u); if (files[f] === undefined) return l; const at = l.slice(0, l.indexOf('>')), mod = /type="module"/.test(at), s = '<script>'+(mod ? '{' : '')+siteJs(files[f])+(mod ? '\n}' : '\n')+'<\/script>'; if (mod || /\s(?:defer|async)\b/.test(at)){ late.push(s); return ''; } return s; })
     .replace(/(\s(?:src|href)=")([^":#]+\.svg)"/g, (x, a, u) => a+uri(page, u)+'"')
@@ -120,7 +120,7 @@ function sitePage(files, page){
 }
 // inside each page: a click on a link of the site, or a form that is sent, asks the shell for the next page
 // (and history.back(), and tells what a mailto: or tel: would open)
-const SITE_NAV = '<script>(function(){function go(u){parent.postMessage(/^\\w+:/.test(u)?{siteSay:u}:{siteGo:u},"*")}history.back=function(){parent.postMessage({siteBack:1},"*")};addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]"),h=a&&a.getAttribute("href");if(!h||e.defaultPrevented||/^(#|https?:|data:|javascript:)/.test(h))return;e.preventDefault();go(h)});addEventListener("submit",function(e){if(e.defaultPrevented||e.target.method==="dialog")return;e.preventDefault();var b=e.submitter,q=new URLSearchParams(new FormData(e.target,b&&b.name?b:undefined)).toString();go((e.target.getAttribute("action")||"")+(e.target.method==="get"&&q&&!/^mailto:/.test(e.target.getAttribute("action"))?"?"+q:""))})})()<\/script>';
+const SITE_NAV = '<script>(function(){function go(u){parent.postMessage(/^\\w+:/.test(u)?{siteSay:u}:{siteGo:u},"*")}history.back=function(){parent.postMessage({siteBack:1},"*")};addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]"),h=a&&a.getAttribute("href");if(!h||e.defaultPrevented||/^(#|https?:|data:|javascript:)/.test(h))return;e.preventDefault();go(h)});addEventListener("submit",function(e){var b=e.submitter,at=function(n){return b&&b.getAttribute("form"+n)||e.target.getAttribute(n)||""},m=at("method").toLowerCase()||"get",to=at("action");if(e.defaultPrevented||m==="dialog")return;e.preventDefault();var q=new URLSearchParams(new FormData(e.target,b&&b.name?b:undefined)).toString();go(to+(m==="get"&&q&&!/^mailto:/.test(to)?"?"+q:""))})})()<\/script>';
 function siteShell(files, name){
   const pages = {};
   for (const f in files) if (/\.html$/.test(f)) pages[f] = liveDoc(sitePage(files, f)) + LIVE_HASH + SITE_NAV;

@@ -333,9 +333,10 @@ function projStartHTML(p){
   const given = zip ? Object.keys(projFiles(p.ready)) : [];   // what the zip already holds isn't made again
   if (!files.includes('index.html') && !given.includes('index.html')) files.unshift('index.html');
   const make = files.filter(f => !given.includes(f)), page = make.includes('index.html') ? 'index.html' : make.find(f => /\.html$/.test(f)) || 'index.html';
-  const dirs = [...new Set(make.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))].filter(x => !given.some(g => g.startsWith(x+'/')));
+  const deep = l => l.filter(x => !l.some(y => y.startsWith(x+'/')));   // mkdir blog/posts makes blog too
+  const dirs = deep([...new Set(make.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))].filter(x => !given.some(g => g.startsWith(x+'/'))));
   // files inside subfolders (blog/index.html): the subfolders are made first
-  const subs = [...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))];
+  const subs = deep([...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))]);
   const d = p.dir, more = files.length > 1;
   // the page's own .html/.js files (not prose, not vite/tsconfig): a module script, fetch or a service worker means it needs http://
   const solTxt = String(p.sol || ''), code = [...solTxt.matchAll(/^~~~\w+[ \d]*?[\w.\/-]*\.(?:html|js|mjs)\s*$\n([\s\S]*?)^~~~/gm)].map(m => m[1]).join('\n');
