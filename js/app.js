@@ -202,22 +202,23 @@ function showHTML(code, name, h, hm, auto, rx){
 }
 /* the solution box of a project or challenge: closed (the reader tries first), but its summary is a big, obvious button
    that says what is inside (owner, 20 Nov: the code and the explanation were there but nobody noticed the small line) */
-const solBox = (sol, first) => {
+const solBox = (sol, first, solFiles) => {
   if (!sol) return '';
-  const files = [...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].length + rxFileNames(sol).length;
+  const files = new Set([...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+(?:\d+[ \t]+)*([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].map(m => m[1])).size + rxFileNames(sol).length;
   const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+(files > 10 ? ' ملف)' : ' ملفات)')+' والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
   const eager = typeof window !== 'undefined' && window.EAGER_SOLS;
-  if (!eager) SOLS.push(sol);
-  return '<details class="psol psol--sol"'+(eager ? '' : ' data-sol="'+(SOLS.length - 1)+'"')+'><summary><span class="psol-t">'+what+'</span><span class="psol-h">'+first+(isLang(shell) ? '، ثم افتح الحل وقارن' : '، وبعدين افتحه وقارن')+'</span></summary><div class="psol-b">'+(eager ? mdHTML(sol) : '')+'</div></details>';
+  if (!eager) SOLS.push({sol, files: solFiles});
+  return '<details class="psol psol--sol"'+(eager ? '' : ' data-sol="'+(SOLS.length - 1)+'"')+'><summary><span class="psol-t">'+what+'</span><span class="psol-h">'+first+(isLang(shell) ? '، ثم افتح الحل وقارن' : '، وبعدين افتحه وقارن')+'</span></summary><div class="psol-b">'+(eager ? inFiles(solFiles, () => mdHTML(sol)) : '')+'</div></details>';
 };
 const SOLS = [];
 // toggle doesn't bubble, so listen in the capture phase for every solution box on the page
 if (typeof document !== 'undefined') document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d.matches || !d.matches('details[data-sol]') || !d.open || d.dataset.filled) return;
-  d.querySelector('.psol-b').innerHTML = mdHTML(SOLS[+d.dataset.sol]);
+  const S = SOLS[+d.dataset.sol];
+  d.querySelector('.psol-b').innerHTML = inFiles(S.files, () => mdHTML(S.sol));
   d.dataset.filled = '1';
 }, true);
 const solFences = sol => [...String(sol || '').matchAll(/^~~~(live|view|html|reactview|react)\b[ \t]*([^\n]*)\n([\s\S]*?)^~~~[ \t]*$/gm)].map(m => ({lang: m[1], title: m[2].trim(), code: m[3].replace(/\n$/, '')}));
@@ -230,12 +231,12 @@ const fenceH = (f, cap) => { const m = f.title.match(/^(\d{2,4})(?:\s+(\d{2,4}))
    The page is kept in SHOWS and only turned into a frame when asked for. */
 const SHOWS = [];
 function projShowHTML(p){
-  if (p.site){ SHOWS.push({code: siteShell(projFiles((p.ready || '')+'\n'+p.sol), p.dir), title: String(p.t), h: 620, hm: 620}); return projPicHTML(p, SHOWS.length - 1); } // js/proj.js
+  if (p.site){ SHOWS.push({code: siteShell(dirFiles(null, p), p.dir), title: String(p.t), h: 620, hm: 620}); return projPicHTML(p, SHOWS.length - 1); } // js/proj.js
   const fs = solFences(p.sol).filter(f => f.lang !== 'html');
   const f = fs.find(f => f.lang === 'view' || f.lang === 'reactview') || fs.find(f => /(^|[\s/])index\.html$/.test(f.title)) || fs[0];
   if (!f) return '';
   const [h, hm] = fenceH(f, 440);
-  SHOWS.push({code: f.code, rx: rxFence(f), title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
+  SHOWS.push({code: rxFence(f) ? f.code : inFiles(p.dir ? dirFiles(null, p) : null, () => withFiles(f.code, f.title)), rx: rxFence(f), title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
   return '<button type="button" class="show-open" data-show="'+(SHOWS.length - 1)+'">شوف الشكل النهائي اللي هتبنيه <span aria-hidden="true">↗</span></button>';
 }
 // the new tab: a small page of our own (title, phone/tablet/full buttons) around the same sandboxed frame the site always uses.
@@ -324,8 +325,8 @@ const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p
 function projStartHTML(p){
   if (!p.dir) return '';
   if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
-  const zip = p.site && /^~~~\w+[ \t]+[\w.\/-]+\.\w+\s*$/m.test(p.ready || ''); // the ready files come as a zip that holds the folder itself
-  const files = [...new Set([...((zip ? '' : p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
+  const zip = p.site && !p.cont && /^~~~\w+[ \t]+[\w.\/-]+\.\w+\s*$/m.test(p.ready || ''); // the ready files come as a zip that holds the folder itself
+  const files = [...new Set([...((p.site ? '' : p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
   if (!files.includes('index.html')) files.unshift('index.html');
   // files inside subfolders (blog/index.html): the subfolders are made first
   const subs = [...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))];
@@ -372,7 +373,7 @@ function projStartHTML(p){
 function liveHTML(code, title, only){
   // "~~~live 90 120 title": 90px tall at full width, 120px on a phone (and when the «موبايل» width is chosen); one number serves both
   const m = title.match(/^(\d{2,4})(?:\s+(\d{2,4}))?\s*(.*)$/), h = m ? +m[1] : 240, hm = m && m[2] ? +m[2] : h, name = (m ? m[3] : title) || 'النتيجة في المتصفح';
-  const doc = liveFrame(code);
+  const doc = liveFrame(withFiles(code, name));
   return (only ? '' : mdHTML('~~~html\n'+code+'\n~~~'))+
     '<div class="live"><div class="live-bar"><span>'+fmt(name)+'</span><span class="live-w">'+
     [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']].map(([w, l]) => '<button type="button" data-lw="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join('')+
@@ -635,10 +636,10 @@ function unitFoot(cat, id){
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
   const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">'+(lang ? 'مهام الوحدة'+(projs.some(p => p.test) ? ' واختباراتها' : '') : 'مشاريع القسم')+'</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من القصيرة إلى الطويلة. و«حرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.'+(projs.some(p => p.test) ? ' و«اختبار» محاكاة لجزء من الامتحان الرسمي بوقت محدد.' : '') : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
     projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(lang ? p.test ? 'اختبار' : MS[p.lvl] || p.lvl : p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
-      projShowHTML(p)+projTreeHTML(p)+projReadyHTML(p)+projStartHTML(p)+
+      projShowHTML(p)+projTreeHTML(p, cat)+projReadyHTML(p)+projStartHTML(p)+
       (p.done?'<span class="pdone"><b>'+(isLang(shell) ? p.test ? 'أنجزت الاختبار عندما:' : 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+
-      solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول')+
+      solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول', p.dir && !lang ? dirFiles(cat, p) : null)+
       (lang ? '' : p.lvl==='كبير'||p.lvl==='فكرة'?'<span class="pfolio">ينفع يتحط في الـ portfolio: ارفعه repo على GitHub فيه README بيقول بيعمل إيه وإزاي يتشغّل، وصورة أو ناتج حقيقي.</span>':'')+
       '</li>').join('')+'</ol></div>' : '';
   return '<div class="unit-two uf" id="'+id+'-foot">'+lab+pr+'</div>';

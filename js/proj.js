@@ -8,6 +8,21 @@ function projFiles(text){
   return out;
 }
 
+/* a project that goes on (cont) in the folder of the ones before it: their files are in that folder too, and the last version of a file is the one that counts */
+function dirText(cat, p){
+  const c = cat || typeof DATA !== 'undefined' && Object.values(DATA).flat().find(u => (u.projects || []).includes(p)), all = c ? c.projects : [p], i = all.indexOf(p);
+  return all.filter((x, j) => x === p || p.cont && j < i && x.dir === p.dir).map(x => (x.ready || '')+'\n'+(x.sol || '')).join('\n');
+}
+const dirFiles = (cat, p) => projFiles(dirText(cat, p));
+// while a solution is drawn, its ~~~live and ~~~view pages find the project's css and pictures (withFiles)
+let FILES = null;
+const inFiles = (files, draw) => { const was = FILES; FILES = files || null; try { return draw(); } finally { FILES = was; } };
+function withFiles(code, name){
+  if (!FILES || !/<html[\s>]/i.test(code)) return code;
+  const at = (String(name).match(/[\w.-]+(?:\/[\w.-]+)*\.html/) || ['index.html'])[0];
+  return sitePage(Object.assign({}, FILES, {[at]: code}), at);
+}
+
 /* ---------- the tree ----------
    tree: one line per file or folder, two spaces deeper for what is inside: «name | what it is for | why it is there (optional)». A folder's name ends with / */
 const TREE_NOTE = {
@@ -64,8 +79,8 @@ function treeRows(kids){
 }
 const treeHTML = kids => '<div class="ptree">'+treeRows(kids)+'</div>';
 /* under the task: what the folder looks like when the project is done. A tree somebody wrote is open, one made from the file names waits to be opened */
-function projTreeHTML(p){
-  const own = p.tree ? parseTree(p.tree) : null, kids = own || filesTree(p.dir, treeNames((p.ready || '')+'\n'+(p.sol || '')));
+function projTreeHTML(p, cat){
+  const own = p.tree ? parseTree(p.tree) : null, kids = own || filesTree(p.dir, treeNames(dirText(cat, p)));
   if (!kids.length) return '';
   return '<details class="psol pstart ptree-b"'+(own ? ' open' : '')+'><summary>بنية المشروع: كل فولدر فيه إيه'+(own ? ' وليه' : '')+'</summary><div class="psol-b">'+treeHTML(kids)+'</div></details>';
 }
