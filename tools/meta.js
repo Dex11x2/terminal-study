@@ -1,9 +1,10 @@
 // بيولّد js/meta.js (أسامي التابات وعدد دروسها ووحداتها، للصفحة الرئيسية وصفحة البحث) و js/search-index.js (أسامي الدروس وعناوينها، للبحث في باقي التابات).
 // الصفحة بقت بتحمّل ملفات التاب لما يتفتح، فالاتنين دول هما اللي بيخلّوها تعرف باقي التابات من غير ما تحمّلها.
+// ومعاهم js/status.json (tools/status.js): كل كورس متغطي منه كام بند من منهجه، لصفحة الأدمن.
 // tools/check.js بيناديه: بيكتبهم لو اتغيروا، وفي CI بيفشل لو حد نسي يرفعهم.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), CLIPS = require('./lang/audio.js');
-const META = path.join(ROOT, 'js', 'meta.js'), INDEX = path.join(ROOT, 'js', 'search-index.js');
+const META = path.join(ROOT, 'js', 'meta.js'), INDEX = path.join(ROOT, 'js', 'search-index.js'), STATUS = path.join(ROOT, 'js', 'status.json');
 
 const clean = t => String(t).replace(/\[\[|\]\]|\*\*/g, '').trim();
 function render(DATA, SHELLS) {
@@ -31,7 +32,7 @@ function render(DATA, SHELLS) {
 // writes both files when they changed; on CI a stale file is an error instead
 function sync(DATA, SHELLS) {
   const { meta, index } = render(DATA, SHELLS), stale = [];
-  for (const [f, text] of [[META, meta], [INDEX, index]]) {
+  for (const [f, text] of [[META, meta], [INDEX, index], [STATUS, require('./status.js').render(DATA)]]) {
     const old = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
     if (old === text) continue;
     stale.push(path.relative(ROOT, f));
