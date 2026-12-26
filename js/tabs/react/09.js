@@ -4460,9 +4460,9 @@ TypeError: Cannot read properties of undefined (reading 'service')
 
 | | [[useState]] | [[useReducer]] |
 |---|---|---|
-| الكود | أقل في الأول | reducer وأحداث، وبيكسب لما الـ handlers تكتر |
-| باج في الـ state | تدوّر على كل [[set]] | سطر [[console.log]] في الـ reducer |
-| الاختبار | عن طريق الشاشة | دالة عادية: قيمة وحدث، ونتيجة |
+| الكود | أقل، لحد ما الـ handlers تكتر | أكتر في الأول، وبعدها أقل |
+| باج | تدوّر على كل [[set]] | سطر [[console.log]] في الـ reducer |
+| الاختبار | عن طريق الشاشة وزرايرها | دالة عادية: قيمة وحدث، ونتيجة |
 
 [[const [isOpen, setIsOpen] = useState(false)]] بـ reducer تبقى ١٠ سطور من غير ولا قاعدة. سيبها. وتقدر تستخدم الاتنين في نفس الـ component.
 
@@ -8633,11 +8633,9 @@ export function visitReducer(visit, action) {
 
 ### كل حاجة في ملف
 
-| الملف | فيه |
-|---|---|
-| [[visit.js]] | أول state، والـ reducer |
-| [[contexts.js]] | القناتين، و [[useVisit]] و [[useVisitDispatch]] |
-| [[VisitProvider.jsx]] | الـ provider بس |
+- [[visit.js]]: أول state، والـ reducer.
+- [[contexts.js]]: القناتين، و [[useVisit]] و [[useVisitDispatch]].
+- [[VisitProvider.jsx]]: الـ provider بس.
 
 الـ docs بتحط التلاتة في ملف واحد. الـ lint بتاعنا بيرفض: ملف بيطلّع component مع حاجة تانية، React مبتعرفش تحدّثه لوحده وانت بتكتب.
 
@@ -8768,11 +8766,9 @@ return <Session value={session}>{children}</Session>
 
 ### [[<progress>]]
 
-| | |
-|---|---|
-| [[value]] | رقم من 0 لـ [[max]]، أو [[null]]. أكبر من [[max]] بيتقص عندها |
-| [[max]] | من غيرها 1، يعني [[value={0.4}]] هي 40% |
-| [[position]] | للقراية من الـ DOM: النسبة، أو [[-1]] مع [[null]] |
+- [[value]]: رقم من 0 لـ [[max]]، أو [[null]]. أكبر من [[max]] بيتقص عندها.
+- [[max]]: من غيرها 1، يعني [[value={0.4}]] هي 40%.
+- [[position]]: للقراية من الـ DOM: النسبة، أو [[-1]] مع [[null]].
 
 لازم [[<label>]] حواليه أو [[aria-label]]: قارئ الشاشة بيقرا الاسم وبعده النسبة. وهو للعرض بس، فمفيهوش [[onChange]].
 
@@ -12470,12 +12466,10 @@ export function useInterval(onTick, ms) {
 
 كل حرف بيرسم [[Desk]]، والرسمة بتعمل دالة جديدة، والـ effect كان بيقفل الـ timer ويبدأ ٦٠٠ms من الأول.
 
-| المحاولة | بيحصل إيه |
-|---|---|
-| تشيل [[onTick]] من الـ array | بيقف عند 4: الدالة الأولى شايفة [[waiting]] بـ 3 دايمًا |
-| [[useCallback]] في [[App.jsx]] | الكتابة مبقتش بتوقّفه، بس «كل مرة» لسه بيبدأ الـ ٦٠٠ms من الأول. وكل اللي بينادي لازم يفتكرها |
-| [[latest.current = onTick]] وسط الـ hook | شغال، بس كتابة في ref وقت الرسم، والـ lint بيرفضها. اكتبها في effect |
-| [[useEffectEvent]] جوه الـ hook | الـ timer ثابت، والدالة آخر نسخة |` },
+- تشيل [[onTick]] من الـ array: بيقف عند 4، لأن الدالة الأولى شايفة [[waiting]] بـ 3 دايمًا.
+- [[useCallback]] في [[App.jsx]]: الكتابة مبقتش بتوقّفه، بس «كل مرة» لسه بيبدأ الـ ٦٠٠ms من الأول. وكل اللي بينادي لازم يفتكرها.
+- [[latest.current = onTick]] وسط الـ hook: شغال، بس كتابة في ref وقت الرسم، والـ lint بيرفضها. اكتبها في effect.
+- [[useEffectEvent]] جوه الـ hook: الـ timer ثابت، والدالة آخر نسخة.` },
             { lvl: "تحدي", t: R`**بندوس، والسلة 0.** ٣ components بينادوا [[useCart()]]، والخدمة بتتضاف، ومفيش حاجة بتظهر فوق ولا في الإجمالي. اعرف السبب، وصلّحه في [[cart.jsx]] وسطر في [[App]]. الـ components التلاتة زي ما هم. (من قسم ٢)`,
               done: R`كشف وتنضيف: «السلة: 2» و«الإجمالي 750 جنيه».`,
               work: { react: true, h: 170, file: "App.jsx",
@@ -15183,11 +15177,11 @@ const subscribe = useCallback(listener => listenTo(room, listener), [room])
 
 ## ٤. إمتى؟
 
-| القيمة | الحل |
-|---|---|
-| بيغيّرها component، وبيقراها هو أو اللي تحته | [[useState]] |
-| جزء من الشجرة كله بيقراها | reducer و context |
-| المتصفح هو اللي بيغيّرها | [[useSyncExternalStore]] في hook |
+| القيمة بتاعة مين؟ | الحل |
+| --- | ---|
+| component واللي تحته | [[useState]] |
+| جزء كامل من الشجرة | reducer و context |
+| المتصفح | [[useSyncExternalStore]] في hook |
 | store برّه React | [[useSyncExternalStore]]، أو مكتبة مبنية عليها: درس «Zustand» |
 
 الـ store العادي عام: واحد للصفحة كلها. حجزين جنب بعض محتاجين [[useState]] أو provider لكل واحد.
@@ -16801,10 +16795,12 @@ export function useStored(key, initial) {
 - [[next(old)]]: من غيرها، [[setPeople(n => n + 1)]] بتحفظ كلمة [[undefined]]، والصفحة تقع كل ما تفتح. و [[old]] بتتقري من التخزين، فمرتين ورا بعض بيتحسبوا صح.
 - ناقص هنا [[try]] والفحص من الدرس اللي فات. زوّدهم قبل ما تستخدمه في مشروع.
 
-| | [[useLocalStorage]] | [[useStored]] |
+الأول [[useLocalStorage]]، والتاني [[useStored]]:
+
+| | الأول | التاني |
 |---|---|---|
 | الأصل | الـ state | التخزين |
-| اتنين على نفس المفتاح في الصفحة | كل واحد بنسخته | واحد |
+| مكانين بنفس المفتاح | كل واحد بنسخته | واحد |
 | فتح الصفحة بيكتب؟ | لأ، [[saved]] بتمنعه | لأ، مفيش effect أصلًا |
 | التخزين ممنوع | الصفحة شغالة | محتاج قيمة احتياطي |` }
           ],
