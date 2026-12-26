@@ -624,12 +624,13 @@ function unitFoot(cat, id){
   const lab = cat.lab ? '<div><h4 class="uf-h">جهّز معملك</h4><p class="uf-p">متتعلمش الأوامر الخطيرة على ملفاتك الحقيقية.</p>'+termHTML(cat.lab, shell, false, '')+'</div>' : '';
   // lvl: صغير/متوسط/كبير/فكرة, shown as a badge and kept in that order; done: how you know it works;
   // ext: ways to make it your own; a كبير project also says how to put it in your portfolio
-  const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
+  // a language course calls them tasks and mock exams (test: 1), each with its own size word
+  const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, MS = {'صغير': 'قصيرة', 'متوسط': 'متوسطة', 'كبير': 'طويلة', 'فكرة': 'حرة'}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
-  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغيرة إلى الكبيرة. و«فكرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
-    projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
+  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">'+(lang ? 'مهام الوحدة'+(projs.some(p => p.test) ? ' واختباراتها' : '') : 'مشاريع القسم')+'</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من القصيرة إلى الطويلة. و«حرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.'+(projs.some(p => p.test) ? ' و«اختبار» محاكاة لجزء من الامتحان الرسمي بوقت محدد.' : '') : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
+    projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(lang ? p.test ? 'اختبار' : MS[p.lvl] || p.lvl : p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
       projShowHTML(p)+projReadyHTML(p)+projStartHTML(p)+
-      (p.done?'<span class="pdone"><b>'+(isLang(shell) ? 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
+      (p.done?'<span class="pdone"><b>'+(isLang(shell) ? p.test ? 'أنجزت الاختبار عندما:' : 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+
       solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول')+
       (lang ? '' : p.lvl==='كبير'||p.lvl==='فكرة'?'<span class="pfolio">ينفع يتحط في الـ portfolio: ارفعه repo على GitHub فيه README بيقول بيعمل إيه وإزاي يتشغّل، وصورة أو ناتج حقيقي.</span>':'')+

@@ -5,7 +5,7 @@ MORE("ena2", [
       pre: ["ena2/Exam: what happened?", "ena1/I'm going to travel next summer", "ena1/I'll help you", "ena1/A return ticket to York, please", "ena1/At the airport", "ena1/I'd like a single room"],
       n: R`في A1 تعلّمتَ أن تقول خطة بـ [[going to]] ([[I'm going to travel next summer]])، وأن تعرض المساعدة بـ [[I'll]]، وأن تشتري تذكرة ([[A return ticket, please]])، وأن تتعامل في المطار والفندق بجمل أساسية. في هذه الوحدة تسافر كما يسافر المتمكّن: تفرّق بين الخطة ([[I'm going to…]]) والموعد المرتّب ([[I'm flying on Monday]]) والقرار الآن ([[I'll take the train]])، وتقرأ جداول المواعيد ([[The train leaves at 9:15]])، وتفهم إعلانات المطار، وتعرض وتعد ([[I'll carry that for you]] و [[Shall I…?]])، وتحجز فندقًا أو مخيمًا وتشتكي، وتقول لماذا تذهب إلى مكان ([[to see the castle]])، وتتعامل مع السيارة والطريق واللافتات. وفي آخرها تتدرّب على إعلانات وإيميل سفر، كما في امتحانات A2.`,
       goal: [R`تتكلم عن المستقبل بالأداة الصحيحة: [[going to]] للخطة والتوقع بدليل، والمضارع المستمر للموعد المرتّب، و [[will]] للقرار الآن، مع [[the day after tomorrow]] و [[in two weeks]] و [[ago]]`, R`تقرأ جداول المواعيد وتفهم الإعلانات: [[The train leaves at 9:15]] و [[delayed]] و [[from … to]]، و [[get on]] و [[get off]] و [[by car]] و [[on holiday]]`, R`تتعامل في المطار: الأمتعة والوثائق والإعلانات ([[Attention, please]] و [[boarding]] و [[gate]])`, R`تعرض وتعد وتقرر: [[I'll carry that for you]] و [[Shall I…?]] و [[Shall we…?]] و [[I promise I'll…]]`, R`تحجز فندقًا أو مخيمًا وتشتكي بأدب، وتسأل في مكتب السياحة، وتقول الغرض بـ [[to]] + فعل و [[for]] + اسم`, R`تتعامل مع السيارة والطريق واللافتات ومحطة الوقود، وتسأل [[Do you know…?]]، وتعرف الفرق بين [[petrol]] و [[gas]]، ثم تتدرّب على إعلانات وإيميل سفر`, R`أستطيع أن أفكّر بصوت عالٍ وأقارن بين الحلول مع غيري: Let me check… / That's a good question. / What do you think?`],
-      time: "نحو ١٣ ساعة: ساعة ونصف لكل درس تقريبًا، والباقي للتمارين والمشاريع والتسجيل",
+      time: "نحو ١٣ ساعة: ساعة ونصف لكل درس تقريبًا، والباقي للتمارين والمهام والتسجيل",
       projects: [
         { lvl: 'صغير', t: R`مفكرة الأسبوع القادم`, what: R`اكتب فقرة من ٥٠ إلى ٧٠ كلمة عن أسبوعك القادم (حقيقي أو من خيالك). فيها ثلاثة مواعيد مرتّبة بالمضارع المستمر مع وقت ([[On Monday at five, I'm seeing…]])، وخطتان بـ [[going to]] لم ترتّبهما بعد، وتوقع واحد بـ [[I think … will…]]، وكلمتان من [[the day after tomorrow]] و [[in two weeks]] و [[soon]] و [[ago]].`,
           done: R`٥٠–٧٠ كلمة، وثلاثة مواعيد بالمضارع المستمر مع وقت، وخطتان بـ going to، وتوقع بـ will، وكلمتا وقت من القائمة`,
@@ -90,7 +90,7 @@ m: Useful questions: Do you know where the tram stop is? Do you know what time t
 **لماذا هكذا:** الدليل يكلم القارئ بالأمر ([[Start]] و [[Walk]] و [[Take]]). والمواعيد ثابتة ← المضارع البسيط. وبعد [[Do you know]] ترتيب الخبر: [[where the tram stop is]] لا [[where is the tram stop]].
 
 **الخطأ الشائع:** [[for see]] و [[for to see]] (الصواب [[to see]])، و [[Do you know what time does the library close?]] (الصواب [[what time the library closes]]).` },
-        { lvl: 'كبير', t: R`محاكاة: ثلاثة نصوص، وحوار، وإيميل`, what: R`ادخل محاكاة في ٢٥ دقيقة لثلاثة أجزاء من الدرس ٨.٩. اضبط المؤقت، ولا تنظر إلى الحل قبل أن تنتهي.
+        { lvl: 'كبير', test: 1, t: R`محاكاة: ثلاثة نصوص، وحوار، وإيميل`, what: R`ادخل محاكاة في ٢٥ دقيقة لثلاثة أجزاء من الدرس ٨.٩. اضبط المؤقت، ولا تنظر إلى الحل قبل أن تنتهي.
 
 **(١) A2 Key Reading Part 2 (١٠ دقائق).** اقرأ النصوص الثلاثة، وأجب عن الأسئلة السبعة بـ A أو B أو C.
 

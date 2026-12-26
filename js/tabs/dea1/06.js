@@ -86,7 +86,7 @@ Mona Adel || منى عادل
 **لماذا هكذا:** [[Sehr geehrter Herr …]] حين تكتب إلى شخص رسمي لا تعرفه (وللمرأة: [[Sehr geehrte Frau …]])، وفي النهاية [[Mit freundlichen Grüßen]]. و [[ich habe … gelesen]] و [[ich habe … gearbeitet]] بصيغة Perfekt، وهذا موضوع الدرس الخامس. و [[(m/w/d)]] في أي إعلان ألماني = رجل أو امرأة أو غير ذلك، أي أن الوظيفة للجميع. و [[Aushilfe]] = شخص يساعد بالساعة، و [[Deutschkenntnisse]] = مستوى الألمانية.
 
 **قيّم نفسك:** هل بدأت بـ [[Sehr geehrter Herr Busch]] وختمت بـ [[Mit freundlichen Grüßen]]؟ هل كتبت شيئًا بـ [[Ich kann …]] وجملة فيها [[am Wochenende]] أو الأيام؟ هل في الرسالة سؤال واحد على الأقل؟` },
-        { lvl: 'كبير', t: R`امتحان Sprechen Teil 2 في موضوع «Arbeit»`, what: R`اصنع ٨ بطاقات كلمات لموضوع «Arbeit» (مثل [[Beruf]]، [[Kollegen]]، [[Pause]]، [[Urlaub]]، [[Chef]]، [[Feierabend]]، [[Geld]]، [[Büro]])، واقلبها. اسحب بطاقة، واسأل سؤالًا بصوت عالٍ وأجب عنه. سجّل البطاقات كلها وصحّح بالمعايير.`,
+        { lvl: 'كبير', test: 1, t: R`امتحان Sprechen Teil 2 في موضوع «Arbeit»`, what: R`اصنع ٨ بطاقات كلمات لموضوع «Arbeit» (مثل [[Beruf]]، [[Kollegen]]، [[Pause]]، [[Urlaub]]، [[Chef]]، [[Feierabend]]، [[Geld]]، [[Büro]])، واقلبها. اسحب بطاقة، واسأل سؤالًا بصوت عالٍ وأجب عنه. سجّل البطاقات كلها وصحّح بالمعايير.`,
           done: R`٨ أسئلة كلها بفعل وفي موضوع العمل، و ٨ إجابات واضحة، والأسئلة متنوعة (بعضها W-Frage وبعضها يبدأ بالفعل)`,
           sol: R`**أسئلة وإجابات نموذجية:**
 

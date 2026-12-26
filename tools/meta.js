@@ -11,8 +11,8 @@ function render(DATA, SHELLS) {
   const meta = {}, index = {};
   for (const k of Object.keys(DATA)) {
     meta[k] = { label: SHELLS[k].label, prompt: SHELLS[k].prompt, n: DATA[k].reduce((a, c) => a + c.items.length, 0),
-      // u: the units in DATA order (the order of SEARCH_INDEX and of the ids <tab>-c<i>): [title, level, lessons, projects]
-      u: DATA[k].map(c => [clean(c.t), c.l, c.items.length, (c.projects || []).length]) };
+      // u: the units in DATA order (the order of SEARCH_INDEX and of the ids <tab>-c<i>): [title, level, lessons, projects, and in a language course how many of them are mock exams]
+      u: DATA[k].map(c => [clean(c.t), c.l, c.items.length, (c.projects || []).length, ...((c.projects || []).some(p => p.test) ? [c.projects.filter(p => p.test).length] : [])]) };
     index[k] = DATA[k].flatMap(c => c.items.map(it => [it[0], it[1] || '']));
   }
   // the clips that have a slow recording too, per language. The courses are recorded in both speeds, so only the clips without a slow one are
