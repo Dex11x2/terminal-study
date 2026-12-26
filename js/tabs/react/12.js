@@ -8347,7 +8347,7 @@ const [shown, change] = useOptimistic(bill, (old, action) => {
 
 | الرسالة | السبب |
 |---|---|
-| [[An optimistic state update occurred outside a transition or action. To fix, move the update to an action, or wrap with startTransition.]] | ناديتها من handler على طول. القيمة بتظهر لحظة وترجع |
+| [[An optimistic state update occurred outside a transition or action. To fix, move the update to an action, or wrap with startTransition.]] | ناديتها من handler، ومفيش transition شغالة. القيمة بتظهر لحظة وترجع |
 | [[Cannot update optimistic state while rendering.]] | ناديتها وقت الرسم |
 
 ### لسه بيتبعت؟ تلات طرق
@@ -8432,6 +8432,8 @@ export async function savePeople(old, people) {
             { lvl: "سريع", t: R`**الشاشة بتقول إيه؟** [[likes]] الحقيقية بـ 10، والسيرفر بيرد بعد ثانية. لكل حالة: الرقم بعد 0.5 ثانية، وبعد 1.5. (من أقسام ١ و ٣ و٤)
 
 ~~~jsx
+import { startTransition, useOptimistic, useState } from 'react'
+
 const [likes, setLikes] = useState(10)
 const [shown, setShown] = useOptimistic(likes)
 
@@ -8456,7 +8458,7 @@ function handleClick() {
 |---|---|---|---|
 | 1 | 11 | 11 | المؤقت اتشال والحقيقي زاد في نفس الرسمة |
 | 2 | 11 | 10 | محدش غيّر الحقيقي، والسيرفر عنده 11 |
-| 3 | 11 | الـ boundary | الرقم مرجعش قدام المستخدم: الجزء كله اتشال |
+| 3 | 11 | 10 | [[startTransition]] المستوردة: الخطأ في الـ Console بس، والـ boundary مشافوش. الرقم رجع من غير ولا كلمة |
 | 4 | 10 | 10 | ظهر 11 لحظة ورجع، وفي الـ Console تحذير |
 | 5 | 12 | 12 | الدالة بتتطبّق مرتين فوق بعض |
 
@@ -8574,7 +8576,7 @@ export async function saveArrival(value) {
   server.saved.push(value)
   return {}
 }` },
-                  { why: "برّه الـ transition: بتظهر لحظة وترجع", code: R`import { startTransition, useOptimistic, useState } from 'react'
+                  { why: "من غير transition خالص: بتظهر لحظة وترجع", code: R`import { startTransition, useOptimistic, useState } from 'react'
 import { saveArrival } from './api'
 
 export default function App() {
@@ -8582,17 +8584,13 @@ export default function App() {
   const [shown, setShown] = useOptimistic(hasArrived)
   const [error, setError] = useState('')
 
-  function handleClick() {
+  async function handleClick() {
     const next = !shown
     setError('')
     setShown(next)
-    startTransition(async () => {
-      const result = await saveArrival(next)
-      startTransition(() => {
-        if (result.error) setError(result.error)
-        else setHasArrived(next)
-      })
-    })
+    const result = await saveArrival(next)
+    if (result.error) setError(result.error)
+    else setHasArrived(next)
   }
 
   return (
@@ -8859,7 +8857,7 @@ export async function saveArrival(value) {
 - [[setShown(next)]] أول سطر في الـ action. الشاشة سبقت.
 - مفيش سطر بيرجّع «لسه»: [[hasArrived]] متغيرتش أصلًا.
 - تغيير الحقيقي وترجيعه في الفشل بيعدّي هنا. بيتكسر لما حد تاني يغيّر نفس القيمة وانت مستني.
-- **الغلطة الشائعة:** [[setShown]] قبل [[startTransition]] بسطر. بتظهر لحظة وترجع، وفي الـ Console تحذير.` },
+- **الغلطة الشائعة:** [[setShown]] في handler من غير [[startTransition]] خالص. بتظهر لحظة وترجع، وفي الـ Console تحذير. ولو سبقت [[startTransition]] بسطر؟ جرّبناها: الشاشة مظبوطة، والتحذير لسه.` },
             { lvl: "تطبيق", t: R`**اللي كتبته في الصف طار:** ضيف مهمة، وقبل ما تتحفظ اكتب مين هيعملها في الخانة اللي جنبها. أول ما السيرفر يرد، الكلام بيختفي. لاقي السبب، وصلّحه. (من قسم ٢)`,
               done: R`الصف نفسه بيفضل، واللي اتكتب فيه، و«بتتبعت…» بتتحول لرقم.`,
               work: { react: true, h: 210, file: "App.jsx",
