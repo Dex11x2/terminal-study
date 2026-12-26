@@ -6757,7 +6757,7 @@ export default function Booking() {
           flag: "script",
           deep: {
             why: R`handler عادي محتاج [[isBusy]] و [[try/finally]] بإيدك، وخطأه مش بيوصل لأي boundary. الـ action بتجيب الاتنين، والتمن: اللي جواها بيظهر مرة واحدة في الآخر.`,
-            how: R`React بتقلب علامة، وتنادي دالتك، وترجّعها. أي [[set]] والعلامة مقلوبة بيتسجّل transition. عند أول [[await]] الدالة بترجع promise: العلامة رجعت، و React ماسكة الـ promise لحد ما تخلص. فـ [[isPending]] ماشية مع الـ promise، والـ [[set]] ماشي مع العلامة.`,
+            how: R`React بتقلب علامة، وتنادي دالتك، وترجّعها. أي [[set]] والعلامة مقلوبة بيتسجّل transition. عند أول [[await]] الدالة بترجع promise: العلامة رجعت، و React ماسكة الـ promise لحد ما تخلص. فـ [[isPending]] ماشية مع الـ promise، والـ [[set]] ماشي مع العلامة. كل غلطات الدرس من هنا.`,
             when: R`زرار لوحده بيبعت حاجة. فيه خانات؟ «form actions». النتيجة في state، أو الضغطات بالترتيب؟ «useActionState». **و handler عادي بـ [[useState]] و [[try/catch/finally]] أحسن** لما كل طلب لازم يظهر أول ما يخلص (رفع صور)، أو عايز تعرض خطوة في النص.`,
             mistakes: R`[[.then]] من غير [[return]] ولا [[await]] (المشكلة فوق). ترمي خطأ متوقع فالجزء كله يتشال (قسم ٣).`
           },
