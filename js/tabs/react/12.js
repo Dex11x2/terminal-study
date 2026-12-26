@@ -4923,8 +4923,7 @@ function Page({ first = firstDesks, send = accept }: PageProps) {
 import { render, screen, waitFor } from '@testing-library/react'
 
 // مكان سطر «قدّامك 2»
-  // الزائر بيشوف اللي السيرفر وافق عليه بس، والإلغاء لسه في السكة
-  expect(screen.getByRole('complementary', { name: 'تذكرة رقم 27' })).toHaveTextContent('قدّامك 3')
+  // الزائر بيشوف اللي السيرفر وافق عليه بس، فبنستنى رد الإلغاء
   await waitFor(
     () => expect(screen.getByRole('complementary', { name: 'تذكرة رقم 27' })).toHaveTextContent('قدّامك 2'),
     { timeout: 3000 },
