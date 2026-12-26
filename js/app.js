@@ -330,7 +330,10 @@ function projStartHTML(p){
   if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
   const zip = p.site && !p.cont && /^~~~\w+[ \t]+[\w.\/-]+\.\w+\s*$/m.test(p.ready || ''); // the ready files come as a zip that holds the folder itself
   const files = [...new Set([...((p.site ? '' : p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
-  if (!files.includes('index.html')) files.unshift('index.html');
+  const given = zip ? Object.keys(projFiles(p.ready)) : [];   // what the zip already holds isn't made again
+  if (!files.includes('index.html') && !given.includes('index.html')) files.unshift('index.html');
+  const make = files.filter(f => !given.includes(f)), page = make.includes('index.html') ? 'index.html' : make.find(f => /\.html$/.test(f)) || 'index.html';
+  const dirs = [...new Set(make.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))].filter(x => !given.some(g => g.startsWith(x+'/')));
   // files inside subfolders (blog/index.html): the subfolders are made first
   const subs = [...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))];
   const d = p.dir, more = files.length > 1;
@@ -343,7 +346,7 @@ function projStartHTML(p){
   // cont: the project goes on inside a folder an earlier project (or the unit's lessons) already made
   const first = zip
     ? '**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [['+d+'.zip]]، وفكّه في المكان اللي بتحط فيه شغلك (كليك يمين، وبعدها Extract All على ويندوز، أو دبل كليك على الماك). لازم يطلعلك فولدر [['+d+']] واحد، وجواه الملفات اللي في شجرة المشروع. ادخله من الترمنال واعمل صفحاتك:\n\n'+
-      '~~~powershell\ncd '+d+'\nls\nni '+files.join(', ')+'\n~~~\n\n~~~bash\ncd '+d+'\nls\ntouch '+files.join(' ')+'\n~~~\n\n'+
+      '~~~powershell\ncd '+d+'\nls\n'+(dirs.length ? 'mkdir '+dirs.join(', ')+'\n' : '')+(make.length ? 'ni '+make.join(', ')+'\n' : '')+'~~~\n\n~~~bash\ncd '+d+'\nls\n'+(dirs.length ? 'mkdir -p '+dirs.join(' ')+'\n' : '')+(make.length ? 'touch '+make.join(' ')+'\n' : '')+'~~~\n\n'+
       'لو [[ls]] ورّاك فولدر تاني بنفس الاسم بدل الملفات، يبقى ويندوز فك الـ zip جوه فولدر باسمه: ادخل [[cd '+d+']] مرة كمان.\n\n'
     : p.cont
     ? '**١. ادخل فولدر المشروع اللي عملته قبل كده.** المشروع ده بيكمّل على نفس الفولدر، فمتعملش فولدر جديد. افتح الترمنال في المكان اللي فيه [['+d+']] واكتب:\n\n'+
@@ -355,7 +358,7 @@ function projStartHTML(p){
   return '<details class="psol pstart"><summary>ابدأ إزاي: الفولدر، و VS Code، والمتصفح (٦ خطوات)</summary><div class="psol-b">'+mdHTML(first+
     '**٢. افتح الفولدر في VS Code.** وانت لسه جوه الفولدر:\n\n~~~powershell\ncode .\n~~~\n\n'+
     'النقطة معناها «الفولدر اللي أنا فيه». لو طلعلك إن [[code]] مش متعرّف: افتح VS Code بإيدك، ومن القايمة File اختار Open Folder واختار [['+d+']].\n\n'+
-    '**٣. اكتب الصفحة.** افتح [[index.html]] من العمود اللي على الشمال (أو الملف الجديد)، وفي الملف الفاضي اكتب علامة [[!]] ودوس Tab: VS Code هيكتبلك هيكل الصفحة. غيّر [[lang="en"]] لـ [[lang="ar" dir="rtl"]]، واكتب المطلوب جوه [[<body>]]، واحفظ بـ [[Ctrl+S]] (على الماك [[Cmd+S]]).\n\n'+
+    '**٣. اكتب الصفحة.** افتح [['+page+']] من العمود اللي على الشمال (أو الملف الجديد)، وفي الملف الفاضي اكتب علامة [[!]] ودوس Tab: VS Code هيكتبلك هيكل الصفحة. غيّر [[lang="en"]] لـ [[lang="ar" dir="rtl"]]، واكتب المطلوب جوه [[<body>]]، واحفظ بـ [[Ctrl+S]] (على الماك [[Cmd+S]]).\n\n'+
     (needsServer && ownServer
       ? '**٤. شغّل السيرفر بتاع المشروع وشوفه في Chrome.** المشروع ده ليه سيرفر Node بتاعه (فيه API أو كوكيز)، فالدبل كليك على [[index.html]] مش هيشغّله، ولا سيرفر ملفات عادي. من الترمنال اللي جوه VS Code، وانت جوه الفولدر:\n\n'+
         '~~~powershell\nnode '+ownServer+'\n~~~\n\n'+
@@ -366,8 +369,8 @@ function projStartHTML(p){
         '~~~powershell\nnpx --yes serve\n~~~\n\n'+
         'محتاج Node.js متسطّب ([[node -v]] يطبع رقم). أول مرة [[npx]] بينزّل الباكدج، وبعدها بيطبع [[Accepting connections at http://localhost:3000]]: افتح الرابط ده في Chrome. السيرفر بيفضل شغال طول ما الترمنال مفتوح، ولما تخلّص دوس [[Ctrl+C]]. لو البورت 3000 مشغول هو بيختار بورت تاني ويقولك عليه. **وبعد كل تعديل:** احفظ في VS Code، وارجع للمتصفح ودوس [[Ctrl+R]]، ولو التعديل مظهرش دوس [[Ctrl+Shift+R]] (بيتجاهل الكاش).\n\n'
       : '**٤. شوفها في Chrome.** من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal):\n\n'+
-        '~~~powershell\nstart index.html\n~~~\n\n~~~bash\nopen index.html       # الماك\nxdg-open index.html   # لينكس\n~~~\n\n'+
-        'الصفحة هتفتح في المتصفح الأساسي عندك. لو مش Chrome: اسحب [[index.html]] من VS Code وارميه على نافذة Chrome. **وبعد كل تعديل:** احفظ في VS Code، وارجع للمتصفح ودوس [[Ctrl+R]] عشان يقرا الملف من جديد.\n\n')+
+        '~~~powershell\nstart '+page+'\n~~~\n\n~~~bash\nopen '+page+'       # الماك\nxdg-open '+page+'   # لينكس\n~~~\n\n'+
+        'الصفحة هتفتح في المتصفح الأساسي عندك. لو مش Chrome: اسحب [['+page+']] من VS Code وارميه على نافذة Chrome. **وبعد كل تعديل:** احفظ في VS Code، وارجع للمتصفح ودوس [[Ctrl+R]] عشان يقرا الملف من جديد.\n\n')+
     '**٥. افحصها زي المحترف.** في Chrome دوس [[F12]]: تاب Elements بيوريك الشجرة اللي المتصفح فهمها من كودك، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل (اختار 360). قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.\n\n'+
     '**٦. قارن بالحل.** بعد ما تخلّص نسختك، افتح زرار «الكود الكامل والشرح» تحت المشروع: هتلاقي الكود كامل والصفحة مرسومة، وزرار «عدّل وجرّب» بيخليك تغيّر في الحل وتشوف الفرق.\n\n'+
     '> محتاج تراجع؟ [[code .]] و Emmet في كورس VS Code، و Elements و Device Toolbar في كورس «المتصفح و DevTools».'
