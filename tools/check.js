@@ -223,9 +223,8 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
 // recording (node tools/de/de.js export --missing --lang <code>, then split and import). LANG_DRAFT=en: a course still being written
 // on its own branch counts its missing lines in one note instead; CI never sets it, so main can't take a line without sound.
 // WAITING: lines on the live site without a recording, read by the browser's voice. Lower the number as they get recorded, delete the entry at 0,
-// and never raise it. (26 Dec 2026: 1061 became 4: the owner recorded the German solutions, and four lines came out wrong and are read again:
-// b7df9317, 9584025d, 4af4059d, c7371eb7. Three more wait for a good slow clip only; until then their slow ▶ plays the normal one slower.)
-const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = { de: 4 };
+// and never raise it. (26 Dec 2026: 1061 became 0, every German line is recorded in both speeds.)
+const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = {};
 // New recordings don't go into git: a language's clips are judged by the committed list audio/<code>.txt (tools/lang/audio.js), here and in
 // GitHub Actions alike. A folder that says something else gets a warning: the list is what the hosting is promised to have. (German's older
 // clips are in git, so every checkout has a part of its folder: there only a clip the list doesn't know is worth a warning.)
