@@ -3515,7 +3515,7 @@ export default function DayPicker() {
             why: R`فيه ناس مبتقدرش تمسك ماوس، وموظف الاستقبال السريع مبيرفعش إيده من الكيبورد. والصفحة اللي ٤٠ خانة فيها ٤٠ وقفة Tab محدش بيكمّلها.`,
             how: R`زرار Tab بيقف على كل عنصر الـ [[tabIndex]] بتاعه صفر. واحد بس في المجموعة بياخد 0 والباقي -1، والسهم بينقل المؤشر بـ [[focus()]]. ولما العنصر ياخد المؤشر، [[onFocus]] بتسجّل إنه هو اللي بقى 0، فالماوس والكيبورد بيوصلوا لنفس الـ state. ولو خرجت بـ Tab ورجعت، بتقف على آخر واحد كنت عليه.`,
             when: R`مجموعة عناصر شبه بعض: جدول، وقايمة، وتقويم، وشريط أدوات. تلات زراير عاديين؟ سيب Tab يعدّي عليهم.`,
-            mistakes: R`السهم الشمال هو «اللي قبله» في صفحة عربي (قسم ١). [[onBlur]] على الأب من غير [[relatedTarget]] (قسم ٣). [[e.isComposing]] في React: مش موجودة، ومفيش تحذير (قسم ٤). [[tabIndex={3}]]: بتبوّظ ترتيب الصفحة كلها (قسم ١).`
+            mistakes: R`السهم الشمال هو «اللي قبله» في صفحة عربي (قسم ١). [[onBlur]] على الأب من غير [[relatedTarget]] (قسم ٣). [[e.isComposing]] في React: مش موجودة، ومفيش تحذير (قسم ٤). مسح بـ [[Delete]] من غير [[e.repeat]]: إيدك طوّلت، والقايمة فضيت (قسم ٢). [[tabIndex={3}]]: بتبوّظ ترتيب الصفحة كلها (قسم ١).`
           },
           teach: R`## المشكلة: ١٣ دوسة عشان توصل للزرار
 
@@ -3586,31 +3586,33 @@ export default function App() {
   return (
     <main>
       <input aria-label="الاسم" placeholder="الاسم" />
-      <table role="grid" aria-label="مواعيد بكرة" onKeyDown={handleKeyDown}>
-        <tbody>
-          {doctors.map((doctor, row) => (
-            <tr key={doctor}>
-              <th>{doctor}</th>
-              {hours.map((hour, col) => {
-                const at = row + '-' + col
-                return (
-                  <td key={hour}>
-                    <button
-                      data-at={at}
-                      tabIndex={at === active ? 0 : -1}
-                      aria-pressed={at === picked}
-                      onFocus={() => setActive(at)}
-                      onClick={() => setPicked(at)}
-                    >
-                      {hour}
-                    </button>
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto' }}>
+        <table role="grid" aria-label="مواعيد بكرة" style={{ whiteSpace: 'nowrap' }} onKeyDown={handleKeyDown}>
+          <tbody>
+            {doctors.map((doctor, row) => (
+              <tr key={doctor}>
+                <th>{doctor}</th>
+                {hours.map((hour, col) => {
+                  const at = row + '-' + col
+                  return (
+                    <td key={hour}>
+                      <button
+                        data-at={at}
+                        tabIndex={at === active ? 0 : -1}
+                        aria-pressed={at === picked}
+                        onFocus={() => setActive(at)}
+                        onClick={() => setPicked(at)}
+                      >
+                        {hour}
+                      </button>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <button>أكّد</button>
     </main>
   )
@@ -3649,7 +3651,8 @@ export default function App() {
 }
 ~~~
 
-- **[[down]]** بتتكرر طول ما إيدك نازلة، و **[[up]]** مرة واحدة. و [[preventDefault]] بتنفع في [[down]] بس: لما [[up]] تيجي الحرف اتكتب.
+- **[[down]]** بتتكرر طول ما إيدك نازلة، و [[e.repeat]] بتقول دي تكرار. للمسح والإرسال خد الأولى بس. و **[[up]]** مرة واحدة.
+- [[preventDefault]] بتنفع في [[down]] بس: لما [[up]] تيجي الحرف اتكتب.
 - **[[key]]** اللي اتكتب («س»)، و **[[code]]** مكان الزرار ([[KeyS]]) مهما كانت اللغة. للأسهم و Enter استخدم [[key]]. واختصار فيه حرف؟ درس «Ctrl+S واقف على الكيبورد العربي» في كورس JavaScript.
 - الاتنين بيوصلوا بس لو المؤشر **جوه** العنصر.
 
@@ -3657,18 +3660,22 @@ export default function App() {
 
 ## ٣. خرج، ولا اتنقل جواه؟ [[onBlur]] و [[relatedTarget]]
 
-كارت بيتحفظ لما تخلّص وتخرج منه. اكتب الاسم، ودوس Tab للموبايل:
+كارت بيتحفظ لما تخلّص وتخرج منه. دوس Tab من الاسم للموبايل، وبعدها برّه:
 
 ~~~react 170 Tab من الاسم للموبايل، وبعدها برّه App.jsx
 export default function App() {
+  function handleFocus(e) {
+    if (!e.currentTarget.contains(e.relatedTarget)) console.log('دخل الكارت')
+    console.log('على', e.target === e.currentTarget ? 'الكارت نفسه' : e.target.name)
+  }
+
   function handleBlur(e) {
-    const inside = e.currentTarget.contains(e.relatedTarget)
-    console.log('ساب', e.target.name, inside ? 'واتنقل جوه الكارت' : 'وخرج: نحفظ')
+    if (!e.currentTarget.contains(e.relatedTarget)) console.log('خرج من الكارت: نحفظ')
   }
 
   return (
     <main>
-      <section onFocus={e => console.log('دخل', e.target.name)} onBlur={handleBlur}>
+      <section tabIndex={-1} onFocus={handleFocus} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" /> <input name="phone" aria-label="الموبايل" />
       </section>
       <p><button>برّه الكارت</button></p>
@@ -3678,19 +3685,22 @@ export default function App() {
 ~~~
 
 ~~~text الـ Console
-دخل name
-ساب name واتنقل جوه الكارت
-دخل phone
-ساب phone وخرج: نحفظ
+دخل الكارت
+على name
+على phone
+خرج من الكارت: نحفظ
 ~~~
 
-في React الاتنين بيطلعوا للأب، فالكارت بيسمع كل خانة جواه. و [[e.relatedTarget]] الطرف التاني: في [[onBlur]] رايح فين، وفي [[onFocus]] جاي منين. ولو [[null]] (دوسة على مكان فاضي، أو تاب تاني) [[contains(null)]] بترجّع [[false]]: خرج.
+- في React الاتنين بيطلعوا للأب، فالكارت بيسمع كل خانة جواه.
+- **[[e.relatedTarget]]** الطرف التاني: في [[onBlur]] رايح فين، وفي [[onFocus]] جاي منين. جوه الكارت؟ اتنقل بس. برّه؟ دخل أو خرج.
+- **[[null]]** معناها مكان مبياخدش المؤشر، أو تاب تاني. و [[contains(null)]] بـ [[false]]: خرج.
+- **[[tabIndex={-1}]] على الكارت:** من غيرها، الدوسة على فاضي **جوه** الكارت بتيجي [[null]]، فتتحسب خروج. جرّب: دوس بين الخانتين، وامسحها ودوس تاني.
 
 ---
 
 ## ٤. Enter اللي بعتت نص كلمة
 
-في الياباني والصيني الحرف بيتركّب من كذا دوسة، والكيبورد بيعرض اقتراحات، و **Enter بتختار الاقتراح**. اسمها composition. ده اللي اتسجّل عندنا في كتابة 二 ([[に]] وبعدها اختيار):
+في الياباني والصيني الحرف بيتركّب من كذا دوسة، والكيبورد بيعرض اقتراحات، و **Enter بتختار الاقتراح**. اسمها composition. الجدول ده من محاكاة كتابة 二 في Chrome، والترتيب على جهازك ممكن يختلف:
 
 | الحدث | المكتوب | [[e.nativeEvent.isComposing]] |
 |---|---|---|
@@ -3701,17 +3711,21 @@ export default function App() {
 | [[onCompositionEnd]] | 二 | |
 | [[onKeyDown Enter]] | | false |
 
-لو خانة الشات بتبعت مع أي Enter، الرسالة هتتبعت بـ [[に]]. الشرط:
+لو خانة الشات بتبعت مع أي Enter، الرسالة هتتبعت بـ [[に]]. الحل حسب الخانة:
+
+- **سطر واحد:** [[<input>]] جوه [[<form onSubmit>]]، ومن غير [[onKeyDown]] خالص. المتصفح عارف Enter دي للاقتراح ولا للإرسال.
+- **[[<textarea>]]:** مفيهاش إرسال بـ Enter، فبتكتبه انت:
 
 ~~~jsx
 function handleKeyDown(e) {
-  if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+  if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
   e.preventDefault()
   send()
 }
 ~~~
 
-[[e.isComposing]] من غير [[nativeEvent]] بترجّع [[undefined]]: React مش ناقلاها، ومفيش تحذير. وخانة من سطر واحد؟ [[<form onSubmit>]] أسهل: الإرسال شغل المتصفح، وهو اللي عارف Enter دي لمين.
+- **[[keyCode === 229]]** معناها «الكيبورد الياباني هو اللي أخد الدوسة». في متصفحات [[compositionend]] بتيجي قبل الـ Enter، فـ [[isComposing]] بتبقى [[false]] والـ [[keyCode]] لسه 229 (من MDN).
+- **[[e.isComposing]]** من غير [[nativeEvent]] بـ [[undefined]]: React مش ناقلاها، ومفيش تحذير.
 
 **والعربي؟** على كيبورد الكمبيوتر الحرف بييجي جاهز ومفيش composition. على الموبايل كيبوردات كتير بتركّب الكلمة كلها بأي لغة، و [[key]] ممكن تيجي [[Unidentified]] (من MDN، متجرّبتش عندنا). فاللي اتكتب خده من [[onChange]]، مش من [[onKeyDown]].
 
@@ -3724,7 +3738,7 @@ function handleKeyDown(e) {
 | وقفة Tab واحدة لمجموعة | [[tabIndex]]: واحد 0 والباقي -1، و [[onFocus]] بتسجّل مين |
 | تنقّل | [[onKeyDown]] على الأب، و [[e.key]]، والاتجاه من الصفحة |
 | خرج من الجزء كله | [[!e.currentTarget.contains(e.relatedTarget)]] |
-| Enter بتبعت | [[<form>]]، أو [[!e.nativeEvent.isComposing]] |
+| Enter بتبعت | [[<form>]]. وفي [[<textarea>]]: الشرط اللي في قسم ٤ |
 
 ---
 
@@ -3748,7 +3762,7 @@ function handleKeyDown(e) {
 | الحدث | بييجي إمتى | [[e.data]] |
 |---|---|---|
 | [[onCompositionStart]] | بدأ يركّب | فاضية |
-| [[onCompositionUpdate]] | مع كل تغيير | اللي متركّب لحد دلوقتي |
+| [[onCompositionUpdate]] | مع كل تغيير. نادر تحتاجها: لو بتعرض اقتراحات وهو لسه بيركّب | اللي متركّب لحد دلوقتي |
 | [[onCompositionEnd]] | اختار أو لغى | النص النهائي |
 
 ### [[onBeforeInput]]: قبل ما الحرف يتكتب
@@ -3767,7 +3781,8 @@ function handleKeyDown(e) {
 | [[ctrlKey]] و [[shiftKey]] و [[altKey]] و [[metaKey]] | مضغوط معاها ولا لأ. [[metaKey]] هي Cmd أو زرار ويندوز |
 | [[getModifierState('CapsLock')]] | تنبّه إن Caps شغالة وهو بيكتب كلمة السر |
 | [[location]] | شمال ولا يمين (في [[Shift]])، ولا لوحة الأرقام |
-| [[keyCode]] و [[which]] و [[charCode]] | أرقام من زمان. في كود قديم بس |`,
+| [[keyCode]] | رقم الزرار، من زمان. لسه مفيد في حاجة واحدة: 229 (قسم ٤) |
+| [[which]] و [[charCode]] | زيه، وفي كود قديم بس |`,
           lines: [
             R`محتاجين نفتكر مين عليه الدور في Tab.`,
             R`الأيام، وكل يوم زرار.`,
@@ -3818,8 +3833,8 @@ export default function App() {
 - المتصفح بيحوّل Enter على [[<button>]] لـ click لوحده، بعد الـ keydown.
 - في (ج) المؤشر على [[body]]، فالحدث عمره ما بيدخل [[<main>]]. لو عايز اختصار شغّال في أي مكان، بيتسمع على [[document]] في effect (درس «useEffect»).
 - **الغلطة الشائعة:** تحط اختصار الصفحة كلها على [[<main>]]، وتستغرب إنه مبيشتغلش غير بعد ما تدوس في خانة.` },
-            { lvl: "تطبيق", t: R`**بيحفظ وانت لسه جوه.** الكارت بيحفظ مع كل خانة تسيبها، حتى لو رايح للخانة اللي جنبها. خلّيه يحفظ مرة واحدة لما المؤشر يخرج من الكارت كله، وبس لو فيه حاجة اتغيّرت. (من قسم ٣)`,
-              done: R`من الاسم للموبايل: مفيش حفظ. خرجت بعد تعديل: حفظ واحد بآخر كلام. خرجت من غير تعديل: ولا حاجة. ودوسة على مكان فاضي أو تاب تاني: ده خروج برضه.`,
+            { lvl: "تطبيق", t: R`**بيحفظ وانت لسه جوه.** الكارت بيحفظ مع كل خانة تسيبها، حتى لو رايح للخانة اللي جنبها. خلّيه يحفظ مرة واحدة لما المؤشر يخرج من الكارت كله، وبس لو فيه حاجة اتغيّرت. والدوسة على فاضي **جوه** الكارت مش خروج. (من قسم ٣)`,
+              done: R`من الاسم للموبايل: مفيش حفظ. خرجت بعد تعديل: حفظ واحد بآخر كلام. خرجت من غير تعديل: ولا حاجة. دوسة على فاضي جوه الكارت: مفيش حفظ. وبرّه الكارت أو تاب تاني: ده خروج.`,
               work: { react: true, h: 130, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
@@ -3847,23 +3862,59 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`من الاسم للموبايل بعد تعديل: مفيش حفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20) }
+                  { say: R`من الاسم للموبايل بعد تعديل: مفيش حفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { Object.defineProperty(document, 'activeElement', { configurable: true, get: () => to ?? document.body }); from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20); delete document.activeElement }
+const inside = async () => { const c = $('#card'), m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }), to = c.hasAttribute('tabindex') ? c : null; c.dispatchEvent(m); if (!m.defaultPrevented) await leave(inp('phone'), to); return !m.defaultPrevented && to ? c : inp('phone') }
 const type = async (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(15) }
 const saves = () => logs().filter(l => l.includes('حفظ')); await type(inp('name'), 'سلمى علي'); await leave(inp('name'), inp('phone')); return saves().length === 0 && inp('name').value === 'سلمى علي'` },
-                  { say: R`الخروج بعد تعديل خانتين: حفظ واحد فيه الاتنين`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20) }
+                  { say: R`الخروج بعد تعديل خانتين: حفظ واحد فيه الاتنين`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { Object.defineProperty(document, 'activeElement', { configurable: true, get: () => to ?? document.body }); from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20); delete document.activeElement }
+const inside = async () => { const c = $('#card'), m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }), to = c.hasAttribute('tabindex') ? c : null; c.dispatchEvent(m); if (!m.defaultPrevented) await leave(inp('phone'), to); return !m.defaultPrevented && to ? c : inp('phone') }
 const type = async (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(15) }
 const saves = () => logs().filter(l => l.includes('حفظ')); await type(inp('name'), 'سلمى علي'); await leave(inp('name'), inp('phone')); await type(inp('phone'), '0111'); await leave(inp('phone'), $('#out')); return saves().length === 1 && saves()[0].includes('سلمى علي') && saves()[0].includes('0111')` },
-                  { say: R`دخل وخرج من غير تعديل: مفيش حفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20) }
+                  { say: R`دخل وخرج من غير تعديل: مفيش حفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { Object.defineProperty(document, 'activeElement', { configurable: true, get: () => to ?? document.body }); from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20); delete document.activeElement }
+const inside = async () => { const c = $('#card'), m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }), to = c.hasAttribute('tabindex') ? c : null; c.dispatchEvent(m); if (!m.defaultPrevented) await leave(inp('phone'), to); return !m.defaultPrevented && to ? c : inp('phone') }
 const type = async (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(15) }
 const saves = () => logs().filter(l => l.includes('حفظ')); await leave(inp('name'), $('#out')); return saves().length === 0 && (await type(inp('name'), 'منى'), await leave(inp('name'), $('#out')), saves().length === 1)` },
-                  { say: R`المؤشر راح لمكان مش معروف (دوسة على فاضي): بيحفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20) }
+                  { say: R`دوسة على فاضي جوه الكارت: مفيش حفظ، والخروج بعدها بيحفظ مرة`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { Object.defineProperty(document, 'activeElement', { configurable: true, get: () => to ?? document.body }); from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20); delete document.activeElement }
+const inside = async () => { const c = $('#card'), m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }), to = c.hasAttribute('tabindex') ? c : null; c.dispatchEvent(m); if (!m.defaultPrevented) await leave(inp('phone'), to); return !m.defaultPrevented && to ? c : inp('phone') }
+const type = async (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(15) }
+const saves = () => logs().filter(l => l.includes('حفظ')); await type(inp('phone'), '0122'); const from = await inside(), a = saves().length; await leave(from, $('#out')); return a === 0 && saves().length === 1 && saves()[0].includes('0122')` },
+                  { say: R`المؤشر راح لمكان مش معروف (فاضي برّه الكارت): بيحفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { Object.defineProperty(document, 'activeElement', { configurable: true, get: () => to ?? document.body }); from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20); delete document.activeElement }
+const inside = async () => { const c = $('#card'), m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }), to = c.hasAttribute('tabindex') ? c : null; c.dispatchEvent(m); if (!m.defaultPrevented) await leave(inp('phone'), to); return !m.defaultPrevented && to ? c : inp('phone') }
 const type = async (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(15) }
 const saves = () => logs().filter(l => l.includes('حفظ')); await type(inp('phone'), '0122'); await leave(inp('phone'), null); return saves().length === 1 && saves()[0].includes('0122')` },
-                  { say: R`خروج تاني من غير جديد مبيحفظش، وتعديل جديد بيحفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20) }
+                  { say: R`خروج تاني من غير جديد مبيحفظش، وتعديل جديد بيحفظ`, run: R`const inp = n => $('[name=' + n + ']'), leave = async (from, to) => { Object.defineProperty(document, 'activeElement', { configurable: true, get: () => to ?? document.body }); from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); if (to) to.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from })); await wait(20); delete document.activeElement }
+const inside = async () => { const c = $('#card'), m = new MouseEvent('mousedown', { bubbles: true, cancelable: true }), to = c.hasAttribute('tabindex') ? c : null; c.dispatchEvent(m); if (!m.defaultPrevented) await leave(inp('phone'), to); return !m.defaultPrevented && to ? c : inp('phone') }
 const type = async (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(15) }
 const saves = () => logs().filter(l => l.includes('حفظ')); await type(inp('phone'), '0122'); await leave(inp('phone'), $('#out')); await leave(inp('name'), $('#out')); const a = saves().length; await type(inp('phone'), '0133'); await leave(inp('phone'), $('#out')); return a === 1 && saves().length === 2` }
                 ],
                 bad: [
+                  { why: "الكارت من غير [[tabIndex]]: الدوسة على فاضي جواه اتحسبت خروج", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [patient, setPatient] = useState({ name: 'سلمى', phone: '0100' })
+  const [saved, setSaved] = useState(patient)
+
+  function handleChange(e) {
+    setPatient({ ...patient, [e.target.name]: e.target.value })
+  }
+
+  function handleBlur(e) {
+    if (e.currentTarget.contains(e.relatedTarget)) return
+    if (patient.name === saved.name && patient.phone === saved.phone) return
+    console.log('حفظ', patient.name, patient.phone)
+    setSaved(patient)
+  }
+
+  return (
+    <main>
+      <section id="card" onBlur={handleBlur}>
+        <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
+        <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
+      </section>
+      <button id="out">برّه الكارت</button>
+    </main>
+  )
+}` },
                   { why: "[[relatedTarget]] فاضية اتحسبت «لسه جوه»: الدوسة على فاضي ضيّعت التعديل", code: R`import { useState } from 'react'
 
 export default function App() {
@@ -3883,7 +3934,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -3910,7 +3961,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -3936,7 +3987,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -3962,7 +4013,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -3989,7 +4040,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card">
+      <section id="card" tabIndex={-1}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" onBlur={handleBlur} value={patient.phone} onChange={handleChange} />
       </section>
@@ -4017,7 +4068,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -4045,7 +4096,64 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
+        <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
+        <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
+      </section>
+      <button id="out">برّه الكارت</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [patient, setPatient] = useState({ name: 'سلمى', phone: '0100' })
+  const [saved, setSaved] = useState(patient)
+
+  function handleChange(e) {
+    setPatient({ ...patient, [e.target.name]: e.target.value })
+  }
+
+  function handleBlur(e) {
+    const card = e.currentTarget
+    setTimeout(() => {
+      if (card.contains(document.activeElement)) return
+      if (patient.name === saved.name && patient.phone === saved.phone) return
+      console.log('حفظ', patient.name, patient.phone)
+      setSaved(patient)
+    })
+  }
+
+  return (
+    <main>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
+        <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
+        <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
+      </section>
+      <button id="out">برّه الكارت</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [patient, setPatient] = useState({ name: 'سلمى', phone: '0100' })
+  const [saved, setSaved] = useState(patient)
+
+  function handleChange(e) {
+    setPatient({ ...patient, [e.target.name]: e.target.value })
+  }
+
+  function handleBlur(e) {
+    if (e.currentTarget.contains(e.relatedTarget)) return
+    if (patient.name === saved.name && patient.phone === saved.phone) return
+    console.log('حفظ', patient.name, patient.phone)
+    setSaved(patient)
+  }
+
+  return (
+    <main>
+      <section id="card" onMouseDown={e => e.target === e.currentTarget && e.preventDefault()} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -4074,7 +4182,7 @@ export default function App() {
 
   return (
     <main>
-      <section id="card" onBlur={handleBlur}>
+      <section id="card" tabIndex={-1} onBlur={handleBlur}>
         <input name="name" aria-label="الاسم" value={patient.name} onChange={handleChange} />
         <input name="phone" aria-label="الموبايل" value={patient.phone} onChange={handleChange} />
       </section>
@@ -4084,7 +4192,8 @@ export default function App() {
 }
 ~~~
 
-- [[contains(null)]] بـ [[false]]، فالدوسة على مكان فاضي طلعت خروج من غير شرط زيادة.
+- [[contains(null)]] بـ [[false]]، فالدوسة على مكان فاضي برّه الكارت طلعت خروج من غير شرط زيادة.
+- [[tabIndex={-1}]] على الكارت: الدوسة على فاضي جواه بتدّي المؤشر للكارت نفسه، و [[contains]] بتقول «لسه جوه».
 - [[saved]] آخر حاجة اتحفظت. مقارنتها باللي مكتوب بتقول فيه جديد ولا لأ.
 - **الغلطة الشائعة:** تكتب [[!e.relatedTarget]] مع «لسه جوه». اللي يعدّل ويروح لتاب تاني، تعديله بيضيع.` },
             { lvl: "تطبيق", t: R`**السهم واقف عند المحجوز.** المواعيد بتتنقل بالأسهم، بس فيها عيبين: السهم الشمال بيرجع لورا، والميعاد المحجوز [[disabled]] فالسهم مبيعدّيهوش. ولما تحجز اللي واقف عليه، المجموعة كلها بتخرج من Tab. (من قسم ١)`,
@@ -4509,7 +4618,7 @@ export default function App() {
 - بس [[aria-disabled]] كلام: الدوسة لسه شغالة، فالشرط في [[handleBook]] واجب.
 - **الغلطة الشائعة:** تغيّر الـ prop وتنسى الشرط، والميعاد يتحجز مرتين.` },
             { lvl: "تطبيق", t: R`**شات بيبعت بـ Enter.** دلوقتي أي Enter بتبعت: نص كلمة ياباني، ورسالة فاضية، و Shift+Enter كمان. ظبّطه. (من قسم ٤)`,
-              done: R`Enter بتبعت وبتفضّي الخانة ومبتسيبش سطر فاضي. Shift+Enter سطر جديد. Enter بتاعة الاقتراح مبتبعتش. والفاضية مبتتبعتش.`,
+              done: R`Enter بتبعت وبتفضّي الخانة ومبتسيبش سطر فاضي. Shift+Enter سطر جديد. Enter بتاعة الاقتراح مبتبعتش، لا أثناء التركيب ولا بعده على طول. والفاضية مبتتبعتش.`,
               work: { react: true, h: 170, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
@@ -4545,6 +4654,10 @@ const box = () => $('textarea'), msgs = () => $$('li').map(l => l.textContent), 
 const at = () => document.activeElement
 const go = async el => { el.focus(); await wait(25) }
 const box = () => $('textarea'), msgs = () => $$('li').map(l => l.textContent), comp = async (t, data) => { box().dispatchEvent(new CompositionEvent(t, { bubbles: true, data })); await wait(10) }; await comp('compositionstart', ''); await type(box(), 'に'); const e = await key(box(), 'Enter', { isComposing: true, keyCode: 229 }); await comp('compositionend', '二'); await type(box(), '二'); const a = msgs().length === 0 && !e.defaultPrevented; await key(box(), 'Enter'); return a && msgs().join() === '二'` },
+                  { say: R`نفس الـ Enter بعد ما التركيب خلص ([[keyCode]] لسه 229): مبتبعتش`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
+const at = () => document.activeElement
+const go = async el => { el.focus(); await wait(25) }
+const box = () => $('textarea'), msgs = () => $$('li').map(l => l.textContent), comp = async (t, data) => { box().dispatchEvent(new CompositionEvent(t, { bubbles: true, data })); await wait(10) }; await comp('compositionstart', ''); await type(box(), 'に'); await comp('compositionend', '二'); await type(box(), '二'); const e = await key(box(), 'Enter', { keyCode: 229 }); const a = msgs().length === 0 && !e.defaultPrevented; await key(box(), 'Enter', { keyCode: 13 }); return a && msgs().join() === '二'` },
                   { say: R`فاضية أو مسافات: مبتتبعتش، ومبتسيبش سطر`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
 const at = () => document.activeElement
 const go = async el => { el.focus(); await wait(25) }
@@ -4555,6 +4668,29 @@ const go = async el => { el.focus(); await wait(25) }
 const box = () => $('textarea'), msgs = () => $$('li').map(l => l.textContent), comp = async (t, data) => { box().dispatchEvent(new CompositionEvent(t, { bubbles: true, data })); await wait(10) }; const e = await key(box(), 'س'); await type(box(), 'س'); return !e.defaultPrevented && box().value === 'س' && msgs().length === 0 && (await key(box(), 'Enter'), msgs().length === 1)` }
                 ],
                 bad: [
+                  { why: "[[isComposing]] لوحدها: التركيب خلص قبل الـ Enter بلحظة، والرسالة اتبعتت", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [draft, setDraft] = useState('')
+  const [sent, setSent] = useState([])
+
+  function handleKeyDown(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    e.preventDefault()
+    if (draft.trim() === '') return
+    setSent([...sent, draft])
+    setDraft('')
+  }
+
+  return (
+    <main>
+      <ul>
+        {sent.map((line, i) => <li key={i} style={{ whiteSpace: 'pre-line' }}>{line}</li>)}
+      </ul>
+      <textarea aria-label="رسالة" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={handleKeyDown} />
+    </main>
+  )
+}` },
                   { why: "[[e.isComposing]] من غير [[nativeEvent]]: [[undefined]]، فالشرط مبيمنعش", code: R`import { useState } from 'react'
 
 export default function App() {
@@ -4585,7 +4721,7 @@ export default function App() {
   const [sent, setSent] = useState([])
 
   function handleKeyDown(e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
     if (draft.trim() === '') return
     setSent([...sent, draft])
     setDraft('')
@@ -4609,7 +4745,7 @@ export default function App() {
   function handleKeyDown(e) {
     if (e.key !== 'Enter') return
     e.preventDefault()
-    if (e.shiftKey || e.nativeEvent.isComposing) return
+    if (e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
     if (draft.trim() === '') return
     setSent([...sent, draft])
     setDraft('')
@@ -4631,7 +4767,7 @@ export default function App() {
   const [sent, setSent] = useState([])
 
   function handleKeyDown(e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
     e.preventDefault()
     setSent([...sent, draft])
     setDraft('')
@@ -4654,7 +4790,7 @@ export default function App() {
 
   function handleKeyDown(e) {
     e.preventDefault()
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
     e.preventDefault()
     if (draft.trim() === '') return
     setSent([...sent, draft])
@@ -4678,7 +4814,7 @@ export default function App() {
   const [sent, setSent] = useState([])
 
   function handleKeyDown(e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.which === 229) return
     e.preventDefault()
     if (draft.trim() === '') return
     setSent([...sent, draft])
@@ -4703,7 +4839,7 @@ export default function App() {
   const [composing, setComposing] = useState(false)
 
   function handleKeyDown(e) {
-    if (e.key !== 'Enter' || e.shiftKey || composing) return
+    if (e.key !== 'Enter' || e.shiftKey || composing || e.keyCode === 229) return
     e.preventDefault()
     if (draft.trim() === '') return
     setSent([...sent, draft])
@@ -4728,7 +4864,7 @@ export default function App() {
   const [sent, setSent] = useState([])
 
   function handleKeyDown(e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
     e.preventDefault()
     if (draft.trim() === '') return
     setSent([...sent, draft])
@@ -4746,11 +4882,12 @@ export default function App() {
 }
 ~~~
 
-- تلات أسباب «سيبها للمتصفح» في سطر واحد، **قبل** [[preventDefault]]. والفاضية بعده: بنمنع السطر ومنبعتش.
+- كل أسباب «سيبها للمتصفح» في سطر واحد، **قبل** [[preventDefault]]. والفاضية بعده: بنمنع السطر ومنبعتش.
+- [[isComposing]] للي لسه بيركّب، و 229 للمتصفح اللي قفل التركيب قبل الـ Enter بلحظة (من MDN).
 - **الغلطة الشائعة:** [[e.isComposing]]. مفيش error، وكل حاجة شغالة عندك بالعربي، واللي بيكتب ياباني رسايله بتطلع مقطّعة.
 - **إزاي تجرّبها:** زوّد Japanese في إعدادات اللغة في ويندوز، واكتب [[ni]]، ودوس مسافة وبعدها Enter.` },
-            { lvl: "تحدي", t: R`**امسح وكمّل.** القايمة بتتنقل بالأسهم، و Delete بتشيل اللي واقف عليه. بس بعد المسح المؤشر بيضيع: الأسهم بتبطّل، و Tab مبتلاقيش القايمة. (من قسم ١)`,
-              done: R`مسحت كريم: المؤشر على منى. مسحت آخر واحد: المؤشر على اللي قبله. ودايمًا واحد بس بياخد Tab. ولو فضيت: «الدور فاضي» من غير أخطاء.`,
+            { lvl: "تحدي", t: R`**امسح وكمّل.** القايمة بتتنقل بالأسهم، و Delete بتشيل اللي واقف عليه. بس بعد المسح المؤشر بيضيع: الأسهم بتبطّل، و Tab مبتلاقيش القايمة. ولما تصلّحها، إيدك لو طوّلت على Delete هتمسح الكل: خلّيها واحد لكل دوسة. (من قسم ١)`,
+              done: R`مسحت كريم: المؤشر على منى. مسحت آخر واحد: المؤشر على اللي قبله. ودايمًا واحد بس بياخد Tab. وإيدك نازلة على Delete: واحد بس بيتمسح. ولو فضيت: «الدور فاضي» من غير أخطاء.`,
               work: { react: true, h: 150, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
@@ -4796,10 +4933,10 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`مسحت كريم: اتشال، والمؤشر على منى`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
+                  { say: R`مسحت كريم: اتشال، والمؤشر على منى. والصفحة لما تفتح مبتخطفش المؤشر`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
 const at = () => document.activeElement
 const go = async el => { el.focus(); await wait(25) }
-const li = () => $$('li'), names = () => li().map(l => l.textContent.trim()).join(' '), one = () => li().filter(l => l.tabIndex === 0).length, who = () => at() === document.body ? 'body' : at().textContent.trim(); await go(li()[1]); await key(at(), 'Delete'); return names() === 'سلمى منى' && who() === 'منى' && one() === 1` },
+const li = () => $$('li'), names = () => li().map(l => l.textContent.trim()).join(' '), one = () => li().filter(l => l.tabIndex === 0).length, who = () => at() === document.body ? 'body' : at().textContent.trim(); if (at() !== document.body) return false; await go(li()[1]); await key(at(), 'Delete'); return names() === 'سلمى منى' && who() === 'منى' && one() === 1` },
                   { say: R`مسحت الأخير: المؤشر على اللي قبله`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
 const at = () => document.activeElement
 const go = async el => { el.focus(); await wait(25) }
@@ -4808,6 +4945,10 @@ const li = () => $$('li'), names = () => li().map(l => l.textContent.trim()).joi
 const at = () => document.activeElement
 const go = async el => { el.focus(); await wait(25) }
 const li = () => $$('li'), names = () => li().map(l => l.textContent.trim()).join(' '), one = () => li().filter(l => l.tabIndex === 0).length, who = () => at() === document.body ? 'body' : at().textContent.trim(); await go(li()[0]); await key(at(), 'Delete'); const a = who() === 'كريم'; await key(at(), 'ArrowDown'); const b = who() === 'منى'; await key(at(), 'Delete'); return a && b && names() === 'كريم' && who() === 'كريم' && one() === 1` },
+                  { say: R`إيدك نازلة على Delete: واحد بس بيتمسح، والدوسة الجديدة بتمسح`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
+const at = () => document.activeElement
+const go = async el => { el.focus(); await wait(25) }
+const li = () => $$('li'), names = () => li().map(l => l.textContent.trim()).join(' '), one = () => li().filter(l => l.tabIndex === 0).length, who = () => at() === document.body ? 'body' : at().textContent.trim(); await go(li()[0]); await key(at(), 'Delete'); await key(at(), 'Delete', { repeat: true }); await key(at(), 'Delete', { repeat: true }); const a = names() === 'كريم منى'; await key(at(), 'Delete'); return a && names() === 'منى'` },
                   { say: R`مسح الكل: «الدور فاضي»، ومن غير أخطاء`, run: R`const key = async (el, k, o = {}) => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); el.dispatchEvent(e); await wait(25); return e }
 const at = () => document.activeElement
 const go = async el => { el.focus(); await wait(25) }
@@ -4837,7 +4978,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const next = rows[i + 1] ?? rows[i - 1]
       const after = patients[i + 1] ?? patients[i - 1]
       setActiveId(after?.id)
@@ -4848,6 +4989,102 @@ export default function App() {
   return (
     <main>
       <ul role="listbox" aria-label="الدور" onKeyDown={handleKeyDown}>
+        {patients.map(p => (
+          <li
+            key={p.id}
+            role="option"
+            aria-selected={p.id === activeId}
+            tabIndex={p.id === activeId ? 0 : -1}
+            onFocus={() => setActiveId(p.id)}
+          >
+            {p.name}
+          </li>
+        ))}
+      </ul>
+      {patients.length === 0 && <p>الدور فاضي</p>}
+    </main>
+  )
+}` },
+                  { why: "من غير [[e.repeat]]: إيدك طوّلت، والقايمة فضيت", code: R`import { useState } from 'react'
+
+const first = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'منى' },
+]
+
+export default function App() {
+  const [patients, setPatients] = useState(first)
+  const [activeId, setActiveId] = useState(1)
+
+  function handleKeyDown(e) {
+    const rows = [...e.currentTarget.children]
+    const i = patients.findIndex(p => p.id === activeId)
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
+    }
+    if (e.key === 'Delete') {
+      const next = rows[i + 1] ?? rows[i - 1]
+      next?.focus()
+      setPatients(patients.filter(p => p.id !== activeId))
+    }
+  }
+
+  return (
+    <main>
+      <ul role="listbox" aria-label="الدور" onKeyDown={handleKeyDown}>
+        {patients.map(p => (
+          <li
+            key={p.id}
+            role="option"
+            aria-selected={p.id === activeId}
+            tabIndex={p.id === activeId ? 0 : -1}
+            onFocus={() => setActiveId(p.id)}
+          >
+            {p.name}
+          </li>
+        ))}
+      </ul>
+      {patients.length === 0 && <p>الدور فاضي</p>}
+    </main>
+  )
+}` },
+                  { why: "المؤشر بيتنقل من effect من غير شرط: خطفه أول ما الصفحة فتحت", code: R`import { useEffect, useRef, useState } from 'react'
+
+const first = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'منى' },
+]
+
+export default function App() {
+  const [patients, setPatients] = useState(first)
+  const [activeId, setActiveId] = useState(1)
+
+  const listRef = useRef(null)
+
+  useEffect(() => {
+    listRef.current.querySelector('[tabindex="0"]')?.focus()
+  }, [patients])
+
+  function handleKeyDown(e) {
+    const rows = [...e.currentTarget.children]
+    const i = patients.findIndex(p => p.id === activeId)
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
+    }
+    if (e.key === 'Delete' && !e.repeat) {
+      const next = rows[i + 1] ?? rows[i - 1]
+      if (next) setActiveId(patients[i + 1]?.id ?? patients[i - 1].id)
+      setPatients(patients.filter(p => p.id !== activeId))
+    }
+  }
+
+  return (
+    <main>
+      <ul ref={listRef} role="listbox" aria-label="الدور" onKeyDown={handleKeyDown}>
         {patients.map(p => (
           <li
             key={p.id}
@@ -4883,7 +5120,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const next = rows[i + 1]
       next?.focus()
       setPatients(patients.filter(p => p.id !== activeId))
@@ -4928,7 +5165,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const next = rows[0]
       next?.focus()
       setPatients(patients.filter(p => p.id !== activeId))
@@ -4973,7 +5210,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const next = rows[i + 1] ?? rows[i - 1]
       next.focus()
       setPatients(patients.filter(p => p.id !== activeId))
@@ -5018,7 +5255,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const next = rows[i + 1] ?? rows[i - 1]
       setPatients(patients.filter(p => p.id !== activeId))
       rows[i].focus()
@@ -5065,7 +5302,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const list = e.currentTarget
       flushSync(() => setPatients(patients.filter(p => p.id !== activeId)))
       const next = list.children[i] ?? list.children[i - 1]
@@ -5122,7 +5359,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       goRef.current = i
       setPatients(patients.filter(p => p.id !== activeId))
     }
@@ -5168,7 +5405,7 @@ export default function App() {
       e.preventDefault()
       rows[e.key === 'ArrowDown' ? i + 1 : i - 1]?.focus()
     }
-    if (e.key === 'Delete') {
+    if (e.key === 'Delete' && !e.repeat) {
       const next = rows[i + 1] ?? rows[i - 1]
       next?.focus()
       setPatients(patients.filter(p => p.id !== activeId))
@@ -5198,6 +5435,7 @@ export default function App() {
 
 - لما العنصر اللي عليه المؤشر يتشال، المتصفح بيرجّع المؤشر لـ [[body]] من غير ما يقولك. وساعتها [[onKeyDown]] بتاعة القايمة مبتسمعش حاجة.
 - الحل: انقل المؤشر **قبل** المسح. [[next]] عنصر موجود وهيفضل موجود، و [[onFocus]] بتاعته بتسجّله.
+- [[!e.repeat]]: المؤشر بقى على اللي بعده، فالتكرار كان هيمسحه هو كمان.
 - **الغلطة الشائعة:** تغيّر [[activeId]] بس. الـ [[tabIndex]] بيبقى صح، بس المؤشر مش عليه. [[tabIndex=0]] معناها «يقدر ياخد المؤشر»، مش «المؤشر عليه».` }
           ],
           sol: R`دوستين Tab: واحدة للقايمة وواحدة للخانة اللي بعدها. ومن غير [[onFocus]] الـ [[active]] بيفضل 0، فأول سهم بينقلك للحد، والتاني بيحسب من الصفر تاني، فبتفضل على الحد ومبتوصلش للاتنين.`,
@@ -5206,7 +5444,7 @@ export default function App() {
             { t: "react.dev: Handling keyboard events", url: "https://react.dev/reference/react-dom/components/common#handling-keyboard-events" },
             { t: "W3C: Grid pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/grid/" },
             { t: "MDN: KeyboardEvent.isComposing", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/isComposing" },
-            { t: "MDN: keydown event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event" }
+            { t: "MDN: keydown events with IME", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event#keydown_events_with_ime" }
           ]
         },
         {
