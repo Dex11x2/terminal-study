@@ -12,6 +12,1130 @@ MORE("react", [
         R`تعرض صور مبتحرّكش الصفحة ومبتسيبش علامة مكسورة.`,
         R`تركّب React في صفحة قديمة، وتركّب مكتبة أو custom element جوه React، من غير ما حد يكسر شغل التاني.`
       ],
+      projects: [
+        { lvl: "صغير", dir: "row-menu", t: R`قايمة أوامر بالزرار اليمين`,
+          what: R`طابور انتظار، والزرار اليمين على أي اسم يفتح قايمة **مكان الماوس**: «نادي»، و «خليه آخر الدور»، و «شيله من الدور». اللي على الموبايل عنده زرار ⋮ في كل صف بنفس القايمة. المطلوب الصعب: القايمة متطلعش برّه الشاشة، وتشتغل بالأسهم و Esc، والمؤشر يرجع للصف. من درسين «mouse و pointer events» و «keyboard و focus events».`,
+          done: R`يمين على آخر اسم جنب الحافة: القايمة كلها باينة. بالأسهم وصلت لـ «شيله» ودست Enter: الاسم اختفى والعدد نقص. و Esc رجّعتك لـ ⋮. ودوسة تانية على ⋮ بتقفل.`,
+          ext: R`اكتب أول حرف من الأمر، والمؤشر يروحله. وبعدها أمر جواه قايمة تانية («أجّل ← ساعة / بكرة»): السهم اللي بيفتحها شمال ولا يمين؟`,
+          ready: R`المستنيين:
+
+~~~ts src/patients.ts
+export type Patient = { id: number; name: string }
+
+export const firstPatients: Patient[] = [
+  { id: 1, name: 'سلمى حسن' },
+  { id: 2, name: 'كريم علي' },
+  { id: 3, name: 'منى فؤاد' },
+  { id: 4, name: 'خالد سعيد' },
+]
+~~~`,
+          sol: R`**الشكل النهائي.** يمين على أي اسم، أو ⋮:
+
+~~~react 420 App.tsx
+import { useRef, useState, type MouseEvent } from 'react'
+import { firstPatients, type Patient } from './patients'
+import RowMenu, { type Place } from './RowMenu'
+import './App.css'
+
+export default function App() {
+  const [patients, setPatients] = useState(firstPatients)
+  const [menu, setMenu] = useState<{ patient: Patient; place: Place } | null>(null)
+  const [message, setMessage] = useState('')
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  function handleContextMenu(e: MouseEvent<HTMLLIElement>, patient: Patient) {
+    e.preventDefault()
+    const opener = e.currentTarget.querySelector('button')!
+    setMenu({ patient, place: { x: e.clientX, y: e.clientY, opener } })
+  }
+
+  function handleMore(e: MouseEvent<HTMLButtonElement>, patient: Patient) {
+    if (menu?.patient.id === patient.id) {
+      e.currentTarget.focus()
+      return
+    }
+    const box = e.currentTarget.getBoundingClientRect()
+    setMenu({ patient, place: { x: box.left, y: box.bottom, opener: e.currentTarget } })
+  }
+
+  function handleLast(patient: Patient) {
+    setPatients((all) => [...all.filter((p) => p.id !== patient.id), patient])
+    setMessage(patient.name + ' بقى آخر الدور')
+  }
+
+  function handleRemove(patient: Patient) {
+    setPatients((all) => all.filter((p) => p.id !== patient.id))
+    setMessage(patient.name + ' خرج من الدور')
+    titleRef.current!.focus()
+  }
+
+  return (
+    <main className="page">
+      <h1 ref={titleRef} tabIndex={-1}>
+        الدور ({patients.length})
+      </h1>
+      <p role="status">{message || 'الزرار اليمين على أي اسم، أو ⋮'}</p>
+      <ul className="queue">
+        {patients.map((patient) => (
+          <li key={patient.id} onContextMenu={(e) => handleContextMenu(e, patient)}>
+            <span>{patient.name}</span>
+            <button
+              type="button"
+              aria-label={'أوامر ' + patient.name}
+              aria-haspopup="menu"
+              aria-expanded={menu?.patient.id === patient.id}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => handleMore(e, patient)}
+            >
+              ⋮
+            </button>
+          </li>
+        ))}
+      </ul>
+      {menu && (
+        <RowMenu
+          label={'أوامر ' + menu.patient.name}
+          place={menu.place}
+          onClose={() => setMenu(null)}
+          commands={[
+            { label: 'نادي', onPick: () => setMessage('اتنادى على ' + menu.patient.name) },
+            { label: 'خليه آخر الدور', onPick: () => handleLast(menu.patient) },
+            { label: 'شيله من الدور', onPick: () => handleRemove(menu.patient) },
+          ]}
+        />
+      )}
+    </main>
+  )
+}
+//// RowMenu.tsx
+import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+
+export type Place = { x: number; y: number; opener: HTMLElement }
+type Command = { label: string; onPick: () => void }
+type RowMenuProps = { label: string; place: Place; commands: Command[]; onClose: () => void }
+
+export default function RowMenu({ label, place, commands, onClose }: RowMenuProps) {
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current!
+    const { width, height } = menu.getBoundingClientRect()
+    const { clientWidth, clientHeight } = document.documentElement
+    menu.style.left = Math.max(8, Math.min(place.x, clientWidth - width - 8)) + 'px'
+    menu.style.top = Math.max(8, Math.min(place.y, clientHeight - height - 8)) + 'px'
+    menu.querySelector('button')!.focus()
+  }, [place])
+
+  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === 'Escape') place.opener.focus()
+    const items = [...e.currentTarget.querySelectorAll('button')]
+    const i = items.findIndex((item) => item === document.activeElement)
+    const last = items.length - 1
+    const next = { ArrowDown: i === last ? 0 : i + 1, ArrowUp: i === 0 ? last : i - 1, Home: 0, End: last }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    items[next].focus()
+  }
+
+  return (
+    <div
+      ref={menuRef}
+      className="menu"
+      role="menu"
+      aria-label={label}
+      onKeyDown={handleKeyDown}
+      onContextMenu={(e) => e.preventDefault()}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) onClose()
+      }}
+    >
+      {commands.map((command) => (
+        <button
+          key={command.label}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            place.opener.focus()
+            command.onPick()
+          }}
+        >
+          {command.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// patients.ts helper
+export type Patient = { id: number; name: string }
+
+export const firstPatients: Patient[] = [
+  { id: 1, name: 'سلمى حسن' },
+  { id: 2, name: 'كريم علي' },
+  { id: 3, name: 'منى فؤاد' },
+  { id: 4, name: 'خالد سعيد' },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.queue li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 14px; border: 1px solid #e2d6b8; border-radius: 12px; background: #faf6ec; }
+.queue span { min-width: 0; }
+.queue button { flex: none; width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; }
+.page .menu { position: fixed; z-index: 1; display: grid; min-width: 180px; padding: 6px; border: 1px solid #b9a77f; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / 0.2); }
+.page .menu button { border: 0; border-radius: 8px; min-height: 44px; text-align: start; }
+.page .menu button:hover, .page .menu button:focus { background: #17323a; color: #fff; }
+~~~
+
+**ليه كده:**
+
+- **القايمة بتتقاس الأول، وبعدها تتحط:** [[useLayoutEffect]] بيشتغل قبل ما الشاشة تترسم. [[Math.min]] بتمنعها تعدّي الحافة، و [[Math.max]] بتسيب 8 بيكسل من الناحية التانية.
+- **[[opener]] في الـ state:** القايمة عارفة هترجّع المؤشر لمين، سواء اتفتحت من الصف أو من ⋮.
+- **القفل في مكان واحد:** [[onBlur]]. المؤشر خرج من القايمة؟ اقفل. فـ Esc والاختيار بينقلوا المؤشر بس، والقفل بييجي لوحده.
+- **«شيله» شال الصف، و ⋮ بتاعه راح معاه:** المؤشر بيروح للعنوان.
+- **[[tabIndex={-1}]] على الأوامر:** التنقل جوه القايمة بالأسهم، و Tab بتخرج منها.
+- **[[onMouseDown]] بـ [[preventDefault]] على ⋮:** بتمنع المؤشر ينتقل مع نزول الزرار، فالـ click يلاقي القايمة لسه مفتوحة ويقفلها.
+
+**الغلطات اللي هتقابلك:** من غير [[onMouseDown]]: الدوسة التانية على ⋮ بتقفل القايمة وتفتحها في نفس اللحظة. و [[left: e.clientX]] على طول: على شاشة 390 القايمة وصلت لـ 554. و [[onClose()]] لوحدها مع Esc: المؤشر راح على [[<body>]].
+
+**اتجرّب** في Chrome مع StrictMode: بالماوس، و Shift+F10، والأسهم من الأول للآخر، ويمين على صف والقايمة مفتوحة على غيره. وعلى 320 × 420 القايمة كلها باينة.` },
+        { lvl: "صغير", dir: "phone-paste", t: R`رقم الموبايل بينضف لوحده`,
+          what: R`الرقم بييجي منسوخ من واتساب، ومن كشف، ومن رسالة: [[+20 100 123 4567]]، و [[٠١٠٠-١٢٣-٤٥٦٧]]، و «سلمى 0100 123 4567 بعد العصر». اعمل خانة تاخد أي واحد فيهم وتكتب [[01001234567]]، وتقول خدته منين. المطلوب الصعب: فيه حروف مبتبانش بتتنسخ مع الرقم. من درس «drag و clipboard».`,
+          done: R`الخمس سطور اللي في الصفحة بيدّوا رقم سليم من ١١ رقم. وكلام من غير رقم بيتلزق عادي. ورقم ناقص: رسالة. و ١١ اختبار خضرا.`,
+          ext: R`رسالة فيها رقمين: اعرض الاتنين والمستخدم يختار. وبعدها زوّد السحب: ظلّل سطر واسحبه على الخانة. كام سطر من [[handlePaste]] هينفع زي ما هو؟`,
+          ready: R`السطور اللي هتجرّب بيها. الرابع فيه حروف مبتبانش، فانسخه زي ما هو:
+
+~~~ts src/samples.ts
+export const samples = [
+  '+20 100 123 4567',
+  '٠١٠٠-١٢٣-٤٥٦٧',
+  'سلمى حسن 0100 123 4567 بعد العصر',
+  '\u202a+20 111 222\u200e3344\u202c',
+  '0020 (0)122 333 4455',
+]
+~~~`,
+          sol: R`**الشكل النهائي.** دوس على سطر من اللي تحت (بيتحدد كله)، وانسخه، والزقه فوق:
+
+~~~react 460 App.tsx
+import { useState, type SubmitEvent } from 'react'
+import { findPhone } from './phone'
+import PhoneField from './PhoneField'
+import { samples } from './samples'
+import './App.css'
+
+export default function App() {
+  const [phone, setPhone] = useState('')
+  const [result, setResult] = useState('')
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const clean = findPhone(phone)
+    setResult(clean === null ? 'الرقم ده مش موبايل مصري كامل' : 'هنكلمك على ' + clean)
+  }
+
+  return (
+    <main className="page">
+      <h1>رقم المريض</h1>
+      <form onSubmit={handleSubmit}>
+        <PhoneField value={phone} onValueChange={setPhone} />
+        <button className="strong">احفظ</button>
+      </form>
+      <p role="status">{result}</p>
+      <h2>انسخ من هنا وجرّب</h2>
+      <ul className="samples">
+        {samples.map((sample) => (
+          <li key={sample}>{sample}</li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// PhoneField.tsx
+import { useId, useState, type ClipboardEvent } from 'react'
+import { findPhone, toPlain } from './phone'
+
+type PhoneFieldProps = { value: string; onValueChange: (value: string) => void }
+
+export default function PhoneField({ value, onValueChange }: PhoneFieldProps) {
+  const id = useId()
+  const [pasted, setPasted] = useState('')
+
+  function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData('text/plain')
+    const phone = findPhone(text)
+    if (phone === null) return
+    e.preventDefault()
+    onValueChange(phone)
+    setPasted(phone === text ? '' : text.trim())
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>الموبايل</label>
+      <input
+        id={id}
+        type="tel"
+        dir="ltr"
+        autoComplete="tel"
+        aria-describedby={id + '-note'}
+        value={value}
+        onPaste={handlePaste}
+        onChange={(e) => {
+          onValueChange(toPlain(e.target.value).replace(/[^\d+\s-]/g, ''))
+          setPasted('')
+        }}
+      />
+      <p id={id + '-note'} role="status">
+        {pasted ? 'خدنا الرقم من: «' + pasted.slice(0, 60) + '»' : 'اكتبه، أو الزق أي كلام فيه الرقم'}
+      </p>
+    </div>
+  )
+}
+//// phone.ts
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function toPlain(text: string) {
+  return text.replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+}
+
+export function findPhone(text: string) {
+  const joined = toPlain(text).replace(/[^\d+\p{L}]/gu, '')
+  const match = joined.match(/(?:(?:\+|00)20)?0?(1[0125]\d{8})(?!\d)/)
+  return match ? '0' + match[1] : null
+}
+//// samples.ts helper
+export const samples = [
+  '+20 100 123 4567',
+  '٠١٠٠-١٢٣-٤٥٦٧',
+  'سلمى حسن 0100 123 4567 بعد العصر',
+  '\u202a+20 111 222\u200e3344\u202c',
+  '0020 (0)122 333 4455',
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page form { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; }
+.field { flex: 1 1 240px; display: grid; gap: 4px; }
+.field label { font-weight: 700; }
+.field input { width: 100%; min-height: 44px; text-align: right; }
+.field p { margin: 0; min-height: 26px; font-size: 14px; }
+.page form button { min-height: 44px; margin-top: 30px; }
+.samples { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.samples li { padding: 8px 14px; border-radius: 10px; background: #faf6ec; user-select: all; }
+~~~
+
+**الاختبارات.** الأدوات نزلت في «ابدأ إزاي»، و [[vite.config.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library»:
+
+~~~ts src/phone.test.ts
+import { expect, it } from 'vitest'
+import { findPhone } from './phone'
+
+it.each([
+  ['+20 100 123 4567', '01001234567'],
+  ['٠١٠٠-١٢٣-٤٥٦٧', '01001234567'],
+  ['سلمى حسن 0100 123 4567 بعد العصر', '01001234567'],
+  ['\u202a+20 111 222\u200e3344\u202c', '01112223344'],
+  ['0020 (0)122 333 4455', '01223334455'],
+  ['1001234567', '01001234567'],
+])('%s', (text, phone) => {
+  expect(findPhone(text)).toBe(phone)
+})
+
+it.each(['', 'بعد العصر', '0100 123 456', '0100 123 45678', '02 2345 6789'])('مش موبايل: %s', (text) => {
+  expect(findPhone(text)).toBeNull()
+})
+~~~
+
+~~~powershell
+npm test -- --run
+~~~
+
+لازم تشوف [[11 passed]].
+
+**ليه كده:**
+
+- **بنشيل كل حاجة مش رقم ولا حرف ولا +:** [[\p{L}]] يعني «حرف بأي لغة». الحروف اللي مبتبانش (بتحدد اتجاه الكلام) مش حروف، فبتروح مع الشرط والمسافات من غير ما تعدّهم.
+- **والحروف بتفضل:** عشان «شقة 5 ت 0100…» ميبقاش رقم واحد طويل.
+- **[[(?!\d)]]:** رقم من ١٢ خانة غلط، مش «خد منه ١١».
+- **[[findPhone]] برّه الـ component:** فاتجرّبت من غير متصفح، واستخدمناها في اللزق وفي الحفظ.
+- **مش لاقي رقم؟ [[return]] قبل [[preventDefault]]:** والمتصفح يلزق عادي.
+- **[[dir="ltr"]]:** الـ [[+]] بتفضل في الأول.
+
+**الغلطات اللي هتقابلك:** [[replace(/[\s().-]/g, '')]]: بتبان شغالة، وبتفشل مع السطر الرابع. و [[type="number"]]: بيشيل الصفر اللي في الأول.
+
+**وحاجة خسرناها:** Ctrl+Z بعد لزق نضيف مبترجّعش القديم، لأن الكود هو اللي كتب، مش المتصفح. عشان كده السطر اللي تحت الخانة بيقول الرقم جه منين.
+
+**اتجرّب** في Chrome: الخمس سطور بحدث لزق مصنوع، وكتابة عربي وحروف مع بعض، وكلام من ٩٢ حرف على 320 من غير scroll بالعرض.` },
+        { lvl: "متوسط", dir: "slots-grid", t: R`جدول مواعيد من غير ماوس`,
+          what: R`تلات دكاترة وخمس مواعيد في جدول. موظف الاستقبال بيشتغل بالكيبورد بس: الأسهم بتتنقل، و Enter بتفتح خانة الاسم **في نفس المكان**، و Enter تاني بيحفظ، و Esc بيرجع، و Delete بيلغي. المطلوب الصعب: المؤشر ميضعش ولا مرة بين الزرار والخانة. من درس «keyboard و focus events».`,
+          done: R`سيب الماوس. Tab، وسهم شمال، و Enter، واسم، و Enter: اتحجز، والمؤشر على نفس الميعاد. احجز ٣ ورا بعض كده. و ٤ اختبارات خضرا.`,
+          ext: R`ابدأ الكتابة من غير Enter، زي Excel: أول حرف يفتح الخانة ويتكتب فيها. وخلّي بالك من العربي والياباني. وبعدها Ctrl+C و Ctrl+V من خانة لخانة.`,
+          ready: R`الدكاترة والمواعيد:
+
+~~~ts src/schedule.ts
+export const doctors = ['د. سلمى', 'د. كريم', 'د. منى']
+export const hours = ['4:00', '4:30', '5:00', '5:30', '6:00']
+
+// المفتاح: رقم الصف، وبعده رقم العمود
+export const firstBookings: Record<string, string> = { '0-1': 'خالد سعيد', '2-3': 'هدى مراد' }
+~~~`,
+          sol: R`**الشكل النهائي.** Tab، وبعدها الأسهم و Enter:
+
+~~~react 380 App.tsx
+import { useState } from 'react'
+import { doctors, firstBookings, hours } from './schedule'
+import SlotsGrid, { type Bookings } from './SlotsGrid'
+import './App.css'
+
+export default function App() {
+  const [bookings, setBookings] = useState<Bookings>(firstBookings)
+  const taken = Object.values(bookings).filter((name) => name !== '').length
+
+  function handleBook(key: string, name: string) {
+    setBookings((all) => ({ ...all, [key]: name }))
+  }
+
+  return (
+    <main className="page">
+      <h1>مواعيد بكرة</h1>
+      <p role="status">
+        محجوز {taken} من {doctors.length * hours.length}
+      </p>
+      <SlotsGrid bookings={bookings} onBook={handleBook} />
+      <p className="help">الأسهم للتنقل، و Enter للحجز، و Delete للإلغاء، و Esc للرجوع.</p>
+    </main>
+  )
+}
+//// SlotsGrid.tsx
+import { useRef, useState, type KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
+import Slot from './Slot'
+import { doctors, hours } from './schedule'
+
+export type Bookings = Record<string, string>
+type SlotsGridProps = { bookings: Bookings; onBook: (key: string, name: string) => void }
+
+export default function SlotsGrid({ bookings, onBook }: SlotsGridProps) {
+  const tableRef = useRef<HTMLTableElement>(null)
+  const [active, setActive] = useState('0-0')
+  const [editing, setEditing] = useState<string | null>(null)
+
+  function focusSlot(key: string) {
+    tableRef.current!.querySelector<HTMLButtonElement>('[data-key="' + key + '"]')?.focus()
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLTableElement>) {
+    if (!(e.target instanceof HTMLButtonElement) || e.altKey || e.ctrlKey || e.metaKey) return
+    const [row, col] = active.split('-').map(Number)
+    const step = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    if (e.key === 'Delete' && bookings[active]) onBook(active, '')
+    const next = {
+      ArrowDown: [row + 1, col],
+      ArrowUp: [row - 1, col],
+      ArrowRight: [row, col + step],
+      ArrowLeft: [row, col - step],
+      Home: [row, 0],
+      End: [row, hours.length - 1],
+    }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    focusSlot(next.join('-'))
+  }
+
+  function handleDone(key: string, name: string | null) {
+    if (name !== null) onBook(key, name)
+    flushSync(() => setEditing(null))
+    focusSlot(key)
+  }
+
+  return (
+    <div className="scroll">
+      <table ref={tableRef} role="grid" aria-label="مواعيد بكرة" onKeyDown={handleKeyDown}>
+        <thead>
+          <tr>
+            <td></td>
+            {hours.map((hour) => (
+              <th key={hour} scope="col">
+                {hour}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {doctors.map((doctor, row) => (
+            <tr key={doctor}>
+              <th scope="row">{doctor}</th>
+              {hours.map((hour, col) => {
+                const key = row + '-' + col
+                return (
+                  <td key={hour}>
+                    <Slot
+                      slotKey={key}
+                      label={doctor + ' ' + hour}
+                      name={bookings[key] ?? ''}
+                      isActive={key === active}
+                      isEditing={key === editing}
+                      onActive={() => setActive(key)}
+                      onEdit={() => setEditing(key)}
+                      onDone={(name) => handleDone(key, name)}
+                      onLeave={(name) => {
+                        onBook(key, name)
+                        setEditing(null)
+                      }}
+                    />
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+//// Slot.tsx
+import { useState } from 'react'
+
+type SlotProps = {
+  slotKey: string
+  label: string
+  name: string
+  isActive: boolean
+  isEditing: boolean
+  onActive: () => void
+  onEdit: () => void
+  onDone: (name: string | null) => void
+  onLeave: (name: string) => void
+}
+
+export default function Slot({ slotKey, label, name, isActive, isEditing, ...on }: SlotProps) {
+  if (isEditing) return <NameInput label={label} name={name} onDone={on.onDone} onLeave={on.onLeave} />
+
+  return (
+    <button
+      type="button"
+      data-key={slotKey}
+      className={name ? 'slot taken' : 'slot'}
+      aria-label={label + (name ? '، محجوز: ' + name : '، فاضي')}
+      tabIndex={isActive ? 0 : -1}
+      onFocus={on.onActive}
+      onClick={on.onEdit}
+    >
+      {name || '+'}
+    </button>
+  )
+}
+
+type NameInputProps = Pick<SlotProps, 'label' | 'name' | 'onDone' | 'onLeave'>
+
+function NameInput({ label, name, onDone, onLeave }: NameInputProps) {
+  const [draft, setDraft] = useState(name)
+
+  return (
+    <input
+      autoFocus
+      className="slot"
+      aria-label={'اسم المريض، ' + label}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          onDone(draft.trim())
+        }
+        if (e.key === 'Escape') onDone(null)
+      }}
+      onBlur={() => onLeave(draft.trim())}
+    />
+  )
+}
+//// schedule.ts helper
+export const doctors = ['د. سلمى', 'د. كريم', 'د. منى']
+export const hours = ['4:00', '4:30', '5:00', '5:30', '6:00']
+
+// المفتاح: رقم الصف، وبعده رقم العمود
+export const firstBookings: Record<string, string> = { '0-1': 'خالد سعيد', '2-3': 'هدى مراد' }
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page { max-width: 760px; }
+.scroll { overflow-x: auto; padding: 4px; }
+.page table { border-collapse: separate; border-spacing: 6px; }
+.page th { padding: 4px 8px; white-space: nowrap; }
+.page .slot { width: 104px; height: 44px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page .taken { background: #cfe8e2; border-color: #0b7a6f; font-weight: 700; }
+.help { font-size: 14px; }
+~~~
+
+**الاختبارات.** زي مشروع «confirm-dialog»: [[vite.config.ts]]، و [[src/test/setup.ts]]:
+
+~~~ts src/test/setup.ts
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+afterEach(cleanup)
+~~~
+
+~~~tsx src/App.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import App from './App'
+
+const slot = (name: RegExp) => screen.getByRole('button', { name })
+
+function open() {
+  document.documentElement.style.direction = 'rtl'
+  render(<App />)
+  return userEvent.setup()
+}
+
+it('Tab بتقف مرة واحدة على الجدول', async () => {
+  const user = open()
+  await user.tab()
+  expect(slot(/سلمى 4:00/)).toHaveFocus()
+  await user.tab()
+  expect(document.body).toHaveFocus()
+})
+
+it('السهم الشمال للميعاد اللي بعده، ومبيخرجش من الحافة', async () => {
+  const user = open()
+  await user.tab()
+  await user.keyboard('{ArrowRight}{ArrowUp}')
+  expect(slot(/سلمى 4:00/)).toHaveFocus()
+  await user.keyboard('{ArrowLeft}{ArrowDown}')
+  expect(slot(/كريم 4:30/)).toHaveFocus()
+})
+
+it('Enter بيحجز، والمؤشر بيرجع للخانة', async () => {
+  const user = open()
+  await user.tab()
+  await user.keyboard('{Enter}ليلى{Enter}')
+  expect(slot(/سلمى 4:00، محجوز: ليلى/)).toHaveFocus()
+  expect(screen.getByRole('status')).toHaveTextContent('محجوز 3 من 15')
+})
+
+it('Esc بيرجع من غير حجز، و Delete بيلغي', async () => {
+  const user = open()
+  await user.tab()
+  await user.keyboard('{Enter}ليلى{Escape}')
+  expect(slot(/سلمى 4:00، فاضي/)).toHaveFocus()
+  await user.keyboard('{ArrowLeft}{Delete}')
+  expect(slot(/سلمى 4:30، فاضي/)).toHaveFocus()
+})
+~~~
+
+~~~powershell
+npm test -- --run
+~~~
+
+لازم تشوف [[4 passed]].
+
+**ليه كده:**
+
+- **[[active]] و [[editing]] اتنين:** مين عليه المؤشر، ومين مفتوح للكتابة. الأولى بتفضل لما التانية ترجع [[null]].
+- **[[flushSync]] في [[handleDone]]:** الزرار مش موجود طول ما الخانة مفتوحة. لازم React يرسمه **دلوقتي**، عشان السطر اللي بعده يلاقيه ويديله المؤشر.
+- **[[e.preventDefault()]] مع Enter:** المؤشر بيتنقل للزرار في نص الدوسة، فالمتصفح يكمّل نفس الـ Enter عليه، ويفتح الخانة تاني.
+- **[[instanceof HTMLButtonElement]]:** أحداث الخانة بتطلع للجدول كمان. من غير الشرط، سهم وانت بتكتب بينطّك لميعاد تاني، و Delete على حرف بيلغي الحجز كله.
+- **[[isComposing]]:** اسم بالياباني ميتحفظش نصه.
+- **[[onLeave]] مش [[onDone]]:** داس بالماوس على ميعاد تاني؟ احفظ، ومتخطفش المؤشر منه.
+- **[[aria-label]] فيه الدكتور والميعاد والحالة:** قارئ الشاشة مش شايف رأس الجدول.
+
+**الغلطات اللي هتقابلك:** [[setEditing(null)]] من غير [[flushSync]]: المؤشر على [[<body>]]، والأسهم ماتت. و Enter من غير [[preventDefault]]: الخانة بتقفل وتفتح، وبتفتكر إنها مقفلتش أصلًا.
+
+**اتجرّب.** الاختبارات ٤ من ٤، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: Tab بتقف مرة، و Esc مبتحفظش، وحجز وإلغاء من غير ماوس. وعلى 320 الجدول بس هو اللي بيعمل scroll، والخانة اللي عليها المؤشر بتبان.` },
+        { lvl: "متوسط", dir: "paste-schedule", t: R`كشف كامل من Excel`,
+          what: R`العيادة بتستلم كشف بكرة في Excel: اسم، وموبايل، وميعاد. الموظف يحدد الصفوف، وينسخ، ويلزق. كل صف يظهر وجنبه «سليم» أو السبب، ويتصلّح في مكانه، وبعدها «ضيف السليم». المطلوب الصعب: Excel بيشيل الصفر اللي في أول الموبايل، والميعاد بييجي [[4:30:00 PM]]، وفيه صفين على نفس الميعاد. من درس «drag و clipboard».`,
+          done: R`لزقت خمس صفوف بعنوان: خمسة في المراجعة، والعنوان اتساب، والصفر رجع. صلّحت ميعاد: بقى «سليم» في لحظتها. «ضيف السليم» أضافهم، والباقي مستني. و ٥ اختبارات خضرا.`,
+          ext: R`اكتب في Excel خانة فيها سطرين (Alt+Enter) والزقها: هتكسر الـ [[split]]. النص جاي شكله إيه؟ وبعدها قارن بمكتبة CSV زي Papa Parse.`,
+          ready: R`الكشف. الصقه في Excel أو Google Sheets، وبعدها انسخ الخانات من هناك (أو انسخه من هنا على طول، بين الأعمدة Tab):
+
+~~~text rows.txt
+الاسم	الموبايل	الميعاد
+سلمى حسن	1001112223	4:30:00 PM
+كريم علي	1112223334	4:00
+منى فؤاد	100111	5:00
+هدى مراد	01001112225	17:30
+ليلى سمير	01001112226	4:30
+~~~
+
+و [[phone.ts]] من مشروع «phone-paste». معملتوش؟ ده:
+
+~~~ts src/phone.ts
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function toPlain(text: string) {
+  return text.replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+}
+
+export function findPhone(text: string) {
+  const joined = toPlain(text).replace(/[^\d+\p{L}]/gu, '')
+  const match = joined.match(/(?:(?:\+|00)20)?0?(1[0125]\d{8})(?!\d)/)
+  return match ? '0' + match[1] : null
+}
+~~~`,
+          sol: R`**الشكل النهائي.** انسخ الكشف من «ملفات جاهزة»، والزقه:
+
+~~~react 560 App.tsx
+import { useRef, useState, type ClipboardEvent } from 'react'
+import { parseRows, problemOf, type Row } from './parse'
+import Review from './Review'
+import './App.css'
+
+export default function App() {
+  const [booked, setBooked] = useState<Row[]>([{ id: 0, name: 'خالد سعيد', phone: '01001234567', hour: '4:00' }])
+  const [rows, setRows] = useState<Row[]>([])
+  const [message, setMessage] = useState('')
+  const pasteRef = useRef<HTMLTextAreaElement>(null)
+  const bookedRef = useRef<HTMLHeadingElement>(null)
+
+  function handlePaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.includes('\t')) return
+    e.preventDefault()
+    const added = parseRows(text)
+    setRows([...rows, ...added])
+    setMessage('وصل ' + added.length + ' صفوف. راجعهم')
+  }
+
+  function handleChange(id: number, change: Partial<Row>) {
+    setRows(rows.map((row) => (row.id === id ? { ...row, ...change } : row)))
+  }
+
+  function handleRemove(id: number) {
+    setRows(rows.filter((row) => row.id !== id))
+    pasteRef.current!.focus()
+  }
+
+  function handleAdd() {
+    const good = rows.filter((row) => problemOf(row, rows, booked) === '')
+    setBooked([...booked, ...good])
+    setRows(rows.filter((row) => !good.includes(row)))
+    setMessage('اتضاف ' + good.length)
+    bookedRef.current!.focus()
+  }
+
+  return (
+    <main className="page">
+      <h1>كشف بكرة</h1>
+      <label className="paste">
+        الزق الصفوف من Excel هنا
+        <textarea ref={pasteRef} rows={2} onPaste={handlePaste} />
+      </label>
+      <p role="status">{message}</p>
+      {rows.length > 0 && (
+        <Review rows={rows} booked={booked} onChange={handleChange} onRemove={handleRemove} onAdd={handleAdd} />
+      )}
+      <h2 ref={bookedRef} tabIndex={-1}>
+        المحجوز ({booked.length})
+      </h2>
+      <ul className="booked">
+        {[...booked]
+          .sort((a, b) => a.hour.localeCompare(b.hour))
+          .map((row) => (
+            <li key={row.id}>
+              <b>{row.hour}</b> {row.name} <span dir="ltr">{row.phone}</span>
+            </li>
+          ))}
+      </ul>
+    </main>
+  )
+}
+//// Review.tsx
+import { problemOf, type Row } from './parse'
+
+type ReviewProps = {
+  rows: Row[]
+  booked: Row[]
+  onChange: (id: number, change: Partial<Row>) => void
+  onRemove: (id: number) => void
+  onAdd: () => void
+}
+
+export default function Review({ rows, booked, onChange, onRemove, onAdd }: ReviewProps) {
+  const problems = rows.map((row) => problemOf(row, rows, booked))
+  const good = problems.filter((problem) => problem === '').length
+
+  return (
+    <section aria-label="مراجعة الصفوف">
+      <ul className="rows">
+        {rows.map((row, i) => (
+          <li key={row.id} className={problems[i] ? 'wrong' : undefined}>
+            <input
+              aria-label={'اسم الصف ' + (i + 1)}
+              value={row.name}
+              onChange={(e) => onChange(row.id, { name: e.target.value })}
+            />
+            <input
+              aria-label={'موبايل الصف ' + (i + 1)}
+              dir="ltr"
+              value={row.phone}
+              onChange={(e) => onChange(row.id, { phone: e.target.value })}
+            />
+            <input
+              aria-label={'ميعاد الصف ' + (i + 1)}
+              dir="ltr"
+              value={row.hour}
+              onChange={(e) => onChange(row.id, { hour: e.target.value })}
+            />
+            <span>{problems[i] || 'سليم'}</span>
+            <button type="button" aria-label={'شيل الصف ' + (i + 1)} onClick={() => onRemove(row.id)}>
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="strong" disabled={good === 0} onClick={onAdd}>
+        ضيف السليم ({good} من {rows.length})
+      </button>
+    </section>
+  )
+}
+//// parse.ts
+import { toPlain, findPhone } from './phone'
+
+export type Row = { id: number; name: string; phone: string; hour: string }
+
+export const hours = ['4:00', '4:30', '5:00', '5:30', '6:00', '6:30']
+let nextId = 1
+
+function cleanHour(text: string) {
+  const match = toPlain(text)
+    .trim()
+    .match(/^(\d{1,2}):(\d{2})/)
+  if (!match) return text.trim()
+  const hour = Number(match[1])
+  return (hour > 12 ? hour - 12 : hour) + ':' + match[2]
+}
+
+export function parseRows(text: string): Row[] {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '')
+  const cells = lines.map((line) => line.split('\t').map((cell) => cell.trim()))
+  if (cells.length > 0 && !/\d/.test(toPlain(cells[0].join('')))) cells.shift()
+  return cells.map(([name = '', phone = '', hour = '']) => ({
+    id: nextId++,
+    name,
+    phone: findPhone(phone) ?? phone,
+    hour: cleanHour(hour),
+  }))
+}
+
+export function problemOf(row: Row, rows: Row[], booked: Row[]) {
+  if (row.name === '') return 'الاسم ناقص'
+  if (findPhone(row.phone) !== row.phone) return 'الموبايل مش كامل'
+  if (!hours.includes(row.hour)) return 'مفيش ميعاد كده'
+  if (booked.some((b) => b.hour === row.hour)) return 'الميعاد محجوز'
+  const first = rows.find((r) => r.hour === row.hour)
+  if (first !== row) return 'متكرر مع ' + first!.name
+  return ''
+}
+//// phone.ts helper
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function toPlain(text: string) {
+  return text.replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+}
+
+export function findPhone(text: string) {
+  const joined = toPlain(text).replace(/[^\d+\p{L}]/gu, '')
+  const match = joined.match(/(?:(?:\+|00)20)?0?(1[0125]\d{8})(?!\d)/)
+  return match ? '0' + match[1] : null
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page { max-width: 760px; }
+.paste { display: grid; gap: 6px; font-weight: 700; }
+.paste textarea { font: inherit; box-sizing: border-box; width: 100%; padding: 8px 12px; border: 2px dashed #0b7a6f; border-radius: 12px; }
+.rows, .booked { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.rows li { display: grid; grid-template-columns: 1fr 1fr 80px 130px 40px; gap: 6px; align-items: center; padding: 8px; border: 1px solid #0b7a6f; border-radius: 12px; }
+.rows input { width: 100%; min-width: 0; }
+.rows .wrong { border-color: #b3261e; background: #fdf1ef; }
+.rows .wrong span { color: #b3261e; font-weight: 700; }
+.rows button { padding: 6px 0; }
+.page h2 { margin: 24px 0 8px; }
+.booked li { padding: 8px 14px; border-radius: 10px; background: #faf6ec; }
+@media (max-width: 560px) { .rows li { grid-template-columns: 1fr 1fr; } }
+~~~
+
+**الاختبارات** ([[setup.ts]] زي المشروع اللي فات):
+
+~~~ts src/parse.test.ts
+import { expect, it } from 'vitest'
+import { parseRows, problemOf } from './parse'
+
+const clean = (text: string) => parseRows(text).map(({ name, phone, hour }) => [name, phone, hour].join(' | '))
+
+it('الصفر اللي Excel شاله بيرجع، والعنوان بيتساب', () => {
+  expect(clean('الاسم\tالموبايل\tالميعاد\r\nسلمى\t1001112223\t4:30:00 PM\r\n')).toEqual(['سلمى | 01001112223 | 4:30'])
+})
+
+it('سطور فاضية، وخانة ناقصة، ونظام 24', () => {
+  expect(clean('كريم\t٠١١١٢٢٢٣٣٣٤\t17:00\r\n\r\nمنى\t\t')).toEqual(['كريم | 01112223334 | 5:00', 'منى |  | '])
+})
+
+it('كل صف وسببه', () => {
+  const rows = parseRows(
+    'سلمى\t01001112223\t4:30\nكريم\t01001112224\t4:30\nمنى\t0100\t5:00\nهدى\t01001112225\t9:00\n\t01001112226\t6:00',
+  )
+  const booked = parseRows('خالد\t01001234567\t4:00')
+  expect(rows.map((row) => problemOf(row, rows, booked))).toEqual([
+    '',
+    'متكرر مع سلمى',
+    'الموبايل مش كامل',
+    'مفيش ميعاد كده',
+    'الاسم ناقص',
+  ])
+})
+~~~
+
+~~~tsx src/App.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import App from './App'
+
+it('لزق، وتصليح، وإضافة السليم بس', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('textbox', { name: /الزق/ }))
+  await user.paste('سلمى\t1001112223\t4:30\r\nكريم\t1001112224\t4:00\r\n')
+  expect(screen.getByText('الميعاد محجوز')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'ضيف السليم (1 من 2)' }))
+  const hour = screen.getByRole('textbox', { name: 'ميعاد الصف 1' })
+  await user.clear(hour)
+  await user.type(hour, '5:00')
+  await user.click(screen.getByRole('button', { name: 'ضيف السليم (1 من 1)' }))
+  expect(screen.getByRole('heading', { name: 'المحجوز (3)' })).toBeInTheDocument()
+})
+
+it('كلمة عادية بتتلزق في الخانة', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const box = screen.getByRole('textbox', { name: /الزق/ })
+  await user.click(box)
+  await user.paste('ملحوظة')
+  expect(box).toHaveValue('ملحوظة')
+})
+~~~
+
+~~~powershell
+npm test -- --run
+~~~
+
+لازم تشوف [[5 passed]].
+
+**ليه كده:**
+
+- **السبب مش محفوظ في الـ state:** [[problemOf]] بتتحسب مع كل render. صلّحت ميعاد صف؟ اللي كان «متكرر» معاه بيتصلّح لوحده.
+- **[[id]] من عندك لكل صف، مش رقمه:** الصفوف بتتشال من النص، والخانة اللي بتكتب فيها لازم تفضل هي.
+- **[[findPhone(row.phone) !== row.phone]]:** نفس الدالة بتنضّف وبتفحص. الرقم سليم لو تنضيفه مغيّرش فيه حاجة.
+- **أول سطر من غير ولا رقم = عنوان.** كل صف حقيقي فيه موبايل.
+- **«متكرر» على التاني بس:** الأول سليم، واللي بعده يتراجع.
+- **المؤشر:** بعد «ضيف» بيروح لعنوان المحجوز، وبعد × بيرجع لخانة اللزق. الزرار اللي كان عليه اتشال أو اتقفل.
+
+**الغلطات اللي هتقابلك:** تحفظ [[problem]] جوه الصف وقت اللزق: بتصلّح، والسبب القديم لسه مكتوب. و «ضيف الكل» من غير مراجعة: حجزين الساعة 4:30. وتنضيف في المتصفح بس: السيرفر لازم يفحص هو كمان.
+
+**اتجرّب.** الاختبارات ٥ من ٥، وكل كسر وقّع اللي بيحرسه. وفي Chrome بنص بشكل Excel (بحدث لزق مصنوع، مش من Excel نفسه): دوبل كليك على «ضيف» مضافش مرتين، واسم من ٤٠ حرف على 320 من غير scroll بالعرض.` },
+        { lvl: "فكرة", dir: "book-widget", t: R`«احجز» في أي صفحة HTML`,
+          what: R`عيادة عندها صفحة HTML عادية: لا Vite ولا npm. عايزين يكتبوا [[<book-widget doctor="د. سلمى">]] ويطلع حجز شغال، ولما حد يحجز صفحتهم تعرف. اعمل custom element جواه [[createRoot]]، وابنيه **ملف JS واحد** اسمه ثابت. ابدأ من درس «React مع كود مش React»، وفكّر: العنصر بيتشال ويرجع، والـ [[doctor]] بيتغيّر. مين بينضّف؟`,
+          done: R`افتح [[clinic.html]] بدوبل كليك، من غير سيرفر: حجزين لدكتورين. حجزت واحد: الصفحة كتبت «عرفت»، والتاني زي ما هو.`,
+          ext: R`الـ CSS بتاع الصفحة ممكن يبوّظ شكلك. حط الـ React جوه shadow root: [[createRoot(this.attachShadow({ mode: 'open' }))]]. الـ CSS بتاعك هيوصل لجوه إزاي؟`,
+          ready: R`صفحة العيادة، برّه [[src]]، جنب [[package.json]]:
+
+~~~html clinic.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <title>عيادة النور</title>
+    <script defer src="dist/booking.js"></script>
+  </head>
+  <body>
+    <h1>عيادة النور</h1>
+    <book-widget doctor="د. سلمى"></book-widget>
+    <book-widget doctor="د. كريم"></book-widget>
+    <p id="log">لسه مفيش حجز.</p>
+    <script>
+      document.addEventListener('booked', (e) => {
+        document.getElementById('log').textContent = 'الصفحة القديمة عرفت: ' + e.detail.doctor + ' ' + e.detail.hour
+      })
+    </script>
+  </body>
+</html>
+~~~`,
+          sol: R`**الشكل النهائي.** الصفحة هنا متعملة من [[old-page.ts]] بس عشان تتجرّب جوه الموقع:
+
+~~~react 400 main.tsx
+import './old-page'
+import './widget'
+//// widget.tsx
+import { createRoot, type Root } from 'react-dom/client'
+import BookWidget from './BookWidget'
+import './widget.css'
+
+class BookWidgetElement extends HTMLElement {
+  static observedAttributes = ['doctor']
+  #root: Root | null = null
+
+  connectedCallback() {
+    this.#root ??= createRoot(this)
+    this.#render()
+  }
+
+  attributeChangedCallback() {
+    this.#render()
+  }
+
+  disconnectedCallback() {
+    queueMicrotask(() => {
+      if (this.isConnected) return
+      this.#root?.unmount()
+      this.#root = null
+    })
+  }
+
+  #render() {
+    const doctor = this.getAttribute('doctor') ?? 'أي دكتور'
+    this.#root?.render(<BookWidget key={doctor} doctor={doctor} onBook={(hour) => this.#tell(doctor, hour)} />)
+  }
+
+  #tell(doctor: string, hour: string) {
+    this.dispatchEvent(new CustomEvent('booked', { bubbles: true, detail: { doctor, hour } }))
+  }
+}
+
+if (!customElements.get('book-widget')) customElements.define('book-widget', BookWidgetElement)
+//// BookWidget.tsx
+import { useState } from 'react'
+
+const hours = ['4:00', '4:30', '5:00']
+type BookWidgetProps = { doctor: string; onBook: (hour: string) => void }
+
+export default function BookWidget({ doctor, onBook }: BookWidgetProps) {
+  const [booked, setBooked] = useState<string | null>(null)
+
+  if (booked)
+    return (
+      <p role="status">
+        اتحجز مع {doctor}، الساعة {booked}
+      </p>
+    )
+
+  return (
+    <fieldset>
+      <legend>احجز مع {doctor}</legend>
+      {hours.map((hour) => (
+        <button
+          key={hour}
+          type="button"
+          onClick={() => {
+            setBooked(hour)
+            onBook(hour)
+          }}
+        >
+          {hour}
+        </button>
+      ))}
+    </fieldset>
+  )
+}
+//// widget.css
+book-widget { display: block; margin: 12px 0; color: #17323a; }
+book-widget fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid #0b7a6f; border-radius: 12px; padding: 10px 14px; background: #fff; }
+book-widget legend { padding: 0 6px; font-weight: 700; }
+book-widget button { font: inherit; color: inherit; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #ffc247; cursor: pointer; }
+book-widget button:focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+book-widget p { margin: 0; padding: 10px 14px; border-radius: 12px; background: #cfe8e2; }
+//// old-page.ts helper
+document.getElementById('root')!.innerHTML = $__bt
+  <main style="font-family: Tahoma, sans-serif; padding: 16px; background: #fff; color: #222">
+    <h2>عيادة النور</h2>
+    <p>صفحة HTML قديمة. الحجز اللي تحت هو الجديد.</p>
+    <book-widget doctor="د. سلمى"></book-widget>
+    <book-widget doctor="د. كريم"></book-widget>
+    <p id="log">لسه مفيش حجز.</p>
+  </main>$__bt
+
+document.addEventListener('booked', (e) => {
+  const { doctor, hour } = (e as CustomEvent<{ doctor: string; hour: string }>).detail
+  document.getElementById('log')!.textContent = 'الصفحة القديمة عرفت: ' + doctor + ' ' + hour
+})
+~~~
+
+**البناء:** ملف واحد باسم ثابت.
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    rolldownOptions: {
+      input: 'src/widget.tsx',
+      output: { format: 'iife', entryFileNames: 'booking.js' },
+    },
+  },
+})
+~~~
+
+~~~powershell
+npm run build
+~~~
+
+~~~text الناتج
+dist/booking.js  219.33 kB │ gzip: 68.69 kB
+~~~
+
+ملف واحد، والـ CSS جواه. افتح [[clinic.html]] بدوبل كليك.
+
+**ليه كده:**
+
+- **[[format: 'iife']]:** كود بيشتغل بـ [[<script defer>]] عادي. الناتج الافتراضي module، والمتصفح بيرفضه من ملف مفتوح بدوبل كليك.
+- **[[connectedCallback]] بتعمل الـ root مرة،** و [[??=]] بتخلّيها متعملوش تاني لو العنصر اتنقل.
+- **[[queueMicrotask]] في [[disconnectedCallback]]:** نقل عنصر من مكان لمكان = خرج ودخل ورا بعض. بنستنى لحظة ونسأل [[isConnected]]: لسه برّه؟ ساعتها ننضّف.
+- **[[key={doctor}]]:** دكتور جديد يعني حجز من الأول.
+- **[[CustomEvent]] بـ [[bubbles: true]]:** الصفحة بتسمع مرة واحدة على [[document]] لكل النسخ.
+- **أسماء الـ CSS كلها تحت [[book-widget]]:** فمش هتلمس زراير الصفحة. العكس مش مضمون، وده الـ [[ext]].
+
+**امتى متعملوش كده:** ٦٩ كيلو (مضغوط) عشان تلات زراير كتير. ده بيستاهل لما الـ widget يكبر، أو يتحط في مواقع كتير.
+
+**الغلطات اللي هتقابلك:** [[unmount()]] على طول في [[disconnectedCallback]]: نقلنا العنصر بعد الحجز، والحجز اختفى. ومن غير [[key]]: غيّرنا الدكتور، وطلع «اتحجز مع د. منى» وهو كان حاجز مع غيرها. و [[<script type="module">]] في [[clinic.html]]: الصفحة فاضية، والـ Console فيه [[blocked by CORS policy]].
+
+**اتجرّب** في Chrome: الملف المبني مفتوح من الجهاز من غير سيرفر، والنسختين مستقلتين، والنقل والشيل والرجوع، وتغيير الدكتور.` }
+      ],
       items: [
         {
           cmd: "mouse و pointer events",
