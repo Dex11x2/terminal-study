@@ -21,260 +21,884 @@ MORE("css", [
         cs: R`الفصل بين المعنى (HTML) والشكل (CSS)، وإزاي نفس النص بيتقدّم لتلات قرّاء: عين، وقارئ شاشة، وبرنامج.`,
       },
       projects: [
-        { lvl: 'صغير', dir: "lab-sign", t: R`لافتة تحذير لباب معمل`, what: R`صفحة واحدة بـ HTML بس للافتة على باب معمل كيميا في مدرسة متخيلة: عنوان، وتحذير أساسي وجواه حتة أخطر (درجتين من [[strong]])، وجملة فيها ضغطة على كلمة ([[em]])، واسم مادة بالإنجليزي ([[i]] بـ [[lang]])، واسمين جهازين بـ [[b]]، وسطر صغير في الآخر بمين المسؤول ([[small]]). من درسي «strong و em» و «mark و small و del و ins».`, done: R`في تاب Accessibility: دور [[strong]] مرتين (واحد جوه التاني) ودور [[emphasis]] مرة. وفي تاب Computed: الـ strong الداخلي وزنه 900 والـ small حجمه 13.33px. ولو شلت كل الـ tags ولسه بتفهم مين التحذير (لأن كلمة «تحذير» مكتوبة)، يبقى صح.`, sol: R`~~~live 280 330 اللافتة
+        { lvl: 'صغير', dir: "lab-sign", site: 1, pic: "lab-sign", t: R`لافتة تحذير لباب معمل`, what: R`لافتة على باب معمل كيميا في مدرسة متخيلة. اللي هيقراها واقف قدام الباب ومستعجل: لازم يعرف في ثانيتين إيه الممنوع، وإيه أخطر حاجة فيه. المصمم رسم الباب واللافتة والعلامات، وناقص الكلام بعناصره.
+• كله جوه [[main]]. أول حاجة [[header]] فيه صورة التحذير و [[h1]] «معمل الكيميا».
+• فقرة التحذير: [[strong]] فيه «تحذير:» والممنوع، وجواه [[strong]] تاني على البند الأخطر (الأكل والشرب).
+• تلات علامات، كل واحدة [[figure]] فيه صورة و [[figcaption]].
+• جملة غسيل الإيد وفيها كلمة واحدة عليها ضغطة ([[em]])، واسم المادة بالإنجليزي ([[i]] بـ [[lang]])، واسمين جهازين بـ [[b]].
+• آخر فقرة: المسؤول، بـ [[small]].
+من درسي «strong و em» و «mark و small و del و ins».`, tree: R`lab-sign/ | فولدر اللافتة
+  index.html | اللافتة نفسها، والملف الوحيد اللي هتكتبه
+  css/ | ملفات الشكل
+    site.css | الباب واللافتة والألوان، جاهز | بيلوّن العنصر حسب معناه: أي strong خلفيته سودا، والـ strong اللي جواه أحمر
+  images/ | الرسومات
+    warning.svg | مثلث التحذير، جنب العنوان
+    goggles.svg | علامة «البس النضارة» | أزرق ومدوّر: في علامات السلامة الأزرق معناه «لازم تعمل»
+    coat.svg | علامة «اقفل البالطو»
+    no-food.svg | علامة «ممنوع الأكل» | أحمر وعليه خط: معناه «ممنوع»`, done: R`في تاب Accessibility: دور [[strong]] مرتين (واحد جوه التاني) ودور [[emphasis]] مرة. وفي تاب Computed الـ strong الداخلي وزنه 900 والبرّاني 700. وعلى اللافتة البند الأخطر لوحده على أحمر. ولو شلت سطر الـ [[link]] والصفحة بقت من غير ألوان، لسه مفهوم مين التحذير، لأن كلمة «تحذير» مكتوبة.`, ready: R`فك الفولدر، واعمل جواه [[index.html]] بإيدك. وفي الـ [[head]] حط السطر [[<link rel="stylesheet" href="css/site.css">]]: ده اللي بيقول للمتصفح يجيب التصميم من الملف ده.
+
+~~~css css/site.css
+/* تصميم لافتة المعمل: صاج أصفر متسمّر على باب أخضر. الشكل جاي من الـ tags: strong و em و b و i و small. */
+:root { --yellow: #f7c51e; --black: #161616; --red: #c4161c; --blue: #1457a8; --door: #4f7466; --door-dark: #3d5b50 }
+* { box-sizing: border-box }
+html { min-height: 100%; background: linear-gradient(#e4e0d4 0 62%, #8fa39a 62% 63%, #a9bab2 63%) }
+
+/* الباب: برواز، وازاز من فوق، وأوكرة */
+body { position: relative; max-width: 940px; min-height: 100vh; margin: 0 auto; padding: 150px 60px 64px; background: linear-gradient(115deg, #0000 40%, #ffffff55 40% 48%, #0000 48% 52%, #ffffff33 52% 55%, #0000 55%) center 26px / calc(100% - 180px) 92px no-repeat, linear-gradient(#bcd3d6, #bcd3d6) center 26px / calc(100% - 180px) 92px no-repeat, linear-gradient(var(--door-dark), var(--door-dark)) center 18px / calc(100% - 164px) 108px no-repeat, var(--door); border: solid #2f463e; border-width: 22px 22px 0; color: var(--black); font: 20px/1.7 "Segoe UI", Tahoma, sans-serif }
+body::after { content: ""; position: absolute; top: 46%; inset-inline-end: 14px; width: 20px; height: 96px; border-radius: 10px; background: linear-gradient(90deg, #8d949b, #dfe4e8 45%, #868d94); box-shadow: 0 3px 5px #0006 }
+img { display: block; max-width: 100%; height: auto }
+h1, p, figure { margin: 0 }
+
+/* اللافتة: أربع مسامير في الأركان، وشريط خطر فوق وتحت */
+main { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 26px; padding: 46px 40px 44px; background: radial-gradient(circle, #8d949b 0 5px, #55595d 6px 7px, #0000 8px) 6px 24px / calc(100% - 28px) calc(100% - 64px), repeating-linear-gradient(-45deg, var(--black) 0 16px, var(--yellow) 16px 32px) top / 100% 20px no-repeat, repeating-linear-gradient(-45deg, var(--black) 0 16px, var(--yellow) 16px 32px) bottom / 100% 20px no-repeat, var(--yellow); border: 3px solid var(--black); border-radius: 12px; box-shadow: 0 10px 22px #0007 }
+main > * { grid-column: 1 / -1 }
+
+/* العنوان وجنبه المثلث */
+header { display: grid; grid-template-columns: 1fr 170px; align-items: center; gap: 24px; margin-bottom: 14px }
+header img { grid-column: 2; grid-row: 1 }
+h1 { grid-column: 1; grid-row: 1; font-size: clamp(42px, 7vw, 72px); font-weight: 900; line-height: 1.15 }
+
+/* strong = لوح أسود. و strong جواه = الأخطر، على أحمر */
+p > strong { display: block; padding: 16px 22px 18px; background: var(--black); border-radius: 6px; color: #fff; font-size: 27px; line-height: 1.6 }
+p > strong strong { display: block; width: fit-content; margin-top: 10px; padding: 2px 16px 4px; background: var(--red) }
+
+/* العلامات */
+figure { grid-column: auto; margin: 22px 0 8px; text-align: center; font-weight: 700 }
+figure img { width: min(100%, 148px); margin: 0 auto 6px }
+
+/* التعليمات */
+main > p ~ p { padding: 12px 0; border-top: 2px solid var(--black) }
+em { padding-bottom: 2px; border-bottom: 5px solid var(--red); font-style: normal; font-weight: 700 }
+i { font-family: "Times New Roman", serif; font-size: 1.1em }
+small { font-weight: 600 }
+
+@media (max-width: 680px) {
+  body { padding: 116px 12px 40px; background-size: calc(100% - 50px) 66px, calc(100% - 50px) 66px, calc(100% - 36px) 82px, auto; border-width: 14px 14px 0 }
+  body::after { display: none }
+  main { gap: 0 12px; padding: 44px 18px 40px }
+  header { grid-template-columns: 1fr 86px; gap: 12px }
+  p > strong { padding: 14px 14px 16px; font-size: 22px }
+  figure { font-size: 16px; line-height: 1.4 }
+}
+@media print { html, body { background: none; border: 0; padding: 0 } body::after { display: none } main { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact } }
+~~~
+
+~~~svg images/coat.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <circle cx="80" cy="80" r="76" fill="#1457a8"/><circle cx="80" cy="80" r="69" fill="none" stroke="#fff" stroke-width="3"/><path d="M62 30l18 14 18-14 24 12 14 66-18 4-6-30v50H48V82l-6 30-18-4 14-66z" fill="#fff"/><path d="M80 44v88M62 30l18 40 18-40" fill="none" stroke="#1457a8" stroke-width="5"/><path d="M92 92h14v14H92zM54 92h14v14H54z" fill="#1457a8"/><circle cx="86" cy="80" r="2.500" fill="#1457a8"/>
+</svg>
+~~~
+
+~~~svg images/goggles.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <circle cx="80" cy="80" r="76" fill="#1457a8"/><circle cx="80" cy="80" r="69" fill="none" stroke="#fff" stroke-width="3"/><path d="M44 132c-2-14-4-16-12-26-18-54 12-80 48-80s66 26 48 80c-8 10-10 12-12 26z" fill="#fff"/><path d="M26 68h108v14H26z" fill="#1457a8"/><rect x="40" y="56" width="36" height="34" rx="14" fill="#fff" stroke="#1457a8" stroke-width="8"/><rect x="84" y="56" width="36" height="34" rx="14" fill="#fff" stroke="#1457a8" stroke-width="8"/><path d="M66 112h28" stroke="#1457a8" stroke-width="6" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/no-food.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <circle cx="80" cy="80" r="76" fill="#fff"/><g fill="#161616"><path d="M46 62h36l-6 60H52z"/><path d="M42 54h44v10H42z"/><path d="M66 54l8-26 12 4-2 5-6-2-6 19z"/><path d="M88 92c0-24 40-24 40 0zM88 98h40v7H88zM90 110h36c0 12-4 14-10 14h-16c-6 0-10-2-10-14z"/></g><circle cx="80" cy="80" r="66" fill="none" stroke="#c4161c" stroke-width="16"/><path d="M33 33l94 94" stroke="#c4161c" stroke-width="15"/>
+</svg>
+~~~
+
+~~~svg images/warning.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" width="220" height="200">
+  <path d="M110 12L212 188H8z" fill="#161616" stroke="#161616" stroke-width="16" stroke-linejoin="round"/><path d="M110 30L194 176H26z" fill="#f7c51e"/>
+  <path d="M96 78h28M102 78v34l-26 44h68l-26-44V78" fill="none" stroke="#161616" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 134h40l12 21H78z" fill="#161616"/><circle cx="110" cy="60" r="4" fill="#161616"/><circle cx="105" cy="66" r="3" fill="#161616"/>
+</svg>
+~~~`, sol: R`~~~live 900 1150 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>معمل الكيميا: تعليمات الدخول</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>معمل الكيميا: تعليمات الدخول</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-  <h1>معمل الكيميا</h1>
-  <p><strong>تحذير: ممنوع الدخول من غير نضارة وبالطو. <strong>وممنوع الأكل والشرب نهائي.</strong></strong></p>
-  <p>اغسل إيدك <em>قبل</em> ما تخرج، مش بعد ما توصل الفصل.</p>
-  <p>الزجاجة الزرقا فيها <i lang="en">copper sulfate</i>: متتلمسش بالإيد.</p>
-  <p>مكان <b>طفاية الحريق</b> و <b>دش الطوارئ</b> جنب الباب على طول.</p>
-  <p><small>المسؤول: أ. هشام، أوضة ١٢.</small></p>
-</main>
+  <main>
+    <header>
+      <img src="images/warning.svg" alt="علامة تحذير: دورق كيميا بيفور" width="220" height="200">
+      <h1>معمل الكيميا</h1>
+    </header>
+    <p><strong>تحذير: ممنوع الدخول من غير نضارة وبالطو. <strong>وممنوع الأكل والشرب نهائي.</strong></strong></p>
+    <figure>
+      <img src="images/goggles.svg" alt="" width="160" height="160">
+      <figcaption>البس النضارة</figcaption>
+    </figure>
+    <figure>
+      <img src="images/coat.svg" alt="" width="160" height="160">
+      <figcaption>اقفل البالطو</figcaption>
+    </figure>
+    <figure>
+      <img src="images/no-food.svg" alt="" width="160" height="160">
+      <figcaption>سيب الأكل برّه</figcaption>
+    </figure>
+    <p>اغسل إيدك <em>قبل</em> ما تخرج، مش بعد ما توصل الفصل.</p>
+    <p>الزجاجة الزرقا فيها <i lang="en">copper sulfate</i>: متتلمسش بالإيد.</p>
+    <p>مكان <b>طفاية الحريق</b> و <b>دش الطوارئ</b> جنب الباب على طول.</p>
+    <p><small>المسؤول: أ. هشام، أوضة ١٢.</small></p>
+  </main>
 </body>
 </html>
 ~~~
 
+**هتشوف إيه:** لافتة صفرا متعلّقة على باب المعمل. التحذير على أسود، والبند الأخطر جواه على أحمر. وتحته تلات علامات، وبعدهم التعليمات العادية، والمسؤول بخط صغير تحت خالص.
+
 **ليه كده:**
 
-- التحذير كله [[strong]] (خطورة)، ومنع الأكل [[strong]] تاني جواه: في معمل كيميا ده أخطر بند، والمواصفة بتقول إن كل [[strong]] زيادة درجة أهمية أعلى.
+- التحذير كله [[strong]] (خطورة)، ومنع الأكل [[strong]] تاني جواه: في معمل كيميا ده أخطر بند، والمواصفة بتقول إن كل [[strong]] زيادة درجة أهمية أعلى. المتصفح نفسه بيتقّل الداخلي من 700 لـ 900، والتصميم هنا زوّد عليه الأحمر.
 - «قبل» عليها [[em]]: هي اللي بتفرّق المعنى، والجملة مكتوب فيها المقابل («مش بعد»).
-- اسم المادة [[i]] بـ [[lang="en"]]: مصطلح بلغة تانية.
+- اسم المادة [[i]] بـ [[lang="en"]]: مصطلح بلغة تانية، وقارئ الشاشة هينطقه بالإنجليزي.
 - الطفاية والدش [[b]]: حاجتين عايز العين تلقطهم، من غير ما يبقوا «تحذير».
 - المسؤول [[small]]: ملحوظة جانبية قصيرة.
-- كلمة «تحذير» مكتوبة بالحروف: المعنى واصل حتى للي مش شايف التُّقل.
+- صور العلامات التلاتة [[alt=""]]: الـ [[figcaption]] تحت كل واحدة بيقول نفس الكلام، ولو كتبته في الـ [[alt]] كمان هيتقري مرتين. ومثلث التحذير عليه [[alt]] مكتوب، لأن مفيش كلام تحته.
 
-**الغلطة الشائعة:** اللافتة كلها [[strong]] «عشان هي تحذير». ساعتها مكان الطفاية بنفس وزن منع الأكل، ومحدش عارف يبدأ منين.
+**جرّب بنفسك:** لفّ فقرات غسيل الإيد والزجاجة والطفاية كل واحدة في [[strong]]. اللافتة هتبقى أربع مربعات سودا تحت بعض، ومش هتعرف تبدأ منين. لما كل حاجة مهمة، مفيش حاجة مهمة. رجّعها زي ما كانت.
 
-~~~text الناتج (Chrome 157)
-strong: 2 (700 ثم 900)   em: 1   i: 1 (lang = en)   b: 2   small: 1 (13.3333px)
-الأدوار: main ، heading ، strong ، strong ، emphasis
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| البند الأخطر أسود زي الباقي | الـ [[strong]] التاني اتكتب بعد الأول مش جواه. في Computed الاتنين 700 | [[</strong>]] الأولانية تتنقل لآخر الجملة، بعد الداخلي ما يتقفل |
+| علامة مكسورة مكان الصورة | المسار غلط، زي [[goggles.svg]] من غير الفولدر | [[images/goggles.svg]] |
+| الصفحة بيضا وبخط قديم | سطر الـ [[link]] ناقص، أو [[index.html]] اتعمل برّه الفولدر | الملف جنب فولدر [[css]] بالظبط |
+
+~~~text الناتج (Chrome 159)
+strong: 2 (700 ثم 900)   em: 1   i: 1 (lang = en)   b: 2   small: 1   figure: 3
+الأدوار: main  heading  image  strong  strong  figure ×3  emphasis
+من غير التصميم: الـ small حجمه 13.3333px، والـ strong الداخلي برضه 900
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'صغير', dir: "shortcuts-card", t: R`كارت اختصارات كيبورد`, what: R`صفحة «اختصارات محرر قلم» (محرر نصوص متخيل): عنوان، وخمس اختصارات كل واحد في فقرة: المفاتيح بـ [[kbd]] جوه [[kbd]]، وبيعمل إيه. وسطر فيه أمر بيتكتب ([[kbd]]) واسم ملف الإعدادات ([[code]])، وسطر فيه الرسالة اللي بتطلع لما الحفظ ينجح ([[samp]])، واختصار [[abbr]] مفكوك. من درسي «code و pre و kbd» و «abbr و dfn و time». (لما تتعلم القوايم في الوحدة الجاية، الخمس فقرات هيبقوا قايمة.)`, done: R`كل اختصار مكتوب [[<kbd><kbd>…</kbd>+<kbd>…</kbd></kbd>]]، والصفحة فيها ١٧ [[kbd]] و [[code]] واحد و [[samp]] واحد، وكل النص الإنجليزي اللي جواهم بخط monospace حجمه 13px، وعلى عرض 360 مفيش scroll أفقي.`, sol: R`~~~live 420 400 كارت الاختصارات
+        { lvl: 'صغير', dir: "shortcuts-card", site: 1, pic: "shortcuts-card", t: R`كارت اختصارات كيبورد`, what: R`كارت مطوي لمحرر نصوص متخيل اسمه «قلم»، يتطبع ويتحط جنب الكيبورد. الوش اليمين عن البرنامج، والشمال الاختصارات، وتحت القلم الرصاص ملحوظات الاستخدام.
+• [[header]]: [[h1]]، وفقرة، وصورة المحرر.
+• قسمين [[section]]: «الملف» و «التعديل»، كل واحد [[h2]] وتحته الاختصارات. كل اختصار فقرة: المفاتيح [[kbd]] جوه [[kbd]]، وبعدها بيعمل إيه.
+• [[hr]] (هو القلم الرصاص)، وبعده تلات فقرات: أمر بيتكتب ([[kbd]]) واسم ملف الإعدادات ([[code]])، والرسالة اللي بتطلع لما الحفظ ينجح ([[samp]])، واختصار [[abbr]] مفكوك.
+من درسي «code و pre و kbd» و «abbr و dfn و time». لما تتعلم القوايم في الوحدة الجاية، الاختصارات هتبقى قايمة.`, tree: R`shortcuts-card/ | فولدر الكارت
+  index.html | الكارت كله
+  css/ | ملفات الشكل
+    site.css | الورقة المطوية وشكل المفاتيح، جاهز | بيرسم الزرار على kbd اللي جوه kbd بس، فلازم المفاتيح تبقى متداخلة عشان تظهر
+  images/ | الرسومات
+    editor.svg | المحرر وهو مفتوح، وفوقه قايمة الأوامر
+    pencil.svg | القلم الرصاص، التصميم بيحطه مكان الـ hr`, done: R`كل مفتاح لوحده باين زرار كيبورد، والزاد بين المفاتيح برّه الأزرار. والصفحة فيها ٢٠ [[kbd]] و [[code]] واحد و [[samp]] واحد. وعلى عرض 360 مفيش scroll أفقي. ولو شلت سطر الـ [[link]]، كل النص الإنجليزي ده لسه بخط monospace حجمه 13px.`, ready: R`فك الفولدر واعمل جواه [[index.html]]، وفي الـ [[head]] سطر التصميم [[<link rel="stylesheet" href="css/site.css">]]. اكتب أول اختصار وافتح الصفحة: لو المفاتيح طلعت زراير، كرّر الباقي.
+
+~~~css css/site.css
+/* كارت اختصارات محرر «قلم»: ورقة مقوّى على مكتب، ومفاتيح كيبورد حقيقية. المفتاح = kbd جوه kbd. */
+:root { --desk: #33373c; --card: #fbfaf7; --orange: #a8470f; --ink: #26292d; --soft: #5a6068; --line: #d9d5cc }
+* { box-sizing: border-box }
+html { min-height: 100%; background: linear-gradient(#ffffff0a 1px, #0000 1px) 0 0 / 100% 28px, linear-gradient(90deg, #ffffff0a 1px, #0000 1px) 0 0 / 28px 100%, var(--desk) }
+body { max-width: 1100px; margin: 0 auto; padding: 44px 24px 60px; color: var(--ink); font: 18px/1.75 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p { margin: 0 }
+
+/* الكارت: مقسوم نصين زي المطوية */
+main { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 76px; padding: 40px 44px 46px; background: linear-gradient(90deg, #0000 calc(50% - 1px), #c9c4b8 calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px)), linear-gradient(90deg, #0000 40%, #e9e5da 50%, #0000 50%), var(--card); border-radius: 6px; box-shadow: 0 2px 0 #cfcabd, 0 26px 40px #0007 }
+
+/* الغلاف: العنوان وصورة المحرر */
+header { grid-row: 1 / span 2; align-self: start }
+h1 { font-size: clamp(38px, 5vw, 58px); font-weight: 900; line-height: 1.2 }
+header p { margin: 10px 0 22px; color: var(--soft); font-size: 20px }
+header img { width: 100% }
+
+/* مجموعة اختصارات: الكلام في ناحية ومفاتيحه في ناحية */
+h2 { padding: 8px 0 6px; border-bottom: 4px solid var(--ink); font-size: 22px }
+section + section { margin-top: 22px }
+section p { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line) }
+
+/* kbd برّه = اللي بتكتبه أو الاختصار كله. kbd جواه = مفتاح واحد */
+kbd, code, samp { font-family: Consolas, "Courier New", monospace; font-size: 16px; direction: ltr; unicode-bidi: isolate }
+section kbd { display: inline-flex; align-items: center; gap: 7px; color: var(--soft); white-space: nowrap }
+kbd kbd { display: inline-block; min-width: 38px; padding: 3px 10px 5px; background: #fff; border: 1px solid #9fa5ac; border-bottom-width: 5px; border-radius: 7px; color: var(--ink); font-weight: 700; text-align: center }
+hr { grid-column: 1 / -1; width: calc(100% + 88px); height: 48px; margin: 34px -44px 26px; border: 0; background: url("../images/pencil.svg") 82% 50% / auto 34px no-repeat, linear-gradient(#ece8de, #ece8de) }
+
+/* تحت القلم: ملحوظات */
+hr ~ p { align-self: start; padding-inline-start: 18px; border-inline-start: 5px solid #e8762c }
+hr ~ p:last-child { margin-top: 18px; color: var(--soft) }
+hr ~ p kbd { padding: 2px 8px; background: #f8e6d9; color: var(--orange); font-weight: 700 }
+code { color: var(--orange); font-weight: 700 }
+samp { padding: 3px 12px; background: var(--ink); border-radius: 4px; color: #a9e0c6 }
+abbr { text-decoration: none; font-weight: 700 }
+
+@media (max-width: 820px) {
+  body { padding: 18px 12px 36px }
+  main { grid-template-columns: minmax(0, 1fr); padding: 26px 20px 30px; background: var(--card) }
+  header { grid-row: auto; margin-bottom: 26px }
+  hr { width: calc(100% + 40px); margin-inline: -20px; background-size: auto 26px, auto }
+  hr ~ p + p { margin-top: 18px }
+}
+@media (max-width: 380px) { section p { gap: 8px; font-size: 16px } kbd kbd { min-width: 32px; padding-inline: 7px } section kbd { gap: 4px } }
+@media print { html { background: none } body { padding: 0 } main { box-shadow: none } }
+~~~
+
+~~~svg images/editor.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 400" width="620" height="400">
+  <rect width="620" height="400" rx="12" fill="#26292d"/><path d="M12 0h596a12 12 0 0 1 12 12v28H0V12A12 12 0 0 1 12 0z" fill="#3a3e44"/><g fill="#8b929a"><circle cx="24" cy="20" r="6"/><circle cx="44" cy="20" r="6"/><circle cx="64" cy="20" r="6"/></g><path d="M250 13h120v14H250z" fill="#5a6068"/>
+  <path d="M0 40h58v330H0z" fill="#1d1f22"/><g fill="#5a6068"><path d="M20 66h18v6H20zM20 94h18v6H20zM20 122h18v6H20zM20 150h18v6H20zM20 178h18v6H20zM20 206h18v6H20zM20 234h18v6H20zM20 262h18v6H20zM20 290h18v6H20z"/></g>
+  <g stroke-width="10" stroke-linecap="round"><path d="M82 69h120M330 97h60M112 125h80M112 293h130" stroke="#f39a5c"/><path d="M222 69h170M112 97h190M212 125h230M142 153h120M142 237h180M262 293h90" stroke="#aeb6bf"/><path d="M412 97h70M282 153h90M142 265h70" stroke="#7fc4a8"/></g>
+  <rect x="150" y="104" width="380" height="150" rx="8" fill="#fbfaf7"/><rect x="150" y="104" width="380" height="42" rx="8" fill="#e8762c"/><path d="M174 125h110" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M294 114v22" stroke="#26292d" stroke-width="4"/><path d="M162 156h356v28H162z" fill="#f4d9c3"/><g stroke="#4b5057" stroke-width="8" stroke-linecap="round"><path d="M178 170h150M178 203h190M178 233h120"/></g><g stroke="#aeb6bf" stroke-width="8" stroke-linecap="round"><path d="M466 170h34M452 203h48M470 233h30"/></g>
+  <path d="M0 370h620v18a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12z" fill="#e8762c"/><path d="M26 384l7 8 13-15" fill="none" stroke="#26292d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 385h52M540 385h54" stroke="#26292d" stroke-width="8" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/pencil.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 60" width="900" height="60">
+  <path d="M96 6h690v48H96z" fill="#e8762c"/><path d="M96 6h690v14H96z" fill="#f39a5c"/><path d="M96 40h690v14H96z" fill="#c4591a"/><path d="M786 6h34v48h-34z" fill="#b9bec4"/><path d="M794 6v48M806 6v48" stroke="#7f868e" stroke-width="4"/><path d="M820 8h44a14 14 0 0 1 14 14v16a14 14 0 0 1-14 14h-44z" fill="#e79a9a"/><path d="M96 6L16 30l80 24c10-8 10-16 2-18 8-4 8-8 0-12 8-4 8-10-2-18z" fill="#f0cfa0"/><path d="M42 22L10 30l32 8c4-6 4-10 0-16z" fill="#26292d"/><path d="M560 24h90v12h-90z" fill="#fbe3cf"/>
+</svg>
+~~~`, sol: R`~~~live 700 1150 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختصارات محرر قلم</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اختصارات محرر قلم</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-  <h1>اختصارات «قلم»</h1>
-  <p><kbd><kbd>Ctrl</kbd>+<kbd>S</kbd></kbd> حفظ الملف.</p>
-  <p><kbd><kbd>Ctrl</kbd>+<kbd>Z</kbd></kbd> تراجع عن آخر تعديل.</p>
-  <p><kbd><kbd>Ctrl</kbd>+<kbd>F</kbd></kbd> بحث في الملف.</p>
-  <p><kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></kbd> قايمة الأوامر.</p>
-  <p><kbd><kbd>Alt</kbd>+<kbd>↑</kbd></kbd> حرّك السطر لفوق.</p>
-  <hr>
-  <p>من قايمة الأوامر اكتب <kbd>open settings</kbd> عشان تفتح الملف <code>qalam.json</code>.</p>
-  <p>لما الحفظ ينجح هتشوف تحت: <samp>Saved</samp></p>
-  <p>الاختصارات دي لنظام Windows. على macOS (<abbr>Mac</abbr>) بدّل Ctrl بـ Cmd.</p>
-</main>
+  <main>
+    <header>
+      <h1>اختصارات «قلم»</h1>
+      <p>اطبع الكارت وحطه جنب الكيبورد. بعد أسبوع مش هتحتاجه.</p>
+      <img src="images/editor.svg" alt="محرر قلم: ملف مفتوح، وفوقه قايمة الأوامر، وتحت شريط الحالة" width="620" height="400">
+    </header>
+    <section>
+      <h2>الملف</h2>
+      <p><kbd><kbd>Ctrl</kbd>+<kbd>S</kbd></kbd> حفظ</p>
+      <p><kbd><kbd>Ctrl</kbd>+<kbd>P</kbd></kbd> افتح ملف باسمه</p>
+    </section>
+    <section>
+      <h2>التعديل</h2>
+      <p><kbd><kbd>Ctrl</kbd>+<kbd>Z</kbd></kbd> تراجع</p>
+      <p><kbd><kbd>Alt</kbd>+<kbd>↑</kbd></kbd> حرّك السطر لفوق</p>
+      <p><kbd><kbd>Ctrl</kbd>+<kbd>F</kbd></kbd> بحث في الملف</p>
+      <p><kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></kbd> قايمة الأوامر</p>
+    </section>
+    <hr>
+    <p>من قايمة الأوامر اكتب <kbd>open settings</kbd> عشان تفتح الملف <code>qalam.json</code>.</p>
+    <p>لما الحفظ ينجح هتشوف تحت: <samp>Saved</samp></p>
+    <p>الاختصارات دي لنظام Windows. على macOS (<abbr>Mac</abbr>) بدّل Ctrl بـ Cmd.</p>
+  </main>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** كارت متني من النص على مكتب غامق. الاختصارات صفوف: الكلام على اليمين والزراير على الشمال. وتحتهم قلم رصاص، وبعده الملحوظات.
 
 **ليه كده:**
 
-- [[kbd]] جوه [[kbd]]: الخارجي الاختصار كله، وكل داخلي مفتاح واحد (مثال المواصفة). لما تتعلم CSS هتقدر تدّي المفاتيح الداخلية شكل زرار، والخارجي لأ.
+- [[kbd]] جوه [[kbd]]: الخارجي الاختصار كله، وكل داخلي مفتاح واحد (مثال المواصفة). والتصميم بيرسم الزرار على الداخلي بس، لأن الخارجي مش زرار.
 - علامة [[+]] برّه المفاتيح الداخلية: هي مش مفتاح بيتداس.
-- [[open settings]] [[kbd]] مش [[code]]: المستخدم هو اللي هيكتبها.
+- [[open settings]] [[kbd]] مش [[code]]: المستخدم هو اللي هيكتبها. وباينة ملوّنة مش زرار، لأنها [[kbd]] لوحدها.
 - [[qalam.json]] اسم ملف، يعني [[code]]. و [[Saved]] البرنامج هو اللي بيعرضها، يعني [[samp]].
-- [[hr]]: فوقه الاختصارات وتحته ملحوظات عن الاستخدام. الموضوع اتغيّر ومفيش عنوان فرعي.
+- [[hr]]: فوقه الاختصارات وتحته ملحوظات عن الاستخدام. الموضوع اتغيّر ومفيش عنوان جديد.
 - «Mac» اختصار مفكوك قبله في النص («macOS»)، فالـ [[abbr]] من غير [[title]].
+- الوصف في الـ [[alt]] بتاع صورة المحرر بيقول فيها إيه، لأن الصورة بتورّي حاجة مش مكتوبة في الكارت.
 
-**الغلطة الشائعة:** [[<kbd>Ctrl+S</kbd>]] واحدة لكل حاجة. مش غلط (المواصفة بتقول الدقة مش إجبارية)، بس لما تيجي ترسم كل مفتاح زرار مش هتعرف تمسكه.
+## الغلطات اللي بتقابلك هنا
 
-~~~text الناتج (Chrome 157)
-kbd: 17 (٥ خارجيين + ١١ مفتاح + أمر واحد)   code: 1   samp: 1   abbr: 1   hr: 1
-kbd و code و samp:  font-family = monospace   font-size = 13px
-عرض 360:  scrollWidth = 360
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| اختصار باين كلام رفيع من غير زراير | [[<kbd>Ctrl+S</kbd>]] واحدة لكل حاجة. مش غلط في المواصفة، بس التصميم مبيعرفش كل مفتاح فين | كل مفتاح [[kbd]] لوحده، والكل جوه [[kbd]] |
+| الزاد جوه الزرار | [[<kbd>Ctrl+</kbd>]] | الـ [[+]] بين القفلة والفتحة: [[</kbd>+<kbd>]] |
+| العربي والسهم طلعوا رموز زي [[ط§ظ„]] | المتصفح بيقرا الملف بترميز غير اللي اتحفظ بيه: [[<meta charset="utf-8">]] ناقصة أو مكتوب فيها ترميز تاني | السطر ده أول حاجة في الـ [[head]]، وفي VS Code تحت على اليمين مكتوب UTF-8 |
+
+~~~text الناتج (Chrome 159)
+kbd: 20 (٦ خارجيين + ١٣ مفتاح + أمر واحد)   code: 1   samp: 1   abbr: 1   hr: 1
+section: 2   h1: 1   h2: 2
+من غير التصميم: kbd و code و samp   font-family = monospace   font-size = 13px
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'متوسط', dir: "coffee-product", t: R`صفحة عرض منتج في متجر بن`, what: R`صفحة منتج لـ «بُن الصباح» (متجر متخيل) بـ HTML بس: اسم المنتج، وكود المنتج في [[<data value>]]، والسعر القديم [[s]] والجديد، وميعاد نهاية العرض بـ [[<time datetime>]] بفرق التوقيت، وملحوظة [[small]] عن الضريبة والشحن، والوزن بـ [[&nbsp;]] بين الرقم والوحدة، وجملة عن درجة التحميص فيها حاشية بـ [[sup]] ولينك، وزرار «أضف للسلة»، وفي الـ [[footer]] معلومات التواصل في [[address]]. من دروس الوحدة كلها ومن «a و button».`, done: R`[[document.querySelector('time').dateTime]] بيرجّع تاريخ فيه [[+02:00]]، و [[document.querySelector('data').value]] بيرجّع الكود، والسعر القديم دوره [[deletion]]، ولينك الحاشية بينزل للملحوظة، والـ [[address]] جوه [[footer]] وفيه لينك [[tel:]]، وعلى 360 مفيش scroll أفقي و «٢٥٠ جم» مبتتفصلش على سطرين.`, sol: R`~~~live 420 560 صفحة المنتج
+        { lvl: 'متوسط', dir: "coffee-product", site: 1, pic: "coffee-product", t: R`صفحة عرض منتج في متجر بن`, what: R`«بُن الصباح» (متجر متخيل) بيبيع بن يمني عليه عرض لآخر السنة. صفحة السلة جاهزة، والناقص صفحة المنتج: [[index.html]].
+• هيدر المتجر: لينك باللوجو والاسم، ولينك للسلة. انقله من [[cart.html]].
+• [[main]] فيه [[figure]] بصورة الكيس، وبعده [[article]] فيه كل كلام المنتج، وبعده [[aside]] بطرق التحضير.
+• في الـ [[article]] بالترتيب: [[h1]]، وكود المنتج في [[<data value>]] ومعاه الوزن بـ [[&nbsp;]] بين الرقم والوحدة، ودرجة التحميص وعليها حاشية بـ [[sup]] ولينك، والسعر القديم [[s]] والجديد [[strong]]، وميعاد نهاية العرض بـ [[<time datetime>]] بفرق التوقيت، وملحوظة [[small]] عن الضريبة والشحن.
+• بعدهم [[form]] بيروح للسلة: اختيار الطحنة وزرار «أضف للسلة». وفي الآخر [[hr]] ونص الحاشية.
+• الفوتر فيه التواصل في [[address]].
+من دروس الوحدة كلها ومن «a و button».`, tree: R`coffee-product/ | فولدر المتجر
+  index.html | صفحة المنتج، اللي هتكتبها
+  cart.html | السلة، جاهزة | الزرار لازم يوصّل لحتة حقيقية، والسلة هي اللي بعده
+  css/ | ملفات الشكل
+    site.css | تصميم المتجر، والصفحتين بيشاوروا عليه
+  images/ | الصور
+    logo.svg | اللوجو، في الهيدر
+    bag.svg | كيس البن والشمس وراه، صورة المنتج
+    cups.svg | الفناجين التلاتة، فوق طرق التحضير`, done: R`[[document.querySelector('time').dateTime]] بيرجّع تاريخ فيه [[+02:00]]، و [[document.querySelector('data').value]] بيرجّع الكود، والسعر القديم دوره [[deletion]]. رقم الحاشية بينزّلك للملحوظة و «ارجع» بيطلّعك، والزرار بيوصّل للسلة. وعلى 360 مفيش scroll أفقي و «٢٥٠ جم» مبتتفصلش على سطرين.`, ready: R`الزرار بينزّل فولدر المتجر وفيه السلة شغالة. افتح [[cart.html]] الأول: الهيدر والفوتر فيها هما نفسهم في صفحتك. وبعدين اعمل [[index.html]] جنبها.
+
+~~~css css/site.css
+/* تصميم بُن الصباح: شمس طالعة ورا كيس البن. كل قاعدة بتمسك tag أو attribute، ومفيش classes. */
+:root { --plum: #3c1f33; --apricot: #f08a4b; --sun: #ffcf5c; --rose: #b23a34; --cream: #fff3e6; --soft: #6d4a5f; --line: #ecd2bd }
+* { box-sizing: border-box }
+body { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; margin: 0; background: var(--cream); color: var(--plum); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p { margin: 0 }
+a { color: var(--rose) }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px }
+
+body > header { display: flex; align-items: center; justify-content: space-between; padding: 14px max(20px, calc(50% - 580px)); background: var(--plum) }
+body > header a { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none }
+body > header a:first-child { font: 700 27px/1.4 "Times New Roman", "Noto Naskh Arabic", serif }
+body > header img { width: 44px }
+body > header a:last-child { padding: 5px 20px; border: 2px solid var(--sun); border-radius: 22px; color: var(--sun); font-size: 16px }
+body > header :focus-visible { outline-color: #fff }
+
+/* صورة المنتج على ناحية، وكل الكلام على الناحية التانية */
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; width: 100% }
+main > figure { position: relative; margin: 0; background: var(--apricot) }
+main > figure img { width: 100%; height: 100%; min-height: 560px; object-fit: cover; object-position: 50% 100% }
+article { padding: 46px max(20px, calc(50vw - 580px)) 40px 56px }
+article { padding-inline: max(20px, calc(50vw - 580px)) 56px }
+figure ~ article { padding-inline: 56px max(20px, calc(50vw - 580px)) }
+h1 { font: 700 clamp(44px, 5.4vw, 68px)/1.2 "Times New Roman", "Noto Naskh Arabic", serif }
+h1 + p { margin: 6px 0 20px; color: var(--soft); font-size: 17px }
+data { font-family: Consolas, monospace; font-weight: 700 }
+p:has(> s) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px }
+s { color: var(--soft); text-decoration-color: var(--rose); text-decoration-thickness: 2px }
+p > strong { color: var(--rose); font-size: 40px; font-weight: 900; line-height: 1.3 }
+time { font-weight: 700; border-bottom: 3px solid var(--sun) }
+small { color: var(--soft); font-size: 16px }
+em { font-style: normal; font-weight: 700 }
+sup { line-height: 0 }
+sup a { text-decoration: none }
+
+/* الشرا */
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin: 22px 0; padding: 20px 0; border-top: 2px solid var(--plum) }
+label { display: block; font-weight: 700 }
+select { min-width: 190px; padding: 11px 12px; border: 2px solid var(--plum); border-radius: 6px; background: #fff; color: inherit; font: inherit }
+button { flex: 1; min-width: 190px; padding: 12px 26px; border: 2px solid var(--plum); border-radius: 6px; background: var(--plum); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+button:hover { background: var(--rose); border-color: var(--rose) }
+hr { height: 0; margin: 6px 0 12px; border: 0; border-top: 2px dotted var(--soft) }
+
+/* طرق التحضير: شريط بعرض الصفحة */
+aside { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 30px; padding: 0 max(20px, calc(50% - 400px)) 40px; background: linear-gradient(var(--plum), var(--plum)) 0 calc(min(800px, 100vw - 40px) * .2) / 100% calc(min(800px, 100vw - 40px) * .045) no-repeat, #ffe2c7 }
+aside img { grid-column: 1 / -1; width: 100%; margin-bottom: 12px }
+aside p { text-align: center }
+aside b { display: block; font-size: 22px }
+
+/* السلة: صفحة من غير صورة */
+main:not(:has(figure)) { display: block; width: min(720px, 100% - 32px); margin: 56px auto; padding: 0 }
+main:not(:has(figure)) article { padding: 40px; background: #fff; border-top: 14px solid var(--apricot) }
+main:not(:has(figure)) p { margin-top: 14px }
+
+body > footer { padding: 30px max(20px, calc(50% - 580px)); background: var(--plum); color: #f4dfd0 }
+address { font-style: normal }
+body > footer a { color: var(--sun) }
+
+@media (max-width: 820px) {
+  main { grid-template-columns: minmax(0, 1fr) }
+  main > figure img { height: 400px; min-height: 0 }
+  figure ~ article { padding: 28px 20px }
+  aside { gap: 6px 10px; padding-inline: 14px }
+  aside p { font-size: 15px; line-height: 1.6 }
+  aside b { font-size: 18px }
+}
+~~~
+
+~~~html cart.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بن يمني محمّص | بُن الصباح</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>السلة | بُن الصباح</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-  <h1>بن يمني محمّص</h1>
-  <p>كود المنتج: <data value="SKU-4471">٤٤٧١</data>. الوزن: ٢٥٠&nbsp;جم.</p>
-  <p>السعر قبل العرض <s>٣٢٠ جنيه</s>، ودلوقتي <strong>٢٦٠ جنيه</strong>.</p>
-  <p>العرض ساري لحد <time datetime="2026-12-31T23:59+02:00">آخر يوم في ديسمبر ٢٠٢٦</time>.</p>
-  <p><small>السعر شامل الضريبة ومش شامل الشحن.</small></p>
-  <p>تحميص وسط<sup id="ref-roast"><a href="#note-roast">[1]</a></sup>، بطعم شوكولاتة <em>خفيف</em> من غير مرارة.</p>
-  <p><button type="button">أضف للسلة</button></p>
-  <hr>
-  <p id="note-roast"><small>[1] التحميص الوسط بيخلّص عند حوالي ٢١٠ درجة. <a href="#ref-roast">ارجع</a></small></p>
-</main>
-<footer>
-  <address>
-    بُن الصباح<br>
-    <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a><br>
-    <a href="mailto:hello@example.test">hello@example.test</a>
-  </address>
-</footer>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="56" height="56"> بُن الصباح</a>
+    <a href="cart.html">السلة</a>
+  </header>
+  <main>
+    <article>
+      <h1>في السلة</h1>
+      <p>بن يمني محمّص، ٢٥٠&nbsp;جم</p>
+      <p>الحساب <strong>٢٦٠ جنيه</strong></p>
+      <p><small>الشحن بيتحسب لما تكتب العنوان.</small></p>
+      <p><a href="index.html">كمّل تسوّق</a></p>
+    </article>
+  </main>
+  <footer>
+    <address>
+      بُن الصباح<br>
+      <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a><br>
+      <a href="mailto:hello@example.test">hello@example.test</a>
+    </address>
+  </footer>
 </body>
 </html>
 ~~~
+
+~~~svg images/bag.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" width="640" height="680">
+  <rect width="640" height="680" fill="#f08a4b"/><g fill="#f49a5f"><path d="M320 470L1079 503L1079 437z"/><path d="M320 470L1073 371L1062 306z"/><path d="M320 470L1045 241L1022 179z"/><path d="M320 470L994 119L961 62z"/><path d="M320 470L923 7L880 -43z"/><path d="M320 470L833 -90L783 -133z"/><path d="M320 470L728 -171L671 -204z"/><path d="M320 470L611 -232L549 -255z"/><path d="M320 470L484 -272L419 -283z"/><path d="M320 470L353 -289L287 -289z"/><path d="M320 470L221 -283L156 -272z"/><path d="M320 470L91 -255L29 -232z"/><path d="M320 470L-31 -204L-88 -171z"/><path d="M320 470L-143 -133L-193 -90z"/><path d="M320 470L-240 -43L-283 7z"/><path d="M320 470L-321 62L-354 119z"/><path d="M320 470L-382 179L-405 241z"/><path d="M320 470L-422 306L-433 371z"/><path d="M320 470L-439 437L-439 503z"/></g><circle cx="320" cy="470" r="250" fill="#ffcf5c"/><path d="M0 560q160-50 320-20t320-10v150H0z" fill="#d9574f"/><path d="M0 606q200-44 640-6v80H0z" fill="#3c1f33"/>
+  <path d="M196 170h248l22 440q-146 26-292 0z" fill="#fff3e6"/><path d="M196 170h248l3 52H193z" fill="#3c1f33"/><path d="M190 120h260v56H190z" fill="#5a3049"/><path d="M190 138h260" stroke="#ffcf5c" stroke-width="5"/><path d="M444 170l22 440q-18 4-34 5l-22-445z" fill="#f0d9c4"/>
+  <circle cx="312" cy="380" r="78" fill="#f08a4b"/><path d="M234 380a78 78 0 0 1 156 0z" fill="#ffcf5c"/><path d="M234 396h156M242 414h140M258 432h108" stroke="#fff3e6" stroke-width="7"/><path d="M252 266h120M276 288h72" stroke="#3c1f33" stroke-width="11" stroke-linecap="round"/><path d="M238 500h148M262 524h100" stroke="#d9574f" stroke-width="8" stroke-linecap="round"/><path d="M230 556h164" stroke="#3c1f33" stroke-width="5"/>
+  <g transform="translate(120 618) rotate(20) scale(1)"><ellipse rx="24" ry="16" fill="#5b2f28"/><path d="M-22 2c14-12 28 10 44-4" fill="none" stroke="#2c1420" stroke-width="4"/></g><g transform="translate(84 650) rotate(-30) scale(1.1)"><ellipse rx="24" ry="16" fill="#5b2f28"/><path d="M-22 2c14-12 28 10 44-4" fill="none" stroke="#2c1420" stroke-width="4"/></g><g transform="translate(154 654) rotate(60) scale(1)"><ellipse rx="24" ry="16" fill="#5b2f28"/><path d="M-22 2c14-12 28 10 44-4" fill="none" stroke="#2c1420" stroke-width="4"/></g><g transform="translate(520 634) rotate(-16) scale(1.1)"><ellipse rx="24" ry="16" fill="#5b2f28"/><path d="M-22 2c14-12 28 10 44-4" fill="none" stroke="#2c1420" stroke-width="4"/></g><g transform="translate(566 656) rotate(30) scale(1)"><ellipse rx="24" ry="16" fill="#5b2f28"/><path d="M-22 2c14-12 28 10 44-4" fill="none" stroke="#2c1420" stroke-width="4"/></g>
+</svg>
+~~~
+
+~~~svg images/cups.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220">
+  <rect width="900" height="220" fill="#ffe2c7"/><path d="M0 176h900v44H0z" fill="#3c1f33"/>
+  <g transform="translate(150 0)"><path d="M-62 78H62v44c0 34-24 54-62 54s-62-20-62-54z" fill="#fff"/><path d="M62 90c34-6 40 44-4 50" fill="none" stroke="#fff" stroke-width="12"/><path d="M-52 78h104v10H-52z" fill="#5b2f28"/><path d="M-22 60c-10-14 10-20 0-36M16 60c-10-14 10-20 0-36" fill="none" stroke="#d9574f" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(450 0)"><path d="M-62 78H62v44c0 34-24 54-62 54s-62-20-62-54z" fill="#fff"/><path d="M62 90c34-6 40 44-4 50" fill="none" stroke="#fff" stroke-width="12"/><path d="M-52 78h104v10H-52z" fill="#7d4532"/><path d="M-22 60c-10-14 10-20 0-36M16 60c-10-14 10-20 0-36" fill="none" stroke="#d9574f" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(750 0)"><path d="M-62 78H62v44c0 34-24 54-62 54s-62-20-62-54z" fill="#fff"/><path d="M62 90c34-6 40 44-4 50" fill="none" stroke="#fff" stroke-width="12"/><path d="M-52 78h104v10H-52z" fill="#a5633d"/><path d="M-22 60c-10-14 10-20 0-36M16 60c-10-14 10-20 0-36" fill="none" stroke="#d9574f" stroke-width="6" stroke-linecap="round"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <circle cx="28" cy="28" r="28" fill="#ffcf5c"/><path d="M0 30h56a28 28 0 0 1-56 0z" fill="#3c1f33"/><path d="M14 30a14 14 0 0 1 28 0z" fill="#d9574f"/><path d="M12 38h32M17 45h22" stroke="#ffcf5c" stroke-width="3"/>
+</svg>
+~~~`, sol: R`**اكتب بالترتيب ده:** الهيدر والفوتر من [[cart.html]]، وبعدين كلام المنتج كفقرات عادية، وبعدين عدّي على كل فقرة وحط العنصر اللي بيقول معناها. الفورم آخر حاجة.
+
+~~~live 860 1500 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بن يمني محمّص | بُن الصباح</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="56" height="56"> بُن الصباح</a>
+    <a href="cart.html">السلة</a>
+  </header>
+  <main>
+    <figure>
+      <img src="images/bag.svg" alt="كيس بن وراه شمس طالعة، وحواليه حبوب بن" width="640" height="680">
+    </figure>
+    <article>
+      <h1>بن يمني محمّص</h1>
+      <p>كود المنتج: <data value="SKU-4471">٤٤٧١</data>. الوزن: ٢٥٠&nbsp;جم.</p>
+      <p>تحميص وسط<sup id="ref-roast"><a href="#note-roast">[1]</a></sup>، بطعم شوكولاتة <em>خفيف</em> من غير مرارة.</p>
+      <p>قبل العرض <s>٣٢٠ جنيه</s> ودلوقتي <strong>٢٦٠ جنيه</strong></p>
+      <p>العرض ساري لحد <time datetime="2026-12-31T23:59+02:00">آخر يوم في ديسمبر ٢٠٢٦</time>.</p>
+      <p><small>السعر شامل الضريبة ومش شامل الشحن.</small></p>
+      <form action="cart.html">
+        <p>
+          <label for="grind">الطحنة</label>
+          <select id="grind" name="grind">
+            <option>كنكة (ناعم)</option>
+            <option>فلتر (وسط)</option>
+            <option>حبوب زي ما هي</option>
+          </select>
+        </p>
+        <button>أضف للسلة</button>
+      </form>
+      <hr>
+      <p id="note-roast"><small>[1] التحميص الوسط بيخلّص عند حوالي ٢١٠ درجة. <a href="#ref-roast">ارجع</a></small></p>
+    </article>
+    <aside>
+      <img src="images/cups.svg" alt="" width="900" height="220">
+      <p><b>كنكة</b> معلقة لكل فنجان، على نار هادية</p>
+      <p><b>فلتر</b> ١٥&nbsp;جم لكل ٢٥٠&nbsp;مل مية</p>
+      <p><b>فرنساوي</b> ٤ دقايق وبعدين انزل بالمكبس</p>
+    </aside>
+  </main>
+  <footer>
+    <address>
+      بُن الصباح<br>
+      <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a><br>
+      <a href="mailto:hello@example.test">hello@example.test</a>
+    </address>
+  </footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** الكيس وراه شمس طالعة مالي نص الشاشة، وجنبه الاسم والسعر القديم مشطوب والجديد أكبر حاجة بعد الاسم. وتحت، تلات فناجين وطريقة كل واحد.
 
 **ليه كده:**
 
 - [[data]]: القارئ شايف «٤٤٧١»، وأي سكربت (سلة، أو تتبّع) يقرا [[SKU-4471]] من [[value]].
-- [[s]] مش [[del]]: السعر مبقاش ساري، محدش عدّل مستند. وجنبه «قبل العرض» بالكلام.
-- السعر الجديد [[strong]]: دي أهم معلومة في الصفحة للي بيشتري.
+- [[s]] مش [[del]]: السعر مبقاش ساري، محدش عدّل مستند. وجنبه «قبل العرض» بالكلام، عشان اللي مش شايف الشطبة يفهم.
+- السعر الجديد [[strong]]: دي أهم معلومة في الصفحة للي بيشتري. والتصميم كبّرها عشان هي [[strong]]، من غير ما تقوله.
 - [[time]] بفرق التوقيت: نهاية العرض لحظة محددة، والزبون ممكن يكون في بلد تانية.
 - [[small]] لملحوظة الضريبة: small print بالمعنى الحرفي. وجملة قصيرة، مش فقرة شروط.
-- [[&nbsp;]]: «٢٥٠» و «جم» لو اتفرّقوا على سطرين الرقم بيتقري لوحده.
+- [[&nbsp;]]: ضيّقت الفقرة بكسل بكسل من 300 لـ 60. بمسافة عادية «٢٥٠» و «جم» اتفرّقوا على سطرين في ٥٨ عرض مختلف، ومع [[&nbsp;]] ولا مرة.
 - الحاشية [[sup]] ولينك رايح جاي. و [[hr]] قبل الحواشي.
+- أسامي طرق التحضير [[b]]: كلمة بتتلقط بالعين في أول السطر، من غير أهمية زيادة.
 - [[address]] في الـ [[footer]]: معلومات التواصل مع صاحب الصفحة. ورقم التليفون [[dir="ltr"]].
 
-**الغلطة الشائعة:** [[<mark>]] على السعر الجديد «عشان يبان». [[mark]] للي ليه علاقة ببحث أو مرجع، والسعر «مهم»، يعني [[strong]].
+## الغلطات اللي بتقابلك هنا
 
-~~~text الناتج (Chrome 157)
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| السعر الجديد صغير وعليه أصفر فاقع | [[<mark>]] «عشان يبان». دي للي ليه علاقة ببحث أو مرجع | السعر «مهم»، يعني [[strong]] |
+| رقم الحاشية مبيعملش حاجة | الـ [[href]] فيه [[#note-roast]] والـ [[id]] مكتوب غيره | الاتنين زي بعض، والـ [[#]] في الـ [[href]] بس |
+| الزرار مبيودّيش للسلة | الـ [[<button>]] برّه الـ [[<form>]]، أو عليه [[type="button"]] | جوه الفورم ومن غير [[type]]: بيبقى زرار إرسال |
+
+~~~text الناتج (Chrome 159)
 time.dateTime = 2026-12-31T23:59+02:00
 data.value    = SKU-4471
 s: الدور = deletion     strong: 1     small: 2     sup: 1     address: 1 (الدور = group)
 الحرف بين «٢٥٠» و «جم»: كوده 160
-عرض 360:  scrollWidth = 360
+الزرار بيوصّل لـ cart.html?grind=…  (الطحنة اللي اخترتها، مكتوبة بترميز الروابط)
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'متوسط', dir: "changelog", t: R`سجل تغييرات (changelog) لتطبيق`, what: R`صفحة «إيه الجديد» لتطبيق متخيل اسمه «دفتر»: كل إصدار [[<article>]] فيه عنوان برقم الإصدار، وتاريخه بـ [[<time>]]، وكذا فقرة باللي اتغيّر. فيها أسامي إعدادات وملفات بـ [[code]]، واختصار كيبورد جديد بـ [[kbd]]، ورسالة خطأ اتصلّحت بـ [[samp]]، وتحذير بـ [[strong]] في الإصدار اللي بيكسر حاجة قديمة. وفي آخر إصدار: جملة في السجل نفسه اتصحّحت بعد النشر، والتصحيح باين بـ [[del]] و [[ins]] عليهم [[datetime]] و [[cite]]. ده شكل صفحة حقيقية في أي مشروع برمجي.`, done: R`الصفحة فيها ٣ [[article]] مترتبين من الأحدث، وكل واحد فيه [[time]] بصيغة [[YYYY-MM-DD]]، و [[del]] و [[ins]] الاتنين عليهم نفس [[datetime]]، ولو رتّبت قيم [[dateTime]] بتاعة الإصدارات أبجديًا يطلعوا مترتبين زمنيًا، وكل نص إنجليزي جوه عنصره الصح.`, sol: R`~~~live 550 640 سجل التغييرات
+        { lvl: 'متوسط', dir: "changelog", site: 1, pic: "changelog", t: R`سجل تغييرات (changelog) لتطبيق`, what: R`صفحة «إيه الجديد» لتطبيق ملاحظات متخيل اسمه «دفتر». أي برنامج ليه صفحة زي دي، واللي بيفتحها عاوز يعرف حاجتين: إيه اتغيّر من آخر نسخة عنده، وفيه حاجة هتكسر شغله ولا لأ. المصمم عملها كراسة، وكل إصدار ليه لسان ملوّن على الحرف.
+• [[header]] بشعار التطبيق و [[h1]]، وفي أول الـ [[main]] فقرة بتشرح الترتيب.
+• كل إصدار [[<article>]]: [[h2]] برقم الإصدار، وتاريخه بـ [[<time>]]، وفقرات باللي اتغيّر. الأحدث فوق.
+• 2.0 فيه تحذير [[strong]] لأنه بيغيّر مكان ملف الإعدادات، وصورة البحث الجديد، وجملة اتصحّحت بعد النشر: [[del]] و [[ins]] عليهم [[datetime]] و [[cite]].
+• 1.5 فيه اختصار كيبورد جديد ([[kbd]]) واسم إعداد وقيمته ([[code]]). و 1.4 فيه رسالة خطأ اتصلّحت ([[samp]]).
+• وصفحة تانية صغيرة [[fixes.html]] مكتوب فيها التصحيح بتفاصيله: الـ [[cite]] بيشاور عليها.`, tree: R`changelog/ | فولدر السجل
+  index.html | سجل التغييرات | الاسم index لأن دي أول صفحة اللي بيفتح الفولدر عاوزها
+  fixes.html | تصحيحات السجل، كل واحد article بـ id | صفحة لوحدها: اللي بيقرا الجديد مش محتاج تفاصيل كل غلطة قديمة
+  css/ | ملفات الشكل
+    site.css | الكراسة والهامش والألسنة، جاهز
+  images/ | الرسومات
+    logo.svg | شعار «دفتر»، في الهيدر
+    search.svg | شاشة البحث الجديد، في إصدار 2.0
+    cover.svg | غلاف الكراسة، التصميم بيكرره في الخلفية`, done: R`فيه ٣ [[article]] مترتبين من الأحدث، وكل واحد فيه [[time]] بصيغة [[YYYY-MM-DD]]، ولو رتّبت القيم أبجديًا يطلعوا مترتبين زمنيًا. و [[del]] و [[ins]] عليهم نفس [[datetime]] ونفس [[cite]]، ولينك «اتصحّح» بيوصّل للتصحيح نفسه. وكل نص إنجليزي جوه عنصره الصح.`, ready: R`فك الفولدر واعمل جواه [[index.html]]، وفي الـ [[head]] سطر التصميم [[<link rel="stylesheet" href="css/site.css">]]. الألسنة الملوّنة بتظهر لوحدها أول ما تكتب كل إصدار في [[<article>]].
+
+~~~css css/site.css
+/* تصميم «دفتر»: كراسة مسطّرة بهامش أحمر، وكل إصدار ليه لسان على الحرف. القواعد بتمسك tags بس. */
+:root { --ink: #1d3f8f; --text: #222b3a; --red: #b9322a; --green: #1f6b45; --rule: #d3e1f1; --soft: #566379 }
+* { box-sizing: border-box }
+html { min-height: 100%; background: url("../images/cover.svg") }
+
+/* الكراسة: سطر كل 34px، والهامش خط أحمر. كل الكلام ماشي على السطور */
+body { max-width: 980px; margin: 44px auto; padding: 0 136px 40px 44px; background: linear-gradient(90deg, #0000 calc(100% - 112px), #e58a82 calc(100% - 112px) calc(100% - 110px), #0000 calc(100% - 110px)), repeating-linear-gradient(#0000 0 33px, var(--rule) 33px 34px), #fffefa; border-radius: 4px 14px 14px 4px; box-shadow: 0 20px 44px #000a; color: var(--text); font: 18px/34px "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p { margin: 0 }
+a { color: var(--ink) }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-top: 34px }
+header img { width: 60px; height: 68px; object-fit: contain; margin-inline-start: -104px; margin-inline-end: 30px }
+h1 { flex: 1; color: var(--ink); font-size: 44px; font-weight: 900; line-height: 68px }
+main > p { color: var(--soft) }
+
+/* إصدار: لسان الرقم خارج من الهامش */
+article { position: relative; padding-top: 68px }
+h2 { color: var(--ink); font-size: 27px; font-weight: 900; line-height: 34px }
+article::before { content: ""; position: absolute; top: 72px; inset-inline-start: -136px; width: 100px; height: 28px; background: #ffd84d; clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%) }
+article:nth-of-type(2)::before { background: #9fd3bd }
+article:nth-of-type(3)::before { background: #f2b3a8 }
+h2 + p { color: var(--soft); font-size: 16px }
+article > img { width: 100%; max-width: 560px; margin: 34px 0 0 }
+
+/* الكلام اللي ليه معنى */
+strong { background: linear-gradient(#0000 55%, #ffe27a 55% 92%, #0000 92%) }
+code, kbd, samp { font: 600 15px/24px Consolas, "Courier New", monospace; direction: ltr; unicode-bidi: isolate }
+code { padding: 1px 7px; background: #e6eefa; border-radius: 4px; color: var(--ink) }
+kbd kbd { padding: 1px 9px 3px; background: #fff; border: 1px solid #8794a8; border-bottom-width: 3px; border-radius: 5px }
+samp { white-space: nowrap; padding: 2px 10px; background: var(--text); border-radius: 4px; color: #ffb9b2 }
+del { color: var(--red); text-decoration: line-through 2px }
+ins { color: var(--green); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 6px }
+
+footer { margin-top: 68px; color: var(--soft); font-size: 16px }
+
+@media (max-width: 700px) {
+  body { margin: 14px 8px; padding: 0 44px 30px 16px; background: linear-gradient(90deg, #0000 calc(100% - 30px), #e58a82 calc(100% - 30px) calc(100% - 28px), #0000 calc(100% - 28px)), repeating-linear-gradient(#0000 0 33px, var(--rule) 33px 34px), #fffefa; font-size: 17px }
+  header img { margin-inline: 0 }
+  h1 { font-size: 28px; line-height: 34px }
+  article::before { inset-inline-start: -44px; width: 26px }
+}
+~~~
+
+~~~svg images/cover.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <rect width="240" height="240" fill="#20242c"/><g fill="#e9e6dc"><path d="M150 92q10 -4 13 2t-5 7q-12 -1-8-7z"/><path d="M93 156q10 -6 13 3t-5 9q-12 -1-8-9z"/><path d="M27 141q10 -4 13 2t-5 7q-12 -1-8-7z"/><path d="M184 30q10 -6 13 3t-5 9q-12 -1-8-9z"/><path d="M13 213q7 -7 10 4t-3 10q-9 -1-6-10z"/><path d="M178 133q6 -5 9 3t-3 8q-8 -1-6-8z"/><path d="M143 126q8 -4 11 2t-4 7q-10 -1-7-7z"/><path d="M54 171q7 -3 10 2t-4 6q-9 -1-7-6z"/><path d="M14 44q11 -7 14 4t-5 10q-13 -1-8-10z"/><path d="M66 27q3 -6 6 3t-2 9q-5 -1-5-9z"/><path d="M118 69q6 -2 9 1t-3 5q-8 -1-6-5z"/><path d="M102 77q4 -3 7 1t-2 6q-6 -1-5-6z"/><path d="M140 79q11 -6 14 3t-6 9q-13 -1-9-9z"/><path d="M193 203q8 -2 11 1t-4 5q-10 -1-7-5z"/><path d="M71 31q4 -2 7 1t-2 5q-6 -1-5-5z"/><path d="M93 35q11 -4 14 2t-6 7q-13 -1-9-7z"/><path d="M118 144q6 -2 9 1t-3 5q-8 -1-6-5z"/><path d="M17 118q4 -6 7 3t-2 9q-6 -1-5-9z"/><path d="M19 203q6 -4 9 2t-3 7q-8 -1-6-7z"/><path d="M142 207q6 -7 9 4t-3 10q-8 -1-6-10z"/><path d="M221 167q12 -4 15 2t-6 7q-14 -1-9-7z"/><path d="M151 43q12 -6 15 3t-6 9q-14 -1-9-9z"/><path d="M165 74q9 -7 12 3t-4 10q-11 -1-7-10z"/><path d="M113 146q9 -3 12 2t-5 6q-11 -1-8-6z"/><path d="M195 220q11 -2 14 1t-5 5q-13 -1-8-5z"/><path d="M101 88q11 -4 14 2t-5 7q-13 -1-8-7z"/><path d="M115 132q7 -5 10 2t-4 8q-9 -1-7-8z"/><path d="M156 195q4 -6 7 3t-2 9q-6 -1-5-9z"/><path d="M132 128q5 -7 8 3t-3 10q-7 -1-6-10z"/><path d="M13 196q4 -5 7 2t-2 8q-6 -1-5-8z"/><path d="M41 113q5 -3 8 1t-3 6q-7 -1-6-6z"/><path d="M118 105q7 -5 10 2t-3 8q-9 -1-6-8z"/><path d="M152 109q5 -5 8 2t-3 8q-7 -1-6-8z"/><path d="M210 49q11 -5 14 3t-6 8q-13 -1-9-8z"/><path d="M129 159q6 -7 9 3t-3 10q-8 -1-6-10z"/><path d="M122 162q4 -3 7 2t-2 6q-6 -1-5-6z"/><path d="M92 197q6 -6 9 3t-3 9q-8 -1-6-9z"/><path d="M154 184q3 -3 6 2t-2 6q-5 -1-5-6z"/><path d="M221 35q7 -4 10 2t-3 7q-9 -1-6-7z"/><path d="M71 117q11 -6 14 3t-6 9q-13 -1-9-9z"/><path d="M154 194q9 -5 12 3t-5 8q-11 -1-8-8z"/><path d="M199 38q6 -3 9 2t-3 6q-8 -1-6-6z"/><path d="M111 107q8 -4 11 2t-4 7q-10 -1-7-7z"/><path d="M122 143q5 -6 8 3t-2 9q-7 -1-5-9z"/><path d="M173 25q5 -3 8 2t-3 6q-7 -1-6-6z"/><path d="M51 91q10 -6 13 3t-5 9q-12 -1-8-9z"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="8" y="4" width="50" height="56" rx="5" fill="#1d3f8f"/><rect x="18" y="12" width="32" height="18" rx="2" fill="#fff"/><path d="M23 18h22M23 24h14" stroke="#d8463c" stroke-width="3"/><path d="M4 14h10M4 26h10M4 38h10M4 50h10" stroke="#8d96a5" stroke-width="4" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/search.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300">
+  <rect width="560" height="300" rx="10" fill="#fff"/><path d="M10 0h540a10 10 0 0 1 10 10v26H0V10A10 10 0 0 1 10 0z" fill="#1d3f8f"/><path d="M430 18h100" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M420 36h140v254a10 10 0 0 1-10 10H420z" fill="#eaf1f9"/><g stroke="#7f93b3" stroke-width="7" stroke-linecap="round"><path d="M444 70h92M464 98h72M452 126h84M472 154h64"/></g><rect x="30" y="58" width="360" height="42" rx="21" fill="#eaf1f9" stroke="#1d3f8f" stroke-width="3"/><circle cx="362" cy="77" r="9" fill="none" stroke="#1d3f8f" stroke-width="4"/><path d="M355 84l-8 8" stroke="#1d3f8f" stroke-width="4"/><path d="M290 79h46" stroke="#d8463c" stroke-width="8" stroke-linecap="round"/>
+  <g><path d="M250 134h140" stroke="#20242c" stroke-width="9" stroke-linecap="round"/><path d="M190 156h200" stroke="#b9c3d3" stroke-width="7" stroke-linecap="round"/><path d="M262 148h52v16h-52z" fill="#ffe27a"/><path d="M270 156h36" stroke="#d8463c" stroke-width="7" stroke-linecap="round"/></g>
+  <g transform="translate(0 68)"><path d="M280 134h110" stroke="#20242c" stroke-width="9" stroke-linecap="round"/><path d="M150 156h240" stroke="#b9c3d3" stroke-width="7" stroke-linecap="round"/><path d="M192 148h52v16h-52z" fill="#ffe27a"/><path d="M200 156h36" stroke="#d8463c" stroke-width="7" stroke-linecap="round"/></g><rect x="1" y="1" width="558" height="298" rx="10" fill="none" stroke="#9db0cc" stroke-width="2"/>
+</svg>
+~~~`, sol: R`~~~live 1000 1300 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إيه الجديد | دفتر</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إيه الجديد | دفتر</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-  <h1>إيه الجديد في «دفتر»</h1>
-  <article>
-    <h2>الإصدار 2.0</h2>
-    <p>صدر يوم <time datetime="2026-11-15">١٥ نوفمبر ٢٠٢٦</time>.</p>
-    <p><strong>تنبيه: الإصدار ده بيغيّر مكان ملف الإعدادات.</strong> انقل <code>settings.json</code> لفولدر <code>config</code> قبل ما تحدّث.</p>
-    <p>البحث بقى بيدوّر في <del cite="/changelog-fixes.html#f3" datetime="2026-11-16">العناوين بس</del> <ins cite="/changelog-fixes.html#f3" datetime="2026-11-16">العناوين ونص الملاحظات</ins>.</p>
-  </article>
-  <article>
-    <h2>الإصدار 1.5</h2>
-    <p>صدر يوم <time datetime="2026-09-02">٢ سبتمبر ٢٠٢٦</time>.</p>
-    <p>اختصار جديد: <kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd> بيفتح البحث السريع.</p>
-    <p>إعداد جديد اسمه <code>autoSave</code>، قيمته الافتراضية <code>true</code>.</p>
-  </article>
-  <article>
-    <h2>الإصدار 1.4</h2>
-    <p>صدر يوم <time datetime="2026-06-20">٢٠ يونيو ٢٠٢٦</time>.</p>
-    <p>صلّحنا الخطأ <samp>Cannot save: disk is full</samp> اللي كان بيظهر والديسك فاضي.</p>
-  </article>
-</main>
+  <header>
+    <img src="images/logo.svg" alt="" width="64" height="64">
+    <h1>إيه الجديد في «دفتر»</h1>
+  </header>
+  <main>
+    <p>كل تحديث ليه رقم وتاريخ، والأحدث فوق.</p>
+    <article>
+      <h2>الإصدار 2.0</h2>
+      <p>صدر يوم <time datetime="2026-11-15">١٥ نوفمبر ٢٠٢٦</time></p>
+      <p><strong>تنبيه: الإصدار ده بيغيّر مكان ملف الإعدادات.</strong> انقل <code>settings.json</code> لفولدر <code>config</code> قبل ما تحدّث.</p>
+      <p>البحث بقى بيدوّر في <del cite="fixes.html#f3" datetime="2026-11-16">العناوين بس</del> <ins cite="fixes.html#f3" datetime="2026-11-16">العناوين ونص الملاحظات</ins> (<a href="fixes.html#f3">اتصحّح</a>).</p>
+      <img src="images/search.svg" alt="شاشة البحث في دفتر: الكلمة متعلّم عليها جوه نص ملاحظتين" width="560" height="300">
+    </article>
+    <article>
+      <h2>الإصدار 1.5</h2>
+      <p>صدر يوم <time datetime="2026-09-02">٢ سبتمبر ٢٠٢٦</time></p>
+      <p>اختصار جديد: <kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd> بيفتح البحث السريع.</p>
+      <p>إعداد جديد اسمه <code>autoSave</code>، قيمته الافتراضية <code>true</code>.</p>
+    </article>
+    <article>
+      <h2>الإصدار 1.4</h2>
+      <p>صدر يوم <time datetime="2026-06-20">٢٠ يونيو ٢٠٢٦</time></p>
+      <p>صلّحنا الخطأ <samp>Cannot save: disk is full</samp> اللي كان بيظهر والديسك فاضي.</p>
+    </article>
+  </main>
+  <footer>
+    <p>دفتر، تطبيق ملاحظات متخيل. <a href="fixes.html">تصحيحات السجل</a></p>
+  </footer>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** كراسة مسطّرة بهامش أحمر على غلاف منقّط. لسان أصفر وأخضر وأحمر جنب كل إصدار، والتحذير متعلّم عليه بالأصفر، والتصحيح باين زي تصحيح المدرس: الغلط مشطوب بالأحمر والصح جنبه بالأخضر.
 
 **ليه كده:**
 
 - كل إصدار [[article]]: حتة مستقلة ليها عنوانها وتاريخها (من درس «semantic HTML»).
 - [[time]] بالتاريخ بس: يوم الإصدار مش لحظة، فمفيش وقت ولا فرق توقيت.
-- [[del]] و [[ins]] هنا مش [[s]]: دي جملة في السجل نفسه اتكتبت غلط واتصحّحت بعد النشر بيوم. المستند اتعدّل، والقارئ اللي قرا النسخة الأولى من حقه يشوف الفرق. و [[cite]] بيشاور على صفحة التصحيحات.
+- [[del]] و [[ins]] هنا مش [[s]]: دي جملة في السجل نفسه اتكتبت غلط واتصحّحت بعد النشر بيوم. المستند اتعدّل، والقارئ اللي قرا النسخة الأولى من حقه يشوف الفرق.
+- [[cite]] عنوان صفحة بتشرح التعديل. المتصفح مبيعرضوش لحد، فاللي عاوز القارئ يوصل له لازم يبقى لينك كمان: «اتصحّح». (دوس عليه من الملفات على جهازك: في «افتح الموقع» هنا الصفحة بتفتح من أولها.)
 - التنبيه [[strong]]: اللي هيحدّث من غير ما يقراه هيخسر إعداداته (خطورة).
 - [[autoSave]] و [[true]] و [[settings.json]] و [[config]]: [[code]]. والاختصار [[kbd]]. والرسالة اللي كانت بتظهر [[samp]].
 
-**الغلطة الشائعة:** تكتب التاريخ في العنوان بس كنص («الإصدار 2.0، ١٥ نوفمبر»). أي أداة بتجمع آخر التحديثات مش هتعرف تقراه. الـ [[datetime]] هو اللي بيخلي الصفحة تتقري آليًا.
+## صفحة التصحيحات
 
-~~~text الناتج (Chrome 157)
-article: 3   time: 3   →  2026-11-15 ، 2026-09-02 ، 2026-06-20
-del.dateTime = ins.dateTime = 2026-11-16      del: الدور = deletion   ins: الدور = insertion
-code: 4   kbd: 3   samp: 1   strong: 1
-~~~` },
-        { lvl: 'كبير', dir: "html-article", t: R`مقال تعليمي كامل بكل عناصر الوحدة`, what: R`مقال «إزاي تاخد نسخة احتياطية من صورك» لمدونة متخيلة، صفحة واحدة بـ HTML بس، بالشكل اللي بيتنشر بيه مقال تقني حقيقي: [[header]] فيه العنوان وتاريخ النشر ([[time]]) والكاتبة ([[address]] جوه الـ [[article]])، ومقدمة فيها مصطلح بيتعرّف ([[dfn]]) واختصار ([[abbr]])، وتحذير ([[strong]])، وخطوات فيها أوامر ([[kbd]] و [[code]] و [[<pre><code>]])، وناتج متوقع ([[<pre><samp>]])، ومتغير ([[var]])، واسم فولدر طويل بـ [[wbr]]، وحاشية وأُس بـ [[sup]]، وفاصل [[hr]]، وتصحيح اتعمل بعد النشر ([[del]] و [[ins]])، وحقوق النشر ([[small]] و [[&copy;]]) في الـ [[footer]] مع [[address]] الموقع. يجمع الوحدة كلها.`, done: R`الـ validator على validator.w3.org/nu مبيطلّعش ولا error. وشجرة الـ accessibility فيها [[article]] و [[heading]] مستوى 1 وتلاتة مستوى 2، وأدوار [[strong]] و [[term]] و [[time]] و [[code]] و [[deletion]] و [[insertion]] و [[separator]]. وكل [[<]] في الكود المعروض مكتوبة [[&lt;]]. وعلى عرض 360 [[document.documentElement.scrollWidth]] بيساوي 360. وفي الصفحة [[address]] اتنين: واحد للكاتبة جوه الـ article وواحد للموقع في الـ footer.`, ext: R`زوّد قسم «أسئلة بتتكرر» فيه تلات مصطلحات كل واحد [[dfn]] بـ [[id]]، ولينك من أول المقال لكل تعريف. ولما تتعلم القوايم في الوحدة الجاية حوّل الخطوات لـ [[<ol>]]. ولما تتعلم CSS ادّي كل [[kbd]] داخلي شكل زرار، وكل [[pre]] خلفية و [[overflow-x: auto]]، وشوف إزاي العناصر اللي اخترتها بمعناها هي نفسها اللي بتمسكها عشان تنسّق.`, sol: R`**شجرة الملفات:** ملف واحد.
-
-~~~text الملفات
-backup-article/
-└── index.html
+~~~html fixes.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تصحيحات السجل | دفتر</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header>
+    <img src="images/logo.svg" alt="" width="64" height="64">
+    <h1>تصحيحات السجل</h1>
+  </header>
+  <main>
+    <p>لو غلطنا في وصف إصدار بعد ما نشرناه، بنكتب هنا الغلطة كانت إيه.</p>
+    <article id="f3">
+      <h2>التصحيح ٣: البحث في 2.0</h2>
+      <p>اتصحّح يوم <time datetime="2026-11-16">١٦ نوفمبر ٢٠٢٦</time></p>
+      <p>كتبنا إن البحث في العناوين بس. هو بيدوّر في نص الملاحظات كمان من أول يوم، والوصف هو اللي كان ناقص.</p>
+      <p><a href="index.html">ارجع لسجل التغييرات</a></p>
+    </article>
+  </main>
+  <footer>
+    <p>دفتر، تطبيق ملاحظات متخيل.</p>
+  </footer>
+</body>
+</html>
 ~~~
 
-**ترتيب البناء:**
+الـ [[id="f3"]] على الـ [[article]] نفسه، فاللينك بيقف على أول التصحيح. ولما يبقى فيه تصحيح رابع، هيبقى [[article]] تاني في نفس الصفحة بـ [[f4]].
 
-1. الهيكل: [[<!doctype html>]] والـ [[head]]، وجوه الـ [[body]]: [[main]] فيه [[article]]، وبعده [[footer]].
-2. جوه الـ [[article]]: [[header]] (العنوان والتاريخ والكاتبة)، وبعده تلات [[section]] كل واحد بـ [[h2]].
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| مفيش ألسنة ملوّنة | الإصدارات [[<section>]] أو [[<div>]] | [[<article>]]: التصميم بيحط اللسان عليه هو |
+| اللسان الأول مش على الأحدث | الإصدارات مكتوبة من الأقدم | الأحدث أول واحد في الملف، والقديم بينزل |
+| التاريخ في العنوان نص بس («الإصدار 2.0، ١٥ نوفمبر») | مفيش [[datetime]]، فأي أداة بتجمع آخر التحديثات مش هتعرف تقراه | [[<time datetime="2026-11-15">]] |
+
+~~~text الناتج (Chrome 159)
+article: 3   time: 3   →  2026-11-15 ، 2026-09-02 ، 2026-06-20   (نفس الترتيب الأبجدي معكوس)
+del.dateTime = ins.dateTime = 2026-11-16      del: الدور = deletion   ins: الدور = insertion
+code: 4   kbd: 3   samp: 1   strong: 1
+دوس «اتصحّح»:  fixes.html#f3  ، والهدف ARTICLE
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
+~~~` },
+        { lvl: 'كبير', dir: "html-article", site: 1, pic: "html-article", t: R`مقال تعليمي كامل بكل عناصر الوحدة`, what: R`مقال «إزاي تاخد نسخة احتياطية من صورك» في مدونة متخيلة اسمها «سطر»، بالشكل اللي بيتنشر بيه مقال تقني حقيقي. المصمم عمله زي صفحة مجلة: عنوان كبير، وصورة من الحرف للحرف، وعنوان كل قسم في عمود لوحده.
+• هيدر المدونة: لينك باللوجو والاسم، وجملة عنها.
+• [[main]] فيه [[article]] واحد. أوله [[header]]: العنوان، وتاريخ النشر ووقت القراية ([[time]])، والكاتب ([[address]])، والصورة في [[figure]].
+• قسم «ليه أصلًا؟»: مصطلح بيتعرّف ([[dfn]])، واختصار ([[abbr]])، وتحذير ([[strong]])، وكلمة عليها ضغطة ([[em]]).
+• قسم «الخطوات»: أوامر ([[kbd]] و [[code]] و [[<pre><code>]])، وناتج متوقع ([[<pre><samp>]])، ومتغير ([[var]])، واسم فولدر طويل بـ [[wbr]].
+• [[hr]]، وبعده قسم «ملحوظات»: تصحيح اتعمل بعد النشر ([[del]] و [[ins]])، وحاشية وأُس بـ [[sup]].
+• الفوتر: حقوق النشر ([[small]] و [[&copy;]])، و [[address]] الموقع.
+يجمع الوحدة كلها.`, tree: R`html-article/ | فولدر المقال
+  index.html | المقال، والملف الوحيد اللي هتكتبه
+  css/ | ملفات الشكل
+    site.css | تصميم المجلة، جاهز | كل المقالات الجاية في المدونة هتستخدم نفس الملف
+  images/ | الصور
+    logo.svg | لوجو المدونة
+    backup.svg | صورة المقال: الصور ماشية من اللابتوب للهارد | عريضة (1200×520) لأنها بتاخد عرض الشاشة`, done: R`الـ validator على validator.w3.org/nu مبيطلّعش ولا error. وشجرة الـ accessibility فيها [[article]] و [[heading]] مستوى 1 وتلاتة مستوى 2، وأدوار [[strong]] و [[term]] و [[time]] و [[code]] و [[deletion]] و [[insertion]] و [[separator]]. وكل [[<]] في الكود المعروض مكتوبة [[&lt;]]. وعلى عرض 360 [[document.documentElement.scrollWidth]] بيساوي 360. وفي الصفحة [[address]] اتنين: واحد للكاتب جوه الـ article وواحد للموقع في الـ footer.`, ext: R`زوّد قسم «أسئلة بتتكرر» فيه تلات مصطلحات كل واحد [[dfn]] بـ [[id]]، ولينك من أول المقال لكل تعريف. ولما تتعلم القوايم في الوحدة الجاية حوّل الخطوات لـ [[<ol>]]. ولما تتعلم CSS افتح [[css/site.css]] واقرا إزاي كل قاعدة ماسكة عنصر بمعناه، وغيّر لون المجلة من أول سطر فيه.`, ready: R`فك الفولدر واعمل جواه [[index.html]]. وأول سطر بعد الـ [[<title>]] هو [[<link rel="stylesheet" href="css/site.css">]]: من غيره الصفحة بتطلع بيضا. المقال كلام كتير: اكتبه كله الأول، وسيب التصميم يقولك مين ناقص عنصر (أمر من غير [[kbd]] هيبان كلام عادي وسط السطر).
+
+~~~css css/site.css
+/* تصميم «مدونة سطر»: مجلة ورق. العنوان ضخم، وعنوان كل قسم في عمود لوحده جنب الكلام. القواعد بتمسك tags بس. */
+:root { --plum: #8a1c5c; --pink: #f9dfeb; --ink: #22201f; --soft: #655c59; --line: #e3d9d6; --night: #22201f }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: #fff; color: var(--ink); font: 20px/1.95 "Times New Roman", "Noto Naskh Arabic", Amiri, serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, figure, pre { margin: 0 }
+a { color: var(--plum) }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px }
+
+/* راس المدونة */
+body > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px max(20px, calc(50% - 540px)); border-bottom: 1px solid var(--line) }
+body > header a { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 25px; font-weight: 700; text-decoration: none }
+body > header img { width: 40px }
+body > header p { color: var(--soft); font-size: 17px }
+
+/* راس المقال: العنوان فوق، وصورة من الحرف للحرف */
+article > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 60px; align-items: end; padding: 56px max(20px, calc(50% - 540px)) 0 }
+h1 { grid-column: 1 / -1; max-width: 13em; margin-bottom: 26px; color: var(--plum); font-size: 72px; line-height: 1.25; text-wrap: balance }
+address { font-style: normal }
+article > header p, article > header address { padding-bottom: 26px; font-size: 18px }
+article > header figure { grid-column: 1 / -1; margin-inline: calc(-1 * max(20px, 50vw - 540px)) }
+article > header img { width: 100%; height: clamp(170px, 36vw, 560px); object-fit: cover; object-position: 50% 60% }
+
+/* القسم: عمود للعنوان وعمود للكلام */
+section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 60px; padding: 60px max(20px, calc(50% - 540px)) 0 }
+section > * { grid-column: 2; max-width: 720px }
+h2 { grid-column: 1; grid-row: 1 / span 20; align-self: start; position: sticky; top: 24px; padding-top: 12px; border-top: 5px solid var(--plum); font-size: 31px; line-height: 1.4 }
+section > * + p { margin-top: 18px }
+hr { width: min(1080px, 100% - 40px); height: 12px; margin: 64px auto 0; border: 0; background: radial-gradient(circle, var(--plum) 3px, #0000 3.5px) center / 26px 12px round }
+
+/* المعاني */
+dfn { border-bottom: 3px solid var(--plum); font-style: normal; font-weight: 700 }
+strong { background: var(--pink); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 3px 8px }
+em { font-weight: 700; font-style: normal; text-decoration: underline wavy 1.5px var(--plum); text-underline-offset: 7px }
+code, kbd, samp { font: 16px/1.5 Consolas, "Courier New", monospace; direction: ltr; unicode-bidi: isolate }
+code { padding: 2px 7px; background: #f4efed; border-radius: 3px }
+kbd { padding: 2px 7px; border-bottom: 2px dotted var(--plum) }
+kbd:has(kbd) { padding: 0; border: 0 }
+kbd kbd { padding: 2px 9px 4px; border: 1px solid #a79a96; border-bottom: 3px solid #a79a96; border-radius: 4px; background: #fff }
+var { white-space: nowrap; color: var(--plum); font-style: italic }
+del { color: var(--soft) }
+ins { color: #1f6250; text-decoration-thickness: 2px; text-underline-offset: 6px }
+sup { font-size: 14px; line-height: 0 }
+small { font-size: 17px }
+:target { background: var(--pink) }
+
+/* الترمنال */
+pre { overflow-x: auto; margin-top: 16px; padding: 16px 20px; background: var(--night); border-inline-start: 6px solid var(--plum); border-radius: 4px; color: #fff }
+pre code, pre samp { padding: 0; background: none; font-size: 17px }
+pre samp { color: #a9dcb0 }
+pre var { color: #ff9fce }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 60px; margin-top: 80px; padding: 34px max(20px, calc(50% - 540px)); background: var(--plum); color: #fff; font-size: 18px }
+footer p { max-width: 560px }
+footer a { color: #fff }
+
+@media (max-width: 820px) {
+  body { font-size: 19px }
+  article > header { grid-template-columns: minmax(0, 1fr); padding-top: 34px }
+  h1 { margin-bottom: 18px; font-size: 42px }
+  article > header p { padding-bottom: 0 }
+  article > header address { padding-bottom: 22px }
+  section { grid-template-columns: minmax(0, 1fr); padding-top: 44px }
+  section > *, h2 { grid-column: 1; grid-row: auto }
+  pre { white-space: pre-wrap }
+  h2 { position: static; margin-bottom: 14px; font-size: 28px }
+}
+~~~
+
+~~~svg images/backup.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520">
+  <rect width="1200" height="520" fill="#f3d3e2"/><path d="M0 416h1200v104H0z" fill="#8a1c5c"/>
+  <path d="M150 160h430a14 14 0 0 1 14 14v226H136V174a14 14 0 0 1 14-14z" fill="#22201f"/><rect x="154" y="178" width="422" height="222" fill="#fffefb"/><path d="M96 400h538l22 26a8 8 0 0 1-6 14H80a8 8 0 0 1-6-14z" fill="#5a5552"/><path d="M320 402h90v10h-90z" fill="#22201f"/>
+  <g><rect x="180" y="204" width="86" height="66" fill="#bfe0e6"/><path d="M180 270l30-38 22 22 14-14 20 30z" fill="#2f6f62"/><rect x="282" y="204" width="86" height="66" fill="#e2a03f"/><circle cx="325" cy="236" r="18" fill="#fffefb"/><rect x="384" y="204" width="86" height="66" fill="#f3d3e2"/><path d="M412 262q-8-34 15-40 23 6 15 40z" fill="#8a1c5c"/><rect x="180" y="288" width="86" height="66" fill="#d8cfc6"/><rect x="282" y="288" width="86" height="66" fill="#d8cfc6"/><path d="M180 376h290" stroke="#e6dfd8" stroke-width="10"/><path d="M180 376h190" stroke="#2f6f62" stroke-width="10"/></g>
+  <path d="M640 408c110 4 90 60 170 40" fill="none" stroke="#22201f" stroke-width="12"/><path d="M800 436h34v24h-34z" fill="#c9c2bb"/>
+  <rect x="828" y="330" width="250" height="132" rx="16" fill="#22201f"/><rect x="846" y="346" width="214" height="76" rx="8" fill="#3b3735"/><circle cx="1046" cy="442" r="7" fill="#8fd17f"/><path d="M862 442h90" stroke="#5a5552" stroke-width="6" stroke-linecap="round"/>
+  <path d="M540 160C640 76 800 80 900 200" fill="none" stroke="#8a1c5c" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round"/>
+  <g transform="translate(640 150) rotate(-12)"><rect x="-52" y="-46" width="104" height="100" fill="#fff"/><rect x="-44" y="-38" width="88" height="70" fill="#bfe0e6"/><path d="M-44 32l28-36 20 20 12-12 28 28z" fill="#2f6f62"/><circle cx="24" cy="-20" r="8" fill="#e2a03f"/></g><g transform="translate(790 140) rotate(9)"><rect x="-52" y="-46" width="104" height="100" fill="#fff"/><rect x="-44" y="-38" width="88" height="70" fill="#bfe0e6"/><circle cy="-2" r="20" fill="#e2a03f"/><path d="M-8-6h4M6-6h4M-8 6q8 6 16 0" stroke="#22201f" stroke-width="3" fill="none"/></g><g transform="translate(920 226) rotate(24)"><rect x="-52" y="-46" width="104" height="100" fill="#fff"/><rect x="-44" y="-38" width="88" height="70" fill="#bfe0e6"/><path d="M-30 32V-6L0-28 30-6v38z" fill="#8a1c5c"/><path d="M-8 32V6H8v26z" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <rect width="56" height="56" fill="#8a1c5c"/><path d="M12 16h32M22 28h22M12 40h32" stroke="#fff" stroke-width="6"/><path d="M12 28h4" stroke="#e2a03f" stroke-width="6"/>
+</svg>
+~~~`, sol: R`**ترتيب البناء:**
+
+1. الهيكل: [[<!doctype html>]] والـ [[head]]، وجوه الـ [[body]]: [[header]] المدونة، و [[main]] فيه [[article]]، وبعده [[footer]].
+2. جوه الـ [[article]]: [[header]] (العنوان والتاريخ والكاتب والصورة)، وبعده تلات [[section]] كل واحد بـ [[h2]].
 3. اكتب النص كله كفقرات عادية الأول، من غير أي عنصر من الوحدة دي.
 4. عدّي على النص جملة جملة واسأل: فيه هنا حاجة مهمة؟ كود؟ تاريخ؟ مصطلح؟ وحط العنصر.
 5. افتح على 360 وقيس [[scrollWidth]]. لو أكبر من 360 دوّر على الكلمة الطويلة اللي من غير مسافات.
 6. الـ validator.
 
-~~~live 1050 1150 index.html
+~~~live 1100 1700 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إزاي تاخد نسخة احتياطية من صورك | مدونة الحروف</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إزاي تاخد نسخة احتياطية من صورك | مدونة سطر</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-<article>
   <header>
-    <h1>إزاي تاخد نسخة احتياطية من صورك</h1>
-    <p>اتنشر يوم <time datetime="2026-11-10">١٠ نوفمبر ٢٠٢٦</time>. وقت القراية: <time datetime="PT6M">٦ دقايق</time>.</p>
-    <address>كتبته <a href="mailto:nour@example.test">نور الدين</a></address>
+    <a href="index.html"><img src="images/logo.svg" alt="" width="56" height="56"> مدونة سطر</a>
+    <p>الكمبيوتر، بالراحة</p>
   </header>
+  <main>
+    <article>
+      <header>
+        <h1>إزاي تاخد نسخة احتياطية من صورك</h1>
+        <p>اتنشر يوم <time datetime="2026-11-10">١٠ نوفمبر ٢٠٢٦</time>. وقت القراية: <time datetime="PT6M">٦ دقايق</time>.</p>
+        <address>كتبه <a href="mailto:nour@example.test">نور الدين</a></address>
+        <figure>
+          <img src="images/backup.svg" alt="صور بتتنقل من لابتوب لهارد خارجي متوصّل بيه" width="1200" height="520">
+        </figure>
+      </header>
 
-  <section>
-    <h2>ليه أصلًا؟</h2>
-    <p><dfn>النسخة الاحتياطية</dfn> (backup) هي نسخة تانية من ملفاتك في مكان غير الجهاز نفسه. لو الجهاز باظ أو اتسرق، النسخة موجودة.</p>
-    <p>هننسخ الصور على هارد خارجي متوصّل بـ Universal Serial Bus (<abbr>USB</abbr>).</p>
-    <p><strong>تحذير: النسخة اللي على نفس الهارد بتاع الجهاز مش نسخة احتياطية.</strong> لو الهارد باظ، الاتنين هيروحوا <em>مع بعض</em>.</p>
-  </section>
+      <section>
+        <h2>ليه أصلًا؟</h2>
+        <p><dfn>النسخة الاحتياطية</dfn> (backup) هي نسخة تانية من ملفاتك في مكان غير الجهاز نفسه. لو الجهاز باظ أو اتسرق، النسخة موجودة.</p>
+        <p>هننسخ الصور على هارد خارجي متوصّل بـ Universal Serial Bus (<abbr>USB</abbr>).</p>
+        <p><strong>تحذير: النسخة اللي على نفس الهارد بتاع الجهاز مش نسخة احتياطية.</strong> لو الهارد باظ، الاتنين هيروحوا <em>مع بعض</em>.</p>
+      </section>
 
-  <section>
-    <h2>الخطوات</h2>
-    <p>١. وصّل الهارد وافتح الترمنال: دوس <kbd><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></kbd>.</p>
-    <p>٢. اعرف حجم فولدر الصور. اكتب <kbd>du -sh Pictures</kbd> وهيطلعلك حاجة زي:</p>
-<pre dir="ltr"><samp>48G    Pictures</samp></pre>
-    <p>٣. انسخ الفولدر. بدّل <var>disk-name</var> باسم الهارد عندك:</p>
-<pre dir="ltr"><code>cp -r Pictures /media/<var>disk-name</var>/backup</code></pre>
-    <p>٤. اتأكد إن العدد واحد في المكانين. الأمر <code>ls Pictures | wc -l</code> بيعدّ الملفات، والرمز <code>|</code> بيودّي ناتج الأمر الأول للتاني.</p>
-    <p>لو الصور عندك في فولدر اسمه طويل زي family_<wbr>photos_<wbr>2019_<wbr>to_<wbr>2026_<wbr>originals_<wbr>do_<wbr>not_<wbr>delete اكتب اسمه مكان <code>Pictures</code>.</p>
-  </section>
+      <section>
+        <h2>الخطوات</h2>
+        <p>١. وصّل الهارد وافتح الترمنال: دوس <kbd><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></kbd>.</p>
+        <p>٢. اعرف حجم فولدر الصور. اكتب <kbd>du -sh Pictures</kbd> وهيطلعلك حاجة زي:</p>
+        <pre dir="ltr"><samp>48G    Pictures</samp></pre>
+        <p>٣. انسخ الفولدر. بدّل <var>disk-name</var> باسم الهارد عندك:</p>
+        <pre dir="ltr"><code>cp -r Pictures /media/<var>disk-name</var>/backup</code></pre>
+        <p>٤. اتأكد إن العدد واحد في المكانين. الأمر <code>ls Pictures | wc -l</code> بيعدّ الملفات، والرمز <code>|</code> بيودّي ناتج الأمر الأول للتاني.</p>
+        <p>لو الصور عندك في فولدر اسمه طويل زي family_<wbr>photos_<wbr>2019_<wbr>to_<wbr>2026_<wbr>originals_<wbr>do_<wbr>not_<wbr>delete اكتب اسمه مكان <code>Pictures</code>.</p>
+      </section>
 
-  <hr>
+      <hr>
 
-  <section>
-    <h2>ملحوظات</h2>
-    <p>الهارد اللي مساحته ١ تيرابايت بيشيل حوالي <del datetime="2026-11-12">٥٠٠ ألف</del> <ins datetime="2026-11-12">٢٥٠ ألف</ins> صورة موبايل<sup id="ref-1"><a href="#note-1">[1]</a></sup>.</p>
-    <p>ولو بتكتب عن الأوامر دي في صفحة HTML، الرمز <code>&lt;</code> بيتكتب <code>&amp;lt;</code> والرمز <code>&amp;</code> بيتكتب <code>&amp;amp;</code>.</p>
-    <p id="note-1"><small>[1] بحساب إن الصورة حوالي ٤&nbsp;ميجابايت، يعني ٢<sup>22</sup> بايت. <a href="#ref-1">ارجع</a></small></p>
-  </section>
-</article>
-</main>
-<footer>
-  <p><small>&copy; ٢٠٢٦ مدونة الحروف. المقال للتعليم، جرّب على ملفات مش مهمة الأول.</small></p>
-  <address>
-    مدونة الحروف<br>
-    <a href="mailto:hello@example.test">hello@example.test</a>
-  </address>
-</footer>
+      <section>
+        <h2>ملحوظات</h2>
+        <p>الهارد اللي مساحته ١ تيرابايت بيشيل حوالي <del datetime="2026-11-12">٥٠٠ ألف</del> <ins datetime="2026-11-12">٢٥٠ ألف</ins> صورة موبايل<sup id="ref-1"><a href="#note-1">[1]</a></sup>.</p>
+        <p>ولو بتكتب عن الأوامر دي في صفحة HTML، الرمز <code>&lt;</code> بيتكتب <code>&amp;lt;</code> والرمز <code>&amp;</code> بيتكتب <code>&amp;amp;</code>.</p>
+        <p id="note-1"><small>[1] بحساب إن الصورة حوالي ٤&nbsp;ميجابايت، يعني ٢<sup>22</sup> بايت. <a href="#ref-1">ارجع</a></small></p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <p><small>&copy; ٢٠٢٦ مدونة سطر. المقال للتعليم، جرّب على ملفات مش مهمة الأول.</small></p>
+    <address>
+      مدونة سطر<br>
+      <a href="mailto:hello@example.test">hello@example.test</a>
+    </address>
+  </footer>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** عنوان ضخم بلون التوت، وصورة بعرض الشاشة، وبعدها كل قسم عنوانه في عمود اليمين وكلامه في الشمال. الأوامر اللي بتتنفّذ على خلفية ترمنال، والتحذير على وردي. وانت نازل، عنوان القسم بيفضل جنبك.
 
 **كل عنصر وليه:**
 
 | الحتة | العنصر | السبب |
 |---|---|---|
 | تاريخ النشر ووقت القراية | [[<time>]] | الأول تاريخ ([[2026-11-10]]) والتاني مدة ([[PT6M]]) |
-| الكاتبة | [[<address>]] جوه الـ article | معلومات التواصل لأقرب article |
+| الكاتب | [[<address>]] جوه الـ article | معلومات التواصل لأقرب article |
 | «النسخة الاحتياطية» | [[<dfn>]] | أول مرة المصطلح بيتعرّف، والتعريف في نفس الفقرة |
 | USB | [[<abbr>]] من غير title | الفك مكتوب في النص قبله |
 | التحذير | [[<strong>]] | خطورة: اللي مش هيقراه هيخسر صوره |
@@ -291,55 +915,159 @@ backup-article/
 | حقوق النشر | [[<small>]] و [[&copy;]] | small print |
 | التواصل مع الموقع | [[<address>]] في الـ footer | معلومات التواصل للصفحة كلها |
 
-**جرّبت أشيل الـ [[wbr]]:** على الكمبيوتر مفيش فرق. على 360 [[scrollWidth]] بقى أكبر من 360 والصفحة كلها بتتسحب بالعرض. رجّعته ورجع 360. (الأرقام تحت.)
+**جرّبت أشيل الـ [[wbr]]:** على الكمبيوتر مفيش فرق. على 360 [[scrollWidth]] بقى 442 والصفحة كلها بتتسحب بالعرض. رجّعته ورجع 360.
 
-**و [[hr]] واحد بس:** بين كل [[section]] والتاني ملوش لزوم، المواصفة بتقول إن العناوين كفاية. حطيته قبل «ملحوظات» بس، لأنها مش خطوة من الشرح. ولو شلته هو كمان الصفحة لسه سليمة.
+**و [[hr]] واحد بس:** بين كل [[section]] والتاني ملوش لزوم، المواصفة بتقول إن العناوين كفاية. حطيته قبل «ملحوظات» بس، لأنها مش خطوة من الشرح.
+
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| الصفحة بتتسحب بالعرض على الموبايل | كلمة طويلة من غير مسافات | [[<wbr>]] في الحتت اللي ينفع الكسر عندها |
+| جزء من الكلام اختفى بعد [[<]] | [[<]] مكتوبة زي ما هي وبعدها حرف، فالمتصفح افتكرها أول tag | [[&lt;]] |
+| سطر فاضي في أول المربع الأسود، أو الكلام داخل لجوه | [[pre]] بيعرض المسافات زي ما هي، والكود مكتوب على سطر جديد جواه | أول حرف من الأمر لازق في [[<code>]] |
+| الأوامر لازقة في الناحية اليمين | الـ [[<pre>]] واخد اتجاه الصفحة العربي | [[<pre dir="ltr">]] |
 
 **الغلطة الشائعة:** تبدأ بالعناصر وانت بتكتب. اكتب النص الأول، وبعدين علّم. كده كل عنصر بيتحط عشان الكلام محتاجه، مش عشان «لازم أستخدم [[mark]] في حتة».
 
-~~~text الناتج (Chrome 157)
-article: 1   section: 3   h1: 1   h2: 3   address: 2   hr: 1
+~~~text الناتج (Chrome 159)
+article: 1   section: 3   h1: 1   h2: 3   address: 2   hr: 1   figure: 1
 time: 2 (2026-11-10 و PT6M)   dfn: 1 (term)   abbr: 1   strong: 1   em: 1
 kbd: 5   code: 8   samp: 1   var: 2   pre: 2   wbr: 8   del: 1   ins: 1   sup: 2   small: 2
-عرض 360:  scrollWidth = 360         من غير wbr:  scrollWidth = 364
+عرض 360:  scrollWidth = 360         من غير wbr:  scrollWidth = 442
+الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
-        { lvl: 'فكرة', dir: "my-recipe", t: R`صفحة وصفة أكلة بتحبها`, what: R`صفحة لوصفة انت بتعملها فعلًا: اسمها، ووقت التحضير والتسوية، والمكونات بكمياتها، والخطوات، وتحذير واحد حقيقي (سخونة، أو حساسية)، وملحوظة جانبية. انت اللي بتقرر كل عنصر يتحط فين: الهدف إنك تبرّر كل اختيار.`, done: R`كل مدة في الصفحة جوه [[time]] بصيغة مدة سليمة (بتبدأ بـ [[PT]])، وفيه [[strong]] واحد أو اتنين بالكتير على التحذير الحقيقي، ومفيش ولا [[b]] أو [[i]] أو [[u]] محطوط للشكل، وتقدر تقول لكل عنصر في الصفحة «ده هنا عشان…» في جملة.`, ext: R`زوّد سطر «آخر تعديل» بـ [[time]]، ولو غيّرت كمية بعد ما جرّبت الوصفة تاني ورّي التعديل بـ [[del]] و [[ins]]. ولما تتعلم القوايم خلي المكونات [[<ul>]] والخطوات [[<ol>]]، ولما تتعلم CSS نسّقها واطبعها ورقة للمطبخ.`, sol: R`**نسخة نموذجية واحدة** (وصفة كيكة برتقال). وصفتك هتبقى مختلفة، المهم نفس طريقة التفكير.
+        { lvl: 'فكرة', dir: "my-recipe", site: 1, pic: "my-recipe", t: R`صفحة وصفة أكلة بتحبها`, what: R`صفحة لوصفة انت بتعملها فعلًا. الكلام كله منك، والتصميم محايد: هياخد لون أكلتك وصورتها، وبيتطبع ورقة للمطبخ بـ Ctrl+P.
+• [[article]] واحد، أوله [[header]]: [[div]] فيه [[h1]] والأوقات وعدد الأفراد، وبعده [[figure]] بصورة الطبق.
+• [[section]] المكونات بكمياتها، و [[section]] الطريقة. كل مكوّن وكل خطوة فقرة.
+• تحذير واحد حقيقي (سخونة، أو حساسية)، وملحوظة جانبية في الآخر بعد [[hr]].
+• في أول [[css/site.css]] لونين: [[--accent]] و [[--accent-dark]]. غيّرهم، وبدّل [[images/dish.svg]] بصورة طبقك.
+انت اللي بتقرر كل عنصر يتحط فين: الهدف إنك تبرّر كل اختيار.`, tree: R`my-recipe/ | فولدر الوصفة
+  index.html | الوصفة كلها | صفحة واحدة: اللي بيطبخ إيده مشغولة ومش هيتنقل بين صفحات
+  css/ | ملفات الشكل
+    site.css | تصميم محايد، ولونك في أول سطر، وآخره قواعد الطباعة
+  images/ | الصور
+    dish.svg | صورة الطبق، وبتتبدّل بصورتك | عريضة (720×520). لو صورتك JPG غيّر الاسم في الـ src والمقاس كمان`, done: R`كل مدة في الصفحة جوه [[time]] بصيغة مدة سليمة (بتبدأ بـ [[PT]])، وفيه [[strong]] واحد أو اتنين بالكتير على التحذير الحقيقي، ومفيش ولا [[b]] أو [[i]] أو [[u]] محطوط للشكل، وتقدر تقول لكل عنصر في الصفحة «ده هنا عشان…» في جملة. واللون لون أكلتك، والورقة المطبوعة فيها المكونات والخطوات من غير الصورة.`, ext: R`زوّد سطر «آخر تعديل» بـ [[time]]، ولو غيّرت كمية بعد ما جرّبت الوصفة تاني ورّي التعديل بـ [[del]] و [[ins]]: التصميم عامل حسابهم. ولما تتعلم القوايم خلي المكونات [[<ul>]] والخطوات [[<ol>]].`, ready: R`فك الفولدر واعمل جواه [[index.html]]. وأول سطر بعد الـ [[<title>]] هو [[<link rel="stylesheet" href="css/site.css">]]: من غيره الصفحة بتطلع بيضا. اكتب وصفتك الأول، وبعدين غيّر اللون والصورة. وصوّر الطبق من فوق: الصورة هتاخد نص الشاشة.
 
-~~~live 650 620 الوصفة
+~~~css css/site.css
+/* تصميم محايد لصفحة وصفة. غيّر السطرين دول للون أكلتك، والباقي بياخد منهم. */
+:root { --accent: #e8932a; --accent-dark: #8c4a08 }
+
+:root { --ink: #282521; --soft: #67615a; --line: #d9d3ca }
+* { box-sizing: border-box }
+body { margin: 0; background: #f3f1ed; color: var(--ink); font: 19px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+h1, h2, p, figure { margin: 0 }
+
+/* فوق: الاسم والأوقات على ناحية، والطبق على الناحية التانية من الحرف للحرف */
+article { display: grid; grid-template-columns: max(24px, 50vw - 540px) 350px 50px minmax(0, 1fr) max(24px, 50vw - 540px); background: #fff }
+article > header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 46%; background: var(--accent) }
+article > header > div { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 48px 40px; padding-inline-start: max(24px, 50vw - 540px) }
+h1 { font-size: 68px; font-weight: 900; line-height: 1.2; text-wrap: balance }
+article > header p { font-size: 21px }
+article > header time, article > header data { font-weight: 800 }
+article > header img { width: 100%; height: 100%; min-height: 380px; object-fit: cover }
+
+/* المكونات: شريط جنب الخطوات، وبيفضل قدامك وانت نازل */
+section { padding-block: 44px 60px }
+section:first-of-type { grid-column: 2; align-self: start; position: sticky; top: 0 }
+section:last-of-type { grid-column: 4 }
+h2 { margin-bottom: 14px; color: var(--accent-dark); font-size: 30px; font-weight: 900; line-height: 1.3 }
+section:first-of-type p { padding-block: 10px; border-top: 1px solid var(--line) }
+section:last-of-type p { margin-bottom: 18px; font-size: 21px }
+
+strong { display: block; padding: 18px 22px; border: 3px solid var(--accent-dark); color: var(--accent-dark) }
+em { font-style: normal; font-weight: 800; text-decoration: underline 3px var(--accent); text-underline-offset: 6px }
+dfn { font-style: normal; font-weight: 800 }
+abbr { text-underline-offset: 5px }
+del { color: var(--soft) }
+ins { color: var(--accent-dark); font-weight: 700 }
+hr { grid-column: 2 / 5; width: 100%; margin: 0; border: 0; border-top: 3px solid var(--ink) }
+hr ~ p { grid-column: 2 / 5; padding-block: 22px 44px }
+small { font-size: 17px; color: var(--soft) }
+
+@media (max-width: 820px) {
+  article { grid-template-columns: 20px minmax(0, 1fr) 20px }
+  article > header { grid-template-columns: minmax(0, 1fr) }
+  article > header > div { padding: 30px 20px }
+  h1 { font-size: 46px }
+  article > header img { min-height: 0; height: 260px }
+  section { padding-block: 30px 10px }
+  section:first-of-type, section:last-of-type, hr, hr ~ p { grid-column: 2; position: static }
+  hr { margin-top: 22px }
+}
+
+/* ورقة المطبخ: Ctrl+P */
+@media print {
+  body { background: #fff; font-size: 12pt }
+  article { display: block }
+  article > header { display: block; background: none }
+  article > header > div { padding: 0 }
+  article > header figure { display: none }
+  h1 { font-size: 30pt }
+  section { padding-block: 14pt 0; position: static !important }
+  section:first-of-type { columns: 2 }
+  section:first-of-type h2 { column-span: all }
+  section:last-of-type p { font-size: 13pt; margin-bottom: 8pt }
+}
+~~~
+
+~~~svg images/dish.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520">
+  <rect width="720" height="520" fill="#e8e4dd"/><circle cx="360" cy="262" r="226" fill="#d6d0c6"/><circle cx="360" cy="256" r="222" fill="#fff"/><circle cx="360" cy="256" r="176" fill="#f1eee8"/>
+  <path d="M360 116a146 146 0 1 1-103 43l103 103z" fill="#a85a18"/><path d="M360 108a142 142 0 1 1-100 42l100 100z" fill="#e79a34"/><g fill="none" stroke="#f7c266" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M424 150a118 118 0 0 1 52 84M300 340a118 118 0 0 0 92 26M246 230a118 118 0 0 0 10 74"/></g>
+  <g transform="translate(420 196)"><circle r="33" fill="#f08a1d"/><circle r="26" fill="#ffd9a0"/><g stroke="#f08a1d" stroke-width="3"><path d="M0-25V25M-22-12L22 12M-22 12L22-12"/></g><circle r="4" fill="#fff"/></g><g transform="translate(442 280)"><circle r="33" fill="#f08a1d"/><circle r="26" fill="#ffd9a0"/><g stroke="#f08a1d" stroke-width="3"><path d="M0-25V25M-22-12L22 12M-22 12L22-12"/></g><circle r="4" fill="#fff"/></g><g transform="translate(372 334)"><circle r="33" fill="#f08a1d"/><circle r="26" fill="#ffd9a0"/><g stroke="#f08a1d" stroke-width="3"><path d="M0-25V25M-22-12L22 12M-22 12L22-12"/></g><circle r="4" fill="#fff"/></g><g transform="translate(292 290)"><circle r="33" fill="#f08a1d"/><circle r="26" fill="#ffd9a0"/><g stroke="#f08a1d" stroke-width="3"><path d="M0-25V25M-22-12L22 12M-22 12L22-12"/></g><circle r="4" fill="#fff"/></g>
+  <g transform="translate(596 408) rotate(-24)"><path d="M-10-120h20v150h-20z" fill="#b8b2a8"/><path d="M-30-172v46a30 26 0 0 0 60 0v-46" fill="none" stroke="#b8b2a8" stroke-width="11" stroke-linecap="round"/><path d="M0-172v60" stroke="#b8b2a8" stroke-width="11" stroke-linecap="round"/></g>
+  <g transform="translate(92 118) rotate(20)"><path d="M0 0c50-54 100-40 124 0-34 32-84 38-124 0z" fill="#6f9a4a"/><path d="M6 0h100" stroke="#4f7432" stroke-width="4"/></g><circle cx="84" cy="150" r="46" fill="#f08a1d"/><circle cx="70" cy="134" r="9" fill="#ffc37a"/>
+</svg>
+~~~`, sol: R`**نسخة نموذجية واحدة** (وصفة كيكة برتقال). وصفتك هتبقى مختلفة، المهم نفس طريقة التفكير.
+
+~~~live 820 1350 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كيكة البرتقال</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كيكة البرتقال</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main>
-<article>
-  <h1>كيكة البرتقال</h1>
-  <p>التحضير <time datetime="PT15M">ربع ساعة</time>، والتسوية <time datetime="PT40M">٤٠ دقيقة</time>. بتكفّي <data value="8">تمن أفراد</data>.</p>
-
-  <h2>المكونات</h2>
-  <p>٢ كوباية دقيق (حوالي ٢٥٠&nbsp;جم)</p>
-  <p>١ كوباية سكر</p>
-  <p>٣ بيضات</p>
-  <p>نص كوباية عصير برتقال <em>طازة</em>، مش من العلبة</p>
-  <p>١ <abbr title="معلقة كبيرة">م.ك</abbr> (معلقة كبيرة) بيكنج بودر</p>
-
-  <h2>الطريقة</h2>
-  <p>١. سخّن الفرن على ١٨٠ درجة.</p>
-  <p>٢. اضرب البيض والسكر لحد ما يبقوا <dfn>كريمي</dfn>: يعني اللون يفتح والقوام يتقل ويسيب أثر لما ترفع المضرب.</p>
-  <p>٣. زوّد العصير، وبعده الدقيق والبيكنج بودر.</p>
-  <p>٤. صب في قالب قطره ٢٢&nbsp;سم وسوّيه.</p>
-  <p><strong>تحذير: القالب بيطلع سخن جدًا. استخدم ماسكة ومتحطوش على رخام مبلول.</strong></p>
-
-  <hr>
-  <p><small>الوصفة فيها بيض وقمح (جلوتين).</small></p>
-</article>
-</main>
+  <main>
+    <article>
+      <header>
+        <div>
+          <h1>كيكة البرتقال</h1>
+          <p>التحضير <time datetime="PT15M">ربع ساعة</time>، والتسوية <time datetime="PT40M">٤٠ دقيقة</time>. بتكفّي <data value="8">تمن أفراد</data>.</p>
+        </div>
+        <figure>
+          <img src="images/dish.svg" alt="كيكة على طبق أبيض، وشها شرايح برتقال، وناقص منها حتة" width="720" height="520">
+        </figure>
+      </header>
+      <section>
+        <h2>المكونات</h2>
+        <p>٢ كوباية دقيق (حوالي ٢٥٠&nbsp;جم)</p>
+        <p>١ كوباية سكر</p>
+        <p>٣ بيضات</p>
+        <p>نص كوباية عصير برتقال <em>طازة</em>، مش من العلبة</p>
+        <p>١ <abbr title="معلقة كبيرة">م.ك</abbr> (معلقة كبيرة) بيكنج بودر</p>
+      </section>
+      <section>
+        <h2>الطريقة</h2>
+        <p>١. سخّن الفرن على ١٨٠ درجة.</p>
+        <p>٢. اضرب البيض والسكر لحد ما يبقوا <dfn>كريمي</dfn>: يعني اللون يفتح والقوام يتقل ويسيب أثر لما ترفع المضرب.</p>
+        <p>٣. زوّد العصير، وبعده الدقيق والبيكنج بودر.</p>
+        <p>٤. صب في قالب قطره ٢٢&nbsp;سم وسوّيه.</p>
+        <p><strong>تحذير: القالب بيطلع سخن جدًا. استخدم ماسكة ومتحطوش على رخام مبلول.</strong></p>
+      </section>
+      <hr>
+      <p><small>الوصفة فيها بيض وقمح (جلوتين).</small></p>
+    </article>
+  </main>
 </body>
 </html>
 ~~~
+
+**هتشوف إيه:** اسم الأكلة على لونها بعرض نص الشاشة وجنبه الطبق، وتحته المكونات عمود والطريقة عمود. لو الخطوات طويلة المكونات بتفضل قدامك وانت نازل. وجرّب Ctrl+P: ورقة A4 واحدة، من غير صورة ولا لون بيخلّص الحبر.
 
 **ليه اخترت التصميم ده:**
 
@@ -357,11 +1085,19 @@ kbd: 5   code: 8   samp: 1   var: 2   pre: 2   wbr: 8   del: 1   ins: 1   sup: 2
 
 **الغلطة الشائعة:** [[<b>]] على كل كمية «عشان تبان». لو كل سطر فيه حاجة تقيلة، العين مبتلاقيش التحذير.
 
-~~~text الناتج (Chrome 157)
+## خلّيها بتاعتك، بالترتيب
+
+1. اكتب المكونات والخطوات زي ما بتعملها، وجرّب تقراها على حد مطبخهاش قبل كده.
+2. غيّر [[--accent]] للون أكلتك (ملوخية أخضر، شكشوكة أحمر). العنوان عليه بحبر غامق، فخليه فاتح شوية. و [[--accent-dark]] هو لون العناوين والتحذير على أبيض، فخليه غامق.
+3. بدّل الصورة، وراجع الـ [[alt]] والـ [[width]] والـ [[height]].
+4. اطبعها.
+
+~~~text الناتج (Chrome 159)
 time: 2  →  PT15M و PT40M        data.value = 8
 strong: 1   em: 1   dfn: 1 (term)   abbr: 1 (title = معلقة كبيرة)   small: 1   hr: 1
 b: 0   i: 0   u: 0
-عرض 360:  scrollWidth = 360
+الطباعة A4:  صفحة واحدة
+عرض 360:  scrollWidth = 360     الـ validator: مفيش رسايل     axe: 0 violations
 ~~~` },
       ],
       items: [
