@@ -780,20 +780,19 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب:** ٨ حروف، و ٥ اختيارات، والتابات كلها، والمجموع والعدد زي النسخة القديمة بالظبط.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: شات الاستقبال، وخط مبيتقفلش من غير سبب`,
-          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. موظف الاستقبال عايز يرد على المستنيين وهو قدام الطابور. زوّد في شاشة الاستقبال شات للفرع المفتوح: ٦٠٠ رسالة قديمة بتتحمّل أول ما الخط يفتح، والجديدة بتنزل لوحدها بصوت، وخانة رد، وزرار «اكتم» وزرار «ليلي». المطلوب: خط واحد طول ما الفرع هو هو، والكتم والليلي مبيلمسوهوش. تبديل الفرع، أو الرجوع للموقع، يقفله. رسالة جديدة ترسم صف واحد، والحرف في خانة الرد ميرسمش ولا صف. اللي واقف في آخر القايمة بينزل مع الجديد من غير ما يشوف نطة، واللي طالع يقرا بيفضل مكانه ويطلعله زرار «رسايل جديدة». ورد وقع يفضل مكتوب، والخط لو مات زرار «وصّل تاني». والموقع المنشور ملوش سيرفر، فالشات ميظهرش فيه. واكتب اختبارات للشات، والـ ٥٩ القدام يفضلوا خضر. السيرفر والصوت تحت في «ملفات جاهزة». جديد في الاختبارات: [[vi.mock('../format', { spy: true })]] بتسيب الدوال شغالة زي ما هي، وتعدّ نداءاتها. من كل دروس الوحدة.`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. موظف الاستقبال عايز يرد على المستنيين وهو قدام الطابور. زوّد في شاشة الاستقبال شات للفرع المفتوح: ٦٠٠ رسالة قديمة بتتحمّل أول ما الخط يفتح، والجديدة بتنزل لوحدها بصوت، وخانة رد، وزرار «اكتم» وزرار «ليلي». خط واحد طول ما الفرع هو هو، والكتم والليلي مبيلمسوهوش. تبديل الفرع، أو الرجوع للموقع، يقفله. رسالة جديدة ترسم صف واحد، والحرف في خانة الرد ميرسمش ولا صف. اللي واقف في آخر القايمة بينزل مع الجديد من غير ما يشوف نطة، واللي طالع يقرا بيفضل مكانه ويطلعله زرار «رسايل جديدة». والرد ميضيعش من غير كلمة، حتى لو بدّلت الفرع وهو في السكة: يبان في القايمة، أو يتقال «موصلش» وجنبه «ابعت تاني». ولو الخط مات، زرار «وصّل تاني». والموقع المنشور ملوش سيرفر، فالشات ميظهرش فيه. واكتب اختبارات للشات، والـ ٥٩ القدام يفضلوا خضر. السيرفر والصوت، وأدوات الاختبار الجديدة، تحت في «ملفات جاهزة».`,
           ready: R`الشات خط مفتوح زي شاشة الصالة: [[EventSource]] من ناحية الصفحة. أول رسالة اسمها [[history]] وفيها القديم كله، وبعدها كل رسالة جديدة لوحدها، وعميل وهمي بيكتب كل ٦ ثواني:
 
 ~~~js server/chat.js
 // شات الفروع: خط مفتوح لكل شاشة استقبال، وعميل وهمي بيكتب كل 6 ثواني
+import { randomUUID } from 'node:crypto'
+
 const people = ['سلمى', 'كريم', 'هبة', 'طارق', 'منى']
 const texts = ['أنا قدامي 10 دقايق', 'الدور وصل كام؟', 'ينفع أجي بعد العصر؟', 'وصلت، أدخل على طول؟', 'شكرًا']
 const desk = 'الاستقبال'
 
-let lastId = 0
-
 function write(from, text, at = new Date()) {
-  lastId += 1
-  return { id: lastId, from, text, at: at.toISOString() }
+  return { id: randomUUID(), from, text, at: at.toISOString() }
 }
 
 // 600 رسالة قديمة لكل فرع، واحدة كل دقيقة لحد دلوقتي
@@ -832,10 +831,14 @@ export async function handleChat(request, response, url) {
     let text = ''
     request.setEncoding('utf8')
     for await (const part of request) text += part
-    text = text.trim().slice(0, 500)
-    if (text !== '') add(room, write(desk, text))
-    console.log('رسالة', id, text)
-    response.writeHead(text === '' ? 400 : 204).end()
+    if (text.trim() === '') {
+      response.writeHead(400).end()
+      return
+    }
+    const message = write(desk, text.trim().slice(0, 500))
+    add(room, message)
+    console.log('رسالة', id, message.text)
+    response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(message))
     return
   }
 
@@ -906,16 +909,27 @@ npm run dev
 | الطلب | الرد |
 |---|---|
 | [[GET /api/chat?branch=ward]] | خط مفتوح: [[history]] مرة، وبعدها [[message]] لكل رسالة |
-| [[POST /api/chat?branch=ward]]، والكلام في الـ body | [[204]]، والرسالة بترجع على الخط لكل الشاشات |
+| [[POST /api/chat?branch=ward]]، والكلام في الـ body، لحد ٥٠٠ حرف | الرسالة زي ما اتسجلت. ونفسها بتتبعت على الخط لكل الشاشات |
 
 والرسالة شكلها كده، واسم الاستقبال في [[from]] هو «الاستقبال»:
 
 ~~~json
-{ "id": 1801, "from": "كريم", "text": "الدور وصل كام؟", "at": "2026-12-25T15:00:00.000Z" }
-~~~`,
-          done: R`دوس «اكتم» و«ليلي» كام مرة: نافذة السيرفر ساكتة، والرسالة الجاية من غير صوت. بدّل الفرع: «خط اتقفل nakheel»، وبعدها «خط اتفتح ward». ارجع للموقع: «خط اتقفل ward». اطلع لفوق في القايمة واستنى رسالة: مكانك زي ما هو، والزرار ظهر. اقفل السيرفر: خلال ١٥ ثانية «الخط اتقطع»، والرسايل لسه قدامك. ابعت رد: رسالة خطأ، وكلامك لسه مكتوب. شغّله ودوس «وصّل تاني»، وابعت: وصل. و [[npm run check]] أخضر: الـ ٥٩ القدام واختباراتك (في الحل ١٣، فالمجموع ٧٢).`,
-          ext: R`عدد الرسايل على الزرار: «٣ رسايل جديدة ↓». أو الكتم يفضل بعد ما تقفل الصفحة وتفتحها. أو ابعت الرد على الشاشة على طول وعليه «بيتبعت»، ولما السيرفر يرجّعه متعرضوش مرتين.`,
-          sol: R`**الشكل النهائي.** دوس «شاشة الاستقبال»، وانزل للشات. الصندوق مفيهوش سيرفر، فـ [[chat.ts]] هنا بديل من timer، ورد فيه كلمة «النت» بس بيقع:
+{
+  "id": "0b8e6a52-6c1f-4f0e-9d53-2f1f6f0c7a11",
+  "from": "كريم",
+  "text": "الدور وصل كام؟",
+  "at": "2026-12-25T15:00:00.000Z"
+}
+~~~
+
+وفي الاختبارات هتحتاج:
+
+- [[vi.mock('../format', { spy: true })]] بتسيب دوال الملف شغالة زي ما هي، وتعدّ نداءاتها. و [[vi.mocked(timeText)]] هي نفس الدالة، بس TypeScript يعرف إن لها [[mock]].
+- [[vi.stubGlobal('EventSource', FakeSource)]] بتحط بديل مكان حاجة من المتصفح، و [[vi.unstubAllGlobals()]] بترجّعها.
+- [[mock.results]] فيها اللي كل نداء رجّعه.`,
+          done: R`دوس «اكتم» و«ليلي» كام مرة: نافذة السيرفر ساكتة، والرسالة الجاية من غير صوت. بدّل الفرع: «خط اتقفل nakheel»، وبعدها «خط اتفتح ward». ارجع للموقع: «خط اتقفل ward». اطلع لفوق في القايمة واستنى رسالة: مكانك زي ما هو، والزرار ظهر. اقفل السيرفر: خلال ١٥ ثانية «الخط اتقطع»، والرسايل لسه قدامك. ابعت رد وبدّل الفرع على طول: «موصلش»، ومعاها اسم الفرع اللي كتبت له. شغّل السيرفر، وارجع للفرع، ودوس «ابعت تاني»: الرد في القايمة. و [[npm run check]] أخضر: الـ ٥٩ القدام واختباراتك (في الحل ١٩، فالمجموع ٧٨).`,
+          ext: R`عدد الرسايل على الزرار: «٣ رسايل جديدة ↓». أو زرار «سيبه» جنب «ابعت تاني». أو الأصعب: الـ ٨ ثواني خلصت والرد كان وصل فعلًا، فـ «ابعت تاني» بيكتبه مرتين. خلّي الصفحة تبعت رقم مع الرد، والسيرفر يرفض الرقم اللي شافه.`,
+          sol: R`**الشكل النهائي.** دوس «شاشة الاستقبال»، وانزل للشات. الصندوق مفيهوش سيرفر، فـ [[chat.ts]] هنا بديل من timer. اكتب رد «النت» وبدّل الفرع بسرعة: أول مرة بيقع بعد ثانيتين:
 
 ~~~reactview 900 App.tsx
 import { useState } from 'react'
@@ -1089,24 +1103,27 @@ body { margin: 0; background: #fff; }
 .slot span { color: var(--soft); }
 .slot .button { margin-inline-start: auto; }
 
-.chat { --button: #fff; margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
-.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; }
+.chat { --button: #fff; --hover: #fdf3da; --focus: var(--clay); margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; --hover: #31565f; --focus: var(--sun); }
 .chat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chat h2 { font-size: 19px; margin-inline-end: auto; }
 .chat .button { background: var(--button); }
+.chat .button:hover { background: var(--hover); }
 .chat .button.strong { background: var(--sun); color: #17323a; }
 .chat .button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: #17323a; }
 .chat.dark .error { color: #ffb4a9; }
 .chat .filters p { margin-inline: 0; }
 .messages { height: 320px; overflow-y: auto; border-block: 1px solid var(--line); }
-.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page .chat button:focus-visible, .page .chat input:focus-visible { outline-color: var(--focus); }
 .messages ol { list-style: none; display: grid; gap: 8px; padding-block: 12px; }
 .messages li { justify-self: start; max-width: 80%; border: 1px solid var(--line); border-radius: 12px; padding: 6px 14px; }
 .messages li.mine { justify-self: end; background: var(--button); }
 .messages time { color: var(--soft); font-size: 14px; }
 .chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
 .chat-form input { flex: 1; min-width: 160px; font: inherit; color: var(--ink); background: var(--button); border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
-.chat-form .error { flex-basis: 100%; }
+.chat-form input::placeholder { color: var(--soft); opacity: 1; }
+.reply { overflow-wrap: anywhere; }
 //// beep.ts
 let audio: AudioContext | undefined
 
@@ -1152,8 +1169,10 @@ export function focusField(form: HTMLFormElement, name: string) {
 }
 //// chat.ts helper
 // بديل chat.ts جوه الصفحة دي بس: مفيش سيرفر، فالرسايل من timer
-export type Message = { id: number; from: string; text: string; at: string }
+export type Message = { id: string; from: string; text: string; at: string }
 export type Line = 'connecting' | 'open' | 'lost'
+
+export type Reply = { id: number; branchId: string; branchName: string; text: string; hasFailed: boolean }
 
 export const desk = 'الاستقبال'
 
@@ -1168,11 +1187,12 @@ const texts = ['أنا قدامي 10 دقايق', 'الدور وصل كام؟', 
 const rooms: Record<string, Message[]> = {}
 let lastId = 0
 let turn = 0
+let hasCut = false
 let tell: ((message: Message) => void) | null = null
 
 function write(from: string, text: string, minutesAgo = 0): Message {
   lastId += 1
-  return { id: lastId, from, text, at: new Date(Date.now() - minutesAgo * 60_000).toISOString() }
+  return { id: String(lastId), from, text, at: new Date(Date.now() - minutesAgo * 60_000).toISOString() }
 }
 
 function add(branchId: string, message: Message) {
@@ -1203,10 +1223,19 @@ export function openChat(branchId: string, { onHistory, onMessage, onLine }: Han
   }
 }
 
+export function addMessage(messages: Message[] | null, message: Message) {
+  if (messages?.some((m) => m.id === message.id)) return messages
+  return [...(messages ?? []), message]
+}
+
 export async function sendMessage(branchId: string, text: string) {
-  await new Promise((resolve) => setTimeout(resolve, 300))
-  if (text === 'النت') throw new Error('السيرفر رد بـ 502')
-  add(branchId, write(desk, text))
+  const hasFailed = text === 'النت' && !hasCut
+  if (hasFailed) hasCut = true
+  await new Promise((resolve) => setTimeout(resolve, hasFailed ? 2000 : 300))
+  if (hasFailed) throw new Error('السيرفر رد بـ 502')
+  const message = write(desk, text)
+  add(branchId, message)
+  return message
 }
 //// components/BookingForm.tsx
 import { useState, type SubmitEvent } from 'react'
@@ -1699,9 +1728,9 @@ export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: 
   )
 }
 //// components/Chat.tsx
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { beep } from '../beep'
-import type { openChat, sendMessage } from '../chat'
+import { sendMessage, type openChat, type Reply } from '../chat'
 import ChatRoom from './ChatRoom'
 
 type ChatProps = {
@@ -1713,9 +1742,28 @@ type ChatProps = {
   play?: typeof beep
 }
 
-export default function Chat({ branchId, branchName, isShown, connect, send, play }: ChatProps) {
+export default function Chat({ branchId, branchName, isShown, connect, send = sendMessage, play }: ChatProps) {
   const [isMuted, setIsMuted] = useState(false)
   const [isDark, setIsDark] = useState(false)
+  const [replies, setReplies] = useState<Reply[]>([]) // في السكة أو وقعت، لكل الفروع
+  const lastIdRef = useRef(0)
+
+  async function deliver(reply: Reply) {
+    setReplies((all) => [...all.filter((r) => r.id !== reply.id), reply])
+    try {
+      const message = await send(reply.branchId, reply.text)
+      setReplies((all) => all.filter((r) => r.id !== reply.id))
+      return message
+    } catch {
+      setReplies((all) => all.map((r) => (r.id === reply.id ? { ...r, hasFailed: true } : r)))
+      return null
+    }
+  }
+
+  function handleSend(text: string) {
+    lastIdRef.current += 1
+    return deliver({ id: lastIdRef.current, branchId, branchName, text, hasFailed: false })
+  }
 
   return (
     <section className={isDark ? 'chat dark' : 'chat'} aria-label={'شات ' + branchName}>
@@ -1729,30 +1777,31 @@ export default function Chat({ branchId, branchName, isShown, connect, send, pla
         </button>
       </div>
       {isShown && (
-        <ChatRoom key={branchId} branchId={branchId} isMuted={isMuted} connect={connect} send={send} play={play} />
+        <ChatRoom
+          key={branchId}
+          branchId={branchId}
+          isMuted={isMuted}
+          replies={replies}
+          onSend={handleSend}
+          onResend={(reply) => deliver({ ...reply, hasFailed: false })}
+          connect={connect}
+          play={play}
+        />
       )}
     </section>
   )
 }
 //// components/ChatForm.tsx
 import { useState, type SubmitEvent } from 'react'
-import type { Status } from '../booking'
 
-export default function ChatForm({ onSend }: { onSend: (text: string) => Promise<void> }) {
+export default function ChatForm({ onSend }: { onSend: (text: string) => void }) {
   const [text, setText] = useState('')
-  const [status, setStatus] = useState<Status>('typing')
 
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (text.trim() === '' || status === 'sending') return
-    setStatus('sending')
-    try {
-      await onSend(text.trim())
-      setText('')
-      setStatus('typing')
-    } catch {
-      setStatus('failed')
-    }
+    if (text.trim() === '') return
+    onSend(text.trim())
+    setText('')
   }
 
   return (
@@ -1760,38 +1809,35 @@ export default function ChatForm({ onSend }: { onSend: (text: string) => Promise
       <input
         aria-label="رسالة"
         placeholder="اكتب رد"
+        maxLength={500}
         value={text}
-        readOnly={status === 'sending'}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="button strong">{status === 'sending' ? 'بنبعت…' : 'ابعت'}</button>
-      {status === 'failed' && (
-        <p className="error" role="alert">
-          الرسالة موصلتش. ابعتها تاني.
-        </p>
-      )}
+      <button className="button strong">ابعت</button>
     </form>
   )
 }
 //// components/ChatRoom.tsx
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { beep } from '../beep'
-import { desk, openChat, sendMessage, type Line, type Message } from '../chat'
+import { addMessage, desk, openChat, type Line, type Message, type Reply } from '../chat'
 import ChatForm from './ChatForm'
 import MessageRow from './MessageRow'
 
 type ChatRoomProps = {
   branchId: string
   isMuted: boolean
+  replies: Reply[]
+  onSend: (text: string) => Promise<Message | null>
+  onResend: (reply: Reply) => Promise<Message | null>
   connect?: typeof openChat
-  send?: typeof sendMessage
   play?: typeof beep
 }
 
 const lineText: Record<Line, string> = { connecting: 'بيوصّل…', open: 'متصل', lost: 'الخط اتقطع' }
 
 export default function ChatRoom(props: ChatRoomProps) {
-  const { branchId, isMuted, connect = openChat, send = sendMessage, play = beep } = props
+  const { branchId, isMuted, replies, onSend, onResend, connect = openChat, play = beep } = props
   const [messages, setMessages] = useState<Message[] | null>(null) // null: القديم لسه موصلش
   const [line, setLine] = useState<Line>('connecting')
   const [attempt, setAttempt] = useState(1)
@@ -1801,16 +1847,21 @@ export default function ChatRoom(props: ChatRoomProps) {
   const isAtEndRef = useRef(true)
 
   const onArrive = useEffectEvent((message: Message) => {
-    if (message.from === desk) return
-    if (!isMuted) play()
+    if (message.from !== desk && !isMuted) play()
     if (!isAtEndRef.current) setHasUnseen(true)
+  })
+
+  const onHistory = useEffectEvent((all: Message[]) => {
+    const hasMissed = messages !== null && all.length > messages.length // كلام وصل والخط مقطوع
+    if (hasMissed && !isAtEndRef.current) setHasUnseen(true)
+    setMessages(all)
   })
 
   useEffect(() => {
     return connect(branchId, {
-      onHistory: setMessages,
+      onHistory: (all) => onHistory(all),
       onMessage: (message) => {
-        setMessages((old) => [...(old ?? []), message])
+        setMessages((old) => addMessage(old, message))
         onArrive(message)
       },
       onLine: setLine,
@@ -1848,8 +1899,15 @@ export default function ChatRoom(props: ChatRoomProps) {
   }
 
   async function handleSend(text: string) {
-    await send(branchId, text)
     goToEnd()
+    const message = await onSend(text)
+    if (message) setMessages((old) => addMessage(old, message)) // الخط ممكن يكون ميت
+  }
+
+  async function handleResend(reply: Reply) {
+    handleShowNew()
+    const message = await onResend(reply)
+    if (message && reply.branchId === branchId) setMessages((old) => addMessage(old, message))
   }
 
   return (
@@ -1878,6 +1936,23 @@ export default function ChatRoom(props: ChatRoomProps) {
           رسايل جديدة ↓
         </button>
       )}
+      {replies.map((r) => (
+        <p key={r.id} className="reply">
+          ردّك على {r.branchName}: «{r.text}»{' '}
+          {r.hasFailed ? (
+            <>
+              <b className="error" role="alert">
+                موصلش.
+              </b>{' '}
+              <button className="button" onClick={() => handleResend(r)}>
+                ابعت تاني
+              </button>
+            </>
+          ) : (
+            'بيتبعت…'
+          )}
+        </p>
+      ))}
       <ChatForm onSend={handleSend} />
     </>
   )
@@ -2112,7 +2187,7 @@ function MessageRow({ message }: { message: Message }) {
   return (
     <li className={from === desk ? 'mine' : undefined}>
       <b>{from}</b> <time dateTime={at}>{timeText(new Date(at))}</time>
-      <p>{text}</p>
+      <p dir="auto">{text}</p>
     </li>
   )
 }
@@ -2743,8 +2818,10 @@ export function loadSlots(search: string, signal: AbortSignal) {
 ## ١. الخط لوحده، من غير React
 
 ~~~ts src/chat.ts
-export type Message = { id: number; from: string; text: string; at: string }
+export type Message = { id: string; from: string; text: string; at: string }
 export type Line = 'connecting' | 'open' | 'lost'
+
+export type Reply = { id: number; branchId: string; branchName: string; text: string; hasFailed: boolean }
 
 export const desk = 'الاستقبال'
 
@@ -2787,6 +2864,12 @@ export function openChat(branchId: string, { onHistory, onMessage, onLine }: Han
   }
 }
 
+// نفس الرسالة بتيجي مرتين لو ردّنا: من الخط، ومن جواب السيرفر
+export function addMessage(messages: Message[] | null, message: Message) {
+  if (messages?.some((m) => m.id === message.id)) return messages
+  return [...(messages ?? []), message]
+}
+
 export async function sendMessage(branchId: string, text: string) {
   const response = await fetch('/api/chat?branch=' + encodeURIComponent(branchId), {
     method: 'POST',
@@ -2794,6 +2877,8 @@ export async function sendMessage(branchId: string, text: string) {
     signal: AbortSignal.timeout(8000),
   })
   if (!response.ok) throw new Error('السيرفر رد بـ ' + response.status)
+  const message: Message = await response.json()
+  return message
 }
 ~~~
 
@@ -2802,9 +2887,9 @@ export async function sendMessage(branchId: string, text: string) {
 ## ٢. الإعدادات فوق، والأوضة تحت
 
 ~~~tsx src/components/Chat.tsx
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { beep } from '../beep'
-import type { openChat, sendMessage } from '../chat'
+import { sendMessage, type openChat, type Reply } from '../chat'
 import ChatRoom from './ChatRoom'
 
 type ChatProps = {
@@ -2816,9 +2901,28 @@ type ChatProps = {
   play?: typeof beep
 }
 
-export default function Chat({ branchId, branchName, isShown, connect, send, play }: ChatProps) {
+export default function Chat({ branchId, branchName, isShown, connect, send = sendMessage, play }: ChatProps) {
   const [isMuted, setIsMuted] = useState(false)
   const [isDark, setIsDark] = useState(false)
+  const [replies, setReplies] = useState<Reply[]>([]) // في السكة أو وقعت، لكل الفروع
+  const lastIdRef = useRef(0)
+
+  async function deliver(reply: Reply) {
+    setReplies((all) => [...all.filter((r) => r.id !== reply.id), reply])
+    try {
+      const message = await send(reply.branchId, reply.text)
+      setReplies((all) => all.filter((r) => r.id !== reply.id))
+      return message
+    } catch {
+      setReplies((all) => all.map((r) => (r.id === reply.id ? { ...r, hasFailed: true } : r)))
+      return null
+    }
+  }
+
+  function handleSend(text: string) {
+    lastIdRef.current += 1
+    return deliver({ id: lastIdRef.current, branchId, branchName, text, hasFailed: false })
+  }
 
   return (
     <section className={isDark ? 'chat dark' : 'chat'} aria-label={'شات ' + branchName}>
@@ -2832,7 +2936,16 @@ export default function Chat({ branchId, branchName, isShown, connect, send, pla
         </button>
       </div>
       {isShown && (
-        <ChatRoom key={branchId} branchId={branchId} isMuted={isMuted} connect={connect} send={send} play={play} />
+        <ChatRoom
+          key={branchId}
+          branchId={branchId}
+          isMuted={isMuted}
+          replies={replies}
+          onSend={handleSend}
+          onResend={(reply) => deliver({ ...reply, hasFailed: false })}
+          connect={connect}
+          play={play}
+        />
       )}
     </section>
   )
@@ -2841,32 +2954,37 @@ export default function Chat({ branchId, branchName, isShown, connect, send, pla
 
 | السؤال | القرار |
 |---|---|
-| الفرع اتغير: مين يفضى؟ | الرسايل والمسودة ومكان الـ scroll. [[key={branchId}]] على [[ChatRoom]]، من غير effect بيصفّر («You Might Not Need an Effect»، قسم ٤) |
+| الفرع اتغير: مين يفضى؟ | الرسايل، والكلام اللي لسه متبعتش، ومكان الـ scroll. [[key={branchId}]] على [[ChatRoom]]، من غير effect بيصفّر («You Might Not Need an Effect»، قسم ٤) |
 | ومين يفضل؟ | «اكتم» و«ليلي». الـ state بتاعتهم في [[Chat]]، برّه الـ [[key]] |
+| ورد في السكة؟ | يفضل: [[replies]] في [[Chat]]. لو كانت جوه [[ChatRoom]]، والفرع اتبدّل والرد وقع، محدش كان هيعرف |
 | الموظف رجع للموقع؟ | [[isShown]]: الأوضة بتتشال، والـ cleanup يقفل الخط. شاشة الاستقبال مستخبية بـ [[hidden]]، والمستخبي effects بتاعته شغالة، فزائر الموقع كان هيفتح خط شات |
 | الليلي؟ | class على [[<section>]]. مش جوه effect أصلًا، ولا يعرف إن فيه خط |
+
+[[deliver]] بتاخد الرد كله، والفرع مكتوب جواه من ساعة الدوسة. فـ «ابعت تاني» بيروح لصاحبه، حتى لو إنت واقف في فرع تاني («stale closure»، قسم ٥). وبتشتغل للأول وللتاني: بتشيل الرد لو موجود، وتحطه «بيتبعت».
 
 ## ٣. الـ effect: إيه يعيده، وإيه يتقرا بس
 
 ~~~tsx src/components/ChatRoom.tsx
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { beep } from '../beep'
-import { desk, openChat, sendMessage, type Line, type Message } from '../chat'
+import { addMessage, desk, openChat, type Line, type Message, type Reply } from '../chat'
 import ChatForm from './ChatForm'
 import MessageRow from './MessageRow'
 
 type ChatRoomProps = {
   branchId: string
   isMuted: boolean
+  replies: Reply[]
+  onSend: (text: string) => Promise<Message | null>
+  onResend: (reply: Reply) => Promise<Message | null>
   connect?: typeof openChat
-  send?: typeof sendMessage
   play?: typeof beep
 }
 
 const lineText: Record<Line, string> = { connecting: 'بيوصّل…', open: 'متصل', lost: 'الخط اتقطع' }
 
 export default function ChatRoom(props: ChatRoomProps) {
-  const { branchId, isMuted, connect = openChat, send = sendMessage, play = beep } = props
+  const { branchId, isMuted, replies, onSend, onResend, connect = openChat, play = beep } = props
   const [messages, setMessages] = useState<Message[] | null>(null) // null: القديم لسه موصلش
   const [line, setLine] = useState<Line>('connecting')
   const [attempt, setAttempt] = useState(1)
@@ -2876,16 +2994,21 @@ export default function ChatRoom(props: ChatRoomProps) {
   const isAtEndRef = useRef(true)
 
   const onArrive = useEffectEvent((message: Message) => {
-    if (message.from === desk) return
-    if (!isMuted) play()
+    if (message.from !== desk && !isMuted) play()
     if (!isAtEndRef.current) setHasUnseen(true)
+  })
+
+  const onHistory = useEffectEvent((all: Message[]) => {
+    const hasMissed = messages !== null && all.length > messages.length // كلام وصل والخط مقطوع
+    if (hasMissed && !isAtEndRef.current) setHasUnseen(true)
+    setMessages(all)
   })
 
   useEffect(() => {
     return connect(branchId, {
-      onHistory: setMessages,
+      onHistory: (all) => onHistory(all),
       onMessage: (message) => {
-        setMessages((old) => [...(old ?? []), message])
+        setMessages((old) => addMessage(old, message))
         onArrive(message)
       },
       onLine: setLine,
@@ -2923,8 +3046,15 @@ export default function ChatRoom(props: ChatRoomProps) {
   }
 
   async function handleSend(text: string) {
-    await send(branchId, text)
     goToEnd()
+    const message = await onSend(text)
+    if (message) setMessages((old) => addMessage(old, message)) // الخط ممكن يكون ميت
+  }
+
+  async function handleResend(reply: Reply) {
+    handleShowNew()
+    const message = await onResend(reply)
+    if (message && reply.branchId === branchId) setMessages((old) => addMessage(old, message))
   }
 
   return (
@@ -2953,6 +3083,23 @@ export default function ChatRoom(props: ChatRoomProps) {
           رسايل جديدة ↓
         </button>
       )}
+      {replies.map((r) => (
+        <p key={r.id} className="reply">
+          ردّك على {r.branchName}: «{r.text}»{' '}
+          {r.hasFailed ? (
+            <>
+              <b className="error" role="alert">
+                موصلش.
+              </b>{' '}
+              <button className="button" onClick={() => handleResend(r)}>
+                ابعت تاني
+              </button>
+            </>
+          ) : (
+            'بيتبعت…'
+          )}
+        </p>
+      ))}
       <ChatForm onSend={handleSend} />
     </>
   )
@@ -2965,31 +3112,34 @@ export default function ChatRoom(props: ChatRoomProps) {
 |---|---|---|
 | [[branchId]] | أيوه | الـ array |
 | [[attempt]] | أيوه، ده معنى «وصّل تاني» | الـ array |
-| [[messages]] | لأ. بنحسب بيها القايمة الجديدة | updater |
+| [[messages]] | لأ. بنزوّد عليها | updater |
+| [[messages]] تاني، لما الخط يرجع | لأ. بنقارن بيها: فاتنا كلام؟ | [[onHistory]]: [[useEffectEvent]] |
 | [[isMuted]] | لأ. بتتقرا ساعة الرسالة | [[onArrive]]: [[useEffectEvent]] |
 | [[play]] | لأ. بتتنادى ساعة الرسالة | [[onArrive]] |
 | [[connect]] | مبتتغيرش: دالة برّه الـ component | الـ array، والـ lint عايزها |
 
-**والـ scroll في [[useLayoutEffect]].** الرسالة بتتزاد في آخر القايمة، فلازم ننزل قبل ما الشاشة تترسم. بدّلناها بـ [[useEffect]] في نسخة الـ build: مع معالج مبطّأ ٤ مرات، ١٢ رسالة من ١٢ كان ليها فريم والقايمة لسه مش في آخرها. ومع [[useLayoutEffect]]: ولا واحدة.
+**والـ scroll في [[useLayoutEffect]].** الرسالة بتتزاد في آخر القايمة، فلازم ننزل قبل ما الشاشة تترسم. بدّلناها بـ [[useEffect]] في نسخة الـ build: مع معالج مبطّأ ٤ مرات، ١١ رسالة من ١٢ كان ليها فريم والقايمة لسه مش في آخرها. ومع [[useLayoutEffect]]: ولا واحدة.
 
 [[isAtEndRef]] ref مش state: محدش بيعرضها، وبتتغير مع كل بكسل scroll. اللي بيتعرض [[hasUnseen]]، ودي state.
 
-**ليه الإرسال مش effect؟** سببه دوسة. [[handleSend]] بتبعت وبس، والرسالة بترجع على الخط زي أي رسالة، فمفيش نسختين منها.
+و [[role="log"]] زي [[role="status"]]، بس لحاجة بتزيد من آخرها: قارئ الشاشة يقول الرسالة الجديدة، مش القايمة كلها. و [[tabIndex={0}]] عشان اللي من غير ماوس يقف على القايمة، ويطلع بالأسهم.
+
+**ليه الإرسال مش effect؟** سببه دوسة. والرد بيرجع من سكتين: الخط، وجواب السيرفر. الخط لوحده مش كفاية: لو مات، السيرفر هيسجّل الرد وإنت مش هتشوفه، وهتكتبه تاني. فبنزوّده من أول واحد يوصل، و [[addMessage]] بتعرف التاني من الـ [[id]] وتسيبه.
 
 ## ٤. الرسم: قيس الأول
 
-نفس الشات في ٤ أشكال، وكل سطر بيزوّد حاجة على اللي فوقه. القياس في نسخة build فتحنا فيها الشات بإيدنا:
+نفس الشات في ٤ أشكال، وكل سطر بيزوّد حاجة على اللي فوقه. أبسط شكل: الكلام اللي بيتكتب state في [[ChatRoom]]، والصف component عادي. الأرقام من [[<Profiler>]] في نسخة build، زي «تقرير بـ ١٥٠٠ صف»: وقت React وهو بيرسم، من غير شغل المتصفح بعده. (الشات مش في الـ build أصلًا، فعشان تقيس خلّي [[hasSlotsServer]] بـ [[true]]، ورجّعها بعدها.)
 
-| | أول رسمة | رسالة جديدة | حرف في خانة الرد |
-|---|---|---|---|
-| أبسط شكل: الكلام state في [[ChatRoom]]، والصف component عادي | ١٧٩ms | ١١٦ms | ١١٤ms |
-| ساعة واحدة لكل الصفوف | ٢٣ms | ٤ms | ٣ms |
-| الكلام نزل جوه الفورم | زيها | ٤ms | ٠ |
-| [[memo]] على الصف | زيها | أقل من ١ms | ٠ |
+| | رسالة جديدة | حرف |
+|---|---|---|
+| أبسط شكل | ٩٥ms | ٨٩ms |
+| + ساعة واحدة | ٧ms | ٦ms |
+| + الكلام في الفورم | ٦ms | ٠ |
+| + [[memo]] | أقل من ١ms | ٠ |
 
-والمعالج مبطّأ ٤ مرات، الرسالة الجديدة: ٧٥٣ms، وبعدها ٢٥ms، وفي الآخر ٣ms.
+وأول رسمة، والـ ٦٠٠ رسالة داخلين مرة واحدة: ١٤١ms في أبسط شكل، وحوالي ٣٥ms بعد الساعة الواحدة. ومع المعالج مبطّأ ٤ مرات، الرسالة الجديدة ٩٠٢ms في أبسط شكل، وبعد الساعة ٣٤ms، وفي الآخر ٤ms. جهازك هيديك أرقام تانية. بص على الفرق بين السطور.
 
-**أول مشكلة مش في React.** ٦٠٠ صف مش كتير، والرقم كبير. الصف مفيهوش حاجة تقيلة غير الساعة: [[toLocaleTimeString]] بتجهّز قواعد اللغة من الأول مع كل نداء. واحد [[Intl.DateTimeFormat]] برّه الدالة بيتجهّز مرة، والـ ١١٦ بقت ٤:
+**أول مشكلة مش في React.** ٦٠٠ صف مش كتير، والرقم كبير. الصف مفيهوش حاجة تقيلة غير الساعة: [[toLocaleTimeString]] بتجهّز قواعد اللغة من الأول مع كل نداء. واحد [[Intl.DateTimeFormat]] برّه الدالة بيتجهّز مرة، والـ ٩٥ بقت ٧:
 
 ~~~ts src/format.ts (مكان timeText)
 // واحد لكل النداءات: عمله هو الغالي، مش استخدامه
@@ -3000,29 +3150,21 @@ export function timeText(date: Date) {
 }
 ~~~
 
-لو كنا بدأنا بـ [[memo]]، كانت هتخبّي المشكلة: جربناها، والرسالة الجديدة بقت ١ms، وأول رسمة فضلت ١٣١ms.
+لو كنا بدأنا بـ [[memo]]، كانت هتخبّي المشكلة: جربناها، والرسالة الجديدة بقت ١ms، وأول رسمة فضلت ١٤٩ms.
 
 **التانية: الـ state تنزل.** الكلام اللي بيتكتب محدش محتاجه غير الفورم، فمكانه جواه:
 
 ~~~tsx src/components/ChatForm.tsx
 import { useState, type SubmitEvent } from 'react'
-import type { Status } from '../booking'
 
-export default function ChatForm({ onSend }: { onSend: (text: string) => Promise<void> }) {
+export default function ChatForm({ onSend }: { onSend: (text: string) => void }) {
   const [text, setText] = useState('')
-  const [status, setStatus] = useState<Status>('typing')
 
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (text.trim() === '' || status === 'sending') return
-    setStatus('sending')
-    try {
-      await onSend(text.trim())
-      setText('')
-      setStatus('typing')
-    } catch {
-      setStatus('failed')
-    }
+    if (text.trim() === '') return
+    onSend(text.trim())
+    setText('')
   }
 
   return (
@@ -3030,22 +3172,17 @@ export default function ChatForm({ onSend }: { onSend: (text: string) => Promise
       <input
         aria-label="رسالة"
         placeholder="اكتب رد"
+        maxLength={500}
         value={text}
-        readOnly={status === 'sending'}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="button strong">{status === 'sending' ? 'بنبعت…' : 'ابعت'}</button>
-      {status === 'failed' && (
-        <p className="error" role="alert">
-          الرسالة موصلتش. ابعتها تاني.
-        </p>
-      )}
+      <button className="button strong">ابعت</button>
     </form>
   )
 }
 ~~~
 
-الحرف بقى بيرسم الفورم بس، من غير أي memo. و [[readOnly]] مش [[disabled]]: المؤشر بيفضل في الخانة لحد ما الرد يتبعت.
+الحرف بقى بيرسم الفورم بس، من غير أي memo. والخانة بتفضى مع الدوسة على طول، لأن الرد بقى عند [[Chat]]: تقدر تكتب اللي بعده من غير ما تستنى.
 
 **والتالتة: [[memo]] للي فاضل.** رسالة جديدة أو «اكتم» لسه بيرسموا كل الصفوف. على جهازنا مش محسوسة. مبطّأ ٤ مرات بتبان، وكل ٦ ثواني:
 
@@ -3059,13 +3196,15 @@ function MessageRow({ message }: { message: Message }) {
   return (
     <li className={from === desk ? 'mine' : undefined}>
       <b>{from}</b> <time dateTime={at}>{timeText(new Date(at))}</time>
-      <p>{text}</p>
+      <p dir="auto">{text}</p>
     </li>
   )
 }
 
 export default memo(MessageRow)
 ~~~
+
+[[dir="auto"]] بتاخد اتجاه كل رسالة من أول حرف فيها. من غيرها، رسالة كلها إنجليزي نقطتها بتروح في أولها.
 
 الصف بياخد [[message]] وبس، والـ object القديم هو هو في القايمة الجديدة ([[[...old, message]]])، فمفيش ولا [[useMemo]] ولا [[useCallback]] في المشروع كله. لو بعتّ للصف دالة أو [[isNew={…}]] بيتغير، احسبها من الأول.
 
@@ -3130,27 +3269,30 @@ export default function App() {
 الشات على نفس سيرفر المواعيد، فبيستخدم نفس الشرط [[hasSlotsServer]].
 
 ~~~css src/App.css (في الآخر)
-.chat { --button: #fff; margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
-.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; }
+.chat { --button: #fff; --hover: #fdf3da; --focus: var(--clay); margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; --hover: #31565f; --focus: var(--sun); }
 .chat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chat h2 { font-size: 19px; margin-inline-end: auto; }
 .chat .button { background: var(--button); }
+.chat .button:hover { background: var(--hover); }
 .chat .button.strong { background: var(--sun); color: #17323a; }
 .chat .button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: #17323a; }
 .chat.dark .error { color: #ffb4a9; }
 .chat .filters p { margin-inline: 0; }
 .messages { height: 320px; overflow-y: auto; border-block: 1px solid var(--line); }
-.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page .chat button:focus-visible, .page .chat input:focus-visible { outline-color: var(--focus); }
 .messages ol { list-style: none; display: grid; gap: 8px; padding-block: 12px; }
 .messages li { justify-self: start; max-width: 80%; border: 1px solid var(--line); border-radius: 12px; padding: 6px 14px; }
 .messages li.mine { justify-self: end; background: var(--button); }
 .messages time { color: var(--soft); font-size: 14px; }
 .chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
 .chat-form input { flex: 1; min-width: 160px; font: inherit; color: var(--ink); background: var(--button); border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
-.chat-form .error { flex-basis: 100%; }
+.chat-form input::placeholder { color: var(--soft); opacity: 1; }
+.reply { overflow-wrap: anywhere; }
 ~~~
 
-الليلي بيغيّر المتغيرات ([[--ink]] و [[--paper]])، فالصفوف والخانة بياخدوا الألوان الجديدة من غير سطر لكل واحد.
+الليلي بيغيّر المتغيرات ([[--ink]] و [[--paper]])، فالصفوف والخانة بياخدوا الألوان الجديدة من غير سطر لكل واحد. تلات ألوان جايين من برّه المتغيرات دي، فكتبناهم هنا: كلام الخانة الفاضية (لونه من المتصفح، ومكانش بيتقري على الغامق)، وإطار الـ focus والـ hover (من CSS الوحدات اللي فاتت).
 
 ## ٦. الاختبارات
 
@@ -3164,13 +3306,20 @@ import Chat from './Chat'
 vi.mock('../format', { spy: true }) // timeText الحقيقية، وبنعدّ نداءاتها: نداء لكل صف بيترسم
 beforeEach(() => void vi.mocked(timeText).mockClear())
 
-const say = (id: number, from = 'سلمى'): Message => ({ id, from, text: 'كلام ' + id, at: '2026-12-25T15:00:00Z' })
+const say = (id: number, from = 'سلمى'): Message => ({
+  id: 'm' + id,
+  from,
+  text: 'كلام ' + id,
+  at: '2026-12-25T15:00:00Z',
+})
 const box = () => screen.getByRole('log', { name: 'الرسايل' })
 const input = () => screen.getByRole('textbox', { name: 'رسالة' })
+const type = (text: string) => fireEvent.change(input(), { target: { value: text } })
+const submit = () => fireEvent.submit(input())
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const rowsDrawn = () => vi.mocked(timeText).mock.calls.length
 
-function renderChat({ send = vi.fn<typeof sendMessage>().mockResolvedValue() } = {}) {
+function renderChat({ send = vi.fn<typeof sendMessage>().mockResolvedValue(say(9, desk)) } = {}) {
   const close = vi.fn()
   const connect = vi.fn<typeof openChat>(() => close)
   const play = vi.fn()
@@ -3191,7 +3340,7 @@ function renderChat({ send = vi.fn<typeof sendMessage>().mockResolvedValue() } =
 const setHeight = (value: number) => Object.defineProperty(box(), 'scrollHeight', { value, configurable: true })
 function measure(scrollTop: number) {
   setHeight(1000)
-  Object.defineProperty(box(), 'clientHeight', { value: 300 })
+  Object.defineProperty(box(), 'clientHeight', { value: 300, configurable: true })
   box().scrollTop = scrollTop
   fireEvent.scroll(box())
 }
@@ -3214,12 +3363,14 @@ it('الكتم والليلي مبيلمسوش الخط، والكتم شغال 
   expect(play).toHaveBeenCalledTimes(2)
 
   expect(screen.getByRole('region', { name: 'شات ward' })).toHaveClass('dark')
+  expect(screen.getByRole('button', { name: 'ليلي' })).toHaveAttribute('aria-pressed', 'true')
   expect(connect).toHaveBeenCalledTimes(1)
   expect(close).not.toHaveBeenCalled()
 })
 
 it('رسالة جديدة بترسم صف واحد. والحروف والكتم والليلي: ولا صف', () => {
   const { arrive } = renderChat()
+  const at = timeText(new Date('2026-12-25T15:00:00Z'))
   const drawn = rowsDrawn()
 
   arrive(say(4))
@@ -3228,17 +3379,18 @@ it('رسالة جديدة بترسم صف واحد. والحروف والكتم 
   expect(rows[1]).toHaveClass('mine')
   expect(rows[3]).toHaveTextContent('سلمى')
   expect(rows[3]).toHaveTextContent('كلام 4')
+  expect(rows[3]).toHaveTextContent(at)
   expect(rowsDrawn()).toBe(drawn + 1)
 
-  fireEvent.change(input(), { target: { value: 'تمام' } })
+  type('تمام')
   click('اكتم')
   click('ليلي')
   expect(rowsDrawn()).toBe(drawn + 1)
 })
 
-it('فرع تاني: الخط القديم بيتقفل، والرسايل والمسودة بتوع الفرع الجديد بس', () => {
-  const { connect, close, show } = renderChat()
-  fireEvent.change(input(), { target: { value: 'لورد بس' } })
+it('فرع تاني: الخط القديم بيتقفل، والرسايل والمسودة بتوع الفرع الجديد بس', async () => {
+  const { connect, close, send, show } = renderChat()
+  type('لورد بس')
   click('اكتم')
 
   show('nakheel')
@@ -3247,6 +3399,10 @@ it('فرع تاني: الخط القديم بيتقفل، والرسايل وا�
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   expect(input()).toHaveValue('')
   expect(screen.getByRole('button', { name: 'اكتم' })).toHaveAttribute('aria-pressed', 'true')
+
+  type('تمام')
+  await act(async () => click('ابعت'))
+  expect(send.mock.calls).toEqual([['nakheel', 'تمام']])
 })
 
 it('خرجت من شاشة الاستقبال: الخط بيتقفل. رجعت: بيتفتح', () => {
@@ -3259,16 +3415,20 @@ it('خرجت من شاشة الاستقبال: الخط بيتقفل. رجعت: 
 })
 
 it('واقف في الآخر: بينزل مع الجديد. طالع يقرا: بيفضل مكانه، وزرار', () => {
+  const tall = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(1000)
   const { arrive } = renderChat()
+  tall.mockRestore()
+  expect(box().scrollTop).toBe(1000) // القديم وصل: على آخره
   measure(680) // باقي 20: لسه في الآخر
   arrive(say(4))
   expect(box().scrollTop).toBe(1000)
-
-  measure(200)
-  arrive(say(5, desk))
   expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument()
+
+  measure(650) // باقي 50: طلع
+  arrive(say(5, desk)) // رد من شاشة استقبال تانية
+  expect(screen.getByRole('button', { name: 'رسايل جديدة ↓' })).toBeInTheDocument()
   arrive(say(6))
-  expect(box().scrollTop).toBe(200)
+  expect(box().scrollTop).toBe(650)
 
   click('رسايل جديدة ↓')
   expect(box().scrollTop).toBe(1000)
@@ -3277,40 +3437,80 @@ it('واقف في الآخر: بينزل مع الجديد. طالع يقرا: �
   expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument()
 })
 
-it('الإرسال: مرة واحدة ومتنضف لفرعه، وبينزل للآخر', async () => {
-  let finish = () => {}
+it('الإرسال: مرة واحدة ومتنضف لفرعه، وبيبان مرة واحدة في آخر القايمة', async () => {
+  let finish: (message: Message) => void = () => {}
   const send = vi.fn<typeof sendMessage>(() => new Promise((resolve) => (finish = resolve)))
   const { arrive } = renderChat({ send })
   measure(200)
 
-  fireEvent.submit(input()) // فاضية
-  fireEvent.change(input(), { target: { value: ' تمام ' } })
-  click('ابعت')
-  fireEvent.submit(input()) // Enter تاني والأولى في السكة
+  type('   ')
+  submit() // مسافات بس
+  type(' تمام ')
+  submit()
+  submit() // Enter تاني: الخانة فضيت خلاص
   expect(send.mock.calls).toEqual([['ward', 'تمام']])
-  expect(input()).toHaveAttribute('readonly')
-
-  await act(async () => finish())
   expect(input()).toHaveValue('')
-  expect(input()).not.toHaveAttribute('readonly')
+  expect(screen.getByText(/ردّك على ward: «تمام»/)).toHaveTextContent('بيتبعت…')
   expect(box().scrollTop).toBe(1000)
-  setHeight(1080) // الرسالة وصلت قبل ما المتصفح يبلّغ بالـ scroll
-  arrive(say(4, desk))
-  expect(box().scrollTop).toBe(1080)
+
+  arrive(say(4, desk)) // الخط سبق الجواب
+  expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument() // ده ردّه هو
+  await act(async () => finish(say(4, desk)))
+  expect(screen.getAllByRole('listitem')).toHaveLength(4)
+  expect(screen.queryByText(/ردّك على/)).not.toBeInTheDocument()
 })
 
-it('الإرسال وقع: الكلام لسه مكتوب، والتانية بتشيل الخطأ', async () => {
-  const send = vi.fn<typeof sendMessage>().mockRejectedValueOnce(new Error('السيرفر واقع')).mockResolvedValue()
+it('الرد وقع: بيفضل ظاهر، و«ابعت تاني» بتبعته هو', async () => {
+  const send = vi.fn<typeof sendMessage>().mockRejectedValueOnce(new Error('واقع')).mockResolvedValue(say(4, desk))
   renderChat({ send })
-  fireEvent.change(input(), { target: { value: 'تمام' } })
+  type('تمام')
+  await act(async () => submit())
+  expect(screen.getByRole('alert')).toHaveTextContent('موصلش')
 
-  await act(async () => click('ابعت'))
-  expect(screen.getByRole('alert')).toHaveTextContent('الرسالة موصلتش')
-  expect(input()).toHaveValue('تمام')
+  await act(async () => click('ابعت تاني'))
+  expect(send.mock.calls).toEqual([
+    ['ward', 'تمام'],
+    ['ward', 'تمام'],
+  ])
+  expect(box()).toHaveFocus()
+  expect(screen.queryByText(/ردّك على/)).not.toBeInTheDocument()
+  expect(screen.getAllByRole('listitem')).toHaveLength(4)
+})
 
-  await act(async () => click('ابعت'))
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  expect(input()).toHaveValue('')
+it('ردّين في السكة: كل واحد وحالته', async () => {
+  let fail = () => {}
+  const send = vi.fn<typeof sendMessage>(() => new Promise(() => {})) // مبيخلصش
+  send.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(new Error('واقع')))))
+  renderChat({ send })
+  type('أول')
+  submit()
+  type('تاني')
+  submit()
+  await act(async () => fail())
+  expect(screen.getByText(/«أول»/)).toHaveTextContent('موصلش')
+  expect(screen.getByText(/«تاني»/)).toHaveTextContent('بيتبعت…')
+
+  click('ابعت تاني')
+  expect(screen.getByText(/«أول»/)).toHaveTextContent('بيتبعت…')
+})
+
+it.each([
+  { where: 'في فرع تاني', path: ['nakheel'] },
+  { where: 'راح ورجع', path: ['nakheel', 'ward'] },
+])('الرد وقع والمستخدم $where: بيقوله، وبيتبعت لفرعه', async ({ path }) => {
+  let fail = () => {}
+  const send = vi.fn<typeof sendMessage>(() => new Promise((_, reject) => (fail = () => reject(new Error('واقع')))))
+  const { show } = renderChat({ send })
+  type('لورد')
+  submit()
+  path.forEach((id) => show(id))
+  await act(async () => fail())
+  expect(screen.getByText(/ردّك على ward: «لورد»/)).toHaveTextContent('موصلش')
+
+  send.mockResolvedValue(say(4, desk))
+  await act(async () => click('ابعت تاني'))
+  expect(send).toHaveBeenLastCalledWith('ward', 'لورد')
+  expect(screen.queryAllByText('كلام 4')).toHaveLength(path.length - 1) // بيتزاد في قايمة ward بس
 })
 
 it('الخط اتقطع: الرسايل بتفضل، و«وصّل تاني» بيفتح خط جديد', () => {
@@ -3322,15 +3522,38 @@ it('الخط اتقطع: الرسايل بتفضل، و«وصّل تاني» ب�
   expect(screen.getAllByRole('listitem')).toHaveLength(3)
 
   click('وصّل تاني')
+  act(() => line().onHistory([say(1), say(2), say(3), say(4)]))
+  expect(screen.getAllByRole('listitem')).toHaveLength(4) // مكان القديم، مش بعده
   expect(close).toHaveBeenCalledTimes(1)
   expect(connect).toHaveBeenCalledTimes(2)
   expect(screen.getByRole('status')).toHaveTextContent('بيوصّل…')
   expect(screen.getByRole('status')).toHaveFocus()
   expect(screen.queryByRole('button', { name: 'وصّل تاني' })).not.toBeInTheDocument()
 })
+
+it('الخط مقطوع والسيرفر شغال: الرد بيبان من جواب السيرفر', async () => {
+  const { line } = renderChat({ send: vi.fn<typeof sendMessage>().mockResolvedValue(say(4, desk)) })
+  act(() => line().onLine('lost'))
+  type('تمام')
+  await act(async () => submit())
+  expect(screen.getByText('كلام 4')).toBeInTheDocument()
+})
+
+it('رجع الخط وهو طالع يقرا: زرار لو فاته كلام بس', () => {
+  const { line } = renderChat()
+  const back = (...all: Message[]) => act(() => line().onHistory(all))
+  measure(200)
+
+  back(say(1), say(2, desk), say(3))
+  expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument()
+  back(say(1), say(2, desk), say(3), say(4))
+  expect(box().scrollTop).toBe(200)
+  expect(screen.getByRole('button', { name: 'رسايل جديدة ↓' })).toBeInTheDocument()
+})
 ~~~
 
 - **عدد الصفوف اللي اترسمت:** كل صف بينادي [[timeText]] مرة، فعدد النداءات هو عدد الرسمات. شيل [[memo]] والاختبار يقع.
+- **ردّين في السكة:** الأول يقع والتاني لسه مستني. من غيره، [[replies]] ممكن تنسى واحد، أو تقول على الاتنين «موصلش»، وكله أخضر.
 - **الخط** دالة بنبعتها prop، زي [[load]] في البحث، والاختبار بيبعت الرسايل بإيده.
 - **الـ scroll:** jsdom مفيهوش مقاسات، فبنكتبها إحنا، وبنسأل على [[scrollTop]].
 
@@ -3419,10 +3642,10 @@ it('اتقفل من عندنا: مفيش «اتقطع» بعدها', () => {
 })
 
 it('الإرسال: POST بالكلام، وحد 8 ثواني، ورد 502 خطأ', async () => {
-  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(null, { status: 204 }))
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ id: 'm1' }))
   const timeout = vi.spyOn(AbortSignal, 'timeout')
 
-  await sendMessage('a&b', 'تمام')
+  expect(await sendMessage('a&b', 'تمام')).toEqual({ id: 'm1' })
   const [url, options] = fetch.mock.lastCall!
   expect(url).toBe('/api/chat?branch=a%26b')
   expect(options).toMatchObject({ method: 'POST', body: 'تمام', signal: timeout.mock.results[0].value })
@@ -3431,7 +3654,15 @@ it('الإرسال: POST بالكلام، وحد 8 ثواني، ورد 502 خط�
   fetch.mockResolvedValueOnce(new Response('', { status: 502 }))
   await expect(sendMessage('a&b', 'تمام')).rejects.toThrow('السيرفر رد بـ 502')
 })
+
+it('الخط اتفتح ومفيش ولا رسالة: بعد 15 ثانية «اتقطع»', () => {
+  const { onLine } = open()
+  vi.advanceTimersByTime(15_000)
+  expect(onLine.mock.calls).toEqual([['lost']])
+})
 ~~~
+
+[[mock.results[0].value]] هو الـ signal اللي [[AbortSignal.timeout]] رجّعته، فبنتأكد إن [[fetch]] خدته هو.
 
 وفي [[App.test.tsx]]: jsdom مفيهوش [[EventSource]]، والاختبار ده بيفتح شاشة الاستقبال. [[vi.mock('./chat')]] من غير حاجة تانية بتبدّل كل دوال الملف بدوال فاضية:
 
@@ -3444,6 +3675,10 @@ vi.mock('./chat') // jsdom مفيهوش EventSource، والشات له اختب
   expect(openChat).not.toHaveBeenCalled() // زائر الموقع ملوش خط شات
   await user.click(screen.getByRole('button', { name: 'شاشة الاستقبال' }))
   expect(vi.mocked(openChat).mock.lastCall?.[0]).toBe('nakheel')
+  await user.click(screen.getByRole('button', { name: /^صالون ورد \(/ }))
+  expect(vi.mocked(openChat).mock.lastCall?.[0]).toBe('ward')
+  expect(screen.getByRole('region', { name: 'شات صالون ورد' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: /^عيادة النخيل \(/ }))
 ~~~
 
 ~~~bash
@@ -3479,7 +3714,7 @@ src/format.ts                      اتغير
 
 ## اتجرّب
 
-**٥٧ كسرة، سطر في كل مرة.** أهمهم:
+**٧٨ كسرة، واحدة في كل مرة.** الاختبارات مسكت ٧٣. أهمهم:
 
 | الكسرة | وقع |
 |---|---|
@@ -3489,14 +3724,20 @@ src/format.ts                      اتغير
 | [[memo]] اتشالت | نفسه |
 | الـ effect من غير [[return]] | «فرع تاني»، و«خرجت»، و«الخط اتقطع» |
 | بينزل للآخر دايمًا | «واقف في الآخر» |
-| الخانة بتفضى مع الفشل | «الإرسال وقع» |
+| السكوت لما الرد يقع | «الرد وقع»، بأشكالها التلاتة، و«ردّين في السكة» |
+| [[lastIdRef]] مبتزيدش: كل الردود بنفس الرقم | «ردّين في السكة» |
+| [[replies]] بتاعة الفرع المفتوح بس هي اللي بتبان | «الرد وقع والمستخدم في فرع تاني» |
+| الرد بيستنى الخط، ومش بياخد جواب السيرفر | «الخط مقطوع والسيرفر شغال» |
+| [[Reception]] بتبعت أول فرع دايمًا | «حجز من الموقع» في [[App.test.tsx]] |
 | من غير timer السكوت مع كل رسالة | «سكت 15 ثانية» |
 
-تلاتة الاختبارات مبتمسكهمش:
+وخمسة الاختبارات مبتمسكهمش:
 
 - **[[useLayoutEffect]] بقت [[useEffect]]:** jsdom مبيرسمش. اتقاست بالفريمات فوق.
 - **شرط [[hasSlotsServer]]:** في الاختبارات [[true]] دايمًا. فتحنا نسخة الـ build: مفيهاش شات، ومفيش طلب على [[/api]].
 - **[[page === 'desk']] بقت [[page !== 'site']]:** مفيش اختبار بيفتح صفحة الحالات من الـ App.
+- **[[maxLength]] اتشالت:** [[fireEvent.change]] بتكتب في الخانة على طول، من غير الحد. في Chrome كتبنا ٧٠٠ حرف، ووقفت عند ٥٠٠.
+- **[[dir="auto"]] اتشالت:** jsdom مبيرتبش كلام على الشاشة. اتشافت في Chrome برسالة إنجليزي.
 
 **وفي Chrome مع StrictMode والسيرفر الحقيقي.** فتحنا الاستقبال، وكتمنا، وقلبنا الليلي، وبدّلنا الفرع، ورجعنا للموقع:
 
@@ -3508,7 +3749,20 @@ src/format.ts                      اتغير
 خط اتقفل ward | مفتوح 0
 ~~~
 
-اكتم وليلي مفيش ليهم ولا سطر. وقفلنا السيرفر: بعد 11 لـ 14.5 ثانية من القفل «الخط اتقطع» (العد من آخر رسالة وصلت). «وصّل تاني» وهو لسه واقع رجّعت «الخط اتقطع»، ولما قام وصلت. و Enter مرتين ورا بعض بعتت رسالة واحدة. والعرض على 320 و 390 و 1000 من غير scroll بالعرض. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
+اكتم وليلي مفيش ليهم ولا سطر. وقفلنا السيرفر: بعد 11 لـ 14.5 ثانية من القفل «الخط اتقطع» (العد من آخر رسالة وصلت). «وصّل تاني» وهو لسه واقع رجّعت «الخط اتقطع»، ولما قام وصلت. و Enter مرتين ورا بعض بعتت رسالة واحدة.
+
+وبعدها حطينا بين Vite والسيرفر برنامج صغير بيأخّر الرد أو يوقّعه، ويقطع الخط لوحده:
+
+| عملنا إيه والرد في السكة | اللي ظهر |
+|---|---|
+| بدّلنا الفرع، ووقع | «ردّك على عيادة النخيل: «رد مهم» موصلش»، وإحنا في صالون ورد |
+| بدّلنا ورجعنا، ووقع | نفس الجملة، في فرعه |
+| رجعنا للموقع | وصل: في القايمة. وقع: الجملة مستنية في شاشة الاستقبال |
+| «ابعت تاني» من فرع تالت | في قايمة فرعه، مش اللي قدامنا |
+| الخط ميت، والشاشة لسه بتقول «متصل» | الرد ظهر من جواب السيرفر |
+| الخط اتقطع وإحنا طالعين نقرا، وفاتنا ٣ رسايل | بعد «وصّل تاني»: نفس المكان، وزرار «رسايل جديدة» |
+
+اللي في السكة عايش طول ما الصفحة مفتوحة. قفلتها أو عملت Refresh؟ راح معاها. والعرض على 320 و 390 و 1000 من غير scroll بالعرض. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
 
 **الغلطات اللي هتقابلك:** تنسى تقفل [[npm run api]] القديم وتشغّله: سيرفر المواعيد القديم بيرد على [[/api/chat]] بمواعيد، والشاشة «الخط اتقطع». وتحط [[isMuted]] في الـ array عشان الكود اشتغل: كل كتمة خط جديد، والـ ٦٠٠ رسالة بيتحمّلوا تاني. وتلفّ [[ChatForm]] في [[memo]] بدل ما تنزّل الـ state: الكلام prop بيتغير مع كل حرف، فمفيش حاجة اتوفّرت.
 
@@ -7715,7 +7969,7 @@ function bookAndPay() {
 
 ## ٤. state لازم تتصفّر مع prop
 
-- **كلها؟** [[<Notes key={patientId} />]]. شخص تاني يعني component تاني، زي ما شفت في «reconciliation». الـ effect اللي بيعمل [[setText('')]] بيرسم كلام سلمى عند كريم لحظة.
+- **كلها؟** [[<Notes key={patientId} />]]. شخص تاني يعني component تاني، زي ما شفت في «reconciliation». الـ effect اللي بيعمل [[setText('')]] بيرسم كلام سلمى عند كريم لحظة. وخد بالك: [[key]] بيرمي **كل** اللي جواه. طلب لسه في السكة هيكمّل، بس محدش هيقول للمستخدم إنه وقع. حاجة لازم تفضل؟ ارفعها للأب.
 - **حتة منها؟** خزّن الأقل واحسب الباقي. القايمة اتغيرت والمختار مبقاش فيها؟ خزّن الرقم، والسطر ده بيصفّره لوحده:
 
 ~~~jsx
