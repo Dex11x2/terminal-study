@@ -1448,7 +1448,7 @@ export default function App() {
 
 **الغلطة الشائعة:** [[useDeferredValue]] في 4. القايمة هتتأخر، والطلبات زي ما هي: واحد لكل حرف.` },
             { lvl: "تطبيق", t: R`**الحرف ميستناش القايمة:** كل صف هنا بياخد 1ms، والخانة بتستناهم كلهم. خلّي الحرف يظهر فورًا، والقايمة تلحقه من غير رقم انتظار من عندك. وطول ما القايمة قديمة، [[#box]] عليها [[aria-busy="true"]]. (من قسم ٢)`,
-              done: R`الحرف بيظهر قبل ما القايمة تتغير، والقايمة بتبدأ مرة واحدة لكل حرف، وبتوصل لآخر حرف.`,
+              done: R`الحرف بيظهر قبل ما القايمة تتغير، والصفوف بتترسم مرة واحدة لكل حرف، والقايمة بتوصل لآخر حرف.`,
               work: { react: true, h: 300, file: "App.jsx",
                 start: R`import { useState } from 'react'
 import SlowRow from './SlowRow'
@@ -1481,7 +1481,7 @@ export default function SlowRow({ text }) {
                 checks: [
                   { say: R`أول ما الحرف يظهر، القايمة لسه القديمة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); put('سم'); await tick(); return field().value === 'سم' && rows().length === 60` },
                   { say: R`وبعدها بتلحقه لوحدها، من غير [[setTimeout]]`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); const real = window.setTimeout; window.setTimeout = () => 0; try { put('سم'); return await until(() => all('سمير')) } finally { window.setTimeout = real }` },
-                  { say: R`القايمة بتترسم مرة واحدة لكل حرف`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); const before = renders('Results'); put('كر'); if (!await until(() => all('كريم'))) return false; return renders('Results') - before === 1` },
+                  { say: R`الصفوف بتترسم مرة واحدة لكل حرف، مش مرتين`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); const before = renders('SlowRow'); put('كر'); if (!await until(() => all('كريم'))) return false; return renders('SlowRow') - before <= 20` },
                   { say: R`[[#box]] مشغولة وهي قديمة، وبتهدى لما تلحق`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); if ($('#box')?.getAttribute('aria-busy') === 'true') return false; put('سل'); await tick(); if ($('#box')?.getAttribute('aria-busy') !== 'true') return false; return await until(() => all('سلمى') && $('#box').getAttribute('aria-busy') !== 'true')` },
                   { say: R`٣ حروف بسرعة: القايمة بتاعة آخر واحد`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); for (const v of ['س', 'سل', 'سلم']) { put(v); await tick(); if (field().value !== v) return false } return await until(() => all('سلمى'))` }
                 ],
@@ -1999,7 +1999,7 @@ export default function SlowRow({ text }) {
 - الـ [[set]] جوه [[startTransition]] بقى مش مستعجل: React بترسم الزيارات صف صف في الخلفية، والصفحة بتسمع. دوسة «الأطباء» رمت اللي اترسم.
 - [[isPending]] بتبقى [[true]] في رسمة مستعجلة لوحدها، فالمستخدم عارف إن دوسته وصلت.
 - **الغلطة الشائعة:** [[setIsPending(true)]] وبعدها [[setTab]] وبعدها [[setIsPending(false)]]. التلاتة اتجمعوا في رسمة واحدة، و«بيفتح…» عمرها ما ظهرت.` },
-            { lvl: "تطبيق", t: R`**الحروف بتختفي:** حد قرا إن [[startTransition]] بتخلي البحث أخف، فلفّ بيها [[setQuery]] بتاعة الخانة. دلوقتي الحرف بيختفي بعد ما يتكتب. صلّحها، والقايمة تفضل مش مستعجلة، و«امسح» تفضّي الخانة. (من قسم ٤)`,
+            { lvl: "تطبيق", t: R`**الحروف بتختفي:** حد قرا إن [[startTransition]] بتخلي البحث أخف، فلفّ بيها [[setQuery]] بتاعة الخانة. دلوقتي الحرف بيختفي بعد ما يتكتب. صلّحها، والقايمة تفضل مش مستعجلة، من غير [[setTimeout]]، و«امسح» تفضّي الخانة. (من قسم ٤)`,
               done: R`كل حرف بيثبت لحظة ما يتكتب، والقايمة بتلحقه.`,
               work: { react: true, h: 300, file: "App.jsx",
                 start: R`import { memo, useState, useTransition } from 'react'
@@ -2037,7 +2037,7 @@ export default function SlowRow({ text }) {
                 checks: [
                   { say: R`الحرف ثابت في الخانة من أول لحظة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); for (const v of ['س', 'سم', 'سمي']) { put(v); await tick(); if (field().value !== v) return false } return true` },
                   { say: R`والقايمة لسه القديمة ساعتها`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); put('كر'); await tick(); return rows().length === 60` },
-                  { say: R`القايمة بتوصل لآخر حرف`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); put('س'); await tick(); put('سل'); return await until(() => all('سلمى'))` },
+                  { say: R`القايمة بتوصل لآخر حرف، من غير [[setTimeout]]`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); const real = window.setTimeout; window.setTimeout = () => 0; try { put('س'); await tick(); put('سل'); return await until(() => all('سلمى')) } finally { window.setTimeout = real }` },
                   { say: R`«امسح» بتفضّي الخانة وترجّع القايمة كلها`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const field = () => $('main input'), put = v => { const i = field(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }; const rows = () => $$('main li').map(x => x.seen), all = p => rows().length === 20 && rows().every(x => x.startsWith(p)); put('كر'); if (!await until(() => all('كريم'))) return false; await click('main button'); return await until(() => field().value === '' && rows().length === 60)` }
                 ],
                 bad: [
@@ -2175,6 +2175,40 @@ export default function SlowRow({ text }) {
   const start = performance.now()
   while (performance.now() - start < 1) { /* شغل تقيل: 1ms لكل صف */ }
   return <li>{text}</li>
+}` },
+                  { why: "setTimeout مكان startTransition: لما بيخلص، القايمة بتترسم مرة واحدة وتوقّف الصفحة", code: R`import { memo, useState, useTransition } from 'react'
+import SlowRow from './SlowRow'
+
+const names = Array.from({ length: 60 }, (_, i) => ['سمير', 'كريم', 'سلمى'][i % 3] + ' ' + (i + 1))
+
+const Results = memo(function Results({ query }) {
+  const found = names.filter(name => name.includes(query))
+  return <ul>{found.map(name => <SlowRow key={name} text={name} />)}</ul>
+})
+
+export default function App() {
+  const [text, setText] = useState('')
+  const [query, setQuery] = useState('')
+  const [, startTransition] = useTransition()
+
+  function change(next) {
+    setText(next)
+    setTimeout(() => setQuery(next), 300)
+  }
+
+  return (
+    <main>
+      <input aria-label="اسم المريض" value={text} onChange={e => change(e.target.value)} />{' '}
+      <button onClick={() => change('')}>امسح</button>
+      <Results query={query} />
+    </main>
+  )
+}
+//// SlowRow.jsx
+export default function SlowRow({ text }) {
+  const start = performance.now()
+  while (performance.now() - start < 1) { /* شغل تقيل: 1ms لكل صف */ }
+  return <li>{text}</li>
 }` }
                 ],
                 also: [R`import { memo, useDeferredValue, useState } from 'react'
@@ -2283,6 +2317,7 @@ export default function SlowRow({ text }) {
 - **ليه الحرف كان بيختفي؟** المتصفح كتبه، وReact لقت [[value]] لسه القديمة فرجّعتها. والقيمة الجديدة جت مع الرسمة المتأخرة.
 - state الخانة برّه [[startTransition]]، و state القايمة جواها.
 - أقصر: [[useDeferredValue(text)]] مكان الـ state التانية كلها. نفس النتيجة.
+- [[setTimeout]] مكان [[startTransition]]؟ الحرف بيثبت، بس لما الوقت يخلص الستين صف بيترسموا في مرة واحدة: قسنا «امسح»، والصفحة وقفت حوالي 65ms. مع [[startTransition]] مفيش وقفة فوق 50ms.
 - **الغلطة الشائعة:** تشيل [[startTransition]] وخلاص. الحرف ثبت على جهازك، والموبايل البطيء رجع يهنّج.` },
             { lvl: "تطبيق", t: R`**التقرير ملوش دعوة:** كل حرف في الملحوظة بيرسم تقرير بياخد 60ms. خلّي الكتابة مترسمش لا [[Report]] ولا [[App]]، من غير [[memo]] ولا تأجيل. (من قسم ١)`,
               done: R`الخانة والعدّاد «فاضل» شغالين، و [[App]] والتقرير اترسموا مرة واحدة مهما كتبت.`,
@@ -2486,35 +2521,37 @@ export default function App() {
 import { confirmBooking } from './api'
 
 function ActionButton({ action, children }) {
+  const [error, setError] = useState('')
   const [isPending, startButton] = useTransition()
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startButton(async () => {
-      await action()
+      const message = await action()
+      startButton(() => setError(message))
     })
   }
 
   return (
-    <button type="button" aria-disabled={isPending} onClick={handleClick}>
-      {isPending ? 'لحظة…' : children}
-    </button>
+    <div>
+      <button type="button" aria-disabled={isPending} onClick={handleClick}>
+        {isPending ? 'لحظة…' : children}
+      </button>
+      <p role="alert">{error}</p>
+    </div>
   )
 }
 
 export default function Booking() {
   const [status, setStatus] = useState('مستني تأكيد')
-  const [error, setError] = useState('')
 
   async function confirmAction() {
     try {
       const next = await confirmBooking(12)
-      startTransition(() => {
-        setStatus(next)
-        setError('')
-      })
+      startTransition(() => setStatus(next))
     } catch (reason) {
-      startTransition(() => setError(reason.message))
+      return reason.message
     }
   }
 
@@ -2522,17 +2559,16 @@ export default function Booking() {
     <main>
       <p>حجز سلمى: {status}</p>
       <ActionButton action={confirmAction}>أكّد الحجز</ActionButton>
-      <p role="alert">{error}</p>
     </main>
   )
 }`,
-          try: R`حط [[setError('')]] في أول سطر من [[confirmAction]]، قبل [[try]]، وشغّلها على سيرفر بيفشل أول مرة. الرسالة القديمة هتختفي أول ما تدوس تاني؟ توقّع قبل ما تجرّب.`,
+          try: R`انقل [[setError('')]] سطر لتحت، يبقى أول سطر جوه [[startButton]]، وشغّلها على سيرفر بيفشل أول مرة. الرسالة القديمة هتختفي أول ما تدوس تاني؟ توقّع قبل ما تجرّب.`,
           flag: "script",
           deep: {
-            why: R`من غير transition هتكتب [[isBusy]] و [[try/finally]] في كل زرار، وتنسى واحدة. وخطأ مرمي جوه [[onClick]] مش بيوصل لأي boundary، فالزرار بيفضل «بيأكد» للأبد. الـ action بتجمع الاتنين في مكان واحد.`,
-            how: R`React بتقلب علامة عندها، وتنادي دالتك، وترجّع العلامة. أي [[set]] حصل والعلامة مقلوبة بيتسجّل transition. الدالة بتقف عند أول [[await]] وترجع promise: العلامة رجعت، و React ماسكة الـ promise لحد ما تخلص. فـ [[isPending]] ماشية مع الـ promise، والـ [[set]] ماشي مع العلامة. دول حاجتين مختلفتين، وكل غلطات الدرس من هنا.`,
-            when: R`زرار لوحده بيبعت حاجة: تأكيد، وحذف، ونسخ رابط. لو فيه خانات، استخدم الفورم: «form actions». ولو عايز نتيجة الـ action في state، أو الضغطات لازم تتنفذ بالترتيب: «useActionState». وللقراءة من السيرفر مع اختيار بيتغير، «race condition» زي ما هو.`,
-            mistakes: R`[[.then]] من غير [[return]] ولا [[await]] (المشكلة فوق). [[set]] بعد [[await]] من غير لفّة تانية (قسم ١). ترمي خطأ متوقع زي «الميعاد اتحجز» فالشاشة كلها تتشال (قسم ٣). تفتكر إن React بترتّب الردود (قسم ٤).`
+            why: R`handler عادي محتاج [[isBusy]] و [[try/finally]] بإيدك، ولو نسيت [[finally]] الزرار بيفضل «بيأكد» للأبد. وخطأه مش بيوصل لأي boundary. الـ action بتجيب الاتنين جاهزين، والتمن: اللي جواها بيظهر مرة واحدة في الآخر.`,
+            how: R`React بتقلب علامة، وتنادي دالتك، وترجّع العلامة. أي [[set]] حصل والعلامة مقلوبة بيتسجّل transition. عند أول [[await]] الدالة بترجع promise: العلامة رجعت، و React ماسكة الـ promise لحد ما تخلص. فـ [[isPending]] ماشية مع الـ promise، والـ [[set]] ماشي مع العلامة: حاجتين مختلفتين.`,
+            when: R`زرار لوحده بيبعت حاجة: تأكيد، وحذف. فيه خانات؟ «form actions». النتيجة في state، أو الضغطات بالترتيب؟ «useActionState». **و handler عادي بـ [[useState]] و [[try/catch/finally]] أحسن** لما كذا طلب شغالين سوا وكل واحد لازم يظهر أول ما يخلص (رفع صور)، أو عايز تعرض خطوة في النص.`,
+            mistakes: R`[[.then]] من غير [[return]] ولا [[await]] (المشكلة فوق). [[set]] بعد [[await]] من غير لفّة تانية (قسم ١). ترمي خطأ متوقع فالجزء كله يتشال (قسم ٣). تفتكر إن React بترتّب الردود (قسم ٤).`
           },
           teach: R`## المشكلة: الزرار قال «خلصت» قبل ما يبدأ
 
@@ -2727,7 +2763,7 @@ export function ActionButton({ action, children }) {
 
 - **[[await action()]]:** بتمشي مع الاتنين: دالة [[async]]، ودالة عادية زي «امسح».
 - **الاسم اتفاق:** prop اسمها [[action]] أو آخرها [[Action]] معناها «هنادي عليها جوه transition». فاللي بيكتبها ميلفّش أول سطر فيها.
-- الأب مبيعرفش حاجة عن [[isPending]]، وكل زرار مشغول لوحده.
+- الأب مبيعرفش حاجة عن [[isPending]]. كل زرار بيبدأ لوحده، بس اللي شغالين مع بعض **بيرجعوا سوا**، مع أبطأ واحد: دوس «أكّد» وبعدها «امسح»، و«امسح» هتستنى الثانية كلها. الجدول في «مين بيستنى مين؟» تحت.
 
 ### [[disabled]] ولا [[aria-disabled]]؟
 
@@ -2790,7 +2826,7 @@ export default function App() {
 | متوقع: «الميعاد اتحجز»، ومفيش نت | [[try/catch]] جوه الـ action، ورسالة [[role="alert"]] جنب الزرار |
 | مش متوقع: باج، ورد شكله غريب | سيبه يترمي، والـ boundary يعرض البديل |
 
-مثال الدرس بيعمل الأول كامل.
+مثال الدرس بيعمل الأول كامل: الأب **يرجّع** الرسالة، والزرار يعرضها تحته. الرسالة جوه الزرار مش في الأب، عشان نجاح زرار ميمسحش رفض زرار تاني خلص معاه.
 
 ---
 
@@ -2878,6 +2914,7 @@ startTransition(async () => {
 - بعد كل [[await]]: [[startTransition]] حوالين الـ [[set]].
 - فشل متوقع: رسالة جنب الزرار. غير كده: ارمي، والـ boundary يمسك.
 - الترتيب عليك.
+- الـ actions الشغالة بتخلص سوا. كل طلب لازم يظهر لوحده؟ handler عادي.
 
 ---
 
@@ -2889,13 +2926,14 @@ startTransition(async () => {
 
 ### عايز transition من ملف مش component
 
-[[useTransition()]] في ملف عادي بترمي:
+[[useTransition()]] في ملف عادي بترمي، والكلام بيختلف حسب إمتى اتنادت:
 
 ~~~text
+Invalid hook call. Hooks can only be called inside of the body of a function component.
 TypeError: Cannot read properties of null (reading 'useTransition')
 ~~~
 
-وفوقها تحذير [[Invalid hook call]]. استورد [[startTransition]] من [[react]]:
+الأولى من جوه [[onClick]]، بعد ما الصفحة اترسمت. والتانية وقت الـ [[import]]، قبل أول رسمة. الحل واحد: استورد [[startTransition]] من [[react]]:
 
 ~~~js router.js
 import { startTransition } from 'react'
@@ -2932,38 +2970,39 @@ React 19.3 كتبت في التغييرات إن الـ transitions بقت مس�
             R`[[startTransition]] للأب، و [[useTransition]] للزرار نفسه`,
             R`الطلب في ملف لوحده`,
             R`[[action]] الدالة، و [[children]] الكلام اللي عليه`,
+            R`رسالة الزرار ده بس، مش كل الزراير`,
             R`كل زرار عنده [[isPending]] بتاعته`,
             R`بتشتغل مع كل دوسة`,
             R`شغال؟ الدوسة دي ملهاش أثر`,
+            R`الرسالة القديمة تختفي مع الدوسة، برّه الـ transition`,
             R`ابدأ transition، و [[async]] عشان تستنى`,
-            R`من غير [[await]]، [[isPending]] بترجع [[false]] فورًا`,
+            R`استنى الأب. رجّع كلام؟ يبقى رفض`,
+            R`بعد [[await]]، فلازم لفّة جديدة`,
             R`هنا [[isPending]] بتخلص`,
             R`آخر [[handleClick]]`,
-            R`الشكل: زرار عادي بـ props زيادة`,
+            R`الشكل: زرار، وتحته رسالته`,
+            R`صندوق للاتنين مع بعض`,
             R`«مشغول» لقارئ الشاشة، والمؤشر مكانه`,
             R`الكلام بيتغير طول الانتظار`,
             R`آخر الزرار، ومفيهوش [[disabled]] خالص`,
+            R`موجود من الأول، فالرسالة بتتقري`,
+            R`آخر الصندوق والرسالة اللي جواه`,
             R`آخر الـ JSX`,
             R`آخر [[ActionButton]]`,
             R`الأب ميعرفش حاجة عن الانتظار`,
             R`الحالة اللي السيرفر أكّدها`,
-            R`رسالة الفشل، فاضية في الأول`,
             R`آخرها [[Action]]: هتتنادى جوه transition`,
             R`الفشل متوقع هنا، فهنمسكه`,
             R`لو السيرفر رفض، السطر ده بيرمي`,
-            R`بعد [[await]]، فلازم لفّة جديدة`,
-            R`الحالة من رد السيرفر نفسه`,
-            R`امسح رسالة المرة اللي فاتت`,
-            R`آخر اللفّة`,
+            R`الحالة من رد السيرفر، وجوه لفّة`,
             R`السيرفر رفض، والرسالة في [[reason]]`,
-            R`برضه بعد [[await]]، فبرضه لفّة`,
+            R`رجّع الكلام، والزرار يعرضه`,
             R`آخر [[catch]]`,
             R`آخر الـ action`,
-            R`الشكل: الحالة، والزرار، والرسالة`,
+            R`الشكل: الحالة، والزرار`,
             R`العنصر اللي حوالين الكل`,
             R`بتتغير مرة واحدة، مع الزرار`,
             R`بنبعت الدالة نفسها، من غير أقواس`,
-            R`موجود من الأول، فالرسالة بتتقري`,
             R`آخر العنصر اللي حوالين الكل`,
             R`آخر الـ JSX`,
             R`آخر [[Booking]]`
@@ -4847,7 +4886,7 @@ onClick={() => start(() => { throw new Error('وقع') })}                  // 5
 
 **الغلطة الشائعة:** 3. شكلها زي 1 بالظبط، والفرق كلمة [[await]].` }
           ],
-          sol: R`لأ، بتفضل لحد ما الرد الجديد يوصل. [[setError('')]] جوه الـ action، يعني transition، والـ transition بتظهر لما الـ action تخلص. لو عايزها تختفي مع الدوسة، امسحها في الـ [[onClick]] قبل [[startTransition]].`,
+          sol: R`لأ، بتفضل لحد ما الرد الجديد يوصل. [[setError('')]] جوه الـ action، يعني transition، والـ transition بتظهر لما الـ action تخلص. وفيه أسوأ: لو السيرفر رفض تاني بنفس الكلام، مفيش حاجة هتتغير في الصفحة خالص. عشان كده السطر مكانه قبل [[startButton]].`,
           ref: [
             { t: "react.dev: useTransition", url: "https://react.dev/reference/react/useTransition" },
             { t: "react.dev: startTransition", url: "https://react.dev/reference/react/startTransition" },
@@ -4876,23 +4915,24 @@ function SaveButton() {
 
 export default function VisitForm() {
   const [typed, setTyped] = useState({ name: '', note: '' })
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function saveAction(formData) {
     const visit = Object.fromEntries(formData)
     const result = await saveVisit(visit)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتسجل كشف ' + visit.name })
       setTyped(result.error ? visit : { name: '', note: '' })
     })
   }
 
   return (
-    <form action={saveAction}>
+    <form action={saveAction} onSubmit={() => setReply({})}>
       <label>المريض <input name="name" defaultValue={typed.name} /></label>
       <label>ملحوظة <textarea name="note" defaultValue={typed.note} /></label>
       <SaveButton />
-      <p role="alert">{error}</p>
+      <p role="alert">{reply.error}</p>
+      <p role="status">{reply.done}</p>
     </form>
   )
 }`,
@@ -5040,6 +5080,7 @@ export default function App() {
 | خلصت عادي | اتصفّرت |
 | رجّعت [[{ error }]]، أو مسكت الخطأ بـ [[catch]] | **اتصفّرت برضه** |
 | رمت | متصفّرتش، بس الفورم كله اتشال والـ boundary مكانه |
+| كتبت حاجة جديدة **والإرسال شغال** | اتمسحت مع الرد |
 
 «نجحت» عند React معناها «مرمتش». هي متعرفش إن اللي راجع ده خطأ. فالمستخدم شايف «الميعاد محجوز» جنب خانات فاضية.
 
@@ -5069,7 +5110,7 @@ export default function App() {
   }
 
   return (
-    <form action={saveAction}>
+    <form action={saveAction} onSubmit={() => setError('')}>
       <label>رقم الحجز <input name="code" defaultValue={typed.code} /></label>{' '}
       <label>النوع{' '}
         <select name="kind" key={typed.kind} defaultValue={typed.kind}>
@@ -5091,9 +5132,15 @@ export async function saveVisit(visit) {
 
 React بترسم الـ state الجديدة، **وبعدها** تصفّر. فالخطأ بيرجّع نفس الكلام، والنجاح بيفضّي.
 
+و [[onSubmit]] بتشيل الرسالة القديمة مع الدوسة. من غيرها، نفس الرفض مرتين مبيغيّرش حاجة في الصفحة: لا العين تلاحظ، ولا قارئ الشاشة يقول.
+
 ### [[<select>]] محتاجة [[key]]
 
 شيل [[key]] من الصندوق، واختار «استشارة» مع رقم غلط: القايمة بترجع «كشف». جرّبنا [[input]] و [[textarea]] و checkbox و radio، وكلهم حافظوا على قيمتهم إلا دي. [[key={typed.kind}]] بتعمل قايمة جديدة بالقيمة الصح.
+
+### وخانة الملف؟
+
+[[type="file"]] بتفضى حتى لو السيرفر رفض، والمتصفح مبيسمحش بـ [[defaultValue]] ترجّعها. فورم فيه صورة أو أشعة؟ ابعته بـ [[onSubmit]] («تتحكم في الـ reset» تحت)، والملف بيفضل.
 
 ---
 
@@ -5121,6 +5168,7 @@ export default function App() {
 ~~~
 
 - Enter بيدوس على **أول** زرار إرسال في الفورم. فحط المهم الأول.
+- [[formAction]] شغالة بنفس الشكل على [[<input type="submit">]] و [[<input type="image">]].
 - المسودة ممكن تبقى ناقصة، فـ [[formNoValidate]] بتعدّي [[required]].
 
 ---
@@ -5157,7 +5205,7 @@ export default function App() {
 
 ### خانات controlled جوه [[action]]
 
-الوثائق بتقول التصفير للـ uncontrolled بس. جرّبنا كل نوع في 19.3.1: [[input]] و [[textarea]] فضلوا على الـ state. بس [[<select value>]] و checkbox و radio **رجعوا لأول حالة على الشاشة، والـ state زي ما هي**. المستخدم شايف «كشف»، والكود عنده «استشارة». لو الفورم كله controlled، وقّف الـ reset وفضّي الـ state بنفسك:
+الوثائق بتقول التصفير للـ uncontrolled بس. جرّبنا كل نوع في 19.3.1: [[input]] و [[textarea]] فضلوا على الـ state. بس checkbox و radio **رجعوا لأول حالة على الشاشة**، و [[<select value>]] رجعت لأول اختيار، **والـ state زي ما هي**. المستخدم شايف «كشف»، والكود عنده «استشارة». لو الفورم كله controlled، وقّف الـ reset وفضّي الـ state بنفسك:
 
 ~~~jsx
 <form action={saveAction} onReset={e => e.preventDefault()}>
@@ -5172,13 +5220,29 @@ export default function App() {
 | دالة جوه الـ component بتقرا الـ prop | زي ما هي |
 | [[name]] و [[value]] على الزرار نفسه | في [[formData]]، للزرار اللي اتداس بس |
 
-التلاتة الأولانيين جايين من المتصفح، والمستخدم يقدر يغيّرهم. السيرفر لازم يتأكد إن الحجز 7 بتاعه.
+الأربعة جايين من المتصفح، والمستخدم يقدر يغيّرهم. السيرفر لازم يتأكد إن الحجز 7 بتاعه.
 
 ### تتحكم في الـ reset
 
-- **مش عايزه خالص:** [[onSubmit]] مع [[preventDefault()]]، وجواها [[startTransition(async () => …)]]. الـ reset مبيحصلش، و [[useFormStatus]] لسه شغالة.
+- **مش عايزه خالص:** [[onSubmit]]، والكود تحت على طول.
 - **دلوقتي حالًا:** [[form.reset()]].
 - **الفورم والـ state سوا:** غيّر [[key]] بتاع الـ component.
+
+### بيتبعت بـ [[onSubmit]]، والزرار لسه يعرف
+
+~~~jsx
+function handleSubmit(e) {
+  e.preventDefault()
+  const formData = new FormData(e.currentTarget)
+  startTransition(async () => {
+    await saveVisit(formData)
+  })
+}
+
+return <form onSubmit={handleSubmit}>… <SaveButton /></form>
+~~~
+
+[[SaveButton]] بتاعة مثال الدرس زي ما هي: [[useFormStatus]] بترجّع [[pending: true]] لحد ما الرد يوصل، لأن [[startTransition]] اتنادت جوه الـ submit. والخانات مبتتصفّرش، لا مع النجاح ولا مع الخطأ. عايزها تفضى؟ اللي بعده.
 
 ### [[requestFormReset(form)]]
 
@@ -5201,6 +5265,14 @@ function handleSubmit(e) {
 ~~~text
 requestFormReset was called outside a transition or action. To fix, move to an action, or wrap with startTransition.
 ~~~
+
+ولازم تاخد [[<form>]] رسمتها React. [[div]]، أو فورم معمول بـ [[document.createElement]]، بيرمي:
+
+~~~text
+Invalid form element. requestFormReset must be passed a form that was rendered by React.
+~~~
+
+وخانات [[value]] (الـ controlled) مبتفضاش بيها: جرّبنا واحدة جنب [[uncontrolled]]، وفضلت بكلامها. دي بتفضّيها بـ [[set]] بنفسك.
 
 ### [[useFormStatus()]] بترجّع إيه؟
 
@@ -5230,21 +5302,22 @@ requestFormReset was called outside a transition or action. To fix, move to an a
             R`آخر [[SaveButton]]`,
             R`الفورم: الخانات، والدالة، والرسالة`,
             R`اللي الخانات هترجعله بعد الـ reset`,
-            R`رسالة السيرفر، فاضية في الأول`,
+            R`رد السيرفر: [[error]] أو [[done]]`,
             R`React بتناديها ومعاها الخانات`,
             R`object عادي فيه [[name]] و [[note]]`,
             R`طول ده الزرار بيقول «بيتبعت…»`,
             R`إحنا بعد [[await]]، فلازم لفّة`,
-            R`فيه خطأ اعرضه، مفيش امسح القديم`,
+            R`رفض: رسالته. نجح: قول اتسجل لمين`,
             R`خطأ: سيب المكتوب. نجاح: فضّي`,
             R`آخر اللفّة`,
             R`هنا React بتصفّر الخانات`,
             R`الشكل: خانتين، وزرار، ورسالة`,
-            R`دالة مكان الرابط العادي`,
+            R`امسح الرد القديم مع الدوسة، قبل الإرسال`,
             R`[[name]] للـ [[FormData]]، و [[defaultValue]] للي هيرجع بعد الـ reset`,
             R`نفس الكلام، حتى في [[textarea]]`,
             R`جوه الفورم، فـ [[useFormStatus]] شايفه`,
             R`موجود من الأول، فالرسالة بتتقري`,
+            R`والنجاح كمان لازم يتقال`,
             R`آخر الفورم والخانات اللي جواه`,
             R`آخر الـ JSX`,
             R`آخر [[VisitForm]]`
@@ -5610,19 +5683,19 @@ export function sendNote(note) {
 import { bookSlot } from './api'
 
 export default function App() {
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" /></label></p>
         <p>
@@ -5635,7 +5708,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5683,20 +5757,20 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const [typed, setTyped] = useState(empty)
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       setTyped(result.error ? booking : empty)
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
         <p>
@@ -5709,7 +5783,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5731,20 +5806,20 @@ const empty = { name: '', note: '', time: '5:00' }
 export default function App() {
   const [typed, setTyped] = useState(empty)
   const change = e => setTyped({ ...typed, [e.target.name]: e.target.value })
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       if (!result.error) setTyped(empty)
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" value={typed.name} onChange={change} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" value={typed.note} onChange={change} /></label></p>
         <p>
@@ -5757,7 +5832,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5778,20 +5854,20 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const [typed, setTyped] = useState(empty)
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       setTyped(result.error ? booking : empty)
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" /></label></p>
         <p>
@@ -5804,7 +5880,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5825,20 +5902,20 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const [typed, setTyped] = useState(empty)
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       setTyped(booking)
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
         <p>
@@ -5851,7 +5928,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5872,21 +5950,21 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const [typed, setTyped] = useState(empty)
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     if (result.error) throw new Error(result.error)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       setTyped(result.error ? booking : empty)
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
         <p>
@@ -5899,7 +5977,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5920,13 +5999,13 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const [typed, setTyped] = useState(empty)
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      if (result.error) setError(result.error)
+      setReply({ ...reply, ...result })
       setTyped(result.error ? booking : empty)
     })
   }
@@ -5946,7 +6025,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -5969,20 +6049,20 @@ const empty = { name: '', note: '', time: '5:00' }
 export default function App() {
   const [typed, setTyped] = useState(empty)
   const change = e => setTyped({ ...typed, [e.target.name]: e.target.value })
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       if (!result.error) setTyped(empty)
     })
   }
 
   return (
     <main>
-      <form action={bookAction} onReset={e => e.preventDefault()}>
+      <form action={bookAction} onReset={e => e.preventDefault()} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" value={typed.name} onChange={change} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" value={typed.note} onChange={change} /></label></p>
         <p>
@@ -5995,7 +6075,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -6016,7 +6097,7 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const typed = empty
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   const [, startBook] = useTransition()
 
@@ -6025,7 +6106,7 @@ export default function App() {
     const form = e.currentTarget
     startBook(async () => {
       const result = await bookSlot(Object.fromEntries(new FormData(form)))
-      setError(result.error ?? '')
+      setReply(result)
       if (!result.error) form.reset()
     })
   }
@@ -6045,7 +6126,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -6068,20 +6150,20 @@ const empty = { name: '', note: '', time: '5:00' }
 
 export default function App() {
   const [typed, setTyped] = useState(empty)
-  const [error, setError] = useState('')
+  const [reply, setReply] = useState({})
 
   async function bookAction(formData) {
     const booking = Object.fromEntries(formData)
     const result = await bookSlot(booking)
     startTransition(() => {
-      setError(result.error ?? '')
+      setReply(result.error ? result : { done: 'اتحجز ميعاد ' + booking.time })
       setTyped(result.error ? booking : empty)
     })
   }
 
   return (
     <main>
-      <form action={bookAction}>
+      <form action={bookAction} onSubmit={() => setReply({})}>
         <p><label>المريض <input name="name" defaultValue={typed.name} /></label></p>
         <p><label>ملحوظة <textarea name="note" rows="2" defaultValue={typed.note} /></label></p>
         <p>
@@ -6094,7 +6176,8 @@ export default function App() {
           </label>{' '}
           <button>احجز</button>
         </p>
-        <p role="alert">{error}</p>
+        <p role="alert">{reply.error}</p>
+        <p role="status">{reply.done}</p>
       </form>
     </main>
   )
@@ -6866,16 +6949,13 @@ setInterval(() => console.log(document.activeElement.tagName), 500)
           out: R`فورم حجز كل خطأ فيه تحت خانته والمؤشر بيروحله، وجدول تختار بيه بين [[useReducer]] و [[useActionState]].`,
           pre: [{ to: "react/form actions", why: R`الـ reset، و [[defaultValue]] من الـ state` }, { to: "react/async transitions", why: R`[[isPending]]، ومين بيمسك الخطأ` }, { to: "react/useReducer", why: R`state جديدة من القديمة وحدث` }],
           desc: R`في الدرس اللي فات كل فورم كان محتاج [[typed]] و [[error]] ولفّة [[startTransition]]. [[useActionState]] بتخلّيهم حاجة واحدة: اللي الدالة **ترجّعه** هو الـ state الجديدة. ومعاها [[isPending]]، وطابور: كل ضغطة بتستنى اللي قبلها وتاخد نتيجتها.`,
-          example: R`import { useActionState } from 'react'
+          example: R`import { useActionState, useEffect, useRef } from 'react'
 import { bookSlot } from './api'
 
 const empty = { name: '', phone: '', errors: {}, done: '' }
 
 async function bookAction(previous, formData) {
   const typed = Object.fromEntries(formData)
-  if (!/^01\d{9}$/.test(typed.phone)) {
-    return { ...empty, ...typed, errors: { phone: '11 رقم، وأوله 01' } }
-  }
   const { errors } = await bookSlot(typed)
   if (errors) return { ...empty, ...typed, errors }
   return { ...empty, done: 'اتحجز باسم ' + typed.name }
@@ -6884,9 +6964,14 @@ async function bookAction(previous, formData) {
 export default function BookingForm() {
   const [state, sendBooking, isPending] = useActionState(bookAction, empty)
   const { errors } = state
+  const formRef = useRef(null)
+
+  useEffect(() => {
+    formRef.current.querySelector('[aria-invalid="true"]')?.focus()
+  }, [errors])
 
   return (
-    <form action={sendBooking}>
+    <form ref={formRef} action={sendBooking}>
       <label htmlFor="name">المريض</label>
       <input id="name" name="name" defaultValue={state.name}
         aria-invalid={!!errors.name} aria-describedby="name-error" />
@@ -6902,12 +6987,12 @@ export default function BookingForm() {
     </form>
   )
 }`,
-          try: R`شيل [[...typed]] من سطر الموبايل الغلط وجرّب رقم ناقص: إيه اللي ضاع؟ وبعدها رجّعها، وشيل [[...empty]] من آخر [[return]] وابعت صح.`,
+          try: R`شيل [[...typed]] من سطر [[if (errors)]] وابعت رقم ناقص: إيه اللي ضاع؟ وبعدها رجّعها، وشيل [[...empty]] من آخر [[return]] وابعت صح.`,
           flag: "script",
           deep: {
             why: R`نتيجة الإرسال حاجة واحدة، وكنا بنفرّقها على كذا [[useState]] ونفتكر نظبطهم كلهم في كل فرع. هنا كل فرع بيرجّع object كامل، ومفيش [[set]] بعد [[await]] عشان نلفّها.`,
             how: R`الدالة اللي بترجع من الـ hook بتحط اللي بعته في طابور. React بتشغّل أول واحد بالـ state الحالية، وتستنى الـ promise، وتشغّل اللي بعده **باللي رجع**. والشاشة بتترسم مرة واحدة لما الطابور يفضى، لأن الكل transition. و [[isPending]] بتفضل [[true]] من أول ضغطة لحد آخر رد.`,
-            when: R`فورم بيرجّع أخطاء من السيرفر، أو ضغطات كل واحدة مبنية على اللي قبلها. ضغطات مستقلة؟ [[useTransition]] و [[useState]]. منطق شاشة من غير سيرفر؟ [[useReducer]] (قسم ٥).`,
+            when: R`فورم بيرجّع أخطاء من السيرفر، أو ضغطات كل واحدة مبنية على اللي قبلها. طلبات مستقلة، وكل واحد يظهر أول ما يخلص؟ [[useState]] و handler عادي. منطق شاشة من غير سيرفر؟ [[useReducer]] (قسم ٥).`,
             mistakes: R`[[formData]] أول argument (قسم ١). فرع من غير [[return]]: الـ state بقت [[undefined]] والرسمة اللي بعدها بتقع. تناديها من [[onClick]] من غير [[startTransition]] (قسم ٣). [[throw]] لخطأ متوقع، فباقي الطابور بيتلغي (قسم ٤).`
           },
           teach: R`## المشكلة: تلات حتت لحاجة واحدة
@@ -7166,7 +7251,7 @@ export function makeServer(name) {
 | رجّع | 1، 2، 3، 4 | نجح 3، و«الطلب 2 اترفض» |
 | ارمي | 1، 2 | «وقع، والـ boundary مكانه» |
 
-مع الرمي، 3 و 4 **موصلوش السيرفر أصلًا**، والـ boundary شال العدّاد. وفيه أسوأ: الطلب 1 نجح عند السيرفر، و«حاول تاني» بترجّع الـ state من الأول، يعني 0.
+مع الرمي، 3 و 4 **موصلوش السيرفر أصلًا**، والـ boundary شال العدّاد. وفيه أسوأ: الطلب 1 نجح عند السيرفر، ولو حطيت في الـ boundary زرار «حاول تاني» (درس «ErrorBoundary»)، العدّاد هيبدأ من 0.
 
 - **متوقع** (محجوز، ونت قطع): [[try/catch]] ورجّعه.
 - **مش متوقع** (باج): ارمي.
@@ -7185,6 +7270,8 @@ export function makeServer(name) {
 | مين يناديها | أي handler | فورم، أو جوه [[startTransition]] |
 | الشاشة بتتغير | فورًا | لما الطابور يخلص |
 | مثال | تابات، وفلاتر، وخطوات فورم | حجز، وحفظ، ودفع |
+
+وفيه اختيار تالت: **handler عادي** بـ [[useState]] و [[try/catch/finally]]. اختاره لما الطلبات ملهاش دعوة ببعض وكل واحد لازم يظهر أول ما يخلص، زي رفع كذا صورة. هنا الطابور هيرفعهم واحدة واحدة، و [[useTransition]] هتعرضهم كلهم مع أبطأ واحدة.
 
 ---
 
@@ -7206,6 +7293,9 @@ export function makeServer(name) {
 - [[permalink]]: رابط، لفورم بيتبعت قبل ما الـ JavaScript يحمّل. محتاج سيرفر: «Server Functions».
 - الوثائق بتسمّي الدالة [[reducerAction]]: reducer لأنها بتاخد القديم وترجّع الجديد، و Action لأنها جوه transition ومسموح لها تكلم السيرفر.
 - الـ component اتشال؟ الطابور بيكمّل عند السيرفر للآخر.
+- **[[set]] تانية جوه الدالة بعد [[await]]:** محتاجة [[startTransition]] زي أي action. من غيرها بتظهر لوحدها في النص، قبل النتيجة.
+- **TypeScript:** نوع اللي بترجّعه لازم يبقى نفس نوع [[first]]. الدالة بتاخد [[Reply]] وأول state [[null]]؟ بيطلع [[error TS2769]]. اكتبها في الدالة: [[previous: Reply | null]].
+- **مع Server Functions** (من الوثائق): [[first]] واللي بتبعته لازم يعدّوا على الشبكة: نص، ورقم، و array، و object عادي. دالة أو class لأ.
 
 ### الطابور بطيء: الغي القديم
 
@@ -7260,11 +7350,24 @@ export function askPrice(people, signal) {
 
 ### ادّيها لـ component فيه [[action]] prop
 
-[[<ActionButton action={send}>]]: الزرار بيلفّ لوحده، فمفيش [[startTransition]] عندك. ده الفرق بين prop اسمها [[action]] و prop اسمها [[onClick]].
+[[<ActionButton action={send}>]]: الزرار بيلفّ لوحده، فمفيش [[startTransition]] عندك. ده الفرق بين prop اسمها [[action]] و prop اسمها [[onClick]]. والـ component يقدر كمان يعرض النتيجة قبل السيرفر: [[Stepper]] في «useOptimistic»، قسم «مع [[useActionState]]»، بياخد [[changeAction={save}]] ويغيّر الرقم مع الدوسة. شغّله هناك.
 
 ### ترجّع الـ state للأول
 
-مفيش [[reset]] جاهز. إما قيمة متفق عليها: [[if (value === null) return first]]، أو [[key]] جديدة على الـ component.
+مفيش [[reset]] جاهز. قيمة متفق عليها، والدالة ترجّع الأول:
+
+~~~jsx
+async function addAction(state, value) {
+  if (value === null) return first
+  // …
+}
+
+<button onClick={() => startTransition(() => send(null))}>من الأول</button>
+~~~
+
+نسيت [[startTransition]]؟ الـ state بترجع، ومعاها رسالة قسم ٣ في الـ Console.
+
+في فورم [[null]] مبتوصلش أبدًا: التاني دايمًا [[FormData]]. حط زرار [[<button name="intent" value="reset">]]، وافحص [[formData.get('intent')]]. وفي الحالتين، [[key]] جديدة على الـ component بترجّع كل حاجة للأول.
 
 ### رسايل تانية
 
@@ -7279,16 +7382,17 @@ export function askPrice(people, signal) {
             R`شكل الـ state كله، وكل فرع هيبدأ منه`,
             R`[[previous]] الأول، و [[formData]] بقت التاني`,
             R`الخانات زي ما اتكتبوا`,
-            R`فحص سريع قبل ما نكلم السيرفر`,
-            R`رجّع اللي اتكتب، والخطأ على خانته`,
-            R`آخر الفرع`,
-            R`السيرفر بيفحص بنفسه، وهو الحكم`,
-            R`رفض: نفس الشكل، من غير كود زيادة`,
+            R`السيرفر بيفحص كل الخانات سوا، وهو الحكم`,
+            R`رفض: رجّع اللي اتكتب، والأخطاء على خاناتها`,
             R`نجح: كله فاضي، ومعاه رسالة`,
             R`آخر الـ action`,
             R`الفورم: من غير [[useState]] ولا [[set]] خالص`,
             R`آخر اللي رجع، والدالة، والانتظار`,
             R`أخطاء كل الخانات في اسم أقصر`,
+            R`الفورم نفسه، عشان ندوّر جواه`,
+            R`بعد كل رسمة الأخطاء اتغيرت فيها`,
+            R`المؤشر على أول خانة غلط، لو فيه`,
+            R`كل رد object جديد، فبتشتغل مع كل رفض`,
             R`الشكل: كله جاي من [[state]] و [[isPending]]`,
             R`الفورم بيعمل اللفّة لوحده`,
             R`مربوط بالخانة عن طريق الـ [[id]]`,
@@ -7362,7 +7466,9 @@ export default function App() {
           <input id="phone" name="phone" defaultValue={state.phone} />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7418,7 +7524,9 @@ export default function App() {
           <input id="phone" name="phone" defaultValue={state.phone} />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7469,7 +7577,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7520,7 +7630,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7571,7 +7683,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7622,7 +7736,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7673,7 +7789,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7725,7 +7843,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7776,7 +7896,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7829,7 +7951,9 @@ export default function App() {
             aria-invalid={!!state.errors.phone} aria-describedby="phone-error" />{' '}
           <span id="phone-error">{state.errors.phone}</span>
         </p>
-        <button>{isPending ? 'بيفتح…' : 'افتح ملف'}</button>
+        <button aria-disabled={isPending} onClick={e => isPending && e.preventDefault()}>
+          {isPending ? 'بيفتح…' : 'افتح ملف'}
+        </button>
         <p role="status">{state.done}</p>
       </form>
     </main>
@@ -7857,6 +7981,8 @@ export async function saveCard(card) {
 1. [[cardAction(formData)]]: أول argument هو الـ state القديمة، فـ [[Object.fromEntries]] مسكت الحاجة الغلط.
 2. الخطأ رجع من غير [[...typed]]: الـ reset رجّع الخانات لفاضي.
 3. النجاح رجع من غير [[errors]]: الرسمة وقعت على [[state.errors.name]]، **بعد** ما الملف اتفتح عند السيرفر.
+
+**والزرار بيمنع الدوسة التانية بنفسه.** الطابور بينفّذ الاتنين ورا بعض، مبيمنعش واحدة: من غير السطر ده، دوبل كليك فتح ملفين لمنى.
 
 **الغلطة الشائعة:** تنسى خانة في فرع واحد. ابدأ كل فرع بـ [[...empty]].` },
             { lvl: "تطبيق", t: R`**٣ دوسات زوّدوا فرد واحد:** كل دوسة بتقرا [[people]] القديمة، فالسيرفر بيستلم 0 و 0 و 0. خلّي كل دوسة تستنى اللي قبلها وتاخد نتيجتها، من غير ما تقفل الزرار. (من أقسام ٢ و ٣)`,
@@ -9036,7 +9162,7 @@ export function askPrice(service, signal) {
 2. خطوات فورم: «التالي» و«السابق»، ومفيش سيرفر.
 3. زرار «انسخ الرابط» بيسجّل النسخ عند السيرفر، ومش محتاج يعرض نتيجة.
 4. «زوّد» و«نقّص» على عدد، وكل طلب مبني على رد اللي قبله.
-5. ٥ صور بتترفع مع بعض، وكل واحدة لوحدها.
+5. ٥ صور بتترفع مع بعض، وكل واحدة تقول «تمام» أول ما هي تخلص.
 6. قايمة مفتوحة ولا مقفولة.`,
               done: R`٦ إجابات، والخامسة معاها سبب.`,
               sol: R`| | الأداة | ليه |
@@ -9045,10 +9171,12 @@ export function askPrice(service, signal) {
 | 2 | [[useReducer]] | قواعد انتقال من غير سيرفر |
 | 3 | [[useTransition]] | محتاج [[isPending]] بس |
 | 4 | [[useActionState]] | الطابور هو المطلوب هنا |
-| 5 | [[useTransition]] لكل صورة | الطابور هيرفعهم واحدة واحدة: ٥ صور × ثانيتين = ١٠ ثواني بدل ثانيتين |
+| 5 | [[useState]] لكل صورة، و handler عادي [[async]] فيه [[try/catch]] | الـ actions الشغالة بتخلص سوا، فكله هيفضل «بيترفع» لحد أبطأ صورة |
 | 6 | [[useState]] | [[true]] و [[false]] |
 
-**الغلطة الشائعة:** 5 بـ [[useActionState]] واحدة. شغالة صح، وأبطأ ٥ مرات، ومحدش عارف ليه.` }
+جرّبنا الخامسة: صور بتاخد 0.3 و 0.6 و 0.9 و 1.2 و 2 ثانية. [[useTransition]] لكل واحدة: الخمسة خلصوا على الشاشة عند 2.0. و [[useState]]: كل واحدة في وقتها.
+
+**الغلطة الشائعة:** 5 بـ [[useActionState]] واحدة. ده طابور: 0.3 + 0.6 + 0.9 + 1.2 + 2 = 5 ثواني بدل 2، ومحدش عارف ليه.` }
           ],
           sol: R`من غير [[...typed]]: الرسالة ظهرت، والاسم والرقم الاتنين اتمسحوا، لأن [[defaultValue]] بقت فاضية والـ reset رجّعلها. ومن غير [[...empty]] في النجاح: [[errors]] بقت [[undefined]]، والرسمة وقعت على [[errors.name]] بعد ما الحجز نجح فعلًا.`,
           ref: [
@@ -9070,17 +9198,17 @@ const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
 export default function Bookings({ first }) {
   const [bookings, setBookings] = useState(first)
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     startTransition(async () => {
       hide(booking.id)
       try {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -9094,7 +9222,7 @@ export default function Bookings({ first }) {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(b => b.name).join('، ')}</p>
     </section>
   )
 }`,
@@ -9130,19 +9258,19 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   at('الشاشة: ' + shown.map(booking => booking.name).join('، '))
 
   function handleCancel(booking) {
     press('إلغاء ' + booking.name)
-    setError('')
+    setFailed(old => without(old, booking.id))
     startTransition(async () => {
       hide(booking.id)
       try {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -9156,7 +9284,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(b => b.name).join('، ')}</p>
     </main>
   )
 }
@@ -9200,44 +9328,50 @@ export function at(text) {
 
 صف اختفى ورجع في سكوت يخلّي المستخدم يشك في نفسه. الرسالة تقول **أنهي** حجز، و [[role="alert"]] موجودة من الأول فقارئ الشاشة يقراها.
 
+و [[failed]] قايمة مش نص واحد: لو إلغائين اترفضوا سوا، النص الواحد بيعرض آخر اسم بس. وكل دوسة بتشيل رسالة حجزها هي، مش القايمة كلها.
+
 والزرار اللي اتداس اختفى مع صفه، فالمؤشر راح لـ [[body]]. انقله قبل [[hide]] لحاجة فاضلة، زي عنوان القايمة: [[<h3 ref={titleRef} tabIndex={-1}>]] و [[titleRef.current.focus()]].
 
 ---
 
 ## ٢. إضافة: صف من غير رقم
 
-الصف الجديد لسه السيرفر مداهوش رقم. اكتب ملحوظة وابعتها:
+الصف الجديد لسه السيرفر مداهوش رقم. ضيف ملحوظة، وكمّل كتابة اللي بعدها من غير ما تستنى. وبعدها ضيف حرفين بس:
 
-~~~react 240 App.jsx
+~~~react 260 App.jsx
 import { startTransition, useOptimistic, useRef, useState } from 'react'
 import { saveNote } from './api'
 
 export default function App() {
   const [notes, setNotes] = useState([{ id: 41, key: 'a', text: 'حساسية بنج' }])
   const [shown, addNote] = useOptimistic(notes, (old, note) => [...old, { ...note, isSending: true }])
-  const [error, setError] = useState('')
   const countRef = useRef(0)
 
-  async function noteAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const note = { key: 'new-' + countRef.current, text: formData.get('text') }
-    addNote(note)
-    const result = await saveNote(note.text)
-    startTransition(() => {
-      setError(result.error ?? '')
-      if (!result.error) setNotes(old => [...old, { ...note, id: result.id }])
+    const note = { key: 'new-' + countRef.current, text }
+    startTransition(async () => {
+      addNote(note)
+      const result = await saveNote(text)
+      startTransition(() => setNotes(old => [...old, { ...note, ...result }]))
     })
   }
 
   return (
     <main>
       <ul>
-        {shown.map(note => <li key={note.key}>{note.text} {note.isSending ? '(بتتبعت…)' : '#' + note.id}</li>)}
+        {shown.map(note => (
+          <li key={note.key}>
+            {note.text} <small role="status">{note.isSending ? 'بتتبعت…' : note.error ?? '#' + note.id}</small>
+          </li>
+        ))}
       </ul>
-      <form action={noteAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="ملحوظة" required /> <button>ضيف</button>
       </form>
-      <p role="alert">{error}</p>
     </main>
   )
 }
@@ -9246,16 +9380,16 @@ let lastId = 41
 
 export async function saveNote(text) {
   await new Promise(done => setTimeout(done, 1200))
-  if (text.length < 3) return { error: '«' + text + '» قصيرة، متحفظتش' }
+  if (text.length < 3) return { error: 'قصيرة، متحفظتش' }
   lastId += 1
   return { id: lastId }
 }
 ~~~
 
-- **[[action]] على الفورم** transition جاهزة، فـ [[addNote]] من غير [[startTransition]]. أي prop اسمها آخره [[Action]] كده.
-- **[[isSending]]** جاية من الدالة المؤقتة بس. النسخة الحقيقية مفيهاش، فبتختفي لوحدها.
+- **[[onSubmit]] مش [[action]]، بقصد.** الـ reset بتاع [[action]] بييجي **بعد الرد** («form actions»). جرّبناها هنا: الخانة فضلت مليانة فـ Enter تانية حفظت الملحوظة مرتين، واللي اتكتب وقت الانتظار اتمسح. [[reset()]] مع الدوسة بتحل الاتنين.
+- **[[isSending]]** جاية من الدالة المؤقتة بس، فبتختفي مع النسخة الحقيقية.
 - **[[key]] مننا، مش من السيرفر.** جرّبنا الـ [[key]] برقم مؤقت وبعده رقم السيرفر: React شافته صف تاني، فمسحته وعملت غيره، واللي كان بيكتب جوه الصف ضاع. الـ [[key]] بيتحط مرة، ويتحفظ مع الصف الحقيقي.
-- **الفورم فضي بعد الرد، مش مع الدوسة** (الـ reset بتاع «form actions»). ولو السيرفر رفض، الكلام راح: رجّعه في [[defaultValue]].
+- **السيرفر رفض؟** الصف بيفضل، ومعاه السبب. الخانة فضيت، فلو شلنا الصف الكلام يضيع.
 
 ---
 
@@ -9354,47 +9488,111 @@ const [shown, change] = useOptimistic(bill, (old, action) => {
 
 ### [[useOptimistic(value, reducer?)]]
 
-بيرجّع حاجتين: [[shown]] و [[setShown]]. [[shown]] هي [[value]] طول ما مفيش action. الـ [[reducer]] نقي: بياخد الحالي واللي بعته، ويرجّع الجديد. وممكن تنادي [[setShown]] كذا مرة في نفس الـ action، حتى بعد [[await]].
+بيرجّع حاجتين: [[shown]] و [[setShown]]. [[shown]] هي [[value]] طول ما مفيش action. الـ [[reducer]] نقي (بيتنادى وقت الرسم): بياخد الحالي واللي بعته، ويرجّع الجديد. وممكن تنادي [[setShown]] كذا مرة في نفس الـ action، حتى بعد [[await]].
 
 ### رسالتين هيقابلوك
 
 | الرسالة | السبب |
 |---|---|
-| [[An optimistic state update occurred outside a transition or action. To fix, move the update to an action, or wrap with startTransition.]] | ناديتها من handler، ومفيش transition شغالة. القيمة بتظهر لحظة وترجع |
+| [[An optimistic state update occurred outside a transition or action. To fix, move the update to an action, or wrap with startTransition.]] | ناديتها من handler، ومفيش transition شغالة. القيمة بتظهر لحظة وترجع. ولو [[startTransition]] جت بعدها بسطر، القيمة بتفضل، والتحذير هو العلامة الوحيدة |
 | [[Cannot update optimistic state while rendering.]] | ناديتها وقت الرسم |
 
-### لسه بيتبعت؟ تلات طرق
+### لسه بيتبعت؟ إزاي تعرف
 
 | | إمتى |
 |---|---|
 | [[isPending]] من [[useTransition]] أو [[useActionState]] | الزرار كله |
 | علامة على الصف نفسه، زي [[isSending]] | قايمة، وكل صف لوحده |
-| [[const [isBusy, setIsBusy] = useOptimistic(false)]] | زرار مبيبدأش الـ transition بنفسه. [[setIsBusy(true)]] في الأول، وبترجع لوحدها |
+| [[const isBusy = shown !== value]] | قيمة واحدة، زي عدد أو اسم. بعت نفس القيمة؟ بتقول «لأ» وهو لسه بيتبعت |
+| [[const [isBusy, setIsBusy] = useOptimistic(false)]] | زرار بياخد [[action]] من برّه |
+
+الأخيرة شغالة. دوبل كليك، والتذكير بيتبعت مرة:
+
+~~~react 110 App.jsx
+import { startTransition, useOptimistic, useState } from 'react'
+
+function ActionButton({ action, children }) {
+  const [isBusy, setIsBusy] = useOptimistic(false)
+
+  function handleClick() {
+    if (isBusy) return
+    startTransition(async () => {
+      setIsBusy(true)
+      await action()
+    })
+  }
+
+  return <button aria-disabled={isBusy} onClick={handleClick}>{isBusy ? 'لحظة…' : children}</button>
+}
+
+export default function App() {
+  const [count, setCount] = useState(0)
+
+  async function sendAction() {
+    await new Promise(done => setTimeout(done, 1000))
+    startTransition(() => setCount(old => old + 1))
+  }
+
+  return <main><ActionButton action={sendAction}>ابعت تذكير</ActionButton> اتبعت {count}</main>
+}
+~~~
+
+[[setIsBusy(true)]] أول سطر في الـ transition، ومفيش سطر بيرجّعها [[false]]: بترجع لوحدها لما الـ [[action]] تخلص. نفس نتيجة [[useTransition]] في «async transitions»، والوثائق بتقول اختار اللي يريحك.
+
+### [[action]] على الفورم: من غير [[startTransition]]
+
+ده شكل الوثائق. React بتنادي [[noteAction]] جوه transition، فـ [[addNote]] مش محتاجة لفّة. ونفس الكلام لأي prop اسمها آخره [[Action]]، زي [[addAction]] اللي جاية من الأب:
+
+~~~jsx Notes.jsx
+export function Notes({ notes, addAction }) {
+  const [shown, addNote] = useOptimistic(notes, (old, text) => [...old, { text, isSending: true }])
+  const formRef = useRef(null)
+
+  async function noteAction(formData) {
+    addNote(formData.get('text'))
+    formRef.current.reset()          // فضّي دلوقتي، متستناش الرد
+    await addAction(formData)
+  }
+
+  return <form ref={formRef} action={noteAction}>…</form>
+}
+~~~
+
+[[reset()]] بإيدك بتفضّي الخانة مع الدوسة. بس React لسه بتعمل reset بتاعها في الآخر: كتبنا ملحوظة تانية وقت الانتظار، واتمسحت مع الرد. عشان كده قسم ٢ بـ [[onSubmit]].
 
 ### مع [[useActionState]]
 
-الطابور صح وبطيء، والرقم المؤقت بيغطيه. دوس + تلات مرات:
+الطابور صح وبطيء، والرقم المؤقت بيغطيه. [[Stepper]] بياخد [[changeAction]] وميعرفش إن وراها [[useActionState]]. دوس + تلات مرات:
 
 ~~~react 160 App.jsx
 import { startTransition, useActionState, useOptimistic } from 'react'
 import { savePeople } from './api'
 
-export default function App() {
-  const [bill, save, isPending] = useActionState(savePeople, { people: 1, total: 200 })
-  const [people, showPeople] = useOptimistic(bill.people)
+function Stepper({ count, changeAction }) {
+  const [shown, showCount] = useOptimistic(count)
 
   function change(next) {
-    startTransition(() => {
-      showPeople(next)
-      save(next)
+    startTransition(async () => {
+      showCount(next)
+      await changeAction(next)
     })
   }
 
   return (
+    <>
+      <button aria-label="نقّص" onClick={() => change(shown - 1)}>-</button>{' '}
+      {shown}{' '}
+      <button aria-label="زوّد" onClick={() => change(shown + 1)}>+</button>
+    </>
+  )
+}
+
+export default function App() {
+  const [bill, save, isPending] = useActionState(savePeople, { people: 1, total: 200 })
+
+  return (
     <main>
-      <button aria-label="نقّص" onClick={() => change(people - 1)}>-</button>{' '}
-      {people}{' '}
-      <button aria-label="زوّد" onClick={() => change(people + 1)}>+</button>
+      <Stepper count={bill.people} changeAction={save} />
       <p role="status">{isPending ? 'بيحسب…' : bill.total + ' جنيه'}</p>
     </main>
   )
@@ -9414,16 +9612,16 @@ export async function savePeople(old, people) {
             R`القايمة، و [[first]] أول بيانات`,
             R`الحقيقي: اللي السيرفر أكّده بس`,
             R`[[shown]] للرسم، و [[hide]] للتعديل المؤقت`,
-            R`رسالة الفشل، فاضية في الأول`,
+            R`الحجوزات اللي السيرفر رفض إلغاءها`,
             R`المستخدم داس «إلغاء» على حجز`,
-            R`امسح الرسالة القديمة، برّه الـ transition`,
+            R`شيل رسالة الحجز ده بس، وفورًا`,
             R`المؤقت بيعيش لحد آخر الدالة`,
             R`الأول: الصف يختفي في نفس اللحظة`,
             R`الفشل متوقع هنا، فهنمسكه`,
             R`استنى السيرفر، والصف مختفي`,
             R`نجح: شيله من الحقيقي، جوه لفّة`,
             R`رفض، ومفيش سطر بيرجّع الصف`,
-            R`الرسالة باسم الحجز، ومعاها الصف`,
+            R`قايمة: اتنين اترفضوا؟ الاسمين يظهروا`,
             R`آخر [[catch]]`,
             R`هنا التعديل المؤقت بيتشال`,
             R`آخر [[handleCancel]]`,
@@ -9436,7 +9634,7 @@ export async function savePeople(old, people) {
             R`آخر الصف: الاسم وجنبه زراره`,
             R`آخر الـ [[map]]`,
             R`آخر قايمة الحجوزات كلها`,
-            R`موجود من الأول وفاضي`,
+            R`موجود من الأول، وفيه كل اسم رجع`,
             R`آخر الصندوق والرسالة اللي جواه`,
             R`آخر الـ JSX`,
             R`آخر [[Bookings]]`
@@ -9542,6 +9740,12 @@ W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearIn
 const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
 try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().seen.includes('وصلت'), err = () => $('main [role=alert]')?.seen.trim() || ''; server.error = 'رفض'; await click(b()); await pass(720); if (!await until(() => err() === 'رفض')) return false; server.error = ''; await click(b()); if (!await until(() => on() && err() === '')) return false; await pass(720); await wait(40); return on() && err() === '' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`التعديل المؤقت جوه transition: مفيش تحذير في الـ Console`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const { server } = exports('api'); server.error = ''; server.saved.length = 0; const b = () => $('main button'), on = () => b().getAttribute('aria-pressed') === 'true' && b().seen.includes('وصلت'), err = () => $('main [role=alert]')?.seen.trim() || ''; const real = console.error, said = []; console.error = (...a) => { said.push(a.map(String).join(' ')); real(...a) }; try { await click(b()); if (!await until(on)) return false; await pass(720); await wait(20) } finally { console.error = real } return !said.some(x => x.includes('optimistic state update')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`ومن «وصلت» لـ«لسه» كمان`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -9681,6 +9885,46 @@ export default function App() {
       const result = await saveArrival(next)
       startTransition(() => {
         if (!result.error) setHasArrived(next)
+      })
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" aria-pressed={shown} onClick={handleClick}>
+        سلمى: {shown ? 'وصلت' : 'لسه'}
+      </button>
+      <p role="alert">{error}</p>
+    </main>
+  )
+}
+//// api.js
+export const server = { error: '', saved: [] }
+
+export async function saveArrival(value) {
+  const { error } = server
+  await new Promise(done => setTimeout(done, 700))
+  if (error) return { error }
+  server.saved.push(value)
+  return {}
+}` },
+                  { why: "setShown قبل startTransition: القيمة فضلت، والتحذير في الـ Console", code: R`import { startTransition, useOptimistic, useState } from 'react'
+import { saveArrival } from './api'
+
+export default function App() {
+  const [hasArrived, setHasArrived] = useState(false)
+  const [shown, setShown] = useOptimistic(hasArrived)
+  const [error, setError] = useState('')
+
+  function handleClick() {
+    const next = !shown
+    setError('')
+    setShown(next)
+    startTransition(async () => {
+      const result = await saveArrival(next)
+      startTransition(() => {
+        if (result.error) setError(result.error)
+        else setHasArrived(next)
       })
     })
   }
@@ -9882,12 +10126,17 @@ export default function App() {
   const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
   const countRef = useRef(0)
 
-  async function taskAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const task = { id: 'temp-' + countRef.current, text: formData.get('text') }
-    addTask(task)
-    const id = await saveTask(task.text)
-    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    const task = { id: 'temp-' + countRef.current, text }
+    startTransition(async () => {
+      addTask(task)
+      const id = await saveTask(text)
+      startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    })
   }
 
   return (
@@ -9900,7 +10149,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <form action={taskAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
       </form>
     </main>
@@ -9949,11 +10198,16 @@ export default function App() {
   const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
   const countRef = useRef(0)
 
-  async function taskAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
-    const id = await saveTask(task.text)
-    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    const task = { key: 'new-' + countRef.current, text }
+    startTransition(async () => {
+      const id = await saveTask(text)
+      startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    })
   }
 
   return (
@@ -9966,7 +10220,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <form action={taskAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
       </form>
     </main>
@@ -9988,12 +10242,17 @@ export default function App() {
   const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
   const countRef = useRef(0)
 
-  async function taskAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
-    addTask(task)
-    const id = await saveTask(task.text)
-    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    const task = { key: 'new-' + countRef.current, text }
+    startTransition(async () => {
+      addTask(task)
+      const id = await saveTask(text)
+      startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    })
   }
 
   return (
@@ -10006,7 +10265,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <form action={taskAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
       </form>
     </main>
@@ -10028,12 +10287,17 @@ export default function App() {
   const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
   const countRef = useRef(0)
 
-  async function taskAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
-    addTask(task)
-    const id = await saveTask(task.text)
-    startTransition(() => setTasks(old => [...old, { text: task.text, key: id, id }]))
+    const task = { key: 'new-' + countRef.current, text }
+    startTransition(async () => {
+      addTask(task)
+      const id = await saveTask(text)
+      startTransition(() => setTasks(old => [...old, { text: task.text, key: id, id }]))
+    })
   }
 
   return (
@@ -10046,7 +10310,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <form action={taskAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
       </form>
     </main>
@@ -10069,12 +10333,17 @@ export default function App() {
   const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
   const countRef = useRef(0)
 
-  async function taskAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
-    addTask(task)
-    const id = await saveTask(task.text)
-    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    const task = { key: 'new-' + countRef.current, text }
+    startTransition(async () => {
+      addTask(task)
+      const id = await saveTask(text)
+      startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    })
   }
 
   return (
@@ -10087,7 +10356,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <form action={taskAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
       </form>
     </main>
@@ -10111,12 +10380,17 @@ export default function App() {
   const [shown, addTask] = useOptimistic(tasks, (old, task) => [...old, { ...task, isSending: true }])
   const countRef = useRef(0)
 
-  async function taskAction(formData) {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const text = new FormData(e.currentTarget).get('text')
+    e.currentTarget.reset()
     countRef.current += 1
-    const task = { key: 'new-' + countRef.current, text: formData.get('text') }
-    addTask(task)
-    const id = await saveTask(task.text)
-    startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    const task = { key: 'new-' + countRef.current, text }
+    startTransition(async () => {
+      addTask(task)
+      const id = await saveTask(text)
+      startTransition(() => setTasks(old => [...old, { ...task, id }]))
+    })
   }
 
   return (
@@ -10129,7 +10403,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <form action={taskAction}>
+      <form onSubmit={handleSubmit}>
         <input name="text" aria-label="مهمة جديدة" required /> <button>ضيف</button>
       </form>
     </main>
@@ -10158,13 +10432,13 @@ import { saveService } from './api'
 export default function App() {
   const [services, setServices] = useState([])
   const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState([])
 
   function handleAdd(name) {
     startTransition(async () => {
       addService(name)
       const result = await saveService(name)
-      if (result.error) setError(result.error)
+      if (result.error) setErrors(old => [...old, result.error])
       else setServices(old => [...old, name])
     })
   }
@@ -10175,7 +10449,7 @@ export default function App() {
         <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
       ))}
       <p id="bill">الفاتورة: {shown.join('، ')}</p>
-      <p role="alert">{error}</p>
+      <p role="alert">{errors.join('، ')}</p>
     </main>
   )
 }
@@ -10224,14 +10498,14 @@ import { saveService } from './api'
 export default function App() {
   const [services, setServices] = useState([])
   const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState([])
 
   function handleAdd(name) {
     startTransition(async () => {
       addService(name)
       const result = await saveService(name)
       startTransition(() => {
-        if (result.error) setError(result.error)
+        if (result.error) setErrors(old => [...old, result.error])
         else setServices(old => [...old, name])
       })
     })
@@ -10243,7 +10517,7 @@ export default function App() {
         <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
       ))}
       <p id="bill">الفاتورة: {services.join('، ')}</p>
-      <p role="alert">{error}</p>
+      <p role="alert">{errors.join('، ')}</p>
     </main>
   )
 }
@@ -10265,15 +10539,15 @@ import { saveService } from './api'
 export default function App() {
   const [services, setServices] = useState([])
   const [shown, addService] = useOptimistic(services, (old, name) => old.includes(name) ? old : [...old, name])
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState([])
 
   function handleAdd(name) {
     startTransition(async () => {
       addService(name)
       const result = await saveService(name)
       startTransition(() => {
-        if (result.error) setError(result.error)
-        else setError('')
+        if (result.error) setErrors(old => [...old, result.error])
+        else setErrors([])
       })
     })
   }
@@ -10284,7 +10558,7 @@ export default function App() {
         <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
       ))}
       <p id="bill">الفاتورة: {shown.join('، ')}</p>
-      <p role="alert">{error}</p>
+      <p role="alert">{errors.join('، ')}</p>
     </main>
   )
 }
@@ -10306,13 +10580,13 @@ import { saveService } from './api'
 export default function App() {
   const [services, setServices] = useState([])
   const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState([])
 
   function handleAdd(name) {
     startTransition(async () => {
       addService(name)
       const result = await saveService(name)
-      if (result.error) startTransition(() => setError(result.error))
+      if (result.error) startTransition(() => setErrors(old => [...old, result.error]))
       else setServices(old => [...old, name])
     })
   }
@@ -10323,7 +10597,7 @@ export default function App() {
         <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
       ))}
       <p id="bill">الفاتورة: {shown.join('، ')}</p>
-      <p role="alert">{error}</p>
+      <p role="alert">{errors.join('، ')}</p>
     </main>
   )
 }
@@ -10346,13 +10620,13 @@ import { saveService } from './api'
 export default function App() {
   const [services, setServices] = useState([])
   const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState([])
 
   function handleAdd(name) {
     startTransition(async () => {
       addService(name)
       const result = await saveService(name)
-      if (result.error) startTransition(() => setError(result.error))
+      if (result.error) startTransition(() => setErrors(old => [...old, result.error]))
       else startTransition(() => setServices(old => [...old, name]))
     })
   }
@@ -10363,7 +10637,7 @@ export default function App() {
         <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
       ))}
       <p id="bill">الفاتورة: {shown.join('، ')}</p>
-      <p role="alert">{error}</p>
+      <p role="alert">{errors.join('، ')}</p>
     </main>
   )
 }
@@ -10387,14 +10661,14 @@ import { saveService } from './api'
 export default function App() {
   const [services, setServices] = useState([])
   const [shown, addService] = useOptimistic(services, (old, name) => [...old, name])
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState([])
 
   function handleAdd(name) {
     startTransition(async () => {
       addService(name)
       const result = await saveService(name)
       startTransition(() => {
-        if (result.error) setError(result.error)
+        if (result.error) setErrors(old => [...old, result.error])
         else setServices(old => [...old, name])
       })
     })
@@ -10406,7 +10680,7 @@ export default function App() {
         <button type="button" key={name} onClick={() => handleAdd(name)}>{name}</button>
       ))}
       <p id="bill">الفاتورة: {shown.join('، ')}</p>
-      <p role="alert">{error}</p>
+      <p role="alert">{errors.join('، ')}</p>
     </main>
   )
 }
@@ -10727,7 +11001,7 @@ export async function pay() {
 - الدوسة التانية على الدفع أغلى دوسة في التطبيق. المنع في الشاشة أول خط، والسيرفر لازم يمنعها كمان.
 - **الغلطة الشائعة:** «البنك بيوافق غالبًا». المرة الواحدة اللي رفض فيها، الشاشة قالت «اتدفع».` },
             { lvl: "تحدي", t: R`**قايمة إلغاء كاملة:** الكود ده بيشيل الصف بدري وبيرجّعه، بس فيه ٣ مشاكل. الغي «كريم» و«منى» ورا بعض بسرعة: السيرفر رفض كريم، ومنى رجعت معاه. ومفيش رسالة. والمؤشر ضاع. صلّح التلاتة. (من قسم ١)`,
-              done: R`كريم رجع لوحده ومعاه رسالة فيها اسمه، ومنى فضلت ملغية، والمؤشر على العنوان.`,
+              done: R`كريم رجع لوحده ومعاه رسالة فيها اسمه، ومنى فضلت ملغية، والمؤشر على العنوان. ولو الاتنين اترفضوا، الاسمين في الرسالة.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { useState } from 'react'
 import { cancelBooking } from './api'
@@ -10784,6 +11058,18 @@ W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearIn
 const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
 try { await remount(); const rows = () => $$('main li').map(x => x.seen), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.seen.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.seen.trim() || ''; await click(btn('كريم')); await click(btn('منى')); if (!await until(() => names() === 'سلمى')) return false; await pass(620); await pass(620); await wait(40); return await until(() => names() === 'سلمى,كريم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`سلمى ومنى بسرعة: الاتنين اتلغوا، وفاضل كريم`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.seen), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.seen.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.seen.trim() || ''; await click(btn('سلمى')); await click(btn('منى')); if (!await until(() => names() === 'كريم')) return false; await pass(620); await pass(620); await wait(40); return names() === 'كريم' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`كريم ومنى اترفضوا سوا: الاسمين في الرسالة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await remount(); const rows = () => $$('main li').map(x => x.seen), names = () => rows().map(x => x.split(' ')[0]).join(), btn = n => $$('main li').find(x => x.seen.includes(n)).querySelector('button'), err = () => $('main [role=alert]')?.seen.trim() || ''; const { refused } = exports('api'); refused.push(3); try { await click(btn('كريم')); await click(btn('منى')); await pass(620); await pass(620); return await until(() => names() === 'سلمى,كريم,منى' && err().includes('كريم') && err().includes('منى')) } finally { refused.pop() } } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الرسالة في [[role="alert"]] وفيها اسم كريم`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
@@ -10816,18 +11102,18 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     startTransition(async () => {
       hide(booking.id)
       try {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -10842,7 +11128,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -10865,11 +11151,11 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     titleRef.current.focus()
     startTransition(async () => {
       hide(booking.id)
@@ -10877,7 +11163,7 @@ export default function App() {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -10892,7 +11178,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -10915,18 +11201,18 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     titleRef.current.focus()
     startTransition(async () => {
       hide(booking.id)
       try {
         await cancelBooking(booking.id)
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -10941,7 +11227,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -10964,11 +11250,11 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     titleRef.current.focus()
     startTransition(async () => {
       hide(booking.id)
@@ -10976,7 +11262,7 @@ export default function App() {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حصل خطأ'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -10991,7 +11277,57 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'حصل خطأ'}</p>
+    </main>
+  )
+}
+//// api.js
+export const refused = [2]
+
+export async function cancelBooking(id) {
+  await new Promise(done => setTimeout(done, 600))
+  if (refused.includes(id)) throw new Error('refused')
+}` },
+                  { why: "رسالة واحدة للكل: اللي اترفض الأول بيتمسح", code: R`import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { cancelBooking } from './api'
+
+const without = (bookings, id) => bookings.filter(booking => booking.id !== id)
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'منى' },
+  ])
+  const [shown, hide] = useOptimistic(bookings, without)
+  const [failed, setFailed] = useState([])
+  const titleRef = useRef(null)
+
+  function handleCancel(booking) {
+    setFailed(old => without(old, booking.id))
+    titleRef.current.focus()
+    startTransition(async () => {
+      hide(booking.id)
+      try {
+        await cancelBooking(booking.id)
+        startTransition(() => setBookings(old => without(old, booking.id)))
+      } catch {
+        startTransition(() => setFailed([booking]))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <h3 ref={titleRef} tabIndex={-1}>حجوزات النهارده: {shown.length}</h3>
+      <ul>
+        {shown.map(booking => (
+          <li key={booking.id}>
+            {booking.name} <button type="button" onClick={() => handleCancel(booking)}>إلغاء</button>
+          </li>
+        ))}
+      </ul>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -11014,19 +11350,19 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     titleRef.current.focus()
     startTransition(async () => {
       hide(booking.id)
       try {
         await cancelBooking(booking.id)
-        startTransition(() => setBookings(bookings))
+        startTransition(() => setBookings(without(bookings, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -11041,7 +11377,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -11065,11 +11401,11 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     startTransition(async () => {
       titleRef.current.focus()
       hide(booking.id)
@@ -11077,7 +11413,7 @@ export default function App() {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -11092,7 +11428,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -11117,11 +11453,11 @@ export default function App() {
     { id: 3, name: 'منى' },
   ])
   const [shown, hide] = useOptimistic(bookings, without)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState([])
   const titleRef = useRef(null)
 
   function handleCancel(booking) {
-    setError('')
+    setFailed(old => without(old, booking.id))
     titleRef.current.focus()
     startTransition(async () => {
       hide(booking.id)
@@ -11129,7 +11465,7 @@ export default function App() {
         await cancelBooking(booking.id)
         startTransition(() => setBookings(old => without(old, booking.id)))
       } catch {
-        startTransition(() => setError('حجز ' + booking.name + ' متلغاش، ورجع مكانه'))
+        startTransition(() => setFailed(old => [...old, booking]))
       }
     })
   }
@@ -11144,7 +11480,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
+      <p role="alert">{failed.length > 0 && 'متلغاش، ورجع مكانه: ' + failed.map(booking => booking.name).join('، ')}</p>
     </main>
   )
 }
@@ -11158,7 +11494,7 @@ export async function cancelBooking(id) {
 ~~~
 
 - [[before]] كانت نسخة من لحظة الدوسة. رجوع كريم رجّع النسخة كلها، ومنى جواها. [[useOptimistic]] مبيحتفظش بنسخة: كل action بتشيل تعديلها هي بس.
-- الرسالة بالاسم، لأن المستخدم داس على اتنين.
+- الرسالة بالاسم، لأن المستخدم داس على اتنين. و [[failed]] قايمة مش نص: لو الاتنين اترفضوا، الرسمة واحدة في الآخر، والنص الواحد كان هيشيل آخر اسم بس.
 - [[tabIndex={-1}]] بتخلي العنوان يقبل [[focus()]] من غير ما يدخل في ترتيب Tab.
 - **الغلطة الشائعة:** تجرّب إلغاء واحد بس. مشكلة النسخة القديمة مبتظهرش غير مع اتنين.` }
           ],
