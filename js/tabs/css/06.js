@@ -14,7 +14,7 @@ MORE("css", [
     site.css | الميزان وشريط القياس (جاهز)
   images/ | الرسومات | الـ css بيوصلها بـ ../images لأنه جوه فولدر جنبها
     logo.svg | في الهيدر
-    plate.svg | لوح الميزان | خلفية النتيجة من الـ css، مش <img>
+    plate.svg | لوح الميزان | خلفية النتيجة من الـ css، مش صورة في الـ HTML
     tape.svg | شريط القياس | حتة صغيرة بتتكرر بعرض الصفحة`, done: R`70 كيلو و 175 سم بيطلّعوا 22.9 «طبيعي»، والحقل الفاضي أو 500 كيلو بيطلّع رسالة المتصفح ([[rangeOverflow]]) ومفيش رقم غلط في النتيجة، وكتابة حرف [[e]] لوحده في الوزن مش بتكسر الحساب ([[validity.badInput]]).`, ext: R`لوّن خانة التصنيف اللي الزائر فيها: حط [[class]] على الـ [[<div>]] الصح من [[update()]]، واكتبله لون في ملف css تاني بتاعك.`, ready: R`الأسماء اللي التصميم مستنيها: الفورم [[id="bmi"]]، والنتيجة جوه [[class="result"]] بالترتيب: [[<output>]] وبعده [[id="kind"]] وبعده [[class="msg"]]، والـ [[<dl>]] عليها [[class="zones"]] وكل صف فيها جوه [[<div>]].
 
 ~~~css css/site.css
@@ -1332,7 +1332,7 @@ axe: 0 violations   الـ validator: مفيش رسايل
   images/ | الرسومات | الصفحة بتوصلها بـ images/، والـ css بـ ../images/ لأنه جوه فولدر جنبها
     logo.svg | في الهيدر
     bags.svg | كيسين البن فوق الإيصال
-    scooter.svg | المندوب في صفحة النجاح`, done: R`على 360px عمود واحد وعلى 800px عمودين، والإرسال الفاضي بيحط الـ focus على الملخص وفيه عدد الأخطاء ولينك لكل واحد، وقفل التاب وفتحه بيرجّع كل الحقول ما عدا الحساسة (اتأكد من Application › Local Storage إن رقم الكارت مش متخزن)، وكوبون بينتهي النهارده لسه شغال الساعة 11 بالليل، و axe صفر violations، والدبل كليك بيبعت طلب واحد، ولو الطلب فشل (Network › Offline) الزرار بيرجع والبيانات متمسحتش.`, ext: R`زوّد رسالة تأكيد بتفتح واتساب برسالة جاهزة ([[wa.me/?text=]] و [[encodeURIComponent]])، ونسخة إنجليزي بـ [[dir="ltr"]] من غير ما تغيّر الـ CSS.`, ready: R`الأسماء اللي التصميم مستنيها: الفورم [[id="checkout"]]، وكل حقل جوه [[class="field"]]، و [[class="cardbox"]] و [[class="coupon"]] و [[class="summary"]] و [[class="fail"]] و [[class="send"]]، والسلة [[<aside class="cart">]] والإجمالي [[class="total"]]، و [[<main class="done">]] في صفحة النجاح.
+    scooter.svg | المندوب في صفحة النجاح`, done: R`على 360px عمود واحد وعلى 800px عمودين، والإرسال الفاضي بيحط الـ focus على الملخص وفيه عدد الأخطاء ولينك لكل واحد، وقفل التاب وفتحه بيرجّع كل الحقول ما عدا الحساسة (اتأكد من Application › Local Storage إن رقم الكارت مش متخزن)، وكوبون بينتهي النهارده لسه شغال الساعة 11 بالليل، و axe صفر violations، والدبل كليك بيبعت طلب واحد، ولو الطلب فشل (Network › Offline) الزرار بيرجع والبيانات متمسحتش.`, ext: R`زوّد رسالة تأكيد بتفتح واتساب برسالة جاهزة ([[wa.me/?text=]] و [[encodeURIComponent]])، ونسخة إنجليزي بـ [[dir="ltr"]] من غير ما تغيّر الـ CSS.`, ready: R`الأسماء اللي التصميم مستنيها: الفورم [[id="checkout"]]، وكل حقل جوه [[class="field"]]، و [[class="cardbox"]] و [[class="coupon"]] و [[class="summary"]] و [[class="fail"]] و [[class="send"]]، والسلة [[<aside class="cart">]] والإجمالي [[class="total"]]، و [[<main class="done">]] في صفحة النجاح. والحقل الغلط بيتلوّن من [[aria-invalid="true"]] لوحدها.
 
 ~~~css css/site.css
 /* تصميم صفحة الدفع في «بُن الصباح». العمودين وكروت الدفع مش هنا: دول في css/checkout.css، وده شغلك. */
@@ -1363,6 +1363,7 @@ label { font-weight: 700 }
 .field input, .coupon input { width: 100%; min-width: 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 6px; background: #fff; color: inherit; font: inherit }
 input[dir="ltr"] { text-align: right }
 .field input:focus, .coupon input:focus { border-color: var(--plum) }
+.field [aria-invalid="true"] { border-color: var(--rose); background: #fdeeed }
 [type="radio"] { width: 22px; height: 22px; margin: 0; accent-color: var(--rose) }
 button { padding: 10px 26px; border: 2px solid var(--plum); border-radius: 6px; background: #fff; color: var(--plum); font: inherit; font-weight: 700; cursor: pointer }
 .send { padding: 15px; background: var(--plum); color: #fff; font-size: 22px; font-weight: 900 }
@@ -1375,6 +1376,7 @@ button { padding: 10px 26px; border: 2px solid var(--plum); border-radius: 6px; 
 .summary ul { margin: 6px 0 0; padding-inline-start: 20px }
 
 /* السلة: كيسين البن فوق، والإيصال تحتهم بحرف مشرشر */
+@media (min-width: 800px) { .cart { position: sticky; top: 20px } }
 .cart { padding: 0 22px 34px; background: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 95% 100%, 90% calc(100% - 14px), 85% 100%, 80% calc(100% - 14px), 75% 100%, 70% calc(100% - 14px), 65% 100%, 60% calc(100% - 14px), 55% 100%, 50% calc(100% - 14px), 45% 100%, 40% calc(100% - 14px), 35% 100%, 30% calc(100% - 14px), 25% 100%, 20% calc(100% - 14px), 15% 100%, 10% calc(100% - 14px), 5% 100%, 0 calc(100% - 14px)) }
 .cart img { width: calc(100% + 44px); max-width: none; margin: 0 -22px 16px }
 .cart h2 { font: 700 32px/1.4 "Times New Roman", "Noto Naskh Arabic", serif }
@@ -1542,7 +1544,7 @@ button { padding: 10px 26px; border: 2px solid var(--plum); border-radius: 6px; 
 ~~~css css/checkout.css
 /* the form beside the cart from 800px up, the cart under it on a phone */
 .layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .cart { position: sticky; top: 20px; } }
+@media (min-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
 
 form { display: grid; gap: 20px; }
 
@@ -1550,7 +1552,6 @@ form { display: grid; gap: 20px; }
 .grid { clear: both; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
 .field { display: grid; gap: 4px; min-width: 0; }
-[aria-invalid="true"] { border-color: #b23a34 !important; background: #fdeeed !important; }
 
 .pay { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .card { display: flex; gap: 10px; align-items: center; padding: 14px; border: 2px solid #dcb999; border-radius: 6px; cursor: pointer; }
@@ -1712,10 +1713,9 @@ form.addEventListener('submit', async e => {
 </html>
 ~~~
 
-**هتشوف إيه:** على الكمبيوتر عمودين: الفورم في ٤ كروت (بياناتك، والعنوان، وطريقة الدفع، والكوبون)، وجنبه إيصال عليه رسمة كيسين البن وطلبك والإجمالي ٣٨٠ ج، وبيفضل قدامك وانت نازل. على الموبايل كله عمود واحد والسلة تحت. اختار «كارت» وبيظهر مربع فيه رقم الكارت والتاريخ والـ CVV. اكتب [[sabah10]] ودوس «طبّق»: سطر خصم بيظهر والإجمالي يبقى ٣٤٢ ج. (المعاينة هنا و «افتح الموقع» جوه صندوق مقفول، فـ «اطلب» فيهم هيطلّع رسالة «الطلب متبعتش». جرّبه عندك من سيرفر محلي، والصفحة اللي بعده تحت.)
+**هتشوف إيه:** على الكمبيوتر عمودين: الفورم في ٤ كروت (بياناتك، والعنوان، وطريقة الدفع، والكوبون)، وجنبه إيصال عليه رسمة كيسين البن وطلبك والإجمالي ٣٨٠ ج، وبيفضل قدامك وانت نازل. على الموبايل كله عمود واحد والسلة تحت. اختار «كارت» وبيظهر مربع فيه رقم الكارت والتاريخ والـ CVV. اكتب [[sabah10]] ودوس «طبّق»: سطر خصم بيظهر والإجمالي يبقى ٣٤٢ ج. (المعاينة هنا و «افتح الموقع» جوه صندوق مقفول، فـ «اطلب» فيهم هيطلّع رسالة «الطلب متبعتش»، والمسودة مش بتتحفظ. جرّبه عندك من سيرفر محلي، والصفحة اللي بعده تحت.)
 
 **الأجزاء المهمة:**
-- **السلة [[position: sticky]]:** الفورم طويل، فالإجمالي بيفضل ظاهر لحد زرار «اطلب». على عمود واحد القاعدة مش موجودة أصلًا لأنها جوه الـ [[@media]].
 - **الكارت والكاش:** مربع الكارت [[<fieldset disabled>]] لما تختار كاش. الحقل الـ disabled المتصفح مبيتأكدش منه ومبيبعتوش، فمش محتاج تشيل [[required]] وترجّعه.
 - **[[autocomplete]]:** [[cc-number]] و [[cc-exp]] و [[cc-csc]] للكارت، و [[address-line1]] و [[address-level2]] (المدينة) و [[address-level1]] (المحافظة) للعنوان. كنت كاتب [[street-address]] على [[<input>]] والـ validator قال: [[The autofill field name "street-address" is not allowed in this context.]] لأن [[street-address]] للعنوان كله في سطور كتير، يعني [[<textarea>]] بس.
 - **الكوبون لآخر اليوم:** [[new Date('2026-12-31')]] معناه نص الليل بتوقيت جرينتش = الساعة ٢ الصبح في القاهرة، فالكوبون كان هيخلص في **أول** يومه الأخير. الحل: [[new Date(y, m - 1, d, 23, 59, 59, 999)]] بتوقيت الجهاز.
