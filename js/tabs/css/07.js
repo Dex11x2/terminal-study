@@ -17,20 +17,276 @@ MORE("css", [
         R`تحط أكتر من زرار في فورم واحد: كل زرار بعنوانه ([[formaction]])، وزرار مسودة بيعدّي من الفحص ([[formnovalidate]])، وزرار برّه الفورم ([[form]])، من غير ما زرار عادي يبعت الفورم بالغلط.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "club-join", t: R`اشتراك عضو جديد: فورم وصفحة «طلبك وصل»`, what: R`أول صفحتين في موقع «نادي الموج» (نادي رياضي متخيل)، للي عايز يشترك. [[index.html]] فيها: اسم النادي في [[<header>]]، وعنوان «اشتراك عضو جديد»، وفورم بيبعت [[post]] لـ [[thanks.html]] وجواه حقل مخفي بيقول إن الباقة [[basic]]، وحقل الاسم، وحقل الموبايل ([[type="tel"]])، والاتنين إجباريين وليهم label و [[autocomplete]]، وزرار [[type="submit"]]. و [[thanks.html]] فيها «طلبك وصل» ولينك يرجّع للرئيسية. من درس «GET و POST و enctype»، والحقول من «form و label».`, done: R`الإرسال الفاضي بيقف عند الاسم. وبعد ما تملا وتدوس «اشترك» بتتفتح [[thanks.html]] والعنوان **مفيهوش** بيانات (لأنه POST). ولو غيّرت [[post]] لـ [[get]] مؤقتًا، العنوان بيبقى آخره [[?plan=basic&name=...&phone=...]]: تلات حقول منهم واحد مكتبتوش.`, sol: R`~~~html index.html
+        { lvl: 'صغير', dir: "club-join", site: 1, pic: "club-join-form", t: R`اشتراك عضو جديد: فورم وصفحة «طلبك وصل»`, what: R`«نادي العجلة» اللي عملت موقعه في وحدة اللينكات عايز بوابة للأعضاء. المصمم بعت نفس شخصية النادي، ومعاها شكل جاهز للفورم بكل حالاته ([[css/site.css]]) ورسومات كارنيه بيتملّى خطوة خطوة. انت تعمل أول صفحتين، للي عايز يشترك:
+• كل صفحة: سطر التصميم في الـ [[head]]، و [[<header>]] فيه لينك للرئيسية باللوجو واسم النادي، و [[<main>]]، و [[<footer>]].
+• [[index.html]]: عنوان «اشتراك عضو جديد» وفقرة، وفورم بيبعت [[post]] لـ [[thanks.html]]، وبعده [[<figure>]] فيه [[images/card-empty.svg]].
+• جوه الفورم: حقل مخفي بيقول إن الباقة [[basic]]، وحقل الاسم، وحقل الموبايل ([[type="tel"]])، والاتنين إجباريين وليهم label و [[autocomplete]]، وزرار [[type="submit"]]. كل label وحقله في [[<p>]].
+• [[thanks.html]]: «طلبك وصل»، وفقرة، ولينك يرجّع للرئيسية، والكارنيه الكامل [[images/card-done.svg]].
+من درس «GET و POST و enctype»، والحقول من «form و label».`, tree: R`club-join/ | فولدر البوابة. الخمس مشاريع الجايين كلهم فيه | الفورم لوحده مشروع: ممكن يترفع على عنوان تاني غير موقع النادي
+  index.html | الفورم | أول صفحة الزائر يشوفها، فاسمها [[index.html]]. وفي المشروع الرابع هتبقى صفحة ترحيب
+  thanks.html | بتظهر بعد الإرسال | صفحة لوحدها جنب الفورم، فالـ [[action]] اسمها بس. ولها عنوان خاص بيها، فالزائر يقدر يتأكد إن الطلب خرج
+  css/ | ملفات الشكل
+    site.css | تصميم البوابة: نفس ألوان النادي، ومعاه شكل الحقول والزراير وحالاتهم
+  images/ | الرسومات
+    logo.svg | اللوجو في كل هيدر
+    card-empty.svg | الكارنيه فاضي | نفس الرسمة بأربع حالات، والاسم بيقول الحالة: لما تيجي تختار مش هتفتح الأربعة
+    card-name.svg | عليه الاسم، للمسودة والخطوة التانية
+    card-ride.svg | عليه الاسم والعجلة، للخطوة التالتة
+    card-done.svg | كامل بالختم
+    lake.svg | للرئيسية، من المشروع الرابع
+    icons/ | رسومات بيستخدمها [[site.css]] لوحده
+      go.svg | سهم اللينكات`, done: R`الإرسال الفاضي بيقف عند الاسم، والحقل بيبقى أحمر **بعد** ما تدوس مش قبلها. وبعد ما تملا وتدوس «اشترك» بتتفتح [[thanks.html]] والعنوان **مفيهوش** بيانات (لأنه POST). ولو غيّرت [[post]] لـ [[get]] مؤقتًا، العنوان بيبقى آخره [[?plan=basic&name=...&phone=...]]: تلات حقول منهم واحد مكتبتوش. وبالكيبورد بس (Tab و Enter) تعرف تملا وتبعت، وكل حقل واقف عليه حواليه إطار أزرق.`, ready: R`الزرار بينزّل فولدر [[club-join]] وفيه [[css]] و [[images]]: كل اللي هتحتاجه في الخمس مشاريع. فكّه في فولدر مشاريعك، واعمل جواه الصفحات.
+
+~~~css css/site.css
+/* تصميم بوابة العضو في نادي العجلة. نفس الشخصية: تيشيرت المتصدّر الأصفر، وأسفلت، ويفط طريق.
+   كل قاعدة بتمسك tag أو attribute، ومفيش ولا class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --sun: #ffc928; --ink: #1d2430; --road: #343b47; --blue: #0f4fa8; --fog: #e9edf1; --line: #cfd6de; --soft: #505a6b }
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--fog); color: var(--ink); font: 18px/1.8 "Segoe UI", Tahoma, sans-serif }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.3 }
+
+/* الهيدر: أصفر وتحته الطريق. والصفحة اللي من غير هيدر بتاخد نفس الشريط */
+body > header, body:not(:has(> header))::before { padding: 0 max(20px, calc(50% - 540px)) 20px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 64px) 0 calc(100% - 8px) / 100% 3px no-repeat, linear-gradient(var(--road) 0 0) 0 100% / 100% 20px no-repeat, var(--sun) }
+body:not(:has(> header))::before { content: ""; height: 60px }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 30px }
+header > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); font-size: 24px; font-weight: 800; text-decoration: none }
+header nav ul { display: flex; flex-wrap: wrap; gap: 4px }
+header nav ul a { position: relative; display: block; padding: 20px 14px 36px; color: var(--ink); font-weight: 600; text-decoration: none }
+header nav ul a:hover { text-decoration: underline; text-underline-offset: 6px }
+/* الصفحة المفتوحة: عجلة واقفة على الطريق تحت اسمها */
+header nav ul a[aria-current] { font-weight: 800 }
+header nav ul a[aria-current]::after { content: ""; position: absolute; inset: auto calc(50% - 20px) -9px; width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 4px), repeating-conic-gradient(var(--ink) 0 6deg, #fff 6deg 60deg) }
+
+/* الورقة البيضا اللي فيها الكلام */
+main { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: start; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 40px 64px; background: #fff }
+main p, main li { max-width: 66ch; text-wrap: pretty }
+main > h1 { margin-top: 44px }
+h1 + p { margin-top: 8px; color: var(--soft); font-size: 20px }
+main > img:first-child { width: calc(100% + 80px); max-width: none; margin-inline: -40px }
+
+/* hgroup: رقم المتسابق اللي بيتعلّق على الضهر، بخرمين فوق */
+hgroup { justify-self: start; position: relative; margin-top: 40px; padding: 30px 34px 20px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+hgroup h1 + p { margin: 0 }
+img + hgroup { margin-top: -64px }
+hgroup + p { margin-top: 24px; font-size: 20px }
+
+/* العناوين: علامة المنعطف اللي على الطريق */
+h2 { display: flex; align-items: center; gap: 14px; margin-top: 46px; font-size: 28px; line-height: 1.4 }
+h2::before, legend::before { content: ""; flex: none; width: 42px; height: 28px; border-radius: 4px; background: linear-gradient(-45deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 100% / 20px 14px, linear-gradient(225deg, transparent 33%, var(--sun) 33% 62%, transparent 62%) 0 0 / 20px 14px, var(--ink); background-repeat: repeat-x; transform: scaleX(-1) }
+h3 { margin-top: 24px; font-size: 21px; line-height: 1.5 }
+h2 + p, h2 + figure + p { margin-top: 12px }
+p + p, ul + p, ol + p, dl + p { margin-top: 14px }
+
+/* لينك لوحده في سطر من قايمة = يفطة طريق. الرسمة اللي عليها من نوع اللينك نفسه */
+main > ul:has(a) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px }
+main > ul > li > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; padding: 14px 20px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); margin: 3px; background: var(--blue); color: #fff; font-weight: 700; line-height: 1.5; text-decoration: none }
+main > ul > li > a::after { content: ""; flex: none; width: 26px; height: 26px; background: url("../images/icons/go.svg") center / contain no-repeat }
+main > ul > li > a:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+/* dl = عداد العجلة: شاشة غامقة وأرقام صفرا */
+dl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 14px; background: var(--ink); color: #fff; overflow: hidden }
+dl div { flex: 1 1 130px; padding: 10px 16px; background: var(--road) }
+dt { font-size: 15px; line-height: 1.5 }
+dd { color: var(--sun); font-size: 21px; font-weight: 800; line-height: 1.5 }
+
+/* الفوتر */
+body > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; padding: 24px max(20px, calc(50% - 540px)); background: var(--ink); color: #fff }
+body > footer ul { display: flex; flex-wrap: wrap; gap: 4px 22px }
+body > footer a { color: var(--sun) }
+main > ul:not(:has(a)) > li { position: relative; padding: 5px 28px 5px 0 }
+main > ul:not(:has(a)) > li::before { content: ""; position: absolute; inset: 15px 2px auto auto; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun) }
+main > ul:not(:has(a)) { margin-top: 12px }
+
+/* الاستمارة: رقم المتسابق، وانت اللي بتملاه */
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 24px; margin-top: 26px; padding: 34px 32px 38px; border: 4px solid var(--ink); border-radius: 14px; background: radial-gradient(circle at 24px 20px, var(--ink) 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 20px, var(--ink) 0 6px, transparent 7px), linear-gradient(var(--sun) 0 0) 0 100% / 100% 10px no-repeat, #fff }
+form p { flex: 1 1 240px; align-self: start; min-width: 0; max-width: none; margin: 0 }
+form br, progress + br, label:has(+ br + :is(progress, meter)) + br { display: none }
+form p:has([type="file"], [type="range"], [type="checkbox"], [name="total"]), form p:has(+ button), fieldset { flex: 1 1 100% }
+fieldset { display: flex; flex-wrap: wrap; gap: 18px 24px; min-width: 0; margin: 0; padding: 0; border: 0 }
+legend { display: flex; align-items: center; gap: 14px; float: inline-start; width: 100%; padding: 0; font-size: 22px; font-weight: 800 }
+fieldset + fieldset { padding-top: 22px; border-top: 1px solid var(--line) }
+label { display: block; margin-bottom: 4px; font-weight: 700; line-height: 1.5 }
+label:has(+ br + :required)::after { content: " *"; color: #b3261e }
+
+/* الحقول وحالاتها */
+input, select { width: 100%; height: 50px; padding: 0 14px; border: 2px solid #7a8494; border-radius: 8px; background: #fff; color: inherit; font: inherit }
+input[type="tel"], input[type="email"] { direction: ltr; text-align: end }
+input:hover:enabled, select:hover:enabled { border-color: var(--ink) }
+:is(input, select):focus-visible { border-color: var(--blue); outline: 3px solid var(--blue); outline-offset: 2px }
+/* غلط: بعد ما تسيب الحقل أو تدوس الزرار بس، مش أول ما الصفحة تفتح */
+:is(input, select):user-invalid { border-color: #b3261e; background: #fdf0ee }
+p:has(:user-invalid) > label { color: #b3261e }
+/* readonly: كلام يتقري ويتبعت، ومفيش صندوق يغريك تكتب */
+input[readonly] { width: 8ch; border-color: transparent; border-bottom: 3px solid var(--sun); border-radius: 0; padding: 0; background: none; font-size: 26px; font-weight: 800 }
+/* disabled: باهت ومخطط، ومش بيتداس */
+:is(input, select):disabled { border-style: dashed; background: repeating-linear-gradient(-45deg, #e9edf1 0 8px, #dfe4ea 8px 16px); color: #4c5666; opacity: 1; cursor: not-allowed }
+input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--blue) }
+p:has(> [type="checkbox"]) { display: flex; align-items: center; gap: 12px }
+p:has(> [type="checkbox"]) label { margin: 0; font-weight: 400 }
+input[type="file"] { height: auto; padding: 10px; border-style: dashed }
+input::file-selector-button { height: 40px; margin-inline-end: 14px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+input[type="range"] { width: min(420px, 74%); height: 34px; padding: 0; border: 0; background: none; accent-color: var(--blue); vertical-align: middle }
+
+/* output = رقم على شاشة العداد */
+output { display: inline-block; min-width: 54px; margin-inline-start: 12px; padding: 0 12px; border-radius: 8px; background: var(--ink); color: var(--sun); font-size: 24px; font-weight: 800; line-height: 42px; text-align: center; vertical-align: middle }
+output[name="total"] { margin: 0; min-width: 130px; font-size: 32px; line-height: 58px }
+
+/* الزراير: الأساسي يفطة زرقا، واللي بيبعت لمكان تاني يفطة بيضا، واللي مبيبعتش كلام بس */
+button { min-height: 52px; margin: 3px; padding: 0 28px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue); background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+button:hover { background: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+button[formaction] { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--ink) }
+button[formaction]:hover { border-color: var(--sun); background: var(--sun) }
+button[type="button"] { border-color: transparent; box-shadow: none; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 5px }
+:is(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: 6px }
+
+/* progress = طريق بيتلوّن أصفر. و meter ألوانه من المتصفح: أخضر وأصفر وأحمر حسب low و high و optimum */
+progress { appearance: none; display: block; width: 100%; height: 26px; border: 0; border-radius: 6px; overflow: hidden; background: var(--road) }
+progress::-webkit-progress-bar { background: repeating-linear-gradient(90deg, #fff 0 26px, transparent 26px 48px) 0 50% / 100% 3px no-repeat, var(--road) }
+progress::-webkit-progress-value { background: var(--sun); border-inline-end: 6px solid var(--ink) }
+progress::-moz-progress-bar { background: var(--sun) }
+meter { display: block; width: 100%; height: 30px }
+
+/* صفحة فيها رسمة الكارنيه: الكلام أو الفورم على ناحية، والكارنيه على التانية */
+main > figure { max-width: 360px; margin-top: 30px }
+main > figure img { border-radius: 14px }
+main > p:has(> progress, > meter) { max-width: none; margin-top: 20px }
+
+/* لوحة العضو: كل مقياس في خانة */
+main:has(> p > meter) > p:has(> progress, > meter) { padding: 18px 22px 24px; border: 2px solid var(--line); border-inline-start: 10px solid var(--sun); border-radius: 12px }
+
+@media (min-width: 900px) {
+  main:has(> figure) { grid-template-columns: minmax(0, 1fr) 330px; column-gap: 48px }
+  main:has(> figure) > * { grid-column: 1 }
+  main > figure { grid-column: 2 !important; grid-row: 1 / span 9; align-self: start; position: sticky; top: 24px; margin-top: 60px }
+}
+@media (max-width: 899px) {
+  body > header { padding-bottom: 32px }
+  header nav ul { gap: 0 }
+  header nav ul a { padding: 6px 9px; font-size: 17px }
+  header nav ul a[aria-current] { border-radius: 8px; background: var(--ink); color: var(--sun) }
+  header nav ul a[aria-current]::after { display: none }
+  header nav { margin-inline: -8px }
+  main { padding: 0 20px 48px }
+  main > img:first-child { width: calc(100% + 40px); margin-inline: -20px; height: 190px; object-fit: cover }
+  img + hgroup { margin-top: -40px }
+  hgroup { padding: 28px 22px 18px }
+  form { padding: 38px 18px 34px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+~~~
+
+~~~svg images/card-done.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" width="360" height="470">
+  <rect width="360" height="470" fill="#dfe5ea"/><path d="M136 0l44 74 44-74h-24l-20 36-20-36z" fill="#0f4fa8"/><rect x="164" y="62" width="32" height="22" rx="4" fill="#1d2430"/>
+  <rect x="46" y="80" width="268" height="356" rx="16" fill="#fff" stroke="#1d2430" stroke-width="5"/><path d="M48 96a14 14 0 0 1 14-14h236a14 14 0 0 1 14 14v44H48z" fill="#ffc928"/><path d="M48 140h264v14H48z" fill="#343b47"/><path d="M58 147h244" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 14"/>
+  <g transform="translate(180 112)"><circle r="21" fill="#1d2430"/><circle r="14" fill="none" stroke="#ffc928" stroke-width="3.5"/><path d="M0-14v28M-14 0h28M-10-10l20 20M10-10l-20 20" stroke="#ffc928" stroke-width="1.6"/></g>
+  <rect x="126" y="176" width="108" height="112" rx="8" fill="#bfe0f0" />
+  <path d="M140 288q2-42 40-42t40 42z" fill="#ffc928"/><circle cx="180" cy="224" r="23" fill="#c98b5f"/><path d="M151 222q2-32 32-30q26 2 26 28l-28-2z" fill="#c2321f"/><path d="M171 226h.1M190 226h.1" stroke="#1d2430" stroke-width="5" stroke-linecap="round"/><path d="M173 235q8 6 15 0" fill="none" stroke="#1d2430" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M96 314h168M124 336h112" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <g transform="translate(214 392) scale(-.42 .42)" ><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="7"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="7"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60M137-92L145-54Q152-20 172 0M52-72L46-92M30-96h38M134-102L160-106q16 4 8 20" fill="none" stroke="#0f4fa8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="rotate(-14 262 386)" fill="none" stroke="#c2321f"><circle cx="262" cy="386" r="34" stroke-width="5"/><circle cx="262" cy="386" r="27" stroke-width="2"/><path d="M247 387l11 11 20-24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+~~~
+
+~~~svg images/card-empty.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" width="360" height="470">
+  <rect width="360" height="470" fill="#dfe5ea"/><path d="M136 0l44 74 44-74h-24l-20 36-20-36z" fill="#0f4fa8"/><rect x="164" y="62" width="32" height="22" rx="4" fill="#1d2430"/>
+  <rect x="46" y="80" width="268" height="356" rx="16" fill="#fff" stroke="#1d2430" stroke-width="5"/><path d="M48 96a14 14 0 0 1 14-14h236a14 14 0 0 1 14 14v44H48z" fill="#ffc928"/><path d="M48 140h264v14H48z" fill="#343b47"/><path d="M58 147h244" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 14"/>
+  <g transform="translate(180 112)"><circle r="21" fill="#1d2430"/><circle r="14" fill="none" stroke="#ffc928" stroke-width="3.5"/><path d="M0-14v28M-14 0h28M-10-10l20 20M10-10l-20 20" stroke="#ffc928" stroke-width="1.6"/></g>
+  <rect x="126" y="176" width="108" height="112" rx="8" fill="#eef1f4" stroke="#9aa5b3" stroke-width="3" stroke-dasharray="9 7"/>
+  <path d="M150 278q2-30 30-30t30 30z" fill="#cfd6de"/><circle cx="180" cy="224" r="18" fill="#cfd6de"/>
+  <path d="M96 314h168M124 336h112" stroke="#cfd6de" stroke-width="4" stroke-dasharray="9 7"/>
+  <path d="M96 376h168M96 398h168" stroke="#cfd6de" stroke-width="4" stroke-dasharray="9 7"/>
+</svg>
+~~~
+
+~~~svg images/card-name.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" width="360" height="470">
+  <rect width="360" height="470" fill="#dfe5ea"/><path d="M136 0l44 74 44-74h-24l-20 36-20-36z" fill="#0f4fa8"/><rect x="164" y="62" width="32" height="22" rx="4" fill="#1d2430"/>
+  <rect x="46" y="80" width="268" height="356" rx="16" fill="#fff" stroke="#1d2430" stroke-width="5"/><path d="M48 96a14 14 0 0 1 14-14h236a14 14 0 0 1 14 14v44H48z" fill="#ffc928"/><path d="M48 140h264v14H48z" fill="#343b47"/><path d="M58 147h244" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 14"/>
+  <g transform="translate(180 112)"><circle r="21" fill="#1d2430"/><circle r="14" fill="none" stroke="#ffc928" stroke-width="3.5"/><path d="M0-14v28M-14 0h28M-10-10l20 20M10-10l-20 20" stroke="#ffc928" stroke-width="1.6"/></g>
+  <rect x="126" y="176" width="108" height="112" rx="8" fill="#eef1f4" stroke="#9aa5b3" stroke-width="3" stroke-dasharray="9 7"/>
+  <path d="M150 278q2-30 30-30t30 30z" fill="#cfd6de"/><circle cx="180" cy="224" r="18" fill="#cfd6de"/>
+  <path d="M96 314h168M124 336h112" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M96 376h168M96 398h168" stroke="#cfd6de" stroke-width="4" stroke-dasharray="9 7"/>
+</svg>
+~~~
+
+~~~svg images/card-ride.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" width="360" height="470">
+  <rect width="360" height="470" fill="#dfe5ea"/><path d="M136 0l44 74 44-74h-24l-20 36-20-36z" fill="#0f4fa8"/><rect x="164" y="62" width="32" height="22" rx="4" fill="#1d2430"/>
+  <rect x="46" y="80" width="268" height="356" rx="16" fill="#fff" stroke="#1d2430" stroke-width="5"/><path d="M48 96a14 14 0 0 1 14-14h236a14 14 0 0 1 14 14v44H48z" fill="#ffc928"/><path d="M48 140h264v14H48z" fill="#343b47"/><path d="M58 147h244" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 14"/>
+  <g transform="translate(180 112)"><circle r="21" fill="#1d2430"/><circle r="14" fill="none" stroke="#ffc928" stroke-width="3.5"/><path d="M0-14v28M-14 0h28M-10-10l20 20M10-10l-20 20" stroke="#ffc928" stroke-width="1.6"/></g>
+  <rect x="126" y="176" width="108" height="112" rx="8" fill="#eef1f4" stroke="#9aa5b3" stroke-width="3" stroke-dasharray="9 7"/>
+  <path d="M150 278q2-30 30-30t30 30z" fill="#cfd6de"/><circle cx="180" cy="224" r="18" fill="#cfd6de"/>
+  <path d="M96 314h168M124 336h112" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <g transform="translate(214 392) scale(-.42 .42)" ><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="7"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="7"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60M137-92L145-54Q152-20 172 0M52-72L46-92M30-96h38M134-102L160-106q16 4 8 20" fill="none" stroke="#0f4fa8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+~~~
+
+~~~svg images/lake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#bfe0f0"/>
+  <circle cx="965" cy="86" r="44" fill="#ffc928"/>
+  <g fill="#fff"><path d="M150 96q4-26 32-24q12-24 38-14q20-10 30 12q24 0 22 26z"/><path d="M640 62q4-18 24-18q10-16 28-8q16-6 22 10q18 0 16 16z" opacity=".8"/></g>
+  <path d="M0 214L150 120L270 188L420 96L590 200L720 140L860 206L1010 124L1200 214V260H0z" fill="#7ea9a4"/><path d="M420 96l-42 26 24 8 14-6 22 14 28-10z" fill="#e9f3f3"/>
+  <path d="M0 224q180-26 380-8t420-2 400 4v120H0z" fill="#5b8f73"/>
+  <path d="M120 262q240-34 520-20t440 16q-40 34-300 36t-660-32z" fill="#3f8fbf"/><path d="M300 262h120M520 274h170M760 260h90M430 282h60" stroke="#a9d6ec" stroke-width="4" stroke-linecap="round"/>
+  <g><path d="M986 262h58l-10 14h-38z" fill="#c2321f"/><path d="M1014 258v-42l24 38z" fill="#fff"/></g>
+  <path d="M60 196v39" stroke="#5a4632" stroke-width="7"/><circle cx="60" cy="196" r="26" fill="#3c7355"/><path d="M104 208v30" stroke="#5a4632" stroke-width="5"/><circle cx="104" cy="208" r="20" fill="#3c7355"/><path d="M1130 196v42" stroke="#5a4632" stroke-width="7"/><circle cx="1130" cy="196" r="28" fill="#3c7355"/><path d="M1086 210v30" stroke="#5a4632" stroke-width="5"/><circle cx="1086" cy="210" r="20" fill="#3c7355"/><path d="M1172 212v33" stroke="#5a4632" stroke-width="6"/><circle cx="1172" cy="212" r="22" fill="#3c7355"/><path d="M212 214v21" stroke="#5a4632" stroke-width="4"/><circle cx="212" cy="214" r="14" fill="#3c7355"/><path d="M880 208v21" stroke="#5a4632" stroke-width="4"/><circle cx="880" cy="208" r="14" fill="#3c7355"/>
+  <path d="M0 304q300-22 600-12t600 4V400H0z" fill="#86b06a"/>
+  <path d="M0 330Q300 306 600 318T1200 322V392Q900 380 600 388T0 396z" fill="#343b47"/><path d="M0 362Q300 344 600 352T1200 356" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="44 36"/>
+  <g transform="translate(400 336) scale(-0.86 0.86)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#0f4fa8" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#0f4fa8" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#c98b5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#c98b5f"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#c2321f"/></g><g transform="translate(650 334) scale(-0.8 0.8)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#c2321f" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#c2321f" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#fff"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#8d5a3b"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#0f4fa8"/></g><g transform="translate(890 336) scale(-0.76 0.76)"><circle cx="0" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M-58 0L58 0M-50 -29L50 29M-29 -50L29 50M0 -58L0 58M29 -50L-29 50M50 -29L-50 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/><circle cx="172" r="58" fill="none" stroke="#1d2430" stroke-width="6"/><path d="M114 0L230 0M122 -29L222 29M143 -50L201 50M172 -58L172 58M201 -50L143 50M222 -29L122 29" stroke="#1d2430" stroke-width="1.2" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L74 6L52-72zM52-72L140-78M74 6L143-60" stroke="#1d2430" stroke-width="8"/><path d="M137-92L145-54Q152-20 172 0" stroke="#1d2430" stroke-width="7"/><path d="M52-72L46-92M136-92L134-102L160-106q16 4 8 20" stroke="#1d2430" stroke-width="6"/></g>
+  <path d="M22-98q18-6 46 0q4 6-6 8H30q-10 0-8-8z" fill="#1d2430"/><circle cx="74" cy="6" r="13" fill="none" stroke="#1d2430" stroke-width="5"/><path d="M0-6L74-7M0 6L74 19" stroke="#1d2430" stroke-width="2.5"/><circle r="7" fill="#1d2430"/><circle cx="172" r="5" fill="#1d2430"/><path d="M46-96L96-62L78 22" fill="none" stroke="#1d2430" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 28h24" stroke="#1d2430" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108-146L128-116L158-108" fill="none" stroke="#e0ad85" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34-98q14-58 72-66q14 6 8 26q-34 16-48 48z" fill="#ffc928"/><rect x="54" y="-140" width="24" height="20" rx="2" fill="#fff" transform="rotate(-38 66 -130)"/>
+  <circle cx="124" cy="-178" r="16" fill="#e0ad85"/><path d="M104-180q2-24 26-22q18 2 16 18l-20 0z" fill="#1d2430"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="46" fill="#1d2430"/><circle cx="48" cy="48" r="33" fill="none" stroke="#ffc928" stroke-width="7"/>
+  <path d="M48 18v60M18 48h60M27 27l42 42M69 27L27 69" stroke="#ffc928" stroke-width="2.5"/><circle cx="48" cy="48" r="9" fill="#ffc928"/><circle cx="48" cy="48" r="3.5" fill="#1d2430"/>
+</svg>
+~~~
+
+~~~svg images/icons/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10 5l-7 7 7 7"/>
+</svg>
+~~~`, sol: R`~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اشتراك عضو جديد | نادي الموج</title>
+<title>اشتراك عضو جديد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
 </header>
 <main>
   <h1>اشتراك عضو جديد</h1>
+  <p>الباقة الأساسية: رحلة كل جمعة، والكارنيه بيوصلك بعد التأكيد.</p>
   <form action="thanks.html" method="post">
     <input type="hidden" name="plan" value="basic">
     <p><label for="name">الاسم بالكامل</label><br>
@@ -39,36 +295,64 @@ MORE("css", [
     <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
     <button type="submit">اشترك</button>
   </form>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~live 148 thanks.html
+~~~live 560 800 thanks.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>طلبك وصل | نادي الموج</title>
+<title>طلبك وصل | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>طلبك وصل</h1>
   <p>هنكلمك على الموبايل خلال يومين عشان نأكد الاشتراك.</p>
   <p><a href="index.html">ارجع للرئيسية</a></p>
+  <figure>
+    <img src="images/card-done.svg" alt="كارنيه النادي كامل: صورة واسم وعجلة وختم" width="360" height="470">
+    <figcaption>الكارنيه هيستناك في المكتب</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 295 شكل index.html (الإرسال هنا بيتكتب تحت بدل ما يفتح thanks.html)
+~~~view 700 1100 شكل index.html (الإرسال هنا بيتكتب تحت الفورم بدل ما يفتح thanks.html)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراك عضو جديد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
 </header>
 <main>
   <h1>اشتراك عضو جديد</h1>
-  <form onsubmit="event.preventDefault(); sent.value = decodeURIComponent(new URLSearchParams(new FormData(this, event.submitter)))">
+  <p>الباقة الأساسية: رحلة كل جمعة، والكارنيه بيوصلك بعد التأكيد.</p>
+  <form action="thanks.html" method="post" onsubmit="event.preventDefault(); const b = event.submitter, to = (b.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (b.getAttribute('formaction') || this.getAttribute('action')); document.getElementById('sent').textContent = to + ' ← ' + Array.from(new FormData(this, b), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
     <input type="hidden" name="plan" value="basic">
     <p><label for="name">الاسم بالكامل</label><br>
     <input id="name" name="name" autocomplete="name" required></p>
@@ -76,151 +360,221 @@ MORE("css", [
     <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
     <button type="submit">اشترك</button>
   </form>
-  <p>اللي كان هيتبعت: <output id="sent">(لسه)</output></p>
+  <p id="sent">الطلب: (دوس زرار)</p>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
+</body>
+</html>
 ~~~
 
 **هتشوف إيه:**
 
-- حقلين وزرار. الحقل المخفي ملوش أثر في الصفحة.
-- «اشترك» والحقول فاضية: رسالة المتصفح عند الاسم.
-- بعد ما تملا: الناتج أوله [[plan=basic]].
+- حقلين وزرار جوه إطار بخرمين، زي رقم المتسابق. الحقل المخفي ملوش أثر في الصفحة.
+- «اشترك» والحقول فاضية: رسالة المتصفح عند الاسم، وحدوده بقت حمرا.
+- بعد ما تملا: الطلب أوله [[plan=basic]].
 
 **ليه كده:**
 
 - [[method="post"]]: فيه اسم وموبايل، والطلب بيعمل اشتراك. الاتنين سبب كفاية.
 - [[action="thanks.html"]]: مسار نسبي لملف جنب الصفحة (درس «المسارات: مطلق ونسبي»). الصفحة الثابتة مبتقراش البيانات، بس الزائر بيتنقل لصفحة حقيقية بتقوله إيه اللي هيحصل.
 - الباقة في hidden لأن الصفحة دي بتاعة الباقة الأساسية بس، والزائر مش هيختار.
+- [[<p>]] حوالين كل label وحقله: دي الحتة اللي التصميم بيرتّبها. و [[<br>]] بينهم عشان الفورم يتقري حتى لو ملف التصميم متحمّلش.
+
+**التصميم عرف منين إن الحقل إجباري؟** من [[required]] نفسه: [[site.css]] بيدوّر على label بعده حقل عليه [[required]]، ويحط نجمة حمرا. نسيت [[required]]، النجمة مش هتظهر. والأحمر على الحقل الغلط بـ [[:user-invalid]]: بيشتغل بعد ما الزائر يسيب الحقل أو يدوس الزرار، مش أول ما الصفحة تفتح.
 
 **الغلطة الشائعة:** تنسى [[name]] على حقل الموبايل لأن عليه [[id]] و [[type]]. الفورم هيتبعت والموبايل مش فيه.
 
 **ملحوظة عن النشر:** بدبل كليك على الملف، POST لـ [[thanks.html]] بيفتحها عادي. على استضافة ملفات ثابتة، السيرفر غالبًا بيرفض POST لملف HTML. ده مش غلط في الفورم: POST محتاج كود على السيرفر يستقبله، وده في كورسات الباك إند.
 
-~~~text القياس من Chrome (نفس الفورم على السيرفر المحلي)
+~~~text القياس من Chrome (نفس الفورم على سيرفر محلي بيطبع الطلبات)
 POST /thanks.html
 content-type: application/x-www-form-urlencoded
 
-plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01012345678
+plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01000000000
+
+العنوان بعدها: /thanks.html
+والحقول فاضية: ولا طلب، والـ focus على #name («Please fill out this field.»)
+ولو method="get": /thanks.html?plan=basic&name=منى علي&phone=01000000000
 ~~~` },
-        { lvl: 'صغير', dir: "club-join", cont: true, t: R`كل حقل بالنوع بتاعه`, what: R`زي المشروع اللي فات (نفس [[index.html]])، وزوّد على الفورم خمس حقول، كل واحد بالنوع المناسب: اللعبة (قايمة [[<select>]] متقسّمة بـ [[<optgroup>]] لـ «ألعاب مية» و «ألعاب صالة»، وبتبدأ على «سباحة»)، والمدينة (خانة نص باقتراحات [[<datalist>]])، ومستواك من ١ لـ ٥ (شريط [[range]] ومعاه [[<output>]] بيعرض الرقم)، وميعاد التمرين المفضّل ([[time]] من ٩ الصبح لـ ١٠ بالليل وكل نص ساعة)، وشهر بداية الاشتراك ([[month]])، و checkbox «ابعتولي مواعيد البطولات» بيبدأ متعلّم. من دروس «أنواع input كلها» و «readonly و disabled و checked» و «datalist و output».`, done: R`كل حقل ليه label و [[name]]. والقايمة مفتوحة على «سباحة» وتحت عنوانين. وسحب الشريط بيغيّر الرقم اللي جنبه. والميعاد [[18:10]] بيترفض. والإرسال من غير ما تلمس الجديد بيبعت [[sport=swim]] و [[level=3]] و [[news=on]] ومعاهم [[time=]] و [[start=]] فاضيين.`, sol: R`~~~html index.html
+        { lvl: 'صغير', dir: "club-join", cont: true, site: 1, pic: "club-join-fields", t: R`كل حقل بالنوع بتاعه`, what: R`زي المشروع اللي فات (نفس [[index.html]])، وزوّد على الفورم ست حقول، كل واحد بالنوع المناسب:
+• المدينة: خانة نص باقتراحات [[<datalist>]].
+• نوع الركوب ([[name="ride"]]): قايمة [[<select>]] متقسّمة بـ [[<optgroup>]] لـ «على الأسفلت» و «برّه الأسفلت»، وبتبدأ على «عجلة سباق».
+• شهر بداية الاشتراك ([[month]])، وميعاد الرحلة المفضّل ([[time]] من ٥ الصبح لـ ١٠ بالليل وكل نص ساعة).
+• مستواك من ١ لـ ٥: شريط [[range]] ومعاه [[<output>]] بيعرض الرقم.
+• checkbox «ابعتولي مواعيد السباقات» بيبدأ متعلّم.
+الفورم طوّل، فقسّمه بـ [[<fieldset>]] و [[<legend>]]: «بياناتك» (الاسم والموبايل والمدينة) و «الركوب والمواعيد» (الأربعة اللي بعدهم). من دروس «أنواع input كلها» و «readonly و disabled و checked» و «datalist و output».`, done: R`كل حقل ليه label و [[name]]. والقايمة مفتوحة على «عجلة سباق» وتحت عنوانين. وسحب الشريط بيغيّر الرقم اللي جنبه. والميعاد [[18:10]] بيترفض. والإرسال من غير ما تلمس الجديد بيبعت [[ride=road]] و [[level=3]] و [[news=on]] ومعاهم [[city=]] و [[start=]] و [[time=]] فاضيين.`, sol: R`~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اشتراك عضو جديد | نادي الموج</title>
+<title>اشتراك عضو جديد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
 </header>
 <main>
   <h1>اشتراك عضو جديد</h1>
+  <p>الباقة الأساسية: رحلة كل جمعة، والكارنيه بيوصلك بعد التأكيد.</p>
   <form action="thanks.html" method="post" oninput="shown.value = level.value">
     <input type="hidden" name="plan" value="basic">
-    <p><label for="name">الاسم بالكامل</label><br>
-    <input id="name" name="name" autocomplete="name" required></p>
-    <p><label for="phone">الموبايل</label><br>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
-    <p><label for="sport">اللعبة</label><br>
-    <select id="sport" name="sport">
-      <optgroup label="ألعاب مية">
-        <option value="swim" selected>سباحة</option>
-        <option value="polo">كرة ماء</option>
-      </optgroup>
-      <optgroup label="ألعاب صالة">
-        <option value="basket">سلة</option>
-        <option value="judo">جودو</option>
-      </optgroup>
-    </select></p>
-    <p><label for="city">المدينة</label><br>
-    <input id="city" name="city" list="cities" autocomplete="address-level2">
-    <datalist id="cities">
-      <option value="طنطا"></option>
-      <option value="المنصورة"></option>
-      <option value="أسوان"></option>
-    </datalist></p>
-    <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
-    <input id="level" name="level" type="range" min="1" max="5" value="3">
-    <output id="shown" for="level">3</output></p>
-    <p><label for="time">ميعاد التمرين المفضّل (من ٩ ص لـ ١٠ م)</label><br>
-    <input id="time" name="time" type="time" min="09:00" max="22:00" step="1800"></p>
-    <p><label for="start">شهر بداية الاشتراك</label><br>
-    <input id="start" name="start" type="month"></p>
+    <fieldset>
+      <legend>بياناتك</legend>
+      <p><label for="name">الاسم بالكامل</label><br>
+      <input id="name" name="name" autocomplete="name" required></p>
+      <p><label for="phone">الموبايل</label><br>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
+      <p><label for="city">المدينة</label><br>
+      <input id="city" name="city" list="cities" autocomplete="address-level2">
+      <datalist id="cities">
+        <option value="طنطا"></option>
+        <option value="المنصورة"></option>
+        <option value="أسوان"></option>
+      </datalist></p>
+    </fieldset>
+    <fieldset>
+      <legend>الركوب والمواعيد</legend>
+      <p><label for="ride">نوع الركوب</label><br>
+      <select id="ride" name="ride">
+        <optgroup label="على الأسفلت">
+          <option value="road" selected>عجلة سباق</option>
+          <option value="city">عجلة شارع</option>
+        </optgroup>
+        <optgroup label="برّه الأسفلت">
+          <option value="mountain">عجلة جبل</option>
+          <option value="gravel">طرق ترابية</option>
+        </optgroup>
+      </select></p>
+      <p><label for="start">شهر بداية الاشتراك</label><br>
+      <input id="start" name="start" type="month"></p>
+      <p><label for="time">ميعاد الرحلة المفضّل (من ٥ ص لـ ١٠ م)</label><br>
+      <input id="time" name="time" type="time" min="05:00" max="22:00" step="1800"></p>
+      <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
+      <input id="level" name="level" type="range" min="1" max="5" value="3">
+      <output id="shown" for="level">3</output></p>
+    </fieldset>
     <p><input id="news" name="news" type="checkbox" checked>
-    <label for="news">ابعتولي مواعيد البطولات</label></p>
+    <label for="news">ابعتولي مواعيد السباقات</label></p>
     <button type="submit">اشترك</button>
   </form>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 626 شكل index.html (الإرسال هنا بيتكتب تحت)
+~~~view 960 1500 شكل index.html (الإرسال هنا بيتكتب تحت الفورم)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراك عضو جديد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
 </header>
 <main>
   <h1>اشتراك عضو جديد</h1>
-  <form oninput="shown.value = level.value" onsubmit="event.preventDefault(); sent.value = decodeURIComponent(new URLSearchParams(new FormData(this, event.submitter)))">
+  <p>الباقة الأساسية: رحلة كل جمعة، والكارنيه بيوصلك بعد التأكيد.</p>
+  <form action="thanks.html" method="post" oninput="shown.value = level.value" onsubmit="event.preventDefault(); const b = event.submitter, to = (b.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (b.getAttribute('formaction') || this.getAttribute('action')); document.getElementById('sent').textContent = to + ' ← ' + Array.from(new FormData(this, b), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
     <input type="hidden" name="plan" value="basic">
-    <p><label for="name">الاسم بالكامل</label><br>
-    <input id="name" name="name" autocomplete="name" required value="منى علي"></p>
-    <p><label for="phone">الموبايل</label><br>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" required value="01012345678"></p>
-    <p><label for="sport">اللعبة</label><br>
-    <select id="sport" name="sport">
-      <optgroup label="ألعاب مية">
-        <option value="swim" selected>سباحة</option>
-        <option value="polo">كرة ماء</option>
-      </optgroup>
-      <optgroup label="ألعاب صالة">
-        <option value="basket">سلة</option>
-        <option value="judo">جودو</option>
-      </optgroup>
-    </select></p>
-    <p><label for="city">المدينة</label><br>
-    <input id="city" name="city" list="cities" autocomplete="address-level2">
-    <datalist id="cities">
-      <option value="طنطا"></option>
-      <option value="المنصورة"></option>
-      <option value="أسوان"></option>
-    </datalist></p>
-    <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
-    <input id="level" name="level" type="range" min="1" max="5" value="3">
-    <output id="shown" for="level">3</output></p>
-    <p><label for="time">ميعاد التمرين المفضّل (من ٩ ص لـ ١٠ م)</label><br>
-    <input id="time" name="time" type="time" min="09:00" max="22:00" step="1800"></p>
-    <p><label for="start">شهر بداية الاشتراك</label><br>
-    <input id="start" name="start" type="month"></p>
+    <fieldset>
+      <legend>بياناتك</legend>
+      <p><label for="name">الاسم بالكامل</label><br>
+      <input id="name" name="name" autocomplete="name" required></p>
+      <p><label for="phone">الموبايل</label><br>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
+      <p><label for="city">المدينة</label><br>
+      <input id="city" name="city" list="cities" autocomplete="address-level2">
+      <datalist id="cities">
+        <option value="طنطا"></option>
+        <option value="المنصورة"></option>
+        <option value="أسوان"></option>
+      </datalist></p>
+    </fieldset>
+    <fieldset>
+      <legend>الركوب والمواعيد</legend>
+      <p><label for="ride">نوع الركوب</label><br>
+      <select id="ride" name="ride">
+        <optgroup label="على الأسفلت">
+          <option value="road" selected>عجلة سباق</option>
+          <option value="city">عجلة شارع</option>
+        </optgroup>
+        <optgroup label="برّه الأسفلت">
+          <option value="mountain">عجلة جبل</option>
+          <option value="gravel">طرق ترابية</option>
+        </optgroup>
+      </select></p>
+      <p><label for="start">شهر بداية الاشتراك</label><br>
+      <input id="start" name="start" type="month"></p>
+      <p><label for="time">ميعاد الرحلة المفضّل (من ٥ ص لـ ١٠ م)</label><br>
+      <input id="time" name="time" type="time" min="05:00" max="22:00" step="1800"></p>
+      <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
+      <input id="level" name="level" type="range" min="1" max="5" value="3">
+      <output id="shown" for="level">3</output></p>
+    </fieldset>
     <p><input id="news" name="news" type="checkbox" checked>
-    <label for="news">ابعتولي مواعيد البطولات</label></p>
+    <label for="news">ابعتولي مواعيد السباقات</label></p>
     <button type="submit">اشترك</button>
   </form>
-  <p>اللي كان هيتبعت: <output id="sent">(لسه)</output></p>
+  <p id="sent">الطلب: (دوس زرار)</p>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
+</body>
+</html>
 ~~~
 
 **هتشوف إيه:**
 
-- الفورم طوّل: قايمة، وخانة باقتراحات، وشريط جنبه رقم، وحقل ساعة، وحقل شهر، ومربع متعلّم.
-- دوس «اشترك» من غير ما تلمس الجديد: [[plan=basic&name=...&phone=...&sport=swim&city=&level=3&time=&start=&news=on]].
-- اللي ليه قيمة أولى اتبعت بيها ([[sport]] و [[level]] و [[news]])، واللي ملوش اتبعت فاضي.
+- الفورم بقى جزئين بعنوانين، والتقسيم ده هو نفسه اللي هيبقى خطوات في المشروع الرابع.
+- شريط جنبه رقم أصفر على شاشة زي عداد العجلة، وحقل ساعة، وحقل شهر، ومربع متعلّم.
+- دوس «اشترك» من غير ما تلمس الجديد: اللي ليه قيمة أولى اتبعت بيها ([[ride]] و [[level]] و [[news]])، واللي ملوش اتبعت فاضي.
 
 **ليه كده:**
 
-- اللعبة [[<select>]] لأن القايمة مقفولة (النادي فيه ٤ ألعاب بس). المدينة [[<datalist>]] لأن أي مدينة مقبولة.
+- نوع الركوب [[<select>]] لأن القايمة مقفولة (النادي بينظّم ٤ أنواع بس). المدينة [[<datalist>]] لأن أي مدينة مقبولة.
 - [[value]] بتاع كل [[<option>]] إنجليزي قصيّر، والكلام المعروض عربي.
 - الـ [[<output>]] بيبدأ بـ ٣ زي الشريط، وسطر [[oninput]] على الفورم بينسخ القيمة.
-- [[step="1800"]] بالثواني: نص ساعة.
-- «مواعيد البطولات» معلومة مفيدة ومش إعلان، فمقبول تبدأ متعلّمة. لو كانت «عروض الشركاء» كانت لازم تبدأ فاضية.
+- [[step="1800"]] بالثواني: نص ساعة، والعد بيبدأ من الـ [[min]].
+- «مواعيد السباقات» معلومة مفيدة ومش إعلان، فمقبول تبدأ متعلّمة. لو كانت «عروض الشركاء» كانت لازم تبدأ فاضية.
+- [[<fieldset>]] مش شكل بس: قارئ الشاشة بيقول «الركوب والمواعيد» وهو داخل على أول حقل فيها.
 
 **الغلطة الشائعة:** [[<output>]] من غير قيمة أولى. الشريط هيبان عند ٣ والرقم جنبه فاضي لحد أول سحبة.
 
 ~~~text القياس من Chrome (الطلب اللي وصل السيرفر المحلي، من غير لمس الحقول الجديدة)
-plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01012345678&sport=swim&city=&level=3&time=&start=&news=on
+plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01000000000&city=&ride=road&start=&time=&level=3&news=on
+
+الميعاد 18:10:   ولا طلب («Please enter a valid value. The two nearest valid values are 6:00 PM and 6:30 PM.»)
+سهم لفوق على الشريط:   القيمة / الـ output = 4 / 4
 ~~~` },
-        { lvl: 'متوسط', dir: "club-join", cont: true, t: R`المستندات، وزرار «احفظ كمسودة»`, what: R`زي المشروع اللي فات، وزوّد على نفس الفورم حاجتين. **الملفات:** حقل «صورة شخصية» (صورة واحدة، إجباري، JPG أو PNG) وحقل «صور البطاقة» (أكتر من ملف، صور أو PDF)، وكل label فيه النوع وأقصى حجم، والفورم يبقى شكله صح للملفات. **الأزرار:** «اشترك» (الأساسي، بيبعت [[act=send]])، و «احفظ كمسودة» (بيبعت [[act=draft]] لصفحة جديدة [[draft.html]] ومن غير فحص)، و «إلغاء» (مبيبعتش). من دروس «file و accept و multiple» و «أزرار الفورم: formaction وإخواته».`, done: R`الفورم [[post]] و [[multipart/form-data]]. و «اشترك» من غير صورة شخصية بيقف عند حقلها. و «احفظ كمسودة» والفورم فاضي بيفتح [[draft.html]]. و «إلغاء» مبيعملش أي تنقّل. و Enter جوه خانة الاسم بيتصرف زي «اشترك».`, sol: R`الجديد على [[index.html]] بتاع المشروع اللي فات: [[enctype]] على الفورم، وحقلين الملفات قبل الـ checkbox، والتلات أزرار. الملف كامل:
+        { lvl: 'متوسط', dir: "club-join", cont: true, site: 1, pic: "club-join-docs", t: R`المستندات، وزرار «احفظ كمسودة»`, what: R`زي المشروع اللي فات، وزوّد على نفس الفورم حاجتين:
+• **الملفات:** [[<fieldset>]] تالت «المستندات» فيه حقل «صورة شخصية» (صورة واحدة، إجباري، JPG أو PNG)، وحقل «صور البطاقة» (أكتر من ملف، صور أو PDF)، والـ checkbox. كل label فيه النوع وأقصى حجم، والفورم يبقى شكله صح للملفات.
+• **الأزرار:** «اشترك» (الأساسي، بيبعت [[act=send]])، و «احفظ كمسودة» (بيبعت [[act=draft]] لصفحة جديدة [[draft.html]] ومن غير فحص)، و «إلغاء» (مبيبعتش).
+• [[draft.html]] زي [[thanks.html]] بالظبط: عنوان، وفقرة، ولينك «كمّل الطلب»، والكارنيه [[images/card-name.svg]].
+من دروس «file و accept و multiple» و «أزرار الفورم: formaction وإخواته».`, done: R`الفورم [[post]] و [[multipart/form-data]]. و «اشترك» من غير صورة شخصية بيقف عند حقلها. و «احفظ كمسودة» والفورم فاضي بيفتح [[draft.html]]. و «إلغاء» مبيعملش أي تنقّل. و Enter جوه خانة الاسم بيتصرف زي «اشترك». والتلات زراير بتلات أشكال من غير ما تكتب class: الأساسي أزرق، والمسودة بيضا، و «إلغاء» كلام بس.`, sol: R`الجديد على [[index.html]] بتاع المشروع اللي فات: [[enctype]] على الفورم، والـ [[<fieldset>]] التالت، والتلات أزرار. الملف كامل:
 
 ~~~html index.html
 <!doctype html>
@@ -228,97 +582,192 @@ plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01012345678&sport=sw
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اشتراك عضو جديد | نادي الموج</title>
+<title>اشتراك عضو جديد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
 </header>
 <main>
   <h1>اشتراك عضو جديد</h1>
+  <p>الباقة الأساسية: رحلة كل جمعة. جهّز صورة شخصية وصورة البطاقة.</p>
   <form action="thanks.html" method="post" enctype="multipart/form-data" oninput="shown.value = level.value">
     <input type="hidden" name="plan" value="basic">
-    <p><label for="name">الاسم بالكامل</label><br>
-    <input id="name" name="name" autocomplete="name" required></p>
-    <p><label for="phone">الموبايل</label><br>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
-    <p><label for="sport">اللعبة</label><br>
-    <select id="sport" name="sport">
-      <optgroup label="ألعاب مية">
-        <option value="swim" selected>سباحة</option>
-        <option value="polo">كرة ماء</option>
-      </optgroup>
-      <optgroup label="ألعاب صالة">
-        <option value="basket">سلة</option>
-        <option value="judo">جودو</option>
-      </optgroup>
-    </select></p>
-    <p><label for="city">المدينة</label><br>
-    <input id="city" name="city" list="cities" autocomplete="address-level2">
-    <datalist id="cities">
-      <option value="طنطا"></option>
-      <option value="المنصورة"></option>
-      <option value="أسوان"></option>
-    </datalist></p>
-    <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
-    <input id="level" name="level" type="range" min="1" max="5" value="3">
-    <output id="shown" for="level">3</output></p>
-    <p><label for="time">ميعاد التمرين المفضّل (من ٩ ص لـ ١٠ م)</label><br>
-    <input id="time" name="time" type="time" min="09:00" max="22:00" step="1800"></p>
-    <p><label for="start">شهر بداية الاشتراك</label><br>
-    <input id="start" name="start" type="month"></p>
-    <p><label for="photo">صورة شخصية (JPG أو PNG، أقصى حجم ٢ ميجا)</label><br>
-    <input id="photo" name="photo" type="file" accept="image/jpeg, image/png" required></p>
-    <p><label for="docs">صور البطاقة: الوش والضهر (صور أو PDF، أقصى حجم ٥ ميجا للملف)</label><br>
-    <input id="docs" name="docs" type="file" accept="image/*, .pdf" multiple></p>
-    <p><input id="news" name="news" type="checkbox" checked>
-    <label for="news">ابعتولي مواعيد البطولات</label></p>
+    <fieldset>
+      <legend>بياناتك</legend>
+      <p><label for="name">الاسم بالكامل</label><br>
+      <input id="name" name="name" autocomplete="name" required></p>
+      <p><label for="phone">الموبايل</label><br>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
+      <p><label for="city">المدينة</label><br>
+      <input id="city" name="city" list="cities" autocomplete="address-level2">
+      <datalist id="cities">
+        <option value="طنطا"></option>
+        <option value="المنصورة"></option>
+        <option value="أسوان"></option>
+      </datalist></p>
+    </fieldset>
+    <fieldset>
+      <legend>الركوب والمواعيد</legend>
+      <p><label for="ride">نوع الركوب</label><br>
+      <select id="ride" name="ride">
+        <optgroup label="على الأسفلت">
+          <option value="road" selected>عجلة سباق</option>
+          <option value="city">عجلة شارع</option>
+        </optgroup>
+        <optgroup label="برّه الأسفلت">
+          <option value="mountain">عجلة جبل</option>
+          <option value="gravel">طرق ترابية</option>
+        </optgroup>
+      </select></p>
+      <p><label for="start">شهر بداية الاشتراك</label><br>
+      <input id="start" name="start" type="month"></p>
+      <p><label for="time">ميعاد الرحلة المفضّل (من ٥ ص لـ ١٠ م)</label><br>
+      <input id="time" name="time" type="time" min="05:00" max="22:00" step="1800"></p>
+      <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
+      <input id="level" name="level" type="range" min="1" max="5" value="3">
+      <output id="shown" for="level">3</output></p>
+    </fieldset>
+    <fieldset>
+      <legend>المستندات</legend>
+      <p><label for="photo">صورة شخصية (JPG أو PNG، أقصى حجم ٢ ميجا)</label><br>
+      <input id="photo" name="photo" type="file" accept="image/jpeg, image/png" required></p>
+      <p><label for="docs">صور البطاقة: الوش والضهر (صور أو PDF، أقصى حجم ٥ ميجا للملف)</label><br>
+      <input id="docs" name="docs" type="file" accept="image/*, .pdf" multiple></p>
+      <p><input id="news" name="news" type="checkbox" checked>
+      <label for="news">ابعتولي مواعيد السباقات</label></p>
+    </fieldset>
     <button type="submit" name="act" value="send">اشترك</button>
     <button type="submit" name="act" value="draft" formaction="draft.html" formnovalidate>احفظ كمسودة</button>
     <button type="button">إلغاء</button>
   </form>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~live 148 draft.html
+~~~live 560 800 draft.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المسودة اتحفظت | نادي الموج</title>
+<title>المسودة اتحفظت | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>المسودة اتحفظت</h1>
   <p>تقدر تكمّل الطلب في أي وقت خلال أسبوع.</p>
   <p><a href="index.html">كمّل الطلب</a></p>
+  <figure>
+    <img src="images/card-name.svg" alt="كارنيه النادي وعليه الاسم" width="360" height="470">
+    <figcaption>نص الطريق</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 197 215 الجزء الجديد من الفورم (الإرسال هنا بيتكتب تحت)
-<form action="thanks.html" onsubmit="event.preventDefault(); sent.value = (event.submitter.getAttribute('formaction') || this.getAttribute('action')) + ' ← ' + Array.from(new FormData(this, event.submitter), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
-  <p><label for="photo">صورة شخصية (JPG أو PNG، أقصى حجم ٢ ميجا)</label><br>
-  <input id="photo" name="photo" type="file" accept="image/jpeg, image/png" required></p>
-  <p><label for="docs">صور البطاقة: الوش والضهر (صور أو PDF، أقصى حجم ٥ ميجا للملف)</label><br>
-  <input id="docs" name="docs" type="file" accept="image/*, .pdf" multiple></p>
-  <button type="submit" name="act" value="send">اشترك</button>
-  <button type="submit" name="act" value="draft" formaction="draft.html" formnovalidate>احفظ كمسودة</button>
-  <button type="button">إلغاء</button>
-</form>
-<p>الطلب: <output id="sent">(لسه)</output></p>
+~~~view 1300 1900 شكل index.html (الإرسال هنا بيتكتب تحت الفورم)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراك عضو جديد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
+<main>
+  <h1>اشتراك عضو جديد</h1>
+  <p>الباقة الأساسية: رحلة كل جمعة. جهّز صورة شخصية وصورة البطاقة.</p>
+  <form action="thanks.html" method="post" enctype="multipart/form-data" oninput="shown.value = level.value" onsubmit="event.preventDefault(); const b = event.submitter, to = (b.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (b.getAttribute('formaction') || this.getAttribute('action')); document.getElementById('sent').textContent = to + ' ← ' + Array.from(new FormData(this, b), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
+    <input type="hidden" name="plan" value="basic">
+    <fieldset>
+      <legend>بياناتك</legend>
+      <p><label for="name">الاسم بالكامل</label><br>
+      <input id="name" name="name" autocomplete="name" required></p>
+      <p><label for="phone">الموبايل</label><br>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" required></p>
+      <p><label for="city">المدينة</label><br>
+      <input id="city" name="city" list="cities" autocomplete="address-level2">
+      <datalist id="cities">
+        <option value="طنطا"></option>
+        <option value="المنصورة"></option>
+        <option value="أسوان"></option>
+      </datalist></p>
+    </fieldset>
+    <fieldset>
+      <legend>الركوب والمواعيد</legend>
+      <p><label for="ride">نوع الركوب</label><br>
+      <select id="ride" name="ride">
+        <optgroup label="على الأسفلت">
+          <option value="road" selected>عجلة سباق</option>
+          <option value="city">عجلة شارع</option>
+        </optgroup>
+        <optgroup label="برّه الأسفلت">
+          <option value="mountain">عجلة جبل</option>
+          <option value="gravel">طرق ترابية</option>
+        </optgroup>
+      </select></p>
+      <p><label for="start">شهر بداية الاشتراك</label><br>
+      <input id="start" name="start" type="month"></p>
+      <p><label for="time">ميعاد الرحلة المفضّل (من ٥ ص لـ ١٠ م)</label><br>
+      <input id="time" name="time" type="time" min="05:00" max="22:00" step="1800"></p>
+      <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
+      <input id="level" name="level" type="range" min="1" max="5" value="3">
+      <output id="shown" for="level">3</output></p>
+    </fieldset>
+    <fieldset>
+      <legend>المستندات</legend>
+      <p><label for="photo">صورة شخصية (JPG أو PNG، أقصى حجم ٢ ميجا)</label><br>
+      <input id="photo" name="photo" type="file" accept="image/jpeg, image/png" required></p>
+      <p><label for="docs">صور البطاقة: الوش والضهر (صور أو PDF، أقصى حجم ٥ ميجا للملف)</label><br>
+      <input id="docs" name="docs" type="file" accept="image/*, .pdf" multiple></p>
+      <p><input id="news" name="news" type="checkbox" checked>
+      <label for="news">ابعتولي مواعيد السباقات</label></p>
+    </fieldset>
+    <button type="submit" name="act" value="send">اشترك</button>
+    <button type="submit" name="act" value="draft" formaction="draft.html" formnovalidate>احفظ كمسودة</button>
+    <button type="button">إلغاء</button>
+  </form>
+  <p id="sent">الطلب: (دوس زرار)</p>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
+</main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
+</body>
+</html>
 ~~~
 
-(سطر المعاينة هنا متغيّر شوية عشان يكتب العنوان اللي الزرار كان هيبعتله، ويكتب اسم كل ملف بدل محتواه.)
+(المعاينة بتكتب الطلب بدل ما تبعته، وبتكتب اسم كل ملف بدل محتواه.)
 
 **هتشوف إيه:**
 
-- «اشترك» من غير صورة شخصية: رسالة «Please select a file.» عند الحقل.
-- «احفظ كمسودة» والحقول فاضية: [[draft.html ← photo=ملف «» & docs=ملف «» & act=draft]]. الحقلين اتبعتوا فاضيين، والفحص معدّاش عليهم.
+- «اشترك» والاسم والموبايل مكتوبين ومن غير صورة شخصية: رسالة «Please select a file.» عند الحقل.
+- «احفظ كمسودة» والحقول فاضية: [[post draft.html ←]] وبعدها كل الحقول، والملفين [[photo=ملف «»]] و [[docs=ملف «»]]. اتبعتوا فاضيين، والفحص معدّاش عليهم.
 - «إلغاء»: ولا حاجة.
 
 **ليه كده:**
@@ -328,6 +777,7 @@ plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01012345678&sport=sw
 - «اشترك» أول زرار في الكود: هو اللي Enter بيدوس عليه.
 - «احفظ كمسودة» عليه [[formnovalidate]]: اللي بيحفظ مسودة لسه مخلّصش، فمينفعش نطلب منه كل الإجباري.
 - «إلغاء» [[type="button"]]: من غيرها كان هيبعت الفورم.
+- شكل الزرار جاي من شغله: التصميم بيمسك أي زرار عليه [[formaction]] ويخليه أبيض، وأي زرار نوعه [[type="button"]] ويشيل منه الخلفية. زرار «إلغاء» أزرق عندك؟ يبقى نسيت [[type]]، وهيبعت الفورم.
 
 **الغلطة الشائعة:** [[formenctype]] على زرار «اشترك» بس «عشان هو اللي بيرفع». المسودة ساعتها هتبعت أسامي الملفات من غير محتواها، والعضو هيفتكر صوره اتحفظت.
 
@@ -335,30 +785,53 @@ plan=basic&name=%D9%85%D9%86%D9%89+%D8%B9%D9%84%D9%8A&phone=01012345678&sport=sw
 «احفظ كمسودة» والفورم فاضي:
 POST /draft.html
 content-type: multipart/form-data; boundary=----WebKitFormBoundary...
-(كل الحقول في أجزاء، وآخر جزء: name="act" وقيمته draft)
+(12 جزء، وآخر جزء: name="act" وقيمته draft)
 
-«اشترك» من غير صورة شخصية:   ولا طلب
+«اشترك» من غير صورة شخصية:   ولا طلب، والـ focus على #photo («Please select a file.»)
 «إلغاء»:                      ولا طلب
+Enter في خانة الاسم (والصورة متختارة):   POST /thanks.html، و act = send، واسم الملف mona.jpg
 ~~~` },
-        { lvl: 'متوسط', dir: "club-join", cont: true, t: R`الفورم على ٣ خطوات، وشريط «الخطوة ٢ من ٣»`, what: R`الفورم بقى طويل (١١ حقل). قسّمه على تلات صفحات، وفي أول كل صفحة [[<progress>]] و label بيقولوا الزائر في أنهي خطوة. [[step1.html]] «بياناتك» (الاسم والموبايل والمدينة)، و [[step2.html]] «اللعبة والمواعيد» (اللعبة والمستوى والميعاد وشهر البداية)، و [[step3.html]] «المستندات» (الملفات والـ checkbox). كل صفحة فورم لوحده بيبعت للي بعدها، والأخيرة لـ [[thanks.html]]. وفي الخطوة ٢ و ٣ زرار «رجوع» بيرجّع للصفحة اللي قبلها **من غير فحص**. و [[index.html]] تبقى صفحة قصيّرة فيها لينك «ابدأ الاشتراك». الحقول نفسها من المشروعين اللي فاتوا: انقلها زي ما هي. من درس «progress و meter»، وزرار الرجوع من «أزرار الفورم: formaction وإخواته».`, done: R`كل صفحة فيها شريط قيمته رقم الخطوة من ٣، و label فيه «الخطوة كذا من ٣» واسمها. و «التالي» بيفحص حقول صفحته بس. و «رجوع» بيرجّع حتى لو الصفحة فيها إجباري فاضي. و «التالي» هو أول زرار في الكود في كل صفحة.`, sol: R`**ترتيب الشغل:** انسخ [[index.html]] القديم تلات مرات بأسامي [[step1.html]] و [[step2.html]] و [[step3.html]]، وامسح من كل نسخة الحقول اللي مش بتاعتها، وزوّد الشريط والأزرار. وبعدين قصّر [[index.html]].
+        { lvl: 'متوسط', dir: "club-join", cont: true, site: 1, pic: "club-join-steps", t: R`الفورم على ٣ خطوات، وشريط «الخطوة ٢ من ٣»`, what: R`الفورم بقى طويل (١١ حقل). كل [[<fieldset>]] فيه يبقى صفحة، وفي أول كل صفحة [[<progress>]] و label بيقولوا الزائر في أنهي خطوة:
+• [[step1.html]] «بياناتك» (الاسم والموبايل والمدينة)، ومعاها الكارنيه [[card-empty.svg]].
+• [[step2.html]] «الركوب والمواعيد» (النوع والشهر والميعاد والمستوى)، والكارنيه [[card-name.svg]]. والميعاد هنا إجباري.
+• [[step3.html]] «المستندات» (الملفات والـ checkbox)، والكارنيه [[card-ride.svg]].
+• كل صفحة فورم لوحده بيبعت للي بعدها، والأخيرة لـ [[thanks.html]]. وفي الخطوة ٢ و ٣ زرار «رجوع» بيرجّع للصفحة اللي قبلها **من غير فحص**.
+• [[index.html]] تبقى صفحة ترحيب: صورة [[images/lake.svg]]، وعنوان بسطر تعريفي، و «جهّز قبل ما تبدأ»، ولينك «ابدأ الاشتراك».
+الحقول نفسها من المشاريع اللي فاتت: انقلها زي ما هي. من درس «progress و meter»، وزرار الرجوع من «أزرار الفورم: formaction وإخواته».`, done: R`كل صفحة فيها شريط قيمته رقم الخطوة من ٣، و label فيه «الخطوة كذا من ٣» واسمها، والطريق الأصفر بيطول من صفحة للي بعدها والكارنيه بيتملّى معاه. و «التالي» بيفحص حقول صفحته بس. و «رجوع» بيرجّع حتى لو الصفحة فيها إجباري فاضي. و «التالي» هو أول زرار في الكود في كل صفحة.`, sol: R`**ترتيب الشغل:** انسخ [[index.html]] القديم تلات مرات بأسامي [[step1.html]] و [[step2.html]] و [[step3.html]]، وامسح من كل نسخة الأجزاء اللي مش بتاعتها، وشيل الـ [[<fieldset>]] نفسه (الصفحة كلها بقت جزء واحد، واسمه في الـ label بتاع الشريط)، وزوّد الشريط والأزرار. وبعدين غيّر [[index.html]].
 
-~~~html index.html
+~~~live 860 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نادي الموج</title>
+<title>نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
 </header>
 <main>
-  <h1>اشترك في نادي الموج</h1>
-  <p>الاشتراك ٣ خطوات: بياناتك، واللعبة والمواعيد، والمستندات. جهّز صورة شخصية وصورة البطاقة.</p>
-  <p><a href="step1.html">ابدأ الاشتراك</a></p>
+  <img src="images/lake.svg" alt="تلاتة من النادي سايقين على طريق البحيرة" width="1200" height="400">
+  <hgroup>
+    <h1>اشترك في نادي العجلة</h1>
+    <p>٣ خطوات، وبياخدوا ٥ دقايق</p>
+  </hgroup>
+  <h2>جهّز قبل ما تبدأ</h2>
+  <ul>
+    <li>صورة شخصية، JPG أو PNG.</li>
+    <li>صورة البطاقة، الوش والضهر.</li>
+  </ul>
+  <h2>الخطوات</h2>
+  <p>بياناتك، وبعدين الركوب والمواعيد، وبعدين المستندات. وتقدر ترجع لأي خطوة قبلها.</p>
+  <ul>
+    <li><a href="step1.html">ابدأ الاشتراك</a></li>
+  </ul>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
@@ -369,9 +842,13 @@ content-type: multipart/form-data; boundary=----WebKitFormBoundary...
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الخطوة ١ من ٣: بياناتك | نادي الموج</title>
+<title>الخطوة ١ من ٣: بياناتك | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>اشتراك عضو جديد</h1>
   <p><label for="step">الخطوة ١ من ٣: بياناتك</label><br>
@@ -391,7 +868,14 @@ content-type: multipart/form-data; boundary=----WebKitFormBoundary...
     </datalist></p>
     <button type="submit">التالي</button>
   </form>
+  <figure>
+    <img src="images/card-empty.svg" alt="كارنيه النادي فاضي" width="360" height="470">
+    <figcaption>كارنيهك مستني اسمك</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
@@ -402,36 +886,47 @@ content-type: multipart/form-data; boundary=----WebKitFormBoundary...
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الخطوة ٢ من ٣: اللعبة والمواعيد | نادي الموج</title>
+<title>الخطوة ٢ من ٣: الركوب والمواعيد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>اشتراك عضو جديد</h1>
-  <p><label for="step">الخطوة ٢ من ٣: اللعبة والمواعيد</label><br>
+  <p><label for="step">الخطوة ٢ من ٣: الركوب والمواعيد</label><br>
   <progress id="step" value="2" max="3">٢ من ٣</progress></p>
   <form action="step3.html" method="post" oninput="shown.value = level.value">
-    <p><label for="sport">اللعبة</label><br>
-    <select id="sport" name="sport">
-      <optgroup label="ألعاب مية">
-        <option value="swim" selected>سباحة</option>
-        <option value="polo">كرة ماء</option>
+    <p><label for="ride">نوع الركوب</label><br>
+    <select id="ride" name="ride">
+      <optgroup label="على الأسفلت">
+        <option value="road" selected>عجلة سباق</option>
+        <option value="city">عجلة شارع</option>
       </optgroup>
-      <optgroup label="ألعاب صالة">
-        <option value="basket">سلة</option>
-        <option value="judo">جودو</option>
+      <optgroup label="برّه الأسفلت">
+        <option value="mountain">عجلة جبل</option>
+        <option value="gravel">طرق ترابية</option>
       </optgroup>
     </select></p>
+    <p><label for="start">شهر بداية الاشتراك</label><br>
+    <input id="start" name="start" type="month"></p>
+    <p><label for="time">ميعاد الرحلة المفضّل (من ٥ ص لـ ١٠ م)</label><br>
+    <input id="time" name="time" type="time" min="05:00" max="22:00" step="1800" required></p>
     <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
     <input id="level" name="level" type="range" min="1" max="5" value="3">
     <output id="shown" for="level">3</output></p>
-    <p><label for="time">ميعاد التمرين المفضّل (من ٩ ص لـ ١٠ م)</label><br>
-    <input id="time" name="time" type="time" min="09:00" max="22:00" step="1800" required></p>
-    <p><label for="start">شهر بداية الاشتراك</label><br>
-    <input id="start" name="start" type="month"></p>
     <button type="submit">التالي</button>
     <button type="submit" formaction="step1.html" formnovalidate>رجوع</button>
   </form>
+  <figure>
+    <img src="images/card-name.svg" alt="كارنيه النادي وعليه الاسم" width="360" height="470">
+    <figcaption>الاسم اتكتب. فاضل نوع الركوب والصورة</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
@@ -442,9 +937,13 @@ content-type: multipart/form-data; boundary=----WebKitFormBoundary...
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الخطوة ٣ من ٣: المستندات | نادي الموج</title>
+<title>الخطوة ٣ من ٣: المستندات | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>اشتراك عضو جديد</h1>
   <p><label for="step">الخطوة ٣ من ٣: المستندات</label><br>
@@ -455,51 +954,79 @@ content-type: multipart/form-data; boundary=----WebKitFormBoundary...
     <p><label for="docs">صور البطاقة: الوش والضهر (صور أو PDF، أقصى حجم ٥ ميجا للملف)</label><br>
     <input id="docs" name="docs" type="file" accept="image/*, .pdf" multiple></p>
     <p><input id="news" name="news" type="checkbox" checked>
-    <label for="news">ابعتولي مواعيد البطولات</label></p>
+    <label for="news">ابعتولي مواعيد السباقات</label></p>
     <button type="submit" name="act" value="send">اشترك</button>
     <button type="submit" formaction="step2.html" formnovalidate>رجوع</button>
   </form>
+  <figure>
+    <img src="images/card-ride.svg" alt="كارنيه النادي وعليه الاسم ورسمة عجلة" width="360" height="470">
+    <figcaption>فاضل صورتك والختم</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 425 شكل step2.html (الأزرار هنا بتكتب تحت بدل ما تتنقّل)
+~~~view 740 1300 شكل step2.html (الأزرار هنا بتكتب الطلب تحت الفورم بدل ما تتنقّل)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخطوة ٢ من ٣: الركوب والمواعيد | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>اشتراك عضو جديد</h1>
-  <p><label for="step">الخطوة ٢ من ٣: اللعبة والمواعيد</label><br>
+  <p><label for="step">الخطوة ٢ من ٣: الركوب والمواعيد</label><br>
   <progress id="step" value="2" max="3">٢ من ٣</progress></p>
-  <form action="step3.html" oninput="shown.value = level.value" onsubmit="event.preventDefault(); sent.value = 'هيفتح ' + (event.submitter.getAttribute('formaction') || this.getAttribute('action'))">
-    <p><label for="sport">اللعبة</label><br>
-    <select id="sport" name="sport">
-      <optgroup label="ألعاب مية">
-        <option value="swim" selected>سباحة</option>
-        <option value="polo">كرة ماء</option>
+  <form action="step3.html" method="post" oninput="shown.value = level.value" onsubmit="event.preventDefault(); const b = event.submitter, to = (b.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (b.getAttribute('formaction') || this.getAttribute('action')); document.getElementById('sent').textContent = to + ' ← ' + Array.from(new FormData(this, b), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
+    <p><label for="ride">نوع الركوب</label><br>
+    <select id="ride" name="ride">
+      <optgroup label="على الأسفلت">
+        <option value="road" selected>عجلة سباق</option>
+        <option value="city">عجلة شارع</option>
       </optgroup>
-      <optgroup label="ألعاب صالة">
-        <option value="basket">سلة</option>
-        <option value="judo">جودو</option>
+      <optgroup label="برّه الأسفلت">
+        <option value="mountain">عجلة جبل</option>
+        <option value="gravel">طرق ترابية</option>
       </optgroup>
     </select></p>
+    <p><label for="start">شهر بداية الاشتراك</label><br>
+    <input id="start" name="start" type="month"></p>
+    <p><label for="time">ميعاد الرحلة المفضّل (من ٥ ص لـ ١٠ م)</label><br>
+    <input id="time" name="time" type="time" min="05:00" max="22:00" step="1800" required></p>
     <p><label for="level">مستواك (١ مبتدئ، ٥ محترف)</label><br>
     <input id="level" name="level" type="range" min="1" max="5" value="3">
     <output id="shown" for="level">3</output></p>
-    <p><label for="time">ميعاد التمرين المفضّل (من ٩ ص لـ ١٠ م)</label><br>
-    <input id="time" name="time" type="time" min="09:00" max="22:00" step="1800" required></p>
-    <p><label for="start">شهر بداية الاشتراك</label><br>
-    <input id="start" name="start" type="month"></p>
     <button type="submit">التالي</button>
     <button type="submit" formaction="step1.html" formnovalidate>رجوع</button>
   </form>
-  <p><output id="sent">(دوس زرار)</output></p>
+  <p id="sent">الطلب: (دوس زرار)</p>
+  <figure>
+    <img src="images/card-name.svg" alt="كارنيه النادي وعليه الاسم" width="360" height="470">
+    <figcaption>الاسم اتكتب. فاضل نوع الركوب والصورة</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
+</body>
+</html>
 ~~~
 
 **هتشوف إيه:**
 
-- شريط مليان تلتينه، وفوقه «الخطوة ٢ من ٣: اللعبة والمواعيد».
+- طريق أصفر لحد تلتينه، وفوقه «الخطوة ٢ من ٣: الركوب والمواعيد».
 - «التالي» والميعاد فاضي: رسالة المتصفح عند الميعاد (بقى [[required]] في النسخة دي).
-- «رجوع» والميعاد فاضي: «هيفتح step1.html». عدّى من غير فحص.
+- «رجوع» والميعاد فاضي: [[post step1.html]]. عدّى من غير فحص.
 
 **ليه كده:**
 
@@ -514,13 +1041,42 @@ content-type: multipart/form-data; boundary=----WebKitFormBoundary...
 **الغلطة الشائعة:** «رجوع» من غير [[formnovalidate]]. الزائر اللي عايز يرجع يصلّح اسمه هيتحبس لحد ما يملا الصفحة الحالية.
 
 ~~~text القياس من Chrome
-step1:  progress.position = 0.333…     step2: 0.666…     step3: 1
+step1:  progress.position = 0.333     step2: 0.667     step3: 1
 step2 والميعاد فاضي:   «التالي» ← ولا طلب      «رجوع» ← POST /step1.html
+الخطوة ١ «التالي»:   POST /step2.html     plan=basic&name=منى علي&phone=01000000000&city=
+الخطوة ٢ «التالي»:   POST /step3.html     ride=road&start=&time=07:00&level=3   (مفيش اسم ولا موبايل: كل صفحة بتبعت حقولها بس)
 ~~~` },
-        { lvl: 'كبير', dir: "club-join", cont: true, t: R`بوابة العضو: اشتراك، وتجديد، ولوحة متابعة`, what: R`موقع «نادي الموج» كامل للعضو، بيكمّل على كل اللي بنيته: صفحات الخطوات التلاتة و [[thanks.html]] و [[draft.html]] من المشاريع اللي فاتت **زي ما هم**، وتلات حاجات جديدة. (١) [[index.html]] تبقى الرئيسية: [[<nav>]] فيه لينكات «اشتراك جديد» و «جدّد اشتراكك» و «لوحتي». (٢) [[renew.html]] فورم تجديد لعضو موجود: رقم العضوية [[1042]] يتشاف ويتبعت وميتعدّلش، والباقة الحالية «دهبي» مقفولة بس قيمتها بتتبعت، وكود خصم متعطّل ومكتوب جنبه السبب، وعدد الشهور شريط من ١ لـ ١٢ عليه علامات عند ١ و ٣ و ٦ و ١٢ ومعاه إجمالي بيتحسب (٣٠٠ جنيه للشهر)، وزرارين: «جدّد» و «معاينة الإيصال» (GET لـ [[receipt.html]] في تاب جديدة). (٣) [[dashboard.html]] لوحة العضو: إكمال البيانات (٤ من ٥)، ونسبة الحضور ٨٥٪ (العالي كويس)، والحصص المستخدمة ٩ من ١٠ (القليل كويس)، وكل شريط بالعنصر الصح وليه label فيه الرقم. من كل دروس الوحدة: «readonly و disabled و checked» و «datalist و output» و «progress و meter» و «أزرار الفورم: formaction وإخواته».`, done: R`كل لينكات الـ [[<nav>]] شغالة بدبل كليك. في [[renew.html]]: الإرسال بيبعت [[id=1042]] و [[plan=gold]] و [[months]]، ومبيبعتش [[coupon]] ولا [[total]]. وسحب الشريط بيغيّر الإجمالي. و «معاينة الإيصال» بتفتح تاب جديدة عنوانها فيه البيانات. في [[dashboard.html]]: الحضور أخضر والحصص أحمر، و DevTools بيقول role بتاع كل شريط ([[progressbar]] أو [[meter]]) واسمه. وكل حقل في الموقع ليه label، وكل زرار عليه [[type]].`, ext: R`زوّد في [[renew.html]] حقل «إيصال التحويل» ([[type="file"]]) وخلّي زرار «جدّد» بس هو اللي [[formenctype="multipart/form-data"]]، وقارن الطلبين في Network. وزوّد في [[dashboard.html]] مقياس حرارة حمام السباحة (الوسط كويس).`, sol: R`**شجرة الملفات:**
+        { lvl: 'كبير', dir: "club-join", cont: true, site: 1, pic: "club-join", t: R`بوابة العضو: اشتراك، وتجديد، ولوحة متابعة`, what: R`بوابة «نادي العجلة» كاملة، بتكمّل على كل اللي بنيته: صفحات الخطوات التلاتة و [[thanks.html]] و [[draft.html]] من المشاريع اللي فاتت **زي ما هم**، وتلات حاجات جديدة:
+• [[index.html]] تبقى رئيسية البوابة: في الـ [[<header>]] [[<nav>]] فيه قايمة لينكات «اشتراك جديد» و «جدّد اشتراكك» و «لوحتي»، وفي الصفحة نفس التلات طرق كلينكات كبيرة، وأسعار الباقات [[<dl>]]. نفس الـ [[<nav>]] في [[renew.html]] و [[dashboard.html]]، والصفحة المفتوحة عليها [[aria-current="page"]].
+• [[renew.html]] فورم تجديد لعضو موجود: رقم العضوية [[1042]] يتشاف ويتبعت وميتعدّلش، والباقة الحالية «دهبي» مقفولة بس قيمتها بتتبعت، وكود خصم متعطّل ومكتوب جنبه السبب.
+• وفي نفس الفورم عدد الشهور شريط من ١ لـ ١٢ عليه علامات عند ١ و ٣ و ٦ و ١٢ ومعاه إجمالي بيتحسب (٣٠٠ جنيه للشهر)، وزرارين: «جدّد» و «معاينة الإيصال» (GET لـ [[receipt.html]] في تاب جديدة).
+• [[dashboard.html]] لوحة العضو: إكمال البيانات (٤ من ٥)، ونسبة الحضور ٨٥٪ (العالي كويس)، والرحلات المستخدمة ٩ من ١٠ (القليل كويس)، وكل شريط بالعنصر الصح وليه label فيه الرقم.
+من كل دروس الوحدة: «readonly و disabled و checked» و «datalist و output» و «progress و meter» و «أزرار الفورم: formaction وإخواته».`, tree: R`club-join/ | فولدر البوابة | تسع صفحات في مستوى واحد: كل واحدة بتوصل للتانية باسمها، والبيت من أي مكان [[index.html]]
+  index.html | رئيسية البوابة | تلات طرق: اشترك، جدّد، تابع
+  step1.html | الاشتراك: بياناتك | الترتيب في الاسم، فالتلاتة بيقفوا ورا بعض في أي قايمة ملفات
+  step2.html | الاشتراك: الركوب والمواعيد
+  step3.html | الاشتراك: المستندات
+  thanks.html | بعد الاشتراك وبعد التجديد | صفحة واحدة للاتنين: الكلام اللي فيها ينفع للطلبين
+  draft.html | من الفورم الطويل بتاع المشروع التالت | الخطوات التلاتة مش بتوصلها. لو هتشيلها، دوّر الأول على اسمها في كل الملفات
+  renew.html | تجديد عضو موجود
+  receipt.html | معاينة الإيصال
+  dashboard.html | لوحة العضو
+  css/ | ملفات الشكل
+    site.css | تصميم البوابة | زوّدت أربع صفحات وملف الشكل متلمسش: بيمسك [[meter]] و [[progress]] و [[readonly]] من الأول
+  images/ | الرسومات
+    logo.svg | في هيدر التسعة
+    lake.svg | الرئيسية
+    card-empty.svg | الخطوة ١
+    card-name.svg | الخطوة ٢ والمسودة
+    card-ride.svg | الخطوة ٣
+    card-done.svg | الشكر، والتجديد، والإيصال، واللوحة
+    icons/ | رسومات بيستخدمها [[site.css]] لوحده
+      go.svg | سهم اللينكات`, done: R`كل لينكات الـ [[<nav>]] شغالة بدبل كليك. في [[renew.html]]: الإرسال بيبعت [[id=1042]] و [[plan=gold]] و [[months]]، ومبيبعتش [[coupon]] ولا [[total]]. وسحب الشريط بيغيّر الإجمالي. و «معاينة الإيصال» بتفتح تاب جديدة عنوانها فيه البيانات. في [[dashboard.html]]: الحضور أخضر والرحلات حمرا، و DevTools بيقول role بتاع كل شريط ([[progressbar]] أو [[meter]]) واسمه. وكل حقل في الموقع ليه label، وكل زرار عليه [[type]].`, ext: R`زوّد في [[renew.html]] حقل «إيصال التحويل» ([[type="file"]]) وخلّي زرار «جدّد» بس هو اللي [[formenctype="multipart/form-data"]]، وقارن الطلبين في Network. وزوّد في [[dashboard.html]] مقياس ضغط الكاوتش (الوسط كويس، من ٥٠ لـ ٧٠).`, sol: R`**شكل الفولدر:**
 
-~~~text club-join
+~~~text شكل الفولدر
 club-join/
+  css/site.css      زي ما هو
+  images/           زي ما هي
   index.html        الرئيسية (اتعدّلت)
   step1.html        من المشروع اللي فات، زي ما هي
   step2.html        زي ما هي
@@ -534,17 +1090,18 @@ club-join/
 
 **ترتيب البناء:** الرئيسية واللينكات الأول (عشان تتنقّل وانت بتجرّب)، وبعدين [[dashboard.html]] (عرض بس)، وبعدين [[renew.html]] (أصعب واحدة)، وآخر حاجة [[receipt.html]].
 
-~~~live 218 236 index.html
+~~~live 860 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نادي الموج</title>
+<title>نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><strong>نادي الموج</strong></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
   <nav aria-label="الرئيسية">
     <ul>
       <li><a href="step1.html">اشتراك جديد</a></li>
@@ -554,35 +1111,80 @@ club-join/
   </nav>
 </header>
 <main>
-  <h1>أهلًا بيك في نادي الموج</h1>
-  <p>سباحة، وكرة ماء، وسلة، وجودو. الاشتراك ٣ خطوات وبياخد ٥ دقايق.</p>
+  <img src="images/lake.svg" alt="تلاتة من النادي سايقين على طريق البحيرة" width="1200" height="400">
+  <hgroup>
+    <h1>بوابة العضو</h1>
+    <p>اشترك، وجدّد، وتابع رحلاتك</p>
+  </hgroup>
+  <h2>عايز تعمل إيه؟</h2>
+  <ul>
+    <li><a href="step1.html">اشترك في ٣ خطوات</a></li>
+    <li><a href="renew.html">جدّد اشتراك موجود</a></li>
+    <li><a href="dashboard.html">شوف رحلاتك وحضورك</a></li>
+  </ul>
+  <h2>الباقات في الشهر</h2>
+  <dl>
+    <div>
+      <dt>أساسي: رحلة كل جمعة</dt>
+      <dd>١٥٠ جنيه</dd>
+    </div>
+    <div>
+      <dt>فضي: ومعاها رحلات الليل</dt>
+      <dd>٢٠٠ جنيه</dd>
+    </div>
+    <div>
+      <dt>دهبي: كل الرحلات والورشة</dt>
+      <dd>٣٠٠ جنيه</dd>
+    </div>
+  </dl>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~live 304 dashboard.html
+~~~live 760 1300 dashboard.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحتي | نادي الموج</title>
+<title>لوحتي | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><a href="index.html">نادي الموج</a></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="step1.html">اشتراك جديد</a></li>
+      <li><a href="renew.html">جدّد اشتراكك</a></li>
+      <li><a href="dashboard.html" aria-current="page">لوحتي</a></li>
+    </ul>
+  </nav>
 </header>
 <main>
   <h1>لوحتي</h1>
+  <p>عضوية رقم ١٠٤٢، الباقة الدهبي.</p>
   <p><label for="profile">إكمال بياناتك: ٤ من ٥ خطوات</label><br>
   <progress id="profile" value="4" max="5">٤ من ٥</progress></p>
   <p><label for="attend">نسبة حضورك الشهر ده: ٨٥٪ (ممتاز)</label><br>
   <meter id="attend" value="85" min="0" max="100" low="50" high="80" optimum="100">٨٥٪</meter></p>
-  <p><label for="used">حصصك المستخدمة: ٩ من ١٠ (قرّبت تخلص)</label><br>
+  <p><label for="used">رحلاتك المستخدمة: ٩ من ١٠ (قرّبت تخلص)</label><br>
   <meter id="used" value="9" min="0" max="10" low="5" high="8" optimum="0">٩ من ١٠</meter></p>
-  <p><a href="renew.html">جدّد اشتراكك</a></p>
+  <ul>
+    <li><a href="renew.html">جدّد اشتراكك</a></li>
+  </ul>
+  <figure>
+    <img src="images/card-done.svg" alt="كارنيه النادي كامل: صورة واسم وعجلة وختم" width="360" height="470">
+    <figcaption>كارنيهك جاهز</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
@@ -593,19 +1195,28 @@ club-join/
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جدّد اشتراكك | نادي الموج</title>
+<title>جدّد اشتراكك | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><a href="index.html">نادي الموج</a></p>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="step1.html">اشتراك جديد</a></li>
+      <li><a href="renew.html" aria-current="page">جدّد اشتراكك</a></li>
+      <li><a href="dashboard.html">لوحتي</a></li>
+    </ul>
+  </nav>
 </header>
 <main>
   <h1>جدّد اشتراكك</h1>
+  <p>الباقة الدهبي بـ ٣٠٠ جنيه في الشهر.</p>
   <form action="thanks.html" method="post" oninput="shown.value = months.value; total.value = Number(months.value) * 300">
     <input type="hidden" name="plan" value="gold">
     <p><label for="id">رقم العضوية</label><br>
     <input id="id" name="id" value="1042" size="6" readonly></p>
-    <p><label for="plan">الباقة الحالية (التغيير من الاستقبال)</label><br>
+    <p><label for="plan">الباقة الحالية (التغيير من المكتب)</label><br>
     <select id="plan" disabled>
       <option value="silver">فضي</option>
       <option value="gold" selected>دهبي</option>
@@ -621,41 +1232,80 @@ club-join/
       <option value="12"></option>
     </datalist>
     <output id="shown" for="months">3</output> شهور</p>
-    <p><label for="total">الإجمالي بالجنيه</label>
+    <p><label for="total">الإجمالي بالجنيه</label><br>
     <output id="total" name="total" for="months">900</output></p>
     <button type="submit" name="act" value="renew">جدّد</button>
     <button type="submit" formaction="receipt.html" formmethod="get" formtarget="_blank">معاينة الإيصال</button>
   </form>
+  <figure>
+    <img src="images/card-done.svg" alt="كارنيه النادي كامل: صورة واسم وعجلة وختم" width="360" height="470">
+    <figcaption>عضو من سنة ٢٠٢٤</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~live 132 receipt.html
+~~~live 560 800 receipt.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>معاينة الإيصال | نادي الموج</title>
+<title>معاينة الإيصال | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+</header>
 <main>
   <h1>معاينة الإيصال</h1>
   <p>بيانات التجديد موجودة في عنوان الصفحة دي (بعد علامة الاستفهام). في موقع حقيقي السيرفر بيقراها ويعرض الإيصال.</p>
+  <p><a href="renew.html">ارجع للتجديد</a></p>
+  <figure>
+    <img src="images/card-done.svg" alt="كارنيه النادي كامل: صورة واسم وعجلة وختم" width="360" height="470">
+    <figcaption>نفس الكارنيه، بتاريخ جديد</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 410 شكل renew.html (الأزرار هنا بتكتب الطلب تحت)
+~~~view 860 1400 شكل renew.html (الأزرار هنا بتكتب الطلب تحت الفورم)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدّد اشتراكك | نادي العجلة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> نادي العجلة</a>
+  <nav aria-label="الرئيسية">
+    <ul>
+      <li><a href="step1.html">اشتراك جديد</a></li>
+      <li><a href="renew.html" aria-current="page">جدّد اشتراكك</a></li>
+      <li><a href="dashboard.html">لوحتي</a></li>
+    </ul>
+  </nav>
+</header>
 <main>
   <h1>جدّد اشتراكك</h1>
-  <form action="thanks.html" method="post" oninput="shown.value = months.value; total.value = Number(months.value) * 300" onsubmit="event.preventDefault(); sent.value = (event.submitter.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (event.submitter.getAttribute('formaction') || this.getAttribute('action')) + ' ← ' + decodeURIComponent(new URLSearchParams(new FormData(this, event.submitter)))">
+  <p>الباقة الدهبي بـ ٣٠٠ جنيه في الشهر.</p>
+  <form action="thanks.html" method="post" oninput="shown.value = months.value; total.value = Number(months.value) * 300" onsubmit="event.preventDefault(); const b = event.submitter, to = (b.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (b.getAttribute('formaction') || this.getAttribute('action')); document.getElementById('sent').textContent = to + ' ← ' + Array.from(new FormData(this, b), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
     <input type="hidden" name="plan" value="gold">
     <p><label for="id">رقم العضوية</label><br>
     <input id="id" name="id" value="1042" size="6" readonly></p>
-    <p><label for="plan">الباقة الحالية (التغيير من الاستقبال)</label><br>
+    <p><label for="plan">الباقة الحالية (التغيير من المكتب)</label><br>
     <select id="plan" disabled>
       <option value="silver">فضي</option>
       <option value="gold" selected>دهبي</option>
@@ -671,22 +1321,31 @@ club-join/
       <option value="12"></option>
     </datalist>
     <output id="shown" for="months">3</output> شهور</p>
-    <p><label for="total">الإجمالي بالجنيه</label>
+    <p><label for="total">الإجمالي بالجنيه</label><br>
     <output id="total" name="total" for="months">900</output></p>
     <button type="submit" name="act" value="renew">جدّد</button>
     <button type="submit" formaction="receipt.html" formmethod="get" formtarget="_blank">معاينة الإيصال</button>
   </form>
-  <p>الطلب: <output id="sent">(دوس زرار)</output></p>
+  <p id="sent">الطلب: (دوس زرار)</p>
+  <figure>
+    <img src="images/card-done.svg" alt="كارنيه النادي كامل: صورة واسم وعجلة وختم" width="360" height="470">
+    <figcaption>عضو من سنة ٢٠٢٤</figcaption>
+  </figure>
 </main>
+<footer>
+  <p>نادي العجلة: رحلة كل جمعة.</p>
+</footer>
+</body>
+</html>
 ~~~
 
 **هتشوف إيه:**
 
-- **الرئيسية:** تلات لينكات في قايمة.
-- **اللوحة:** شريط أزرق طويل (٤ من ٥)، ومقياس أخضر (٨٥٪)، ومقياس أحمر (٩ من ١٠).
-- **التجديد:** رقم العضوية شكله عادي ومبيتكتبش فيه. الباقة وكود الخصم باهتين. الشريط عليه ٤ علامات، وسحبه بيغيّر «٣ شهور» والإجمالي.
-- «جدّد»: [[post thanks.html ← plan=gold&id=1042&months=3&act=renew]].
-- «معاينة الإيصال»: [[get receipt.html ← plan=gold&id=1042&months=3]].
+- **الرئيسية:** التلات لينكات في الهيدر، وتحتهم نفس الطرق كيفط زرقا، والباقات على شاشة العداد.
+- **اللوحة:** طريق أصفر (٤ من ٥)، ومقياس أخضر (٨٥٪)، ومقياس أحمر (٩ من ١٠).
+- **التجديد:** رقم العضوية كلام كبير من غير صندوق، ومبيتكتبش فيه. الباقة وكود الخصم مخططين وباهتين. الشريط عليه ٤ علامات، وسحبه بيغيّر الشهور والإجمالي.
+- «جدّد»: [[post thanks.html ← plan=gold & id=1042 & months=3 & act=renew]].
+- «معاينة الإيصال»: [[get receipt.html ← plan=gold & id=1042 & months=3]].
 
 **ليه كل حاجة كده:**
 
@@ -699,7 +1358,11 @@ club-join/
 | الإجمالي | [[<output>]] | نتيجة للعرض. السيرفر بيحسب تاني من [[months]] |
 | المعاينة | [[formmethod="get"]] و [[formtarget="_blank"]] | مبتغيّرش حاجة، والعضو يفضل في الفورم |
 | إكمال البيانات | [[<progress>]] | مهمة ليها نهاية |
-| الحضور والحصص | [[<meter>]] و [[optimum]] عكس بعض | قياسين، واحد العالي فيه كويس والتاني القليل |
+| الحضور والرحلات | [[<meter>]] و [[optimum]] عكس بعض | قياسين، واحد العالي فيه كويس والتاني القليل |
+
+**ليه صفحات الخطوات من غير قايمة؟** الهيدر فيها اللوجو بس. اللي بدأ يملا فورم مش محتاج لينكات تخرّجه منه في النص، واللوجو كفاية لو عايز يرجع. ده اللي بتعمله صفحات الدفع في المتاجر.
+
+**ألوان الـ [[<meter>]] منين؟** من المتصفح، حسب [[low]] و [[high]] و [[optimum]]. التصميم كبّر المقياس بس وملمسش لونه، لأن اللون هنا معلومة مش زينة. والـ [[<progress>]] معندوش «كويس ووحش»، فاتلوّن بأصفر النادي.
 
 **الأخطاء اللي اتعاملنا معاها:**
 
@@ -709,29 +1372,123 @@ club-join/
 
 **الغلطة الشائعة:** [[name="total"]] على الـ output وكود سيرفر مستني [[total]]. مش هيوصل. وحتى لو وصل بطريقة تانية، الإجمالي اللي بيتدفع بيتحسب على السيرفر.
 
-~~~text القياس من Chrome (الطلبات اللي وصلت السيرفر المحلي)
+~~~text القياس من Chrome (الطلبات اللي وصلت السيرفر المحلي، وشجرة الـ accessibility للوحة)
 «جدّد»:
 POST /thanks.html
 content-type: application/x-www-form-urlencoded
 
 plan=gold&id=1042&months=3&act=renew
 
-«معاينة الإيصال»:
+«معاينة الإيصال» (في تاب جديدة):
 GET /receipt.html?plan=gold&id=1042&months=3
 
-اللوحة:   progress 4/5 position = 0.8      الحضور: أخضر      الحصص: أحمر
+سهم لفوق على الشهور:   4 شهور، 1200 جنيه
+اللوحة:   progress 4/5 position = 0.8
+  progressbar "إكمال بياناتك: ٤ من ٥ خطوات"
+  meter "نسبة حضورك الشهر ده: ٨٥٪ (ممتاز)"
+  meter "رحلاتك المستخدمة: ٩ من ١٠ (قرّبت تخلص)"
 ~~~` },
-        { lvl: 'فكرة', dir: "my-signup", t: R`فورم تسجيل لنشاط حقيقي حواليك، على خطوتين`, what: R`اختار نشاط تعرفه (مركز كورسات، ورشة، فريق كورة الحي، حضانة) واعمل فورم التسجيل بتاعه على صفحتين: [[index.html]] «بياناتك» و [[step2.html]] «التفاصيل والمستندات»، وكل صفحة فيها شريط الخطوة. انت اللي تقرر الحقول، بشرط إن الفورم يستخدم على الأقل: ٤ أنواع [[<input>]] غير [[text]]، وقايمة متقسّمة أو [[<datalist>]]، وشريط [[range]] معاه [[<output>]]، وحقل ملف واحد بـ [[accept]]، وحقل [[hidden]]، وزرارين إرسال واحد فيهم [[formnovalidate]].`, done: R`كل حقل ليه label و [[name]]، وجنب كل حقل تعليق HTML من سطر بيقول ليه النوع ده. والفورم اللي فيه ملف [[post]] و [[multipart/form-data]]. وكل [[<button>]] عليه [[type]]. وجرّبت كل زرار وكتبت في آخر الصفحة (في تعليق) الطلب اللي بيبعته.`, ext: R`خلّي صاحب النشاط نفسه (أو حد من أهلك) يملاه من موبايله من غير ما تشرحله حاجة، واكتب الحقول اللي وقف عندها وعدّلها. وزوّد صفحة «لوحة المشترك» فيها [[<meter>]] للأماكن الباقية.`, sol: R`**نسخة نموذجية:** مركز «لسان» (مركز كورسات لغات متخيل).
+        { lvl: 'فكرة', dir: "my-signup", site: 1, pic: "my-signup", t: R`فورم تسجيل لنشاط حقيقي حواليك، على خطوتين`, what: R`اختار نشاط تعرفه (مركز كورسات، ورشة، فريق كورة الحي، حضانة) واعمل فورم التسجيل بتاعه على صفحتين: [[index.html]] «بياناتك» و [[step2.html]] «التفاصيل والمستندات»، وكل صفحة فيها شريط الخطوة، وبعدهم صفحة «اتسجّلت». انت اللي تقرر الحقول، بشرط إن الفورم يستخدم على الأقل: ٤ أنواع [[<input>]] غير [[text]]، وقايمة متقسّمة أو [[<datalist>]]، وشريط [[range]] معاه [[<output>]]، وحقل ملف واحد بـ [[accept]]، وحقل [[hidden]]، وزرارين إرسال واحد فيهم [[formnovalidate]].
+الشكل جاهز في [[css/site.css]]: كل label فقاعة سؤال وكل حقل فقاعة رد، وأول أربع سطور فيه ألوان تغيّرها لألوان النشاط. يعني اكتب الـ label سؤال زي ما هتسأله بلسانك.`, tree: R`my-signup/ | فولدر جديد لنشاط جديد
+  index.html | الخطوة ١: بياناتك
+  step2.html | الخطوة ٢: التفاصيل والمستندات | جنب أختها: «التالي» و «رجوع» بيوصلوا بالاسم بس
+  done.html | بعد التسجيل | من غيرها اللي يدوس «سجّل» مش هيعرف حصل إيه
+  css/ | ملفات الشكل
+    site.css | جاهز، وأول أربع سطور فيه ألوانك
+  images/ | الصور
+    talk.svg | رسمة المحادثة في النموذج | شيلها أو حط مكانها صورة من نشاطك
+    welcome.svg | رسمة صفحة «اتسجّلت»`, done: R`كل حقل ليه label و [[name]]، وجنب كل حقل تعليق HTML من سطر بيقول ليه النوع ده. والفورم اللي فيه ملف [[post]] و [[multipart/form-data]]. وكل [[<button>]] عليه [[type]]. وجرّبت كل زرار وكتبت في آخر الصفحة (في تعليق) الطلب اللي بيبعته.`, ext: R`خلّي صاحب النشاط نفسه (أو حد من أهلك) يملاه من موبايله من غير ما تشرحله حاجة، واكتب الحقول اللي وقف عندها وعدّلها. وزوّد صفحة «لوحة المشترك» فيها [[<meter>]] للأماكن الباقية.`, ready: R`حط فولدر [[css]] جوه [[my-signup]]. والرسمتين للنموذج بس.
 
-~~~html index.html
+~~~css css/site.css
+/* مركز لسان: الاستمارة محادثة. كل label فقاعة سؤال من المركز، وكل حقل فقاعة ردّك انت.
+   غيّر الأربع ألوان دول لألوان نشاطك */
+:root {
+  --ask: #4a2545;    /* فقاعة السؤال والعناوين */
+  --act: #c03f1d;    /* الزراير واللينكات */
+  --reply: #ffffff;  /* فقاعة الرد */
+  --room: #fbe9dc;   /* الخلفية */
+}
+*, ::before, ::after { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--room); color: var(--ask); font: 18px/1.7 "Segoe UI", Tahoma, sans-serif }
+h1, p, figure { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--act); font-weight: 700 }
+:focus-visible { outline: 3px solid var(--act); outline-offset: 3px }
+body > header { padding: 18px max(20px, calc(50% - 480px)); background: var(--ask); color: #fff; font-size: 22px; font-weight: 800 }
+main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 20px 20px 64px }
+h1 { margin-top: 24px; font-size: clamp(34px, 5vw, 52px); line-height: 1.3 }
+h1 + p { margin-top: 12px }
+
+/* شريط الخطوة */
+progress { appearance: none; display: block; width: 100%; height: 16px; margin-top: 8px; border: 0; border-radius: 8px; overflow: hidden; background: #e6c4ae }
+progress::-webkit-progress-bar { background: #e6c4ae }
+progress::-webkit-progress-value { border-radius: 8px; background: var(--act) }
+progress::-moz-progress-bar { background: var(--act) }
+br { display: none }
+
+/* المحادثة: السؤال من اليمين، والرد من الشمال */
+form { display: grid; gap: 22px; margin-top: 34px }
+form p { display: grid; gap: 10px }
+form label { position: relative; justify-self: start; max-width: 90%; padding: 11px 22px; border-radius: 22px 0 22px 22px; background: var(--ask); color: #fff; font-weight: 600 }
+input, select { justify-self: end; width: min(100%, 420px); height: 54px; padding: 0 20px; border: 2px solid #8a6a80; border-radius: 0 22px 22px 22px; background: var(--reply); color: inherit; font: inherit }
+input[type="email"] { direction: ltr; text-align: end }
+:is(input, select):hover { border-color: var(--ask) }
+:is(input, select):user-invalid { border: 3px solid #b3261e; background: #fff1ee }
+p:has(:user-invalid) label { background: #b3261e }
+input[type="file"] { height: auto; padding: 11px 16px }
+input::file-selector-button { height: 34px; margin-inline-end: 12px; padding: 0 16px; border: 0; border-radius: 17px; background: var(--ask); color: #fff; font: inherit; font-size: 16px; cursor: pointer }
+/* الشريط والرقم في فقاعة واحدة */
+p:has([type="range"]) { grid-template-columns: 1fr auto }
+p:has([type="range"]) label { grid-column: 1 / -1 }
+input[type="range"] { accent-color: var(--act) }
+output { align-self: center; min-width: 54px; border-radius: 50%; background: var(--act); color: #fff; font-size: 22px; font-weight: 800; line-height: 54px; text-align: center }
+button { justify-self: end; min-width: 200px; min-height: 56px; padding: 0 30px; border: 0; border-radius: 28px; background: var(--act); color: #fff; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer }
+button:hover { background: var(--ask) }
+button[formaction] { min-height: 44px; background: none; color: var(--ask); font-size: 18px; text-decoration: underline; text-underline-offset: 6px }
+button[formaction]:hover { background: #f3d6c3 }
+
+main > figure { max-width: 420px; margin-top: 26px }
+main > p + p { margin-top: 16px }
+body > footer { padding: 20px; background: var(--ask); color: #fff; text-align: center }
+@media (min-width: 860px) {
+  main:has(> figure) { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0 60px; align-content: start }
+  main:has(> figure) > * { grid-column: 1 }
+  main > form { grid-column: 2 !important; grid-row: 1 / span 6 }
+  main:not(:has(form)) > figure { grid-column: 2 !important; grid-row: 1 / span 6 }
+}
+~~~
+
+~~~svg images/talk.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380">
+  <rect width="420" height="380" rx="26" fill="#f6d3bb"/>
+  <path d="M236 26h132a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22h-34l-22 28-4-28h-72a22 22 0 0 1-22-22V48a22 22 0 0 1 22-22z" fill="#4a2545"/><path d="M48 60h112a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22h-42l-4 26-22-26H48a22 22 0 0 1-22-22V82a22 22 0 0 1 22-22z" fill="#fff"/>
+  <g font-family="Segoe UI, Tahoma, sans-serif" font-size="44" font-weight="700" text-anchor="middle"><text x="302" y="95" fill="#fff">أهلًا</text><text x="104" y="119" fill="#4a2545">Hallo</text></g>
+  <g transform="translate(310 250) scale(-1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#c03f1d"/><rect x="-16" y="16" width="32" height="44" fill="#c98b5f"/><circle r="50" fill="#c98b5f"/><path d="M-52 8q-10-66 48-66q58 0 54 48q-24-22-60-20q-14 16-16 50q-22 8-26-12z" fill="#2b1a28"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 16q16 0 24-4q-2 18-14 18q-8 0-10-14z" fill="#7a1f16"/></g>
+  <g transform="translate(110 250) scale(1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#4a2545"/><rect x="-16" y="16" width="32" height="44" fill="#e8b48c"/><circle r="50" fill="#e8b48c"/><path d="M-50 6q-8-64 50-64t52 50q-32-8-52-30q-18 26-50 44z" fill="#8a3b1c"/><circle cx="-50" cy="6" r="15" fill="#8a3b1c"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 18q12 9 24 0" fill="none" stroke="#7a1f16" stroke-width="4" stroke-linecap="round"/></g>
+</svg>
+~~~
+
+~~~svg images/welcome.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380">
+  <rect width="420" height="380" rx="26" fill="#f6d3bb"/>
+  <path d="M236 26h132a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22h-34l-22 28-4-28h-72a22 22 0 0 1-22-22V48a22 22 0 0 1 22-22z" fill="#4a2545"/><path d="M48 60h112a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22h-42l-4 26-22-26H48a22 22 0 0 1-22-22V82a22 22 0 0 1 22-22z" fill="#c03f1d"/>
+  <g font-family="Segoe UI, Tahoma, sans-serif" font-size="44" font-weight="700" text-anchor="middle"><text x="302" y="95" fill="#fff">أهلًا</text><path d="M82 104l16 17 32-36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(310 250) scale(-1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#c03f1d"/><rect x="-16" y="16" width="32" height="44" fill="#c98b5f"/><circle r="50" fill="#c98b5f"/><path d="M-52 8q-10-66 48-66q58 0 54 48q-24-22-60-20q-14 16-16 50q-22 8-26-12z" fill="#2b1a28"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 16q16 0 24-4q-2 18-14 18q-8 0-10-14z" fill="#7a1f16"/></g>
+  <g transform="translate(110 250) scale(1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#4a2545"/><rect x="-16" y="16" width="32" height="44" fill="#e8b48c"/><circle r="50" fill="#e8b48c"/><path d="M-50 6q-8-64 50-64t52 50q-32-8-52-30q-18 26-50 44z" fill="#8a3b1c"/><circle cx="-50" cy="6" r="15" fill="#8a3b1c"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 18q12 9 24 0" fill="none" stroke="#7a1f16" stroke-width="4" stroke-linecap="round"/></g>
+</svg>
+~~~`, sol: R`**نسخة نموذجية:** مركز «لسان» (مركز كورسات لغات متخيل).
+
+~~~live 760 1200 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الخطوة ١ من ٢: بياناتك | مركز لسان</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>مركز لسان</header>
 <main>
   <h1>سجّل في كورس</h1>
   <p><label for="step">الخطوة ١ من ٢: بياناتك</label><br>
@@ -740,13 +1497,13 @@ GET /receipt.html?plan=gold&id=1042&months=3
     <!-- hidden: الصفحة دي بتاعة دورة يناير، والزائر مش هيختارها -->
     <input type="hidden" name="round" value="2027-01">
     <!-- text + autocomplete: الاسم نص حر -->
-    <p><label for="name">الاسم</label><br>
+    <p><label for="name">اسمك إيه؟</label><br>
     <input id="name" name="name" autocomplete="name" required></p>
     <!-- email: المتصفح بيفحص الشكل، والموبايل بيفتح كيبورد فيه @ -->
-    <p><label for="email">الإيميل</label><br>
+    <p><label for="email">نبعتلك على أنهي إيميل؟</label><br>
     <input id="email" name="email" type="email" autocomplete="email" required></p>
     <!-- date: تاريخ الميلاد يوم محدد -->
-    <p><label for="birth">تاريخ الميلاد</label><br>
+    <p><label for="birth">تاريخ ميلادك؟</label><br>
     <input id="birth" name="birth" type="date" autocomplete="bday" max="2015-12-31"></p>
     <!-- datalist: إجابات شائعة، وأي إجابة تانية مقبولة -->
     <p><label for="from">عرفت المركز منين؟</label><br>
@@ -758,7 +1515,13 @@ GET /receipt.html?plan=gold&id=1042&months=3
     </datalist></p>
     <button type="submit">التالي</button>
   </form>
+  <figure>
+    <img src="images/talk.svg" alt="اتنين بيتكلموا: واحد بيقول أهلًا والتانية بترد Hallo" width="420" height="380">
+  </figure>
 </main>
+<footer>
+  <p>مركز لسان: إنجليزي وألماني، من أول حرف.</p>
+</footer>
 </body>
 </html>
 ~~~
@@ -770,15 +1533,17 @@ GET /receipt.html?plan=gold&id=1042&months=3
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الخطوة ٢ من ٢: الكورس | مركز لسان</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>مركز لسان</header>
 <main>
   <h1>سجّل في كورس</h1>
   <p><label for="step">الخطوة ٢ من ٢: الكورس والمستندات</label><br>
   <progress id="step" value="2" max="2">٢ من ٢</progress></p>
   <form action="done.html" method="post" enctype="multipart/form-data" oninput="shown.value = hours.value">
     <!-- select + optgroup: قايمة مقفولة وليها تقسيم طبيعي -->
-    <p><label for="course">الكورس</label><br>
+    <p><label for="course">عايز أنهي كورس؟</label><br>
     <select id="course" name="course" required>
       <option value="">اختار الكورس</option>
       <optgroup label="إنجليزي">
@@ -794,43 +1559,69 @@ GET /receipt.html?plan=gold&id=1042&months=3
     <input id="hours" name="hours" type="range" min="1" max="15" value="5">
     <output id="shown" for="hours">5</output></p>
     <!-- time: ميعاد في اليوم، كل نص ساعة -->
-    <p><label for="at">أنسب ميعاد للحصة (من ١٠ ص لـ ٩ م)</label><br>
+    <p><label for="at">أنسب ميعاد للحصة؟ (من ١٠ ص لـ ٩ م)</label><br>
     <input id="at" name="at" type="time" min="10:00" max="21:00" step="1800"></p>
     <!-- file + accept: مستند واحد، PDF أو صورة -->
-    <p><label for="cert">آخر شهادة لغة لو معاك (PDF أو صورة، أقصى حجم ٣ ميجا)</label><br>
+    <p><label for="cert">معاك شهادة لغة؟ (اختياري: PDF أو صورة، أقصى حجم ٣ ميجا)</label><br>
     <input id="cert" name="cert" type="file" accept=".pdf, image/*"></p>
     <button type="submit" name="act" value="send">سجّل</button>
     <button type="submit" formaction="index.html" formnovalidate>رجوع</button>
   </form>
+  <figure>
+    <img src="images/talk.svg" alt="اتنين بيتكلموا: واحد بيقول أهلًا والتانية بترد Hallo" width="420" height="380">
+  </figure>
 </main>
+<footer>
+  <p>مركز لسان: إنجليزي وألماني، من أول حرف.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~live 114 done.html
+~~~live 520 700 done.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اتسجّلت | مركز لسان</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>مركز لسان</header>
 <main>
   <h1>اتسجّلت</h1>
   <p>هنبعتلك ميعاد اختبار تحديد المستوى على الإيميل.</p>
+  <p><a href="index.html">سجّل حد تاني</a></p>
+  <figure>
+    <img src="images/welcome.svg" alt="اتنين بيتكلموا، وفوق واحدة منهم علامة صح" width="420" height="380">
+  </figure>
 </main>
+<footer>
+  <p>مركز لسان: إنجليزي وألماني، من أول حرف.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~view 425 شكل step2.html (الأزرار هنا بتكتب تحت)
+~~~view 860 1400 شكل step2.html (الأزرار هنا بتكتب الطلب تحت الفورم)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخطوة ٢ من ٢: الكورس | مركز لسان</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>مركز لسان</header>
 <main>
   <h1>سجّل في كورس</h1>
   <p><label for="step">الخطوة ٢ من ٢: الكورس والمستندات</label><br>
   <progress id="step" value="2" max="2">٢ من ٢</progress></p>
-  <form action="done.html" oninput="shown.value = hours.value" onsubmit="event.preventDefault(); sent.value = 'هيفتح ' + (event.submitter.getAttribute('formaction') || this.getAttribute('action'))">
-    <p><label for="course">الكورس</label><br>
+  <form action="done.html" method="post" enctype="multipart/form-data" oninput="shown.value = hours.value" onsubmit="event.preventDefault(); const b = event.submitter, to = (b.getAttribute('formmethod') || this.getAttribute('method')) + ' ' + (b.getAttribute('formaction') || this.getAttribute('action')); document.getElementById('sent').textContent = to + ' ← ' + Array.from(new FormData(this, b), p => p[0] + '=' + (p[1].name === undefined ? p[1] : 'ملف «' + p[1].name + '»')).join(' & ')">
+    <!-- select + optgroup: قايمة مقفولة وليها تقسيم طبيعي -->
+    <p><label for="course">عايز أنهي كورس؟</label><br>
     <select id="course" name="course" required>
       <option value="">اختار الكورس</option>
       <optgroup label="إنجليزي">
@@ -841,39 +1632,52 @@ GET /receipt.html?plan=gold&id=1042&months=3
         <option value="de-a1">مبتدئ</option>
       </optgroup>
     </select></p>
+    <!-- range + output: رقم تقريبي في مدى صغير، والـ output بيعرضه -->
     <p><label for="hours">كام ساعة مذاكرة تقدر عليها في الأسبوع؟ (من ١ لـ ١٥)</label><br>
     <input id="hours" name="hours" type="range" min="1" max="15" value="5">
     <output id="shown" for="hours">5</output></p>
-    <p><label for="at">أنسب ميعاد للحصة (من ١٠ ص لـ ٩ م)</label><br>
+    <!-- time: ميعاد في اليوم، كل نص ساعة -->
+    <p><label for="at">أنسب ميعاد للحصة؟ (من ١٠ ص لـ ٩ م)</label><br>
     <input id="at" name="at" type="time" min="10:00" max="21:00" step="1800"></p>
-    <p><label for="cert">آخر شهادة لغة لو معاك (PDF أو صورة، أقصى حجم ٣ ميجا)</label><br>
+    <!-- file + accept: مستند واحد، PDF أو صورة -->
+    <p><label for="cert">معاك شهادة لغة؟ (اختياري: PDF أو صورة، أقصى حجم ٣ ميجا)</label><br>
     <input id="cert" name="cert" type="file" accept=".pdf, image/*"></p>
     <button type="submit" name="act" value="send">سجّل</button>
     <button type="submit" formaction="index.html" formnovalidate>رجوع</button>
   </form>
-  <p><output id="sent">(دوس زرار)</output></p>
+  <p id="sent">الطلب: (دوس زرار)</p>
+  <figure>
+    <img src="images/talk.svg" alt="اتنين بيتكلموا: واحد بيقول أهلًا والتانية بترد Hallo" width="420" height="380">
+  </figure>
 </main>
+<footer>
+  <p>مركز لسان: إنجليزي وألماني، من أول حرف.</p>
+</footer>
+</body>
+</html>
 ~~~
 
 **هتشوف إيه:**
 
 - شريط الخطوة مليان (٢ من ٢)، وقايمة الكورسات مكتوب فيها «اختار الكورس».
-- «سجّل» من غير اختيار كورس: رسالة المتصفح عند القايمة. «رجوع»: «هيفتح index.html» من غير فحص.
+- «سجّل» من غير اختيار كورس: رسالة المتصفح عند القايمة، والسؤال نفسه بيبقى أحمر. «رجوع»: [[post index.html]] من غير فحص.
 
 **ليه التصميم ده:**
 
 - صفحتين: الأولى أسئلة سهلة (اسم وإيميل) عشان الزائر يبدأ، والتانية الاختيارات والملف.
+- الـ label سؤال كامل («عايز أنهي كورس؟») لأن مركز اللغات شغله كلام. في نشاط رسمي «الكورس» لوحدها كفاية.
 - [[<option value="">اختار الكورس</option>]] و [[required]]: القايمة مبتبدأش على كورس ممكن الزائر يسيبه بالغلط (درس «form و label»).
 - [[max="2015-12-31"]] على تاريخ الميلاد: المركز بيقبل من ١١ سنة.
-- الشهادة اختيارية، فمفيش [[required]] عليها.
+- الشهادة اختيارية ومكتوب كده في السؤال، فمفيش [[required]] عليها.
 - التعليقات فوق كل حقل هي المطلوب في «تعرف إنك خلصت»: لو مش عارف تكتب سبب للنوع، غالبًا النوع غلط.
 
 **الغلطة الشائعة:** تبدأ بالحقول اللي عايز تجرّبها («عايز أستخدم color») وتدوّر لها على سؤال. ابدأ من الأسئلة اللي النشاط محتاجها فعلًا، واختار لكل سؤال نوعه.
 
 ~~~text القياس من Chrome (الطلبات اللي وصلت السيرفر المحلي)
-الخطوة ١:   POST /step2.html     round=2027-01&name=...&email=...&birth=&from=
-الخطوة ٢ «سجّل» من غير كورس:   ولا طلب
-الخطوة ٢ «رجوع»:               POST /index.html     (multipart، ومن غير فحص)
+الخطوة ١:   POST /step2.html     round=2027-01&name=منى علي&email=mona@example.test&birth=&from=
+الخطوة ٢ «سجّل» من غير كورس:   ولا طلب، والـ focus على #course («Please select an item in the list.»)
+الخطوة ٢ «رجوع»:               POST /index.html     (multipart/form-data، ومن غير فحص)
+الخطوة ٢ «سجّل» بكورس:         POST /done.html     (course و hours و at و cert و act)
 ~~~` },
       ],
       items: [
