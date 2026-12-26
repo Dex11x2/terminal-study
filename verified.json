@@ -17854,6 +17854,11 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|React مع كود مش React": {
+  "hash": "582445cf4053",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
+ },
  "react|React.memo": {
   "hash": "b78170c5bbe3",
   "date": "2026-12-26",
@@ -17974,6 +17979,11 @@
   "date": "2026-12-25",
   "on": "Chrome (live box), tsc"
  },
+ "react|contentEditable": {
+  "hash": "cb2a8cf75910",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
+ },
  "react|context ولا store": {
   "hash": "fc57833e68f7",
   "date": "2026-10-29",
@@ -18034,6 +18044,11 @@
   "date": "2026-12-26",
   "on": "Chrome 159, React 19.3.1, Windows"
  },
+ "react|drag و clipboard": {
+  "hash": "b6f62fc71a54",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
+ },
  "react|enabled و useQueries": {
   "hash": "1a754f8bfbfb",
   "date": "2026-10-29",
@@ -18059,6 +18074,11 @@
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
  },
+ "react|img": {
+  "hash": "727fb9538112",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
+ },
  "react|immer": {
   "hash": "3d08c068b5d9",
   "date": "2026-12-25",
@@ -18073,6 +18093,11 @@
   "hash": "5982e5e589e5",
   "date": "2026-12-25",
   "on": "Chrome (live box), ESLint"
+ },
+ "react|keyboard و focus events": {
+  "hash": "1fdba54fbccb",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|lazy و Suspense": {
   "hash": "fafdefe7f270",
@@ -18093,6 +18118,11 @@
   "hash": "30c827545df4",
   "date": "2026-12-25",
   "on": "Chrome (live box), tsc"
+ },
+ "react|mouse و pointer events": {
+  "hash": "8abc429c31c3",
+  "date": "2026-12-26",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|npm create vite": {
   "hash": "04cc69fb328c",
