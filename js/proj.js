@@ -88,13 +88,35 @@ function projTreeHTML(p, cat){
 /* ---------- the finished site, browsed: every page of a site: 1 project, its links and forms working, inside one sandboxed page ---------- */
 const uri64 = (s, type) => 'data:'+type+';base64,'+btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const relPath = (from, to) => { const p = from.split('/').slice(0, -1); for (const s of to.split('/')) s === '..' ? p.pop() : s !== '.' && s !== '' && p.push(s); return p.join('/'); };
+/* what a page inside the sandbox lacks, so a project's own script runs as it does from a real server: localStorage, the address and its ?query, pushState.
+   Runs inside the page (its source is put in the <head>). SITE_CTX comes from the site viewer: the address and what was stored; a single preview has none and keeps things to itself */
+function siteShim(){
+  const c = window.SITE_CTX || {}, tell = m => c.url !== undefined && parent.postMessage(m, '*');
+  let url = new URL(c.url || 'index.html', 'http://localhost/'), state = null;
+  const box = (name, data) => { const s = {getItem: k => Object.hasOwn(data, k) ? data[k] : null, setItem: (k, v) => { data[k] = String(v); tell({siteStore: name, data}); }, removeItem: k => { delete data[k]; tell({siteStore: name, data}); },
+    clear: () => { for (const k in data) delete data[k]; tell({siteStore: name, data}); }, key: i => Object.keys(data)[i] ?? null, get length(){ return Object.keys(data).length; }};
+    try { Object.defineProperty(window, name, {value: s, configurable: true}); } catch(e){} };
+  box('localStorage', c.localStorage || {}); box('sessionStorage', c.sessionStorage || {});
+  const move = kind => (s, t, u) => { state = s; if (u !== undefined && u !== null){ url = new URL(u, url); tell({[kind]: url.pathname.slice(1)+url.search+url.hash}); } };
+  history.pushState = move('sitePush'); history.replaceState = move('siteReplace');
+  try { Object.defineProperty(history, 'state', {get: () => state, configurable: true}); } catch(e){}
+  const go = u => tell({siteGo: String(u)});
+  window.SITE_LOC = {get search(){ return url.search; }, set search(v){ go('?'+String(v).replace(/^\?/, '')); }, get href(){ return url.href; }, set href(v){ go(v); }, get pathname(){ return url.pathname; }, get origin(){ return url.origin; }, get host(){ return url.host; }, get hostname(){ return url.hostname; }, get protocol(){ return url.protocol; },
+    get hash(){ return location.hash; }, set hash(v){ location.hash = v; }, assign: go, replace: go, reload: () => go(url.pathname.slice(1)+url.search), toString: () => url.href};
+}
+const SITE_SHIM = '<!--site-ctx--><script>('+siteShim+')()<\/script>';
+const siteJs = code => code.replace(/(?<![\w$.'"`-])(?:window\.|document\.)?location\b(?!\s*[:'"-])/g, 'SITE_LOC').replace(/<\/script/g, '<\\/script');
 function sitePage(files, page){
   const uri = (from, u) => { const f = relPath(from, u); return /\.svg$/.test(f) && files[f] ? uri64(files[f], 'image/svg+xml') : u; };
-  return files[page]
-    .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^":]+)"[^>]*>/g, (l, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<style>'+files[f].replace(/url\((["']?)([^"')]+)\1\)/g, (x, q, v) => 'url("'+uri(f, v)+'")')+'</style>'; })
-    .replace(/<script\b([^>]*)\ssrc="([^":]+)"([^>]*)><\/script>/g, (l, a, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<script>addEventListener("DOMContentLoaded",function(){'+files[f].replace(/<\/script/g, '<\\/script')+'\n})<\/script>'; })
+  const late = [];   // defer: runs after the page is read, in order, and every script sees the consts of the ones before it
+  const html = files[page]
+    .replace(/(<script\b(?![^>]*\ssrc=)(?![^>]*\stype="application)[^>]*>)([\s\S]*?)<\/script>/g, (l, a, code) => a+siteJs(code)+'</script>')
+    .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^":]+)"[^>]*>/g, (l, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<style'+(/\smedia="[^"]*"/.exec(l) || [''])[0]+'>'+files[f].replace(/url\((["']?)([^"')]+)\1\)/g, (x, q, v) => 'url("'+uri(f, v)+'")')+'</style>'; })
+    .replace(/<script\b([^>]*)\ssrc="([^":]+)"([^>]*)><\/script>/g, (l, a, u) => { const f = relPath(page, u); if (files[f] === undefined) return l; const at = l.slice(0, l.indexOf('>')), mod = /type="module"/.test(at), s = '<script>'+(mod ? '{' : '')+siteJs(files[f])+(mod ? '\n}' : '\n')+'<\/script>'; if (mod || /\s(?:defer|async)\b/.test(at)){ late.push(s); return ''; } return s; })
     .replace(/(\s(?:src|href)=")([^":#]+\.svg)"/g, (x, a, u) => a+uri(page, u)+'"')
     .replace(/(\ssrcset=")([^"]+)"/g, (x, a, set) => a+set.split(/,\s+/).map(c => c.trim().replace(/^\S+/, u => uri(page, u))).join(', ')+'"');
+  const all = late.length ? /<\/body>/.test(html) ? html.replace(/<\/body>/, () => late.join('')+'</body>') : html+late.join('') : html;
+  return /<script/.test(all) ? all.replace(/<head[^>]*>/, m => m+SITE_SHIM) : all;
 }
 // inside each page: a click on a link of the site, or a form that is sent, asks the shell for the next page
 // (and history.back(), and tells what a mailto: or tel: would open)
@@ -108,10 +130,10 @@ function siteShell(files, name){
     '#bar{display:flex;align-items:center;gap:8px;padding:7px 10px;direction:ltr}#bar button{width:34px;height:34px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;font:18px/1 sans-serif}#bar button:hover:enabled{background:#d5d8dd}#bar button:disabled{opacity:.35;cursor:default}'+
     '#bar button:focus-visible{outline:3px solid #2456c7}#u{flex:1;min-width:0;padding:6px 14px;border-radius:17px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Consolas,monospace;font-size:13px}iframe{flex:1;width:100%;border:0;background:#fff}'+
     '</style></head><body><div id="bar"><button id="b" type="button" aria-label="ارجع" disabled>&#8592;</button><button id="h" type="button" aria-label="الصفحة الرئيسية">&#8962;</button><span id="u" role="status"></span></div><iframe id="f" sandbox="allow-scripts allow-forms" title="'+esc(name)+'"></iframe>'+
-    '<script>(function(){var P='+JSON.stringify(pages).replace(/</g, '\\u003c')+',H=[],S='+JSON.stringify(start)+',D='+JSON.stringify(name)+',f=document.getElementById("f"),b=document.getElementById("b");'+
+    '<script>(function(){var P='+JSON.stringify(pages).replace(/</g, '\\u003c')+',H=[],M={},S='+JSON.stringify(start)+',D='+JSON.stringify(name)+',f=document.getElementById("f"),b=document.getElementById("b");'+
     'function abs(u){var c=(H[H.length-1]||S).split("?")[0].split("#")[0];if(!u||u[0]==="?")return c+u;var p=c.split("/").slice(0,-1);u.split(/[?#]/)[0].split("/").forEach(function(s){s===".."?p.pop():s&&s!=="."&&p.push(s)});return p.join("/")+(/\\/$/.test(u.split(/[?#]/)[0])||!p.length?(p.length?"/":"")+"index.html":"")+u.slice(u.split(/[?#]/)[0].length)}'+
-    'function show(){var u=H[H.length-1],k=u.split(/[?#]/)[0],id=u.split("#")[1];document.getElementById("u").textContent=D+"/"+u;b.disabled=H.length<2;f.srcdoc=P[k]?P[k]+(id?"<scr"+"ipt>addEventListener(\\"load\\",function(){location.hash="+JSON.stringify(id).replace(/</g,"\\\\u003c")+"})</scr"+"ipt>":""):"<!doctype html><html lang=ar dir=rtl><body style=\\"font:18px/1.8 sans-serif;padding:40px\\"><h1>404</h1><p>مفيش ملف اسمه <bdi>"+k.replace(/</g,"&lt;")+"</bdi> في المشروع.</p>"}'+
-    'function back(){if(H.length>1){H.pop();show()}}addEventListener("message",function(e){var d=e.source===f.contentWindow&&e.data;if(!d)return;if(d.siteBack)back();else if(typeof d.siteSay==="string")document.getElementById("u").textContent=(/^mailto/.test(d.siteSay)?"هنا بيتفتح برنامج الإيميل: ":"هنا بيتفتح: ")+d.siteSay;else if(typeof d.siteGo==="string"){H.push(abs(d.siteGo));show()}});b.onclick=back;document.getElementById("h").onclick=function(){H.push(S);show()};H.push(S);show()})()<\/script></body></html>';
+    'function show(){var u=H[H.length-1],k=u.split(/[?#]/)[0],id=u.split("#")[1];document.getElementById("u").textContent=D+"/"+u;b.disabled=H.length<2;f.srcdoc=P[k]?P[k].replace("<!--site-ctx-->",function(){return "<scr"+"ipt>SITE_CTX="+JSON.stringify({url:u,localStorage:M.localStorage,sessionStorage:M.sessionStorage}).replace(/</g,"\\\\u003c")+"</scr"+"ipt>"})+(id?"<scr"+"ipt>addEventListener(\\"load\\",function(){location.hash="+JSON.stringify(id).replace(/</g,"\\\\u003c")+"})</scr"+"ipt>":""):"<!doctype html><html lang=ar dir=rtl><body style=\\"font:18px/1.8 sans-serif;padding:40px\\"><h1>404</h1><p>مفيش ملف اسمه <bdi>"+k.replace(/</g,"&lt;")+"</bdi> في المشروع.</p>"}'+
+    'function back(){if(H.length>1){H.pop();show()}}addEventListener("message",function(e){var d=e.source===f.contentWindow&&e.data;if(!d)return;if(d.siteBack)back();else if(d.siteStore)M[d.siteStore]=d.data;else if(typeof d.sitePush==="string"||typeof d.siteReplace==="string"){if(typeof d.sitePush==="string")H.push(d.sitePush);else H[H.length-1]=d.siteReplace;b.disabled=H.length<2;document.getElementById("u").textContent=D+"/"+H[H.length-1]}else if(typeof d.siteSay==="string")document.getElementById("u").textContent=(/^mailto/.test(d.siteSay)?"هنا بيتفتح برنامج الإيميل: ":"هنا بيتفتح: ")+d.siteSay;else if(typeof d.siteGo==="string"){H.push(abs(d.siteGo));show()}});b.onclick=back;document.getElementById("h").onclick=function(){H.push(S);show()};H.push(S);show()})()<\/script></body></html>';
 }
 
 /* ---------- the ready files as one zip: the folder comes out of it with every file in its place ---------- */
