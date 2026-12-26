@@ -9864,7 +9864,7 @@ export default function Clock() {
           flag: "script",
           deep: {
             why: R`محدش بيرمي موقع شغال عشان يجرّب React. بتدخل بحتة، وبتكبر. وفيه مكتبات (خرايط، ومحررات) عمرها ما هتتكتب بـ React.`,
-            how: R`React فاكرة الـ DOM اللي عملته. لما تيجي تغيّر، بتنادي [[removeChild]] و [[insertBefore]] على العناصر اللي **فاكراها**، من غير ما تبص هي فين دلوقتي. فلو حد نقلهم، بيرمي. ولو العنصر فاضي عندها، عمرها ما بتبص جواه. عشان كده العنصر الفاضي هو مكان المكتبة الآمن.`,
+            how: R`React فاكرة الـ DOM اللي عملته. لما تيجي تغيّر، بتنادي [[removeChild]] و [[insertBefore]] على العناصر اللي **فاكراها**، من غير ما تبص هي فين دلوقتي. فلو حد نقلهم لأب تاني، بيرمي. ولو رتّبهم في نفس المكان، بتفضل الشاشة غير الـ state ومحدش بيشتكي. ولو العنصر فاضي عندها، عمرها ما بتبص جواه. عشان كده العنصر الفاضي هو مكان المكتبة الآمن.`,
             when: R`قبل ما تغلّف مكتبة، دوّر على نسختها لـ React. الغلاف للي ملوش نسخة، أو لحاجة عملها فريقك.`,
             mistakes: R`المكتبة نقلت عنصر React رسمه (المشكلة). نسيت الـ cleanup (قسم ١). portal في عنصر فيه كلام (قسم ٣). object لـ custom element معندوش الـ property (قسم ٤).`
           },
@@ -9911,8 +9911,11 @@ React راحت تشيل «سلمى» من الـ [[<div>]] بتاعها، لقي
 | المكتبة عملت إيه جوه اللي React رسمه | النتيجة |
 |---|---|
 | زوّدت عنصر في الآخر | مبيقعش، بس صفوف React الجديدة بتيجي **بعده** |
-| غيّرت كلام صف بـ [[innerHTML]] | ساكت: الصف مبيتحدّثش تاني أبدًا |
-| نقلت صف أو لفّته | [[NotFoundError]]، والصفحة بتقع |
+| غيّرت كلام صف بـ [[innerHTML]] | ساكت، وحسب شكل الصف. [[{name}]] لوحدها: أول تغيير من React بيمسح شغل المكتبة. و [[{name}: {n}]]: الصف مبيتحدّثش تاني |
+| رتّبت الصفوف جوه نفس الأب | ساكت: الترتيب على الشاشة غير اللي في الـ state |
+| شالت صف، أو نقلته لأب تاني، أو لفّته | أول ما React تشيله أو تنقله: [[NotFoundError]]، والصفحة بتفضى |
+
+التلاتة الساكتين أصعب: مفيش error يقولك دوّر فين.
 
 ---
 
@@ -10031,7 +10034,10 @@ createRoot(document.getElementById('booking')).render(<Booking />)
 - [[createRoot]] **بيمسح** اللي في العنصر: «بنحمّل…» راحت لوحدها.
 - [[createPortal]] **بيزوّد** عليه. حط «…» جوه [[<b id="left">]] وشوف: «…5 مواعيد». فخلّي عنصر الـ portal فاضي من الأول.
 
-ومشروع لسه من غير أدوات؟ [[npm install react react-dom]] وزوّد Vite، زي ما عملت في أول الكورس. مشروع «فكرة» في الآخر بيطلّعلك ملف واحد تحطه في أي صفحة بـ [[<script>]].
+**ومشروع قديم، أبدأ منين؟**
+
+- جرّب [[<div />]] في ملف JavaScript عندك. اشتغلت؟ أدواتك بتفهم JSX، و [[npm install react react-dom]] كفاية. [[SyntaxError]]؟ زوّد Vite. و Rails و Django و Laravel ليهم تركيبة جاهزة معاه (من الوثائق).
+- الصفحة القديمة بتاخد الناتج بـ [[<script>]]. اسم الملف بيتغيّر مع كل build، فيا تثبّته (مشروع «فكرة» في الآخر)، يا Vite يكتب الأسماء في [[manifest.json]] والسيرفر يقراها ([[build.manifest]]).
 
 ### قسم كامل من الموقع
 
@@ -10041,7 +10047,16 @@ createRoot(document.getElementById('booking')).render(<Booking />)
 export default defineConfig({ base: '/booking/', plugins: [react()] })
 ~~~
 
-في [[dist/index.html]] الملفات بقت [[/booking/assets/…]] بدل [[/assets/…]]. وفي السيرفر وجّه أي طلب تحت [[/booking/]] للمجلد ده. نسيت [[base]]؟ صفحة بيضا، وملفات الـ JS بـ 404. والقسم بـ Next.js؟ نفس الفكرة، واسمها [[basePath]].
+في [[dist/index.html]] الملفات بقت [[/booking/assets/…]] بدل [[/assets/…]]. وفي السيرفر وجّه أي طلب تحت [[/booking/]] للمجلد ده. مثلًا في nginx، والمجلد في [[/var/www/booking]]:
+
+~~~nginx
+location /booking/ {
+  root /var/www;
+  try_files $uri /booking/index.html;
+}
+~~~
+
+الملف موجود؟ يتبعت. مش موجود ([[/booking/today]])؟ React هي اللي بترد. نسيت [[base]]؟ صفحة بيضا، وملفات الـ JS بـ 404. والقسم بـ Next.js؟ نفس الفكرة، واسمها [[basePath]].
 
 ---
 
@@ -10086,8 +10101,10 @@ class HoursPicker extends HTMLElement {
   }
 }
 
-customElements.define('hours-picker', HoursPicker)
+if (!customElements.get('hours-picker')) customElements.define('hours-picker', HoursPicker)
 ~~~
+
+الـ [[if]] عشان Vite: كل حفظ ممكن يشغّل الملف تاني، و [[define]] مرتين لنفس الاسم بترمي error. ولو غيّرت الـ class نفسها، اعمل Refresh.
 
 ### الـ props: attribute ولا property؟
 
@@ -10134,7 +10151,7 @@ React بتسأل: العنصر عنده property بالاسم ده؟ آه، بت
 
 ### [[slot]]
 
-عنصر عنده shadow DOM فيه أماكن بأسماء. الابن بيقول مكانه بـ [[slot]]، و React بتعدّيها زي ما هي:
+عنصر عنده shadow DOM فيه أماكن بأسماء. الابن بيقول مكانه بـ [[slot]]، و React بتعدّيها زي ما هي. (جوه React نفسها مش محتاجها: ابعت JSX في prop، زي [[<Layout left={<Sidebar />} />]].)
 
 ~~~jsx
 <info-card>
@@ -10145,7 +10162,7 @@ React بتسأل: العنصر عنده property بالاسم ده؟ آه، بت
 
 ### [[is]]
 
-عنصر عادي متوسّع: [[<button is="fancy-button">]]، مع [[customElements.define('fancy-button', FancyButton, { extends: 'button' })]]. شغالة في Chrome. و Safari رافضها (من MDN)، فمتبنيش عليها.
+عنصر عادي متوسّع: [[<button is="fancy-button">]]، مع [[customElements.define('fancy-button', FancyButton, { extends: 'button' })]]. شغالة في Chrome، بس React بتعامله زي أي [[<button>]]: الـ object بيوصل [["[object Object]"]]، و [[onhour-pick]] مبتسمعش (شغّلناها على 19.3.1، والوثائق بتقول غير كده). و Safari رافضها (من MDN). فمتبنيش عليها.
 
 ### في TypeScript
 
@@ -10200,7 +10217,7 @@ class PatientTag extends HTMLElement {
     this.onclick = () => this.dispatchEvent(new CustomEvent('tag-click', { detail: 7 }))
   }
 }
-customElements.define('patient-tag', PatientTag)
+if (!customElements.get('patient-tag')) customElements.define('patient-tag', PatientTag)
 
 export default function App() {
   return (
