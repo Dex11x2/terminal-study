@@ -17,6 +17,9 @@ out = sys.argv[2]
 VERIFY = '--verify' in sys.argv
 LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'de'   # the language whisper writes (--lang en)
 WORDS_ONLY = '--words-only' in sys.argv   # only write what whisper heard (words-*.json); tools/de/split.js does the cutting
+# --vad-slow: whisper's voice filter on the slow recordings: without it whisper skips whole stretches of a slow recording whose
+# words have long pauses between them (measured on English A1: a counting list, a spelled email, a phone number)
+VAD_SLOW = '--vad-slow' in sys.argv
 os.makedirs(out, exist_ok=True)
 _model = None
 def model():
@@ -72,7 +75,8 @@ def heard_words(files, kind):
         a = read16k(f); audio.append(a)
         key = os.path.basename(f) + ':' + str(os.path.getsize(f))
         if key not in cache:
-            segs, _ = model().transcribe(a, language=LANG, beam_size=5, word_timestamps=True)
+            vad = VAD_SLOW and kind == 'slow'
+            segs, _ = model().transcribe(a, language=LANG, beam_size=5, word_timestamps=True, vad_filter=vad, vad_parameters={'min_silence_duration_ms': 300} if vad else None)
             cache[key] = [[w.word, w.start, w.end] for s in segs for w in s.words]
             json.dump(cache, open(cache_p, 'w', encoding='utf-8'), ensure_ascii=False)
         for w, s, e in cache[key]:

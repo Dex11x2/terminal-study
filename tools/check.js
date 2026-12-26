@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !/(app|look)\.js$/.test(f)); // these two need the page
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !/(app|look|people)\.js$/.test(f)); // these need the page
 // afterEvaluate: the promises of runJsCheck settle inside runInContext, so its timeout also stops a test that never ends
 const ctx = vm.createContext({ console }, { microtaskMode: 'afterEvaluate' });
 const tabOrigin = {};
@@ -31,7 +31,7 @@ for (const f of files) {
 // It used to be found only in GitHub Actions, after the push
 for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')))
   if (/<\/script/i.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))) { console.error('✗ js/' + f + ': فيه </script> جوه الكود، هيكسر الملف الواحد: اكتبها <\\/script>'); process.exit(1); }
-for (const f of ['js/app.js', 'js/look.js']) {
+for (const f of ["js/app.js", "js/look.js", "js/people.js"]) {
   try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
@@ -222,24 +222,37 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
 // language tabs: every spoken line (~~~de / ~~~en, ~~~words, ~~~dictate, ~~~speak, the sound of ~~~hear) needs its mp3: the owner's
 // recording (node tools/de/de.js export --missing --lang <code>, then split and import). LANG_DRAFT=en: a course still being written
 // on its own branch counts its missing lines in one note instead; CI never sets it, so main can't take a line without sound.
-const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {};
-for (const l of require('./de/de.js').sounded()) {
-  if (fs.existsSync(path.join(ROOT, l.file))) continue;
-  if (DRAFT.includes(l.code)) silent[l.code] = (silent[l.code] || new Set()).add(l.file);
+// WAITING: lines on the live site without a recording, read by the browser's voice. Lower the number as they get recorded, delete the entry at 0,
+// and never raise it. (26 Dec 2026: 1061 became 0, every German line is recorded in both speeds.)
+const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = {};
+// New recordings don't go into git: a language's clips are judged by the committed list audio/<code>.txt (tools/lang/audio.js), here and in
+// GitHub Actions alike. A folder that says something else gets a warning: the list is what the hosting is promised to have. (German's older
+// clips are in git, so every checkout has a part of its folder: there only a clip the list doesn't know is worth a warning.)
+const CLIPS = require('./lang/audio.js'), clipsOf = {};
+const unheard = require('./de/de.js').sounded().filter(l => !CLIPS.has(clipsOf[l.code] = clipsOf[l.code] || CLIPS.clips(l.code), l.file));
+for (const code of CLIPS.codes()) {
+  const d = CLIPS.drift(code);
+  if (d) warn('audio/' + code + '.txt', `القايمة مش زي فولدر audio/${code}: ${d.extra.length} مقطع في الفولدر ومش في القايمة، و ${d.missing.length} في القايمة ومش في الفولدر (زي ${[...d.extra, ...d.missing].slice(0, 3).join(' و ')}). لو الفولدر هو الكامل: node tools/de/de.js manifest --lang ${code}`);
+  if (!CLIPS.manifest(code)) err('audio/' + code, `مفيش قايمة مقاطع، و GitHub Actions مش هيشوف الصوت: node tools/de/de.js manifest --lang ${code}`);
+}
+const waits = code => new Set(unheard.filter(l => l.code === code).map(l => l.file)).size <= (WAITING[code] || 0);
+for (const l of unheard) {
+  if (DRAFT.includes(l.code) || waits(l.code)) silent[l.code] = (silent[l.code] || new Set()).add(l.file);
   else err(`${l.at}`, `مفيش صوت للسطر «${l.text}» (${l.file}): node tools/de/de.js export --missing --lang ${l.code}، والتسجيل، وبعده import`);
 }
-for (const [code, set] of Object.entries(silent)) console.log(`مسودة ${code}: ${set.size} ملف صوت لسه متسجّلش`);
+for (const [code, set] of Object.entries(silent)) console.log(`صوت ${code}: ${set.size} ملف لسه متسجّلش`);
+let oldSol = 0;
 // ~~~words: word | meaning | example | the example's translation (the reader reads the example and has to understand it)
 for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
   const d = path.join(ROOT, 'js', 'tabs', dir);
   if (!fs.statSync(d).isDirectory()) continue;
   const seen = new Map(); // a ~~~fill / ~~~order / ~~~quiz line is its saved-answer key (js/lang.js): the same line twice in a tab opens solved
   for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) {
-    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let q = null, kind = null;
+    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let kind = null, late = false, q = null;
     const qz = () => { if (q){ const key = 'quiz:'+q.qt+'|'+q.opts.join('|'); if (seen.has(key)) err(q.at, `نفس سؤال «اختار» بنفس الاختيارات متكرر في التاب (أول مرة في ${seen.get(key)})، وده مفتاح حفظ الإجابة فالتاني هيفتح محلول`); else seen.set(key, q.at); } if (q && (q.n < 2 || q.ok !== 1)) err(q.at, `سؤال «اختار» لازم يبقى فيه اختيارين أو أكتر وواحد بس عليه « *» (فيه ${q.n} اختيار و ${q.ok} صح)`); q = null; };
     L.forEach((l, i) => {
-      const k = l.match(/^~~~(de|en|dictate|hear|read|speak|words|quiz|order|fill)\b/);
-      if (k) { qz(); kind = k[1] === 'en' ? 'de' : k[1]; return; }
+      const k = l.match(/^(?:.*`)?~~~(de|en|dictate|hear|read|speak|words|quiz|order|fill)\b/); // a fence can open right after the template's backtick (sol: R`~~~en)
+      if (k) { qz(); kind = k[1] === 'en' ? 'de' : k[1]; late = !l.startsWith('~~~'); return; }
       if (kind && /^~~~(?![A-Za-z])/.test(l)) { qz(); kind = null; return; }
       // ~~~quiz: every «? question» has 2+ options and exactly one « *»; ~~~order: «piece / piece || عربي»; ~~~fill: «… [answer] … || عربي»
       if (kind === 'quiz' && l.trim().startsWith('? ')) { qz(); q = {at: `js/tabs/${dir}/${f}:${i + 1}`, n: 0, ok: 0, qt: l.trim().slice(2).split(' || ')[0].trim(), opts: []}; }
@@ -254,18 +267,21 @@ for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
       if (kind === 'words' && l.trim() && l.split(' | ').length < 4) err(at, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
       // ~~~de lines, the sound and questions of ~~~hear, the text and questions of ~~~read: «German || عربي»
       // (answer options «- …» and spelled letters «A, B, C» / «N, O, Punkt, at» need none)
-      if (['de', 'hear', 'read'].includes(kind) && l.trim() && !l.includes('||') && !/^- /.test(l) && !/^(?:[A-ZÄÖÜ]|ß|Punkt|at|dot)(?:, (?:[A-ZÄÖÜ]|ß|Punkt|at|dot))*$/.test(l.trim()))
-        err(at, `جملة من غير ترجمة: ضيف « || الترجمة» في آخرها: «${l.trim()}»`);
-      // an answer option «- German * || عربي» (js/lang.js shows it once the reader answers); none for A–D, numbers, times,
+      if (['de', 'hear', 'read'].includes(kind) && l.trim() && !l.includes('||') && !/^- /.test(l) && !/^(?:[A-ZÄÖÜ]|ß|Punkt|at|dot)(?:, (?:[A-ZÄÖÜ]|ß|Punkt|at|dot))*$/.test(l.trim())) {
+        if (dir === 'dea1' && late) oldSol++; // the German solutions the lint used to skip (2026-12-20, queued in PLAN.md)
+        else err(at, `جملة من غير ترجمة: ضيف « || الترجمة» في آخرها: «${l.trim()}»`);
+      }
+      // an answer option «- German * || عربي» (js/lang.js shows it once the reader answers); none for A–D, numbers, times, prices,
       // links, spelled names, and Richtig/Falsch/Ja/Nein, True/False/Yes/No (the page gives their meaning itself, LANGS.<code>.fixed)
       if (['hear', 'read'].includes(kind) && /^- /.test(l) && !l.includes(' || ')) {
         const t = l.slice(2).replace(/ \*$/, '').trim();
-        if (!/^([A-Fa-f]|\d+|[A-ZÄÖÜ]\d*|Richtig|Falsch|Ja|Nein|True|False|Yes|No)$/.test(t) && !/^[\d:.,–\- ]+( Uhr| €| Euro| am| pm| p)?$/.test(t) && !/^([a-z]: )?www\./.test(t) && !/^[A-ZÄÖÜ](-[A-ZÄÖÜ])+$/.test(t))
+        if (!/^([A-Fa-f]|\d+|[A-ZÄÖÜ]\d*|Richtig|Falsch|Ja|Nein|True|False|Yes|No)$/.test(t) && !/^[£$€]?[\d:.,–\- ]+( Uhr| €| Euro| am| pm| ?p)?$/.test(t) && !/^([a-z]: )?www\./.test(t) && !/^[A-ZÄÖÜ](-[A-ZÄÖÜ])+$/.test(t))
           err(at, `اختيار من غير ترجمة: اكتبه «- الاختيار || الترجمة» (و « *» بعد الاختيار لو هو الصح): «${l.trim()}»`);
       }
     });
   }
 }
+if (oldSol) console.log(`ألماني: ${oldSol} سطر في الحلول لسه من غير ترجمة (في PLAN.md)`);
 CMP.forEach((r, i) => { if (r.length !== 4) err(`CMP صف ${i + 1}`, 'لازم ٤ خانات: المهمة و bash و PowerShell و CMD'); });
 MISSIONS.forEach((m, i) => { if (!m.t || !m.d || !m.s) err(`تحدي ${i + 1}`, 'ناقصه t أو d أو s'); });
 

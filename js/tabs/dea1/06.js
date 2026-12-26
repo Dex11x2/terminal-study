@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Hier darf man nicht rauchen", "dea1/Prüfung: Sprechen Teil 1"],
       n: R`ما مهنتك وأين تعمل، وكيف يسير يوم عملك، وكيف تفهم تعليمات المدير وتحذيرات السلامة، وتقرأ إعلان وظيفة وتقول ماذا تريد أن تعمل، وتحكي ماذا فعلت أمس، وتبلّغ أنك مريض. والقواعد الكبيرة هنا ثلاث: **الأمر** ([[Rufen Sie bitte an!]]، [[Komm bitte!]])، و [[wollen]] و [[werden]]، وأول **ماضٍ** حقيقي، وهو الـ Perfekt ([[Ich habe viel gearbeitet]]، [[Ich bin nach Hause gefahren]]). وتنتهي الوحدة بتدريب على Schreiben Teil 2 (رسالة اعتذار للعمل) و Hören Teil 3 (رسائل الهاتف) و Sprechen Teil 2 في موضوع «Arbeit».`,
       goal: [R`تقول مهنتك وأين تعمل ([[Ich bin Krankenpfleger]]، [[Ich arbeite als Fahrer bei einer Firma]])، وتفرّق بين المذكر والمؤنث ([[Lehrer]] / [[Lehrerin]])`, R`تصف يوم عملك ومواعيده ([[Ich arbeite von acht bis fünf]]، [[Ich habe dreißig Minuten Pause]])، وتفهم جدول المناوبات`, R`تفهم التعليمات والتحذيرات بصيغة الأمر وترد عليها ([[Schicken Sie bitte die E-Mail!]] ← [[Okay, mache ich.]])، وتطلب الإعادة`, R`تقرأ إعلان وظيفة، وتقول ماذا تريد أن تصبح ([[Ich will Ärztin werden]]) وما الذي تجيده`, R`تحكي ماذا فعلت بالـ Perfekt ([[Gestern habe ich lange gearbeitet]]، [[Ich bin zu Hause geblieben]])`, R`تكتب رسالة اعتذار للعمل (Schreiben Teil 2)، وتفهم رسائل الهاتف (Hören Teil 3)، وتسأل وتجيب عن العمل (Sprechen Teil 2)`],
-      time: "نحو ١٠ ساعات",
+      time: "نحو ١١ ساعة",
       projects: [
         { lvl: 'صغير', t: R`بطاقة مهن عائلتك`, what: R`اكتب ٦ جمل عن عمل أشخاص من عائلتك وأصدقائك: ماذا يعمل كل واحد، وأين ([[bei]] أو [[in]]). ويجب أن يكون بينهم رجلان وامرأتان على الأقل لتستخدم [[-in]].`,
           done: R`٦ جمل، والمهنة بلا أداة بعد [[sein]]، و [[-in]] مع النساء، وجملة بـ [[als]] وجملة بـ [[bei]] + Dativ`,
@@ -191,7 +191,7 @@ Ich bin Verkäufer von Beruf. || مهنتي بائع.
 
 ~~~fill Ergänzen Sie die Form für Frauen. (أكمل بصيغة المؤنث)
 Meine Tante ist [Köchin] in einem Hotel. (der Koch) || عمتي طبّاخة في فندق.
-Frau Berger ist meine [Kollegin]. (der Kollege) || السيدة برغر زميلتي.
+Frau Berger ist meine [Kollegin]. (der Kollege) || السيدة بيرغر زميلتي.
 Unsere Nachbarin ist [Ärztin]. (der Arzt) || جارتنا طبيبة.
 ~~~
 
@@ -1748,6 +1748,308 @@ Karim: Dann bin ich mit dem Taxi gefahren. Es tut mir sehr leid. || ثم ركب�
           ],
         },
         {
+          cmd: "Echtes Gespräch: Und, wie war Ihr Wochenende?",
+          title: "محادثة حقيقية: الحديث القصير مع الزملاء (Smalltalk)",
+          pre: ["dea1/Ich arbeite von acht bis fünf", "dea1/Was hast du gestern gemacht?"],
+          desc: R`عند آلة القهوة أو في المصعد يقف بجانبك زميل، وأمامكما دقيقتان. ماذا تقول؟ هذا الحديث القصير اسمه [[Smalltalk]]، وله في ألمانيا مواضيع معروفة ومواضيع تتجنبها. هنا تسمع كريم في مطبخ الشركة صباح الاثنين، يتكلم مع زميلة جديدة … أو هكذا يظن.
+
+الجمل الأهم: [[Und, wie war Ihr Wochenende?]] و [[Und bei Ihnen?]] و [[So, ich muss wieder an die Arbeit.]]`,
+          teach: R`## الموقف
+
+الساعة الثامنة صباحًا، وكريم ينتظر القهوة في مطبخ الشركة. تدخل امرأة لا يعرفها، فيبدأ الحديث. اليوم يوم مهم: ستصل المديرة الجديدة. بعد الدرس ستستطيع أن تبدأ حديثًا قصيرًا مع زميل، وأن تختار موضوعًا مناسبًا، وأن تنهيه بلطف وتعود إلى عملك.
+
+## المحادثة: في مطبخ الشركة
+
+استمع وانتبه: عن أيّ مواضيع يتكلمان؟ عُدّها.
+
+~~~de Karim=m Sandra=f Am Montagmorgen
+Karim: Guten Morgen! Es ist Montag, und es regnet. || صباح الخير! يوم اثنين، ومطر أيضًا.
+Sandra: Guten Morgen! Ja, leider! Ist der Kaffee schon fertig? || صباح الخير! نعم، للأسف! هل القهوة جاهزة؟
+Karim: Noch nicht. Die Maschine ist ein bisschen langsam. || ليس بعد. الآلة بطيئة قليلًا.
+Sandra: Kein Problem. Und, wie war Ihr Wochenende? || لا مشكلة. وكيف كانت عطلة نهاية أسبوعك؟
+Karim: Schön, danke! Ich habe am Sonntag Fußball gespielt. Und bei Ihnen? || جميلة، شكرًا! لعبت كرة القدم يوم الأحد. وأنتِ؟
+Sandra: Ich bin umgezogen. Ich wohne erst seit Samstag hier. || انتقلت إلى سكن جديد. أسكن هنا منذ يوم السبت فقط.
+Karim: Ach, dann sind Sie neu hier! Herzlich willkommen! Ich bin Karim Hassan. Ich arbeite im Lager. || آه، إذن أنتِ جديدة هنا! أهلًا وسهلًا! أنا كريم حسن. أعمل في المستودع.
+Sandra: Freut mich! Ich bin Sandra. Und wie sind die Kollegen hier? || تشرّفت! أنا ساندرا. وكيف الزملاء هنا؟
+Karim: Sehr nett! Nur der Kaffee ist nicht so gut. || لطفاء جدًا! القهوة فقط ليست جيدة كثيرًا.
+Sandra: Oh ja, das stimmt! || نعم، هذا صحيح!
+Karim: Und heute kommt unsere neue Chefin. Hoffentlich ist sie nett! || واليوم تأتي مديرتنا الجديدة. أرجو أن تكون لطيفة!
+Sandra: Ja, hoffentlich! || نعم، أرجو ذلك!
+Karim: So, ich muss wieder an die Arbeit. Einen schönen ersten Tag noch! || حسنًا، يجب أن أعود إلى العمل. أتمنى لكِ يومًا أول جميلًا!
+Sandra: Danke, Herr Hassan! Bis gleich! || شكرًا يا سيد حسن! أراك بعد قليل!
+~~~
+
+~~~quiz Was meinen Sie? (ما رأيك؟)
+? Wer ist Sandra? Hören Sie noch einmal: „Hoffentlich ist sie nett!“ – „Ja, hoffentlich!“ || من تكون ساندرا في رأيك؟
+- Eine Freundin von Karim.
+- Eine neue Verkäuferin.
+- Die neue Chefin. *
+> هي جديدة منذ السبت، ولم تقل ماذا تعمل، وقالت [[Bis gleich!]] أي إنهما سيلتقيان بعد قليل. المحادثة الثانية تؤكد ذلك.
+? Karim möchte jetzt gehen. Was sagt er? || كيف أنهى كريم الحديث؟
+- So, ich muss wieder an die Arbeit. *
+- Der Kaffee ist nicht so gut.
+- Ich arbeite im Lager.
+> [[So,]] في أول الجملة علامة: «انتهينا من هذا الموضوع». ثم سبب قصير، ثم أمنية.
+~~~
+
+## المحادثة: الساعة التاسعة، الاجتماع
+
+~~~de Karim=m Sandra=f Um neun Uhr
+Sandra: Guten Morgen! Mein Name ist Sandra Wolf. Ich bin Ihre neue Chefin. || صباح الخير! اسمي ساندرا فولف. أنا مديرتكم الجديدة.
+Karim: Oh nein … || يا إلهي …
+Sandra: Herr Hassan, wir kennen uns schon! || سيد حسن، نحن نعرف بعضنا!
+Karim: Ja … Entschuldigung, Frau Wolf! Das habe ich nicht gewusst. || نعم … عفوًا يا سيدة فولف! لم أكن أعرف.
+Sandra: Kein Problem! Sie waren sehr nett. Und der Kaffee ist wirklich schlecht! || لا مشكلة! كنتَ لطيفًا جدًا. والقهوة سيئة حقًا!
+Karim: Ja, die Maschine ist sehr alt. || نعم، الآلة قديمة جدًا.
+Sandra: Dann kaufen wir heute eine neue Maschine! || إذن نشتري اليوم آلة جديدة!
+Karim: Super! Jetzt finde ich den Montag schön! || رائع! الآن صار يوم الاثنين يعجبني!
+~~~
+
+## هل فهمت؟
+
+~~~hear Karim=m Sandra=f Richtig verstanden? (هل فهمت المحادثتين؟)
+Sandra: Kein Problem! Sie waren sehr nett. Und der Kaffee ist wirklich schlecht! || لا مشكلة! كنتَ لطيفًا جدًا. والقهوة سيئة حقًا!
+? Wie findet die Chefin Karim? || ما رأي المديرة في كريم؟
+- Sie findet ihn nett. * || تراه لطيفًا.
+- Sie findet ihn langsam. || تراه بطيئًا.
+- Sie ist böse. || هي غاضبة.
+Karim: Schön, danke! Ich habe am Sonntag Fußball gespielt. Und bei Ihnen? || جميلة، شكرًا! لعبت كرة القدم يوم الأحد. وأنتِ؟
+? Was hat Karim am Sonntag gemacht? || ماذا فعل كريم يوم الأحد؟
+- Er hat gearbeitet. || عمل.
+- Er ist umgezogen. || انتقل إلى سكن جديد.
+- Er hat Fußball gespielt. * || لعب كرة القدم.
+Sandra: Ich bin umgezogen. Ich wohne erst seit Samstag hier. || انتقلت إلى سكن جديد. أسكن هنا منذ يوم السبت فقط.
+? Seit wann wohnt Sandra hier? || منذ متى تسكن ساندرا هنا؟
+- Seit Montag. || منذ الاثنين.
+- Seit Samstag. * || منذ السبت.
+- Seit einem Jahr. || منذ سنة.
+Sandra: Dann kaufen wir heute eine neue Maschine! || إذن نشتري اليوم آلة جديدة!
+? Was kauft die Firma heute? || ماذا تشتري الشركة اليوم؟
+- Eine Kaffeemaschine. * || آلة قهوة.
+- Einen Fußball. || كرة قدم.
+- Einen Computer. || حاسوبًا.
+~~~
+
+## المهارة: حديث من أربع خطوات
+
+الـ Smalltalk ليس لتبادل المعلومات، بل ليقول كل منكما للآخر: أنا ودود. ولذلك يكفي فيه القليل:
+
+| الخطوة | ماذا تقول؟ | من المحادثة |
+|---|---|---|
+| ١. تبدأ بما تراه الآن | الطقس، القهوة، اليوم | [[Es ist Montag, und es regnet.]] |
+| ٢. تسأل سؤالًا سهلًا | عطلة الأسبوع، الإجازة | [[Und, wie war Ihr Wochenende?]] |
+| ٣. تجيب بمعلومة واحدة ثم تعيد السؤال | جملة، لا قصة | [[Ich habe Fußball gespielt. Und bei Ihnen?]] |
+| ٤. تنهي بلطف | [[So,]] + سبب + أمنية | [[So, ich muss wieder an die Arbeit.]] |
+
+وهذه الجمل للزميل الذي تقول له [[Sie]]، ولمن تقول له [[du]]:
+
+| ماذا تريد؟ | Sie | du |
+|---|---|---|
+| تسأل عن العطلة | [[Wie war Ihr Wochenende?]] | [[Na, wie war dein Wochenende?]] |
+| تعيد السؤال | [[Und bei Ihnen?]] | [[Und bei dir?]] |
+| تتكلم عن الطقس | [[Heute ist es aber kalt!]] | [[Kalt heute, oder?]] |
+| تنهي الحديث | [[So, ich muss wieder an die Arbeit.]] | [[So, ich muss weitermachen.]] |
+| تودّع يوم الجمعة | [[Ich wünsche Ihnen ein schönes Wochenende!]] | [[Schönes Wochenende!]] |
+
+[[Und bei Ihnen?]] و [[Und bei dir?]] قالبان: «وأنت، كيف الحال عندك؟». وكلمة [[aber]] في [[Heute ist es aber kalt!]] ليست «لكن»، بل تُظهر الدهشة: «كم هو بارد اليوم!».
+
+**مواضيع مناسبة:** الطقس، وعطلة الأسبوع، والإجازة، والطعام، والرياضة، والطريق إلى العمل.
+
+**مواضيع تتجنبها مع زميل لا تعرفه جيدًا:** الراتب، والمرض، والسياسة، والدين. ولا تنتقد زميلًا أو مديرًا: لا تعرف أبدًا مع من تتكلم، كما رأى كريم!
+
+**نغمة الصوت:** [[Und,]] في أول السؤال، بعدها وقفة قصيرة، تجعل السؤال ودّيًا: [[Und, … wie war Ihr Wochenende?]] و [[So,]] في آخر الحديث يكون قصيرًا وهابطًا.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Sie stehen mit einer Kollegin im Aufzug. Was passt? || أنت مع زميلة لا تعرفها جيدًا في المصعد. بأيّ سؤال تبدأ؟
+- Was verdienen Sie?
+- Heute ist es aber warm, oder? *
+- Sind Sie verheiratet?
+> الطقس موضوع يجيب عنه كل إنسان. أما الراتب والحالة الاجتماعية فسؤالان شخصيان.
+? „Wie war Ihr Wochenende?“ Welche Antwort ist gut? || زميلك يسألك عن العطلة. أيّ جواب أفضل؟
+- Gut.
+- Am Samstag bin ich um sieben Uhr aufgestanden, dann habe ich …
+- Sehr schön, danke! Ich war am See. Und bei Ihnen? *
+> جواب، ومعلومة واحدة، ثم يعود السؤال إليه. [[Gut]] وحدها تنهي الحديث، والقصة الطويلة ليست لهذا المكان.
+~~~
+
+~~~fill Ergänzen Sie: bei, So, war, wünsche, aber. (أكمل)
+Guten Morgen! Und, wie [war] Ihr Urlaub? || صباح الخير! وكيف كانت إجازتك؟
+Sehr gut, danke. Und [bei] Ihnen? || جيدة جدًا، شكرًا. وأنت؟
+Heute regnet es [aber] viel! || كم تمطر اليوم!
+[So], ich muss weitermachen. Bis später! || حسنًا، يجب أن أكمل عملي. أراك لاحقًا!
+Es ist Freitag! Ich [wünsche] Ihnen ein schönes Wochenende! || اليوم الجمعة! أتمنى لك عطلة أسبوع جميلة!
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Ich / habe am Samstag / meine Eltern / besucht. || زرت والديّ يوم السبت.
+So, / ich / muss / wieder / an die Arbeit. || حسنًا، يجب أن أعود إلى العمل.
+Ich / wünsche / Ihnen / ein schönes / Wochenende! || أتمنى لك عطلة أسبوع جميلة!
+~~~
+
+## مقارنة بالعربية
+
+- **في العربية نسأل عن الأهل والصحة طويلًا** قبل أيّ موضوع. وفي العمل الألماني سؤال [[Wie geht's?]] تحية، وجوابه قصير: [[Gut, danke! Und Ihnen?]] لا أحد ينتظر أن تحكي عن مرضك.
+- **الصمت ليس وقاحة.** قد يقف معك زميل في المصعد ويقول [[Guten Morgen]] فقط. هذا عادي، ولا يعني أنه غاضب منك.
+- **الجواب القصير يُفهم رفضًا.** إذا أجبت [[Gut.]] وسكتّ، ظنّ زميلك أنك لا تريد الكلام. أضف معلومة واحدة.
+- **إنهاء الحديث ليس قلة أدب.** لا حاجة إلى اعتذار طويل: [[So, ich muss wieder an die Arbeit]] تكفي، والجميع يقولونها.
+
+## الكلمات
+
+~~~words كلمات الحديث مع الزملاء
+der Smalltalk | الحديث القصير الودّي | m: Smalltalk ist im Büro wichtig. | الحديث القصير مهم في المكتب.
+
+die Kaffeemaschine, die Kaffeemaschinen | آلة القهوة | m: Wir brauchen eine neue Kaffeemaschine. | نحتاج إلى آلة قهوة جديدة.
+verrückt | مجنون، عجيب | Das war ein verrückter Tag! | كان يومًا عجيبًا!
+weitermachen | يكمل، يتابع | m: Ich muss leider weitermachen. | يجب أن أكمل عملي للأسف.
+~~~
+
+## اقرأ: كريم يكتب إلى ليا
+
+~~~read Nachricht an Lea (رسالة إلى ليا)
+Hallo Lea! || أهلًا يا ليا!
+Heute war ein verrückter Tag. || كان اليوم يومًا عجيبًا.
+Um acht habe ich mit einer Frau Kaffee getrunken. || في الثامنة شربت القهوة مع امرأة.
+Wir haben über das Wetter und das Wochenende gesprochen. || تكلمنا عن الطقس وعن عطلة نهاية الأسبوع.
+Ich habe auch gesagt: „Der Kaffee ist nicht so gut.“ || وقلت أيضًا: «القهوة ليست جيدة كثيرًا.»
+Und um neun habe ich verstanden: Sie ist meine neue Chefin! || وفي التاسعة فهمت: هي مديرتي الجديدة!
+Aber sie ist sehr nett. || لكنها لطيفة جدًا.
+Heute hat sie eine neue Kaffeemaschine gekauft! || واليوم اشترت آلة قهوة جديدة!
+Und wie war dein Tag? || وكيف كان يومك؟
+Karim || كريم
+? Karim und die Frau haben über das Wetter gesprochen. || كريم والمرأة تكلما عن الطقس.
+- Richtig *
+- Falsch
+? Karim hat um acht Uhr Tee getrunken. || كريم شرب الشاي في الثامنة.
+- Richtig
+- Falsch *
+? Karim hat die Kaffeemaschine gekauft. || كريم اشترى آلة القهوة.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت كريم
+
+استمع إلى ساندرا، وقل أنت جمل كريم:
+
+~~~speak
+Noch nicht. Die Maschine ist ein bisschen langsam. || ليس بعد. الآلة بطيئة قليلًا.
+Schön, danke! Ich habe am Sonntag Fußball gespielt. Und bei Ihnen? || جميلة، شكرًا! لعبت كرة القدم يوم الأحد. وأنتِ؟
+Sehr nett! Nur der Kaffee ist nicht so gut. || لطفاء جدًا! القهوة فقط ليست جيدة كثيرًا.
+So, ich muss wieder an die Arbeit. Einen schönen ersten Tag noch! || حسنًا، يجب أن أعود إلى العمل. أتمنى لكِ يومًا أول جميلًا!
+Ja … Entschuldigung, Frau Wolf! Das habe ich nicht gewusst. || نعم … عفوًا يا سيدة فولف! لم أكن أعرف.
+~~~
+
+ثم أعد المحادثة الأولى **بيومك أنت**: ما الطقس اليوم؟ ماذا فعلت في العطلة (جملة واحدة بالـ Perfekt)؟ أين تعمل أو تدرس؟ واختم بـ [[So, …]] وأمنية.
+
+## إملاء
+
+~~~dictate
+f: Kein Problem. Und, wie war Ihr Wochenende?
+f: Ich bin umgezogen. Ich wohne erst seit Samstag hier.
+Und heute kommt unsere neue Chefin. Hoffentlich ist sie nett!
+So, ich muss wieder an die Arbeit. Einen schönen ersten Tag noch!
+f: Dann kaufen wir heute eine neue Maschine!
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «كيف تجري حديثًا قصيرًا بالألمانية، للمبتدئين». الكلام فيه أسرع من تسجيلات هذا الدرس، لكن الموضوع صار مألوفًا لك.
+
+~~~yt Pb7N0IAGHvk Easy German: How to Make Small Talk in German (for Beginners)
+- **قبل المشاهدة:** اكتب ٣ أسئلة تصلح لبداية حديث قصير.
+- **أثناء المشاهدة:** اكتب المواضيع التي تسمعها (الطقس؟ العمل؟ العطلة؟)، وضع علامة على كل سؤال من أسئلتك سمعته.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة، واختر جملتين جديدتين تعجبانك، وقلهما غدًا لزميل أو أمام المرآة.
+~~~`,
+          deep: {
+            why: R`منهج دورات الاندماج يضع الـ Smalltalk هدفًا قائمًا بذاته: أن تتبادل معلومات بسيطة عن نفسك ومحيطك، في استراحة العمل مثلًا، وأن تعرف أن هناك مواضيع تُتجنَّب كالراتب والمرض والسياسة. والعلاقة الجيدة مع الزملاء تبدأ من دقيقتين عند آلة القهوة.`,
+            how: R`تبدأ بما تراه ([[Es regnet.]])، ثم سؤال سهل ([[Wie war Ihr Wochenende?]])، ثم جواب بمعلومة واحدة مع [[Und bei Ihnen?]]، ثم [[So, …]] وأمنية.`,
+            when: R`قبل الاجتماع، وفي المطبخ والمصعد والاستراحة. وليس حين يعمل زميلك بتركيز. مع [[du]]: [[Na, wie war dein Wochenende?]]، ومع [[Sie]]: [[Wie war Ihr Wochenende?]]`,
+            mistakes: R`- [[Gut.]] ثم صمت: أضف معلومة وسؤالًا.
+- [[Und mit Ihnen?]] الصحيح [[Und bei Ihnen?]] (أو [[Und Ihnen?]] بعد [[Wie geht es Ihnen?]]).
+- [[Ich habe umgezogen.]] الانتقال من مكان إلى مكان بـ [[sein]]: [[Ich bin umgezogen.]]
+- [[Was verdienst du?]] سؤال شخصي جدًا هنا.
+- قصة طويلة عن يوم السبت: جملة واحدة تكفي.`
+          },
+          try: R`جهّز بطاقتك للحديث القصير: جملة عن طقس اليوم، وجملة بالـ Perfekt عن عطلتك، وسؤالان، وخاتمة بـ [[So, …]]. قلها كلها بصوتك في أقل من دقيقة.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Passt das Thema?** (أي سؤال يصلح للحديث القصير مع زميل جديد؟) (١) [[Wie war Ihr Urlaub?]] (٢) [[Was verdienen Sie?]] (٣) [[Regnet es noch?]] (٤) [[Warum haben Sie keine Kinder?]] (٥) [[Schmeckt der Kaffee?]] (٦) [[Welche Partei wählen Sie?]] (Partei = حزب)`,
+              done: R`ثلاثة أسئلة تصلح وثلاثة لا تصلح، ومع كل واحد سبب`,
+              sol: R`| يصلح | لا يصلح |
+|---|---|
+| (١) [[Wie war Ihr Urlaub?]] الإجازة | (٢) [[Was verdienen Sie?]] الراتب |
+| (٣) [[Regnet es noch?]] الطقس | (٤) [[Warum haben Sie keine Kinder?]] حياة شخصية |
+| (٥) [[Schmeckt der Kaffee?]] ما أمامكما الآن | (٦) [[Welche Partei wählen Sie?]] السياسة |
+
+**لماذا:** السؤال الجيد يستطيع أيّ شخص أن يجيب عنه دون أن يفكر: هل أريد أن يعرف هذا؟` },
+            { lvl: 'سريع', t: R`**Ergänzen Sie das Perfekt.** (أجب عن سؤال العطلة بجملة واحدة) (١) Fußball – spielen (٢) lange – schlafen (٣) nach Köln – fahren (٤) Freunde – besuchen (٥) zu Hause – bleiben`,
+              done: R`خمس جمل: ثلاث بـ [[haben]] واثنتان بـ [[sein]]`,
+              sol: R`- (١) [[Ich habe Fußball gespielt.]]
+- (٢) [[Ich habe lange geschlafen.]]
+- (٣) [[Ich bin nach Köln gefahren.]]
+- (٤) [[Ich habe Freunde besucht.]]
+- (٥) [[Ich bin zu Hause geblieben.]]
+
+**لماذا:** [[fahren]] حركة من مكان إلى مكان فيأخذ [[sein]]، و [[bleiben]] يأخذ [[sein]] أيضًا مع أنه لا حركة فيه: احفظه وحده. و [[besuchen]] يبدأ بـ [[be-]] فلا [[ge-]] فيه.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Schön, danke! Ich war mit den Kindern im Zoo. Und bei Ihnen?]] (ب) [[Danke, gleichfalls! Bis später!]] (ج) [[Guten Morgen, Herr Klein! Wie war Ihr Wochenende?]] (د) [[So, mein Termin beginnt gleich. Einen schönen Tag noch!]] (هـ) [[Ganz ruhig. Ich habe viel gelesen.]]`,
+              done: R`خمسة أسطر: سؤال، ثم جواب مع سؤال، ثم جواب، ثم خاتمتان`,
+              sol: R`**الترتيب:** ج ← أ ← هـ ← د ← ب
+
+- ج: [[Guten Morgen, Herr Klein! Wie war Ihr Wochenende?]]
+- أ: [[Schön, danke! Ich war mit den Kindern im Zoo. Und bei Ihnen?]]
+- هـ: [[Ganz ruhig. Ich habe viel gelesen.]]
+- د: [[So, mein Termin beginnt gleich. Einen schönen Tag noch!]]
+- ب: [[Danke, gleichfalls! Bis später!]]
+
+**لماذا:** [[Und bei Ihnen?]] في (أ) ينتظر جوابًا من النوع نفسه، وهو (هـ). و [[gleichfalls]] لا تأتي إلا بعد أمنية.` },
+            { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح) (١) [[Wie war Ihre Wochenende?]] (٢) [[Ich habe am Samstag umgezogen.]] (٣) [[Gut, danke. Und mit dir?]] جوابًا عن [[Wie war dein Wochenende?]] (٤) [[Ich muss wieder an der Arbeit.]] (٥) [[Einen schönes Wochenende!]]`,
+              done: R`خمس جمل صحيحة، وتعرف سبب كل تصحيح`,
+              sol: R`- (١) [[Wie war Ihr Wochenende?]] الكلمة محايدة: [[das Wochenende]].
+- (٢) [[Ich bin am Samstag umgezogen.]] الانتقال مع [[sein]].
+- (٣) [[Gut, danke. Und bei dir?]] السؤال عن شيء حدث عندك، لا عن شخص معك.
+- (٤) [[Ich muss wieder an die Arbeit.]] إلى أين؟ فالحالة Akkusativ.
+- (٥) [[Ein schönes Wochenende!]] محايد: [[ein schönes]]. و [[einen schönen]] للمذكر مثل [[Tag]] و [[Abend]].` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie ein Gespräch.** (اكتب محادثة من ٨ أسطر) أنت في استراحة الغداء مع زميلة تقول لها [[Sie]]. الموضوعان: الطعام والإجازة. فيها جملة واحدة على الأقل بالـ Perfekt، وتنتهي بـ [[So,]] وأمنية.`,
+              done: R`ثمانية أسطر على الأقل، وفيها [[Und bei Ihnen?]] و [[So,]] وأمنية`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de Sami=m Frau_Berger=f
+Sami: Guten Appetit, Frau Berger! Schmeckt die Suppe? || شهية طيبة يا سيدة بيرغر! هل الحساء لذيذ؟
+Frau_Berger: Ja, sehr gut, danke! Und wie war Ihr Urlaub? || نعم، جيد جدًا، شكرًا! وكيف كانت إجازتك؟
+Sami: Toll! Ich habe meine Familie in Alexandria besucht. || رائعة! زرت عائلتي في الإسكندرية.
+Frau_Berger: Wie schön! Waren Sie auch am Meer? || ما أجمل ذلك! هل كنت عند البحر أيضًا؟
+Sami: Ja, jeden Tag. Haben Sie auch bald Urlaub? || نعم، كل يوم. هل لديكِ إجازة قريبًا أنتِ أيضًا؟
+Frau_Berger: Ja, im Juli. Wir fahren nach Italien. || نعم، في يوليو. سنسافر إلى إيطاليا.
+Sami: Das ist ja schön! So, meine Pause ist leider zu Ende. Einen schönen Nachmittag noch! || ما أجمل ذلك! حسنًا، استراحتي انتهت للأسف. أتمنى لكِ بعد ظهر جميلًا!
+Frau_Berger: Danke, gleichfalls! || شكرًا، ولك أيضًا!
+~~~
+
+**قيّم نفسك:** هل بدأت بشيء أمامكما ([[die Suppe]])؟ هل في كل جواب معلومة واحدة لا أكثر؟ هل الـ Perfekt صحيح ([[habe … besucht]])؟ هل انتهى الحديث بسبب وأمنية؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: 90 Sekunden Smalltalk.** (تكلّم: ٩٠ ثانية) اضبط المؤقت. مثّل حديثًا عند آلة القهوة بالدورين، وفيه موضوعان مناسبان على الأقل. حين يرنّ المؤقت يجب أن يكون الحديث قد انتهى بلطف. سجّل نفسك.`,
+              done: R`في التسجيل ٤ خطوات، وموضوعان، ولا صمت أطول من ٣ ثوانٍ، وخاتمة قبل نهاية الوقت`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Guten Morgen! Heute ist es aber …!]] ← [[Ja, leider / Ja, endlich!]]
+2. [[Und, wie war Ihr Wochenende?]] ← [[Schön, danke! Ich habe/bin … Und bei Ihnen?]]
+3. [[Ich habe/bin …]] ← [[Wirklich? Und …?]]
+4. [[So, ich muss wieder an die Arbeit.]] ← [[Ja, ich auch. Einen schönen Tag noch!]]
+5. [[Danke, gleichfalls!]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل بدأت بشيء تراه الآن؟ | |
+| هل أعدت السؤال بـ [[Und bei Ihnen?]]؟ | |
+| هل قلت [[habe]] أو [[bin]] في المكان الصحيح؟ | |
+| هل كانت الخاتمة ثلاث قطع: [[So,]] وسبب وأمنية؟ | |` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: D 2.2 Smalltalk führen (ص ٥٦)، المستوى A2، مع المواضيع التي تُتجنَّب", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "CEFR Companion Volume 2020: Conversation (ص ٧٤)", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Goethe-Zertifikat A1: über das Befinden sprechen و gute Wünsche (ص ٦٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+          ],
+        },
+        {
           cmd: "Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2",
           title: "تدريب الامتحان: رسالة اعتذار للعمل، ورسائل الهاتف، وأسئلة عن العمل",
           pre: ["dea1/Prüfung: Hören Teil 3, Schreiben Teil 2", "dea1/Was hast du gestern gemacht?", "dea1/Prüfung: Sprechen Teil 2 und 3, Hören Teil 2"],
@@ -1788,7 +2090,7 @@ Karim: Dann bin ich mit dem Taxi gefahren. Es tut mir sehr leid. || ثم ركب�
 **النموذج:**
 
 ~~~de
-Liebe Frau Berger, || عزيزتي السيدة برغر،
+Liebe Frau Berger, || عزيزتي السيدة بيرغر،
 leider bin ich krank und kann morgen nicht zur Arbeit kommen. || للأسف أنا مريض ولا أستطيع أن آتي إلى العمل غدًا.
 Der Arzt sagt, ich muss bis Freitag zu Hause bleiben. || يقول الطبيب إن عليّ أن أبقى في البيت حتى الجمعة.
 Mein Kollege Herr Klein kann meine Termine machen. || يستطيع زميلي السيد كلاين أن يتولّى مواعيدي.
@@ -1838,7 +2140,7 @@ Leider / bin / ich / heute / krank. || للأسف أنا مريض اليوم. (�
 تُسمع **مرتين**، وعلى كل رسالة سؤال و ٣ اختيارات. اقرأ السؤال قبل الصوت، واجعل السماع الأول للموقف، والثاني للتفاصيل (الساعة، اليوم، الرقم).
 
 ~~~hear Hören Teil 3
-f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || مرحبًا كريم، معك السيدة برغر. غدًا لا يلزمك أن تأتي في الثامنة، بل في العاشرة. لدينا اجتماع في الصباح. إلى اللقاء غدًا!
+f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || مرحبًا كريم، معك السيدة بيرغر. غدًا لا يلزمك أن تأتي في الثامنة، بل في العاشرة. لدينا اجتماع في الصباح. إلى اللقاء غدًا!
 ? Wann soll Karim morgen kommen? || متى يجب أن يأتي كريم غدًا؟
 - um acht Uhr || في الثامنة
 - um zehn Uhr * || في العاشرة
@@ -1913,7 +2215,7 @@ die Schicht | المناوبة | m: Meine Schicht beginnt um sechs. | مناوب
             { lvl: 'سريع', t: R`**Schreiben Sie Anrede und Gruß.** (اكتب التحية والختام) اكتب البداية والختام لكل حالة: (١) لمديرتك Frau Berger التي تراها كل يوم. (٢) لشركة تتقدّم إليها لوظيفة، والمسؤول Herr Busch. (٣) لزميلك Jonas.`,
               done: R`الثلاث صحيحة، و [[Liebe]]/[[Lieber]]/[[Sehr geehrter]] مضبوطة على الرجل والمرأة`,
               sol: R`~~~de
-Liebe Frau Berger, … Viele Grüße || (١) عزيزتي السيدة برغر، … مع أطيب التحيات
+Liebe Frau Berger, … Viele Grüße || (١) عزيزتي السيدة بيرغر، … مع أطيب التحيات
 Sehr geehrter Herr Busch, … Mit freundlichen Grüßen || (٢) السيد بوش المحترم، … مع خالص التحية (رسمي)
 Lieber Jonas, … Viele Grüße || (٣) عزيزي يوناس، … مع أطيب التحيات
 ~~~
@@ -1951,7 +2253,7 @@ m: Hallo, hier ist Jonas aus dem Büro. Das Meeting ist nicht am Dienstag, sonde
             { lvl: 'تحدي', t: R`**Sprechen Sie auf den Anrufbeantworter.** (بلّغ بالهاتف) اكتب ما ستقوله على المجيب الآلي لمديرتك (من ٦ إلى ٨ جمل) حين تكون مريضًا: من أنت، والمشكلة، وكم المدة، والعمل المهم اليوم، ورقمك.`,
               done: R`من ٦ إلى ٨ جمل، فيها [[hier ist …]]، و [[leider]]، ومدة، وشيء واحد على الأقل بالـ Perfekt أو [[war]]، وطلب، والرقم مقسّم أرقامًا`,
               sol: R`~~~de Karim=m
-Karim: Guten Morgen, Frau Berger, hier ist Karim Hassan. || صباح الخير يا سيدة برغر، معك كريم حسن.
+Karim: Guten Morgen, Frau Berger, hier ist Karim Hassan. || صباح الخير يا سيدة بيرغر، معك كريم حسن.
 Karim: Leider bin ich krank. Ich war heute Morgen beim Arzt. || للأسف أنا مريض. كنت عند الطبيب هذا الصباح.
 Karim: Ich muss bis Mittwoch zu Hause bleiben. || يجب أن أبقى في البيت حتى الأربعاء.
 Karim: Heute um elf habe ich einen Termin mit Herrn Busch. Können Sie ihn bitte anrufen? || اليوم في الحادية عشرة لدي موعد مع السيد بوش. هل يمكنك أن تتصلي به من فضلك؟

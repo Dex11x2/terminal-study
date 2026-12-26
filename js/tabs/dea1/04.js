@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Ich möchte einen Kaffee", "dea1/Wo finde ich Reis?"],
       n: R`مَن في عائلتك، وكم أخًا وأختًا لديك وكم أعمارهم، وهل أنت متزوج أم لا، وكيف تصف شخصًا (شكله وطبعه)، وتهنّئ في عيد ميلاد أو عرس، وتدعو شخصًا أو تردّ على دعوة. ثم رأيك وشعورك (يعجبني أو لا يعجبني، راضٍ، مهتم، أتمنى، قلق، والمجاملة والوعد)، والكلمات الصغيرة التي تمسك الحوار (Stimmt و Doch و Ach so و Also و Übrigens، و «لا أعرف»، و «هل فهمت صحيحًا؟»). والقاعدة الكبيرة هنا أدوات الملكية ([[mein]] و [[dein]] و [[sein]] و [[ihr]]…: لي، لك، له، لها)، ومعها الجمع. وتنتهي الوحدة بجزأين من الامتحان: Lesen Teil 1 (رسالة إلكترونية وملاحظة: صحيح أم خطأ) و Hören Teil 1 (حوارات قصيرة: تختار من ٣).`,
       goal: [R`تعرّف بعائلتك من صورة: [[Das ist meine Mutter]]، [[Das sind meine Eltern]]، وتسأل [[Wer ist das?]]`, R`تقول كم أخًا وكم طفلًا لديك وكم أعمارهم ([[Ich habe einen Bruder und zwei Schwestern]]، [[Er ist zwanzig]])، وحالتك الاجتماعية ([[verheiratet]]، [[ledig]])، وتجمع الأسماء جمعًا صحيحًا`, R`تستعمل أدوات الملكية كلها ([[sein]]، [[ihr]]، [[unser]]، [[euer]]، [[Ihr]]) مع الفاعل ومع المفعول به ([[meinen Bruder]])، وتقول [[Annas Bruder]]`, R`تصف شخصًا: شكله ([[groß]]، [[Seine Haare sind kurz]]) وطبعه ([[nett]]، [[lustig]])، وتفرّق بين [[ein Freund]] و [[mein Freund]]`, R`تهنّئ وتدعو وتردّ على دعوة ([[Herzlichen Glückwunsch!]]، [[Ich lade dich ein]])`, R`تقول رأيك وشعورك: [[Das gefällt mir]]، [[Ich finde den Film langweilig]]، [[Das interessiert mich nicht]]، [[Ich hoffe, …]]، [[Schade!]]، وتجامل وتردّ بـ [[Danke!]]`, R`توافق وتعترض بتهذيب ([[Stimmt]]، [[Ich sehe das anders]])، وتردّ بـ [[Doch]] على سؤال منفي، وتقول [[Ich weiß es nicht]]، وتبدأ الموضوع وتغيّره وتختمه، وتتأكد أنك فهمت`, R`تحلّ Lesen Teil 1 و Hören Teil 1 بطريقة الامتحان نفسها`],
-      time: "نحو ١١ ساعة",
+      time: "نحو ١٢ ساعة",
       projects: [
         { lvl: 'صغير', t: R`شجرة عائلتك (Stammbaum)`, what: R`ارسم شجرة عائلتك على ورقة: أجدادك، ووالداك، وإخوتك، وأنت. واكتب بجانب كل واحد اسمه وعمره. ثم اكتب ٨ جمل عن الشجرة بـ [[Das ist mein …]] و [[Das ist meine …]] و [[Das sind meine …]]، وقلها بصوتك وأنت تشير إلى الرسم.`,
           done: R`٨ جمل، و [[mein]] قبل المذكر والمحايد، و [[meine]] قبل المؤنث والجمع، وجملتان على الأقل فيهما العمر ([[Er ist …]])، وجملة بـ [[Das sind]]`,
@@ -2556,6 +2556,321 @@ B: Genau. Also dann, bis Samstag! || ب: بالضبط. حسنًا إذن، إل�
             { t: "DWDS: doch", url: "https://www.dwds.de/wb/doch" },
             { t: "DWDS: wissen", url: "https://www.dwds.de/wb/wissen" },
             { t: "DWDS: übrigens", url: "https://www.dwds.de/wb/%C3%BCbrigens" },
+          ],
+        },
+        {
+          cmd: "Echtes Gespräch: Echt? Ihr seid Zwillinge?",
+          title: "محادثة حقيقية: تُظهر اهتمامك، فيستمر الحديث",
+          pre: ["dea1/Hast du Geschwister?", "dea1/Wie sieht sie aus?", "dea1/Ach so! Stimmt genau."],
+          desc: R`في درس «Ach so! Stimmt genau.» تعلّمت الكلمات الصغيرة التي تقول بها إنك تسمع. لكن [[Wirklich?]] وحدها لا تصنع حديثًا: يجيبك الآخر [[Ja.]] ثم يسكت الاثنان. هنا تتعلم الخطوة التالية: **تتفاعل، وتردّد كلمة، وتسأل عنها**. وتسمع قصة يان ونادية من الوحدة الأولى، وقد حدث فيها شيء غريب.
+
+الجمل الأهم: [[Zwillinge? Wirklich?]] و [[Und was macht er?]] و [[Erzähl mal!]]`,
+          teach: R`## الموقف
+
+يان ونادية جاران، ويلتقيان كثيرًا في مدرسة اللغة. اليوم هو الاثنين، ويان مستغرب قليلًا من نادية: لماذا لم تردّ عليه يوم الأحد؟ بعد الدرس ستستطيع أن تجعل أيّ حديث يستمر، حتى لو كانت كلماتك قليلة: يكفي أن تعرف كيف تسأل عمّا سمعته الآن.
+
+## المحادثة: من كان في المقهى؟
+
+استمع وانتبه: ماذا يقول يان بعد كل خبر من نادية؟
+
+~~~de Jan=m Nadia=f Am Montag im Café
+Jan: Hallo Nadia! Wie war dein Wochenende? || أهلًا يا نادية! كيف كانت عطلة نهاية الأسبوع؟
+Nadia: Sehr schön, danke! Am Sonntag war ich in Köln. || جميلة جدًا، شكرًا! كنت يوم الأحد في كولونيا.
+Jan: In Köln? Aber am Sonntag warst du hier im Café! || في كولونيا؟ لكنك كنت يوم الأحد هنا في المقهى!
+Nadia: Ich? Nein! … Ach so! Das war meine Schwester Salma! || أنا؟ لا! … آه، فهمت! تلك كانت أختي سلمى!
+Jan: Deine Schwester? Echt? Sie sieht genauso aus wie du! || أختك؟ حقًا؟ إنها تشبهك تمامًا!
+Nadia: Ja, wir sind Zwillinge. || نعم، نحن توأم.
+Jan: Zwillinge? Wirklich? Toll! Wohnt sie auch hier? || توأم؟ حقًا؟ رائع! هل تسكن هنا أيضًا؟
+Nadia: Nein, sie wohnt in Kairo. Sie besucht mich und bleibt bis Freitag. || لا، تسكن في القاهرة. إنها تزورني وتبقى حتى الجمعة.
+Jan: Schön! Und hast du noch mehr Geschwister? || جميل! وهل لديك إخوة آخرون؟
+Nadia: Ja, einen Bruder. Er heißt Amir. Hier ist ein Foto. || نعم، أخ. اسمه أمير. هذه صورته.
+Jan: Er sieht nett aus. Und was macht er? || يبدو لطيفًا. وماذا يعمل؟
+Nadia: Er ist Sänger. || إنه مغنٍّ.
+Jan: Sänger? Das ist ja interessant! Und was singt er? || مغنٍّ؟ هذا مثير للاهتمام! وماذا يغنّي؟
+Nadia: Arabische Lieder. Und du, Jan? Hast du auch Geschwister? || أغانيَ عربية. وأنت يا يان؟ هل لديك إخوة أيضًا؟
+Jan: Nein, leider nicht. || لا، للأسف.
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Wer war am Sonntag im Café? || من كان في المقهى يوم الأحد؟
+- Nadia.
+- Nadias Schwester. *
+- Nadias Mutter.
+> نادية كانت في كولونيا: [[Das war meine Schwester Salma!]]
+? Nadia sagt: „Er ist Sänger.“ Was macht Jan? || كيف يجعل يان الحديث يستمر؟
+- Er sagt nur „Ja“.
+- Er spricht über Köln.
+- Er fragt: „Und was singt er?“ *
+> أخذ كلمة من جوابها ([[Sänger]]) وسأل عنها. هذه هي المهارة كلها.
+~~~
+
+## المحادثة: في اليوم التالي أمام البيت
+
+~~~de Jan=m Salma=f Am Dienstag
+Jan: Hallo Nadia! Ist deine Schwester noch da? || أهلًا يا نادية! هل أختك ما زالت هنا؟
+Salma: Ja, sie ist noch da. Hier bin ich! || نعم، ما زالت هنا. ها أنا ذا!
+Jan: Wie bitte? || عفوًا؟
+Salma: Ich bin Salma. Nadia ist im Kurs. || أنا سلمى. نادية في الدورة.
+Jan: Oh nein, Entschuldigung! Ich bin Jan. || يا إلهي، عفوًا! أنا يان.
+Salma: Kein Problem. Hier sagen alle „Hallo Nadia!“ || لا مشكلة. الجميع هنا يقولون «أهلًا يا نادية!»
+Jan: Wirklich? Und was sagst du dann? || حقًا؟ وماذا تقولين حينها؟
+Salma: Ich sage auch „Hallo“! || أقول «أهلًا» أنا أيضًا!
+Jan: Das ist ja lustig! Aber wer ist Nadia, und wer ist Salma? Gibt es einen Trick? || هذا مضحك! لكن من نادية ومن سلمى؟ هل توجد حيلة؟
+Salma: Ganz einfach: Nadia trinkt immer Kaffee, und ich trinke nur Tee. || الأمر بسيط: نادية تشرب القهوة دائمًا، وأنا لا أشرب إلا الشاي.
+Jan: Super! Dann frage ich jetzt immer: Kaffee oder Tee? || رائع! إذن سأسأل دائمًا من الآن: قهوة أم شاي؟
+~~~
+
+نادية وسلمى في التسجيل بالصوت نفسه، فهما توأم!
+
+## هل فهمت؟
+
+~~~hear Jan=m Nadia=f Salma=f Richtig verstanden? (هل فهمت المحادثتين؟)
+Jan: In Köln? Aber am Sonntag warst du hier im Café! || في كولونيا؟ لكنك كنت يوم الأحد هنا في المقهى!
+Nadia: Ich? Nein! … Ach so! Das war meine Schwester Salma! || أنا؟ لا! … آه، فهمت! تلك كانت أختي سلمى!
+? Was ist Jans Problem? || ما مشكلة يان في القصة؟
+- Er mag das Café nicht. || المقهى لا يعجبه.
+- Er kennt Köln nicht. || لا يعرف كولونيا.
+- Nadia und ihre Schwester sehen gleich aus. * || نادية وأختها متشابهتان.
+Nadia: Nein, sie wohnt in Kairo. Sie besucht mich und bleibt bis Freitag. || لا، تسكن في القاهرة. إنها تزورني وتبقى حتى الجمعة.
+? Wo wohnt Salma? || أين تسكن سلمى؟
+- In Kairo. * || في القاهرة.
+- In Köln. || في كولونيا.
+- Bei Jan. || عند يان.
+Nadia: Ja, einen Bruder. Er heißt Amir. Hier ist ein Foto. || نعم، أخ. اسمه أمير. هذه صورته.
+Nadia: Er ist Sänger. || إنه مغنٍّ.
+? Was ist Amir von Beruf? || ما مهنة أمير؟
+- Lehrer || معلّم
+- Sänger * || مغنٍّ
+- Arzt || طبيب
+Salma: Ganz einfach: Nadia trinkt immer Kaffee, und ich trinke nur Tee. || الأمر بسيط: نادية تشرب القهوة دائمًا، وأنا لا أشرب إلا الشاي.
+? Eine Frau trinkt Tee. Wer ist das? || امرأة تشرب الشاي. من هي؟
+- Nadia || نادية
+- Salma * || سلمى
+~~~
+
+## المهارة: ثلاث خطوات ليستمر الحديث
+
+عُد إلى يان وانظر ماذا يفعل بعد كل خبر:
+
+| الخبر | ١. يتفاعل | ٢. يردّد كلمة | ٣. يسأل عنها |
+|---|---|---|---|
+| [[Wir sind Zwillinge.]] | [[Wirklich? Toll!]] | [[Zwillinge?]] | [[Wohnt sie auch hier?]] |
+| [[Er ist Sänger.]] | [[Das ist ja interessant!]] | [[Sänger?]] | [[Und was singt er?]] |
+| [[Am Sonntag war ich in Köln.]] | – | [[In Köln?]] | – |
+
+**ترديد الكلمة** (الصدى) أسهل خطوة: لا تحتاج إلى كلمة جديدة، فأنت تعيد ما سمعته بصوت مرتفع في آخره. وهو يعطيك ثانيتين لتفكر في سؤالك.
+
+وليس من الضروري أن تفعل الثلاث كل مرة. واحدة أو اثنتان تكفيان، لكن **السؤال هو الذي يجعل الحديث يستمر**.
+
+واختر التفاعل المناسب للخبر:
+
+| الخبر | مع الجميع | مع الأصدقاء |
+|---|---|---|
+| مفاجئ | [[Wirklich?]] | [[Echt?]] |
+| جميل | [[Das ist ja schön!]] و [[Wie schön!]] | [[Toll!]] و [[Super!]] |
+| مثير للاهتمام | [[Das ist ja interessant!]] | [[Spannend!]] |
+| حزين | [[Oh, das tut mir leid.]] | [[Oh, schade!]] |
+| تريد أن تسمع أكثر | [[Erzählen Sie mal!]] | [[Erzähl mal!]] |
+
+كلمة [[ja]] في [[Das ist ja schön!]] ليست «نعم»: هي هنا كلمة صغيرة تُظهر أنك تفاجأت. و [[mal]] في [[Erzähl mal!]] تلطّف الطلب. احفظ الجملتين كما هما، ولا تضف الكلمتين إلى جمل أخرى الآن.
+
+**نغمة الصوت:** ترتفع في آخر [[Echt?]] و [[Wirklich?]] و [[Zwillinge?]]. ولو قلت [[Wirklich.]] أو [[Ach ja.]] بصوت هابط، ظنّ الآخر أنك لا تهتم أو لا تصدّقه.
+
+~~~quiz Kreuzen Sie an. (اختر أفضل ردّ)
+? „Meine Tochter heiratet im Juni.“ || ابنة زميلتك ستتزوج. أيّ ردّ يجعل الحديث يستمر؟
+- Ja.
+- Wie schön! Und wo feiert ihr? *
+- Ich bin ledig.
+> تفاعل جميل ثم سؤال عن الخبر نفسه. أما [[Ich bin ledig]] فتنقل الحديث إليك أنت بسرعة.
+? „Mein Hund ist krank.“ || كلب صديقك مريض. ما الردّ المناسب؟
+- Toll!
+- Spannend!
+- Oh, das tut mir leid. Was hat er? *
+> الخبر حزين، فالتفاعل يجب أن يكون حزينًا أيضًا، ثم سؤال قصير.
+? „Ich habe vier Schwestern.“ || كيف تردّد كلمة من الخبر؟
+- Vier Schwestern? Wirklich? *
+- Hast du Schwestern?
+- Wie viele Schwestern hast du?
+> السؤالان الآخران جوابهما موجود في الجملة نفسها، فيظن الآخر أنك لم تسمع.
+~~~
+
+~~~fill Ergänzen Sie das Echo oder die Frage: Türkisch, Echt, schade, Was, Wie. (أكمل)
+„Ich lerne Türkisch.“ – „[Türkisch]? Wirklich?“ || «أتعلم التركية.» – «التركية؟ حقًا؟»
+„Meine Oma ist hundert Jahre alt.“ – „[Echt]? Das ist ja toll!“ || «جدتي عمرها مئة عام.» – «حقًا؟ هذا رائع!»
+„Mein Bruder ist Koch.“ – „Toll! [Was] kocht er gern?“ || «أخي طبّاخ.» – «رائع! ماذا يحب أن يطبخ؟»
+„Ich habe eine Katze.“ – „Wie schön! [Wie] heißt sie?“ || «لديّ قطة.» – «ما أجمل ذلك! ما اسمها؟»
+„Die Party ist leider nicht am Samstag.“ – „Oh, [schade]! Und wann ist sie?“ || «الحفلة للأسف ليست يوم السبت.» – «يا للأسف! ومتى هي؟»
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Und / was / macht / dein Bruder? || وماذا يعمل أخوك؟
+Hast / du / noch mehr / Geschwister? || هل لديك إخوة آخرون؟
+Sie / sieht / genauso aus / wie du! || إنها تشبهك تمامًا!
+~~~
+
+## مقارنة بالعربية
+
+- **في العربية نُظهر الاهتمام بالدعاء والتعجب:** «ما شاء الله!» و «والله؟». لا تترجم هذه الجمل كلمة كلمة. مقابل «والله؟» هو [[Echt?]] أو [[Wirklich?]]، ومقابل «ما شاء الله!» عند خبر سعيد هو [[Wie schön!]]
+- **أسئلة عادية عندنا وشخصية هناك:** [[Warum bist du nicht verheiratet?]] و [[Wie viel verdienst du?]] (كم تكسب؟) تُحرج شخصًا لا تعرفه جيدًا. اسأل عن العمل والهواية والمدينة: [[Und was macht er?]] و [[Wo wohnt sie?]]
+- **لا تنتقل إلى نفسك بسرعة.** سؤال واحد عن خبر الآخر أولًا، ثم قل خبرك أنت.
+- **«تشبهك تمامًا»** في الألمانية جملة أطول: [[Sie sieht genauso aus wie du]]. التشبيه بـ [[wie]]، و [[aus]] (الجزء المنفصل من [[aussehen]]) تأتي قبل [[wie]].
+
+## الكلمات
+
+~~~words كلمات هذه القصة
+der Zwilling, die Zwillinge | التوأم (أحد التوأمين) | Salma und ich sind Zwillinge. | أنا وسلمى توأم.
+die Zwillingsschwester, die Zwillingsschwestern | الأخت التوأم | m: Nadia hat eine Zwillingsschwester. | نادية لها أخت توأم.
+genauso | تمامًا مثل (مع wie) | Meine Tochter sieht genauso aus wie ich. | ابنتي تشبهني تمامًا.
+der Trick, die Tricks | الحيلة | m: Gibt es einen Trick? | هل توجد حيلة؟
+das Echo, die Echos | الصدى (تردّد كلمة سمعتها) | Das Wort „Zwillinge?“ ist hier ein Echo. | كلمة «توأم؟» هنا صدى.
+~~~
+
+## اقرأ: يان يكتب إلى والدته
+
+~~~read Eine E-Mail an Mama (بريد إلى أمه)
+Hallo Mama! || أهلًا يا أمي!
+Du fragst immer: Wie sind deine Nachbarn? || أنتِ تسألين دائمًا: كيف جيرانك؟
+Also, meine Nachbarin Nadia ist sehr nett. || جارتي نادية لطيفة جدًا.
+Und sie hat eine Zwillingsschwester, Salma! || ولها أخت توأم، سلمى!
+Am Sonntag war Salma im Café. Ich sage „Hallo Nadia!“, aber sie kennt mich nicht. || يوم الأحد كانت سلمى في المقهى. أقول «أهلًا يا نادية!»، لكنها لا تعرفني.
+Am Dienstag war es noch einmal so. Das war lustig! || ويوم الثلاثاء حدث الشيء نفسه مرة أخرى. كان ذلك مضحكًا!
+Ihre Haare und ihre Augen sind gleich. || شعرهما وعيونهما متشابهة.
+Aber Salma trinkt nur Tee, und Nadia trinkt Kaffee. || لكن سلمى لا تشرب إلا الشاي، ونادية تشرب القهوة.
+Und wie geht es dir und Papa? || وكيف حالك أنتِ وأبي؟
+Liebe Grüße || مع محبتي
+Jan || يان
+? Salma und Nadia sind Zwillinge. || سلمى ونادية توأم.
+- Richtig *
+- Falsch
+? Am Sonntag war Nadia im Café. || كانت نادية في المقهى يوم الأحد.
+- Richtig
+- Falsch *
+? Jan findet die Geschichte lustig. || يان يرى القصة مضحكة.
+- Richtig *
+- Falsch
+~~~
+
+## تكلّم بصوتك: أنت يان
+
+استمع إلى نادية ثم إلى سلمى، وقل أنت جمل يان. ارفع صوتك في آخر كل صدى:
+
+~~~speak
+In Köln? Aber am Sonntag warst du hier im Café! || في كولونيا؟ لكنك كنت يوم الأحد هنا في المقهى!
+Zwillinge? Wirklich? Toll! Wohnt sie auch hier? || توأم؟ حقًا؟ رائع! هل تسكن هنا أيضًا؟
+Er sieht nett aus. Und was macht er? || يبدو لطيفًا. وماذا يعمل؟
+Sänger? Das ist ja interessant! Und was singt er? || مغنٍّ؟ هذا مثير للاهتمام! وماذا يغنّي؟
+Wirklich? Und was sagst du dann? || حقًا؟ وماذا تقولين حينها؟
+~~~
+
+ثم تخيّل أن نادية تسألك في آخر المحادثة: [[Und du? Hast du auch Geschwister?]] أجب **بحقائقك أنت** في ثلاث جمل (كم أخًا، وما الاسم، وماذا يعمل)، ثم اسألها أنت سؤالًا جديدًا عن سلمى أو أمير.
+
+## إملاء
+
+~~~dictate
+f: Sehr schön, danke! Am Sonntag war ich in Köln.
+Deine Schwester? Echt? Sie sieht genauso aus wie du!
+f: Ja, wir sind Zwillinge.
+Er sieht nett aus. Und was macht er?
+f: Ich bin Salma. Nadia ist im Kurs.
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «حوار بألمانية بطيئة: أشياؤنا المفضّلة». هو أبطأ من كلام الشارع، لكنه أسرع من تسجيلات هذا الدرس.
+
+~~~yt opdykf17pCg Easy German: Our Favorite Things (Super Easy German 301)
+- **قبل المشاهدة:** ما أحبّ ثلاثة أشياء إليك؟ اكتبها بالألمانية: [[Mein Lieblings… ist …]]
+- **أثناء المشاهدة:** لا تنظر إلى من يحكي، بل إلى من **يستمع**. ضع علامة كلما سمعت [[Wirklich?]] أو [[Echt?]] أو [[Ah!]] أو [[Schön!]] أو سؤالًا قصيرًا. واكتب ٣ كلمات جديدة.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة، ثم اختر جملة من الفيديو وردّ عليها أنت بالخطوات الثلاث: تفاعل، وصدى، وسؤال.
+~~~`,
+          deep: {
+            why: R`في الإطار الأوروبي يستطيع متعلّم A1 أن يسأل عن حال الناس **ويتفاعل مع الأخبار**، وفي قائمة Goethe A1 بندان لذلك: أن تُظهر أنك تستمع ([[Ja? So? Wirklich?]])، وأن تشجّع الآخر على الكلام ([[Und dann?]]). وفي Sprechen Teil 2 من الامتحان تسأل وتجيب: من يسمع الجواب ويتفاعل معه يبدو طبيعيًا.`,
+            how: R`تفاعل ([[Wirklich?]]) + صدى ([[Zwillinge?]]) + سؤال عن الخبر ([[Und was …?]] أو [[Und wo …?]]). والسؤال يبدأ غالبًا بـ [[Und]].`,
+            when: R`في كل حديث فيه خبر: مع الجيران، وفي الاستراحة، وفي حفلة. [[Echt?]] و [[Spannend!]] و [[Erzähl mal!]] مع من تقول له [[du]]، و [[Wirklich?]] و [[Das ist ja interessant!]] مع الجميع.`,
+            mistakes: R`- [[Ja.]] بعد كل خبر: يتوقف الحديث.
+- سؤال جوابه قيل قبل قليل: يظن الآخر أنك لا تسمع.
+- [[Toll!]] بعد خبر حزين: استمع إلى الخبر كله أولًا.
+- [[Er ist ein Sänger.]] المهنة بلا أداة: [[Er ist Sänger.]]
+- [[Wirklich]] بصوت هابط: تبدو كأنك لا تصدّق.`
+          },
+          try: R`اليوم، حين يحكي لك أحد شيئًا (بأي لغة)، قل في رأسك بالألمانية: تفاعلًا، وصدى، وسؤالًا. ثم اكتب ثلاثة أخبار سمعتها، وتحت كل خبر ردّك الألماني الكامل.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Schön oder schade?** (خبر سعيد أم حزين؟ اختر التفاعل المناسب: [[Wie schön!]] أو [[Oh, schade!]]) (١) [[Ich habe heute Geburtstag.]] (٢) [[Das Konzert ist ausverkauft.]] (٣) [[Meine Schwester hat ein Baby.]] (٤) [[Ich kann am Samstag nicht kommen.]] (٥) [[Meine Eltern besuchen mich.]] (٦) [[Der Kuchen ist leider alle.]]`,
+              done: R`ثلاثة ردود لكل نوع`,
+              sol: R`| Wie schön! | Oh, schade! |
+|---|---|
+| (١) [[Ich habe heute Geburtstag.]] | (٢) [[Das Konzert ist ausverkauft.]] |
+| (٣) [[Meine Schwester hat ein Baby.]] | (٤) [[Ich kann am Samstag nicht kommen.]] |
+| (٥) [[Meine Eltern besuchen mich.]] | (٦) [[Der Kuchen ist leider alle.]] |
+
+**لماذا:** في (٤) و (٦) شيء كنت تنتظره ولن يحدث، و [[leider]] في (٦) تخبرك أن الخبر سيئ. و [[alle]] في (٦) معناها «نفد»، لا «الجميع». ومع (١) تقول أيضًا: [[Herzlichen Glückwunsch!]]` },
+            { lvl: 'سريع', t: R`**Das Echo.** (ردّد الكلمة المهمة كسؤال) مثال: [[Ich wohne in Wien.]] ← [[In Wien?]] (١) [[Mein Vater ist Koch.]] (٢) [[Wir haben sechs Kinder.]] (٣) [[Ich lerne Chinesisch.]] (٤) [[Meine Oma wohnt in Kanada.]] (٥) [[Ich heirate im Mai.]]`,
+              done: R`خمسة أصداء من كلمة إلى ثلاث كلمات، وكلها بصوت مرتفع في الآخر`,
+              sol: R`- (١) [[Koch?]]
+- (٢) [[Sechs Kinder?]]
+- (٣) [[Chinesisch?]]
+- (٤) [[In Kanada?]]
+- (٥) [[Im Mai?]] وتصحّ أيضًا [[Du heiratest?]] إن كان الزواج نفسه هو المفاجأة.
+
+**لماذا:** تختار المعلومة **الجديدة** في الجملة، وهي غالبًا آخرها. وحرف الجر يبقى مع كلمته في الغالب: [[In Kanada?]]` },
+            { lvl: 'تطبيق', t: R`**Fragen Sie weiter.** (اسأل عن الخبر) اكتب لكل خبر تفاعلًا وسؤالًا بكلمة استفهام مختلفة: [[wo]] و [[wie]] و [[wann]] و [[was]] و [[wer]]. (١) [[Ich habe eine kleine Tochter.]] (٢) [[Mein Bruder heiratet.]] (٣) [[Meine Familie wohnt jetzt in Deutschland.]] (٤) [[Ich mache am Samstag eine Party.]] (٥) [[Ich koche heute Abend.]]`,
+              done: R`خمسة ردود، وفي كل ردّ تفاعل وسؤال جوابه غير موجود في الخبر`,
+              sol: R`**نموذج للإجابة:**
+
+- (١) [[Wie schön! Wie heißt sie?]]
+- (٢) [[Toll! Wann ist die Hochzeit?]]
+- (٣) [[Wirklich? Wo wohnt sie?]]
+- (٤) [[Super! Wer kommt?]]
+- (٥) [[Das ist ja schön! Was kochst du?]]
+
+**لماذا:** الفعل بعد كلمة الاستفهام مباشرة. و [[die Familie]] مؤنث مفرد، ولذلك [[sie wohnt]] في (٣). **الخطأ الشائع:** [[Wann ist die Party?]] في (٤)، فالجواب [[am Samstag]] قيل قبل قليل.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Köchin? Toll! Und was kocht sie gern?]] (ب) [[Ja, eine Schwester. Sie ist Köchin.]] (ج) [[Hast du Geschwister?]] (د) [[Oh, lecker! Dann komme ich zum Essen!]] (هـ) [[Arabisches Essen, zum Beispiel Koschari.]]`,
+              done: R`خمسة أسطر، وكل سطر يأخذ كلمة من السطر الذي قبله`,
+              sol: R`**الترتيب:** ج ← ب ← أ ← هـ ← د
+
+- ج: [[Hast du Geschwister?]]
+- ب: [[Ja, eine Schwester. Sie ist Köchin.]]
+- أ: [[Köchin? Toll! Und was kocht sie gern?]]
+- هـ: [[Arabisches Essen, zum Beispiel Koschari.]]
+- د: [[Oh, lecker! Dann komme ich zum Essen!]]
+
+**لماذا:** (أ) فيها الخطوات الثلاث: صدى ([[Köchin?]])، وتفاعل ([[Toll!]])، وسؤال. ولولا هذا السؤال لانتهى الحديث عند (ب).` },
+            { lvl: 'تطبيق', t: R`**Machen Sie das Gespräch besser.** (أصلح الحديث) هذا الحديث يموت بعد كل سطر: – [[Am Wochenende war ich in Hamburg.]] – [[Ja.]] – [[Mein Onkel wohnt dort.]] – [[Gut.]] – [[Er ist Taxifahrer.]] – [[Okay.]] غيّر الردود الثلاثة ([[Ja]] و [[Gut]] و [[Okay]]) إلى ردود فيها اهتمام.`,
+              done: R`ثلاثة ردود جديدة، وفي كل منها صدى أو تفاعل، ثم سؤال`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de Omar=m Lea=f
+Omar: Am Wochenende war ich in Hamburg. || كنت في هامبورغ في عطلة نهاية الأسبوع.
+Lea: In Hamburg? Wie schön! Warst du im Hotel? || في هامبورغ؟ ما أجمل ذلك! هل كنت في فندق؟
+Omar: Mein Onkel wohnt dort. || عمّي يسكن هناك.
+Lea: Ach so! Und was macht dein Onkel? || آه، فهمت! وماذا يعمل عمّك؟
+Omar: Er ist Taxifahrer. || إنه سائق سيارة أجرة.
+Lea: Taxifahrer? Interessant! Kennt er viele Leute? || سائق أجرة؟ مثير للاهتمام! هل يعرف ناسًا كثيرين؟
+~~~
+
+**لماذا:** ليا لم تقل معلومة واحدة عن نفسها، ومع ذلك صار الحديث حيًّا. وكل سؤال منها يفتح السطر التالي.` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Rollenspiel.** (تكلّم: لعب أدوار) أحضر صورة لعائلتك أو لأصدقائك. مثّل حديثًا من ١٢ سطرًا بالدورين: أنت تعرض الصورة، والآخر يتفاعل ويسأل. في كل ردّ من ردوده خطوتان على الأقل من الثلاث. سجّل نفسك.`,
+              done: R`في التسجيل ٦ ردود، وفيها ٣ أصداء على الأقل و ٤ أسئلة مختلفة`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Hier ist ein Foto von meiner Familie.]] ← [[Wie schön! Wer ist das?]]
+2. [[Das ist mein/meine …]] ← [[… sieht nett aus! Und was macht er/sie?]]
+3. [[Er/Sie ist …]] ← [[…? Wirklich? Und wo …?]]
+4. [[In …]] ← [[In …? Das ist ja interessant! Und …?]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل ارتفع صوتك في الصدى؟ | |
+| هل كان كل سؤال عن شيء لم يُقل من قبل؟ | |
+| هل قلت المهنة بلا أداة؟ | |
+| هل استعملت تفاعلات مختلفة، لا [[Wirklich?]] كل مرة؟ | |` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Conversation (ص ٧٤)، المستوى A1: أن تسأل عن الحال وتتفاعل مع الأخبار", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Goethe-Zertifikat A1: Strategien، Zuhören signalisieren و zum Sprechen auffordern (ص ٦٦–٦٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: B 2.1 (ص ٤٢): أن تُظهر اهتمامك (A1)، و B 1.6 (ص ٤١): أن تعبّر عن المفاجأة (A2)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
           ],
         },
         {

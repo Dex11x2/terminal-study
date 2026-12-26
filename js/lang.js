@@ -18,13 +18,26 @@
      ~~~order [title]                 put the words in order: «What / is / she / like? || هي عاملة إزاي؟» a line; the reader taps the pieces.
    After every ~~~words box the page builds a short game from its cards (the meaning of a word, and hear it and pick it): nothing to write.
      ~~~yt <id> [title]               a YouTube video (youtube-nocookie; the title says which channel), with the tasks written under it as the fence body.
-   Every German line has an mp3 made once by tools/de/audio.js (Piper, then checked by whisper), named by deHash below;
-   the same function is in that tool. Offline or in the single file, a missing file falls back to the hosted site, then to the browser's own German voice. */
+   Every line has an mp3 (the owner's recordings), named by deHash below;
+   tools/de/de.js uses the same function. Offline or in the single file, a missing file falls back to the hosted site (langUrls), then to the browser's own German voice. */
 const DE_PAGES = 'https://learnup.cloud/';
+/* The recordings are not in git (audio/<code>.txt lists them, tools/lang/audio.js): they are on the courses hosting. There they are beside
+   the page; anywhere else the site opens (learnup.cloud, the app installed from it, the single file) they are fetched from the hosting,
+   which allows it (.htaccess). A local copy of the site looks in its own folder first.
+   German's clips from before 26 Dec 2026 are also in git, so learnup.cloud has them too: the second chance when the hosting doesn't answer. */
+const LANG_HOST = {de: 'https://courses.learnup.cloud/', en: 'https://courses.learnup.cloud/'};
+function langUrls(file, code){
+  const host = LANG_HOST[code], here = location.origin+'/' === host;
+  const urls = here || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? [file] : [];
+  if (!here) urls.push(host+file);
+  if (code === 'de') urls.push(DE_PAGES+file);
+  return urls;
+}
 /* one entry per language tab. code: the lang attribute, the audio folder (audio/<code>/) and the key of its rules in LANGS below;
    name/by: «the language» and «in the language» in the page's own sentences; q: the search box's example. */
 const LANG_INFO = {
-  dea1: {code: 'de', name: 'الألماني', by: 'بالألمانية', q: 'Familie أو العائلة'}
+  dea1: {code: 'de', name: 'الألماني', by: 'بالألمانية', q: 'Familie أو العائلة'},
+  ena1: {code: 'en', name: 'الإنجليزي', by: 'بالإنجليزية', q: 'family أو العائلة'}
 };
 const LANG_TABS = Object.keys(LANG_INFO);
 /* the rules of each language: what its letters, endings, articles and answers need. German is here, English in js/lang-en.js.
@@ -65,7 +78,7 @@ function deLine(l, speakers){
 const deExample = ex => { const m = (ex || '').match(/^([mf]):\s+(.*)$/); return m ? [m[2], m[1]] : [ex || '', 'f']; };
 const deSpeakers = head => { const sp = {}; head.replace(/(\S+)=([mf])\b/g, (_, n, v) => { sp[n] = v; return ''; }); return sp; };
 const deTitle = head => head.replace(/\S+=[mf]\b/g, '').trim();
-const sayBtns = (de, v, code = langCode()) => '<span class="say" data-de="'+esc(de)+'" data-v="'+v+'"'+(code === 'de' ? '' : ' data-l="'+code+'"')+'><button type="button" class="say-b" aria-label="اسمع">▶</button><button type="button" class="say-b say-slow" aria-label="اسمع أبطأ" title="أبطأ">🐢</button></span>';
+const sayBtns = (de, v, code = langCode()) => '<span class="say" data-de="'+esc(de)+'" data-v="'+v+'"'+(code === 'de' ? '' : ' data-l="'+code+'"')+'><button type="button" class="say-b" aria-label="'+(code === 'de' ? 'اسمع' : 'استمع')+'">▶</button><button type="button" class="say-b say-slow" aria-label="'+(code === 'de' ? 'اسمع أبطأ' : 'استمع أبطأ')+'" title="أبطأ">🐢</button></span>';
 /* the article in colour (der blue, die red, das green, as most German textbooks do), so the gender is seen as well as read */
 const deArt = (s, code) => esc(s).replace(langOf(code).artRe, (_, p, a) => p+'<b class="art art-'+a+'">'+a+'</b>');
 
@@ -419,19 +432,34 @@ const deBlobs = new Map();
 const DE_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let deEl = null;
 function deElement(){ if (!deEl){ deEl = new Audio(DE_SILENT); deEl.play().catch(() => {}); } return deEl; }
-function deBlob(url){
-  if (!deBlobs.has(url)) deBlobs.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { deBlobs.delete(url); throw e; }));
+/* wait: how long the hosting has to answer (ms), and twice that for the clip itself; past it the fetch is dropped (AbortError) */
+function deBlob(url, wait){
+  if (!deBlobs.has(url)){
+    const stop = wait ? new AbortController() : null;
+    let t = stop && setTimeout(() => stop.abort(), wait);
+    const got = fetch(url, stop ? {signal: stop.signal} : undefined).then(r => {
+      if (!r.ok) throw new Error(r.status);
+      if (stop){ clearTimeout(t); t = setTimeout(() => stop.abort(), wait * 2); }
+      return r.blob();
+    }).then(b => URL.createObjectURL(b));
+    deBlobs.set(url, got.finally(() => clearTimeout(t)).catch(e => { deBlobs.delete(url); throw e; }));
+  }
   return deBlobs.get(url);
 }
+/* the hosting didn't answer in time: for the next half minute a line waits one second for it, not five, before the next address or the browser's
+   own voice reads it. Only the hosting has a limit: learnup.cloud, German's second address, gets the time it needs */
+let langLate = 0;
+const langWait = (url, code) => new URL(url, location.href).origin+'/' !== LANG_HOST[code] ? 0 : Date.now() < langLate ? 1000 : 5000;
 /* plays one line; resolves when it ends (so «قارن» can play the model and then the recording) */
 function deSay(de, v, slow, btn, code = langCode()){
   deStop();
   return new Promise(done => {
     const L = langOf(code), hash = deHash((v || 'm')+'|'+L.speech(de));
-    const hasSlow = slow && typeof LANG_SLOW !== 'undefined' && !!LANG_SLOW[code] && LANG_SLOW[code].has(hash);
+    const sl = slow && typeof LANG_SLOW !== 'undefined' && LANG_SLOW[code];   // {not: the few clips that have no slow one} (tools/meta.js)
+    const hasSlow = !!sl && !sl.not.has(hash);
     const rate = slow && !hasSlow ? 0.7 : 1;
     const file = 'audio/'+code+(hasSlow ? '/slow/' : '/')+hash+'.mp3';
-    const urls = location.protocol === 'file:' ? [DE_PAGES+file] : [file, DE_PAGES+file];
+    const urls = langUrls(file, code);
     const speak = () => {
       // the last resort: the browser's own voice for the language (offline, no file). Not the course's voice, but better than silence
       if (!window.speechSynthesis) return done();
@@ -440,18 +468,30 @@ function deSay(de, v, slow, btn, code = langCode()){
       speechSynthesis.speak(u);
     };
     const tok = deTok, el = deElement();
-    const play = (src, i) => {
+    const play = (src, i, wait) => {
       if (tok !== deTok) return done();   // another line started (or stop) while this one was loading
       const a = deAudio = el;
       a.onended = () => { if (btn) btn.classList.remove('on'); done(); };
-      a.onerror = () => { if (tok === deTok) tryUrl(i+1); };
+      // a clip that can't play says so twice (the error event and play()'s promise): only the first one moves on, or the line is read twice
+      let left = false;
+      const next = () => { if (left || tok !== deTok) return; left = true; tryUrl(i+1); };
+      a.onerror = next;
       a.src = src; a.defaultPlaybackRate = a.playbackRate = rate; a.preservesPitch = true;
-      a.play().catch(e => { if (tok === deTok && !(e && e.name === 'AbortError')) tryUrl(i+1); });
+      a.play().catch(e => { if (!(e && e.name === 'AbortError')) next(); });
+      // the plain link to a hosting that never answers has no error of its own
+      if (wait && src === urls[i]) setTimeout(() => { if (!left && tok === deTok && a.readyState < 2){ a.onended = a.onerror = null; a.pause(); next(); } }, wait);
     };
-    // a missing file (404) goes to the next address; fetch itself failing (file://) falls back to the plain link
+    // a missing file (404) goes to the next address; fetch itself failing (file://, a host that doesn't allow it) falls back to the plain link;
+    // a hosting that didn't answer in time (AbortError) isn't asked again
     const tryUrl = i => {
       if (i >= urls.length) return speak();
-      deBlob(urls[i]).then(src => play(src, i), e => /^\d+$/.test(e && e.message) ? (tok === deTok ? tryUrl(i+1) : done()) : play(urls[i], i));
+      const wait = langWait(urls[i], code);
+      deBlob(urls[i], wait).then(src => play(src, i, wait), e => {
+        const late = e && e.name === 'AbortError';
+        if (late && wait > 1000) langLate = Date.now() + 30000;   // only a full wait says so: a host that needs 1.2 seconds gets its five back
+        if (!late && !/^\d+$/.test(e && e.message)) return play(urls[i], i, wait);
+        tok === deTok ? tryUrl(i+1) : done();
+      });
     };
     if (btn){ btn.classList.add('on'); deBtn = btn; }
     tryUrl(0);
@@ -552,7 +592,7 @@ if (typeof document !== 'undefined'){
     const sb = e.target.closest('.say-b');
     if (sb){ const s = sb.closest('.say'); deSay(s.dataset.de, s.dataset.v, sb.classList.contains('say-slow'), sb, s.dataset.l || 'de'); return; }
     const tr = e.target.closest('.de-tr');
-    if (tr){ const b = tr.closest('.de-box'), off = b.classList.toggle('no-tr'); tr.textContent = off ? 'اظهر الترجمة' : 'اخفي الترجمة'; return; }
+    if (tr){ const b = tr.closest('.de-box'), off = b.classList.toggle('no-tr'); tr.textContent = langCode() === 'de' ? (off ? 'اظهر الترجمة' : 'اخفي الترجمة') : off ? 'أظهر الترجمة' : 'أخفِ الترجمة'; return; }
     const ho = e.target.closest('.hq-o');
     if (ho){
       const q = ho.closest('.hq'), ok = ho.dataset.ok === '1';
