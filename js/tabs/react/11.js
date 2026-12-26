@@ -6820,6 +6820,2209 @@ export default function App() {
             { t: "web.dev: Browser-level image lazy loading", url: "https://web.dev/articles/browser-level-image-lazy-loading" },
             { t: "web.dev: Optimize resource loading with Fetch Priority", url: "https://web.dev/articles/fetch-priority" }
           ]
+        },
+        {
+          cmd: "React مع كود مش React",
+          title: "ركّب React في صفحة موجودة، وركّب مكتبة أو custom element جوه React",
+          learn: R`تعرف ليه مكتبة قديمة بتوقّع صفحة React وتغلّفها صح، وتدخّل React في صفحة HTML شغالة، وتبعت بيانات لـ custom element وتسمع أحداثه.`,
+          out: R`شريط أيام من مكتبة مش React بيتكلم مع الـ state، و «احجز» بـ React جوه صفحة قديمة.`,
+          pre: [{ to: "react/createRoot", why: R`حتتين React في صفحة HTML` }, { to: "react/createPortal", why: R`ترسم في عنصر تاني` }, { to: "react/useEffect", why: R`تشغيل المكتبة وتنضيفها` }, { to: "js/customElements.define", why: R`إزاي بيتعمل tag جديد` }],
+          desc: R`مش كل اللي على الصفحة بتاعك: مكتبة خرايط، وصفحة من ١٠ سنين، و tag جاهز من فريق تاني. القاعدة واحدة: **كل عنصر ليه صاحب واحد**، يا React يا الكود التاني.`,
+          example: R`import { useEffect, useRef } from 'react'
+
+// دي المكتبة: بتكتب جوه العنصر اللي تديهولها
+function startClock(node) {
+  const tick = () => (node.textContent = new Date().toLocaleTimeString('ar-EG'))
+  tick()
+  const timer = setInterval(tick, 1000)
+  return () => clearInterval(timer)
+}
+
+export default function Clock() {
+  const boxRef = useRef(null)
+
+  useEffect(() => startClock(boxRef.current), [])
+
+  return <p ref={boxRef} />
+}`,
+          try: R`زوّد state في [[Clock]] بزرار بيعدّ، ودوس عليه كام مرة: الساعة هتفضل؟ وبعدها حط جوه الـ [[<p>]] رقم العدّاد [[{n}]]، ودوس تاني. توقّع: مين هيكسب؟`,
+          flag: "script",
+          deep: {
+            why: R`محدش بيرمي موقع شغال عشان يجرّب React. بتدخل بحتة، وبتكبر. وفيه مكتبات (خرايط، ومحررات) عمرها ما هتتكتب بـ React.`,
+            how: R`React فاكرة الـ DOM اللي عملته. لما تيجي تغيّر، بتنادي [[removeChild]] و [[insertBefore]] على العناصر اللي **فاكراها**، من غير ما تبص هي فين دلوقتي. فلو حد نقلهم، بيرمي. ولو العنصر فاضي عندها، عمرها ما بتبص جواه.`,
+            when: R`قبل ما تغلّف مكتبة، دوّر على نسختها لـ React. الغلاف للي ملوش نسخة، أو لحاجة عملها فريقك.`,
+            mistakes: R`المكتبة نقلت عنصر React رسمه (المشكلة). نسيت الـ cleanup (قسم ١). portal في عنصر فيه كلام (قسم ٣). object لـ custom element معندوش الـ property (قسم ٤).`
+          },
+          teach: R`## المشكلة: مكتبة «بتحط صندوق حوالين كل صف»
+
+دوس «اللي بعده»:
+
+~~~react 220 دوس «اللي بعده» App.jsx
+import { useEffect, useRef, useState } from 'react'
+
+// المكتبة: بتحط كل صف في صندوق
+function addBoxes(list) {
+  for (const row of [...list.children]) {
+    const box = document.createElement('div')
+    box.style.border = '1px solid teal'
+    row.before(box)
+    box.append(row)
+  }
+}
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى'])
+  const listRef = useRef(null)
+
+  useEffect(() => addBoxes(listRef.current), [])
+
+  return (
+    <main>
+      <button onClick={() => setNames(names.slice(1))}>اللي بعده</button>
+      <div ref={listRef}>{names.map(name => <p key={name}>{name}</p>)}</div>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console، والصفحة فضيت
+NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+~~~
+
+React راحت تشيل «سلمى» من الـ [[<div>]] بتاعها، لقيتها جوه صندوق. والـ error ده متلاقيش في كودك سطر غلط، فادوّر على **مين غيرك لمس الـ DOM**: مكتبة، أو إضافة في المتصفح، أو ترجمة الصفحة (بتلف الكلام في عناصر جديدة).
+
+جرّبنا كل نوع لوحده:
+
+| المكتبة عملت إيه جوه اللي React رسمه | النتيجة |
+|---|---|
+| زوّدت عنصر في الآخر | مبيقعش، بس صفوف React الجديدة بتيجي **بعده** |
+| غيّرت كلام صف بـ [[innerHTML]] | ساكت: الصف مبيتحدّثش تاني أبدًا |
+| نقلت صف أو لفّته | [[NotFoundError]]، والصفحة بتقع |
+
+---
+
+## ١. عنصر فاضي للمكتبة، و effect
+
+سلّمها عنصر React مبترسمش جواه حاجة. زي [[floor-map]] في مشاريع الـ effects، وهنا الناحيتين بيتكلموا:
+
+~~~react 300 دوس على يوم، و «آخر يوم»، و «شيل الشريط» App.jsx
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createDayStrip } from './day-strip'
+
+const days = ['السبت', 'الحد', 'الاتنين']
+const free = { السبت: 3, الحد: 0, الاتنين: 7 }
+
+function DayStrip({ day, onPick, children }) {
+  const boxRef = useRef(null)
+  const [strip, setStrip] = useState(null)
+  const handlePick = useEffectEvent(onPick)
+
+  useEffect(() => {
+    const created = createDayStrip(boxRef.current, { days, onPick: picked => handlePick(picked) })
+    setStrip(created)
+    return () => created.destroy()
+  }, [])
+
+  useEffect(() => strip?.setDay(day), [strip, day])
+
+  return (
+    <div ref={boxRef}>
+      {strip && createPortal(children, strip.footer)}
+    </div>
+  )
+}
+
+export default function App() {
+  const [day, setDay] = useState('السبت')
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <DayStrip day={day} onPick={setDay}><b>{day}:</b> {free[day]} فاضي</DayStrip>}
+      <button onClick={() => setDay('الاتنين')}>آخر يوم</button>{' '}
+      <button onClick={() => setShow(!show)}>{show ? 'شيل الشريط' : 'رجّعه'}</button>
+    </main>
+  )
+}
+//// day-strip.js helper
+export function createDayStrip(node, { days, onPick }) {
+  const bar = document.createElement('div')
+  const footer = document.createElement('p')
+  for (const day of days) {
+    const button = document.createElement('button')
+    button.textContent = day
+    button.onclick = () => onPick(day)
+    bar.append(button)
+  }
+  node.append(bar, footer)
+  return {
+    footer,
+    setDay(day) {
+      for (const button of bar.children) button.style.fontWeight = button.textContent === day ? 'bold' : 'normal'
+    },
+    destroy() {
+      node.replaceChildren()
+    },
+  }
+}
+~~~
+
+- **تشغيل وتنضيف:** effect بـ [[[]]]، والـ cleanup بتنادي [[destroy]]. من غيرها StrictMode بيوريك شريطين.
+- **من React للمكتبة:** effect تاني، بيبعت [[day]] كل ما تتغيّر.
+- **من المكتبة لـ React:** [[onPick]]، ملفوفة بـ [[useEffectEvent]] عشان الشريط ميتبنيش من جديد مع كل render.
+
+---
+
+## ٢. React جوه عنصر عملته المكتبة
+
+السطر اللي تحت الشريط ([[footer]]) المكتبة هي اللي عملته، بس الكلام اللي جواه بيرسمه React بـ [[createPortal]]. العنصر مش موجود غير بعد ما المكتبة تشتغل، فبيتحفظ في **state** مش ref: لما يوصل، محتاجين render جديد يرسم فيه.
+
+كده بالظبط بتحط component جوه popup بتاع خريطة.
+
+---
+
+## ٣. React جوه صفحة مش React
+
+### جزء من صفحة
+
+درس «createRoot» عمل حتتين بـ root لكل واحدة. بس كل root عالم لوحده: مفيش state مشتركة. لو الحتتين بيتكلموا، root **واحد** و portal للتانية:
+
+~~~react 230 دوس «احجز»، وبص على الرقم فوق main.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+document.getElementById('root').innerHTML = $__bt
+  <h2>عيادة النور</h2>
+  <p>فاضل النهارده: <b id="left"></b></p>
+  <div id="booking">بنحمّل…</div>
+  <p>العنوان: شارع 9.</p>$__bt
+
+function Booking() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <>
+      <button disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      {createPortal(<>{left} مواعيد</>, document.getElementById('left'))}
+    </>
+  )
+}
+
+createRoot(document.getElementById('booking')).render(<Booking />)
+~~~
+
+- [[createRoot]] **بيمسح** اللي في العنصر: «بنحمّل…» راحت لوحدها.
+- [[createPortal]] **بيزوّد** عليه. حط «…» جوه [[<b id="left">]] وشوف: «…5 مواعيد». فخلّي عنصر الـ portal فاضي من الأول.
+
+ومشروع لسه من غير أدوات؟ [[npm install react react-dom]] وزوّد Vite، زي ما عملت في أول الكورس. مشروع «فكرة» في الآخر بيطلّعلك ملف واحد تحطه في أي صفحة بـ [[<script>]].
+
+### قسم كامل من الموقع
+
+الموقع القديم زي ما هو، وكل اللي تحت [[/booking/]] تطبيق React لوحده. قول لـ Vite العنوان:
+
+~~~js vite.config.js
+export default defineConfig({ base: '/booking/', plugins: [react()] })
+~~~
+
+في [[dist/index.html]] الملفات بقت [[/booking/assets/…]] بدل [[/assets/…]]. وفي السيرفر وجّه أي طلب تحت [[/booking/]] للمجلد ده. نسيت [[base]]؟ صفحة بيضا، وملفات الـ JS بـ 404.
+
+---
+
+## ٤. Custom elements
+
+أي tag فيه شَرطة ([[-]]) بيتعامل كـ custom element:
+
+~~~react 260 دوس على ساعة App.jsx
+import { useState } from 'react'
+import './hours-picker'
+
+export default function App() {
+  const [hours, setHours] = useState(['4:00', '4:30', '5:00'])
+
+  return (
+    <main>
+      <hours-picker
+        hours={hours}
+        onhour-pick={e => setHours(hours.filter(h => h !== e.detail))}
+      />
+      <p>فاضل {hours.length}</p>
+    </main>
+  )
+}
+//// hours-picker.js helper
+class HoursPicker extends HTMLElement {
+  #hours = []
+
+  get hours() {
+    return this.#hours
+  }
+
+  set hours(list) {
+    console.log('وصل', typeof list, 'والـ attribute:', this.getAttribute('hours'))
+    this.#hours = list
+    this.replaceChildren(...list.map(hour => {
+      const button = document.createElement('button')
+      button.textContent = hour
+      button.onclick = () => this.dispatchEvent(new CustomEvent('hour-pick', { detail: hour }))
+      return button
+    }))
+  }
+}
+
+customElements.define('hours-picker', HoursPicker)
+~~~
+
+### الـ props: attribute ولا property؟
+
+React بتسأل: العنصر عنده property بالاسم ده؟ آه، بتحط فيها القيمة **زي ما هي**. لأ، بتكتبها attribute، والـ attribute نص بس:
+
+| الـ class فيها [[hours]] | [[hours={['4:00', '5:00']}]] وصلت |
+|---|---|
+| آه | array حقيقية |
+| لأ | [["4:00,5:00"]]. ولو object: [["[object Object]"]] |
+
+نفس الأذى لو ملف [[customElements.define]] اتحمّل **بعد** أول render: React سألت والعنصر لسه غريب، فكتبت نص. الـ [[import]] بتاعه يبقى في الأول.
+
+### الأحداث: [[on]] وبعدها الاسم بالحرف
+
+الحدث اسمه [[hour-pick]]، فالـ prop [[onhour-pick]]. و [[onHourPick]] مش هتسمع حاجة، ومن غير تحذير. والداتا في [[e.detail]].
+
+---
+
+## الخلاصة
+
+| عندك | تعمل |
+|---|---|
+| مكتبة بتغيّر الـ DOM | عنصر فاضي، و effect بتشغّل، و cleanup بتشيل |
+| عنصر من المكتبة، والمحتوى React | العنصر في state، و [[createPortal]] |
+| حتت React في صفحة قديمة | root واحد، و portal للباقي |
+| قسم كامل | [[base]]، والسيرفر بيوجّه |
+| custom element | props زي ما هي، و [[on]] + اسم الحدث بالحرف |
+
+---
+
+## للرجوع: Custom elements بالتفصيل
+
+### اللي بيوصل للعنصر
+
+من تشغيل React 19.3.1:
+
+| كتبت | وصل |
+|---|---|
+| property موجودة | القيمة نفسها، **قبل** ما العنصر يدخل الصفحة، وبتتبعت تاني لو اتغيّرت |
+| [[open={true}]] و [[closed={false}]] | [[open=""]]، والتانية مش موجودة خالص |
+| [[label={5}]] | [["5"]] |
+| [[className="big"]] | [[class="big"]] |
+| function من غير property | ولا حاجة |
+
+### [[slot]]
+
+عنصر عنده shadow DOM فيه أماكن بأسماء. الابن بيقول مكانه بـ [[slot]]، و React بتعدّيها زي ما هي:
+
+~~~jsx
+<info-card>
+  <h3 slot="title">د. سلمى</h3>
+  <p>من غير slot: بيروح للمكان اللي ملوش اسم</p>
+</info-card>
+~~~
+
+### [[is]]
+
+عنصر عادي متوسّع: [[<button is="fancy-button">]]، مع [[customElements.define('fancy-button', FancyButton, { extends: 'button' })]]. شغالة في Chrome. و Safari رافضها (من MDN)، فمتبنيش عليها.
+
+### في TypeScript
+
+TypeScript مش عارفة الـ tag. عرّفه مرة:
+
+~~~ts src/elements.d.ts
+import type { DetailedHTMLProps, HTMLAttributes } from 'react'
+
+type HoursPickerProps = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
+  hours: string[]
+  'onhour-pick'?: (e: CustomEvent<string>) => void
+}
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'hours-picker': HoursPickerProps
+    }
+  }
+}
+~~~
+
+### React Native جوه تطبيق موبايل موجود
+
+نفس الفكرة على Android و iOS: شاشة واحدة بـ React Native جوه تطبيق قديم. الخطوات في [[reactnative.dev]]، صفحة Integration with Existing Apps (من الوثائق، متجرّبتش عندنا).`,
+          lines: [
+            R`مكان المكتبة، وتشغيلها بعد الرسم.`,
+            R`مكتبة صغيرة، ومتعرفش React.`,
+            R`بتكتب الوقت جوه العنصر على طول.`,
+            R`أول كتابة، من غير ما تستنى ثانية.`,
+            R`وبعدها كل ثانية.`,
+            R`بترجّع طريقة إيقافها.`,
+            R`قفلة المكتبة.`,
+            R`من هنا React.`,
+            R`العنصر اللي هنسلّمه للمكتبة.`,
+            R`شغّلها مرة. واللي رجعت هي الـ cleanup.`,
+            R`فاضي من ناحية React، فمش هتلمسه تاني.`,
+            R`قفلة الـ component كله.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** العنصر ده عنده property واحدة اسمها [[info]]. اكتب الخمس سطور بالترتيب، وبعدها شغّله في [[react-lab]] ودوس على «سلمى». (من قسم ٤)
+
+~~~jsx src/App.jsx
+class PatientTag extends HTMLElement {
+  info = 'فاضي'
+
+  connectedCallback() {
+    console.log('info', JSON.stringify(this.info))
+    console.log('count', JSON.stringify(this.getAttribute('count')))
+    console.log('tags', JSON.stringify(this.getAttribute('tags')))
+    this.textContent = 'سلمى'
+    this.onclick = () => this.dispatchEvent(new CustomEvent('tag-click', { detail: 7 }))
+  }
+}
+customElements.define('patient-tag', PatientTag)
+
+export default function App() {
+  return (
+    <patient-tag
+      info={{ id: 7 }}
+      count={3}
+      tags={['سكر', 'ضغط']}
+      ontag-click={e => console.log('حدث', e.detail)}
+      onTagClick={() => console.log('حدث تاني')}
+    />
+  )
+}
+~~~`,
+              done: R`كتبت السطور قبل ما تشغّل، وعرفت مين وصل object، ومين وصل نص، ومين مجاش خالص.`,
+              sol: R`~~~text الـ Console (من غير StrictMode)
+info {"id":7}
+count "3"
+tags "سكر,ضغط"
+حدث 7
+~~~
+
+أربعة، مش خمسة:
+
+- [[info]] موجودة في الـ class، فوصلت object، وقبل [[connectedCallback]].
+- [[count]] و [[tags]] مش موجودين، فبقوا attributes: نص.
+- [[onTagClick]] بتسمع حدث اسمه [[TagClick]]، ومحدش بيبعته. **الغلطة الشائعة:** تكتبها كده عشان متعوّد، ومفيش تحذير يقولك.
+- في StrictMode التلات سطور الأولى مرة واحدة برضه: العنصر دخل الصفحة مرة.` },
+            { lvl: "تطبيق", t: R`**نجوم زيادة.** مكتبة النجوم متغلّفة غلط: كل دوسة بتزوّد شريط، و «امسح» مبتطفّيش النجوم. صلّح [[Stars]] من غير ما تلمس [[stars.js]]. (من قسم ١)`,
+              done: R`شريط واحد مهما دوست، والـ Console فيه «اتعمل» مرة. «امسح» بتطفّي الخمسة. دوسة تانية على نفس النجمة بتمسح. و «اخفي» بتطبع «اتشال».`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useEffect, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+
+  useEffect(() => {
+    createStars(boxRef.current, { onRate })
+  })
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}`,
+                checks: [
+                  { say: R`3 منوّرين من الأول، وشريط واحد بعد كام دوسة`, run: R`const bars = () => $$('.bar').length, shown = () => $$('.bar button').map(b => b.textContent).join(''), star = async n => { $$('.bar')[0].children[n - 1].click(); await wait(40) }, count = w => logs().filter(l => l.includes(w)).length; await wait(20); const a = shown(); await star(5); await star(2); return a === '★★★☆☆' && bars() === 1 && shown() === '★★☆☆☆' && text('p').includes('2')` },
+                  { say: R`«امسح» في React بتوصل للمكتبة`, run: R`const bars = () => $$('.bar').length, shown = () => $$('.bar button').map(b => b.textContent).join(''), star = async n => { $$('.bar')[0].children[n - 1].click(); await wait(40) }, count = w => logs().filter(l => l.includes(w)).length; await wait(20); await click('#clear'); await wait(30); return shown() === '☆☆☆☆☆' && bars() === 1` },
+                  { say: R`الشريط متبناش من جديد مع كل دوسة`, run: R`const bars = () => $$('.bar').length, shown = () => $$('.bar button').map(b => b.textContent).join(''), star = async n => { $$('.bar')[0].children[n - 1].click(); await wait(40) }, count = w => logs().filter(l => l.includes(w)).length; await wait(20); const before = count('اتعمل'); await star(4); await star(1); await click('#clear'); return count('اتعمل') === before && bars() === 1 && text('p').includes('0')` },
+                  { say: R`دوسة تانية على نفس النجمة بتمسح، كل مرة`, run: R`const bars = () => $$('.bar').length, shown = () => $$('.bar button').map(b => b.textContent).join(''), star = async n => { $$('.bar')[0].children[n - 1].click(); await wait(40) }, count = w => logs().filter(l => l.includes(w)).length; await wait(20); await star(4); await star(4); const a = text('p').includes('0'); await star(4); const b = text('p').includes('4'); await star(4); return a && b && text('p').includes('0')` },
+                  { say: R`«اخفي» بتنضّف، و «اظهر» بترجّع نفس التقييم`, run: R`const bars = () => $$('.bar').length, shown = () => $$('.bar button').map(b => b.textContent).join(''), star = async n => { $$('.bar')[0].children[n - 1].click(); await wait(40) }, count = w => logs().filter(l => l.includes(w)).length; await wait(20); await star(2); await click('#toggle'); await wait(30); const gone = bars() === 0 && count('اتشال') >= 1; await click('#toggle'); await wait(30); return gone && bars() === 1 && shown() === '★★☆☆☆'` }
+                ],
+                bad: [
+                  { why: "من غير cleanup: الشريط راح من الصفحة بس المكتبة محدش قالها", code: R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: n => handleRate(n) })
+    starsRef.current = stars
+  }, [])
+
+  useEffect(() => starsRef.current.set(value), [value])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}` },
+                  { why: "[[onRate]] من أول render: التانية على نفس النجمة مبتمسحش", code: R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: onRate })
+    starsRef.current = stars
+    return () => stars.destroy()
+  }, [])
+
+  useEffect(() => starsRef.current.set(value), [value])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}` },
+                  { why: "[[onRate]] في الـ dependencies: شريط جديد مع كل render", code: R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: onRate })
+    starsRef.current = stars
+    return () => stars.destroy()
+  }, [onRate])
+
+  useEffect(() => starsRef.current.set(value), [value])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}` },
+                  { why: "نسي يبعت القيمة للمكتبة", code: R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: n => handleRate(n) })
+    starsRef.current = stars
+    return () => stars.destroy()
+  }, [])
+
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}` },
+                  { why: "بعتها مرة واحدة في الأول", code: R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: n => handleRate(n) })
+    starsRef.current = stars
+    return () => stars.destroy()
+  }, [])
+
+  useEffect(() => starsRef.current.set(value), [])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}` }
+                ],
+                also: [R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const [stars, setStars] = useState(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const made = createStars(boxRef.current, { onRate: n => handleRate(n) })
+    setStars(made)
+    return () => made.destroy()
+  }, [])
+
+  useEffect(() => stars?.set(value), [stars, value])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}`,
+                  R`import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const latestRef = useRef(onRate)
+
+  useEffect(() => {
+    latestRef.current = onRate
+  })
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: n => latestRef.current(n) })
+    starsRef.current = stars
+    return () => stars.destroy()
+  }, [])
+
+  useEffect(() => starsRef.current.set(value), [value])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { createStars } from './stars'
+
+function Stars({ value, onRate }) {
+  const boxRef = useRef(null)
+  const starsRef = useRef(null)
+  const handleRate = useEffectEvent(onRate)
+
+  useEffect(() => {
+    const stars = createStars(boxRef.current, { onRate: n => handleRate(n) })
+    starsRef.current = stars
+    return () => stars.destroy()
+  }, [])
+
+  useEffect(() => starsRef.current.set(value), [value])
+
+  return <div ref={boxRef} />
+}
+
+export default function App() {
+  const [rate, setRate] = useState(3)
+  const [show, setShow] = useState(true)
+
+  return (
+    <main>
+      {show && <Stars value={rate} onRate={n => setRate(n === rate ? 0 : n)} />}
+      <p>التقييم: {rate}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+      <button id="toggle" onClick={() => setShow(!show)}>اخفي / اظهر</button>
+    </main>
+  )
+}
+//// stars.js helper
+export function createStars(node, { onRate }) {
+  console.log('اتعمل')
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  for (let n = 1; n <= 5; n++) {
+    const star = document.createElement('button')
+    star.textContent = '☆'
+    star.onclick = () => onRate(n)
+    bar.append(star)
+  }
+  node.append(bar)
+  return {
+    set(value) {
+      ;[...bar.children].forEach((star, i) => (star.textContent = i < value ? '★' : '☆'))
+    },
+    destroy() {
+      console.log('اتشال')
+      bar.remove()
+    },
+  }
+}
+~~~
+
+- effect للحياة (اتعمل، اتشال)، و effect للقيمة. كل واحدة بـ dependencies بتاعتها.
+- [[useEffectEvent]]: المكتبة ماسكة function واحدة من الأول للآخر، وجواها بتنادي آخر [[onRate]].
+- ترتيب الاتنين مهم: اللي بتبني فوق، عشان [[starsRef]] تبقى مليانة.
+- **الغلطة الشائعة:** تحط [[onRate]] في الـ dependencies عشان ESLint تسكت. الأب بيعمل function جديدة كل render، فالشريط بيتهد ويتبني مع كل دوسة.` },
+            { lvl: "تطبيق", t: R`**الرقم في الصفحة القديمة.** «فاضل» مكتوب في الـ HTML القديم، والكود بيحدّثه بـ [[innerHTML]] من الـ handler، فبيطلع متأخر واحد، و «الغي حجز» مبتغيّروش. خلّي React يرسمه. (من قسم ٣)`,
+              done: R`أول ما الصفحة تفتح: «5 مواعيد»، من غير «بنحسب…». كل دوسة بتغيّره في لحظتها، والإلغاء كمان. وعند الصفر: «مفيش مواعيد».`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { leftNode } from './old-page'
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  function handleBook() {
+    setLeft(left - 1)
+    leftNode.innerHTML = left + ' مواعيد'
+  }
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={handleBook}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')`,
+                checks: [
+                  { say: R`من الأول «5 مواعيد»، و «بنحسب…» راحت`, run: R`const left = () => document.getElementById('left').textContent.trim(); await wait(20); return left() === '5 مواعيد'` },
+                  { say: R`حجز بينقّص على طول، وإلغاء بيرجّع`, run: R`const left = () => document.getElementById('left').textContent.trim(); await wait(20); await click('#book'); await click('#book'); const a = left(); await click('#cancel'); return a === '3 مواعيد' && left() === '4 مواعيد'` },
+                  { say: R`عند الصفر: «مفيش مواعيد»، والزرار مقفول`, run: R`const left = () => document.getElementById('left').textContent.trim(); await wait(20); for (let i = 0; i < 5; i++) await click('#book'); return left() === 'مفيش مواعيد' && $('#book').disabled` },
+                  { say: R`باقي الصفحة القديمة زي ما هو`, run: R`const left = () => document.getElementById('left').textContent.trim(); await wait(20); await click('#book'); const p = document.getElementById('old-page'); return p.querySelector('h3').textContent === 'عيادة النور' && p.textContent.includes('فاضل:') && left() === '4 مواعيد'` }
+                ],
+                bad: [
+                  { why: "نسي يفضّي المكان: «بنحسب…5 مواعيد»", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { leftNode } from './old-page'
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+      {createPortal(left === 0 ? 'مفيش مواعيد' : left + ' مواعيد', leftNode)}
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')` },
+                  { why: "الـ portal في الصفحة القديمة كلها، مش في مكان الرقم", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { leftNode } from './old-page'
+
+leftNode.replaceChildren()
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+      {createPortal(left === 0 ? 'مفيش مواعيد' : left + ' مواعيد', leftNode.parentNode)}
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')` },
+                  { why: "نسي حالة الصفر", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { leftNode } from './old-page'
+
+leftNode.replaceChildren()
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+      {createPortal(left + ' مواعيد', leftNode)}
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')` },
+                  { why: "الرقم جوه [[<main>]] كمان، والقديم لسه مكانه", code: R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { leftNode } from './old-page'
+
+leftNode.replaceChildren()
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+      <b>{left} مواعيد</b>
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { leftNode } from './old-page'
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  useEffect(() => {
+    leftNode.textContent = left === 0 ? 'مفيش مواعيد' : left + ' مواعيد'
+  }, [left])
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')`,
+                  R`import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { leftNode } from './old-page'
+
+leftNode.textContent = ''
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+      {createPortal(<span>{left === 0 ? 'مفيش مواعيد' : $__bt$__{left} مواعيد$__bt}</span>, leftNode)}
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { leftNode } from './old-page'
+
+leftNode.replaceChildren()
+
+export default function App() {
+  const [left, setLeft] = useState(5)
+
+  return (
+    <main>
+      <button id="book" disabled={left === 0} onClick={() => setLeft(left - 1)}>احجز</button>
+      <button id="cancel" disabled={left === 5} onClick={() => setLeft(left + 1)}>الغي حجز</button>
+      {createPortal(left === 0 ? 'مفيش مواعيد' : left + ' مواعيد', leftNode)}
+    </main>
+  )
+}
+//// old-page.js helper
+// الصفحة القديمة: السيرفر بعتها كده
+let page = document.getElementById('old-page')
+if (!page) {
+  page = document.createElement('header')
+  page.id = 'old-page'
+  document.body.prepend(page)
+}
+page.innerHTML = '<h3>عيادة النور</h3><p>فاضل: <b id="left">بنحسب…</b></p>'
+
+export const leftNode = document.getElementById('left')
+~~~
+
+- الرقم بقى جزء من الـ render: أي [[setLeft]] من أي مكان بتوصله.
+- [[createPortal]] بيزوّد على اللي موجود، فالمكان بيتفضّى مرة، برّه الـ component.
+- effect بيكتب [[textContent]] حل سليم برضه، والعنصر ساعتها بتاعك انت مش بتاع React. الـ portal بيكسب أول ما المحتوى يبقى فيه زرار أو component.
+- **الغلطة الشائعة:** تكتب [[left]] بعد [[setLeft]] في نفس الـ handler. دي لسه القيمة القديمة.` },
+            { lvl: "تطبيق", t: R`**العنصر مش سامع.** فريق تاني سلّمك [[<rate-input>]]: عنده [[labels]] (array) و [[value]] (رقم)، وبيبعت حدث [[rate-change]]. وصّله صح من غير ما تلمس ملفه. (من قسم ٤)`,
+              done: R`تلات اختيارات ظاهرين. دوست «كويس»: اتنوّرت، وتحت «اخترت: كويس». و «امسح» بترجّع الكل فاضي.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={JSON.stringify(labels)} value={String(rate)} onRateChange={e => setRate(e.detail)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)`,
+                checks: [
+                  { say: R`تلات اختيارات فاضيين من الأول`, run: R`const opt = () => $$('rate-input button').map(b => b.textContent), pick = async i => { $$('rate-input button')[i]?.click(); await wait(40) }, line = () => text('main p'); await wait(20); return opt().join('|') === '○ وحش|○ كويس|○ ممتاز' && line() === 'لسه مقيّمتش'` },
+                  { say: R`اختيار بيوصل لـ React وبيرجع للعنصر`, run: R`const opt = () => $$('rate-input button').map(b => b.textContent), pick = async i => { $$('rate-input button')[i]?.click(); await wait(40) }, line = () => text('main p'); await wait(20); await pick(1); return opt()[1] === '● كويس' && opt().filter(t => t.startsWith('●')).length === 1 && line() === 'اخترت: كويس'` },
+                  { say: R`تغيير الرأي، وبعده «امسح»`, run: R`const opt = () => $$('rate-input button').map(b => b.textContent), pick = async i => { $$('rate-input button')[i]?.click(); await wait(40) }, line = () => text('main p'); await wait(20); await pick(1); await pick(2); const a = line() === 'اخترت: ممتاز' && opt()[1] === '○ كويس'; await click('#clear'); await wait(30); return a && opt().every(t => t.startsWith('○')) && opt().length === 3 && line() === 'لسه مقيّمتش'` },
+                  { say: R`وصلوا array ورقم، مش نص`, run: R`const opt = () => $$('rate-input button').map(b => b.textContent), pick = async i => { $$('rate-input button')[i]?.click(); await wait(40) }, line = () => text('main p'); await wait(20); await pick(0); const el = $('rate-input'); return Array.isArray(el.labels) && el.value === 1 && el.getAttribute('labels') === null` }
+                ],
+                bad: [
+                  { why: "اسم الحدث بشكل React", code: R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={labels} value={rate} onRateChange={e => setRate(e.detail)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)` },
+                  { why: "الـ array اتبعتت نص", code: R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={labels.join(',')} value={rate} onrate-change={e => setRate(e.detail)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)` },
+                  { why: "الرقم اتبعت نص: مفيش اختيار بيتنوّر", code: R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={labels} value={String(rate)} onrate-change={e => setRate(e.detail)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)` },
+                  { why: "بيقرا [[e.target.value]]: ده القديم، مش اللي اتداس", code: R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={labels} value={rate} onrate-change={e => setRate(e.target.value)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)` },
+                  { why: "بيسمع ومبيرجّعش القيمة للعنصر", code: R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={labels} onrate-change={e => setRate(e.detail)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  const elRef = useRef(null)
+
+  useEffect(() => {
+    const el = elRef.current
+    const listen = e => setRate(e.detail)
+    el.addEventListener('rate-change', listen)
+    return () => el.removeEventListener('rate-change', listen)
+  }, [])
+
+  return (
+    <main>
+      <rate-input labels={labels} value={rate} ref={elRef} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)`,
+                  R`import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  function handleRate({ detail }) {
+    setRate(detail)
+  }
+
+  return (
+    <main>
+      <rate-input labels={labels} value={rate} onrate-change={handleRate} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useState } from 'react'
+import './rate-input'
+
+const labels = ['وحش', 'كويس', 'ممتاز']
+
+export default function App() {
+  const [rate, setRate] = useState(0)
+
+  return (
+    <main>
+      <rate-input labels={labels} value={rate} onrate-change={e => setRate(e.detail)} />
+      <p>{rate === 0 ? 'لسه مقيّمتش' : 'اخترت: ' + labels[rate - 1]}</p>
+      <button id="clear" onClick={() => setRate(0)}>امسح</button>
+    </main>
+  )
+}
+//// rate-input.js helper
+class RateInput extends HTMLElement {
+  #value = 0
+  #labels = []
+
+  get value() {
+    return this.#value
+  }
+  set value(value) {
+    this.#value = value
+    this.draw()
+  }
+
+  get labels() {
+    return this.#labels
+  }
+  set labels(labels) {
+    this.#labels = labels
+    this.draw()
+  }
+
+  draw() {
+    if (!Array.isArray(this.#labels)) {
+      this.textContent = 'labels لازم array، وصل ' + typeof this.#labels
+      return
+    }
+    this.replaceChildren(...this.#labels.map((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = (this.#value === i + 1 ? '● ' : '○ ') + label
+      button.onclick = () => this.dispatchEvent(new CustomEvent('rate-change', { detail: i + 1 }))
+      return button
+    }))
+  }
+}
+
+if (!customElements.get('rate-input')) customElements.define('rate-input', RateInput)
+~~~
+
+- [[labels]] و [[value]] موجودين في الـ class بـ [[set]]، فـ React بتحطهم properties زي ما هما.
+- [[on]] + [[rate-change]] بالحرف، بالشَرطة.
+- الـ [[addEventListener]] في effect شغالة برضه. دي الطريقة اللي هتلاقيها في كود قبل React 19.
+- **الغلطة الشائعة:** [[JSON.stringify]] «عشان أبعت array». كانت لازمة زمان مع الـ attributes، ودلوقتي بتبوّظ.` },
+            { lvl: "تحدي", t: R`**«احجز» جوه الـ popup.** الخريطة مكتبة، وكل دبوس بيفتح popup. الـ «احجز» اللي جواه مكتوب بـ [[innerHTML]]، فمبيعملش حاجة. خلّي React يرسم اللي جوه الـ popup. (من قسم ٢)`,
+              done: R`المعادي ← «احجز» ← بقت «اتحجز»، وفوق «حجزت في 1 فرع». دبوس الدقي: «احجز» من جديد. رجعت للمعادي: لسه «اتحجز». و × بتقفل من غير أخطاء.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useEffect, useRef, useState } from 'react'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked] = useState([])
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => {
+        node.innerHTML = '<b>فرع ' + place + '</b> <button class="book">احجز</button>'
+      },
+      onClose: () => {},
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}`,
+                checks: [
+                  { say: R`دبوس بيفتح popup فيه اسم الفرع وزرار`, run: R`const pin = async i => { $$('.pin')[i].click(); await wait(40) }, pop = () => $('.popup')?.textContent ?? '', book = async () => { $('.popup .book')?.click(); await wait(40) }, total = () => text('[role=status]'); await wait(20); await pin(0); return pop().includes('فرع المعادي') && !!$('.popup .book')` },
+                  { say: R`«احجز» جوه بتغيّر العدد برّه، والزرار بيقفل`, run: R`const pin = async i => { $$('.pin')[i].click(); await wait(40) }, pop = () => $('.popup')?.textContent ?? '', book = async () => { $('.popup .book')?.click(); await wait(40) }, total = () => text('[role=status]'); await wait(20); await pin(0); await book(); return total().includes('1') && $('.popup .book').disabled && pop().includes('اتحجز')` },
+                  { say: R`دبوس تاني: محتواه هو، والأول لسه محجوز لما ترجعله`, run: R`const pin = async i => { $$('.pin')[i].click(); await wait(40) }, pop = () => $('.popup')?.textContent ?? '', book = async () => { $('.popup .book')?.click(); await wait(40) }, total = () => text('[role=status]'); await wait(20); await pin(0); await book(); await pin(1); const a = pop().includes('الدقي') && !pop().includes('المعادي') && !$('.popup .book').disabled; await pin(0); return a && pop().includes('اتحجز') && $$('.popup').length === 1` },
+                  { say: R`× بتقفل، وتقدر تفتح تاني، ومن غير أخطاء`, run: R`const pin = async i => { $$('.pin')[i].click(); await wait(40) }, pop = () => $('.popup')?.textContent ?? '', book = async () => { $('.popup .book')?.click(); await wait(40) }, total = () => text('[role=status]'); await wait(20); await pin(2); await click('.x'); const a = !$('.popup') && !$('.book'); await pin(2); await book(); return a && pop().includes('طنطا') && total().includes('1') && errors().length === 0` },
+                  { say: R`الدبابيس تلاتة بعد كل ده`, run: R`const pin = async i => { $$('.pin')[i].click(); await wait(40) }, pop = () => $('.popup')?.textContent ?? '', book = async () => { $('.popup .book')?.click(); await wait(40) }, total = () => text('[role=status]'); await wait(20); await pin(0); await book(); await pin(1); await book(); return $$('.pin').length === 3 && total().includes('2')` }
+                ],
+                bad: [
+                  { why: "الـ popup في ref: مفيش render يرسم فيه", code: R`import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const popupRef = useRef(null)
+  const popup = popupRef.current
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => (popupRef.current = { place, node }),
+      onClose: () => (popupRef.current = null),
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <>
+          <b>فرع {popup.place}</b>{' '}
+          <button className="book" disabled={booked.includes(popup.place)} onClick={() => setBooked([...booked, popup.place])}>
+            {booked.includes(popup.place) ? 'اتحجز' : 'احجز'}
+          </button>
+        </>,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}` },
+                  { why: "الـ [[booked]] في الـ dependencies: الخريطة بتتبني، والـ popup بيختفي بعد الحجز", code: R`import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const [popup, setPopup] = useState(null)
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => setPopup({ place, node }),
+      onClose: () => setPopup(null),
+    })
+    return () => map.destroy()
+  }, [booked])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <>
+          <b>فرع {popup.place}</b>{' '}
+          <button className="book" disabled={booked.includes(popup.place)} onClick={() => setBooked([...booked, popup.place])}>
+            {booked.includes(popup.place) ? 'اتحجز' : 'احجز'}
+          </button>
+        </>,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}` },
+                  { why: "المكان كله بدل جسم الـ popup: زرار × راح", code: R`import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const [popup, setPopup] = useState(null)
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => { node.parentNode.replaceChildren(node); setPopup({ place, node }) },
+      onClose: () => setPopup(null),
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <>
+          <b>فرع {popup.place}</b>{' '}
+          <button className="book" disabled={booked.includes(popup.place)} onClick={() => setBooked([...booked, popup.place])}>
+            {booked.includes(popup.place) ? 'اتحجز' : 'احجز'}
+          </button>
+        </>,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}` },
+                  { why: "الحجز بيمسح اللي قبله", code: R`import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const [popup, setPopup] = useState(null)
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => setPopup({ place, node }),
+      onClose: () => setPopup(null),
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <>
+          <b>فرع {popup.place}</b>{' '}
+          <button className="book" disabled={booked.includes(popup.place)} onClick={() => setBooked([popup.place])}>
+            {booked.includes(popup.place) ? 'اتحجز' : 'احجز'}
+          </button>
+        </>,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const [place, setPlace] = useState(null)
+  const [node, setNode] = useState(null)
+  const popup = node && { place, node }
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (p, n) => {
+        setPlace(p)
+        setNode(n)
+      },
+      onClose: () => setNode(null),
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <>
+          <b>فرع {popup.place}</b>{' '}
+          <button className="book" disabled={booked.includes(popup.place)} onClick={() => setBooked([...booked, popup.place])}>
+            {booked.includes(popup.place) ? 'اتحجز' : 'احجز'}
+          </button>
+        </>,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}`,
+                  R`import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+function Branch({ place, booked, onBook }) {
+  return (
+    <div>
+      <b>فرع {place}</b>{' '}
+      <button className="book" disabled={booked} onClick={onBook}>{booked ? 'اتحجز' : 'احجز'}</button>
+    </div>
+  )
+}
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const [popup, setPopup] = useState(null)
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => setPopup({ place, node }),
+      onClose: () => setPopup(null),
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <Branch place={popup.place} booked={booked.includes(popup.place)} onBook={() => setBooked([...booked, popup.place])} />,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createMap } from './branch-map'
+
+const places = ['المعادي', 'الدقي', 'طنطا']
+
+export default function App() {
+  const [booked, setBooked] = useState([])
+  const [popup, setPopup] = useState(null)
+  const mapRef = useRef(null)
+
+  useEffect(() => {
+    const map = createMap(mapRef.current, {
+      places,
+      onOpen: (place, node) => setPopup({ place, node }),
+      onClose: () => setPopup(null),
+    })
+    return () => map.destroy()
+  }, [])
+
+  return (
+    <main>
+      <p role="status">حجزت في {booked.length} فرع</p>
+      <div ref={mapRef} />
+      {popup && createPortal(
+        <>
+          <b>فرع {popup.place}</b>{' '}
+          <button className="book" disabled={booked.includes(popup.place)} onClick={() => setBooked([...booked, popup.place])}>
+            {booked.includes(popup.place) ? 'اتحجز' : 'احجز'}
+          </button>
+        </>,
+        popup.node,
+      )}
+    </main>
+  )
+}
+//// branch-map.js helper
+export function createMap(node, { places, onOpen, onClose }) {
+  let popup = null
+
+  function open(place) {
+    popup?.remove()
+    popup = document.createElement('div')
+    popup.className = 'popup'
+    const close = document.createElement('button')
+    close.className = 'x'
+    close.textContent = '×'
+    close.onclick = () => {
+      popup.remove()
+      popup = null
+      onClose()
+    }
+    const body = document.createElement('div')
+    popup.append(close, body)
+    node.append(popup)
+    onOpen(place, body)
+  }
+
+  for (const place of places) {
+    const pin = document.createElement('button')
+    pin.className = 'pin'
+    pin.textContent = '📍 ' + place
+    pin.onclick = () => open(place)
+    node.append(pin)
+  }
+  return { destroy: () => node.replaceChildren() }
+}
+~~~
+
+- الـ popup بيتعمل ويتهد من المكتبة، و React بيرسم جوه الجسم اللي استلمه بس.
+- الـ state فوق، في [[App]]: عشان كده «اتحجز» بتفضل لما تقفل الـ popup وتفتحه.
+- [[onOpen]] و [[onClose]] بينادوا setters بس، ومبيقروش state، فالـ dependencies فاضية من غير كدب.
+- **الغلطة الشائعة:** تحط [[node]] في ref. اتحفظ، بس مفيش render جديد، فالـ popup بيفضل فاضي لحد ما حاجة تانية تتغيّر.` }
+          ],
+          sol: R`الساعة بتفضل شغالة مع العدّاد: الـ [[<p>]] عند React فاضي، فمفيش حاجة تتغيّر جواه. ولما حطيت [[{n}]] بقى للعنصر صاحبين: كل دوسة بتكتب الرقم مكان الوقت، وبعد ثانية المكتبة بتكتب الوقت مكان الرقم. مفيش error، بس الاتنين بيمسحوا بعض.`,
+          ref: [
+            { t: "react.dev: Add React to an Existing Project", url: "https://react.dev/learn/add-react-to-an-existing-project" },
+            { t: "react.dev: createPortal, non-React DOM nodes", url: "https://react.dev/reference/react-dom/createPortal#rendering-react-components-into-non-react-dom-nodes" },
+            { t: "react.dev: Custom HTML elements", url: "https://react.dev/reference/react-dom/components#custom-html-elements" },
+            { t: "Vite: Public base path", url: "https://vite.dev/guide/build#public-base-path" },
+            { t: "MDN: is attribute", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/is" }
+          ]
         }
       ]
     }
