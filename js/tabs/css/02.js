@@ -485,56 +485,225 @@ offers.html     valid        فاضي       360
 ~~~
 
 [[301]] معناها «العنوان ده اتنقل، روح للعنوان التاني»: ده تحويل [[/about.html]] لـ [[/about]].` },
-        { lvl: 'كبير', dir: "yasmin-nursery", t: R`من الصفر لوحدك: موقع مشتل الياسمين`, what: R`عميل جديد، وفولدر جديد، ومن غير خطوات: اعمل الطريق كله لوحدك. «مشتل الياسمين» (اسم متخيل) عايز موقع من أربع صفحات بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]]). **[[index.html]]:** لوجو من [[images/logo.svg]]، و [[<h1>]]، وفقرة تعريف، و [[<h2>]] «مواعيد العمل» وتحته قايمة، و [[<h2>]] «بنوصّل لحد البيت» وتحته فقرة، ولينك لصفحة النباتات. **[[plants.html]]:** تلات نباتات، كل واحدة [[<article>]] فيه [[<h2>]] وفقرة عناية وفقرة سعر، ولينك للطلب. **[[contact.html]]:** فورم بيروح [[thanks.html]] بـ [[get]]: الاسم، والموبايل، والنبتة، و checkbox «عايز توصيل للبيت». **[[thanks.html]]:** رسالة شكر ولينك. هتعيد استخدام اللي بنيته: الهيكل المشترك من المشروع التالت، والفورم وصفحة الشكر من التاني، والـ [[<article>]] من الرابع، وطريقة اللوجو من درس «فولدر لكل مشروع». والدروس: الخمسة كلهم. شغّل ساعة الموبايل قبل ما تبدأ.`, done: R`الشجرة: أربع ملفات HTML وفولدر [[images]] فيه [[logo.svg]]، وكله جوه [[projects/yasmin-nursery]] مش جوه [[rokn-books]]. والـ validator بيقول valid أربع مرات من أمر واحد. و Console فاضي في الأربعة (يعني اللوجو اتحمّل). وعلى 360 مفيش scroll أفقي. والفورم بيوصل [[thanks.html]] والعنوان فيه [[delivery=yes]] لما تعلّم على الـ checkbox. وسجّلت الوقت.`, ext: R`زوّد صفحة خامسة (نصايح العناية) وشوف هتعدّل كام ملف. ارسم لوجو بتاعك بدل الجاهز. اعمل [[git init]] في الفولدر وامشي مع أول تلات دروس في كورس Git. وأعد المشروع بعد أسبوع من غير ما تبص على الحل، وقارن الوقت.`, sol: R`**شجرة الملفات:**
+        { lvl: 'كبير', dir: "yasmin-nursery", site: 1, pic: "yasmin-nursery", t: R`موقع مشتل الياسمين: ٤ صفحات كاملة`, what: R`«مشتل الياسمين» (اسم متخيل) عايز موقع من أربع صفحات. المصمم خلّص شغله وسلّمك حاجتين: التصميم ([[css/site.css]]) والرسومات ([[images]]). انت مطوّر الـ HTML: الصفحات عليك.
+• الهيكل واحد في الأربعة: [[header]] فيه لينك بلوجو واسم المشتل، وبعده [[nav]] بتلات لينكات. وبعده [[main]]، وبعده [[footer]]. لينك الصفحة المفتوحة عليه [[aria-current="page"]].
+• كل صفحة بتربط التصميم من الـ [[head]]: [[<link rel="stylesheet" href="css/site.css">]].
+• [[index.html]]: تلات [[section]]. الأولى فيها [[div]] (عنوان [[h1]]، وفقرة، ولينك «شوف النباتات» لوحده في فقرة) وبعده صورة [[shop.svg]]. التانية «مواعيد العمل» وتحتها قايمة. والتالتة «بنوصّل لحد البيت».
+• [[plants.html]]: [[section]] فيها العنوان وفقرة، وتحتهم تلات [[article]]، كل واحد فيه صورة و [[h2]] وفقرة عناية وفقرة سعر.
+• [[contact.html]]: فورم بيروح [[thanks.html]] بـ [[get]]: الاسم، والموبايل، والنبتة، و checkbox للتوصيل.
+• [[thanks.html]]: رسالة شكر ولينك يرجّعه للنباتات.
+التصميم مش بيمسك classes، بيمسك الـ tags نفسها: لو كتبت الـ HTML صح الصفحة هتتلبس لوحدها، ولو حطيت [[div]] مكان [[article]] هتشوف الفرق بعينك.`, tree: R`yasmin-nursery/ | فولدر المشروع: كل حاجة تخصّ الموقع جواه | تنقله أو ترفعه أو تبعته لحد، ويفضل شغال زي ما هو
+  index.html | الصفحة الرئيسية | الاسم مش اختيارك: السيرفر بيفتح الملف ده لما حد يكتب عنوان الموقع من غير اسم صفحة
+  plants.html | صفحة النباتات | كل صفحة ليها عنوان لوحدها تتبعت وتتحفظ، فكل صفحة ملف
+  contact.html | فورم الطلب
+  thanks.html | بتظهر بعد إرسال الفورم
+  css/ | ملفات الشكل، وفيه هنا ملف واحد | الشكل في مكان واحد والأربع صفحات بتشاور عليه. تغيّر لون مرة، فيتغيّر في الأربعة
+    site.css | التصميم: جاهز من المصمم
+  images/ | كل الصور | الصفحات تفضل باينة قدامك أول ما تفتح الفولدر، والصور مهما كترت في مكان واحد
+    logo.svg | اللوجو، في هيدر كل صفحة
+    shop.svg | رسمة المحل في الرئيسية
+    basil.svg | ريحان | الاسم بيقول اللي جوه الصورة، مش [[img1.svg]]: بعد شهر هتعرفها من غير ما تفتحها
+    cactus.svg | صبّار
+    pothos.svg | بوتس`, done: R`الأربع صفحات شبه الشكل النهائي على الكمبيوتر وعلى عرض 390، ومن غير ما تلمس [[css/site.css]]. والـ validator بيقول valid أربع مرات. و Console فاضي في الأربعة (يعني التصميم والصور كلهم اتحمّلوا). وبتعرف توصل لكل لينك وكل حقل بـ Tab بس. والفورم بيوصل [[thanks.html]] والعنوان فيه [[delivery=yes]] لما تعلّم على الـ checkbox.`, ext: R`غيّر الألوان الستة اللي في أول [[css/site.css]] وشوف الموقع كله بيتغيّر من سطر واحد. زوّد نبتة رابعة: كام ملف اتلمس؟ وزوّد صفحة «نصايح العناية» ولينكها: كام ملف اتلمس المرة دي؟ وليه الفرق؟`, ready: R`الزرار بينزّل فولدر [[yasmin-nursery]] وفيه [[css]] و [[images]] بملفاتهم. فكّه جوه [[projects]]، وافتحه في VS Code، واعمل جواه الأربع ملفات الـ HTML بإيدك. ودي الملفات نفسها لو عايز تقراها:
 
-~~~text
-yasmin-nursery/
-├── index.html       الرئيسية: لوجو، وتعريف، ومواعيد، وتوصيل
-├── plants.html      تلات نباتات، كل واحدة article
-├── contact.html     فورم الطلب
-├── thanks.html      بعد الإرسال
-└── images/
-    └── logo.svg     اللوجو
+~~~css css/site.css
+/* تصميم مشتل الياسمين. كل قاعدة هنا بتمسك tag، مش class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --leaf: #1f4d3a; --cream: #fbf7ee; --clay: #b8472f; --ink: #22302a; --soft: #5b6a62; --line: #e4dcc8 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.8 "Cairo", "Segoe UI", Tahoma, sans-serif }
+a { color: var(--clay) }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px }
+img { max-width: 100%; height: auto }
+
+/* الهيدر: اللوجو في ناحية، واللينكات في الناحية التانية */
+body > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 14px max(20px, calc(50% - 540px)); background: #fff; border-bottom: 1px solid var(--line) }
+body > header > a { display: flex; align-items: center; gap: 12px; color: var(--leaf); font-size: 21px; font-weight: 700; text-decoration: none }
+nav { display: flex; flex-wrap: wrap; gap: 4px 22px }
+nav a { padding: 6px 0; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent }
+nav a:hover { color: var(--clay) }
+nav a[aria-current="page"] { color: var(--leaf); font-weight: 700; border-bottom-color: var(--clay) }
+
+/* المحتوى */
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 56px max(20px, calc(50% - 540px)) 72px }
+main > * { grid-column: 1 / -1; margin: 0 }
+h1 { margin: 0 0 14px; color: var(--leaf); font-size: clamp(32px, 5vw, 52px); line-height: 1.25 }
+h2 { margin: 0 0 12px; color: var(--leaf); font-size: 26px; line-height: 1.4 }
+main p { max-width: 58ch; margin: 0 0 14px }
+
+/* أول section فيه صورة = الواجهة */
+main > section:first-child:has(img) { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 48px }
+main > section:first-child img { display: block; width: 100%; border-radius: 14px }
+main > section:first-child p { color: var(--soft); font-size: 20px }
+
+/* لينك لوحده في فقرة = زرار */
+main p > a:only-child, button { display: inline-block; padding: 11px 26px; border: 0; border-radius: 8px; background: var(--clay); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer }
+main p > a:only-child:hover, button:hover { background: #97371f }
+
+/* section عادية (عنوان وكلام أو قايمة) بتاخد نص العرض، فاتنين ورا بعض بيقفوا جنب بعض */
+main > section:not(:first-child):not(:has(article)) { grid-column: auto; padding-top: 20px; border-top: 3px solid var(--leaf) }
+
+/* القوايم: سطور بخط بينها */
+main ul { margin: 0; padding: 0; list-style: none }
+main li { padding: 12px 0; border-bottom: 1px solid var(--line) }
+
+/* section فيه articles = رف نباتات */
+main > section:has(> article) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 26px }
+main > section:has(> article) > :not(article) { grid-column: 1 / -1; margin: 0 }
+article { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 14px }
+article img { display: block; width: 100% }
+article h2 { margin: 18px 20px 4px; font-size: 22px }
+article p { margin: 0 20px 8px; color: var(--soft) }
+article p:last-child { margin-bottom: 20px; color: var(--clay); font-size: 19px; font-weight: 700 }
+
+/* الفورم */
+form { display: grid; gap: 18px; max-width: 560px; padding: 30px; background: #fff; border: 1px solid var(--line); border-radius: 14px }
+form p { margin: 0 }
+label { display: block; margin-bottom: 4px; font-weight: 700 }
+input:not([type="checkbox"]), select { width: 100%; padding: 11px 14px; border: 1px solid #a9b3ab; border-radius: 8px; background: #fff; color: inherit; font: inherit }
+input[type="checkbox"] { width: 20px; height: 20px; margin-inline-end: 8px; vertical-align: -4px; accent-color: var(--leaf) }
+label:has(input[type="checkbox"]) { margin: 0; font-weight: 400 }
+
+/* الفوتر */
+body > footer { padding: 34px max(20px, calc(50% - 540px)); background: var(--leaf); color: #e9efe6 }
+body > footer p { margin: 0 }
+body > footer a { color: #f3cf7d }
+
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; gap: 40px; padding-block: 32px 48px }
+  main > section:first-child:has(img) { grid-template-columns: 1fr; gap: 24px }
+  form { padding: 20px }
+}
 ~~~
 
-**ترتيب البناء:**
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <circle cx="24" cy="24" r="24" fill="#1f4d3a"/>
+  <g fill="#fbf7ee">
+    <ellipse cx="24" cy="14" rx="4.5" ry="8"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(72 24 24)"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(144 24 24)"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(216 24 24)"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(288 24 24)"/>
+  </g>
+  <circle cx="24" cy="24" r="3.6" fill="#e9b44c"/>
+</svg>
+~~~
 
-1. الفولدر والملفات كلها مرة واحدة من الترمنال، و [[code .]].
-2. [[index.html]] الأول، كامل بالهيكل (header و main و footer)، وافتحه وافحصه.
-3. انسخ منه الهيكل للتلات صفحات، وغيّر الـ [[<title>]] والـ [[<main>]] في كل واحدة.
-4. الفحص على الأربعة بأمر واحد، وبعدين المتصفح: كل لينك، والفورم، وعرض 360، و Console.
+~~~svg images/shop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" width="640" height="520">
+  <rect width="640" height="520" fill="#2c6249"/>
+  <circle cx="500" cy="110" r="58" fill="#f0c25e"/>
+  <path d="M0 300C90 240 170 262 250 226S430 170 640 236V520H0z" fill="#3b7a59"/>
+  <path d="M0 372C120 330 260 352 380 322S560 300 640 318V520H0z" fill="#d9c39c"/>
+  <path d="M150 212h300v190H150z" fill="#fbf7ee"/>
+  <path d="M128 212l34-62h276l34 62z" fill="#c8553d"/>
+  <g fill="#fbf7ee"><path d="M190 150h38l-14 62h-42zM266 150h34v62h-42zM338 150h36l8 62h-44zM410 150h28l34 62h-48z" opacity=".9"/></g>
+  <path d="M128 212h344v14H128z" fill="#a4432e"/>
+  <rect x="180" y="252" width="110" height="78" rx="4" fill="#bfe0dc"/><path d="M235 252v78M180 291h110" stroke="#fbf7ee" stroke-width="6"/>
+  <path d="M336 402V262a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v140z" fill="#1f4d3a"/><circle cx="400" cy="332" r="5" fill="#f0c25e"/>
+  <rect x="170" y="330" width="130" height="12" fill="#a77c52"/>
+  <g><path d="M184 330v-20h24v20zM224 330v-16h20v16zM260 330v-22h26v22z" fill="#c8623f"/>
+  <g fill="#4f9a55"><circle cx="190" cy="302" r="11"/><circle cx="203" cy="298" r="12"/><circle cx="234" cy="304" r="12"/><circle cx="266" cy="298" r="12"/><circle cx="280" cy="300" r="12"/></g></g>
+  <g><path d="M60 402h76l-10 60H70z" fill="#c8623f"/><path d="M98 402c-50-20-62-70-44-106 34 12 50 54 44 106zM98 402c50-20 66-78 46-124-36 16-54 66-46 124zM98 402c-14-50-6-104 8-132 20 34 18 88-8 132z" fill="#4f9a55"/><path d="M98 402c-14-50-6-104 8-132 20 34 18 88-8 132z" fill="#86c36f"/></g>
+  <g><path d="M486 412h92l-12 66h-68z" fill="#3b5f8a"/><rect x="478" y="402" width="108" height="16" rx="4" fill="#5179a8"/><g fill="none" stroke="#2f7a5b" stroke-width="26" stroke-linecap="round"><path d="M504 350v-22M504 350q0 16 28 16"/></g><rect x="512" y="286" width="42" height="118" rx="21" fill="#3a8f6b"/><g fill="#e2566b"><circle cx="526" cy="284" r="8"/><circle cx="541" cy="284" r="8"/><circle cx="533" cy="276" r="8"/></g></g>
+</svg>
+~~~
 
-**١. الفولدر والملفات:**
+~~~svg images/basil.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#dfe9d8"/>
+  <rect y="232" width="400" height="68" fill="#cbb79a"/>
+  <g stroke="#3d7a45" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M200 190V92M200 170C180 150 160 140 146 118M200 170C220 150 240 140 254 118M200 130C188 116 176 108 170 88M200 130C212 116 224 108 230 88"/>
+  </g>
+  <g fill="#4f9a55">
+    <ellipse cx="200" cy="76" rx="20" ry="28"/>
+    <ellipse cx="138" cy="106" rx="18" ry="27" transform="rotate(-42 138 106)"/>
+    <ellipse cx="262" cy="106" rx="18" ry="27" transform="rotate(42 262 106)"/>
+    <ellipse cx="176" cy="150" rx="15" ry="24" transform="rotate(-62 176 150)"/>
+    <ellipse cx="224" cy="150" rx="15" ry="24" transform="rotate(62 224 150)"/>
+  </g>
+  <g fill="#6fb56c">
+    <ellipse cx="164" cy="74" rx="16" ry="24" transform="rotate(-28 164 74)"/>
+    <ellipse cx="236" cy="74" rx="16" ry="24" transform="rotate(28 236 74)"/>
+    <ellipse cx="150" cy="140" rx="14" ry="22" transform="rotate(-78 150 140)"/>
+    <ellipse cx="250" cy="140" rx="14" ry="22" transform="rotate(78 250 140)"/>
+    <ellipse cx="200" cy="116" rx="14" ry="22"/>
+  </g>
+  <path d="M146 186h108l-13 66a10 10 0 0 1-10 8h-62a10 10 0 0 1-10-8z" fill="#c8623f"/>
+  <rect x="138" y="178" width="124" height="22" rx="5" fill="#dc7a54"/>
+</svg>
+~~~
+
+~~~svg images/cactus.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#f3e3cd"/>
+  <rect y="232" width="400" height="68" fill="#cbb79a"/>
+  <g fill="none" stroke="#2f7a5b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M166 142v-28M166 142q0 16 34 16M236 118V92M236 118q0 16-36 16"/>
+  </g>
+  <rect x="174" y="48" width="52" height="150" rx="26" fill="#3a8f6b"/>
+  <g stroke="#bfe0c9" stroke-width="3" stroke-linecap="round">
+    <path d="M188 78v8M200 66v8M212 84v8M188 112v8M200 100v8M212 122v8M188 148v8M200 138v8M212 160v8M166 118v6M236 98v6"/>
+  </g>
+  <g fill="#e2566b"><circle cx="190" cy="46" r="9"/><circle cx="210" cy="46" r="9"/><circle cx="200" cy="36" r="9"/></g>
+  <circle cx="200" cy="44" r="5" fill="#f6cf5d"/>
+  <path d="M146 186h108l-13 66a10 10 0 0 1-10 8h-62a10 10 0 0 1-10-8z" fill="#3b5f8a"/>
+  <rect x="138" y="178" width="124" height="22" rx="5" fill="#5179a8"/>
+  <path d="M152 214h96" stroke="#f3e3cd" stroke-width="5" stroke-dasharray="10 8"/>
+</svg>
+~~~
+
+~~~svg images/pothos.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#d9e4ea"/>
+  <rect x="60" y="150" width="280" height="14" rx="3" fill="#a77c52"/>
+  <path d="M88 164v24M312 164v24" stroke="#8a6340" stroke-width="8"/>
+  <path d="M158 84h84l-9 58a9 9 0 0 1-9 8h-48a9 9 0 0 1-9-8z" fill="#fbf7ee"/>
+  <rect x="150" y="76" width="100" height="18" rx="5" fill="#ffffff"/>
+  <g fill="none" stroke="#3d7a45" stroke-width="5" stroke-linecap="round">
+    <path d="M168 78C120 70 104 120 112 172S96 240 104 268M232 78C284 66 300 124 288 180S302 236 292 254M200 76C196 60 200 46 212 36"/>
+  </g>
+  <g fill="#4f9a55">
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(212 44)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(180 76) rotate(-20)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(226 78) rotate(60)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(116 112) rotate(200) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(112 170) rotate(-60) scale(1.15)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(104 262) rotate(190) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(290 160) rotate(70) scale(1.15)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(292 250) rotate(170) scale(1.1)"/>
+  </g>
+  <g fill="#86c36f">
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(204 58) rotate(70)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(130 82) rotate(-70)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(112 150) rotate(90) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(104 222) rotate(-80) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(284 104) rotate(110) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(292 206) rotate(-70) scale(1.1)"/>
+  </g>
+</svg>
+~~~`, sol: R`## ترتيب الشغل
+
+1. **الفولدر الأول.** فك الملفات الجاهزة، وبعدين اعمل الصفحات:
 
 ~~~powershell
-cd ~\projects
-mkdir yasmin-nursery
-cd yasmin-nursery
-mkdir images
-ni index.html, plants.html, contact.html, thanks.html, images\logo.svg
+cd ~\projects\yasmin-nursery
+ni index.html, plants.html, contact.html, thanks.html
 code .
 ~~~
 
 ~~~bash
-mkdir -p ~/projects/yasmin-nursery/images && cd ~/projects/yasmin-nursery
-touch index.html plants.html contact.html thanks.html images/logo.svg
+cd ~/projects/yasmin-nursery
+touch index.html plants.html contact.html thanks.html
 code .
 ~~~
 
-أول سطر [[cd ~\projects]]: لو كنت لسه واقف في [[rokn-books]]، المشروع الجديد كان هيتعمل جواه.
+2. **صفحة واحدة لحد الآخر.** [[index.html]] بالهيكل كله، وافتحها في Chrome. أول ما الهيدر الأبيض والفوتر الأخضر يظهروا تعرف إن سطر الـ [[link]] صح.
+3. **انسخ الهيكل** للتلات صفحات، وغيّر في كل واحدة تلات حاجات: الـ [[title]]، ومكان [[aria-current]]، واللي جوه [[main]].
+4. **الفحص:** الـ validator على الأربعة، وبعده المتصفح: كل لينك، والفورم، وعرض 390، و Console.
 
-**٢. اللوجو** ([[images/logo.svg]]، انسخه زي ما هو: دايرة فاتحة وجواها نبتة بورقتين):
-
-~~~xml
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <rect width="120" height="120" rx="60" fill="#e8f3e8"/>
-  <path d="M60 100 V56" stroke="#2f6b3a" stroke-width="5" stroke-linecap="round"/>
-  <path d="M60 60 C38 58 28 44 28 26 C48 26 60 38 60 60 Z" fill="#3f8f4f"/>
-  <path d="M60 72 C82 70 92 56 92 38 C72 38 60 50 60 72 Z" fill="#5fae6a"/>
-</svg>
-~~~
-
-**٣. الصفحات:**
+## الصفحة الرئيسية
 
 ~~~html index.html
 <!DOCTYPE html>
@@ -543,27 +712,37 @@ code .
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
         <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
+            <a href="index.html" aria-current="page">الرئيسية</a>
             <a href="plants.html">النباتات</a>
             <a href="contact.html">اطلب نبتة</a>
         </nav>
     </header>
     <main>
-        <img src="images/logo.svg" alt="لوجو مشتل الياسمين: نبتة بورقتين" width="120" height="120">
-        <h1>مشتل الياسمين</h1>
-        <p>نباتات للبيت والبلكونة، وتربة وأصص، ونصيحة ببلاش لكل نبتة تشتريها.</p>
-        <h2>مواعيد العمل</h2>
-        <ul>
-            <li>كل يوم: من ٩ الصبح لـ ٧ المغرب</li>
-            <li>الاتنين: إجازة</li>
-        </ul>
-        <h2>بنوصّل لحد البيت</h2>
-        <p>التوصيل جوه الحي بـ ٢٠ جنيه، وببلاش للطلبات فوق ٣٠٠ جنيه.</p>
-        <p><a href="plants.html">شوف النباتات المتاحة</a></p>
+        <section>
+            <div>
+                <h1>بيتك محتاج حاجة خضرا</h1>
+                <p>نباتات للبيت والبلكونة، وتربة وأصص، ونصيحة ببلاش مع كل نبتة تشتريها.</p>
+                <p><a href="plants.html">شوف النباتات</a></p>
+            </div>
+            <img src="images/shop.svg" alt="واجهة المشتل: محل صغير بتندة حمرا وقدامه أصص نباتات" width="640" height="520">
+        </section>
+        <section>
+            <h2>مواعيد العمل</h2>
+            <ul>
+                <li>كل يوم: من ٩ الصبح لـ ٧ المغرب</li>
+                <li>الاتنين: إجازة</li>
+            </ul>
+        </section>
+        <section>
+            <h2>بنوصّل لحد البيت</h2>
+            <p>التوصيل جوه الحي بـ ٢٠ جنيه، وببلاش للطلبات فوق ٣٠٠ جنيه.</p>
+        </section>
     </main>
     <footer>
         <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
@@ -572,77 +751,56 @@ code .
 </html>
 ~~~
 
-~~~view 530 550 شكل index.html
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مشتل الياسمين</title>
-</head>
-<body>
-    <header>
-        <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
-            <a href="plants.html">النباتات</a>
-            <a href="contact.html">اطلب نبتة</a>
-        </nav>
-    </header>
-    <main>
-        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2260%22%20fill%3D%22%23e8f3e8%22%2F%3E%3Cpath%20d%3D%22M60%20100%20V56%22%20stroke%3D%22%232f6b3a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M60%2060%20C38%2058%2028%2044%2028%2026%20C48%2026%2060%2038%2060%2060%20Z%22%20fill%3D%22%233f8f4f%22%2F%3E%3Cpath%20d%3D%22M60%2072%20C82%2070%2092%2056%2092%2038%20C72%2038%2060%2050%2060%2072%20Z%22%20fill%3D%22%235fae6a%22%2F%3E%3C%2Fsvg%3E" alt="لوجو مشتل الياسمين: نبتة بورقتين" width="120" height="120">
-        <h1>مشتل الياسمين</h1>
-        <p>نباتات للبيت والبلكونة، وتربة وأصص، ونصيحة ببلاش لكل نبتة تشتريها.</p>
-        <h2>مواعيد العمل</h2>
-        <ul>
-            <li>كل يوم: من ٩ الصبح لـ ٧ المغرب</li>
-            <li>الاتنين: إجازة</li>
-        </ul>
-        <h2>بنوصّل لحد البيت</h2>
-        <p>التوصيل جوه الحي بـ ٢٠ جنيه، وببلاش للطلبات فوق ٣٠٠ جنيه.</p>
-        <p><a href="plants.html">شوف النباتات المتاحة</a></p>
-    </main>
-    <footer>
-        <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
-    </footer>
-</body>
-</html>
-~~~
+**ليه كده:**
 
-~~~live 580 580 plants.html
+- **[[section]] مش [[div]]:** كل واحدة فيها عنوان وكلام عنه، وده معنى [[section]]. الـ [[div]] الوحيد هنا حوالين الكلام اللي جنب الصورة: ملوش معنى، شغلته بس إنه يلمّ التلات سطور في حتة واحدة، عشان الصورة تقف جنبهم كلهم.
+- **اللوجو [[alt=""]] فاضي:** اسم المشتل مكتوب جنبه في نفس اللينك. لو كتبنا وصف كمان، قارئ الشاشة هيقول الاسم مرتين. إنما [[shop.svg]] عليها وصف، لأن مفيش كلام بيقول اللي فيها.
+- **[[aria-current="page"]]:** بيقول لقارئ الشاشة «انت هنا»، والتصميم بيستخدمه نفسه عشان يرسم الخط تحت اللينك.
+
+## صفحة النباتات
+
+~~~html plants.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>النباتات | مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
-            <a href="plants.html">النباتات</a>
+            <a href="plants.html" aria-current="page">النباتات</a>
             <a href="contact.html">اطلب نبتة</a>
         </nav>
     </header>
     <main>
-        <h1>النباتات المتاحة</h1>
-        <p>الأسعار للأصيص المتوسط. اسأل عن المقاسات التانية.</p>
-        <article>
-            <h2>ريحان</h2>
-            <p>بيحب الشمس، ويتروي كل يومين.</p>
-            <p>السعر: ٢٥ جنيه</p>
-        </article>
-        <article>
-            <h2>صبّار</h2>
-            <p>بيستحمل النسيان: مية مرة كل أسبوعين.</p>
-            <p>السعر: ٤٠ جنيه</p>
-        </article>
-        <article>
-            <h2>بوتس</h2>
-            <p>للأوضة اللي نورها قليل، ويتروي مرة في الأسبوع.</p>
-            <p>السعر: ٦٠ جنيه</p>
-        </article>
-        <p>عجبتك واحدة؟ <a href="contact.html">اطلبها من هنا</a>.</p>
+        <section>
+            <h1>النباتات المتاحة</h1>
+            <p>الأسعار للأصيص المتوسط. اسأل عن المقاسات التانية.</p>
+            <article>
+                <img src="images/basil.svg" alt="ريحان في أصيص فخار" width="400" height="300">
+                <h2>ريحان</h2>
+                <p>بيحب الشمس، ويتروي كل يومين.</p>
+                <p>٢٥ جنيه</p>
+            </article>
+            <article>
+                <img src="images/cactus.svg" alt="صبّار عليه وردة حمرا في أصيص أزرق" width="400" height="300">
+                <h2>صبّار</h2>
+                <p>بيستحمل النسيان: مية مرة كل أسبوعين.</p>
+                <p>٤٠ جنيه</p>
+            </article>
+            <article>
+                <img src="images/pothos.svg" alt="بوتس فروعه نازلة من فوق رف" width="400" height="300">
+                <h2>بوتس</h2>
+                <p>للأوضة اللي نورها قليل، ويتروي مرة في الأسبوع.</p>
+                <p>٦٠ جنيه</p>
+            </article>
+        </section>
+        <p><a href="contact.html">اطلب نبتة</a></p>
     </main>
     <footer>
         <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
@@ -651,25 +809,33 @@ code .
 </html>
 ~~~
 
-~~~live 370 370 contact.html
+[[article]] عشان كل نبتة كلام كامل لوحده: ينفع تاخدها وتحطها في صفحة تانية وتفضل مفهومة. جرّب تبدّل واحد منهم بـ [[div]]: الكارت الأبيض بيضيع والصورة بتاخد سطر لوحدها، والاتنين التانيين فاضلين كروت.
+
+## الفورم وصفحة الشكر
+
+~~~html contact.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>اطلب نبتة | مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
             <a href="plants.html">النباتات</a>
-            <a href="contact.html">اطلب نبتة</a>
+            <a href="contact.html" aria-current="page">اطلب نبتة</a>
         </nav>
     </header>
     <main>
-        <h1>اطلب نبتة</h1>
-        <p>اكتب اسمك ورقمك والنبتة اللي عايزها، وهنكلّمك نأكّد الميعاد.</p>
+        <section>
+            <h1>اطلب نبتة</h1>
+            <p>اكتب اسمك ورقمك والنبتة اللي عايزها، وهنكلّمك نأكّد الميعاد.</p>
+        </section>
         <form action="thanks.html" method="get">
             <p>
                 <label for="name">اسمك</label>
@@ -677,16 +843,20 @@ code .
             </p>
             <p>
                 <label for="phone">رقم الموبايل</label>
-                <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" required>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
             </p>
             <p>
                 <label for="plant">النبتة</label>
-                <input id="plant" name="plant" required>
+                <select id="plant" name="plant">
+                    <option>ريحان</option>
+                    <option>صبّار</option>
+                    <option>بوتس</option>
+                </select>
             </p>
             <p>
-                <label><input type="checkbox" name="delivery" value="yes"> عايز توصيل للبيت</label>
+                <label><input name="delivery" type="checkbox" value="yes"> عايز توصيل للبيت</label>
             </p>
-            <button type="submit">ابعت الطلب</button>
+            <p><button>ابعت الطلب</button></p>
         </form>
     </main>
     <footer>
@@ -696,16 +866,18 @@ code .
 </html>
 ~~~
 
-~~~live 220 220 thanks.html
+~~~html thanks.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>طلبك وصل | مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
             <a href="plants.html">النباتات</a>
@@ -713,9 +885,11 @@ code .
         </nav>
     </header>
     <main>
-        <h1>طلبك وصل</h1>
-        <p>شكرًا. هنكلّمك على الرقم اللي كتبته عشان نأكّد الميعاد.</p>
-        <p><a href="plants.html">ارجع للنباتات</a></p>
+        <section>
+            <h1>طلبك وصل</h1>
+            <p>هنكلّمك النهارده نأكّد الميعاد. لو مستعجل، رقمنا تحت.</p>
+            <p><a href="plants.html">كمّل فرجة على النباتات</a></p>
+        </section>
     </main>
     <footer>
         <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
@@ -724,54 +898,28 @@ code .
 </html>
 ~~~
 
-**٤. الفحص:**
+كل [[label]] مربوط بحقله بـ [[for]] و [[id]] زي بعض، والـ checkbox جوه الـ [[label]] نفسه، فالضغط على الكلام بيعلّم عليه. والفورم بيستخدم [[get]]، فاللي اتكتب بيظهر في العنوان بعد الإرسال:
 
-~~~bash
-for f in *.html; do echo "== $f"; curl -s -H "Content-Type: text/html; charset=utf-8" --data-binary @"$f" "https://html5.validator.nu/?out=text"; done
+~~~text العنوان بعد الإرسال
+thanks.html?name=%D9%85%D9%86%D9%89&phone=01000000000&plant=%D8%B5%D8%A8%D9%91%D8%A7%D8%B1&delivery=yes
 ~~~
 
-~~~powershell
-foreach ($f in ls *.html) { "== $($f.Name)"; curl.exe -s -H "Content-Type: text/html; charset=utf-8" --data-binary "@$($f.Name)" "https://html5.validator.nu/?out=text" }
-~~~
+الاسم العربي بيظهر كده لأن العناوين بتتكتب بحروف محدودة، والمتصفح بيرجّعه عربي في شريط العنوان. موقع حقيقي بيبعت بيانات زي دي بـ [[post]] لسيرفر، لأن العنوان بيتحفظ في الـ history.
 
-**ليه كده:**
+## الأخطاء اللي بتقابلك هنا
 
-- **[[index.html]] الأول وكامل:** الهيكل المشترك بيتكتب مرة ويتفحص مرة. لو نسخته وفيه غلطة، هتبقى في أربع ملفات.
-- **الـ checkbox جوه الـ [[label]] بتاعه:** الضغط على الكلام بيعلّم المربع من غير [[for]] ولا [[id]]. و [[value="yes"]] هي اللي بتظهر في العنوان. ولو المربع مش متعلّم، الحقل مبيتبعتش خالص.
-- **[[thanks.html]] بيرجّع للنباتات مش للرئيسية:** اللي لسه طالب نبتة غالبًا عايز يشوف غيرها.
-- **الأسعار في فقرة «السعر: …»:** الرقم لوحده من غير كلمة مبيتفهمش لما يتقري بصوت.
-- **فين الأخطاء المتعامل معاها؟** في موقع HTML بس، «المتانة» هي الفحص: الـ validator على كل صفحة، و Console فاضي (مفيش ملف ناقص)، و [[required]] على الحقول (المتصفح بيمنع الإرسال الناقص)، و [[alt]] على اللوجو (لو الصورة متحمّلتش الكلام بيظهر مكانها). والمشروع يتعاد من الأول من غير مشاكل: أوامر الخطوة ١ لو اتنفّذت تاني مبتمسحش حاجة ([[mkdir]] و [[ni]] بيقولوا already exists، و [[touch]] مبيلمسش المحتوى).
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| الصفحة بيضا من غير تصميم | الـ [[href]] بتاع الـ [[link]] غلط، أو الـ HTML مش جنب فولدر [[css]] | Console بيقول الملف اللي مش لاقيه. قارن المسار بشجرة الفولدر |
+| الصورة الكبيرة نزلت تحت الكلام على الكمبيوتر | الصورة جوه الـ [[div]] مش جنبه | قفّل الـ [[div]] قبل الـ [[img]] |
+| كروت النباتات تحت بعض مش جنب بعض | الـ [[article]] مش جوه [[section]] على طول | شيل أي [[div]] بينهم |
+| زرار «شوف النباتات» ظهر لينك عادي | فيه tag تاني جنبه في نفس الفقرة (لينك تاني أو [[strong]]) | خليه لوحده في الـ [[p]] |
 
-**الغلطة الشائعة:** تبدأ تكتب قبل ما تعمل [[cd]] للفولدر الجديد، فملفات المشتل تتعمل جوه موقع المكتبة. أول فحص في المشروع ده [[pwd]].
+## ليه الفولدر مترتّب كده
 
-**ولما حاجة تبوظ:** ارجع لترتيب الفحص. الصفحة مش بتتغيّر: درس «start index.html و Ctrl+R» (النقطة، ثم العنوان). اللوجو مش ظاهر: Console فيه اسم الملف اللي المتصفح دوّر عليه. الشكل غريب: الـ validator ثم Elements.
+اتنين بس بيقرّروا: **مين بينادي على الملف**، و**مين بيعدّل فيه**. الصفحات الناس بتفتحها بعنوانها، فهي في الأول. الـ CSS والصور الصفحات هي اللي بتنادي عليهم، فكل نوع في فولدره. والمصمم لما يبعت نسخة جديدة هيبدّل [[css]] و [[images]] ومش هيلمس ولا صفحة من بتوعك.
 
-~~~text الناتج (PowerShell 7.6 و Git Bash و Chrome 157)
-C:.
-│   contact.html
-│   index.html
-│   plants.html
-│   thanks.html
-│
-└───images
-        logo.svg
-
-== contact.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-== index.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-== plants.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-== thanks.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-
-كل صفحة: header و nav و main و footer = 4   عرض 360: scrollWidth = 360   Console: فاضي
-index.html:   اللوجو 120×120   h2: 2   li: 2
-plants.html:  article: 3   h2: 3
-contact.html: الحقول: 4   وكل label مربوط بحقله: 4
-بعد الإرسال (سلمى ، 01000000000 ، ريحان ، والتوصيل متعلّم) العنوان لما تفكّه:
-  thanks.html?name=سلمى&phone=01000000000&plant=ريحان&delivery=yes
-~~~` },
+ولما الموقع يكبر، الترتيب بيكبر معاه: مقالات كتير تبقى في [[blog/]]، والـ CSS يتقسم كذا ملف. متعملش فولدر فاضي «عشان المستقبل»: اعمله لما يبقى عندك اللي هيتحط فيه.` },
         { lvl: 'فكرة', dir: "my-place", t: R`من الصفر لوحدك: موقع لمكان انت عارفه`, what: R`اختار مكان حقيقي انت عارفه كويس (كشك، ورشة، محل، مركز دروس) واعمله موقع صغير، **باسم متخيل** مش اسمه الحقيقي. انت اللي بتقرر الصفحات والمحتوى. الحد الأدنى: صفحتين بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]])، وقايمة واحدة على الأقل، ولينك تليفون، وكل ده في فولدر جديد اسمه [[my-place]] (أو اسم يوصف المكان). قبل ما تكتب أي كود: اكتب على ورقة مين هيفتح الموقع ده وعايز يعرف إيه، ورتّب الصفحة على أساس إجابتك. ومن غير ما تبص على أي خطوات.`, done: R`واحد غيرك فتح الموقع وجاوب في أقل من نص دقيقة: المكان فين؟ وبيفتح إمتى؟ وأكلّمه إزاي؟ والـ validator بيقول valid على كل صفحة. وعلى 360 مفيش scroll أفقي. و [[tree /f]] مفيهوش ولا اسم فيه مسافة أو حرف كبير.`, ext: R`زوّد صورة للمكان في [[images]] (صورة انت اللي مصوّرها) بـ [[alt]] بيوصفها. زوّد صفحة فيها فورم. واعرض الموقع على صاحب المكان واسأله إيه اللي ناقص: إجابته هي المشروع الجاي.`, sol: R`ده مشروع مفتوح، فمفيش حل واحد. دي نسخة نموذجية لـ «عصير عم حسن» (كشك عصير متخيل)، وليه اتعملت كده.
 
 ~~~powershell

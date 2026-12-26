@@ -1,0 +1,126 @@
+/* A project as a real folder: its tree with what every folder is for, its files to download, and the finished site to browse page by page.
+   Project fields: tree (text, below), site: 1 (the solution is a site of plain files: every page opens in the preview), pic (img/proj/<pic>.jpg). README «مشروع له بنية» */
+
+/* ---------- the files a project's text holds: every fence whose title is a file name ---------- */
+function projFiles(text){
+  const out = {};
+  for (const m of String(text || '').matchAll(/^~~~\w+[ \t]+(?:\d+[ \t]+){0,2}([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) out[m[1]] = m[2];
+  return out;
+}
+
+/* ---------- the tree ----------
+   tree: one line per file or folder, two spaces deeper for what is inside: «name | what it is for | why it is there (optional)». A folder's name ends with / */
+const TREE_NOTE = {
+  'index.html': 'الصفحة الرئيسية: السيرفر والمتصفح بيدوّروا على الاسم ده الأول', 'thanks.html': 'الصفحة اللي بتظهر بعد إرسال الفورم', 'about.html': 'صفحة «عننا»', 'contact.html': 'صفحة التواصل',
+  'css/': 'ملفات الشكل', 'styles/': 'ملفات الشكل', 'js/': 'الكود اللي بيشتغل في المتصفح', 'images/': 'الصور', 'img/': 'الصور', 'media/': 'الصوت والفيديو والكابشن', 'fonts/': 'ملفات الخطوط', 'assets/': 'كل ملف مش كود: صور وخطوط وأيقونات',
+  'data/': 'البيانات اللي الصفحة بتقراها', 'src/': 'الكود اللي بتكتبه بإيدك', 'public/': 'ملفات بتتنسخ زي ما هي من غير ما أداة البناء تلمسها', 'dist/': 'الناتج اللي بيترفع. بيتولّد، فمتعدّلش فيه', 'lib/': 'دوال بتستخدمها كذا حتة', 'utils/': 'دوال صغيرة عامة',
+  'components/': 'أجزاء الشاشة اللي بتتكرر', 'pages/': 'صفحات الموقع', 'tests/': 'الاختبارات', 'test/': 'الاختبارات', 'server/': 'كود السيرفر', 'bin/': 'نقطة تشغيل الأداة من الترمنال', 'tools/': 'سكربتات بتساعدك في الشغل ومش جزء من الموقع', 'posts/': 'المقالات، كل واحد في صفحة',
+  'blog/': 'المدونة وصفحاتها', 'samples/': 'ملفات للتجربة', 'fixtures/': 'بيانات ثابتة للاختبارات', 'shared/': 'كود بيستخدمه المتصفح والسيرفر', '.github/': 'إعدادات GitHub', 'workflows/': 'اللي GitHub بيشغّله لوحده مع كل push',
+  'package.json': 'اسم المشروع وأوامره والمكتبات اللي محتاجها', '.gitignore': 'اللي Git ميحفظوش', 'README.md': 'أول حاجة يقراها اللي يفتح المشروع: ده إيه، ويتشغّل إزاي', 'vite.config.js': 'إعدادات Vite', 'vite.config.ts': 'إعدادات Vite', 'tsconfig.json': 'إعدادات TypeScript',
+  'eslint.config.js': 'قواعد فحص الكود', 'style.css': 'شكل الصفحة', 'styles.css': 'شكل الصفحة', 'app.js': 'الكود الأساسي للصفحة', 'main.js': 'أول ملف كود بيشتغل', 'main.jsx': 'أول ملف كود بيشتغل', 'main.tsx': 'أول ملف كود بيشتغل', 'server.js': 'السيرفر', 'server.mjs': 'السيرفر',
+  'tokens.css': 'الألوان والمقاسات في مكان واحد', 'reset.css': 'بيمسح فروق المتصفحات', 'print.css': 'شكل الصفحة على الورق'
+};
+const treeNote = n => TREE_NOTE[n] || (/\.(test|spec)\.\w+$/.test(n) ? 'اختبارات «'+n.replace(/\.(test|spec)(\.\w+)$/, '$2')+'»' : '');
+function parseTree(t){
+  const root = {kids: []}, at = [root];
+  for (const l of String(t).split('\n')){
+    if (!l.trim()) continue;
+    const d = Math.floor(l.match(/^ */)[0].length / 2), [name, what, why] = l.split('|').map(x => x.trim()), n = {name, what: what || treeNote(name), why, kids: []};
+    (at[Math.min(d, at.length - 1)] || root).kids.push(n);
+    at.length = Math.min(d, at.length - 1) + 1; at.push(n);
+  }
+  return root.kids;
+}
+// no tree written: the one the solution's file names make. One or two files side by side need no map
+function filesTree(dir, names){
+  if (names.length < 3 && !names.some(n => n.includes('/'))) return [];
+  const root = {kids: []};
+  for (const f of names){
+    let at = root; const p = f.split('/');
+    p.forEach((s, i) => { const name = i < p.length - 1 ? s+'/' : s; let k = at.kids.find(x => x.name === name); if (!k){ k = {name, what: treeNote(name), kids: []}; at.kids.push(k); } at = k; });
+  }
+  const sort = l => { l.sort((a, b) => /\/$/.test(b.name) - /\/$/.test(a.name)); l.forEach(k => sort(k.kids)); return l; };
+  return dir ? [{name: dir+'/', what: 'فولدر المشروع: كل حاجة تخصّه جواه', kids: sort(root.kids)}] : sort(root.kids);
+}
+const TREE_IC = {
+  dir: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4l2 2h7A1.5 1.5 0 0 1 18 7.5V15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 15z" fill="currentColor"/></svg>',
+  file: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2.5h6.5L16 7v10.5H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.5V7H16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+};
+const treeKind = n => /\/$/.test(n) ? 'dir' : (n.match(/\.(\w+)$/) || [, 'x'])[1];
+function treeRows(kids){
+  return '<ul>'+kids.map(k => {
+    const dir = /\/$/.test(k.name);
+    const row = '<span class="tr-n" dir="ltr">'+TREE_IC[dir ? 'dir' : 'file']+'<code>'+esc(k.name)+'</code></span>'+
+      '<span class="tr-t">'+(k.what ? '<span>'+fmt(k.what)+'</span>' : '')+(k.why ? '<small><b>ليه:</b> '+fmt(k.why)+'</small>' : '')+'</span>';
+    return '<li data-k="'+esc(treeKind(k.name))+'">'+(dir && k.kids.length ? '<details open><summary class="tr">'+row+'</summary>'+treeRows(k.kids)+'</details>' : '<div class="tr">'+row+'</div>')+'</li>';
+  }).join('')+'</ul>';
+}
+const treeHTML = kids => '<div class="ptree">'+treeRows(kids)+'</div>';
+/* under the task: what the folder looks like when the project is done. A tree somebody wrote is open, one made from the file names waits to be opened */
+function projTreeHTML(p){
+  const own = p.tree ? parseTree(p.tree) : null, kids = own || filesTree(p.dir, Object.keys(projFiles((p.ready || '')+'\n'+(p.sol || ''))));
+  if (!kids.length) return '';
+  return '<details class="psol pstart ptree-b"'+(own ? ' open' : '')+'><summary>بنية المشروع: كل فولدر فيه إيه'+(own ? ' وليه' : '')+'</summary><div class="psol-b">'+treeHTML(kids)+'</div></details>';
+}
+
+/* ---------- the finished site, browsed: every page of a site: 1 project, its links and forms working, inside one sandboxed page ---------- */
+const uri64 = (s, type) => 'data:'+type+';base64,'+btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const relPath = (from, to) => { const p = from.split('/').slice(0, -1); for (const s of to.split('/')) s === '..' ? p.pop() : s !== '.' && s !== '' && p.push(s); return p.join('/'); };
+function sitePage(files, page){
+  const uri = (from, u) => { const f = relPath(from, u); return /\.svg$/.test(f) && files[f] ? uri64(files[f], 'image/svg+xml') : u; };
+  return files[page]
+    .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^":]+)"[^>]*>/g, (l, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<style>'+files[f].replace(/url\((["']?)([^"')]+)\1\)/g, (x, q, v) => 'url("'+uri(f, v)+'")')+'</style>'; })
+    .replace(/<script\b([^>]*)\ssrc="([^":]+)"([^>]*)><\/script>/g, (l, a, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<script>addEventListener("DOMContentLoaded",function(){'+files[f].replace(/<\/script/g, '<\\/script')+'\n})<\/script>'; })
+    .replace(/(\s(?:src|href)=")([^":#]+\.svg)"/g, (x, a, u) => a+uri(page, u)+'"');
+}
+// inside each page: a click on a link of the site, or a form that is sent, asks the shell for the next page
+const SITE_NAV = '<script>(function(){function go(u){parent.postMessage({siteGo:u},"*")}addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]"),h=a&&a.getAttribute("href");if(!h||e.defaultPrevented||/^(#|\\w+:)/.test(h))return;e.preventDefault();go(h)});addEventListener("submit",function(e){if(e.defaultPrevented||e.target.method==="dialog")return;e.preventDefault();var b=e.submitter,q=new URLSearchParams(new FormData(e.target,b&&b.name?b:undefined)).toString();go((e.target.getAttribute("action")||"")+(e.target.method==="get"&&q?"?"+q:""))})})()<\/script>';
+function siteShell(files, name){
+  const pages = {};
+  for (const f in files) if (/\.html$/.test(f)) pages[f] = liveDoc(sitePage(files, f)) + LIVE_HASH + SITE_NAV;
+  const start = pages['index.html'] ? 'index.html' : Object.keys(pages)[0];
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+
+    'html,body{height:100%;margin:0}body{display:flex;flex-direction:column;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:#e8eaed;color:#30343a}'+
+    '#bar{display:flex;align-items:center;gap:8px;padding:7px 10px;direction:ltr}#bar button{width:34px;height:34px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;font:18px/1 sans-serif}#bar button:hover:enabled{background:#d5d8dd}#bar button:disabled{opacity:.35;cursor:default}'+
+    '#bar button:focus-visible{outline:3px solid #2456c7}#u{flex:1;min-width:0;padding:6px 14px;border-radius:17px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Consolas,monospace;font-size:13px}iframe{flex:1;width:100%;border:0;background:#fff}'+
+    '</style></head><body><div id="bar"><button id="b" type="button" aria-label="ارجع" disabled>&#8592;</button><button id="h" type="button" aria-label="الصفحة الرئيسية">&#8962;</button><span id="u" role="status"></span></div><iframe id="f" sandbox="allow-scripts allow-forms" title="'+esc(name)+'"></iframe>'+
+    '<script>(function(){var P='+JSON.stringify(pages).replace(/</g, '\\u003c')+',H=[],S='+JSON.stringify(start)+',D='+JSON.stringify(name)+',f=document.getElementById("f"),b=document.getElementById("b");'+
+    'function abs(u){var c=(H[H.length-1]||S).split("?")[0].split("#")[0];if(!u||u[0]==="?")return c+u;var p=c.split("/").slice(0,-1);u.split(/[?#]/)[0].split("/").forEach(function(s){s===".."?p.pop():s&&s!=="."&&p.push(s)});return p.join("/")+(/\\/$/.test(u.split(/[?#]/)[0])||!p.length?(p.length?"/":"")+"index.html":"")+u.slice(u.split(/[?#]/)[0].length)}'+
+    'function show(){var u=H[H.length-1],k=u.split(/[?#]/)[0];document.getElementById("u").textContent=D+"/"+u;b.disabled=H.length<2;f.srcdoc=P[k]||"<!doctype html><html lang=ar dir=rtl><body style=\\"font:18px/1.8 sans-serif;padding:40px\\"><h1>404</h1><p>مفيش ملف اسمه <bdi>"+k.replace(/</g,"&lt;")+"</bdi> في المشروع.</p>"}'+
+    'addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&typeof e.data.siteGo==="string"){H.push(abs(e.data.siteGo));show()}});b.onclick=function(){H.pop();show()};document.getElementById("h").onclick=function(){H.push(S);show()};H.push(S);show()})()<\/script></body></html>';
+}
+
+/* ---------- the ready files as one zip: the folder comes out of it with every file in its place ---------- */
+function zipFiles(files){
+  const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
+  const T = Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+  const crc = b => { let c = -1; for (const x of b) c = T[(c ^ x) & 255] ^ c >>> 8; return (c ^ -1) >>> 0; };
+  const head = (sig, mid, n, d, more) => { const v = new DataView(new ArrayBuffer(mid.length * 2 + 4)); v.setUint32(0, sig, true); mid.forEach((x, i) => v.setUint16(4 + i * 2, x, true)); return [new Uint8Array(v.buffer), ...(more || [])]; };
+  const w = x => [x & 65535, x >>> 16];
+  for (const name in files){
+    // 0x0800: the name is UTF-8. 0x5B99: 25 December 2025, a date every unzip accepts
+    const n = enc.encode(name), d = enc.encode(files[name]), c = crc(d), f = [20, 0x0800, 0, 0, 0x5B99, ...w(c), ...w(d.length), ...w(d.length), n.length, 0];
+    parts.push(...head(0x04034b50, f), n, d);
+    dir.push(...head(0x02014b50, [20, ...f, 0, 0, 0, 0, 0, ...w(at)]), n);
+    at += 30 + n.length + d.length;
+  }
+  const size = dir.reduce((s, x) => s + x.length, 0), k = Object.keys(files).length;
+  return new Blob([...parts, ...dir, ...head(0x06054b50, [0, 0, k, k, ...w(size), ...w(at), 0])], {type: 'application/zip'});
+}
+const ZIPS = [];
+function projZipHTML(p){
+  const f = projFiles(p.ready), n = Object.keys(f).length;
+  if (!p.dir || !n) return '';
+  ZIPS.push({dir: p.dir, files: f});
+  return '<button type="button" class="show-open zip-b" data-zip="'+(ZIPS.length - 1)+'">نزّل الملفات الجاهزة (zip، '+n.toLocaleString('ar-EG')+' ملفات)</button>';
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-zip]');
+  if (!b) return;
+  const z = ZIPS[+b.dataset.zip], a = document.createElement('a');
+  a.href = URL.createObjectURL(zipFiles(Object.fromEntries(Object.entries(z.files).map(([k, v]) => [z.dir+'/'+k, v]))));
+  a.download = z.dir+'.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+/* the finished site's picture, and the button that opens it to be used */
+const projPicHTML = (p, i) => '<div class="ppic">'+(p.pic ? '<img src="'+(typeof LOOK !== 'undefined' && LOOK.img && LOOK.img['proj/'+p.pic] || 'img/proj/'+p.pic+'.jpg')+'" alt="الشكل النهائي: '+esc(xBare(p.t))+'" width="1200" height="760" loading="lazy">' : '')+
+  '<button type="button" class="show-open" data-show="'+i+'">افتح الموقع وهو شغال، صفحة صفحة <span aria-hidden="true">↗</span></button></div>';

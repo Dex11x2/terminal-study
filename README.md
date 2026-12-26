@@ -31,6 +31,7 @@
 | `vendor/pglite/` | PGlite 0.5.8 (Apache-2.0، و Postgres نفسه بترخيص PostgreSQL)، الملفات الكبيرة متخزنة gzip |
 | `tools/vendor-pglite.js` | بيجيب PGlite من npm ويحطه في `vendor/pglite` (لو عايز تغيّر النسخة) |
 | `js/react-live.js` | بيشغّل React جوه الدرس: صناديق `~~~react` وتمارين `work.react`، كل واحد في iframe معزول |
+| `js/proj.js` | المشروع كفولدر: شجرة الفولدرات بشرح كل جزء (`tree`)، والموقع الخلصان بيتفتح صفحة صفحة (`site: 1`)، وصورته (`pic`)، والملفات الجاهزة (`ready`) بتنزل zip |
 | `vendor/react/` | React 19.3.1 (نسخة الـ development) و Sucrase 3.35.1 في `react.js`، و React Router 8.5.5 و TanStack Query 5.108.9 في ملفين لوحدهم. التراخيص (MIT، وحتة صغيرة جوه Sucrase بـ Apache-2.0) في `LICENSES.txt` |
 | `tools/vendor-react.js` | بيبني `vendor/react` من فولدر `node_modules` برة الـ repo (لو عايز تغيّر النسخة، وغيّر معاها `VENDORS.react` في `sw.js`) |
 | `tools/check.js` | فحص المحتوى |

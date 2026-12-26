@@ -230,6 +230,7 @@ const fenceH = (f, cap) => { const m = f.title.match(/^(\d{2,4})(?:\s+(\d{2,4}))
    The page is kept in SHOWS and only turned into a frame when asked for. */
 const SHOWS = [];
 function projShowHTML(p){
+  if (p.site){ SHOWS.push({code: siteShell(projFiles((p.ready || '')+'\n'+p.sol), p.dir), title: String(p.t), h: 620, hm: 620}); return projPicHTML(p, SHOWS.length - 1); } // js/proj.js
   const fs = solFences(p.sol).filter(f => f.lang !== 'html');
   const f = fs.find(f => f.lang === 'view' || f.lang === 'reactview') || fs.find(f => /(^|[\s/])index\.html$/.test(f.title)) || fs[0];
   if (!f) return '';
@@ -319,11 +320,12 @@ function projWhatHTML(p){
   });
   return '<div class="pwhat">'+h+(ul ? '</ul>' : '')+'</div>';
 }
-const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+mdHTML(p.ready)+'</div></details>' : '';
+const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+projZipHTML(p)+mdHTML(p.ready)+'</div></details>' : '';
 function projStartHTML(p){
   if (!p.dir) return '';
   if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
-  const files = [...new Set([...((p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
+  const zip = p.site && /^~~~\w+[ \t]+[\w.\/-]+\.\w+\s*$/m.test(p.ready || ''); // the ready files come as a zip that holds the folder itself
+  const files = [...new Set([...((zip ? '' : p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
   if (!files.includes('index.html')) files.unshift('index.html');
   // files inside subfolders (blog/index.html): the subfolders are made first
   const subs = [...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))];
@@ -335,7 +337,11 @@ function projStartHTML(p){
   // a project with its own node:http server (an API, cookies): npx serve can't run that part, the solution's own command does
   const ownServer = (solTxt.match(/node ([\w.\/-]*server[\w.-]*\.m?js)/) || [])[1];
   // cont: the project goes on inside a folder an earlier project (or the unit's lessons) already made
-  const first = p.cont
+  const first = zip
+    ? '**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [['+d+'.zip]]، وفكّه في المكان اللي بتحط فيه شغلك (كليك يمين، وبعدها Extract All على ويندوز، أو دبل كليك على الماك). لازم يطلعلك فولدر [['+d+']] واحد، وجواه الملفات اللي في شجرة المشروع. ادخله من الترمنال واعمل صفحاتك:\n\n'+
+      '~~~powershell\ncd '+d+'\nls\nni '+files.join(', ')+'\n~~~\n\n~~~bash\ncd '+d+'\nls\ntouch '+files.join(' ')+'\n~~~\n\n'+
+      'لو [[ls]] ورّاك فولدر تاني بنفس الاسم بدل الملفات، يبقى ويندوز فك الـ zip جوه فولدر باسمه: ادخل [[cd '+d+']] مرة كمان.\n\n'
+    : p.cont
     ? '**١. ادخل فولدر المشروع اللي عملته قبل كده.** المشروع ده بيكمّل على نفس الفولدر، فمتعملش فولدر جديد. افتح الترمنال في المكان اللي فيه [['+d+']] واكتب:\n\n'+
       '~~~powershell\ncd '+d+'\nls\n~~~\n\n'+
       '[[ls]] بيوريك الملفات اللي عندك من المرة اللي فاتت، وهي شغالة في PowerShell و bash. الملفات الجديدة اللي المطلوب بيسمّيها اعملها بـ [[ni اسم-الملف.html]] (في PowerShell) أو [[touch اسم-الملف.html]] (في bash والماك)، والملفات الموجودة سيبها زي ما هي.\n\n'
@@ -629,7 +635,7 @@ function unitFoot(cat, id){
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
   const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">'+(lang ? 'مهام الوحدة'+(projs.some(p => p.test) ? ' واختباراتها' : '') : 'مشاريع القسم')+'</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من القصيرة إلى الطويلة. و«حرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.'+(projs.some(p => p.test) ? ' و«اختبار» محاكاة لجزء من الامتحان الرسمي بوقت محدد.' : '') : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
     projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(lang ? p.test ? 'اختبار' : MS[p.lvl] || p.lvl : p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
-      projShowHTML(p)+projReadyHTML(p)+projStartHTML(p)+
+      projShowHTML(p)+projTreeHTML(p)+projReadyHTML(p)+projStartHTML(p)+
       (p.done?'<span class="pdone"><b>'+(isLang(shell) ? p.test ? 'أنجزت الاختبار عندما:' : 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+
       solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول')+
