@@ -71,7 +71,8 @@ document.addEventListener('submit', async e => {
     d.querySelector('[data-pclose]').focus();
   } catch (x) {
     b.disabled = false; n.classList.add('bad');
-    n.textContent = x.code === '54000' ? xW('وصلنا رسايل كتير النهارده. جرّب بكرة.', 'وصلتنا رسائل كثيرة اليوم. حاول غدًا.') : xW('الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني، كلامك لسه مكتوب.', 'لم تُرسل الرسالة. تأكد من الاتصال وحاول مرة أخرى، وما كتبته ما زال موجودًا.');
+    if (x.code === '54000'){ n.innerHTML = xW('وصلنا رسايل كتير النهارده. جرّب بكرة، أو ', 'وصلتنا رسائل كثيرة اليوم. حاول غدًا، أو ')+'<a class="x-lk" target="_blank" rel="noopener" href="'+REPO+'/issues/new?body='+encodeURIComponent(body)+'">'+xW('ابعتها على GitHub', 'أرسلها على GitHub')+'</a>'; return; }
+    n.textContent = xW('الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني، كلامك لسه مكتوب.', 'لم تُرسل الرسالة. تأكد من الاتصال وحاول مرة أخرى، وما كتبته ما زال موجودًا.');
   }
 });
 
@@ -189,7 +190,7 @@ function pplMissing(S){
   if (!S) return '<p class="p-hint">الملف مجاش. جرّب تاني لما النت يرجع.</p>';
   const row = (t, a, b) => '<li><span>'+esc(t)+'</span><small>'+a+' من '+b+'</small>'+xBar(a, b)+'</li>', m = S.measured, left = m.filter(x => x[2] < x[3]).sort((a, b) => b[2] / b[3] - a[2] / a[3]), ok = m.filter(x => x[2] >= x[3]), un = Object.keys(TAB_META).filter(k => !m.some(x => x[0] === k));
   return '<h3>ناقصة من المنهج الرسمي</h3>'+(left.length ? '<ul class="p-ms">'+left.map(x => row(TAB_META[x[0]] ? tabName(x[0]) : x[1], x[2], x[3])).join('')+'</ul>' : '<p class="p-hint">مفيش.</p>')+
-    '<h3>كاملة ومتقاسة ('+ok.length+')</h3><p>'+ok.map(x => '<bdi>'+esc(TAB_META[x[0]] ? tabName(x[0]) : x[1])+'</bdi>').join('، ')+'</p><details><summary>موجودة ولسه متقاستش على منهج رسمي ('+un.length+')</summary><p>'+un.map(k => '<bdi>'+esc(tabName(k))+'</bdi>').join('، ')+'</p></details>';
+    '<h3>متغطية 100٪ من المنهج الرسمي ('+ok.length+')</h3><p>'+ok.map(x => '<bdi>'+esc(TAB_META[x[0]] ? tabName(x[0]) : x[1])+'</bdi>').join('، ')+'</p><details><summary>موجودة ولسه متقاستش على منهج رسمي ('+un.length+')</summary><p>'+un.map(k => '<bdi>'+esc(tabName(k))+'</bdi>').join('، ')+'</p></details>';
 }
 async function pplStop(b){
   const tr = b.closest('tr'), open = b.getAttribute('aria-expanded') === 'true';

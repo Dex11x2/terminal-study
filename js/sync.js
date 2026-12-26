@@ -158,7 +158,7 @@ function sbPaint(){
   document.body.classList.toggle('has-acct', !!sbS);
   // the button in the header and the reader's own page follow (js/look.js, js/people.js)
   const face = document.querySelector('.x-avatar'); if (face && typeof xFace === 'function') face.innerHTML = xFace();
-  if (document.body.dataset.page === 'me' || document.body.dataset.page === 'admin' && !sbS) xHomePage(document.body.dataset.page);
+  if (atHome && (document.body.dataset.page === 'me' || document.body.dataset.page === 'admin' && !sbS)) xHomePage(document.body.dataset.page);
   if (!sbS){
     box.innerHTML = '<button type="button" class="acct-in">' + SB_G + '<span>ادخل بحساب Google</span></button>' +
       '<p class="acct-why">عشان تقدّمك يتحفظ في حسابك وتكمّل من أي جهاز. من غير دخول بيفضل على الجهاز ده بس. صاحب الموقع بيشوف اسمك وإيميلك والدروس اللي خلّصتها، ومحدش غيره.</p><p class="acct-note" hidden></p>';

@@ -3,7 +3,7 @@
 :root[data-theme="dark"] .p-st.on{fill:#F2C04B;stroke:#F2C04B}
 .p-sts{display:inline-flex;gap:2px;vertical-align:-3px}
 .x-cst .p-avg{display:inline-flex;align-items:center;gap:6px}
-.bad{color:var(--danger)}
+.p-rn .bad{color:var(--danger)}
 .p-del{color:var(--danger)!important}
 
 /* message */
