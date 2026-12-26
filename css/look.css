@@ -462,6 +462,9 @@ article.cmd .term pre,.projlist .term pre,article.cmd .rx-code pre,.projlist .rx
 .x-lp :is(.hq-o,.hq,.dict,.ord){position:relative}
 
 /* ---------- a project's folder tree, its picture and its ready files (js/proj.js) ---------- */
+.cmd-h .name.ar{direction:rtl;font-family:var(--sans)}
+.ptree-c{margin:0 0 6px;font-weight:700}
+.lp-on .ptree,article.cmd .ptree{margin-block:12px 20px}
 .ptree{direction:ltr;font-size:var(--t2,15px)}
 .ptree ul{list-style:none;margin:0;padding:0}
 .ptree ul ul{margin-inline-start:15px;padding-inline-start:12px;border-inline-start:1.5px solid var(--line)}

@@ -1,10 +1,10 @@
 /* A project as a real folder: its tree with what every folder is for, its files to download, and the finished site to browse page by page.
    Project fields: tree (text, below), site: 1 (the solution is a site of plain files: every page opens in the preview), pic (img/proj/<pic>.jpg). README «مشروع له بنية» */
 
-/* ---------- the files a project's text holds: every fence whose title is a file name ---------- */
+/* ---------- the files a project's text holds: every fence whose title is a file name (.gitignore too; a name with a space goes in quotes: ~~~svg "logo final.svg") ---------- */
 function projFiles(text){
   const out = {};
-  for (const m of String(text || '').matchAll(/^~~~\w+[ \t]+(?:\d+[ \t]+){0,2}([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) out[m[1]] = m[2];
+  for (const m of String(text || '').matchAll(/^~~~\w+[ \t]+(?:\d+[ \t]+){0,2}("[^"\n]+\.\w+"|(?:[\w.-]+\/)*[\w.-]*\.\w+)[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) out[m[1].replace(/"/g, '')] = m[2];
   return out;
 }
 
@@ -70,7 +70,7 @@ const TREE_IC = {
 };
 const treeKind = n => /\/$/.test(n) ? 'dir' : (n.match(/\.(\w+)$/) || [, 'x'])[1];
 function treeRows(kids){
-  return '<ul>'+kids.map(k => {
+  return '<ul class="pt">'+kids.map(k => {
     const dir = /\/$/.test(k.name);
     const row = '<span class="tr-n" dir="ltr">'+TREE_IC[dir ? 'dir' : 'file']+'<code>'+esc(k.name)+'</code></span>'+
       '<span class="tr-t">'+(k.what ? '<span>'+fmt(k.what)+'</span>' : '')+(k.why ? '<small><b>ليه:</b> '+fmt(k.why)+'</small>' : '')+'</span>';
@@ -134,7 +134,7 @@ function projZipHTML(p){
   const f = projFiles(p.ready), n = Object.keys(f).length;
   if (!p.dir || !n) return '';
   ZIPS.push({dir: p.dir, files: f});
-  return '<button type="button" class="show-open zip-b" data-zip="'+(ZIPS.length - 1)+'">نزّل الملفات الجاهزة (zip، '+n.toLocaleString('ar-EG')+' ملفات)</button>';
+  return '<button type="button" class="show-open zip-b" data-zip="'+(ZIPS.length - 1)+'">نزّل الملفات الجاهزة (zip، '+(n === 2 ? 'ملفين' : n.toLocaleString('ar-EG')+(n > 10 ? ' ملف' : ' ملفات'))+')</button>';
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-zip]');
@@ -144,5 +144,5 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
   a.download = z.dir+'.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 /* the finished site's picture, and the button that opens it to be used */
-const projPicHTML = (p, i) => '<div class="ppic">'+(p.pic ? '<img src="'+(typeof LOOK !== 'undefined' && LOOK.img && LOOK.img['proj/'+p.pic] || 'img/proj/'+p.pic+'.jpg')+'" alt="الشكل النهائي: '+esc(xBare(p.t))+'" width="1200" height="760" loading="lazy">' : '')+
-  '<button type="button" class="show-open" data-show="'+i+'">افتح الموقع وهو شغال، صفحة صفحة <span aria-hidden="true">↗</span></button></div>';
+const projPicHTML = (p, i, say) => '<div class="ppic">'+(p.pic ? '<img src="'+(typeof LOOK !== 'undefined' && LOOK.img && LOOK.img['proj/'+p.pic] || 'img/proj/'+p.pic+'.jpg')+'" alt="الشكل النهائي: '+esc(xBare(p.t))+'" width="1200" height="760" loading="lazy">' : '')+
+  '<button type="button" class="show-open" data-show="'+i+'">'+(say || 'افتح الموقع وهو شغال، صفحة صفحة')+' <span aria-hidden="true">↗</span></button></div>';

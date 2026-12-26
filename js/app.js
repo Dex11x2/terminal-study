@@ -126,6 +126,7 @@ function mdHTML(t){
       const code = [];
       for (i++; i < src.length && !/^~~~\s*$/.test(src[i]); i++) code.push(src[i]);
       if (m[1] === 'live' || m[1] === 'view'){ out.push(liveHTML(code.join('\n'), m[2], m[1] === 'view')); continue; }
+      if (m[1] === 'tree'){ out.push((m[2] ? '<p class="ptree-c">'+inl(m[2])+'</p>' : '')+treeHTML(parseTree(code.join('\n')))); continue; } // js/proj.js: a folder explained line by line
       if (m[1] === 'react' || m[1] === 'reactview'){ out.push(reactHTML(code.join('\n'), m[2], m[1] === 'reactview')); continue; } // js/react-live.js
       // German lines, word cards, dictation, speaking and videos (js/lang.js)
       if (typeof LANG_FENCES !== 'undefined' && LANG_FENCES.includes(m[1])){ const h = langFence(m[1], code, m[2]); if (h !== null){ out.push(h); continue; } }
@@ -204,7 +205,7 @@ function showHTML(code, name, h, hm, auto, rx){
    that says what is inside (owner, 20 Nov: the code and the explanation were there but nobody noticed the small line) */
 const solBox = (sol, first, solFiles) => {
   if (!sol) return '';
-  const files = new Set([...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+(?:\d+[ \t]+)*([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].map(m => m[1])).size + rxFileNames(sol).length;
+  const files = new Set([...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+(?:\d+[ \t]+)*((?:[\w.-]+\/)*[\w.-]*\.\w+)[ \t]*$/gm)].map(m => m[1])).size + rxFileNames(sol).length;
   const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+(files > 10 ? ' ملف)' : ' ملفات)')+' والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
@@ -237,6 +238,7 @@ function projShowHTML(p){
   if (!f) return '';
   const [h, hm] = fenceH(f, 440);
   SHOWS.push({code: rxFence(f) ? f.code : inFiles(p.dir ? dirFiles(null, p) : null, () => withFiles(f.code, f.title)), rx: rxFence(f), title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
+  if (p.pic) return projPicHTML(p, SHOWS.length - 1, 'افتح الشكل النهائي بعرض الشاشة');
   return '<button type="button" class="show-open" data-show="'+(SHOWS.length - 1)+'">شوف الشكل النهائي اللي هتبنيه <span aria-hidden="true">↗</span></button>';
 }
 // the new tab: a small page of our own (title, phone/tablet/full buttons) around the same sandboxed frame the site always uses.
@@ -324,6 +326,7 @@ function projWhatHTML(p){
 const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+projZipHTML(p)+mdHTML(p.ready)+'</div></details>' : '';
 function projStartHTML(p){
   if (!p.dir) return '';
+  if (p.start) return '<details class="psol pstart"><summary>ابدأ إزاي: خطوة خطوة</summary><div class="psol-b">'+mdHTML(p.start)+'</div></details>'; // a project that is not one page to double-click writes its own steps
   if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
   const zip = p.site && !p.cont && /^~~~\w+[ \t]+[\w.\/-]+\.\w+\s*$/m.test(p.ready || ''); // the ready files come as a zip that holds the folder itself
   const files = [...new Set([...((p.site ? '' : p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
@@ -517,7 +520,7 @@ function articleHTML(it){
   const lang = isLang(shell), cat = lang && catOf(c), nth = cat ? cat.items.findIndex(x => x[0] === c) + 1 : 0;
   return '<article class="cmd'+(done?' is-done':'')+'" data-c="'+esc(c)+'">'+
     // a language lesson: «الدرس ٢ من ٦», the German sentence it is named after, the Arabic title, and what it trains
-    '<div class="cmd-h">'+(lang ? '<span class="lnum">الدرس '+AR(nth)+' من '+AR(cat.items.length)+'</span>' : '')+'<span class="name"'+(lang ? ' lang="'+langCode()+'"' : '')+'>'+esc(c)+'</span>'+(t?'<span class="title">'+esc(t)+'</span>':'')+(/\bdanger\b/.test(flag||'')?'<span class="tag-danger">خطر: اقرا الشرح قبل ما تنفّذ</span>':'')+osBadge(c)+'</div>'+
+    '<div class="cmd-h">'+(lang ? '<span class="lnum">الدرس '+AR(nth)+' من '+AR(cat.items.length)+'</span>' : '')+'<span class="name'+(!lang && /^[\u0600-\u06ff]/.test(c) ? ' ar' : '')+'"'+(lang ? ' lang="'+langCode()+'"' : '')+'>'+esc(c)+'</span>'+(t?'<span class="title">'+esc(t)+'</span>':'')+(/\bdanger\b/.test(flag||'')?'<span class="tag-danger">خطر: اقرا الشرح قبل ما تنفّذ</span>':'')+osBadge(c)+'</div>'+
     (lang && typeof skillsHTML === 'function' ? skillsHTML(TEACH[shell+'|'+c]) : '')+
     preHTML(typeof PRE !== 'undefined' && PRE[shell+'|'+c])+nameHTML(c)+(d?descHTML(d):'')+teachHTML(c)+deepHTML(c)+useHTML(c)+osNote(c)+
     (ex ? termBlock(ex, c, flag)+exShowHTML(ex) : '')+breakHTML(c, ex)+

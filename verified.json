@@ -15144,6 +15144,51 @@
   "date": "2026-10-07",
   "on": "docker php:8.4-cli (PHP 8.4.26)"
  },
+ "projects|بنية: React بالنوع ولا بالميزة": {
+  "hash": "31fd0c631a9a",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: src و public و dist": {
+  "hash": "919d6300a613",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: اقرا مشروع غريب": {
+  "hash": "3ab3698c1666",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: رتّب مشروع ملخبط": {
+  "hash": "5583892f210a",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: فولدرات الـ API": {
+  "hash": "6fcc141ad10a",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: ملفات الروت": {
+  "hash": "9f9de569582d",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: من فولدر فاضي": {
+  "hash": "d766bcce0f82",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: موقع HTML و CSS و JS": {
+  "hash": "b58c83e8942f",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
+ "projects|بنية: واجهة و API في repo واحد": {
+  "hash": "24729dffaeb4",
+  "date": "2026-12-26",
+  "on": "Windows 11, Node 24.22, Chrome 159, node:24-slim"
+ },
  "projects|قبل أي مشروع: الحل المرجعي": {
   "hash": "6aae05983270",
   "date": "2026-10-08",
