@@ -6,169 +6,295 @@ MORE("css", [
         { to: "css/semantic HTML", why: R`الجدول للبيانات بس، والاختيار ده بنفس منطق الـ semantic HTML` },
       ],
       projects: [
-        { lvl: 'صغير', dir: "gym-compare", t: R`جدول باقات جيم متخيل`, what: R`جدول بيقارن ٣ باقات لـ «جيم الأبطال» (شهري، ٣ شهور، سنوي): caption، و th بـ [[scope="col"]] لأسامي الباقات، و th بـ [[scope="row"]] لكل ميزة (السعر، الحصص، الساونا)، وعلامة ✓ أو ✗ في الخلايا ومعاها كلام مخفي بالشكل للقارئ («موجود» أو «مش موجود»)، و tfoot فيه زرار «اشترك» لكل باقة. من درس «table».`, done: R`تاب Accessibility بيقول [[columnheader]] لأسامي الباقات و [[rowheader]] للمميزات، واسم الجدول من الـ caption، وقارئ الشاشة (أو ARIA snapshot) بيقرا «الساونا، سنوي، موجود» مش «✓» بس.`, sol: R`~~~html index.html
+        { lvl: 'صغير', dir: "gym-compare", site: 1, pic: "gym-compare", t: R`جدول باقات جيم متخيل`, what: R`«جيم الموجة» (اسم متخيل) عنده حمام سباحة وتلات باقات: شهري، و٣ شهور، وسنوي. والزبون عايز يعرف الفرق في نظرة. المصمم رسم الجدول كأنه حمام سباحة وكل باقة حارة، وبعتلك التصميم وصفحة الاشتراك جاهزين. عليك [[index.html]]:
+• الهيدر، وصورة الحمام أول حاجة في الـ [[main]]، و [[h1]]، وفقرة.
+• الجدول: [[caption]]، و [[th]] عليه [[scope="col"]] لكل باقة، و [[th]] عليه [[scope="row"]] لكل ميزة (السعر، والحصص، والساونا، والتجميد).
+• علامة ✓ أو ✗ في الخلايا، ومعاها كلام مخفي بالشكل لقارئ الشاشة («موجود» أو «مش موجود»). الكلاس [[visually-hidden]] جاهز في التصميم.
+• [[tfoot]] فيه لينك «اشترك» لكل باقة: [[signup.html?plan=month]]، و [[plan=quarter]]، و [[plan=year]].
+• تحته مواعيد الحمام في [[dl]].
+من درس «table».`, tree: R`gym-compare/ | فولدر الجيم
+  index.html | صفحة المقارنة، انت اللي بتكتبها | اسمها index عشان دي أول صفحة بتفتح
+  signup.html | فورم الاشتراك، جاهزة | صفحة لوحدها: التلات لينكات بيفتحوها هي، والفرق في اللي بعد علامة الاستفهام
+  thanks.html | بعد الإرسال، جاهزة
+  css/ | ملفات الشكل
+    site.css | تصميم الموقع | التلات صفحات بتشاور عليه
+  images/ | الرسومات
+    logo.svg | اللوجو
+    pool.svg | الحمام، أول الصفحة
+    rope.svg | حبل العوامات | الـ CSS هو اللي بيحطه بين الأعمدة، فمش هتكتبه في الـ HTML
+    wave.svg | الموج، خلفية الخلايا | زي الحبل: زينة، والزينة مكانها الـ CSS`, done: R`الأعمدة التلاتة حارات زرقا بينها حبل عوامات، وأسامي المميزات على أرضية بيضا. تاب Accessibility بيقول [[columnheader]] لأسامي الباقات و [[rowheader]] للمميزات، واسم الجدول من الـ [[caption]]، وخلية الساونا بتاعة السنوي بتتقري «موجود» مش «✓» بس. ولينك «اشترك» بتاع السنوي بيفتح صفحة الاشتراك والباقة السنوي متعلّم عليها.`, ready: R`الزرار بينزّل فولدر [[gym-compare]] جاهز ناقصه [[index.html]] بس. فكّه، واعمل الملف جواه، وأول سطر بعد الـ [[<title>]] هو [[<link rel="stylesheet" href="css/site.css">]].
+
+~~~html signup.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قارن الباقات: جيم الأبطال</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; }
-  table { width: 100%; max-width: 640px; margin-inline: auto; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-  h1 { max-width: 640px; margin: 0 auto 12px; font-size: 24px; }
-  caption { font-size: 18px; font-weight: 700; padding-block: 0 12px; }
-  th, td { padding: 12px 10px; border-block-end: 1px solid #e2e8f0; text-align: center; }
-  thead th { background: #0f766e; color: white; }
-  tbody th { text-align: start; font-weight: 600; }
-  .yes { color: #15803d; font-size: 20px; }
-  .no { color: #b91c1c; font-size: 20px; }
-  tfoot td { border: 0; }
-  tfoot a { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+<title>اشترك | جيم الموجة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="46" height="46"> جيم الموجة</a>
+  <a href="index.html">قارن الباقات</a>
+</header>
 <main>
-<h1>باقات جيم الأبطال</h1>
-<table>
-  <caption>قارن باقات جيم الأبطال</caption>
-  <thead>
-    <tr>
-      <td></td>
-      <th scope="col">شهري</th>
-      <th scope="col">٣ شهور</th>
-      <th scope="col">سنوي</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">السعر</th>
-      <td>٥٠٠ ج</td><td>١٣٠٠ ج</td><td>٤٥٠٠ ج</td>
-    </tr>
-    <tr>
-      <th scope="row">حصص مع مدرب</th>
-      <td>٢</td><td>٨</td><td>٤٠</td>
-    </tr>
-    <tr>
-      <th scope="row">الساونا</th>
-      <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
-      <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
-      <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
-    </tr>
-    <tr>
-      <th scope="row">تجميد الاشتراك</th>
-      <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
-      <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
-      <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
-    </tr>
-  </tbody>
-  <tfoot>
-    <tr>
-      <td></td>
-      <td><a href="signup.html?plan=month" aria-label="اشترك في الباقة الشهري">اشترك</a></td>
-      <td><a href="signup.html?plan=quarter" aria-label="اشترك في باقة ٣ شهور">اشترك</a></td>
-      <td><a href="signup.html?plan=year" aria-label="اشترك في الباقة السنوي">اشترك</a></td>
-    </tr>
-  </tfoot>
-</table>
+  <h1>اشترك</h1>
+  <p>اختار الباقة وسيب رقمك، وهنكلّمك نأكّد أول ميعاد.</p>
+  <form action="thanks.html" method="get">
+    <fieldset>
+      <legend>الباقة</legend>
+      <label><span><input type="radio" name="plan" value="month" required> شهري</span> ٥٠٠ ج</label>
+      <label><span><input type="radio" name="plan" value="quarter"> ٣ شهور</span> ١٣٠٠ ج</label>
+      <label><span><input type="radio" name="plan" value="year"> سنوي</span> ٤٥٠٠ ج</label>
+    </fieldset>
+    <p><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required></p>
+    <p><label for="phone">الموبايل</label><input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" required></p>
+    <button>ابعت</button>
+  </form>
 </main>
+<footer>
+  <p>جيم الموجة، ٣ شارع الشط. <a href="tel:+200000000000">كلّمنا</a></p>
+</footer>
+<script>
+  // signup.html?plan=year: علّم على الباقة اللي جاي منها
+  const plan = new URLSearchParams(location.search).get('plan');
+  for (const r of document.querySelectorAll('[name="plan"]')) r.checked = r.value === plan;
+</script>
 </body>
 </html>
 ~~~
 
-~~~view 420 460 الشكل النهائي
+~~~html thanks.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قارن الباقات: جيم الأبطال</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; }
-  table { width: 100%; max-width: 640px; margin-inline: auto; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-  h1 { max-width: 640px; margin: 0 auto 12px; font-size: 24px; }
-  caption { font-size: 18px; font-weight: 700; padding-block: 0 12px; }
-  th, td { padding: 12px 10px; border-block-end: 1px solid #e2e8f0; text-align: center; }
-  thead th { background: #0f766e; color: white; }
-  tbody th { text-align: start; font-weight: 600; }
-  .yes { color: #15803d; font-size: 20px; }
-  .no { color: #b91c1c; font-size: 20px; }
-  tfoot td { border: 0; }
-  tfoot a { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+<title>طلبك وصل | جيم الموجة</title>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="46" height="46"> جيم الموجة</a>
+  <a href="index.html">قارن الباقات</a>
+</header>
 <main>
-<h1>باقات جيم الأبطال</h1>
-<table>
-  <caption>قارن باقات جيم الأبطال</caption>
-  <thead>
-    <tr>
-      <td></td>
-      <th scope="col">شهري</th>
-      <th scope="col">٣ شهور</th>
-      <th scope="col">سنوي</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">السعر</th>
-      <td>٥٠٠ ج</td><td>١٣٠٠ ج</td><td>٤٥٠٠ ج</td>
-    </tr>
-    <tr>
-      <th scope="row">حصص مع مدرب</th>
-      <td>٢</td><td>٨</td><td>٤٠</td>
-    </tr>
-    <tr>
-      <th scope="row">الساونا</th>
-      <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
-      <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
-      <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
-    </tr>
-    <tr>
-      <th scope="row">تجميد الاشتراك</th>
-      <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
-      <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
-      <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
-    </tr>
-  </tbody>
-  <tfoot>
-    <tr>
-      <td></td>
-      <td><a href="signup.html?plan=month" aria-label="اشترك في الباقة الشهري">اشترك</a></td>
-      <td><a href="signup.html?plan=quarter" aria-label="اشترك في باقة ٣ شهور">اشترك</a></td>
-      <td><a href="signup.html?plan=year" aria-label="اشترك في الباقة السنوي">اشترك</a></td>
-    </tr>
-  </tfoot>
-</table>
+  <img src="images/pool.svg" alt="" width="1200" height="300">
+  <h1>طلبك وصل</h1>
+  <p>هنكلّمك النهارده على الرقم اللي كتبته. هات معاك مايوه وبونيه أول مرة.</p>
+  <p><a href="index.html">ارجع للباقات</a></p>
 </main>
+<footer>
+  <p>جيم الموجة، ٣ شارع الشط. <a href="tel:+200000000000">كلّمنا</a></p>
+</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** عنوان، وتحته جدول أبيض بحواف مدوّرة: صف أخضر غامق فوق فيه أسامي الباقات، وكل صف تحته ميزة (السعر، والحصص، والساونا، وتجميد الاشتراك)، والعلامات ✓ خضرا و ✗ حمرا، وفي الآخر زرار «اشترك» أخضر تحت كل باقة.
+~~~css css/site.css
+/* تصميم جيم الموجة: الجدول هو حمام السباحة، وكل باقة حارة. التصميم بيمسك الـ tags وأماكنها، فالجدول لازم يبقى متكوّن صح. */
+:root { --pool: #0a6f7e; --deep: #07434d; --coral: #ff6b4a; --deck: #f3efe6; --tile: #ded7c7; --ink: #12313a }
+* { box-sizing: border-box }
+body { margin: 0; display: flex; flex-direction: column; min-height: 100vh; background: var(--deck); color: var(--ink); font: 17px/1.7 "Segoe UI", Tahoma, sans-serif }
+h1, h2, p, dl, dd { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--pool) }
+:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; box-shadow: 0 0 0 6px var(--deep) }
+
+/* الهيدر والعنوان */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 12px max(16px, calc(50% - 520px)); background: #fff }
+header a:first-child { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 22px; font-weight: 800; text-decoration: none }
+main > img { grid-column: 1 / -1; width: 100%; height: max(170px, 25vw); object-fit: cover; border-block: 12px solid; border-image: repeating-linear-gradient(90deg, var(--deep) 0 12px, #4fb3bf 12px 24px, #fff 24px 36px) 12 }
+main { display: grid; grid-template-columns: minmax(16px, 1fr) minmax(0, 1040px) minmax(16px, 1fr); padding-bottom: 56px }
+main > * { grid-column: 2 }
+h1 { margin-top: 32px; font-size: clamp(32px, 5.4vw, 54px); font-weight: 900; line-height: 1.25 }
+h1 + p { max-width: 54ch; margin: 6px 0 34px; font-size: 19px }
+
+/* الجدول: العناوين مكعبات البداية، والخلايا حارات بينها حبل عوامات */
+table { width: 100%; border-spacing: 0; table-layout: fixed }
+caption { padding-bottom: 14px; font-size: 20px; font-weight: 800; text-align: start }
+th, td { padding: 15px 8px; text-align: center; vertical-align: middle }
+thead th { position: relative; padding: 16px 8px 12px; background: #fff; border: solid var(--deck); border-width: 0 8px; border-radius: 12px 12px 0 0; font-size: clamp(17px, 2.6vw, 25px); font-weight: 900; line-height: 1.3; box-shadow: inset 0 -8px var(--coral) }
+tbody th { background: #fff; border-bottom: 2px solid var(--tile); font-weight: 700; line-height: 1.4; text-align: start; padding-inline: 14px 10px }
+tbody tr:first-child th { border-start-start-radius: 12px }
+tbody tr:last-child th { border-end-start-radius: 12px }
+tbody td { background: url("../images/rope.svg") right 0 top 0 / 9px auto repeat-y, url("../images/wave.svg") right 20px top 0, var(--pool); color: #fff; font-size: 19px; font-weight: 700; box-shadow: inset 0 -1px rgb(255 255 255 / .22) }
+tbody tr:first-child td { font-size: clamp(20px, 3vw, 30px); font-weight: 900 }
+tbody td:last-child { border-inline-end: 6px solid var(--deep) }
+tbody span[aria-hidden] { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 19px; line-height: 1 }
+.yes { background: #fff; color: #0b6b35 }
+.no { border: 2px dashed #a9dbe1; color: #d8f1f4 }
+tfoot td { padding: 18px 6px 0 }
+tfoot a { display: block; padding: 11px 4px; border-radius: 999px; background: #c63a1c; color: #fff; font-weight: 800; text-decoration: none }
+tfoot a:hover { background: var(--deep) }
+
+/* كلام لقارئ الشاشة بس: موجود في الصفحة، ومش مرسوم */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* مواعيد الحمام: قايمة أسماء وقيم */
+section { display: grid; grid-template-columns: auto 1fr; gap: 12px 40px; align-items: start; margin-top: 48px; padding: 24px 28px; background: #fff; border-inline-start: 10px solid var(--coral) }
+h2 { font-size: 24px; line-height: 1.4 }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 14px 28px }
+dt { font-weight: 800 }
+
+/* صفحة الاشتراك */
+form { display: grid; gap: 18px; max-width: 560px; padding: 26px; background: #fff; border-top: 12px solid var(--coral); border-radius: 12px }
+fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0 }
+legend { margin-bottom: 6px; font-weight: 800 }
+fieldset label { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--deck); border-radius: 8px; font-weight: 600 }
+fieldset label:has(:checked) { background: var(--pool); color: #fff }
+[type="radio"] { width: 20px; height: 20px; margin: 4px 0 0 10px; accent-color: var(--coral) }
+form p label { display: block; font-weight: 700 }
+form p input { width: 100%; padding: 11px 12px; border: 2px solid #6f8f95; border-radius: 8px; background: #fff; color: inherit; font: inherit }
+button { padding: 13px; border: 0; border-radius: 999px; background: #c63a1c; color: #fff; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer }
+button:hover { background: var(--deep) }
+
+footer { margin-top: auto; padding: 22px max(16px, calc(50% - 520px)); background: var(--deep); color: #d9f0f3 }
+footer a { color: #ffd23f }
+
+@media (max-width: 620px) {
+  main { grid-template-columns: 10px minmax(0, 1fr) 10px }
+  thead th { border-width: 0 3px }
+  th, td { padding: 13px 4px }
+  tbody th { padding-inline: 9px 6px; font-size: 15px }
+  tbody td { font-size: 16px; background-size: 6px auto, auto, auto }
+  tfoot a { font-size: 15px }
+  section { grid-template-columns: 1fr; padding: 18px }
+}
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="48" r="46" fill="#ff6b4a"/><path d="M8 54c10-12 20-12 30 0s20 12 30 0 16-10 22-4a46 46 0 0 1-84 16z" fill="#fff"/><circle cx="60" cy="30" r="10" fill="#fff"/><path d="M20 44l24-18 14 16-10 8z" fill="#fff"/>
+</svg>
+~~~
+
+~~~svg images/pool.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <rect width="1200" height="300" fill="#0a7f90"/><g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="4"><path d="M-40 28q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0"/><path d="M-27 72q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0"/><path d="M-14 128q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0"/><path d="M-1 172q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0"/><path d="M12 228q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0"/><path d="M25 272q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0"/></g><g fill="#075f6d" opacity=".55"><path d="M90 42h1000v16H90zM90 142h1000v16H90zM90 242h1000v16H90z"/><path d="M82 32h14v36H82zM82 132h14v36H82zM82 232h14v36H82zM1084 32h14v36h-14zM1084 132h14v36h-14zM1084 232h14v36h-14z"/></g><g><rect x="0" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="47" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="94" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="141" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="188" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="235" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="282" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="329" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="376" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="423" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="470" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="517" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="564" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="611" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="658" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="705" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="752" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="799" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="846" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="893" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="940" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="987" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="1034" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="1081" y="94" width="44" height="12" rx="6" fill="#fff"/><rect x="1128" y="94" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="1175" y="94" width="44" height="12" rx="6" fill="#fff"/></g><g><rect x="0" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="47" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="94" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="141" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="188" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="235" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="282" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="329" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="376" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="423" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="470" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="517" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="564" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="611" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="658" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="705" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="752" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="799" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="846" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="893" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="940" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="987" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="1034" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="1081" y="194" width="44" height="12" rx="6" fill="#fff"/><rect x="1128" y="194" width="44" height="12" rx="6" fill="#ff6b4a"/><rect x="1175" y="194" width="44" height="12" rx="6" fill="#fff"/></g><g transform="translate(760 50)"><path d="M96-14q26-10 46-2M96 14q26 12 48 2M150-20l14-6M156 4l18 0M150 22l14 8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><path d="M60-9l64-5M60 9l64 7" stroke="#c98a5b" stroke-width="13" stroke-linecap="round"/><path d="M-18-6C-40-30-64-34-92-26M-6 14C-24 38-46 42-66 36" stroke="#c98a5b" stroke-width="12" stroke-linecap="round" fill="none"/><rect x="-26" y="-19" width="96" height="38" rx="19" fill="#1d2f52"/><path d="M-26 0a19 19 0 0 1 19-19h20v38h-20a19 19 0 0 1-19-19z" fill="#c98a5b"/><circle cx="-42" r="19" fill="#ffd23f"/><path d="M-50-17a19 19 0 0 0 0 34" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/></g><g transform="translate(520 150)"><path d="M96-14q26-10 46-2M96 14q26 12 48 2M150-20l14-6M156 4l18 0M150 22l14 8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><path d="M60-9l64-5M60 9l64 7" stroke="#8d5a3a" stroke-width="13" stroke-linecap="round"/><path d="M-18-6C-40-30-64-34-92-26M-6 14C8 40 34 44 58 34" stroke="#8d5a3a" stroke-width="12" stroke-linecap="round" fill="none"/><rect x="-26" y="-19" width="96" height="38" rx="19" fill="#ffd23f"/><path d="M-26 0a19 19 0 0 1 19-19h20v38h-20a19 19 0 0 1-19-19z" fill="#8d5a3a"/><circle cx="-42" r="19" fill="#ff6b4a"/><path d="M-50-17a19 19 0 0 0 0 34" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/></g><g transform="translate(280 250)"><path d="M96-14q26-10 46-2M96 14q26 12 48 2M150-20l14-6M156 4l18 0M150 22l14 8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><path d="M60-9l64-5M60 9l64 7" stroke="#d9a077" stroke-width="13" stroke-linecap="round"/><path d="M-18-6C-40-30-64-34-92-26M-6 14C-24 38-46 42-66 36" stroke="#d9a077" stroke-width="12" stroke-linecap="round" fill="none"/><rect x="-26" y="-19" width="96" height="38" rx="19" fill="#ff6b4a"/><path d="M-26 0a19 19 0 0 1 19-19h20v38h-20a19 19 0 0 1-19-19z" fill="#d9a077"/><circle cx="-42" r="19" fill="#fff"/><path d="M-50-17a19 19 0 0 0 0 34" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/></g>
+</svg>
+~~~
+
+~~~svg images/rope.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 48" width="14" height="48">
+  <rect width="14" height="24" rx="6" fill="#ff6b4a"/><rect y="24" width="14" height="24" rx="6" fill="#fff"/>
+</svg>
+~~~
+
+~~~svg images/wave.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 48" width="160" height="48">
+  <path d="M0 14q20-12 40 0t40 0 40 0 40 0M-20 38q20-12 40 0t40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="3"/>
+</svg>
+~~~`, sol: R`~~~live 760 900 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قارن الباقات | جيم الموجة</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="images/logo.svg" alt="" width="46" height="46"> جيم الموجة</a>
+  <a href="tel:+200000000000">كلّمنا</a>
+</header>
+<main>
+  <img src="images/pool.svg" alt="حمام السباحة من فوق: تلات سبّاحين، كل واحد في حارة" width="1200" height="300">
+  <h1>باقات جيم الموجة</h1>
+  <p>كل باقة فيها الحمام وصالة الأجهزة. الفرق في الحصص والساونا والتجميد.</p>
+  <table>
+    <caption>قارن الباقات التلاتة</caption>
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">شهري</th>
+        <th scope="col">٣ شهور</th>
+        <th scope="col">سنوي</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">السعر</th>
+        <td>٥٠٠ ج</td>
+        <td>١٣٠٠ ج</td>
+        <td>٤٥٠٠ ج</td>
+      </tr>
+      <tr>
+        <th scope="row">حصص مع مدرب</th>
+        <td>٢</td>
+        <td>٨</td>
+        <td>٤٠</td>
+      </tr>
+      <tr>
+        <th scope="row">الساونا</th>
+        <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
+        <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
+        <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
+      </tr>
+      <tr>
+        <th scope="row">تجميد الاشتراك</th>
+        <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
+        <td><span class="no" aria-hidden="true">✗</span><span class="visually-hidden">مش موجود</span></td>
+        <td><span class="yes" aria-hidden="true">✓</span><span class="visually-hidden">موجود</span></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td></td>
+        <td><a href="signup.html?plan=month" aria-label="اشترك في الباقة الشهري">اشترك</a></td>
+        <td><a href="signup.html?plan=quarter" aria-label="اشترك في باقة ٣ شهور">اشترك</a></td>
+        <td><a href="signup.html?plan=year" aria-label="اشترك في الباقة السنوي">اشترك</a></td>
+      </tr>
+    </tfoot>
+  </table>
+  <section aria-labelledby="pool">
+    <h2 id="pool">مواعيد الحمام</h2>
+    <dl>
+      <div><dt>رجالة</dt><dd>من ٦ الصبح لـ ١٠ الصبح</dd></div>
+      <div><dt>ستات</dt><dd>من ١١ الصبح لـ ٣ العصر</dd></div>
+      <div><dt>عائلات</dt><dd>من ٥ العصر لـ ١٠ بالليل</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>
+  <p>جيم الموجة، ٣ شارع الشط. مفتوح كل يوم من ٦ الصبح لـ ١١ بالليل.</p>
+</footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** تلات سبّاحين في تلات حارات، وتحتهم الجدول: أسامي الباقات مكعبات بيضا، وتحت كل واحدة حارة زرقا فيها السعر والحصص والعلامات، وبين الحارات حبل عوامات، وفي الآخر «اشترك» تحت كل حارة.
 
 **ليه كل حتة:**
-- [[<caption>]]: اسم الجدول. قارئ الشاشة بيقوله أول ما يدخل الجدول، وهو اللي بيبقى اسم الـ table في شجرة الـ accessibility.
-- [[<th scope="col">]] لأسامي الباقات و [[<th scope="row">]] لأسامي المميزات: كده كل خلية ليها عنوانين. قارئ الشاشة وانت ماشي في الجدول بيقول «سنوي، الساونا، موجود».
-- الخانة الفاضية فوق على اليمين [[<td>]] مش [[<th>]]: هي مش عنوان لحاجة.
-- ✓ و ✗ عليهم [[aria-hidden="true"]]، وجنبهم كلام مخفي بالشكل بس («موجود» أو «مش موجود»). من غيره قارئ الشاشة بيقول «check mark» أو «multiplication x»، أو مبيقولش حاجة خالص.
-- [[<tfoot>]] للأزرار: صف تحت كل الأعمدة. واللينك عليه [[aria-label]] بالباقة، عشان لو حد عرض لستة اللينكات في الصفحة ميلاقيش «اشترك» تلات مرات من غير ما يعرف أنهي.
 
-**الغلطة اللي axe مسكها:** النسخة الأولى مكانش فيها [[<h1>]] ([[page-has-heading-one]]). الـ caption اسم الجدول، مش عنوان الصفحة.
+- [[<caption>]] اسم الجدول. قارئ الشاشة بيقوله أول ما يدخل الجدول.
+- [[<th scope="col">]] لأسامي الباقات و [[<th scope="row">]] لأسامي المميزات: كده كل خلية ليها عنوانين، وقارئ الشاشة وانت ماشي في الجدول بيقول «سنوي، الساونا، موجود».
+- الخانة الفاضية اللي فوق على اليمين [[<td>]] مش [[<th>]]: هي مش عنوان لحاجة. ولازم تتكتب حتى لو فاضية، وإلا كل الأسامي هتتزق خانة (أول غلطة في الجدول تحت).
+- ✓ و ✗ عليهم [[aria-hidden="true"]]، وجنبهم كلام مخفي بالشكل بس. جرّبت من غيره: خلايا الساونا التلاتة طلعوا [[cell]] من غير أي كلام، يعني اللي مش شايف ميعرفش مين فيها ساونا.
+- [[<tfoot>]] للينكات: صف تحت كل الأعمدة. وكل لينك عليه [[aria-label]] باسم الباقة، عشان اللي بيعرض لستة اللينكات ميلاقيش «اشترك» تلات مرات ومش عارف أنهي.
+- [[signup.html?plan=year]]: صفحة واحدة، واللي بعد [[?]] بيقولها جاي من أنهي باقة. تلات سطور سكربت في آخرها بيقروه ويعلّموا على الاختيار.
 
-~~~text الناتج (Chrome، شجرة الـ accessibility)
-table "قارن باقات جيم الأبطال"
+## الغلطات اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| «شهري» فوق أسامي المميزات، وآخر حارة من غير اسم | نسيت الـ [[<td>]] الفاضية في أول صف العناوين. الـ validator بيحذّر: [[A table row was 4 columns wide and exceeded the column count established by the first row (3)]] | [[<td></td>]] قبل أول [[<th>]] |
+| أسامي المميزات نزلت الماية (لونها أزرق زي الخلايا) | مكتوبة [[<td>]]. في شجرة الـ accessibility كل واحدة بقت [[cell]] بدل [[rowheader]] | [[<th scope="row">]] |
+| الاسم ظاهر في مكانه، والـ validator بيقول [[Element “caption” not allowed as child of element “table” in this context]] | الـ [[<caption>]] مكتوب بعد الـ [[<thead>]]. الشكل مبيتغيّرش، فمش هتعرف من غير الـ validator | أول حاجة جوه [[<table>]] |
+
+~~~text الناتج (Chrome 159، شجرة الـ accessibility)
+table "قارن الباقات التلاتة"
   cell (فاضية)   columnheader "شهري"   columnheader "٣ شهور"   columnheader "سنوي"
   rowheader "السعر"           cell "٥٠٠ ج"     cell "١٣٠٠ ج"    cell "٤٥٠٠ ج"
+  rowheader "حصص مع مدرب"    cell "٢"          cell "٨"          cell "٤٠"
   rowheader "الساونا"         cell "مش موجود"  cell "موجود"     cell "موجود"
   rowheader "تجميد الاشتراك"  cell "مش موجود"  cell "مش موجود"  cell "موجود"
   cell "اشترك في الباقة الشهري"   cell "اشترك في باقة ٣ شهور"   cell "اشترك في الباقة السنوي"
-axe: 0 violations (كانت page-has-heading-one قبل الـ h1)   الـ validator: مفيش رسايل   overflow على 360: 0
+signup.html?plan=year      الاختيار المتعلّم عليه: year
+عرض 360                     الأربع أعمدة ظاهرين، و scrollWidth = 360
+axe: 0 violations   الـ validator: مفيش رسايل
 ~~~` },
         { lvl: 'صغير', dir: "clinic-hours", t: R`مواعيد عيادة على الموبايل`, what: R`جدول مواعيد أطبا لـ «عيادة الشفاء» فيه ٧ أعمدة (أيام الأسبوع) جوه wrapper بـ [[overflow-x: auto]] و [[tabindex="0"]] و [[role="region"]]، وأول عمود (اسم الدكتور) [[position: sticky]] على [[inset-inline-start: 0]] عشان يفضل ظاهر وانت بتعمل scroll. من درس «جدول responsive».`, done: R`على 360px الصفحة مفيهاش scroll أفقي ([[document.documentElement.scrollWidth]] = 360) والجدول بس اللي بيتحرك، واسم الدكتور فاضل مكانه وانت بتتحرك، والـ wrapper بياخد focus بـ Tab والأسهم بتحرّكه.`, sol: R`~~~html index.html
 <!doctype html>
