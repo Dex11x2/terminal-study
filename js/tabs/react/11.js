@@ -15,7 +15,7 @@ MORE("react", [
       projects: [
         { lvl: "صغير", dir: "row-menu", t: R`قايمة أوامر بالزرار اليمين`,
           what: R`طابور انتظار، والزرار اليمين على أي اسم يفتح قايمة **مكان الماوس**: «نادي»، و «خليه آخر الدور»، و «شيله من الدور». اللي على الموبايل عنده زرار ⋮ في كل صف بنفس القايمة. المطلوب الصعب: القايمة متطلعش برّه الشاشة، وتشتغل بالأسهم و Esc، والمؤشر يرجع للصف. من درسين «mouse و pointer events» و «keyboard و focus events».`,
-          done: R`يمين على آخر اسم جنب الحافة: القايمة كلها باينة. بالأسهم وصلت لـ «شيله» ودست Enter: الاسم اختفى والعدد نقص. و Esc رجّعتك لـ ⋮. ودوسة تانية على ⋮ بتقفل.`,
+          done: R`يمين على آخر اسم جنب الحافة: القايمة كلها باينة. بالأسهم وصلت لـ «شيله» ودست Enter: الاسم اختفى والعدد نقص. و Esc رجّعتك لـ ⋮. ودوسة تانية على ⋮ بتقفل. والصفحة لو طويلة: scroll بيقفلها.`,
           ext: R`اكتب أول حرف من الأمر، والمؤشر يروحله. وبعدها أمر جواه قايمة تانية («أجّل ← ساعة / بكرة»): السهم اللي بيفتحها شمال ولا يمين؟`,
           ready: R`المستنيين:
 
@@ -124,6 +124,10 @@ export default function RowMenu({ label, place, commands, onClose }: RowMenuProp
     menu.style.left = Math.max(8, Math.min(place.x, clientWidth - width - 8)) + 'px'
     menu.style.top = Math.max(8, Math.min(place.y, clientHeight - height - 8)) + 'px'
     menu.querySelector('button')!.focus()
+
+    const close = () => place.opener.focus({ preventScroll: true })
+    window.addEventListener('scroll', close, { once: true })
+    return () => window.removeEventListener('scroll', close)
   }, [place])
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -199,6 +203,7 @@ body { margin: 0; background: #fff; }
 - **القايمة بتتقاس الأول، وبعدها تتحط:** [[useLayoutEffect]] بيشتغل قبل ما الشاشة تترسم. [[Math.min]] بتمنعها تعدّي الحافة، و [[Math.max]] بتسيب 8 بيكسل من الناحية التانية.
 - **[[opener]] في الـ state:** القايمة عارفة هترجّع المؤشر لمين، سواء اتفتحت من الصف أو من ⋮.
 - **القفل في مكان واحد:** [[onBlur]]. المؤشر خرج من القايمة؟ اقفل. فـ Esc والاختيار بينقلوا المؤشر بس، والقفل بييجي لوحده.
+- **scroll بيقفلها:** القايمة ثابتة على الشاشة، والصفوف بتتحرك تحتها. لو فضلت مفتوحة، هتقف جنب مريض تاني والأمر هيتنفّذ على الأول. رجوع المؤشر لـ ⋮ بيقفلها، و [[preventScroll]] عشان الصفحة متنطش مكانها.
 - **«شيله» شال الصف، و ⋮ بتاعه راح معاه:** المؤشر بيروح للعنوان.
 - **[[tabIndex={-1}]] على الأوامر:** التنقل جوه القايمة بالأسهم، و Tab بتخرج منها.
 - **[[onMouseDown]] بـ [[preventDefault]] على ⋮:** بتمنع المؤشر ينتقل مع نزول الزرار، فالـ click يلاقي القايمة لسه مفتوحة ويقفلها.
@@ -208,7 +213,7 @@ body { margin: 0; background: #fff; }
 **اتجرّب** في Chrome مع StrictMode: بالماوس، و Shift+F10، والأسهم من الأول للآخر، ويمين على صف والقايمة مفتوحة على غيره. وعلى 320 × 420 القايمة كلها باينة.` },
         { lvl: "صغير", dir: "phone-paste", t: R`رقم الموبايل بينضف لوحده`,
           what: R`الرقم بييجي منسوخ من واتساب، ومن كشف، ومن رسالة: [[+20 100 123 4567]]، و [[٠١٠٠-١٢٣-٤٥٦٧]]، و «سلمى 0100 123 4567 بعد العصر». اعمل خانة تاخد أي واحد فيهم وتكتب [[01001234567]]، وتقول خدته منين. المطلوب الصعب: فيه حروف مبتبانش بتتنسخ مع الرقم. من درس «drag و clipboard».`,
-          done: R`الخمس سطور اللي في الصفحة بيدّوا رقم سليم من ١١ رقم. وكلام من غير رقم بيتلزق عادي. ورقم ناقص: رسالة. و ١١ اختبار خضرا.`,
+          done: R`الخمس سطور اللي في الصفحة بيدّوا رقم سليم من ١١ رقم. وكلام من غير رقم بيتلزق عادي. ورقم ناقص: رسالة. ورقم قومي من ١٤ رقم: مش موبايل. و ١٤ اختبار خضرا.`,
           ext: R`رسالة فيها رقمين: اعرض الاتنين والمستخدم يختار. وبعدها زوّد السحب: ظلّل سطر واسحبه على الخانة. كام سطر من [[handlePaste]] هينفع زي ما هو؟`,
           ready: R`السطور اللي هتجرّب بيها. الرابع فيه حروف مبتبانش، فانسخه زي ما هو:
 
@@ -309,7 +314,7 @@ export function toPlain(text: string) {
 
 export function findPhone(text: string) {
   const joined = toPlain(text).replace(/[^\d+\p{L}]/gu, '')
-  const match = joined.match(/(?:(?:\+|00)20)?0?(1[0125]\d{8})(?!\d)/)
+  const match = joined.match(/(?<!\d)(?:(?:\+|00)?20)?0?(1[0125]\d{8})(?!\d)/)
   return match ? '0' + match[1] : null
 }
 //// samples.ts helper
@@ -353,26 +358,30 @@ it.each([
   ['\u202a+20 111 222\u200e3344\u202c', '01112223344'],
   ['0020 (0)122 333 4455', '01223334455'],
   ['1001234567', '01001234567'],
+  ['201001234567', '01001234567'],
 ])('%s', (text, phone) => {
   expect(findPhone(text)).toBe(phone)
 })
 
-it.each(['', 'بعد العصر', '0100 123 456', '0100 123 45678', '02 2345 6789'])('مش موبايل: %s', (text) => {
-  expect(findPhone(text)).toBeNull()
-})
+it.each(['', 'بعد العصر', '0100 123 456', '0100 123 45678', '02 2345 6789', '29001011234567', '501001234567'])(
+  'مش موبايل: %s',
+  (text) => {
+    expect(findPhone(text)).toBeNull()
+  },
+)
 ~~~
 
 ~~~powershell
 npm test -- --run
 ~~~
 
-لازم تشوف [[11 passed]].
+لازم تشوف [[14 passed]].
 
 **ليه كده:**
 
 - **بنشيل كل حاجة مش رقم ولا حرف ولا +:** [[\p{L}]] يعني «حرف بأي لغة». الحروف اللي مبتبانش (بتحدد اتجاه الكلام) مش حروف، فبتروح مع الشرط والمسافات من غير ما تعدّهم.
 - **والحروف بتفضل:** عشان «شقة 5 ت 0100…» ميبقاش رقم واحد طويل.
-- **[[(?!\d)]]:** رقم من ١٢ خانة غلط، مش «خد منه ١١».
+- **[[(?!\d)]] و [[(?<!\d)]]:** مفيش رقم بعده، ومفيش رقم قبله. من غيرهم [[29001011234567]] (رقم قومي) كان هيطلع منه [[01011234567]]، وده موبايل حد تاني.
 - **[[findPhone]] برّه الـ component:** فاتجرّبت من غير متصفح، واستخدمناها في اللزق وفي الحفظ.
 - **مش لاقي رقم؟ [[return]] قبل [[preventDefault]]:** والمتصفح يلزق عادي.
 - **[[dir="ltr"]]:** الـ [[+]] بتفضل في الأول.
@@ -384,7 +393,7 @@ npm test -- --run
 **اتجرّب** في Chrome: الخمس سطور بحدث لزق مصنوع، وكتابة عربي وحروف مع بعض، وكلام من ٩٢ حرف على 320 من غير scroll بالعرض.` },
         { lvl: "متوسط", dir: "slots-grid", t: R`جدول مواعيد من غير ماوس`,
           what: R`تلات دكاترة وخمس مواعيد في جدول. موظف الاستقبال بيشتغل بالكيبورد بس: الأسهم بتتنقل، و Enter بتفتح خانة الاسم **في نفس المكان**، و Enter تاني بيحفظ، و Esc بيرجع، و Delete بيلغي. المطلوب الصعب: المؤشر ميضعش ولا مرة بين الزرار والخانة. من درس «keyboard و focus events».`,
-          done: R`سيب الماوس. Tab، وسهم شمال، و Enter، واسم، و Enter: اتحجز، والمؤشر على نفس الميعاد. احجز ٣ ورا بعض كده. و ٤ اختبارات خضرا.`,
+          done: R`سيب الماوس. Tab، وسهم شمال، و Enter، واسم، و Enter: اتحجز، والمؤشر على نفس الميعاد. احجز ٣ ورا بعض كده. وافتح خانة، واكتب نص اسم، وروح لتاب تاني وارجع: الاسم والمؤشر مكانهم. و ٥ اختبارات خضرا.`,
           ext: R`ابدأ الكتابة من غير Enter، زي Excel: أول حرف يفتح الخانة ويتكتب فيها. وخلّي بالك من العربي والياباني. وبعدها Ctrl+C و Ctrl+V من خانة لخانة.`,
           ready: R`الدكاترة والمواعيد:
 
@@ -458,6 +467,12 @@ export default function SlotsGrid({ bookings, onBook }: SlotsGridProps) {
     focusSlot(next.join('-'))
   }
 
+  function handleHeldEnter(e: KeyboardEvent<HTMLTableElement>) {
+    if (e.key !== 'Enter' || !e.repeat) return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
   function handleDone(key: string, name: string | null) {
     if (name !== null) onBook(key, name)
     flushSync(() => setEditing(null))
@@ -466,7 +481,13 @@ export default function SlotsGrid({ bookings, onBook }: SlotsGridProps) {
 
   return (
     <div className="scroll">
-      <table ref={tableRef} role="grid" aria-label="مواعيد بكرة" onKeyDown={handleKeyDown}>
+      <table
+        ref={tableRef}
+        role="grid"
+        aria-label="مواعيد بكرة"
+        onKeyDownCapture={handleHeldEnter}
+        onKeyDown={handleKeyDown}
+      >
         <thead>
           <tr>
             <td></td>
@@ -555,14 +576,16 @@ function NameInput({ label, name, onDone, onLeave }: NameInputProps) {
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
-        if (e.nativeEvent.isComposing) return
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return
         if (e.key === 'Enter') {
           e.preventDefault()
           onDone(draft.trim())
         }
         if (e.key === 'Escape') onDone(null)
       }}
-      onBlur={() => onLeave(draft.trim())}
+      onBlur={() => {
+        if (document.hasFocus()) onLeave(draft.trim())
+      }}
     />
   )
 }
@@ -602,7 +625,7 @@ afterEach(cleanup)
 ~~~
 
 ~~~tsx src/App.test.tsx
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import App from './App'
@@ -640,6 +663,16 @@ it('Enter بيحجز، والمؤشر بيرجع للخانة', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('محجوز 3 من 15')
 })
 
+it('إيدك طوّلت على Enter: الخانة بتفتح مرة وتفضل مفتوحة', async () => {
+  const user = open()
+  await user.tab()
+  await user.keyboard('{Enter}')
+  const input = screen.getByRole('textbox')
+  for (let i = 0; i < 3; i++) fireEvent.keyDown(input, { key: 'Enter', repeat: true })
+  expect(input).toHaveFocus()
+  expect(screen.getByRole('status')).toHaveTextContent('محجوز 2 من 15')
+})
+
 it('Esc بيرجع من غير حجز، و Delete بيلغي', async () => {
   const user = open()
   await user.tab()
@@ -654,7 +687,7 @@ it('Esc بيرجع من غير حجز، و Delete بيلغي', async () => {
 npm test -- --run
 ~~~
 
-لازم تشوف [[4 passed]].
+لازم تشوف [[5 passed]].
 
 **ليه كده:**
 
@@ -662,16 +695,19 @@ npm test -- --run
 - **[[flushSync]] في [[handleDone]]:** الزرار مش موجود طول ما الخانة مفتوحة. لازم React يرسمه **دلوقتي**، عشان السطر اللي بعده يلاقيه ويديله المؤشر.
 - **[[e.preventDefault()]] مع Enter:** المؤشر بيتنقل للزرار في نص الدوسة، فالمتصفح يكمّل نفس الـ Enter عليه، ويفتح الخانة تاني.
 - **[[instanceof HTMLButtonElement]]:** أحداث الخانة بتطلع للجدول كمان. من غير الشرط، سهم وانت بتكتب بينطّك لميعاد تاني، و Delete على حرف بيلغي الحجز كله.
-- **[[isComposing]]:** اسم بالياباني ميتحفظش نصه.
+- **[[isComposing]] و 229:** اسم بالياباني ميتحفظش نصه.
+- **[[handleHeldEnter]]:** إيدك طوّلت على Enter؟ من غيرها الخانة بتفتح وتقفل وتفتح. [[onKeyDownCapture]] بتسمع وهي نازلة، قبل ما الخانة تسمع.
+- **[[document.hasFocus()]] في [[onBlur]]:** راح لتاب تاني يجيب الاسم من واتساب؟ ده [[blur]] كمان، بس الصفحة كلها هي اللي سابها. منحفظش نص اسم.
+- **[[Pick<SlotProps, …>]]:** الأنواع الأربعة دي من [[SlotProps]]، من غير ما تكتبها تاني.
 - **[[onLeave]] مش [[onDone]]:** داس بالماوس على ميعاد تاني؟ احفظ، ومتخطفش المؤشر منه.
 - **[[aria-label]] فيه الدكتور والميعاد والحالة:** قارئ الشاشة مش شايف رأس الجدول.
 
 **الغلطات اللي هتقابلك:** [[setEditing(null)]] من غير [[flushSync]]: المؤشر على [[<body>]]، والأسهم ماتت. و Enter من غير [[preventDefault]]: الخانة بتقفل وتفتح، وبتفتكر إنها مقفلتش أصلًا.
 
-**اتجرّب.** الاختبارات ٤ من ٤، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: Tab بتقف مرة، و Esc مبتحفظش، وحجز وإلغاء من غير ماوس. وعلى 320 الجدول بس هو اللي بيعمل scroll، والخانة اللي عليها المؤشر بتبان.` },
+**اتجرّب.** الاختبارات ٥ من ٥، وكل كسر وقّع اللي بيحرسه. وفي Chrome بالكيبورد: Tab بتقف مرة، و Esc مبتحفظش، وحجز وإلغاء من غير ماوس. وعلى 320 الجدول بس هو اللي بيعمل scroll، والخانة اللي عليها المؤشر بتبان.` },
         { lvl: "متوسط", dir: "paste-schedule", t: R`كشف كامل من Excel`,
           what: R`العيادة بتستلم كشف بكرة في Excel: اسم، وموبايل، وميعاد. الموظف يحدد الصفوف، وينسخ، ويلزق. كل صف يظهر وجنبه «سليم» أو السبب، ويتصلّح في مكانه، وبعدها «ضيف السليم». المطلوب الصعب: Excel بيشيل الصفر اللي في أول الموبايل، والميعاد بييجي [[4:30:00 PM]]، وفيه صفين على نفس الميعاد. من درس «drag و clipboard».`,
-          done: R`لزقت خمس صفوف بعنوان: خمسة في المراجعة، والعنوان اتساب، والصفر رجع. صلّحت ميعاد: بقى «سليم» في لحظتها. «ضيف السليم» أضافهم، والباقي مستني. و ٥ اختبارات خضرا.`,
+          done: R`لزقت خمس صفوف بعنوان: خمسة في المراجعة، والعنوان اتساب، والصفر رجع. صلّحت ميعاد: بقى «سليم» في لحظتها. كتبت موبايل بمسافات وخرجت من الخانة: اتنضف. «ضيف السليم» أضافهم، والباقي مستني. و ٨ اختبارات خضرا.`,
           ext: R`اكتب في Excel خانة فيها سطرين (Alt+Enter) والزقها: هتكسر الـ [[split]]. النص جاي شكله إيه؟ وبعدها قارن بمكتبة CSV زي Papa Parse.`,
           ready: R`الكشف. الصقه في Excel أو Google Sheets، وبعدها انسخ الخانات من هناك (أو انسخه من هنا على طول، بين الأعمدة Tab):
 
@@ -695,7 +731,7 @@ export function toPlain(text: string) {
 
 export function findPhone(text: string) {
   const joined = toPlain(text).replace(/[^\d+\p{L}]/gu, '')
-  const match = joined.match(/(?:(?:\+|00)20)?0?(1[0125]\d{8})(?!\d)/)
+  const match = joined.match(/(?<!\d)(?:(?:\+|00)?20)?0?(1[0125]\d{8})(?!\d)/)
   return match ? '0' + match[1] : null
 }
 ~~~`,
@@ -767,7 +803,8 @@ export default function App() {
   )
 }
 //// Review.tsx
-import { problemOf, type Row } from './parse'
+import { cleanHour, problemOf, type Row } from './parse'
+import { findPhone } from './phone'
 
 type ReviewProps = {
   rows: Row[]
@@ -796,12 +833,14 @@ export default function Review({ rows, booked, onChange, onRemove, onAdd }: Revi
               dir="ltr"
               value={row.phone}
               onChange={(e) => onChange(row.id, { phone: e.target.value })}
+              onBlur={() => onChange(row.id, { phone: findPhone(row.phone) ?? row.phone })}
             />
             <input
               aria-label={'ميعاد الصف ' + (i + 1)}
               dir="ltr"
               value={row.hour}
               onChange={(e) => onChange(row.id, { hour: e.target.value })}
+              onBlur={() => onChange(row.id, { hour: cleanHour(row.hour) })}
             />
             <span>{problems[i] || 'سليم'}</span>
             <button type="button" aria-label={'شيل الصف ' + (i + 1)} onClick={() => onRemove(row.id)}>
@@ -824,10 +863,10 @@ export type Row = { id: number; name: string; phone: string; hour: string }
 export const hours = ['4:00', '4:30', '5:00', '5:30', '6:00', '6:30']
 let nextId = 1
 
-function cleanHour(text: string) {
+export function cleanHour(text: string) {
   const match = toPlain(text)
     .trim()
-    .match(/^(\d{1,2}):(\d{2})/)
+    .match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(?:PM|م)?$/i)
   if (!match) return text.trim()
   const hour = Number(match[1])
   return (hour > 12 ? hour - 12 : hour) + ':' + match[2]
@@ -836,7 +875,7 @@ function cleanHour(text: string) {
 export function parseRows(text: string): Row[] {
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '')
   const cells = lines.map((line) => line.split('\t').map((cell) => cell.trim()))
-  if (cells.length > 0 && !/\d/.test(toPlain(cells[0].join('')))) cells.shift()
+  if (cells[0]?.[1] && !/\d/.test(toPlain(cells[0].join('')))) cells.shift()
   return cells.map(([name = '', phone = '', hour = '']) => ({
     id: nextId++,
     name,
@@ -845,14 +884,19 @@ export function parseRows(text: string): Row[] {
   }))
 }
 
-export function problemOf(row: Row, rows: Row[], booked: Row[]) {
+function problemAlone(row: Row, booked: Row[]) {
   if (row.name === '') return 'الاسم ناقص'
   if (findPhone(row.phone) !== row.phone) return 'الموبايل مش كامل'
   if (!hours.includes(row.hour)) return 'مفيش ميعاد كده'
   if (booked.some((b) => b.hour === row.hour)) return 'الميعاد محجوز'
-  const first = rows.find((r) => r.hour === row.hour)
-  if (first !== row) return 'متكرر مع ' + first!.name
   return ''
+}
+
+export function problemOf(row: Row, rows: Row[], booked: Row[]) {
+  const own = problemAlone(row, booked)
+  if (own !== '') return own
+  const first = rows.find((r) => r.hour === row.hour && problemAlone(r, booked) === '')!
+  return first === row ? '' : 'متكرر مع ' + first.name
 }
 //// phone.ts helper
 const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
@@ -863,7 +907,7 @@ export function toPlain(text: string) {
 
 export function findPhone(text: string) {
   const joined = toPlain(text).replace(/[^\d+\p{L}]/gu, '')
-  const match = joined.match(/(?:(?:\+|00)20)?0?(1[0125]\d{8})(?!\d)/)
+  const match = joined.match(/(?<!\d)(?:(?:\+|00)?20)?0?(1[0125]\d{8})(?!\d)/)
   return match ? '0' + match[1] : null
 }
 //// App.css
@@ -890,7 +934,15 @@ body { margin: 0; background: #fff; }
 @media (max-width: 560px) { .rows li { grid-template-columns: 1fr 1fr; } }
 ~~~
 
-**الاختبارات** ([[setup.ts]] زي المشروع اللي فات):
+**الاختبارات.** زي مشروع «slots-grid»: [[vite.config.ts]]، و [[src/test/setup.ts]]:
+
+~~~ts src/test/setup.ts
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+afterEach(cleanup)
+~~~
 
 ~~~ts src/parse.test.ts
 import { expect, it } from 'vitest'
@@ -904,6 +956,15 @@ it('الصفر اللي Excel شاله بيرجع، والعنوان بيتسا�
 
 it('سطور فاضية، وخانة ناقصة، ونظام 24', () => {
   expect(clean('كريم\t٠١١١٢٢٢٣٣٣٤\t17:00\r\n\r\nمنى\t\t')).toEqual(['كريم | 01112223334 | 5:00', 'منى |  | '])
+})
+
+it('أول صف ناقص مش عنوان: بيفضل للمراجعة', () => {
+  expect(clean('منى\t\t\nكريم\t01112223334\t5:00')).toEqual(['منى |  | ', 'كريم | 01112223334 | 5:00'])
+})
+
+it('الصف البايظ مبيحجزش الميعاد من اللي بعده', () => {
+  const rows = parseRows('سلمى\t0100\t4:30\nكريم\t01001112224\t4:30')
+  expect(rows.map((row) => problemOf(row, rows, []))).toEqual(['الموبايل مش كامل', ''])
 })
 
 it('كل صف وسببه', () => {
@@ -942,6 +1003,23 @@ it('لزق، وتصليح، وإضافة السليم بس', async () => {
   expect(screen.getByRole('heading', { name: 'المحجوز (3)' })).toBeInTheDocument()
 })
 
+it('اللي بتكتبه بإيدك بيتنضف لما تخرج من الخانة', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('textbox', { name: /الزق/ }))
+  await user.paste('سلمى\t100\t9:00\r\n')
+  const phone = screen.getByRole('textbox', { name: 'موبايل الصف 1' })
+  await user.clear(phone)
+  await user.type(phone, '0100 111 2223')
+  const hour = screen.getByRole('textbox', { name: 'ميعاد الصف 1' })
+  await user.clear(hour)
+  await user.type(hour, '٥:٠٠')
+  await user.tab()
+  expect(phone).toHaveValue('01001112223')
+  expect(hour).toHaveValue('5:00')
+  expect(screen.getByText('سليم')).toBeInTheDocument()
+})
+
 it('كلمة عادية بتتلزق في الخانة', async () => {
   const user = userEvent.setup()
   render(<App />)
@@ -956,33 +1034,34 @@ it('كلمة عادية بتتلزق في الخانة', async () => {
 npm test -- --run
 ~~~
 
-لازم تشوف [[5 passed]].
+لازم تشوف [[8 passed]].
 
 **ليه كده:**
 
 - **السبب مش محفوظ في الـ state:** [[problemOf]] بتتحسب مع كل render. صلّحت ميعاد صف؟ اللي كان «متكرر» معاه بيتصلّح لوحده.
 - **[[id]] من عندك لكل صف، مش رقمه:** الصفوف بتتشال من النص، والخانة اللي بتكتب فيها لازم تفضل هي.
 - **[[findPhone(row.phone) !== row.phone]]:** نفس الدالة بتنضّف وبتفحص. الرقم سليم لو تنضيفه مغيّرش فيه حاجة.
-- **أول سطر من غير ولا رقم = عنوان.** كل صف حقيقي فيه موبايل.
-- **«متكرر» على التاني بس:** الأول سليم، واللي بعده يتراجع.
+- **وبتنضّف مرتين:** وقت اللزق، ولما تخرج من الخانة ([[onBlur]]). اللي بيصلّح بإيده بيكتب مسافات وأرقام عربي هو كمان.
+- **أول سطر عنوان لو خانة الموبايل فيها كلام، ومفيش ولا رقم في السطر.** مريض باسمه بس؟ بيفضل للمراجعة.
+- **«متكرر» على التاني بس:** والأول لازم يكون سليم. صف موبايله ناقص مبيحجزش الميعاد من اللي بعده.
 - **المؤشر:** بعد «ضيف» بيروح لعنوان المحجوز، وبعد × بيرجع لخانة اللزق. الزرار اللي كان عليه اتشال أو اتقفل.
 
 **الغلطات اللي هتقابلك:** تحفظ [[problem]] جوه الصف وقت اللزق: بتصلّح، والسبب القديم لسه مكتوب. و «ضيف الكل» من غير مراجعة: حجزين الساعة 4:30. وتنضيف في المتصفح بس: السيرفر لازم يفحص هو كمان.
 
-**اتجرّب.** الاختبارات ٥ من ٥، وكل كسر وقّع اللي بيحرسه. وفي Chrome بنص بشكل Excel (بحدث لزق مصنوع، مش من Excel نفسه): دوبل كليك على «ضيف» مضافش مرتين، واسم من ٤٠ حرف على 320 من غير scroll بالعرض.` },
+**اتجرّب.** الاختبارات ٨ من ٨، وكل كسر وقّع اللي بيحرسه. وفي Chrome بنص بشكل Excel (بحدث لزق مصنوع، مش من Excel نفسه): دوبل كليك على «ضيف» مضافش مرتين، واسم من ٤٠ حرف على 320 من غير scroll بالعرض.` },
         { lvl: "فكرة", dir: "book-widget", t: R`«احجز» في أي صفحة HTML`,
           what: R`عيادة عندها صفحة HTML عادية: لا Vite ولا npm. عايزين يكتبوا [[<book-widget doctor="د. سلمى">]] ويطلع حجز شغال، ولما حد يحجز صفحتهم تعرف. اعمل custom element جواه [[createRoot]]، وابنيه **ملف JS واحد** اسمه ثابت. ابدأ من درس «React مع كود مش React»، وفكّر: العنصر بيتشال ويرجع، والـ [[doctor]] بيتغيّر. مين بينضّف؟`,
-          done: R`افتح [[clinic.html]] بدوبل كليك، من غير سيرفر: حجزين لدكتورين. حجزت واحد: الصفحة كتبت «عرفت»، والتاني زي ما هو.`,
+          done: R`[[npm run build]]، وبعدها افتح [[dist/clinic.html]] بدوبل كليك، من غير سيرفر: حجزين لدكتورين. حجزت واحد: الصفحة كتبت «عرفت»، والتاني زي ما هو.`,
           ext: R`الـ CSS بتاع الصفحة ممكن يبوّظ شكلك. حط الـ React جوه shadow root: [[createRoot(this.attachShadow({ mode: 'open' }))]]. الـ CSS بتاعك هيوصل لجوه إزاي؟`,
-          ready: R`صفحة العيادة، برّه [[src]]، جنب [[package.json]]:
+          ready: R`صفحة العيادة، في [[public]]. Vite بينسخ اللي جواه لـ [[dist]] زي ما هو، فالصفحة هتلاقي [[booking.js]] جنبها:
 
-~~~html clinic.html
+~~~html public/clinic.html
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8">
     <title>عيادة النور</title>
-    <script defer src="dist/booking.js"></script>
+    <script defer src="booking.js"></script>
   </head>
   <body>
     <h1>عيادة النور</h1>
@@ -1121,7 +1200,7 @@ npm run build
 dist/booking.js  219.33 kB │ gzip: 68.69 kB
 ~~~
 
-ملف واحد، والـ CSS جواه. افتح [[clinic.html]] بدوبل كليك.
+ملف JS واحد، والـ CSS جواه. وجنبه اللي في [[public]]. افتح [[dist/clinic.html]] بدوبل كليك.
 
 **ليه كده:**
 
@@ -1134,7 +1213,7 @@ dist/booking.js  219.33 kB │ gzip: 68.69 kB
 
 **امتى متعملوش كده:** ٦٩ كيلو (مضغوط) عشان تلات زراير كتير. ده بيستاهل لما الـ widget يكبر، أو يتحط في مواقع كتير.
 
-**الغلطات اللي هتقابلك:** [[unmount()]] على طول في [[disconnectedCallback]]: نقلنا العنصر بعد الحجز، والحجز اختفى. ومن غير [[key]]: غيّرنا الدكتور، وطلع «اتحجز مع د. منى» وهو كان حاجز مع غيرها. و [[<script type="module">]] في [[clinic.html]]: الصفحة فاضية، والـ Console فيه [[blocked by CORS policy]].
+**الغلطات اللي هتقابلك:** [[unmount()]] على طول في [[disconnectedCallback]]: نقلنا العنصر بعد الحجز، والحجز اختفى. ومن غير [[key]]: غيّرنا الدكتور، وطلع «اتحجز مع د. منى» وهو كان حاجز مع غيرها. و [[<script type="module">]] في [[clinic.html]]: الصفحة من غير حجز، والـ Console فيه [[blocked by CORS policy]].
 
 **اتجرّب** في Chrome: الملف المبني مفتوح من الجهاز من غير سيرفر، والنسختين مستقلتين، والنقل والشيل والرجوع، وتغيير الدكتور.` }
       ],
@@ -3694,7 +3773,7 @@ export default function App() {
 - في React الاتنين بيطلعوا للأب، فالكارت بيسمع كل خانة جواه.
 - **[[e.relatedTarget]]** الطرف التاني: في [[onBlur]] رايح فين، وفي [[onFocus]] جاي منين. جوه الكارت؟ اتنقل بس. برّه؟ دخل أو خرج.
 - **[[null]]** معناها مكان مبياخدش المؤشر، أو تاب تاني. و [[contains(null)]] بـ [[false]]: خرج.
-- **[[tabIndex={-1}]] على الكارت:** من غيرها، الدوسة على فاضي **جوه** الكارت بتيجي [[null]]، فتتحسب خروج. جرّب: دوس بين الخانتين، وامسحها ودوس تاني.
+- **[[tabIndex={-1}]] على الكارت:** من غيرها، الدوسة على فاضي **جوه** الكارت بتيجي [[null]]، فتتحسب خروج. جرّب: دوس جنب الخانتين، وامسحها ودوس تاني.
 
 ---
 
@@ -8412,7 +8491,7 @@ img is a void element tag and must neither have $__btchildren$__bt nor use $__bt
 
 ### [[onLoad]] و [[onError]]
 
-بييجوا مع [[<img>]] و [[<iframe>]] و [[<script>]] و [[<link>]]. (و [[<object>]] و [[<embed>]] القدام.) مفيهمش سبب الوقوع: 404 ولا نت فصل، نفس الحدث. في [[onLoad]]: [[e.currentTarget.naturalWidth]] مقاس الصورة الأصلي. وفي React بيطلعوا للأب، فـ [[onLoad]] على [[<div>]] سمعت الصورة اللي جواه. و [[<video>]] ليه أحداثه: [[onLoadedData]] و [[onCanPlay]].
+بييجوا مع [[<img>]] و [[<iframe>]] و [[<script>]] و [[<link>]]. (و [[<object>]] و [[<embed>]]، والاتنين قدام ونادرين.) مفيهمش سبب الوقوع: 404 ولا نت فصل، نفس الحدث. في [[onLoad]]: [[e.currentTarget.naturalWidth]] مقاس الصورة الأصلي. وفي React بيطلعوا للأب، فـ [[onLoad]] على [[<div>]] سمعت الصورة اللي جواه. و [[<video>]] ليه أحداثه: [[onLoadedData]] و [[onCanPlay]].
 
 ### [[srcSet]] و [[sizes]]: المتصفح يختار الحجم
 
