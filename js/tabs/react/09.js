@@ -757,8 +757,8 @@ test.each([
 
 **اتجرّب** في Chrome بتابين حقيقيين: الفرع والوضع والصوت والخط وصلوا للتاني، و [[clear()]] في واحد رجّع الأصلي في التاني. ٥ قيم بايظة ولا واحدة وقّعت الصفحة. و [[setItem]] بترمي: «مش هتتحفظ»، والصفحة شغالة. وخط 28 على عرض 320 من غير scroll.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: الحجز ٤ خطوات، وبتكمّل من مكانك`,
-          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. فورم الحجز طويل على الموبايل، واللي بيقفل الصفحة في النص بيبدأ من الأول. قسّمه ٤ خطوات بشريط تقدم: الفرع، والخدمة، والبيانات، والمراجعة. المطلوب: القواعد كلها في reducer واحد متختبر، والخطوات بتقراه من context. «كمّل» وفيه ناقص تكتب الغلط عند الخانة. «عدّل» في المراجعة تفتح خطوتها. الميعاد اللي بيتختار من البحث يفتح «بياناتك» على طول. الصفحة اتقفلت واتفتحت: نفس الخطوة ونفس الكلام. والمسودة ممكن تكون من امبارح: فرعها اتملى، يبدأ من الفرع والاسم لسه مكتوب. ولو المحفوظ من نسخة تانية من البرنامج، ابدأ من الأول ومتمسحش اللي مش فاهمه. وحجز تم، بياناته متفضلش على الجهاز. دبل كليك على «كمّل» ميحجزش. والمسودة على الجهاز ده بس: لو عايزها على سيرفر، ده شغل درس «useQuery». من كل دروس الوحدة.`,
-          done: R`اكتب نص اسمك واعمل refresh: خطوة 3، والنص مكتوب. كمّل للمراجعة، وافتح الصفحة في تاب تاني: بيفتح على المراجعة برضه. احجز من الأول (أول محاولة بتفشل عن قصد، دوس «ابعت تاني»): التاب التاني رجع للفرع لوحده، و [[dork-visit]] في DevTools مفيهاش اسمك. دبل كليك على «كمّل» في «بياناتك»: واقف عند المراجعة. واكتب في [[dork-visit]] كلمة [[{"version":2}]] واعمل refresh: خطوة 1، والكلمة زي ما هي. و [[npm run check]] أخضر.`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. فورم الحجز طويل على الموبايل، واللي بيقفل الصفحة في النص بيبدأ من الأول. قسّمه ٤ خطوات بشريط تقدم: الفرع، والخدمة، والبيانات، والمراجعة. القواعد كلها في reducer واحد متختبر، والخطوات بتقراه من context. «كمّل» وفيه ناقص تكتب الغلط عند الخانة، و«عدّل» في المراجعة تفتح خطوتها. الميعاد اللي بيتختار من البحث يفتح «بياناتك» على طول. الصفحة اتقفلت واتفتحت: نفس الخطوة ونفس الكلام. والمسودة ممكن تكون من امبارح: فرعها اتملى، يبدأ من الفرع ويعرف ليه، والاسم لسه مكتوب. ولو المحفوظ من نسخة تانية من البرنامج، ابدأ من الأول ومتمسحش اللي مش فاهمه. وزرار يمسح اللي اتكتب، والحجز اللي تم مسودته تتمسح لوحدها. دبل كليك على «كمّل» ميحجزش. والمسودة على الجهاز ده بس: لو عايزها على سيرفر، ده شغل درس «useQuery».`,
+          done: R`اكتب نص اسمك واعمل refresh: خطوة 3، والنص مكتوب. كمّل للمراجعة، وافتح الصفحة في تاب تاني: بيفتح على المراجعة برضه. ارجع للتاب الأول واحجز منه (أول محاولة بتفشل عن قصد، دوس «ابعت تاني»): التاب التاني رجع للفرع لوحده، و [[dork-visit]] في DevTools مفيهاش اسمك. دبل كليك على «كمّل» في «بياناتك»: واقف عند المراجعة. واكتب في [[dork-visit]] كلمة [[{"version":2}]] واعمل refresh: خطوة 1، والكلمة زي ما هي. و [[npm run check]] أخضر.`,
           ext: R`«اكتم» و«ليلي» في الشات يفضلوا بعد القفل: سطرين بـ [[useLocalStorage]]. أو طوابير الاستقبال في reducer: «وصل» و«الغي» و«نادي اللي بعده» أحداث، والـ [[onDeskChange]] اللي نازلة من [[App]] لـ [[Landing]] لـ [[BookVisit]] تختفي. أو مسودة عدّى عليها يوم تتمسح: إيه اللي هتزوّده في [[Wizard]]، وفي [[isWizard]]؟`,
           ready: R`~~~bash
 git switch -c booking-wizard
@@ -1126,7 +1126,15 @@ export default function BookedTicket({ answer, draft, onAgain }: BookedTicketPro
         {ahead !== null && 'حجزك تم يا ' + draft.name.trim() + '. رقمك ' + number + '، '}
         {ahead !== null && (ahead === 0 ? 'ودورك دلوقتي.' : 'وقدّامك ' + ahead + '.')}
       </p>
-      <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+      <button
+        className="button"
+        autoFocus
+        aria-describedby={id}
+        onKeyDown={(e) => {
+          if (e.repeat && e.key === 'Enter') e.preventDefault() // لسه مدوسة من «احجز»: التذكرة متختفيش
+        }}
+        onClick={onAgain}
+      >
         حجز تاني
       </button>
     </div>
@@ -1471,6 +1479,7 @@ export default function BranchPicker({ desks, selectedId, onSelect }: BranchPick
   )
 }
 //// components/BranchStep.tsx
+import { findErrors } from '../booking'
 import type { DeskData } from '../queue'
 import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
 import { useWizard, useWizardDispatch } from '../wizardContext'
@@ -1486,18 +1495,20 @@ type BranchStepProps = {
 export default function BranchStep({ desks, onPickSlot, load }: BranchStepProps) {
   const { draft, hasTried } = useWizard()
   const dispatch = useWizardDispatch()
+  const error = findErrors(draft).branchId
 
   return (
     <>
+      {error && draft.branchId !== '' && <p className="error">الفرع اللي كنت مختاره مبقاش متاح. اختار غيره.</p>}
       <BranchPicker
         desks={desks}
         selectedId={draft.branchId}
         onSelect={(branchId) => dispatch({ type: 'branch_picked', branchId })}
       />
       {hasSlotsServer && <SlotSearch onPick={onPickSlot} load={load} />}
-      {hasTried && (
+      {hasTried && error && (
         <p className="error" role="alert">
-          اختار الفرع
+          {error}
         </p>
       )}
     </>
@@ -2116,7 +2127,9 @@ export default function ReviewStep({ onEdit }: { onEdit: (step: number) => void 
       {rows.map(({ label, text, step }) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{text}</dd>
+          <dd>
+            <bdi>{text}</bdi>
+          </dd>
           <button type="button" className="button" aria-label={'عدّل ' + label} onClick={() => onEdit(step)}>
             عدّل
           </button>
@@ -2522,6 +2535,8 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
   const dispatch = useWizardDispatch()
   const id = useId()
 
+  const { draft } = wizard
+  const errors = findErrors(draft)
   const step = stepOf(wizard)
   const isLast = step === steps.length
 
@@ -2534,7 +2549,6 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     if (isLast) return onSend()
-    const errors = findErrors(wizard.draft)
     const wrong = steps[step - 1].fields.find((f) => errors[f])
     if (!wrong) return go({ type: 'next_pressed' })
     flushSync(() => dispatch({ type: 'next_pressed' })) // الغلط يتكتب الأول، وبعده المؤشر
@@ -2547,7 +2561,7 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
         خطوة {step} من {steps.length}: {steps[step - 1].name}
       </h3>
       <progress value={step} max={steps.length} aria-labelledby={id} />
-      <VisitSummary desk={desks[wizard.draft.branchId]} />
+      <VisitSummary desk={errors.branchId ? undefined : desks[draft.branchId]} />
 
       {/* برّه الـ form: Enter في خانات البحث مش «كمّل» */}
       {step === 1 && <BranchStep desks={desks} load={load} onPickSlot={(slot) => go({ type: 'slot_picked', slot })} />}
@@ -2567,6 +2581,9 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
               key={isLast ? status : 'next'}
               className="button strong"
               autoFocus={isLast && status === 'failed'}
+              onKeyDown={(e) => {
+                if (e.repeat && e.key === 'Enter') e.preventDefault() // لسه مدوسة من «احجز»: متبعتش تاني لوحدها
+              }}
               onClick={(e) => {
                 if (e.detail > 1) e.preventDefault() // تاني دوسة من الدبل كليك كانت هتقع على زرار الخطوة الجديدة
               }}
@@ -2579,6 +2596,18 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
             {step > 1 && (
               <button type="button" className="button" onClick={() => go({ type: 'step_opened', step: step - 1 })}>
                 ارجع
+              </button>
+            )}
+            {(draft.name || draft.phone || draft.note) && (
+              <button
+                type="button"
+                className="button"
+                onClick={(e) => {
+                  if (e.detail > 1) return // على الموبايل: تاني دوسة من دبل كليك «كمّل» بتقع هنا
+                  go({ type: 'restarted', name: '', phone: '' })
+                }}
+              >
+                امسح اللي كتبته
               </button>
             )}
           </div>
@@ -2962,6 +2991,8 @@ export function useWizardDispatch() {
 
 ## ١. القواعد الأول، من غير صفحة
 
+**ليه reducer؟** القيم هنا مربوطة ببعض: فرع تاني يفضّي الخدمة، والخطوة متعدّيش الناقص. والتغيير جاي من ٤ خطوات، ومن بحث المواعيد، ومن «حجز تاني». بـ [[useState]] كل واحد فيهم لازم يفتكر القواعد. هنا مكتوبة مرة، وبتتختبر من غير صفحة.
+
 ~~~ts src/wizard.ts
 import { emptyDraft, findErrors, type Draft } from './booking'
 import type { Slot } from './slots'
@@ -3039,9 +3070,15 @@ export function isWizard(value: unknown) {
 **[[stepOf]] هي قلب المشروع.** الـ state فيها الخطوة اللي وقف عندها. الخطوة اللي بتتعرض محسوبة: أول خطوة فيها ناقص بتوقفه. فمفيش طريق لشاشة مراجعة وفيها فرع اتملى، مهما كان اللي محفوظ.
 
 - **[[branch_picked]]:** فرع تاني يفضّي الخدمة. نفس الفرع يرجّع نفس الـ object، فمفيش حفظ.
-- **[[next_pressed]]:** فيه ناقص؟ نفس الخطوة، و [[hasTried]] بتظهر الغلط.
+- **[[next_pressed]]:** فيه ناقص؟ نفس الخطوة، و [[hasTried]] بتظهر الغلط. وهي محفوظة كمان: اللي داس بدري وقفل، يرجع يلاقي إيه اللي ناقصه.
 - **[[field_changed]]:** بيثبّت الخطوة المعروضة. من غيرها: مسودة واقفة عند المراجعة وناقصها الموبايل، آخر رقم يتكتب ينقلك وانت بتكتب.
 - **[[booked]]:** كله يرجع فاضي، فالتخزين كمان.
+
+وفي الـ TypeScript:
+
+- **[[keyof Draft]]:** اسم خانة من [[Draft]]، ومفيش غيره.
+- **[[value as Wizard]]:** مش فحص. بتخلّي TypeScript تسيبنا نسأل عن الخانات، والفحص هو الشروط اللي تحتها.
+- **مفيش [[throw]] لحدث غريب** زي الدرس: [[WizardAction]] بترفضه وانت بتكتب.
 
 والتحقق في [[booking.ts]] بقى يسأل الفرع نفسه. زمان كان بيبص على الخانة فاضية ولا لأ، والمسودة القديمة خانتها مليانة:
 
@@ -3121,9 +3158,17 @@ export function useSavedReducer<State, Action>(
 
 [[setState]] بتاخد دالة، والـ reducer دالة بتاخد القديم وترجّع الجديد. فالاتنين بيركبوا على بعض في سطر، والـ [[dispatch]] ثابتة زي بتاعة [[useReducer]].
 
-**إيه اللي ميتحفظش؟** «بيتبعت» و«النت قطع» ورقم التذكرة. لو «بيتبعت» اتحفظت والصفحة اتقفلت في النص، هتفتح تاني يوم مقفولة على «بنبعت…». دول [[useState]] في [[BookVisit]].
+**إيه اللي ميتحفظش؟** «بيتبعت» و«النت قطع» ورقم التذكرة. لو «بيتبعت» اتحفظت والصفحة اتقفلت في النص، هتفتح تاني يوم مقفولة على «بنبعت…». دول [[useState]] في [[BookVisit]]. والتذكرة: الطوابير نفسها بترجع للأول مع كل refresh، فرقم محفوظ هيشاور على طابور مش موجود.
+
+**والتمن:** refresh والطلب لسه بيتبعت، أو «احجز» من تابين في نفس اللحظة: الصفحة متعرفش إن فيه طلب راح قبلها. السيرفر الوهمي مش فارقة معاه، والحقيقي ممكن يحجز مرتين. الحل عنده: رقم للمحاولة يتحفظ مع المسودة ويتبعت معاها، ولو وصل مرتين يبقى حجز واحد.
+
+**ومين يقدر يقرا المحفوظ؟** الاسم والموبايل والملحوظة مكتوبين زي ما هم، ومن غير ميعاد يتمسحوا فيه. أي حد يفتح المتصفح ده بعدك هيلاقيهم، وملحوظة في عيادة ممكن تكون عن مرض. عشان كده فيه زرار «امسح اللي كتبته». والحجز اللي تم مسودته بتتمسح، بس «حجز تاني» بيرجّع الاسم والموبايل: ده حجز جديد بدأ.
 
 ## ٣. الـ context
+
+**ليه context؟** من غيره [[WizardPanel]] تاخد [[wizard]] و [[dispatch]] وتوزّعهم على كل خطوة، وصفحة الحالات تعمل نفس الكلام.
+
+**وليه قناتين؟** هنا مش هيوفّروا رسم: كل component بيبعت بيقرا كمان. بس أول زرار يبعت من غير ما يقرا، مش هيترسم مع كل حرف. القياس في درس «reducer + context»، قسم ٣.
 
 ~~~ts src/wizardContext.ts
 import { createContext, useContext } from 'react'
@@ -3180,6 +3225,7 @@ import WizardProvider from './WizardProvider'
 كل خطوة بتقرا اللي يخصها وتبعت حدث. ولا واحدة تعرف مين قبلها ولا مين بعدها:
 
 ~~~tsx src/components/BranchStep.tsx
+import { findErrors } from '../booking'
 import type { DeskData } from '../queue'
 import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
 import { useWizard, useWizardDispatch } from '../wizardContext'
@@ -3195,24 +3241,28 @@ type BranchStepProps = {
 export default function BranchStep({ desks, onPickSlot, load }: BranchStepProps) {
   const { draft, hasTried } = useWizard()
   const dispatch = useWizardDispatch()
+  const error = findErrors(draft).branchId
 
   return (
     <>
+      {error && draft.branchId !== '' && <p className="error">الفرع اللي كنت مختاره مبقاش متاح. اختار غيره.</p>}
       <BranchPicker
         desks={desks}
         selectedId={draft.branchId}
         onSelect={(branchId) => dispatch({ type: 'branch_picked', branchId })}
       />
       {hasSlotsServer && <SlotSearch onPick={onPickSlot} load={load} />}
-      {hasTried && (
+      {hasTried && error && (
         <p className="error" role="alert">
-          اختار الفرع
+          {error}
         </p>
       )}
     </>
   )
 }
 ~~~
+
+الفرع المحفوظ مبقاش ينفع؟ أول سطر بيقوله ليه رجع لخطوة 1.
 
 ~~~tsx src/components/ServiceStep.tsx
 import { findErrors } from '../booking'
@@ -3304,7 +3354,9 @@ export default function ReviewStep({ onEdit }: { onEdit: (step: number) => void 
       {rows.map(({ label, text, step }) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{text}</dd>
+          <dd>
+            <bdi>{text}</bdi>
+          </dd>
           <button type="button" className="button" aria-label={'عدّل ' + label} onClick={() => onEdit(step)}>
             عدّل
           </button>
@@ -3314,6 +3366,8 @@ export default function ReviewStep({ onEdit }: { onEdit: (step: number) => void 
   )
 }
 ~~~
+
+[[<bdi>]]: ملحوظة بالإنجليزي تاخد اتجاهها لوحدها، فالنقطة اللي في آخرها متروحش أولها، والسطر يفضل على اليمين.
 
 [[BranchPicker]] و [[SlotSearch]] مبقوش محتاجين [[isLocked]]: وقت الإرسال هما مش على الشاشة أصلًا. شيل الـ prop من الاتنين، ومعاها [[disabled]] من الـ [[<fieldset>]]:
 
@@ -3368,6 +3422,8 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
   const dispatch = useWizardDispatch()
   const id = useId()
 
+  const { draft } = wizard
+  const errors = findErrors(draft)
   const step = stepOf(wizard)
   const isLast = step === steps.length
 
@@ -3380,7 +3436,6 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     if (isLast) return onSend()
-    const errors = findErrors(wizard.draft)
     const wrong = steps[step - 1].fields.find((f) => errors[f])
     if (!wrong) return go({ type: 'next_pressed' })
     flushSync(() => dispatch({ type: 'next_pressed' })) // الغلط يتكتب الأول، وبعده المؤشر
@@ -3393,7 +3448,7 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
         خطوة {step} من {steps.length}: {steps[step - 1].name}
       </h3>
       <progress value={step} max={steps.length} aria-labelledby={id} />
-      <VisitSummary desk={desks[wizard.draft.branchId]} />
+      <VisitSummary desk={errors.branchId ? undefined : desks[draft.branchId]} />
 
       {/* برّه الـ form: Enter في خانات البحث مش «كمّل» */}
       {step === 1 && <BranchStep desks={desks} load={load} onPickSlot={(slot) => go({ type: 'slot_picked', slot })} />}
@@ -3413,6 +3468,9 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
               key={isLast ? status : 'next'}
               className="button strong"
               autoFocus={isLast && status === 'failed'}
+              onKeyDown={(e) => {
+                if (e.repeat && e.key === 'Enter') e.preventDefault() // لسه مدوسة من «احجز»: متبعتش تاني لوحدها
+              }}
               onClick={(e) => {
                 if (e.detail > 1) e.preventDefault() // تاني دوسة من الدبل كليك كانت هتقع على زرار الخطوة الجديدة
               }}
@@ -3427,6 +3485,18 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
                 ارجع
               </button>
             )}
+            {(draft.name || draft.phone || draft.note) && (
+              <button
+                type="button"
+                className="button"
+                onClick={(e) => {
+                  if (e.detail > 1) return // على الموبايل: تاني دوسة من دبل كليك «كمّل» بتقع هنا
+                  go({ type: 'restarted', name: '', phone: '' })
+                }}
+              >
+                امسح اللي كتبته
+              </button>
+            )}
           </div>
         </fieldset>
       </form>
@@ -3439,6 +3509,9 @@ export default function WizardPanel({ desks, status, titleRef, onSend, load }: W
 - **[[e.detail > 1]]:** «احجز» بيطلع في نفس مكان «كمّل». من غير السطر ده، دبل كليك في «بياناتك» يحجز من غير مراجعة.
 - **خطوة الفرع برّه الـ [[<form>]]:** Enter في خانة بحث جوه form يدوس «كمّل».
 - **[[key]] على الزرار:** وهو [[disabled]] المتصفح بيشيل المؤشر منه، و [[autoFocus]] بيشتغل أول ما العنصر يتركّب بس. الـ [[key]] الجديد بيركّب زرار جديد، فالمؤشر يرجع على «ابعت تاني».
+- **[[errors.branchId]] قبل [[VisitSummary]]:** فرع اتملى كان بيقول «محدش قدّامك. احجز وانزل على طول.». ولو المحفوظ كلمة زي [[constructor]]، [[desks]] بترجّع دالة مش فرع، والصفحة كلها تقع.
+- **[[e.detail]] في «امسح اللي كتبته»:** على الموبايل، دبل كليك على «كمّل» في خطوة الفرع: الخطوة الجديدة أقصر، والدوسة التانية بتقع على الزرار ده وتمسح كل حاجة.
+- **[[RefObject]]:** نوع اللي [[useRef]] بترجّعه.
 - **[[<progress>]]:** اسمه من العنوان بـ [[aria-labelledby]]، فمش بيتكتب مرتين.
 
 ## ٦. الإرسال والتذكرة
@@ -3536,13 +3609,23 @@ export default function BookedTicket({ answer, draft, onAgain }: BookedTicketPro
         {ahead !== null && 'حجزك تم يا ' + draft.name.trim() + '. رقمك ' + number + '، '}
         {ahead !== null && (ahead === 0 ? 'ودورك دلوقتي.' : 'وقدّامك ' + ahead + '.')}
       </p>
-      <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+      <button
+        className="button"
+        autoFocus
+        aria-describedby={id}
+        onKeyDown={(e) => {
+          if (e.repeat && e.key === 'Enter') e.preventDefault() // لسه مدوسة من «احجز»: التذكرة متختفيش
+        }}
+        onClick={onAgain}
+      >
         حجز تاني
       </button>
     </div>
   )
 }
 ~~~
+
+**[[e.repeat]]:** Enter اللي لسه مدوسة بتدوس الزرار كذا مرة في الثانية. من غير السطر ده: «احجز» تفشل، و«ابعت تاني» تتداس لوحدها، وبعدها «حجز تاني»، والتذكرة تختفي قبل ما حد يقرا رقمها. ونفس السطر على زرار «ابعت تاني». وبيسأل عن Enter بس: Tab المدوسة لازم تفضل ماشية.
 
 ## ٧. صفحة الحالات: نفس الـ context، بقيمة تانية
 
@@ -3738,6 +3821,7 @@ import type { sendBooking } from '../server'
 import type { loadSlots } from '../slots'
 import { firstWizard } from '../wizard'
 import BookVisit from './BookVisit'
+import StatesPage from './StatesPage'
 import WizardProvider from './WizardProvider'
 
 // مكان App: شايل الطوابير، زي الصفحة الحقيقية
@@ -3795,6 +3879,9 @@ it('حجز كامل: طلب واحد باللي اتكتب، وتذكرة، وا
 
   expect(await screen.findByRole('complementary', { name: 'تذكرة رقم 27' })).toHaveTextContent('قدّامك 3')
   expect(button('حجز تاني')).toHaveFocus()
+  expect(fireEvent.keyDown(button('حجز تاني'), { key: 'Enter', repeat: true })).toBe(false) // لسه مدوسة من «احجز»
+  expect(fireEvent.keyDown(button('حجز تاني'), { key: 'Enter' })).toBe(true)
+  expect(fireEvent.keyDown(button('حجز تاني'), { key: 'Tab', repeat: true })).toBe(true)
   expect(send.mock.calls).toEqual([[mona]])
   expect(JSON.stringify(localStorage)).not.toContain('منى')
 })
@@ -3819,8 +3906,22 @@ it('مسودة من امبارح والفرع اتملى: يبدأ من الفر
   render(<TestPage send={vi.fn()} />)
 
   expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toHaveValue(1)
+  expect(screen.getByRole('status')).toHaveTextContent('اختار فرع')
+  expect(screen.getByText('الفرع اللي كنت مختاره مبقاش متاح. اختار غيره.')).toBeInTheDocument()
+  await user.click(button(/عيادة النخيل/))
+  expect(screen.queryByText(/مبقاش متاح/)).not.toBeInTheDocument()
+  expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
   await goToPerson(user)
   expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveValue('منى')
+})
+
+it('اسم الفرع المحفوظ «constructor»: يبدأ من الفرع، والصفحة متقعش', () => {
+  const draft = { ...mona, branchId: 'constructor' }
+  localStorage.setItem('dork-visit', JSON.stringify({ step: 4, draft, hasTried: false }))
+  render(<TestPage send={vi.fn()} />)
+
+  expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
 })
 
 it('محفوظ من نسخة تانية: يبدأ من الأول، ومبيمسحش اللي مش فاهمه', () => {
@@ -3828,6 +3929,7 @@ it('محفوظ من نسخة تانية: يبدأ من الأول، ومبيمس
   render(<TestPage send={vi.fn()} />)
 
   expect(title('خطوة 1 من 4: الفرع')).toBeInTheDocument()
+  expect(screen.queryByText(/مبقاش متاح/)).not.toBeInTheDocument()
   expect(localStorage.getItem('dork-visit')).toBe('{"version":2}')
 })
 
@@ -3850,6 +3952,7 @@ it('«كمّل» وفيه ناقص: رسالة عند كل خانة، والمؤ
   await user.click(button('كمّل'))
   expect(screen.getByRole('alert')).toHaveTextContent('اختار الفرع')
   await user.click(button(/عيادة النخيل/))
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   await user.click(button('كمّل'))
   await user.click(button('كمّل'))
   const service = screen.getByRole('combobox', { name: 'الخدمة' })
@@ -3933,6 +4036,7 @@ it('النت قطع: المؤشر على «ابعت تاني»، وبتبعت ن
 
   expect(await screen.findByRole('alert')).toHaveTextContent('النت قطع')
   expect(button('ابعت تاني')).toHaveFocus()
+  expect(fireEvent.keyDown(button('ابعت تاني'), { key: 'Enter', repeat: true })).toBe(false) // لسه مدوسة
   await user.click(button('ابعت تاني'))
   expect(await screen.findByRole('complementary', { name: 'تذكرة رقم 27' })).toBeInTheDocument()
   expect(send.mock.calls).toEqual([[mona], [mona]])
@@ -3966,6 +4070,31 @@ it('«حجز تاني»: من الفرع، والاسم والموبايل بي�
     ...firstWizard,
     draft: { ...emptyDraft, name: 'منى', phone: '0100 000 0009' },
   })
+  await goToPerson(user) // الزراير مش مقفولة من الحجز اللي فات
+  expect(title('خطوة 3 من 4: بياناتك')).toBeInTheDocument()
+})
+
+it('«امسح اللي كتبته»: من الأول، ومفيش حرف على الجهاز', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn()} />)
+  await user.click(button(/عيادة النخيل/))
+  expect(screen.queryByRole('button', { name: 'امسح اللي كتبته' })).not.toBeInTheDocument()
+
+  await goToReview(user)
+  await user.click(button('امسح اللي كتبته'))
+
+  expect(title('خطوة 1 من 4: الفرع')).toHaveFocus()
+  expect(JSON.parse(localStorage.getItem('dork-visit') ?? '')).toEqual(firstWizard)
+})
+
+it('دبل كليك على «كمّل» في خطوة الفرع: مبيمسحش اللي اتكتب', () => {
+  localStorage.setItem('dork-visit', JSON.stringify({ step: 1, draft: mona, hasTried: false }))
+  render(<TestPage send={vi.fn()} />)
+
+  fireEvent.click(button('كمّل'), { detail: 1 })
+  fireEvent.click(button('امسح اللي كتبته'), { detail: 2 }) // على الموبايل ده اللي بقى تحت الصباع
+
+  expect(localStorage.getItem('dork-visit')).toContain('منى')
 })
 
 it('ميعاد من البحث: على «بياناتك» على طول', async () => {
@@ -3988,6 +4117,82 @@ it('الإرسال مبيحمّلش الصفحة', async () => {
 
   expect(fireEvent.submit(screen.getByRole('textbox', { name: 'الاسم' }))).toBe(false)
 })
+
+it.each([
+  ['الفرع', 1],
+  ['الخدمة', 2],
+  ['الاسم', 3],
+  ['الموبايل', 3],
+  ['ملحوظة', 3],
+])('«عدّل %s» بتفتح خطوة %i', async (label, step) => {
+  const user = userEvent.setup()
+  localStorage.setItem('dork-visit', JSON.stringify({ step: 4, draft: mona, hasTried: false }))
+  render(<TestPage send={vi.fn()} />)
+
+  await user.click(button('عدّل ' + label))
+
+  expect(screen.getByRole('progressbar')).toHaveValue(step)
+})
+
+it('صفحة الحالات بتترسم كلها', () => {
+  render(<StatesPage />)
+  expect(screen.getAllByRole('heading', { level: 2, hidden: true })).toHaveLength(8)
+})
+~~~
+
+~~~ts src/useLocalStorage.test.ts
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import { useLocalStorage } from './useLocalStorage'
+
+const isText = (value: unknown) => typeof value === 'string'
+const open = () => renderHook(() => useLocalStorage('note', 'فاضي', isText))
+const now = (hook: ReturnType<typeof open>) => hook.result.current[0]
+const tell = (key: string | null) => act(() => window.dispatchEvent(new StorageEvent('storage', { key })))
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+it('محفوظ بايظ: القيمة الأولى، والبايظ يفضل مكانه', () => {
+  localStorage.setItem('note', '{"a":')
+  expect(now(open())).toBe('فاضي')
+  expect(localStorage.getItem('note')).toBe('{"a":')
+})
+
+it('التخزين مليان: القيمة بتتغير على الشاشة', () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('مليان')
+  })
+  const hook = open()
+  act(() => hook.result.current[1]('كلام'))
+  expect(now(hook)).toBe('كلام')
+})
+
+it('تاب تاني: السليم بيوصل من غير ما يتكتب تاني، والبايظ لأ، و clear بترجّع الأولى', () => {
+  const hook = open()
+  localStorage.setItem('note', '"من بره"')
+  const write = vi.spyOn(Storage.prototype, 'setItem')
+  tell('note')
+  expect(now(hook)).toBe('من بره')
+  expect(write).not.toHaveBeenCalled()
+  write.mockRestore()
+
+  localStorage.setItem('note', '5')
+  tell('note')
+  expect(now(hook)).toBe('من بره')
+  localStorage.clear()
+  tell(null)
+  expect(now(hook)).toBe('فاضي')
+})
+
+it('الـ component اتشال: مبيسمعش للتابات التانية', () => {
+  const hook = open()
+  hook.unmount()
+  const get = vi.spyOn(Storage.prototype, 'getItem')
+  tell('note')
+  expect(get).not.toHaveBeenCalled()
+})
 ~~~
 
 - الـ reducer بيتختبر بأحداث وبس. ولا component بيترسم، ولا دوسة.
@@ -4006,6 +4211,7 @@ afterEach(() => {
 وفي [[App.test.tsx]] الحجز بقى بخطوات:
 
 ~~~tsx src/App.test.tsx (اللي اتغير)
+  // مكان الـ 5 سطور من دوسة «عيادة النخيل» لحد دوسة «احجز»
   await user.click(screen.getByRole('button', { name: /عيادة النخيل/ }))
   await user.click(screen.getByRole('button', { name: 'كمّل' }))
   await user.selectOptions(screen.getByRole('combobox', { name: 'الخدمة' }), 'كشف')
@@ -4022,7 +4228,7 @@ git commit -m "Split the booking into four saved steps"
 git push -u origin booking-wizard
 ~~~
 
-لازم تشوف [[107 passed]]: ٦٩ من اللي عندك زي ما هم، و ٣٨ جداد.
+لازم تشوف [[120 passed]]: ٦٩ من اللي عندك زي ما هم، و ٥١ جداد.
 
 ## الملفات
 
@@ -4031,6 +4237,7 @@ src/wizard.ts                          جديد
 src/wizard.test.ts                     جديد
 src/wizardContext.ts                   جديد
 src/useLocalStorage.ts                 جديد
+src/useLocalStorage.test.ts            جديد
 src/useSavedReducer.ts                 جديد
 src/components/WizardProvider.tsx      جديد
 src/components/WizardPanel.tsx         جديد
@@ -4057,24 +4264,28 @@ src/test/setup.ts                      اتغير
 
 ## اتجرّب
 
-**٥٠ كسرة، سطر في كل مرة.** أهمهم:
+**٧٣ كسرة، سطر في كل مرة.** أهمهم:
 
 | الكسرة | وقع |
 |---|---|
-| [[stepOf]] بترجّع [[step]] زي ما هي | «فرع اتملى» و ٧ غيره |
+| [[stepOf]] بترجّع [[step]] زي ما هي | «فرع اتملى» و ٨ غيره |
 | [[step]] اتشالت من [[field_changed]] | «ميتنقلش لوحده» |
 | [[value === saved.current]] اتشالت | «محفوظ من نسخة تانية» |
 | [[dispatch({ type: 'booked' })]] اتشالت | «حجز كامل»: الاسم لسه على الجهاز |
 | [[if (failedDraft)]] من غير مقارنة | «أول تعديل بعد الفشل» |
-| [[e.detail > 1]] اتشالت | «دبل كليك» |
+| [[e.detail > 1]] اتشالت من «كمّل» | «دبل كليك على كمّل في بياناتك» |
 | [[flushSync]] اتشالت من [[go]] | «كل نقلة بتودّي المؤشر» |
+| [[e.detail > 1]] اتشالت من «امسح» | «دبل كليك على كمّل في خطوة الفرع» |
+| [[catch]] في [[read]] بترمي الغلط | «محفوظ بايظ» |
+| الـ cleanup بتاع [[storage]] اتشالت | «الـ component اتشال» |
 
-اتنين الاختبارات مبتمسكهمش:
+تلاتة منهم الاختبارات مبتمسكهمش:
 
 - **[[key]] اتشالت من زرار «احجز»:** jsdom بيسيب المؤشر على زرار [[disabled]]. في Chrome راح لـ [[<body>]].
 - **الـ [[throw]] في [[useWizard]]:** رسالة للمبرمج، وكل الشاشات فيها provider.
+- **[[<bdi>]] اتشالت:** النص هو هو، والفرق في مكان النقطة على الشاشة.
 
-**وفي Chrome مع StrictMode والسيرفر الحقيقي:** فتح الصفحة مكتبش ولا مرة في التخزين. refresh في «بياناتك» رجع لنفس الخطوة والاسم مكتوب. دبل كليك على «كمّل» وقف عند المراجعة. تابين على نفس المسودة: الأول حجز، والتاني رجع للفرع من غير ما يكتب حاجة. تنضيف من بحث المواعيد فتح «بياناتك». من الكيبورد لوحده وصلنا للخطوة التانية. والتخزين بيرمي: الخطوات شغالة من غير حفظ. و ٨٠ حرف من غير مسافة على 320 من غير scroll بالعرض. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
+**وفي Chrome مع StrictMode والسيرفر الحقيقي:** فتح الصفحة مكتبش ولا مرة في التخزين. refresh في «بياناتك» رجع لنفس الخطوة والاسم مكتوب. دبل كليك على «كمّل» وقف عند المراجعة. تابين على نفس المسودة: الأول حجز، والتاني كان مستني، فرجع للفرع من غير ما يكتب حاجة. تنضيف من بحث المواعيد فتح «بياناتك». من الكيبورد لوحده وصلنا للخطوة التانية. Enter مدوسة ٤ ثواني على «احجز» وقفت عند «ابعت تاني»، وعلى «ابعت تاني» وقفت عند التذكرة. وفرع محفوظ اسمه [[constructor]] فتح على خطوة 1. والتخزين بيرمي: الخطوات شغالة من غير حفظ. و ٨٠ حرف من غير مسافة على 320 من غير scroll بالعرض. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
 
 **الغلطات اللي هتقابلك:** تحفظ [[status]] مع الباقي: صفحة بتفتح مقفولة. وتفحص المحفوظ بـ [[isWizard]] بس: شكله سليم، والفرع اتملى من امبارح. وتحط الـ provider حوالين [[App]] كله: شاشة الاستقبال مالهاش دعوة بالمسودة.
 
