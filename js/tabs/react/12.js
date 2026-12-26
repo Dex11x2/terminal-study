@@ -17,10 +17,11 @@ MORE("react", [
           what: R`٣ حجوزات، وكل واحد له زرار «أكّد». الرد بياخد من 0.4 لـ 0.9 ثانية، والسيرفر بيرفض واحد منهم.
 • [[ActionButton]] بياخد دالة في [[action]]، ويقول «بيتسجّل…» لحد ما تخلص.
 • الدوسة التانية وهو مشغول ملهاش أثر، والمؤشر يفضل عليه.
+• اللي اترفض، رسالته تظهر جنبه وتفضل، حتى لو التانيين نجحوا بعده.
 • الصعب: ينفع في أي صفحة، فميعرفش حاجة عن الحجوزات.
 من درس «async transitions».`,
-          done: R`بالكيبورد: Enter على «أكّد»، والمؤشر مكانه لحد «الغي التأكيد». وأكّد التلاتة ورا بعض: كل زرار مشغول لوحده، ومنى طلعت رسالتها.`,
-          ext: R`«أكّد الكل» فوق القايمة، بنفس [[ActionButton]]. الطلبات تتبعت ورا بعض ولا سوا؟ ولو واحد اترفض، الباقي يكمّل؟`,
+          done: R`بالكيبورد: Enter على «أكّد»، والمؤشر مكانه لحد «الغي التأكيد». وأكّد التلاتة ورا بعض بـ Tab و Enter: كل زرار بيبدأ لوحده، وبيرجعوا سوا مع أبطأ واحد، ورسالة منى ظاهرة جنبها.`,
+          ext: R`«أكّد الكل» فوق القايمة، بنفس [[ActionButton]]. الطلبات تتبعت ورا بعض ولا سوا؟ ولو واحد اترفض، الباقي يكمّل؟ وخلّي [[saveConfirmed]] ترمي (النت قطع): الصفحة كلها بتختفي، لأن مفيش boundary. الـ [[catch]] مكانه الزرار ولا [[App]]؟`,
           ready: R`السيرفر الوهمي:
 
 ~~~ts src/api.ts
@@ -50,13 +51,11 @@ import './App.css'
 
 export default function App() {
   const [bookings, setBookings] = useState(firstBookings)
-  const [error, setError] = useState('')
 
   async function toggleAction(booking: Booking) {
-    const result = await saveConfirmed(booking.id)
+    const { error } = await saveConfirmed(booking.id)
+    if (error) return error
     startTransition(() => {
-      setError(result.error ?? '')
-      if (result.error) return
       setBookings((list) => list.map((b) => (b.id === booking.id ? { ...b, isConfirmed: !booking.isConfirmed } : b)))
     })
   }
@@ -82,32 +81,38 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <p role="alert">{error}</p>
     </main>
   )
 }
 //// ActionButton.tsx
-import { useTransition, type ComponentProps } from 'react'
+import { useState, useTransition, type ComponentProps } from 'react'
 
 type ActionButtonProps = Omit<ComponentProps<'button'>, 'onClick' | 'type'> & {
-  action: () => void | Promise<void>
+  /** بترجّع رسالة لو اترفضت، ومن غير حاجة لو نجحت */
+  action: () => string | void | Promise<string | void>
   pendingText?: string
 }
 
 export default function ActionButton({ action, pendingText = 'لحظة…', children, ...props }: ActionButtonProps) {
+  const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
   function handleClick() {
     if (isPending) return
+    setError('')
     startTransition(async () => {
-      await action()
+      const message = await action()
+      startTransition(() => setError(message ?? ''))
     })
   }
 
   return (
-    <button {...props} type="button" aria-disabled={isPending} onClick={handleClick}>
-      {isPending ? pendingText : children}
-    </button>
+    <>
+      <button {...props} type="button" aria-disabled={isPending} onClick={handleClick}>
+        {isPending ? pendingText : children}
+      </button>
+      <p role="alert">{error}</p>
+    </>
   )
 }
 //// api.ts helper
@@ -142,6 +147,7 @@ body { margin: 0; background: #fff; }
 .page [role='alert'] { min-height: 26px; margin: 10px 0 0; color: #b3261e; font-weight: 700; }
 .page [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
 .list button { margin-inline-start: auto; min-width: 116px; }
+.page .list [role='alert'] { flex-basis: 100%; min-height: 0; margin: 0; }
 .ok { color: #2f6b3a; font-weight: 700; }
 ~~~
 
@@ -149,14 +155,16 @@ body { margin: 0; background: #fff; }
 
 - **[[Omit<ComponentProps<'button'>, 'onClick' | 'type'>]]:** أي prop بتاعة زرار تعدّي، إلا الاتنين اللي [[ActionButton]] ماسكهم.
 - **[[{...props}]] الأول:** محدش من برّه يقدر يلغي [[aria-disabled]] ولا [[onClick]] بالغلط.
-- **[[await action()]]:** الدالة العادية والـ [[async]] سوا.
+- **[[await action()]]:** الدالة العادية والـ [[async]] سوا. ولو رجّعت كلام، يبقى رسالة رفض.
+- **الرسالة جوه الزرار، مش [[error]] واحدة في [[App]]:** الـ actions الشغالة بتخلص سوا في رسمة واحدة. جرّبنا الواحدة: نجاح سلمى مسح رفض منى **قبل** ما يظهر ولا لحظة.
+- **[[setError('')]] قبل [[startTransition]]:** الرسالة القديمة تختفي مع الدوسة. ولو نفس الرفض جه تاني، بتظهر من جديد وقارئ الشاشة بيقولها.
 - **الزرار مبيختفيش بعد التأكيد،** بيتحول لـ«الغي التأكيد». لو اختفى، المؤشر كان هيضيع.
 - **[[aria-describedby]] على اسم صاحب الحجز:** ٣ زراير اسمهم «أكّد»، وقارئ الشاشة بيقول «أكّد، حجز سلمى حسن».
-- **[[setError]] و [[setBookings]] في لفّة واحدة:** بعد [[await]]، وبيظهروا مع رجوع الزرار.
+- **[[setBookings]] في لفّة:** بعد [[await]]، وبتظهر مع رجوع الزرار.
 
 **الغلطات اللي هتقابلك:** [[disabled={isPending}]]: المؤشر بيروح لـ [[body]] ومبيرجعش. و [[isPending]] واحدة في [[App]] للتلاتة: كلهم بيقولوا «بيتسجّل…» مع أول دوسة.
 
-**اتجرّب** في Chrome: Enter مرتين بعت طلب واحد والمؤشر مكانه، ودوبل كليك طلب واحد، ومنى رسالتها ظهرت والاتنين التانيين اتأكدوا. وعلى 320 من غير scroll بالعرض.` },
+**اتجرّب** في Chrome: Enter مرتين بعت طلب واحد والمؤشر مكانه، ودوبل كليك طلب واحد. و Tab و Enter على التلاتة: سلمى وكريم اتأكدوا، ومنى رسالتها فضلت. نفس الكلام لما منى اتداست الأول وبعدها سلمى، أو كريم. وعلى 320 من غير scroll بالعرض.` },
         { lvl: "صغير", dir: "doctor-quarter", t: R`جدول ٩٠ يوم من غير تهنيج`,
           what: R`٤ دكاترة، وكل واحد له جدول ٩٠ يوم × ٢٤ ميعاد = 2160 خانة. الدوسة على دكتور بتهنّج الصفحة لحد ما الجدول يترسم.
 • الزرار يتلوّن مع الدوسة على طول.
@@ -418,6 +426,7 @@ export async function bookingAction(_previous: FormState, formData: FormData): P
     const reply = await sendBooking(typed)
     if (!reply.ok) return { typed, errors: reply.errors, message: '' }
     return { ...firstState, message: 'اتحجز باسم ' + typed.name + '، ورقمك ' + reply.number }
+    // هنا أي رمي = نت قاطع. في مشروعك افحص نوع الخطأ، وارمي الباقي للـ boundary
   } catch {
     return { typed, errors: {}, message: 'النت قطع. اللي كتبته مكانه، ابعت تاني' }
   }
@@ -597,7 +606,7 @@ npm test -- --run
 - **الـ effect على [[errors]]:** كل رد بيعمل object جديد، فالمؤشر بيروح لأول خانة غلط حتى لو نفس الغلطة.
 - **مفيش [[required]]:** الرسايل كلها من مكان واحد، السيرفر. لو عايزها للسرعة، زوّد [[formNoValidate]] على المسودة.
 
-**الغلطات اللي هتقابلك:** [[errors]] من غير [[typed]]: الرسالة صح والفورم فاضي. و [[disabled]] على الزرارين: المؤشر بيضيع، والدوبل كليك مش محتاجها.
+**الغلطات اللي هتقابلك:** [[errors]] من غير [[typed]]: الرسالة صح والفورم فاضي. و [[disabled]] على الزرارين: المؤشر بيضيع، والدوبل كليك مش محتاجها. و«ابعت تاني» بعد النت ما قطع: الحجز ممكن يكون اتسجل والرد بس هو اللي ضاع، فيتحجز مرتين. الحل رقم ثابت مع كل طلب، وده مشروع «ملاحظات بتستنى النت».
 
 **اتجرّب.** ٤ من ٤. وفي Chrome: فاضي طلع خطأين والمؤشر في الاسم، و 5:30 سابت الخمس خانات زي ما هما والمؤشر على الميعاد، والمسودة كمان. وعلى 320 باسم من ٤٠ حرف من غير scroll.` },
         { lvl: "متوسط", dir: "visit-cost", t: R`حساب الزيارة: الرقم فورًا، والمبلغ من السيرفر`,
@@ -606,8 +615,9 @@ npm test -- --run
 • الإجمالي **من السيرفر بس**، لأن فيه خصم الصفحة متعرفهوش.
 • ٣ دوسات سريعة يوصلوا بالترتيب.
 • اللي اترفض يرجع لوحده، ومعاه رسالته.
+• النت قطع؟ العدد يرجع ومعاه رسالة، والصفحة تفضل شغالة.
 من درسي «useActionState» و«useOptimistic».`,
-          done: R`+++ على «تنضيف»: 3 فورًا، وبعد أقل من ثانية 900. وواحدة «أشعة»: 990 مش 1100. والرابعة: بقت 4 لحظة، ورجعت 3. و ٣ اختبارات خضرا.`,
+          done: R`+++ على «تنضيف»: 3 فورًا، وبعد أقل من ثانية 900. وواحدة «أشعة»: 990 مش 1100. والرابعة: بقت 4 لحظة، ورجعت 3. و ٤ اختبارات خضرا.`,
           ext: R`١٠ دوسات = ١٠ طلبات ورا بعض. ابعت آخر رقم بس لكل خدمة: [[AbortController]] ينفع هنا؟ فكّر في اللي السيرفر حفظه قبل الإلغاء.`,
           ready: R`السيرفر الوهمي:
 
@@ -651,11 +661,15 @@ import Stepper from './Stepper'
 import './App.css'
 
 type Change = { id: string; count: number }
-type Visit = { counts: Counts; total: number; errors: Counts }
+type Visit = { counts: Counts; total: number; errors: Record<string, string> }
 
 async function changeAction(visit: Visit, { id, count }: Change): Promise<Visit> {
-  const { counts, total, error } = await saveCount(id, count)
-  return { counts, total, errors: { ...visit.errors, [id]: error ? count : 0 } }
+  try {
+    const { counts, total, error } = await saveCount(id, count)
+    return { counts, total, errors: { ...visit.errors, [id]: error && error + '. ' + count + ' مش هينفع' } }
+  } catch {
+    return { ...visit, errors: { ...visit.errors, [id]: 'النت قطع. جرّب تاني' } }
+  }
 }
 
 export default function App() {
@@ -677,7 +691,7 @@ export default function App() {
           <li key={id}>
             <strong>{name}</strong>
             <Stepper label={name} count={counts[id] ?? 0} onChange={(count) => handleChange({ id, count })} />
-            <p role="alert">{visit.errors[id] ? '٣ في الزيارة بالكتير. ' + visit.errors[id] + ' مش هينفع' : ''}</p>
+            <p role="alert">{counts[id] === visit.counts[id] ? visit.errors[id] : ''}</p>
           </li>
         ))}
       </ul>
@@ -762,11 +776,11 @@ body { margin: 0; background: #fff; }
 ~~~tsx src/App.test.tsx
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, it } from 'vitest'
-import { resetServer } from './api'
+import { beforeEach, expect, it, vi } from 'vitest'
+import * as api from './api'
 import App from './App'
 
-beforeEach(resetServer)
+beforeEach(api.resetServer)
 
 const plus = (name: string) => screen.getByRole('button', { name: 'زوّد ' + name })
 const count = (name: string) => screen.getByLabelText('عدد ' + name)
@@ -805,9 +819,23 @@ it('من 0 مينفعش تنقّص', async () => {
   expect(count('أشعة')).toHaveTextContent('0')
   expect(screen.getByText('الإجمالي: 0 جنيه')).toBeVisible()
 })
+
+it('النت قطع: الرقم رجع، والصفحة شغالة', async () => {
+  const user = userEvent.setup()
+  vi.spyOn(api, 'saveCount').mockRejectedValueOnce(new Error('offline'))
+  render(<App />)
+
+  await user.click(plus('أشعة'))
+  expect(await screen.findByText('النت قطع. جرّب تاني')).toBeVisible()
+  expect(count('أشعة')).toHaveTextContent('0')
+
+  await user.click(plus('أشعة'))
+  expect(await screen.findByText('الإجمالي: 200 جنيه', {}, { timeout: 3000 })).toBeVisible()
+  expect(screen.queryByText('النت قطع. جرّب تاني')).toBeNull()
+})
 ~~~
 
-لازم تشوف [[3 passed]].
+لازم تشوف [[4 passed]].
 
 **ليه كده:**
 
@@ -816,19 +844,21 @@ it('من 0 مينفعش تنقّص', async () => {
 - **الـ reducer في [[useOptimistic]]:** خدمتين بيتغيروا ورا بعض، وكل تعديل بيتحط فوق آخر حقيقي.
 - **الإجمالي مش متفائل:** لو حسبناه هنا كنا هنقول 1100، والسيرفر عنده خصم. «بيحسب…» أصدق.
 - **[[errors]] لكل خدمة:** نجاح «أشعة» ميمسحش رسالة «تنضيف».
+- **[[try/catch]] جوه [[changeAction]]:** من غيرها، طلب واحد فشل = الصفحة كلها اختفت، لأن مفيش boundary. وباقي الطابور بيكمّل.
+- **[[counts[id] === visit.counts[id]]]:** المؤقت غير الحقيقي؟ يبقى لسه مستني، والرسالة القديمة تستخبى.
 - **[[aria-disabled]] على −:** الزرار وصل 0 والمؤشر لسه عليه.
 
 **الغلطات اللي هتقابلك:** [[useTransition]] لكل دوسة من غير طابور: الردود بتتلخبط. وتبعت «زوّد واحد» بدل الرقم: طلب اتكرر = عدد غلط.
 
-**اتجرّب.** ٣ من ٣. وفي Chrome: ٣ دوسات، والعدد 3 فورًا، والإجمالي 900 بعد 0.9 ثانية. والرابعة رجعت 3 بالرسالة، و− شالت الرسالة.` },
+**اتجرّب.** ٤ من ٤. وفي Chrome: ٣ دوسات، والعدد 3 فورًا، والإجمالي 900 بعد 0.9 ثانية. والرابعة رجعت 3 بالرسالة، ومرة كمان: الرسالة اختفت مع الدوسة ورجعت. و− شالتها.` },
         { lvl: "فكرة", dir: "offline-notes", t: R`ملاحظات بتستنى النت`,
           what: R`الدكتور بيكتب ملاحظات في أوضة النت فيها بيقطع.
 • الملحوظة تظهر فورًا، وعليها «مستنية».
 • لما النت يرجع، تتبعت لوحدها بالترتيب.
 • الصعب: السيرفر ساعات بيحفظ والرد بيضيع، فالمحاولة التانية متعملش ملحوظة مكررة.
 قبل ما تكتب، جاوب: ليه [[useOptimistic]] مش الأداة هنا؟`,
-          done: R`اقفل «النت شغال»، وضيف ٣. افتحه: اتحفظوا واحدة واحدة بالترتيب، وعند السيرفر ٣ مش ٤.`,
-          ext: R`القايمة تعيش بعد refresh: [[localStorage]] للمستني بس. ولو الصفحة اتفتحت في تابين، مين يبعت؟`,
+          done: R`اقفل «النت شغال»، وضيف ٣. افتحه: اتحفظوا واحدة واحدة بالترتيب. وفي الـ Console السيرفر بيطبع اللي عنده بعد كل طلب: آخر سطر فيه ٣ ملاحظات مش ٤، مع إن الطلبات ٤.`,
+          ext: R`القايمة تعيش بعد refresh: [[localStorage]] للمستني بس. لو الـ [[key]] كان [['note-1']] و [['note-2']] بالعدّ، إيه اللي هيضيع بعد الـ refresh؟ ولو الصفحة اتفتحت في تابين، مين يبعت؟`,
           ready: R`الشبكة الوهمية:
 
 ~~~ts src/network.ts
@@ -843,6 +873,7 @@ export async function saveNote(key: string, text: string): Promise<void> {
   if (!network.isUp) throw new Error('مفيش نت')
   calls += 1
   saved.set(key, text)
+  console.log('عند السيرفر ' + saved.size + ':', [...saved.values()].join('، '))
   if (calls % 3 === 0) throw new Error('الرد ضاع')
 }
 
@@ -864,6 +895,7 @@ export default function App() {
   const { notes, isSending, add, retry } = useOutbox()
   const [isUp, setIsUp] = useState(true)
   const waiting = notes.filter((note) => !note.isSent).length
+  const why = !isUp ? 'هتتبعت لما النت يرجع' : isSending ? 'بتتبعت…' : 'متبعتتش'
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -889,11 +921,7 @@ export default function App() {
         <input name="text" aria-label="ملحوظة جديدة" autoComplete="off" />
         <button className="strong">ضيف</button>
       </form>
-      <p role="status">
-        {waiting === 0
-          ? 'كله عند السيرفر'
-          : waiting + ' مستنية ' + (isSending ? '(بتتبعت…)' : '(هتتبعت لما النت يرجع)')}
-      </p>
+      <p role="status">{waiting === 0 ? 'كله عند السيرفر' : waiting + ' مستنية (' + why + ')'}</p>
       {waiting > 0 && !isSending && isUp && (
         <button type="button" onClick={retry}>
           حاول دلوقتي
@@ -922,21 +950,22 @@ export function useOutbox() {
   const [isSending, setIsSending] = useState(false)
   const waitingRef = useRef<Note[]>([])
   const isBusyRef = useRef(false)
+  const failuresRef = useRef(0)
 
   async function flush() {
+    failuresRef.current = 0
     if (isBusyRef.current) return
     isBusyRef.current = true
     setIsSending(true)
-    let failures = 0
-    while (waitingRef.current.length > 0 && failures < 2) {
+    while (waitingRef.current.length > 0 && failuresRef.current < 2) {
       const note = waitingRef.current[0]
       try {
         await saveNote(note.key, note.text)
         waitingRef.current = waitingRef.current.slice(1)
         setNotes((list) => list.map((n) => (n.key === note.key ? { ...n, isSent: true } : n)))
-        failures = 0
+        failuresRef.current = 0
       } catch {
-        failures += 1
+        failuresRef.current += 1
         await wait(300)
       }
     }
@@ -953,7 +982,7 @@ export function useOutbox() {
   }, [])
 
   function add(text: string) {
-    const note: Note = { key: 'note-' + (notes.length + 1), text, isSent: false }
+    const note: Note = { key: crypto.randomUUID(), text, isSent: false }
     waitingRef.current = [...waitingRef.current, note]
     setNotes((list) => [...list, note])
     void flush()
@@ -973,6 +1002,7 @@ export async function saveNote(key: string, text: string): Promise<void> {
   if (!network.isUp) throw new Error('مفيش نت')
   calls += 1
   saved.set(key, text)
+  console.log('عند السيرفر ' + saved.size + ':', [...saved.values()].join('، '))
   if (calls % 3 === 0) throw new Error('الرد ضاع')
 }
 
@@ -1008,14 +1038,16 @@ body { margin: 0; background: #fff; }
 **ليه كده:**
 
 - **[[key]] من عندنا، وبيتبعت مع الملحوظة:** الرد ضاع؟ المحاولة التانية بنفس الـ [[key]]، والسيرفر بيكتب فوق نفس السطر. ده اسمه idempotency key.
+- **[[crypto.randomUUID()]] مش رقم بالعدّ:** الـ [[key]] لازم ميتكررش أبدًا، لا بعد refresh ولا من جهاز تاني. وإلا السيرفر هيكتب ملحوظة جديدة فوق قديمة.
 - **[[waitingRef]] هو الطابور:** الـ [[while]] شغالة وقت طويل، ومحتاجة تشوف اللي اتضاف وهي ماشية. الـ state عندها متجمّدة.
 - **[[isBusyRef]]:** «online» ممكن يوصل وإحنا بنبعت. من غيرها طابورين بيبعتوا نفس الملحوظة.
 - **[[setNotes]] بعد [[await]] من غير لفّة، بقصد:** مفيش transition هنا، وعايزين كل ملحوظة تتحول لـ«اتحفظت» لوحدها.
 - **محاولتين وبس:** النت ممكن يبان شغال وهو لأ. بعدها زرار «حاول دلوقتي».
+- **[[failuresRef]] بترجع 0 في أول [[flush]]، قبل [[isBusyRef]]:** النت ممكن يرجع واللفة لسه بتخلّص آخر محاولة فاشلة. العدّاد اتصفّر، فاللفة الشغالة بتكمّل. لو العدّاد متغيّر عادي جوه [[flush]]، «online» اللي وصل في اللحظة دي بيضيع، والملحوظة تفضل مستنية والنت شغال.
 
-**الغلطات اللي هتقابلك:** تعتمد على [[navigator.onLine]] لوحدها: [[true]] معناها فيه شبكة، مش إن السيرفر بيرد. و [[Promise.all]] على المستني: الترتيب ضاع.
+**الغلطات اللي هتقابلك:** تجرّب ترجّع النت بعد ثواني بس. جرّبه بعد ثانية ونص من الإضافة: دي اللحظة اللي بتكشف الطابور الناقص. وتعتمد على [[navigator.onLine]] لوحدها: [[true]] معناها فيه شبكة، مش إن السيرفر بيرد. و [[Promise.all]] على المستني: الترتيب ضاع.
 
-**اتجرّب** في Chrome: ٣ ملاحظات والنت مقفول، ولما اتفتح اتحفظوا بالترتيب. الطلب التالت حفظ ورده ضاع، فاتبعت تاني بنفس الـ [[key]]، والسيرفر عنده نسخة واحدة.` }
+**اتجرّب** في Chrome: ٣ ملاحظات والنت مقفول، ولما اتفتح اتحفظوا بالترتيب. الطلب التالت حفظ ورده ضاع، فاتبعت تاني بنفس الـ [[key]]، والسيرفر عنده نسخة واحدة. ورجّعنا النت بعد 0.6 لحد 1.8 ثانية من الإضافة، ١١ توقيت: كلهم اتبعتوا لوحدهم.` }
       ],
       items: [
         {
