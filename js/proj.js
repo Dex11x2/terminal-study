@@ -18,6 +18,11 @@ const TREE_NOTE = {
   'blog/': 'المدونة وصفحاتها', 'samples/': 'ملفات للتجربة', 'fixtures/': 'بيانات ثابتة للاختبارات', 'shared/': 'كود بيستخدمه المتصفح والسيرفر', '.github/': 'إعدادات GitHub', 'workflows/': 'اللي GitHub بيشغّله لوحده مع كل push',
   'package.json': 'اسم المشروع وأوامره والمكتبات اللي محتاجها', '.gitignore': 'اللي Git ميحفظوش', 'README.md': 'أول حاجة يقراها اللي يفتح المشروع: ده إيه، ويتشغّل إزاي', 'vite.config.js': 'إعدادات Vite', 'vite.config.ts': 'إعدادات Vite', 'tsconfig.json': 'إعدادات TypeScript',
   'eslint.config.js': 'قواعد فحص الكود', 'style.css': 'شكل الصفحة', 'styles.css': 'شكل الصفحة', 'app.js': 'الكود الأساسي للصفحة', 'main.js': 'أول ملف كود بيشتغل', 'main.jsx': 'أول ملف كود بيشتغل', 'main.tsx': 'أول ملف كود بيشتغل', 'server.js': 'السيرفر', 'server.mjs': 'السيرفر',
+  'App.tsx': 'الـ component الأب: بيجمّع الشاشة', 'App.jsx': 'الـ component الأب: بيجمّع الشاشة', 'App.css': 'شكل التطبيق', 'site.css': 'شكل الموقع كله', 'base.css': 'القواعد العامة اللي كل صفحة بتبدأ منها', 'theme.js': 'التبديل بين الفاتح والغامق', 'i18n.js': 'تبديل اللغة',
+  'store.js': 'بيانات التطبيق وكل تغيير فيها', 'state.js': 'بيانات التطبيق وكل تغيير فيها', 'storage.js': 'الحفظ في المتصفح والقراية منه', 'render.js': 'بيرسم البيانات على الصفحة', 'view.js': 'بيرسم البيانات على الصفحة', 'api.js': 'كل كلام مع السيرفر في ملف واحد', 'errors.js': 'أنواع الأخطاء بتاعة المشروع', 'validate.js': 'فحص اللي اليوزر كتبه',
+  'nav.js': 'قايمة الموبايل', 'sw.js': 'الـ service worker: بيشغّل الموقع من غير نت', 'cli.js': 'بيقرا أوامر الترمنال ويشغّل الأداة', 'cli.mjs': 'بيقرا أوامر الترمنال ويشغّل الأداة', 'index.js': 'مدخل المكتبة: اللي برّه بيستورد منه', 'demo.js': 'مثال تشغيل', 'demo.mjs': 'مثال تشغيل', 'demo.sh': 'أوامر التجربة', 'test.js': 'الاختبارات', 'test.sh': 'الاختبارات',
+  'measure.mjs': 'بيقيس الصفحة في متصفح حقيقي', 'serve.mjs': 'سيرفر محلي صغير للتجربة', 'build.mjs': 'بيولّد الصفحات النهائية', 'check.mjs': 'بيفحص الناتج', 'fake-fetch.js': 'fetch مزيّف للاختبارات', 'setup.ts': 'بيتشغّل قبل الاختبارات', 'vitest.config.js': 'إعدادات الاختبارات', 'vitest.config.ts': 'إعدادات الاختبارات',
+  'compose.yaml': 'الـ containers اللي المشروع بيقوم بيها', 'Dockerfile': 'خطوات بناء الـ image', 'default.conf': 'إعدادات nginx', 'setup.sql': 'الجداول والبيانات الأولى', 'products.json': 'بيانات المنتجات', 'scripts/': 'سكربتات بتساعدك في الشغل', 'e2e/': 'اختبارات بتفتح التطبيق في متصفح حقيقي', 'ui/': 'عناصر الشكل العامة: زراير وحقول', 'en/': 'النسخة الإنجليزي', 'ar/': 'النسخة العربي',
   'tokens.css': 'الألوان والمقاسات في مكان واحد', 'reset.css': 'بيمسح فروق المتصفحات', 'print.css': 'شكل الصفحة على الورق'
 };
 const treeNote = n => TREE_NOTE[n] || (/\.(test|spec)\.\w+$/.test(n) ? 'اختبارات «'+n.replace(/\.(test|spec)(\.\w+)$/, '$2')+'»' : '');
@@ -42,6 +47,8 @@ function filesTree(dir, names){
   const sort = l => { l.sort((a, b) => /\/$/.test(b.name) - /\/$/.test(a.name)); l.forEach(k => sort(k.kids)); return l; };
   return dir ? [{name: dir+'/', what: 'فولدر المشروع: كل حاجة تخصّه جواه', kids: sort(root.kids)}] : sort(root.kids);
 }
+// a fence may say more than the name: «server.mjs (الجزء الجديد)» is that file too
+const treeNames = t => [...new Set([...t.matchAll(/^~~~\w+[ \t]+(?:\d+[ \t]+){0,2}([\w.-]+(?:\/[\w.-]+)*\.\w+)(?:[ \t]+\([^\n]*\))?[ \t]*$/gm)].map(m => m[1]))];
 const TREE_IC = {
   dir: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4l2 2h7A1.5 1.5 0 0 1 18 7.5V15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 15z" fill="currentColor"/></svg>',
   file: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2.5h6.5L16 7v10.5H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.5V7H16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
@@ -58,7 +65,7 @@ function treeRows(kids){
 const treeHTML = kids => '<div class="ptree">'+treeRows(kids)+'</div>';
 /* under the task: what the folder looks like when the project is done. A tree somebody wrote is open, one made from the file names waits to be opened */
 function projTreeHTML(p){
-  const own = p.tree ? parseTree(p.tree) : null, kids = own || filesTree(p.dir, Object.keys(projFiles((p.ready || '')+'\n'+(p.sol || ''))));
+  const own = p.tree ? parseTree(p.tree) : null, kids = own || filesTree(p.dir, treeNames((p.ready || '')+'\n'+(p.sol || '')));
   if (!kids.length) return '';
   return '<details class="psol pstart ptree-b"'+(own ? ' open' : '')+'><summary>بنية المشروع: كل فولدر فيه إيه'+(own ? ' وليه' : '')+'</summary><div class="psol-b">'+treeHTML(kids)+'</div></details>';
 }
