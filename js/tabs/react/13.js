@@ -1987,6 +1987,3646 @@ dist/assets/Reports-BtlEjCzh.js   355.97 kB
             { t: "React 19: Improvements to Suspense", url: "https://react.dev/blog/2024/04/25/react-19-upgrade-guide#improvements-to-suspense" },
             { t: "Vite: Load Error Handling", url: "https://vite.dev/guide/build#load-error-handling" }
           ]
+        },
+        {
+          cmd: "use(Promise)",
+          title: "اقرا promise في الـ render: use، والـ cache، وإعادة التحميل",
+          learn: R`تعرض بيانات من السيرفر من غير [[isLoading]] ولا [[useEffect]]، وتحفظ الطلب عشان ميتكررش، وتحدّثه، وتجهّزه قبل الدوسة. وتعرف حدود الـ cache اللي كتبته بإيدك.`,
+          out: R`ملف [[slots.js]] من ١٥ سطر، ومواعيد فروع مبتتلخبطش ولا بتتطلب مرتين، وأرقام بالمللي ثانية للفرق بين دوسة عادية ودوسة متجهّزة.`,
+          pre: [{ to: "react/lazy و Suspense", why: R`[[<Suspense>]] هو اللي هيعرض الانتظار` }, { to: "react/race condition", why: R`هنشوف ليه المشكلة دي راحت هنا` }, { to: "react/ErrorBoundary", why: R`هيمسك الطلب اللي فشل` }, { to: "react/useTransition و useDeferredValue", why: R`القديم يفضل وقت التحديث` }],
+          desc: R`[[use(promise)]] بترجّع القيمة اللي جوه الـ promise. لسه موصلتش؟ أقرب [[<Suspense>]] بيظهر. فشلت؟ أقرب boundary. الصعب مش [[use]]، الصعب إن الـ promise تفضل هي هي بين الرسمات. هتشوف اللفة اللي مبتخلصش، وتقفلها بـ [[Map]].`,
+          example: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time}</li>)}</ul>
+}
+
+export default function BranchSlots() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(() => setSlotsPromise(refreshSlots('طنطا')))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <ErrorBoundary onRetry={() => setSlotsPromise(refreshSlots('طنطا'))}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}`,
+          try: R`في صندوق قسم ٤ شيل [[cache.delete(branch)]] من [[slots.js]]، وشغّل. دوس «حدّث» مرة. توقّع: هيتطلب طلب جديد؟`,
+          flag: "script",
+          deep: {
+            why: R`[[useEffect]] بتبدأ الطلب بعد الرسم، ومعاها ٣ states وشرطين، وحماية من رد قديم. كل component بيعيدهم. مع [[use]] الـ component بيكتب حالة النجاح بس، والانتظار والفشل مكانهم فوقه.`,
+            how: R`React بتلزق على الـ promise نفسها علامة: مستنية، أو نجحت ومعاها القيمة، أو فشلت. [[use]] بتقرا العلامة دي. فأول رسمة بتقف، ولما الـ promise تخلص React بترسم الـ component من الأول، و [[use]] تلاقي القيمة جاهزة على **نفس الـ promise**. لو لقت واحدة جديدة، العلامة «مستنية»، ومن أول وجديد.`,
+            when: R`بيانات الشاشة محتاجاها عشان تترسم. **مش** حفظ ولا حذف (دي actions). وفي مشروع حقيقي متكتبش الـ cache بإيدك: مكتبة زي TanStack Query، أو framework، هي صاحبته.`,
+            mistakes: R`[[use(fetch(…))]] جوه الرسم (قسم ٢). [[.then]] على promise محفوظة، فبقت جديدة (قسم ٢). [[try/catch]] حوالين [[use]] (قسم ٤). تمسح الفشل من الـ cache لوحده وانت بتطلب في الرسم (قسم ٤). تنسى الـ cache لما المستخدم يخرج (قسم ٣).`
+          },
+          teach: R`## المشكلة: تلات states عشان سطر واحد
+
+ده اللي بتكتبه مع كل طلب من ساعة «fetch في useEffect»:
+
+~~~jsx
+const [slots, setSlots] = useState(null)
+const [error, setError] = useState(null)
+const [isLoading, setIsLoading] = useState(true)
+// useEffect، و ignore عشان رد قديم ميكتبش فوق الجديد
+if (isLoading) return <p>بيجيب المواعيد…</p>
+if (error) return <p>المواعيد منزلتش</p>
+return <List slots={slots} />
+~~~
+
+السطر الأخير هو الشغل. الباقي بيتكرر في كل component.
+
+---
+
+## ١. [[use(promise)]]: القيمة على طول
+
+~~~react 190 App.jsx
+import { Suspense, use } from 'react'
+import { askSlots } from './api'
+
+const tanta = askSlots('طنطا')
+
+function Slots({ slotsPromise }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time}</li>)}</ul>
+}
+
+export default function App() {
+  return (
+    <main>
+      <h3>مواعيد طنطا</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={tanta} />
+      </Suspense>
+    </main>
+  )
+}
+//// api.js helper
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 1000))
+}
+~~~
+
+- الـ promise **مستنية**: الـ component بيقف، و [[<Suspense>]] يعرض البديل.
+- **نجحت**: [[use]] بترجّع القيمة، ومفيش [[if]].
+- **فشلت**: [[use]] بترمي الخطأ، وأقرب [[ErrorBoundary]] يمسكه.
+
+الـ promise هنا اتعملت برّه الـ component. ولو جوه؟
+
+---
+
+## ٢. promise جديدة كل رسمة: لفّة مبتخلصش
+
+دوس «افتح»، وعدّ «طلب» في الـ Console. وبعدها «اقفل»:
+
+~~~react 170 App.jsx
+import { Suspense, use, useState } from 'react'
+import { askSlots } from './api'
+
+function Slots() {
+  const slots = use(askSlots('طنطا'))
+  return <p>{slots.join('، ')}</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'}</button>
+      {isOpen && <Suspense fallback={<p>بيجيب المواعيد…</p>}><Slots /></Suspense>}
+    </main>
+  )
+}
+//// api.js helper
+let count = 0
+
+export function askSlots(branch) {
+  count += 1
+  console.log('طلب ' + count)
+  return new Promise(done => setTimeout(() => done(['5:00', '5:30', '7:00']), 500))
+}
+~~~
+
+طلب كل نص ثانية، والمواعيد عمرها ما ظهرت، ومفيش خطأ. الـ component وقف قبل ما يظهر، فـ React مبتحفظش منه حاجة. الرد وصل؟ بترسمه من الأول، و [[askSlots]] تعمل promise **جديدة**، مستنية. وبـ [[fetch]] حقيقي في Vite، لقينا ٢٢ طلب في ٣ ثواني.
+
+نفس المشكلة في شكلين تانيين:
+
+- **[[useState(() => askSlots(…))]] أو [[useMemo]] في نفس الـ component:** مبتتحفظش، لنفس السبب. تنفع في **الأب**، فوق [[<Suspense>]].
+- **[[use(getSlots().then(…))]]:** حتى لو [[getSlots]] بترجّع نفس الـ promise، [[.then]] بتعمل واحدة جديدة.
+
+### رسالة [[uncached promise]]
+
+بتظهر لو الـ promise الجديدة بتخلص في لحظتها، زي [[.then]] على رد وصل:
+
+~~~text الـ Console
+A component was suspended by an uncached promise. Creating promises inside a Client Component
+or hook is not yet supported, except via a Suspense-compatible library or framework.
+~~~
+
+مع طلب بطيء مشفناش أي رسالة. اللي هتشوفه: تحميل مبيخلصش، وتاب Network بيزيد.
+
+---
+
+## ٣. احفظ الـ promise: cache بـ [[Map]]
+
+أول طلب للفرع بيتحفظ، واللي بعده ياخد نفس الـ promise. دوس «القاهرة» (بطيئة) وعلى طول «طنطا»:
+
+~~~react 210 App.jsx
+import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots.join('، ')}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('المنصورة')
+
+  return (
+    <main>
+      {['المنصورة', 'القاهرة', 'طنطا'].map(name => (
+        <button key={name} onClick={() => setBranch(name)}>{name}</button>
+      ))}
+      <h3>مواعيد {branch}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots branch={branch} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+//// api.js helper
+const slots = { 'المنصورة': ['4:00', '4:30'], 'القاهرة': ['6:00', '9:00'], 'طنطا': ['5:00', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  const ms = branch === 'القاهرة' ? 2000 : 500
+  return new Promise(done => setTimeout(() => {
+    console.log('رد ' + branch)
+    done(slots[branch])
+  }, ms))
+}
+~~~
+
+~~~text الـ Console بعد الدوستين
+طلب القاهرة
+طلب طنطا
+رد طنطا
+رد القاهرة
+~~~
+
+رد القاهرة وصل الأخير، والشاشة فضلت على مواعيد طنطا. في «race condition» كنت محتاج [[ignore]]، لأن كل رد بيكتب في نفس الـ state. هنا مفيش حد بيكتب: كل رد في promise بتاعة فرعه، والـ component بيقرا فرعه هو. وارجع لـ «القاهرة»: على طول، من غير طلب.
+
+### حدود الـ cache ده
+
+| الحد | اللي بيحصل | تعمل إيه |
+|---|---|---|
+| بيكبر | كل فرع اتفتح بيفضل في الذاكرة | امسح الأقدم بعد عدد معين |
+| بيقدم | المواعيد من ساعة | «حدّث»، وامسح بعد أي حجز (قسم ٤) |
+| المستخدم خرج | حجوزات سلمى لسه موجودة لكريم اللي دخل بعدها | [[cache.clear()]] مع الخروج |
+| الفشل اتحفظ | نفس الخطأ كل مرة | امسحه مع «حاول تاني» (قسم ٤) |
+
+---
+
+## ٤. حدّث، ولو فشل حاول تاني
+
+امسح القديم، واطلب، وحط الـ promise الجديدة في state. الطلب التالت هنا بيفشل عن قصد. دوس «حدّث»، ولما يخلص دوسه تاني:
+
+~~~react 210 App.jsx
+import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(() => setSlotsPromise(refreshSlots('طنطا')))
+  }
+
+  return (
+    <main>
+      <button onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <ErrorBoundary onRetry={() => setSlotsPromise(refreshSlots('طنطا'))}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}
+//// api.js helper
+let count = 0
+
+export function askSlots(branch) {
+  count += 1
+  const turn = count
+  console.log('طلب ' + turn)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (turn === 3) fail(new Error('السيرفر وقع'))
+    else done(branch + '، نسخة ' + turn)
+  }, 900))
+}
+~~~
+
+- **[[startTransition]]:** «نسخة 1» فضلت، والزرار بيقول «بيحدّث…». من غيرها «بيجيب المواعيد…» كانت هتمسحها.
+- **[[ErrorBoundary]]:** الطلب التالت فشل. و«حاول تاني» بينادي [[refreshSlots]]: الـ promise الفاشلة محفوظة، ولازم تتمسح.
+
+**متمسحش الفشل لوحده** جوه [[getSlots]] بـ [[.catch(() => cache.delete(branch))]] وانت بتناديها في الرسم زي قسم ٣. جرّبناها: فشل، مسح، رسم، طلب جديد، وفشل تاني: ١٧ طلب في ثانيتين ونص.
+
+### [[try/catch]] مش هتنفع
+
+[[use]] بتوقف الـ component عن طريق رمية جواها، والـ [[catch]] هتمسكها هي:
+
+~~~text اللي وصل للـ catch
+Suspense Exception: This is not a real error! It's an implementation detail of $__btuse$__bt to interrupt
+the current render. You must either rethrow it immediately, or move the $__btuse$__bt call outside of the
+$__bttry/catch$__bt block.
+~~~
+
+والشاشة وقفت عندنا على كلام الـ [[catch]]، حتى بعد ما الرد وصل.
+
+---
+
+## ٥. ابدأ الطلب قبل الدوسة
+
+الماوس بيوصل للزرار قبل الدوسة بشوية. افتح «طنطا»، وبعدها قف على «القاهرة» ثانية ودوس:
+
+~~~react 190 App.jsx
+import { startTransition, Suspense, use, useEffect, useState } from 'react'
+import { getSlots } from './slots'
+import { press, shown } from './clock'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  useEffect(() => shown(branch), [branch])
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('')
+
+  function open(name) {
+    press()
+    startTransition(() => setBranch(name))
+  }
+
+  return (
+    <main>
+      <button onClick={() => open('طنطا')}>طنطا</button>{' '}
+      <button onPointerEnter={() => getSlots('القاهرة')} onFocus={() => getSlots('القاهرة')} onClick={() => open('القاهرة')}>
+        القاهرة
+      </button>
+      {branch && <Suspense key={branch} fallback={<p>بيجيب المواعيد…</p>}><Slots branch={branch} /></Suspense>}
+    </main>
+  )
+}
+//// slots.js
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise(done => setTimeout(() => done(branch + ': 5:00، 7:00'), 600))
+}
+//// clock.js helper
+let start = 0
+
+export function press() {
+  start = performance.now()
+}
+
+export function shown(name) {
+  console.log(name + ' ظهرت بعد ' + Math.round(performance.now() - start) + 'ms')
+}
+~~~
+
+| شفنا في Chrome (الرد بياخد 600ms) | ظهرت بعد |
+|---|---|
+| دوسة من غير تجهيز | 623ms |
+| الماوس وقف 800ms، ودوسة | 5ms |
+| الكيبورد: Tab، وبعد 800ms اضغط Enter | 2ms |
+| لمسة موبايل 100ms | 506ms |
+
+[[onPointerEnter]] للماوس ولأول ما الصباع يلمس، و [[onFocus]] للكيبورد. والـ cache بيخلّي التكرار من غير طلب زيادة. ومن غير [[startTransition]]، «بيجيب المواعيد…» ظهرت حوالي 300ms حتى والرد واصل.
+
+---
+
+## ٦. من غير props: promise في context
+
+~~~react 150 App.jsx
+import { createContext, Suspense, use } from 'react'
+import { askUser } from './api'
+
+const UserContext = createContext(null)
+const userPromise = askUser()
+
+function Hello({ isGuest }) {
+  if (isGuest) return <p>أهلًا بيك في دورك</p>
+  const user = use(use(UserContext))
+  return <p>أهلًا يا {user.name}</p>
+}
+
+export default function App() {
+  return (
+    <UserContext value={userPromise}>
+      <Hello isGuest />
+      <Suspense fallback={<p>لحظة…</p>}><Hello /></Suspense>
+    </UserContext>
+  )
+}
+//// api.js helper
+export function askUser() {
+  return new Promise(done => setTimeout(() => done({ name: 'سلمى' }), 800))
+}
+~~~
+
+[[use]] مرتين: الأولى بتقرا الـ context زي [[useContext]] وبترجّع الـ promise، والتانية بتقرا الـ promise. والسطر ده جه **بعد [[return]]**، وده ممنوع في أي hook.
+
+---
+
+## الخلاصة
+
+- [[use(promise)]] بترجّع القيمة. الانتظار لـ [[<Suspense>]]، والفشل لـ [[ErrorBoundary]].
+- الـ promise لازم تفضل هي هي: من cache، أو من state في الأب.
+- حدّث = امسح، واطلب، و [[startTransition]].
+- في مشروع حقيقي الـ cache ده شغل مكتبة: درس «useQuery».
+
+---
+
+## للرجوع: تفاصيل [[use]]
+
+### [[use]] في [[if]] و loop
+
+[[use]] مش hook، فقاعدة «أول الـ component» مش عليها. بس لازم تتنادى جوه component أو hook، مش في [[onClick]].
+
+~~~jsx
+if (showBranch) names.push(use(BranchContext))
+for (const slotsPromise of promises) all.push(use(slotsPromise))
+~~~
+
+اعمل الـ promises كلها **قبل** أول [[use]]. طلبين بـ 500ms في component واحد: [[use(askA())]] وبعدها [[use(askB())]] ظهروا بعد 1050، والتاني استنى الأول. لما بدأنا الاتنين الأول: 500.
+
+### متبصّش على [[promise.status]]
+
+React بتلزق [[status]] و [[value]] على الـ promise. متعملش [[if (promise.status === 'fulfilled') return promise.value]] عشان تعدّي [[use]]: الوثائق بتقول ده بيكسر Suspense والـ DevTools. الشرط يبقى على حاجة عندك انت، زي [[isGuest]].
+
+### cache بيقول لـ React إن الرد جاهز
+
+لو بتكتب مكتبة، حط العلامة بإيدك، و [[use]] تاخد القيمة من أول رسمة:
+
+~~~js
+const promise = askSlots(branch)
+promise.status = 'pending'
+promise.then(
+  value => { promise.status = 'fulfilled'; promise.value = value },
+  reason => { promise.status = 'rejected'; promise.reason = reason },
+)
+~~~
+
+مع كده، دوسة قسم ٥ بعد 800ms ظهرت في 0ms من غير [[startTransition]].
+
+### الـ linter و [[try/catch]]
+
+~~~text ESLint: react-hooks/rules-of-hooks
+React Hook "use" cannot be called in a try/catch block.
+~~~
+
+صفحة القاعدة في الوثائق بتقول إن الـ [[catch]] عمرها ما هتشتغل. في 19.3.1 اشتغلت، وده أسوأ: الشاشة بتقف على رسالة غلط.
+
+### [[use(browser('السبب'))]]
+
+لـ component محتاج المتصفح ([[localStorage]] مثلًا) في موقع بيترسم على السيرفر. [[browser]] من [[react-dom]]. على السيرفر الـ [[fallback]] هو اللي بيتكتب في الـ HTML، وفي المتصفح بترجّع [[undefined]] والـ component بيكمّل. هتحتاجها في درس «SSR و hydration».`,
+          lines: [
+            R`[[use]] بتقرا الـ promise، والباقي للانتظار والتحديث`,
+            R`نفس الـ class بتاعة قسم ٤`,
+            R`ملف الـ cache: هات، وحدّث`,
+            R`بياخد الـ promise جاهزة، مبيعملهاش`,
+            R`بيقف هنا لحد ما الرد يوصل`,
+            R`حالة النجاح بس، من غير [[if]]`,
+            R`آخر الـ component اللي بيقرا`,
+            R`الأب: صاحب الـ promise والأزرار`,
+            R`فوق [[<Suspense>]]، فالـ state بتتحفظ`,
+            R`[[isPending]] طول ما الجديدة لسه موصلتش`,
+            R`زرار التحديث بينادي دي`,
+            R`امسح، واطلب، والقديم فاضل على الشاشة`,
+            R`آخر [[handleRefresh]] بتاعة الزرار`,
+            R`الشكل: زرار وتحته المواعيد`,
+            R`العنصر اللي حوالين الكل`,
+            R`كلام الزرار هو علامة التحديث`,
+            R`فشل؟ [[refreshSlots]] بتمسح الفشل وتطلب`,
+            R`أول تحميل بس، مش مع التحديث`,
+            R`نفس الـ promise مع كل رسمة`,
+            R`آخر الجزء اللي بيستنى الرد`,
+            R`آخر الجزء اللي بيمسك الفشل`,
+            R`آخر العنصر اللي حوالين الكل`,
+            R`آخر الـ JSX`,
+            R`آخر الـ component [[BranchSlots]]`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**مين فيهم بيعمل promise جديدة كل رسمة؟** [[getUser(id)]] بترجّع promise من cache، و [[askUser(id)]] بتطلب من السيرفر كل مرة. كل سطر جوه component تحت [[<Suspense>]]. (من قسم ٢)
+
+~~~jsx
+const a = use(getUser(id))
+const b = use(getUser(id).then(user => user.name))
+const c = use(askUser(id))
+const [promise] = useState(() => askUser(id))
+const d = use(promise)
+const e = use(userPromise) // prop، الأب عاملها في useState
+~~~`,
+              done: R`كلمة لكل واحد من الخمسة: محفوظة ولا جديدة، وليه.`,
+              sol: R`| السطر | الحال | السبب |
+|---|---|---|
+| [[a]] | محفوظة | نفس الـ promise لنفس الـ [[id]] |
+| [[b]] | **جديدة** | [[.then]] بترجّع promise جديدة حتى على واحدة محفوظة |
+| [[c]] | **جديدة** | طلب جديد كل رسمة |
+| [[d]] | **جديدة**، لحد ما يظهر | الـ component وقف قبل ما يظهر، فالـ [[useState]] بتاعته اترمت |
+| [[e]] | محفوظة | الأب فوق [[<Suspense>]]، وظاهر، فالـ state بتاعته ثابتة |
+
+تصليح [[b]]: [[use(getUser(id)).name]]. خد القيمة الأول، واشتغل عليها بعدها.
+
+جرّبنا كل واحد لوحده: [[c]] و [[d]] تحميل مبيخلصش، و [[b]] بيظهر ومعاه رسالة [[uncached promise]]، والـ [[fallback]] بيرعش مع كل رسمة بعد كده.` },
+            { lvl: "تطبيق", t: R`**المواعيد مبتظهرش:** «بيجيب المواعيد…» للأبد، والـ Console بتطلب من غير ما تقف. صلّح [[getSlots]] في [[slots.js]]: كل طبيب في كل يوم يتطلب مرة واحدة بس، والرجوع ليه على طول. (من قسم ٣)`,
+              done: R`د. هالة السبت 5:00، والأحد 6:00، ود. سامي السبت 7:00. ٣ طلبات، والرجوع من غير طلب.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+export function getSlots(doctor, day) {
+  return askSlots(doctor, day)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}`,
+                checks: [
+                  { say: R`المواعيد ظهرت بطلب واحد`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; await remount(); const n = asked('هالة السبت'); await pass(2000); return await until(() => page().includes('5:00') && !waiting()) && asked('هالة السبت') <= n + 1 && asked('') <= n + 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`يوم تاني لنفس الطبيب: مواعيده هو`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; await click(btn('الأحد')); await pass(650); return await until(() => page().includes('6:00') && !page().includes('5:00') && !waiting()) && asked('هالة الأحد') === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`طبيب تاني في نفس اليوم: مواعيده هو`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; await click(btn('سامي')); await pass(650); return await until(() => page().includes('7:00') && !waiting()) && asked('سامي السبت') === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الرجوع لحاجة اتفتحت: على طول ومن غير طلب`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; await click(btn('الأحد')); await pass(650); if (!await until(() => page().includes('6:00'))) return false; await click(btn('سامي')); await pass(650); if (!await until(() => page().includes('8:00'))) return false; const n = asked(''), seen = watch(); await click(btn('هالة')); return page().includes('6:00') && !seen() && asked('') === n } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "المفتاح هو الطبيب بس: الأحد بيعرض مواعيد السبت", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = doctor
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}` },
+                  { why: "المفتاح array: كل مرة واحدة جديدة", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = [doctor, day]
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}` },
+                  { why: "الـ Map جوه الدالة", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+export function getSlots(doctor, day) {
+  const cache = new Map()
+  const key = doctor + '|' + day
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}` },
+                  { why: "useMemo جوه الـ component اللي واقف", code: R`import { Suspense, use, useMemo, useState } from 'react'
+import { askSlots } from './api'
+
+function Slots({ doctor, day }) {
+  const slots = use(useMemo(() => askSlots(doctor, day), [doctor, day]))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = doctor + '|' + day
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}` },
+                  { why: "then على المحفوظة: promise جديدة، و«بيجيب» بترعش مع الرجوع", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = doctor + '|' + day
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key).then(slots => slots)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}` },
+                  { why: "آخر طلب بس محفوظ: الرجوع بيطلب تاني", code: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = doctor + '|' + day
+  if (!cache.has(key)) cache.clear()
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}` }
+                ],
+                also: [R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = JSON.stringify([doctor, day])
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}`,
+                  R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = {}
+
+export function getSlots(doctor, day) {
+  const key = doctor + '|' + day
+  cache[key] ??= askSlots(doctor, day)
+  return cache[key]
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}`,
+                  R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  if (!cache.has(doctor)) cache.set(doctor, new Map())
+  const days = cache.get(doctor)
+  if (!days.has(day)) days.set(day, askSlots(doctor, day))
+  return days.get(day)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+function Slots({ doctor, day }) {
+  const slots = use(getSlots(doctor, day))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('هالة')
+  const [day, setDay] = useState('السبت')
+
+  return (
+    <main>
+      <p>
+        {['هالة', 'سامي'].map(name => <button key={name} type="button" onClick={() => setDoctor(name)}>د. {name}</button>)}
+      </p>
+      <p>
+        {['السبت', 'الأحد'].map(name => <button key={name} type="button" onClick={() => setDay(name)}>{name}</button>)}
+      </p>
+      <h3>د. {doctor}، {day}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots doctor={doctor} day={day} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(doctor, day) {
+  const key = doctor + '|' + day
+  if (!cache.has(key)) cache.set(key, askSlots(doctor, day))
+  return cache.get(key)
+}
+//// api.js
+const times = {
+  'هالة': { 'السبت': '5:00، 5:30', 'الأحد': '6:00، 6:30' },
+  'سامي': { 'السبت': '7:00، 7:30', 'الأحد': '8:00، 8:30' },
+}
+
+export function askSlots(doctor, day) {
+  console.log('طلب ' + doctor + ' ' + day)
+  return new Promise(done => setTimeout(() => done(times[doctor][day]), 600))
+}
+~~~
+
+- المفتاح فيه **كل حاجة بتغيّر الرد**. لو الطلب بقى فيه فرع كمان، الفرع يدخل المفتاح.
+- [[[doctor, day]]] مفتاح شكله معقول، بس الـ [[Map]] بتقارن الـ array بمكانها، وكل رسمة array جديدة. اللفّة هترجع.
+- [[useMemo]] في [[Slots]] مبتنفعش: الـ component بيقف قبل ما يظهر، فمفيش حاجة منه بتتحفظ.` },
+            { lvl: "تطبيق", t: R`**اتحجز ولسه في القايمة:** «احجز» بيبعت الحجز، بس الميعاد بيفضل باين. بعد ما الحجز يتأكد، هات المواعيد من السيرفر من جديد. والقايمة القديمة تفضل قدام المستخدم لحد ما الجديدة توصل، من غير «بيجيب المواعيد…». (من قسم ٤)`,
+              done: R`احجز 5:30: القايمة فاضلة و«بيحجز…» فوق، وبعدها 5:00 و 7:00 بس.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}`,
+                checks: [
+                  { say: R`الميعاد اللي اتحجز اختفى، والباقي موجود`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen.replace('احجز', '').trim()).join(), book = t => $$('main li').find(x => x.seen.includes(t))?.querySelector('button'), open = async () => { await remount(); await pass(450); return until(() => list() === '5:00,5:30,7:00') }; if (!await open()) return false; await click(book('5:30')); await pass(350); await pass(450); return await until(() => list() === '5:00,7:00' && !waiting()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`القايمة من السيرفر: ميعاد اتحجز من مكان تاني اختفى كمان`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen.replace('احجز', '').trim()).join(), book = t => $$('main li').find(x => x.seen.includes(t))?.querySelector('button'), open = async () => { await remount(); await pass(450); return until(() => list() === '5:00,5:30,7:00') }; if (!await open()) return false; await click(book('5:30')); exports('api').server['طنطا'] = ['5:30', '7:00', '8:00']; await pass(350); await pass(450); return await until(() => list() === '7:00,8:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`طول الانتظار: القايمة القديمة مكانها، من غير «بيجيب»`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen.replace('احجز', '').trim()).join(), book = t => $$('main li').find(x => x.seen.includes(t))?.querySelector('button'), open = async () => { await remount(); await pass(450); return until(() => list() === '5:00,5:30,7:00') }; if (!await open()) return false; await click(book('5:30')); await pass(200); if (waiting() || !list().includes('5:00')) return false; await pass(300); return !waiting() && list().includes('5:00') && page().includes('بيحجز') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الطلب بيخرج بعد ما الحجز يتأكد، ومرة واحدة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const list = () => $$('main li').filter(x => x.checkVisibility()).map(x => x.seen.replace('احجز', '').trim()).join(), book = t => $$('main li').find(x => x.seen.includes(t))?.querySelector('button'), open = async () => { await remount(); await pass(450); return until(() => list() === '5:00,5:30,7:00') }; if (!await open()) return false; const n = asked('مواعيد'); await click(book('7:00')); await pass(250); if (asked('مواعيد') !== n) return false; await pass(100); await pass(500); return await until(() => list() === '5:00,5:30') && asked('مواعيد') === n + 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "بيطلب قبل الحجز ما يتأكد: القايمة القديمة بترجع", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      await bookSlot('طنطا', time)
+      startTransition(() => setSlotsPromise(next))
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}` },
+                  { why: "من غير مسح: نفس الـ promise القديمة", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      const next = refreshSlots('طنطا')
+      startTransition(() => setSlotsPromise(next))
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}` },
+                  { why: "set من غير لفّة بعد await: «بيجيب» بتمسح القايمة", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      const next = refreshSlots('طنطا')
+      setSlotsPromise(next)
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}` },
+                  { why: "مسح من غير ما الـ state تتغير", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      const next = refreshSlots('طنطا')
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}` },
+                  { why: "handler عادي من غير transition", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    bookSlot('طنطا', time).then(() => setSlotsPromise(refreshSlots('طنطا')))
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}` }
+                ],
+                also: [R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      startTransition(() => setSlotsPromise(refreshSlots('طنطا')))
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}`,
+                  R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      const next = refreshSlots('طنطا')
+      await next
+      startTransition(() => setSlotsPromise(next))
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}`,
+                  R`import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      const next = refreshSlots('طنطا')
+      startTransition(() => setSlotsPromise(next))
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const next = askSlots(branch)
+  cache.set(branch, next)
+  return next
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { Suspense, use, useState, useTransition } from 'react'
+import { bookSlot } from './api'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise, onBook }) {
+  const slots = use(slotsPromise)
+  return <ul>{slots.map(time => <li key={time}>{time} <button type="button" onClick={() => onBook(time)}>احجز</button></li>)}</ul>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleBook(time) {
+    startTransition(async () => {
+      await bookSlot('طنطا', time)
+      const next = refreshSlots('طنطا')
+      startTransition(() => setSlotsPromise(next))
+    })
+  }
+
+  return (
+    <main>
+      <h3>مواعيد طنطا {isPending && '(بيحجز…)'}</h3>
+      <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+        <Slots slotsPromise={slotsPromise} onBook={handleBook} />
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// المواعيد اللي على السيرفر
+export const server = { 'طنطا': ['5:00', '5:30', '7:00'] }
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  return new Promise(done => setTimeout(() => done([...server[branch]]), 400))
+}
+
+export function bookSlot(branch, time) {
+  console.log('حجز ' + time)
+  return new Promise(done => setTimeout(() => {
+    server[branch] = server[branch].filter(slot => slot !== time)
+    done()
+  }, 300))
+}
+~~~
+
+- الترتيب مهم: [[await bookSlot]] الأول، وبعدها [[refreshSlots]]. لو الاتنين خرجوا سوا، السيرفر ممكن يرد بالقايمة قبل ما الحجز يتسجّل.
+- بعد [[await]] لفّة جديدة من [[startTransition]]، زي «async transitions». من غيرها «بيجيب المواعيد…» بتمسح القايمة.
+- ليه مش [[filter]] على القايمة عندك وخلاص؟ حد تاني ممكن يكون حجز ميعاد غيره في نفس الدقيقة. السيرفر هو اللي عارف.` },
+            { lvl: "تطبيق", t: R`**الغلطة اللي بتطاردك:** أول طلب لـ «طنطا» بيفشل. «حاول تاني» مبيطلبش، ولو رحت «القاهرة» الرسالة لسه مكانها. صلّح الاتنين، وفي قسم ٤ السطر اللي شكله أسهل ومينفعش. (من قسم ٤)`,
+              done: R`«حاول تاني» بطلب جديد ومواعيد. و«القاهرة» بتعرض مواعيدها حتى وطنطا فاشلة.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`,
+                checks: [
+                  { say: R`الفشل: رسالة وزرار، وبطلب واحد`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const broken = () => page().includes('منزلتش'); await pass(0); await until(() => asked('طنطا') === 1); await remount(); await pass(2000); return await until(() => broken() || page().includes('5:00')) && asked('طنطا') <= 3 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«حاول تاني» بيطلب، والمواعيد بتظهر`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const broken = () => page().includes('منزلتش'); if (!await until(broken)) return false; const n = asked('طنطا'); await click(btn('حاول تاني')); return await until(() => page().includes('5:00') && !broken()) && asked('طنطا') === n + 1` },
+                  { say: R`«القاهرة» بتعرض مواعيدها وطنطا لسه فاشلة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const broken = () => page().includes('منزلتش'); if (!await until(broken)) return false; await click(btn('القاهرة')); return await until(() => page().includes('9:00') && !broken())` },
+                  { say: R`من غير «حاول تاني»: مفيش طلبات زيادة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const broken = () => page().includes('منزلتش'); if (!await until(broken)) return false; await click(btn('القاهرة')); if (!await until(() => page().includes('9:00'))) return false; return asked('طنطا') === 1 && asked('القاهرة') === 1` }
+                ],
+                bad: [
+                  { why: "مسح من غير key: القاهرة تحت رسالة طنطا", code: R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary onRetry={() => forgetSlots(branch)}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
+                  { why: "key من غير مسح: نفس الفشل المحفوظ", code: R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary key={branch}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
+                  { why: "الـ cache بيمسح الفشل لوحده: طلبات من غير ما تقف", code: R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary key={branch} onRetry={() => forgetSlots(branch)}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) {
+    cache.set(branch, askSlots(branch))
+    cache.get(branch).catch(() => cache.delete(branch))
+  }
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
+                  { why: "try/catch حوالين use", code: R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  try {
+    const slots = use(getSlots(branch))
+    return <p>{slots}</p>
+  } catch {
+    return <p>المواعيد منزلتش. <button onClick={() => forgetSlots(branch)}>حاول تاني</button></p>
+  }
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary key={branch} onRetry={() => forgetSlots(branch)}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` }
+                ],
+                also: [R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary key={branch} onRetry={() => forgetSlots(branch)}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.set(branch, askSlots(branch))
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`,
+                  R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  const [tries, setTries] = useState(0)
+
+  function handleRetry() {
+    forgetSlots(branch)
+    setTries(tries + 1)
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary key={branch + tries} onRetry={handleRetry}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`,
+                  R`import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <Suspense key={branch} fallback={<p>بيجيب المواعيد…</p>}>
+        <ErrorBoundary onRetry={() => forgetSlots(branch)}>
+          <Slots branch={branch} />
+        </ErrorBoundary>
+      </Suspense>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { Suspense, use, useState } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { forgetSlots, getSlots } from './slots'
+
+function Slots({ branch }) {
+  const slots = use(getSlots(branch))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+
+  return (
+    <main>
+      <button type="button" onClick={() => setBranch('طنطا')}>طنطا</button>{' '}
+      <button type="button" onClick={() => setBranch('القاهرة')}>القاهرة</button>
+      <h3>مواعيد {branch}</h3>
+      <ErrorBoundary key={branch} onRetry={() => forgetSlots(branch)}>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots branch={branch} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function forgetSlots(branch) {
+  cache.delete(branch)
+}
+//// api.js
+const times = { 'طنطا': '5:00، 5:30', 'القاهرة': '6:00، 9:00' }
+let failures = 1
+
+// أول طلب لطنطا بيفشل، واللي بعده بينجح
+export function askSlots(branch) {
+  console.log('طلب ' + branch)
+  return new Promise((done, fail) => setTimeout(() => {
+    if (branch === 'طنطا' && failures > 0) {
+      failures -= 1
+      fail(new Error('السيرفر رد بـ 500'))
+    } else done(times[branch])
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}
+~~~
+
+- الفشل محفوظ في مكانين: الـ [[Map]] ماسكة الـ promise الفاشلة، والـ boundary فاكر [[hasError]]. [[forgetSlots]] للأول، و [[handleRetry]] للتاني.
+- [[key={branch}]]: فرع جديد، boundary جديد. الرسالة بتاعة طنطا متخصّش القاهرة.
+- **الحل اللي شكله أسهل:** [[.catch(() => cache.delete(branch))]] جوه [[getSlots]]. الرسم بينادي [[getSlots]]، فكل فشل بيمسح، وكل رسمة بتطلب، ولا رسالة بتظهر ولا الطلبات بتقف.` },
+            { lvl: "تطبيق", t: R`**جهّز قبل الدوسة:** كل طبيب بياخد نص ثانية بعد الدوسة. ابدأ الطلب لما الماوس يقف على الزرار، أو الصباع يلمسه، أو يوصله بـ Tab. ولو الرد جاهز، المواعيد تظهر من غير «بيجيب المواعيد…» ولا لحظة. (من قسم ٥)`,
+              done: R`قف ثانية على «د. سامي» ودوس: على طول. ومفيش طلبات مع فتح الصفحة.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onClick={() => setDoctor(name)}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}`,
+                checks: [
+                  { say: R`الماوس على الزرار: الطلب خرج من غير دوسة، ومفيش مواعيد لسه`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const E = (x, t, C, o) => x.dispatchEvent(new C(t, { bubbles: true, ...o })), hover = t => flush(() => { const x = btn(t); E(x, 'pointerover', PointerEvent, { pointerType: 'mouse' }); E(x, 'mouseover', MouseEvent) }), touch = t => flush(() => { const x = btn(t), o = { pointerType: 'touch' }; E(x, 'pointerover', PointerEvent, o); E(x, 'pointerdown', PointerEvent, o); E(x, 'touchstart', Event) }), focus = t => flush(() => btn(t).focus()); if (asked('') !== 0) return false; await hover('سامي'); if (asked('سامي') !== 1 || asked('') !== 1) return false; await pass(600); return !page().includes('7:00') && !waiting() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الكيبورد والموبايل زيه`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const E = (x, t, C, o) => x.dispatchEvent(new C(t, { bubbles: true, ...o })), hover = t => flush(() => { const x = btn(t); E(x, 'pointerover', PointerEvent, { pointerType: 'mouse' }); E(x, 'mouseover', MouseEvent) }), touch = t => flush(() => { const x = btn(t), o = { pointerType: 'touch' }; E(x, 'pointerover', PointerEvent, o); E(x, 'pointerdown', PointerEvent, o); E(x, 'touchstart', Event) }), focus = t => flush(() => btn(t).focus()); await focus('نادر'); if (asked('نادر') !== 1) return false; await touch('هالة'); return asked('هالة') === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الرد جاهز، ودوسة: «بيجيب» مظهرتش خالص`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const E = (x, t, C, o) => x.dispatchEvent(new C(t, { bubbles: true, ...o })), hover = t => flush(() => { const x = btn(t); E(x, 'pointerover', PointerEvent, { pointerType: 'mouse' }); E(x, 'mouseover', MouseEvent) }), touch = t => flush(() => { const x = btn(t), o = { pointerType: 'touch' }; E(x, 'pointerover', PointerEvent, o); E(x, 'pointerdown', PointerEvent, o); E(x, 'touchstart', Event) }), focus = t => flush(() => btn(t).focus()); await hover('سامي'); await pass(600); const seen = watch(); await click(btn('سامي')); const ok = await until(() => page().includes('7:00')); return ok && !seen() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`دوسة من غير تجهيز: لسه شغالة، و«بيجيب» بتظهر`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const E = (x, t, C, o) => x.dispatchEvent(new C(t, { bubbles: true, ...o })), hover = t => flush(() => { const x = btn(t); E(x, 'pointerover', PointerEvent, { pointerType: 'mouse' }); E(x, 'mouseover', MouseEvent) }), touch = t => flush(() => { const x = btn(t), o = { pointerType: 'touch' }; E(x, 'pointerover', PointerEvent, o); E(x, 'pointerdown', PointerEvent, o); E(x, 'touchstart', Event) }), focus = t => flush(() => btn(t).focus()); await flush(() => btn('هالة').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pass(100); if (!waiting()) return false; await pass(500); return await until(() => page().includes('5:30') && !waiting()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`تروح وتيجي بالماوس: طلب واحد لكل طبيب`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const E = (x, t, C, o) => x.dispatchEvent(new C(t, { bubbles: true, ...o })), hover = t => flush(() => { const x = btn(t); E(x, 'pointerover', PointerEvent, { pointerType: 'mouse' }); E(x, 'mouseover', MouseEvent) }), touch = t => flush(() => { const x = btn(t), o = { pointerType: 'touch' }; E(x, 'pointerover', PointerEvent, o); E(x, 'pointerdown', PointerEvent, o); E(x, 'touchstart', Event) }), focus = t => flush(() => btn(t).focus()); for (const n of ['هالة', 'سامي', 'هالة', 'سامي', 'هالة']) await hover(n); await pass(600); await focus('هالة'); await click(btn('هالة')); await click(btn('سامي')); return asked('هالة') === 1 && asked('سامي') === 1 && asked('نادر') === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "set عادي: «بيجيب» بتظهر حتى والرد جاهز", code: R`import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => setDoctor(name)}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}` },
+                  { why: "الماوس بس، والكيبورد متنسي", code: R`import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}` },
+                  { why: "onMouseEnter بس: الماوس والكيبورد، والموبايل مستني الدوسة", code: R`import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onMouseEnter={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}` },
+                  { why: "كل الأطباء بيتطلبوا مع فتح الصفحة", code: R`import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+DOCTORS.forEach(getSlots)
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}` },
+                  { why: "الماوس بيفتح الطبيب من غير دوسة", code: R`import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => setDoctor(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}` }
+                ],
+                also: [R`import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onMouseEnter={() => getSlots(name)}
+          onTouchStart={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}`,
+                  R`import { Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => setDoctor(name)}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) {
+    const promise = askSlots(doctor)
+    promise.status = 'pending'
+    promise.then(value => {
+      promise.status = 'fulfilled'
+      promise.value = value
+    })
+    cache.set(doctor, promise)
+  }
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}`,
+                  R`import { Suspense, use, useState, useTransition } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  return (
+    <main aria-busy={isPending}>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { startTransition, Suspense, use, useState } from 'react'
+import { getSlots } from './slots'
+
+const DOCTORS = ['هالة', 'سامي', 'نادر']
+
+function Slots({ doctor }) {
+  const slots = use(getSlots(doctor))
+  return <p>{slots}</p>
+}
+
+export default function App() {
+  const [doctor, setDoctor] = useState('')
+
+  return (
+    <main>
+      {DOCTORS.map(name => (
+        <button
+          key={name}
+          type="button"
+          onPointerEnter={() => getSlots(name)}
+          onFocus={() => getSlots(name)}
+          onClick={() => startTransition(() => setDoctor(name))}
+        >
+          د. {name}
+        </button>
+      ))}
+      {doctor && (
+        <Suspense key={doctor} fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots doctor={doctor} />
+        </Suspense>
+      )}
+    </main>
+  )
+}
+//// slots.js
+const times = { 'هالة': '5:00، 5:30', 'سامي': '7:00، 7:30', 'نادر': '9:00' }
+const cache = new Map()
+
+export function getSlots(doctor) {
+  if (!cache.has(doctor)) cache.set(doctor, askSlots(doctor))
+  return cache.get(doctor)
+}
+
+function askSlots(doctor) {
+  console.log('طلب ' + doctor)
+  return new Promise(done => setTimeout(() => done(times[doctor]), 500))
+}
+~~~
+
+- [[onPointerEnter]] بتشتغل للماوس، ومع أول لمسة في الموبايل (قبل الدوسة بحوالي 100ms). و [[onFocus]] للي ماشي بـ Tab.
+- الـ handler بينادي [[getSlots]] وبيرمي النتيجة. المهم إن الـ promise دخلت الـ cache.
+- [[startTransition]] لازمة هنا. من غيرها [[use]] بتقف لحظة حتى لو الرد وصل، و«بيجيب» بتظهر ٣٠٠ مللي ثانية.
+- مش كل حاجة تستاهل: قايمة فيها ٢٠٠ مريض، والماوس معدّي عليها، يعني عشرات الطلبات على الفاضي.` },
+            { lvl: "تحدي", t: R`**التحديث فشل والمواعيد راحت:** «حدّث» دلوقتي بتبدّل مواعيد سليمة برسالة خطأ. خلّي الفشل ده ميلمسش القديم:
+
+- المواعيد تفضل، وفوقها «التحديث فشل. دي آخر مواعيد وصلت».
+- تحديث ناجح بعدها يشيل الرسالة.
+- لو القارئ قفل الجزء وفتحه تاني، يلاقي آخر مواعيد سليمة، مش الفشل.
+- أول تحميل لو فشل، يفضل مع الـ [[ErrorBoundary]] زي ما هو. (من قسم ٤)`,
+              done: R`الطلب التاني بيفشل: المواعيد مكانها، والرسالة فوقها. والتالت بينجح: 5:30 و 7:00.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(() => setSlotsPromise(refreshSlots('طنطا')))
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`,
+                checks: [
+                  { say: R`تحديث فشل: المواعيد مكانها، والرسالة فوقها`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const set = (...l) => { const { answers } = exports('api'); answers.length = 0; answers.push(...l) }, first = () => btn('حدّث'), broken = () => page().includes('منزلتش'); await remount(); set(null); await pass(450); if (!await until(() => page().includes('5:00'))) return false; await click(first()); await pass(450); return await until(() => page().includes('التحديث فشل') && page().includes('5:00') && !broken() && !waiting()) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`تحديث ناجح بعده: الجديد ظهر، والرسالة راحت`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const set = (...l) => { const { answers } = exports('api'); answers.length = 0; answers.push(...l) }, first = () => btn('حدّث'), broken = () => page().includes('منزلتش'); await remount(); set(null, '8:00'); await pass(450); await until(() => page().includes('5:00')); await click(first()); await pass(450); if (!await until(() => page().includes('التحديث فشل'))) return false; await click(first()); await pass(450); return await until(() => page().includes('8:00') && !page().includes('5:00') && !page().includes('التحديث فشل')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وقت التحديث: القديم ظاهر، والزرار بيقول «بيحدّث…»`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const set = (...l) => { const { answers } = exports('api'); answers.length = 0; answers.push(...l) }, first = () => btn('حدّث'), broken = () => page().includes('منزلتش'); await remount(); set('8:00'); await pass(450); await until(() => page().includes('5:00')); await click(first()); await pass(200); return page().includes('5:00') && page().includes('بيحدّث') && !waiting() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`قفل وفتح بعد الفشل: آخر مواعيد سليمة`, run: R`Object.defineProperty(Element.prototype, 'seen', { configurable: true, get() { return this.checkVisibility({ visibilityProperty: true }) ? [...this.childNodes].map(n => n.nodeType === 3 ? n.data : n.seen ?? '').join('') : '' } }); const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = W.__real ??= T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const page = () => $('main') ? $('main').seen : '', btn = t => $$('main button').find(b => b.checkVisibility() && b.seen.includes(t)), asked = t => logs().filter(l => l.startsWith('طلب') && l.includes(t)).length, waiting = () => page().includes('بيجيب'), watch = () => { let seen = waiting(); const m = new MutationObserver(() => { seen ||= waiting() }); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); return () => { seen ||= waiting(); m.disconnect(); return seen } }; const set = (...l) => { const { answers } = exports('api'); answers.length = 0; answers.push(...l) }, first = () => btn('حدّث'), broken = () => page().includes('منزلتش'); await remount(); set(null, null, null); await pass(450); await until(() => page().includes('5:00')); await click(first()); await pass(450); if (!await until(() => page().includes('التحديث فشل') || broken())) return false; const again = await render('App'); await pass(450); return await until(() => again.seen.includes('5:00') && !again.seen.includes('منزلتش')) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "المسح قبل الرد: الفشل قعد مكان المواعيد السليمة", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  cache.delete(branch)
+  return getSlots(branch)
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
+                  { why: "الرسالة فاضلة بعد تحديث ناجح", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const next = askSlots(branch)
+  next.then(() => cache.set(branch, next), () => {})
+  return next
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
+                  { why: "الـ promise في الـ state قبل ما نعرف نجحت ولا لأ", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+        await next
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const next = askSlots(branch)
+  next.then(() => cache.set(branch, next), () => {})
+  return next
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` },
+                  { why: "من غير transition: مفيش «بيحدّث…»", code: R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    Promise.resolve().then(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const next = askSlots(branch)
+  next.then(() => cache.set(branch, next), () => {})
+  return next
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}` }
+                ],
+                also: [R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const old = cache.get(branch)
+  const next = askSlots(branch)
+  cache.set(branch, next)
+  next.catch(() => cache.set(branch, old))
+  return next
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`,
+                  R`import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export async function refreshSlots(branch) {
+  const slots = await askSlots(branch)
+  const next = Promise.resolve(slots)
+  cache.set(branch, next)
+  return slots
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { Suspense, use, useState, useTransition } from 'react'
+import { ErrorBoundary } from './ErrorBoundary'
+import { getSlots, refreshSlots } from './slots'
+
+function Slots({ slotsPromise }) {
+  return <p>{use(slotsPromise)}</p>
+}
+
+export default function App() {
+  const [slotsPromise, setSlotsPromise] = useState(() => getSlots('طنطا'))
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  function handleRefresh() {
+    startTransition(async () => {
+      const next = refreshSlots('طنطا')
+      try {
+        await next
+        startTransition(() => {
+          setSlotsPromise(next)
+          setError('')
+        })
+      } catch {
+        startTransition(() => setError('التحديث فشل. دي آخر مواعيد وصلت'))
+      }
+    })
+  }
+
+  return (
+    <main>
+      <button type="button" onClick={handleRefresh}>{isPending ? 'بيحدّث…' : 'حدّث'}</button>
+      <p role="status">{error}</p>
+      <ErrorBoundary>
+        <Suspense fallback={<p>بيجيب المواعيد…</p>}>
+          <Slots slotsPromise={slotsPromise} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  )
+}
+//// slots.js
+import { askSlots } from './api'
+
+const cache = new Map()
+
+export function getSlots(branch) {
+  if (!cache.has(branch)) cache.set(branch, askSlots(branch))
+  return cache.get(branch)
+}
+
+export function refreshSlots(branch) {
+  const next = askSlots(branch)
+  next.then(() => cache.set(branch, next), () => {})
+  return next
+}
+//// api.js
+// رد لكل طلب، بالترتيب. null يعني فشل
+export const answers = ['5:00، 5:30، 7:00', null, '5:30، 7:00']
+
+export function askSlots(branch) {
+  console.log('طلب مواعيد ' + branch)
+  const answer = answers.length ? answers.shift() : '5:30، 7:00'
+  return new Promise((done, fail) => setTimeout(() => {
+    if (answer) done(answer)
+    else fail(new Error('السيرفر رد بـ 500'))
+  }, 400))
+}
+//// ErrorBoundary.jsx helper
+import { Component } from 'react'
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  handleRetry = () => {
+    this.props.onRetry?.()
+    this.setState({ hasError: false })
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children
+    return <p role="alert">المواعيد منزلتش. <button type="button" onClick={this.handleRetry}>حاول تاني</button></p>
+  }
+}
+~~~
+
+- [[await next]] جوه الـ action: لو فشلت، مدخلتش الـ state خالص، والمواعيد القديمة متلمستش.
+- [[refreshSlots]] بتحط الجديدة في الـ [[Map]] **بعد ما تنجح**. لو مسحت الأول، القديم السليم راح، والفشل قعد مكانه لحد ما حد يدوس.
+- أول تحميل مختلف: مفيش قديم تعرضه، فالـ boundary هو الصح.
+- [[() => {}]] التانية في [[.then]]: الفشل متاخد في [[handleRefresh]]. من غيرها السطر ده promise لوحده فشلت ومحدش مسكها، والـ Console بتكتب [[Uncaught (in promise)]].` }
+          ],
+          sol: R`لأ. «حدّث» بترجّع نفس الـ promise المحفوظة، فالـ state متغيرتش، ومفيش طلب في الـ Console. الزرار بيقول «بيحدّث…» لحظة ويرجع، والنسخة هي هي. شكله شغال ومبيعملش حاجة: عشان كده المسح والطلب في دالة واحدة.`,
+          ref: [
+            { t: "react.dev: use", url: "https://react.dev/reference/react/use" },
+            { t: "react.dev: error-boundaries (ESLint)", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/error-boundaries" },
+            { t: "react.dev: browser", url: "https://react.dev/reference/react-dom/browser" }
+          ]
         }
       ]
     }
