@@ -306,7 +306,7 @@ function xSide(){
   const D = xSeq(), d = D.filter(x => xIsDone(x[1][0])).length, nx = D.find(x => !xIsDone(x[1][0])), n = D.length;
   return '<div class="x-scard"><h2>'+xW('مكانك في الكورس', 'موقعك في الدورة')+'</h2><p>'+(d ? xW('خلّصت', 'أنهيت')+' <b>'+d+'</b> من '+xLes(n) : xW('لسه مبدأتش: ', 'لم تبدأ بعد: ')+xLes(n)+' '+xW('مستنياك', 'في انتظارك'))+'</p>'+
     '<div class="x-map">'+DATA[shell].map((c, i) => { const m = c.items.length, f = c.items.filter(x => xIsDone(x[0])).length; return '<a href="#'+shell+'" data-xunit="'+shell+'/'+i+'" title="'+esc(xUnitName(c.t))+'" aria-label="'+esc(xUnitName(c.t))+'، '+f+' من '+m+'" style="flex-grow:'+m+'"'+(nx && c.items.includes(nx[1]) ? ' class="on"' : '')+'><i style="width:'+Math.round(f / m * 100)+'%"></i></a>'; }).join('')+'</div>'+
-    (nx ? '<button type="button" class="x-nx" data-open="'+esc(nx[1][0])+'"><small>'+(d ? xW('اللي عليه الدور', 'التالي') : xW('أول درس', 'الدرس الأول'))+'</small><b>'+xBdi(nx[1][0])+'</b></button>' : '')+'</div>';
+    (nx ? '<button type="button" class="x-nx" data-open="'+esc(nx[1][0])+'"><small>'+(d ? xW('اللي عليه الدور', 'التالي') : xW('أول درس', 'الدرس الأول'))+'</small><b>'+xBdi(nx[1][0])+'</b></button>' : '')+pplRateHTML(shell)+'</div>';
 }
 function xCourse(){
   const k = shell, D = DATA[k], P = xPath(k), pr = D.reduce((n, c) => n + (c.projects || []).length, 0), lang = isLang(k), projs = xProjs(false), lv = [...new Set(D.map(c => c.l))].sort(), about = xAbout(k);
