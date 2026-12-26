@@ -307,6 +307,7 @@ Bürgeramt Bürgeramts | das Bürgeramt | مكتب خدمة المواطنين (
 Gitarre Gitarren | die Gitarre | الجيتار
 Krimi Krimis | der Krimi | فيلم أو رواية بوليسية
 Position Positionen | die Position | المكان / الترتيب: Position zwei = المكان الثاني
+Aussagesatz Aussagesätze | der Aussagesatz | الجملة الخبرية (ليست سؤالًا ولا أمرًا)
 Verb Verben | das Verb | الفعل (في القواعد)
 Schraube Schrauben | die Schraube | المسمار الملولب
 spazieren | - | يتمشّى: spazieren gehen = يذهب للتمشية
@@ -948,6 +949,44 @@ Stadtplan | der Stadtplan | خريطة المدينة
 Teilzeit | die Teilzeit | دوام جزئي
 Vollzeit | die Vollzeit | دوام كامل
 Vorstellungsgespräch | das Vorstellungsgespräch | مقابلة العمل
+Abgemacht | - | اتفقنا! (تختم بها اتفاقًا على موعد)
+Bescheid | - | الخبر، الجواب (في التركيب Bescheid sagen): Ich sage dir Bescheid = سأخبرك
+geschmeckt | schmecken | الماضي من schmecken: Hat es Ihnen geschmeckt? = هل أعجبك الطعام؟
+höflich | - | مهذّب، بأدب
+Vegetarisches | vegetarisch | شيء نباتي: etwas Vegetarisches
+Echt | - | حقًا؟ (مفاجأة، مع الأصدقاء)
+paar | - | ein paar = بعض، عدد قليل من: ein paar Fragen = بعض الأسئلة
+gespielt | spielen | لعب (hat gespielt)
+umgezogen | umziehen | انتقل إلى سكن جديد (ist umgezogen)
+gewusst | wissen | عرف (hat gewusst)
+aufgestanden | aufstehen | نهض من النوم (ist aufgestanden)
+gesprochen | sprechen | تكلّم (hat gesprochen)
+gekauft | kaufen | اشترى (hat gekauft)
+verrückter | verrückt | مجنون، عجيب: ein verrückter Tag = يوم عجيب
+Armer | arm | du Armer! = يا مسكين! (للرجل)، ومع المرأة: du Arme!
+Mmh | - | صوت تقوله حين يكون الطعام لذيذًا
+Hatschi | - | هاتشي! (صوت العطاس)
+Gesundheit | die Gesundheit | الصحة. ولمن يعطس: Gesundheit! = صحة!
+Beileid | das Beileid | التعزية: Herzliches Beileid! = أحرّ التعازي!
+oh | - | أوه
+oje | - | يا إلهي! (أسف لخبر سيئ)
+Oje | - | يا إلهي! (أسف لخبر سيئ)
+herum | - | falsch herum = مقلوب، في الاتجاه المعاكس
+gesucht | suchen | بحث عن (hat gesucht)
+Doppel | - | مكرّر مرتين: Doppel-S = حرفا S متتاليان
+Staatsangehörigkeit | die Staatsangehörigkeit | الجنسية
+wäre | sein | Wie wäre es mit …? = ما رأيك في …؟ (قالب محفوظ للاقتراح)
+Gleiche | gleich | das Gleiche = الشيء نفسه
+Kurstag | der Kurstag | يوم الدورة
+gebacken | backen | خبز (hat gebacken)
+perfekt | - | ممتاز، كامل
+beschreibt | beschreiben | يصف
+innen | - | في الداخل
+geholfen | helfen | ساعد (hat geholfen)
+Fehlern | der Fehler | الخطأ (الجمع: die Fehler، وفي Dativ: den Fehlern)
+angerufen | anrufen | اتصل (هاتفيًا)
+gesperrt | sperren | موقوف
+Patrone | Patrone | خرطوشة الحبر
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
@@ -965,7 +1004,7 @@ const DE_NUM = (() => {
 })();
 const DE_ORD = {erste: 1, dritte: 3, sechste: 6, siebte: 7, achte: 8};
 /* names in the course: a person, or a place (city, country, street); «Frau Klein»: after a title a word is a name, not «klein» */
-const DE_PEOPLE = new Set('Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli Amina Amr Beck Dana Farouk Fawzi Hilde Ibrahim Lola Mahmoud Mariam Mostafa Nabil Peter Rami Rana Roth Saleh Susi Yassin'.split(' '));
+const DE_PEOPLE = new Set('Hasan Karin Adl Hammad Kalil Yara Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli Amina Amr Beck Dana Farouk Fawzi Hilde Ibrahim Lola Mahmoud Mariam Mostafa Nabil Peter Rami Rana Roth Saleh Susi Yassin'.split(' '));
 const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee Aachen Nürnberg Assiut Assuan Luxor Paris Freiburg Hurghada Mainz Mansoura Offenbach Rostock Tunesien Unna'.split(' '));
 const DE_TITLES = new Set(['Frau', 'Herr', 'Herrn', 'Familie', 'Dr', 'Doktor']);
 function deBig(w){ // 0–9999 written as one word; null if it is not one
