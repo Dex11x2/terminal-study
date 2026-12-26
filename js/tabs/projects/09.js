@@ -782,7 +782,7 @@ fbfd5a5 refactor: scripts to js/
 **الغلطة الشائعة:** تعمل الخمسة مع بعض، والصفحة تطلع بيضا، وتقعد تدوّر في أنهي نقلة.` },
         { lvl: 'متوسط', dir: "desk-by-type", pic: "desk-by-type", t: R`رتّب تطبيق React: من النوع للميزة`, start: R`**١. نزّل [[desk-by-type.zip]]** وفكّه، وادخل الفولدر.
 
-**٢. نزّل المكتبات وشغّله** (محتاج Node.js 20 أو أحدث):
+**٢. نزّل المكتبات وشغّله** (محتاج Node.js 22.12 أو أحدث، و [[node -v]] بيقولك اللي عندك):
 
 ~~~bash
 cd desk-by-type
@@ -1757,12 +1757,6 @@ CREATE TABLE IF NOT EXISTS tickets (
   problem TEXT NOT NULL,
   step TEXT NOT NULL
 );
-
-CREATE TABLE IF NOT EXISTS parts (
-  id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL,
-  left_count INTEGER NOT NULL CHECK (left_count >= 0)
-);
 ~~~
 
 ~~~sql apps/api/src/db/seed.sql
@@ -1770,14 +1764,7 @@ INSERT INTO tickets (customer, device, problem, step) VALUES
   ('منى', 'لابتوب', 'الشاشة بتفصل', 'بيتصلّح'),
   ('سامح', 'مكنة قهوة', 'مبتسخنش', 'جديد'),
   ('ليلى', 'سماعة', 'ناحية واحدة شغالة', 'جاهز');
-
-INSERT INTO parts (name, left_count) VALUES
-  ('كابل شاشة', 4),
-  ('سخّان مكنة قهوة', 1),
-  ('بطارية لابتوب', 0);
 ~~~
-
-(جدول [[parts]] وبياناته بيتزوّدوا في الخطوة الخامسة. هنا الملفين في شكلهم النهائي.)
 
 ~~~js apps/api/src/middleware/errors.js
 // one place turns every error into an answer
@@ -1878,7 +1865,6 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
 import { onError } from './middleware/errors.js'
-import { partsRoutes } from './modules/parts/parts.routes.js'
 import { ticketsRoutes } from './modules/tickets/tickets.routes.js'
 
 const web = fileURLToPath(new URL('../../web/dist', import.meta.url))
@@ -1887,7 +1873,6 @@ export function createApp(db) {
   const app = express()
   app.use(express.json())
   app.use('/api/tickets', ticketsRoutes(db))
-  app.use('/api/parts', partsRoutes(db))
   if (existsSync(web)) app.use(express.static(web))
   app.use(onError)
   return app
@@ -1907,11 +1892,16 @@ app.listen(config.port, error => {
 })
 ~~~
 
-(في الخطوة دي [[app.js]] من غير سطرين الـ [[parts]].) وكل قيمة داخلة للقاعدة مكانها [[?]] ومبتتركّبش في النص: ده اللي بيمنع SQL injection.
+وكل قيمة داخلة للقاعدة مكانها [[?]] ومبتتركّبش في النص: ده اللي بيمنع SQL injection.
 
 ~~~bash
 npm install && npm test
 npm run dev:api
+~~~
+
+السيرفر بيفضل شغال، فمن ترمنال تاني اسأله، وبعدها احفظ:
+
+~~~bash
 curl http://localhost:8787/api/tickets
 git add . && git commit -m "feat(api): tickets, with SQLite and tests"
 ~~~
@@ -1987,7 +1977,6 @@ createRoot(document.getElementById('root')).render(
 ~~~
 
 ~~~jsx apps/web/src/App.jsx
-import { PartsShelf } from './features/parts/PartsShelf.jsx'
 import { Tickets } from './features/tickets/Tickets.jsx'
 
 export default function App() {
@@ -2002,7 +1991,6 @@ export default function App() {
       </header>
       <main>
         <Tickets />
-        <PartsShelf />
       </main>
     </>
   )
@@ -2266,9 +2254,90 @@ export function PartsShelf() {
 .shelf li[data-out] b { color: #8d1c12; }
 ~~~
 
-وسطرين في [[app.js]]، وسطرين في [[App.jsx]]، والجدول وبياناته. (لو القاعدة عندك اتعملت من الخطوة ٣، امسح [[apps/api/data/]] عشان بيانات القطع تتحط.)
+دول الملفات الجديدة. وأربعة موجودين اتزوّد فيهم سطور، ودي بعد التزويد:
 
-## ٦ و ٧. الـ CI والقرارات
+~~~js apps/api/src/app.js
+// builds the app from its parts and opens no port, so tests can build one too
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import express from 'express'
+import { onError } from './middleware/errors.js'
+import { partsRoutes } from './modules/parts/parts.routes.js'
+import { ticketsRoutes } from './modules/tickets/tickets.routes.js'
+
+const web = fileURLToPath(new URL('../../web/dist', import.meta.url))
+
+export function createApp(db) {
+  const app = express()
+  app.use(express.json())
+  app.use('/api/tickets', ticketsRoutes(db))
+  app.use('/api/parts', partsRoutes(db))
+  if (existsSync(web)) app.use(express.static(web))
+  app.use(onError)
+  return app
+}
+~~~
+
+~~~sql apps/api/src/db/schema.sql
+CREATE TABLE IF NOT EXISTS tickets (
+  id INTEGER PRIMARY KEY,
+  customer TEXT NOT NULL,
+  device TEXT NOT NULL,
+  problem TEXT NOT NULL,
+  step TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS parts (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  left_count INTEGER NOT NULL CHECK (left_count >= 0)
+);
+~~~
+
+~~~sql apps/api/src/db/seed.sql
+INSERT INTO tickets (customer, device, problem, step) VALUES
+  ('منى', 'لابتوب', 'الشاشة بتفصل', 'بيتصلّح'),
+  ('سامح', 'مكنة قهوة', 'مبتسخنش', 'جديد'),
+  ('ليلى', 'سماعة', 'ناحية واحدة شغالة', 'جاهز');
+
+INSERT INTO parts (name, left_count) VALUES
+  ('كابل شاشة', 4),
+  ('سخّان مكنة قهوة', 1),
+  ('بطارية لابتوب', 0);
+~~~
+
+~~~jsx apps/web/src/App.jsx
+import { PartsShelf } from './features/parts/PartsShelf.jsx'
+import { Tickets } from './features/tickets/Tickets.jsx'
+
+export default function App() {
+  return (
+    <>
+      <header className="top">
+        <img src="/favicon.svg" alt="" width="44" height="44" />
+        <div>
+          <h1>ورشة المفك</h1>
+          <p>طلبات التصليح</p>
+        </div>
+      </header>
+      <main>
+        <Tickets />
+        <PartsShelf />
+      </main>
+    </>
+  )
+}
+~~~
+
+القاعدة اللي عندك اتعملت في الخطوة التالتة من غير القطع، و [[seed.sql]] بيتقري مع قاعدة فاضية بس. فاقفل السيرفر، وامسح ملف التجربة، وهو هيتعمل من جديد:
+
+~~~bash
+rm -rf apps/api/data
+npm test && npm run build
+git add . && git commit -m "feat(parts): the shelf of spare parts"
+~~~
+
+## ٦. الـ CI
 
 ~~~text .github/workflows/ci.yml
 name: ci
@@ -2289,6 +2358,12 @@ jobs:
       - run: npm run build
 ~~~
 
+~~~bash
+git add . && git commit -m "ci: install, test and build on every push"
+~~~
+
+## ٧. القرارات
+
 ~~~text docs/decisions.md
 # قرارات المشروع
 
@@ -2297,6 +2372,10 @@ jobs:
 
 ## ٢. القواعد في $__btpackages/shared$__bt
 الخطوات والتحقق كانوا مكتوبين مرتين، واختلفوا. دلوقتي مكان واحد والاتنين بيستوردوا منه.
+~~~
+
+~~~bash
+git add . && git commit -m "docs: why SQLite, why a shared package"
 ~~~
 
 ## الناتج
