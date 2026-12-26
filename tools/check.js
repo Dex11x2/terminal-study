@@ -37,7 +37,7 @@ for (const f of ["js/app.js", "js/look.js", "js/people.js"]) {
 }
 const { DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF, CARD } = vm.runInContext('({DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF, CARD})', ctx);
 
-const errors = [], warnings = [];
+const errors = [], warnings = [], LANG = vm.runInContext('LANG_TABS', ctx);
 const err = (where, msg) => errors.push(where + ': ' + msg);
 const warn = (where, msg) => warnings.push(where + ': ' + msg);
 // every course has its own colour, sign and cover, and stands in a path (js/look-data.js); every picture named there exists
@@ -124,6 +124,8 @@ for (const tab in DATA) {
       // dir: the project's folder name, typed in a terminal and later part of a URL
       if (p.dir !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.dir)) err(`${tab} › ${cat.t} › ${p.t}`, 'dir لازم يبقى حروف إنجليزي صغيرة وأرقام وشرطة بس (my-page)');
       if (p.lvl && !['صغير', 'متوسط', 'كبير', 'فكرة'].includes(p.lvl)) err(`${tab} › ${cat.t} › ${p.t}`, 'lvl لازم يبقى صغير أو متوسط أو كبير أو فكرة');
+      if (p.test !== undefined && (p.test !== 1 || !LANG.includes(tab))) err(`${tab} › ${cat.t} › ${p.t}`, 'test: 1 لاختبارات كورسات اللغات بس');
+      if (LANG.includes(tab) && !p.test && /^(محاكاة|امتحان) /.test(p.t) && !/من صنعك/.test(p.t)) err(`${tab} › ${cat.t} › ${p.t}`, 'محاكاة امتحان من غير test: 1');
       ['t', 'what', 'done', 'ext'].forEach(k => brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (${k})`, p[k]));
       if (p.ready !== undefined) { brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (ready)`, noFence(p.ready)); fences(`${tab} › ${cat.t} › مشروع «${p.t}» (ready)`, p.ready); }
       if (p.sol !== undefined) { brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (sol)`, noFence(p.sol)); fences(`${tab} › ${cat.t} › مشروع «${p.t}»`, p.sol); }

@@ -11,7 +11,7 @@ const LOOK = {
     ['الويب', ['css', 'js', 'git', 'node', 'ts', 'react', 'next', 'api']],
     ['ويندوز', ['ps', 'cmd', 'wsl']],
     ['لينكس والسيرفرات', ['bash', 'git', 'vps', 'docker', 'nginx', 'gha', 'cloud', 'net', 'diag', 'sec', 'sshc', 'real']],
-    ['اللغات', ['dea1', 'ena1', 'english', 'speak']],
+    ['اللغات', ['dea1', 'ena1', 'ena2', 'english', 'speak']],
     ['لغات برمجة', ['python', 'pyapi', 'php', 'dotnet', 'spring', 'go', 'cpp', 'angular', 'vue']],
     ['الموبايل', ['flutter', 'rn', 'kotlin', 'swift', 'apps', 're']],
     ['البيانات', ['data', 'pg', 'mongo', 'pydata']],
@@ -22,7 +22,7 @@ const LOOK = {
     css: [44, .65, .17], js: [92, .85, .155, 1, 1], git: [20, .6, .17], node: [148, .55], react: [212], api: [300], ts: [252, .55], next: [270, .42, .06, .5],
     ps: [255], cmd: [250, .58, .145, .28], wsl: [62, .62, .14],
     bash: [172], vps: [322], docker: [235], nginx: [130], gha: [282], cloud: [55, .66, .15], net: [195, .56, .11], diag: [28, .58, .15], sec: [8, .52, .16], sshc: [110, .55, .1], real: [265, .5, .1],
-    dea1: [358, .56, .16], ena1: [84, .6, .125], english: [225, .55, .13], speak: [165, .54, .11],
+    dea1: [358, .56, .16], ena1: [84, .6, .125], ena2: [284, .54, .14], english: [225, .55, .13], speak: [165, .54, .11],
     python: [248, .53, .12], pyapi: [178, .54, .1], php: [285, .55, .12], dotnet: [308, .5, .17], spring: [138, .56, .14], go: [208, .6, .115], cpp: [240, .47, .14], angular: [12, .55, .19], vue: [158, .6, .13],
     flutter: [230, .6, .13], rn: [200, .55, .1], kotlin: [312, .56, .18], swift: [38, .64, .18], apps: [262, .56, .11], re: [100, .52, .1],
     data: [185, .53, .1], pg: [245, .5, .09], mongo: [145, .5, .12], pydata: [70, .68, .14],
@@ -54,6 +54,7 @@ const LOOK = {
     real: '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V6a2 2 0 012-2h3a2 2 0 012 2v1.5M3 12.5h18M12 11.3v2.6"/>',
     dea1: '<path d="M4 4h11a2 2 0 012 2v5a2 2 0 01-2 2H9l-4 3.4V13H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M20 9.5a2 2 0 012 2V16a2 2 0 01-2 2h-.8v3L15.5 18H12"/>',
     ena1: '<path d="M2.5 18.5L7.8 5l5.3 13.5M4.4 13.8h6.8"/><circle cx="17.4" cy="14.9" r="3.6"/><path d="M21 11.2v7.3"/>',
+    ena2: '<path d="M3 5.5h11.5v8H8.6L5.2 16.6v-3.1H3z"/><path d="M17.5 9.5H21v7.6h-1.9v2.9l-3.3-2.9H10v-1"/>',
     english: '<path d="M4.5 19.5l1.1-4.6L16 4.5a2.1 2.1 0 013 0l.5.5a2.1 2.1 0 010 3L9.1 18.4z"/><path d="M14 6.5l3.5 3.5M13.5 20h6.5"/>',
     speak: '<rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5 11.2a7 7 0 0014 0M12 18.2v3M8.5 21.2h7"/>',
     python: '<path d="M4.5 7.5h9a3 3 0 013 3v0a3 3 0 01-3 3h-3a3 3 0 00-3 3v0a3 3 0 003 3h9"/><circle class="f" cx="6.3" cy="7.5" r="2"/><path d="M17.5 19.5l2.5 0"/>',
@@ -121,6 +122,7 @@ const LOOK = {
     real: ['f', 'compose.yml', ['{{services:}}', '  db:', '    image: postgres:16-alpine', '    restart: unless-stopped']],
     dea1: ['d', ['Guten Abend!', 'Wie heißen Sie?']],
     ena1: ['d', ['How are you?', 'I\'m fine, thank you.']],
+    ena2: ['d', ['Can you keep a secret?', 'Of course. What is it?']],
     english: ['w', ['The function {{returns}} a Promise.', 'These functions {{return}} strings.']],
     speak: ['d', ['Can you hear me OK?', 'You\'re on mute.']],
     python: ['t', '$ ', ['python3 -m venv .venv', 'source .venv/bin/activate', '{{pip}} install httpx']],
@@ -162,7 +164,7 @@ const LOOK = {
     zsh: ['t', '% ', ['echo $SHELL', '{{zsh}} --version', 'ls {{**/*.js}}']]
   },
   /* whose recorded voice says each line of a talking cover (m, f), so a tap on it in the course's header plays it */
-  voice: { dea1: ['m', 'f'], ena1: ['m', 'f'] },
+  voice: { dea1: ['m', 'f'], ena1: ['m', 'f'], ena2: ['f', 'm'] },
   /* the six units a course page opens with (indexes into the course's units); a course without a list shows its first six */
   can: { css: [0, 5, 15, 16, 20, 25], js: [0, 9, 10, 18, 30, 31], git: [0, 1, 4, 14, 18, 19], node: [0, 1, 4, 5, 8, 12], react: [0, 1, 3, 5, 9, 10], api: [0, 1, 5, 7, 9, 10],
     ps: [0, 5, 6, 7, 14, 16], cmd: [0, 1, 2, 4, 5, 12], bash: [0, 2, 3, 4, 5, 7], vps: [0, 1, 5, 7, 8, 14], docker: [0, 1, 2, 4, 5, 9], nginx: [0, 1, 2, 3, 4, 5], dea1: [0, 1, 2, 3, 4, 5], ena1: [0, 3, 4, 7, 11, 12] },
