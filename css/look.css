@@ -460,3 +460,23 @@ article.cmd .term pre,.projlist .term pre,article.cmd .rx-code pre,.projlist .rx
 .lp-fx,.dict .lp-fx,.hq-o .lp-fx,.x-lp .lp-xp .lp-fx{direction:ltr;background:var(--ok);color:var(--on-ok);border-radius:6px;padding:2px 8px;font:700 var(--t1)/1.5 var(--sans);z-index:30}
 .yt-f{background:var(--sf2)}
 .x-lp :is(.hq-o,.hq,.dict,.ord){position:relative}
+
+/* ---------- a project's folder tree, its picture and its ready files (js/proj.js) ---------- */
+.ptree{direction:ltr;font-size:var(--t2,15px)}
+.ptree ul{list-style:none;margin:0;padding:0}
+.ptree ul ul{margin-inline-start:15px;padding-inline-start:12px;border-inline-start:1.5px solid var(--line)}
+.projlist .ptree li{margin:0}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--tw,62%));align-items:start;gap:4px 16px;padding:7px 8px;border-radius:7px}
+.ptree ul ul{--tw:64%}.ptree ul ul ul{--tw:66%}
+.tr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ptree summary.tr{list-style:none;cursor:pointer;color:inherit;font:inherit;border:0;background:none}.ptree summary.tr::-webkit-details-marker{display:none}
+.ptree summary.tr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ptree summary.tr:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.tr-n{display:flex;align-items:center;gap:8px;min-width:0}.tr-n svg{flex:none;color:var(--sub)}
+.tr-n code{background:none;border:0;padding:0;color:var(--ink);font-size:14.5px;overflow-wrap:anywhere}
+.ptree summary .tr-n code{font-weight:700}.ptree [data-k="dir"]>details>summary svg,.ptree [data-k="dir"]>.tr svg{color:#d99a2b}
+.ptree details:not([open])>summary code::after{content:" …";color:var(--sub)}
+[data-k="html"]>.tr svg{color:#d9532c}[data-k="css"]>.tr svg{color:#3c78d8}[data-k="js"]>.tr svg,[data-k="mjs"]>.tr svg{color:#b8920b}[data-k="svg"]>.tr svg,[data-k="jpg"]>.tr svg,[data-k="png"]>.tr svg{color:#2f8f62}[data-k="ts"]>.tr svg,[data-k="tsx"]>.tr svg,[data-k="jsx"]>.tr svg{color:#2b7fb8}
+.tr-t{direction:rtl;text-align:start;line-height:1.6;color:var(--ink)}.tr-t small{display:block;margin-top:2px;color:var(--sub);font-size:var(--t1,14px)}
+.ppic{margin-top:14px}.ppic img{display:block;width:100%;max-width:720px;height:auto;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+@media (max-width:600px){.tr{grid-template-columns:1fr;gap:0;padding:7px 4px}.tr-t{padding-inline-end:26px}.ptree ul ul{margin-inline-start:8px;padding-inline-start:8px}}
