@@ -7,7 +7,7 @@
 const SB = {
   url: 'https://qlrplvwseoptoupipvum.supabase.co',
   key: 'sb_publishable_HoNQp9gv5G3IrvCo73U2Bg_4Dw8qN1R',   // public by design (the browser sends it); the table is guarded by RLS
-  on: false,   // turned on once Google sign-in works on the project; «?login=1» shows it before that, for testing
+  on: true,   // when false, only «?login=1» shows the sign-in button, for testing
 };
 /* the keys that are progress (the rest, theme or the open tab, belong to the device) */
 const SYNC_KEYS = /^(done:|note:|fc:|srs:|exam:|chk:|code:|reveal:|work:|pr:|dict:|hear:|read:|drill:|lp:)/;
@@ -54,7 +54,10 @@ async function sbApi(path, opt = {}){
 }
 
 /* ---------- sign in / out ---------- */
+/* Google refuses to sign anyone in inside the small browser of Facebook, Instagram and the like («disallowed_useragent») */
+const sbInApp = () => /FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(navigator.userAgent);
 async function sbSignIn(){
+  if (sbInApp()) return sbFail('Google مش بيسمح بالدخول من المتصفح اللي جوه التطبيقات. افتح الموقع في Chrome أو Safari (من قايمة الـ ⋮ فوق: Open in browser) وجرّب تاني.');
   const v = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const ch = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
   sessionStorage.setItem('sb:v', v);
@@ -77,9 +80,9 @@ async function sbReturn(){
   sessionStorage.removeItem('sb:v'); sessionStorage.removeItem('sb:back');
   const keep = new URLSearchParams(location.search); ['code', 'error', 'error_code', 'error_description', 'sb_flow_id'].forEach(k => keep.delete(k));
   const clean = () => { history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : '') + back); if (back) dispatchEvent(new HashChangeEvent('hashchange')); };
-  if (p.has('error')){ clean(); sbNote('الدخول ماكملش: ' + (p.get('error_description') || p.get('error')), true); return false; }
+  if (p.has('error')){ clean(); sbFail(p.get('error') === 'access_denied' ? 'الدخول ماكملش: اتلغى من صفحة Google. جرّب تاني لما تحب.' : 'الدخول ماكملش: ' + (p.get('error_description') || p.get('error'))); return false; }
   try { sbKeep(await sbAuth('/token?grant_type=pkce', {auth_code: p.get('code'), code_verifier: v || ''})); clean(); return true; }
-  catch (e) { clean(); sbNote('الدخول ماكملش (' + e.message + '). جرّب تاني.', true); return false; }
+  catch (e) { clean(); sbFail('الدخول ماكملش (' + e.message + '). جرّب تاني.'); return false; }
 }
 
 /* ---------- the progress ---------- */
@@ -147,6 +150,7 @@ async function sbSync(){
 /* ---------- the button and its panel ---------- */
 const SB_STATE = {saving: 'بيتحفظ…', saved: 'متحفظ في حسابك', offline: 'من غير نت: هيتحفظ لما النت يرجع', error: 'ماتحفظش، هنجرّب تاني'};
 function sbSet(s){ sbState = s; const el = document.querySelector('.acct-st'); if (el) { el.textContent = SB_STATE[s] || ''; el.dataset.s = s; } }
+function sbFail(msg){ sbNote(msg, true); if (typeof xPop === 'function') xPop('x-me', true); }   // the note is inside the panel: open it, or nobody sees why
 function sbNote(msg, bad){ const el = document.querySelector('.acct-note'); if (el) { el.textContent = msg; el.hidden = !msg; el.classList.toggle('bad', !!bad); } }
 const SB_G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function sbPaint(){
@@ -157,7 +161,10 @@ function sbPaint(){
   box.hidden = false;
   document.body.classList.toggle('has-acct', !!sbS);
   // the button in the header and the reader's own page follow (js/look.js, js/people.js)
-  const face = document.querySelector('.x-avatar'); if (face && typeof xFace === 'function') face.innerHTML = xFace();
+  const face = document.querySelector('.x-avatar'); if (face && typeof xFace === 'function'){
+    face.innerHTML = xFace(); face.setAttribute('aria-label', xFaceL());
+    xById('x-me')[sbS ? 'append' : 'prepend'](box);
+  }
   if (atHome && (document.body.dataset.page === 'me' || document.body.dataset.page === 'admin' && !sbS)) xHomePage(document.body.dataset.page);
   if (!sbS){
     box.innerHTML = '<button type="button" class="acct-in">' + SB_G + '<span>ادخل بحساب Google</span></button>' +
