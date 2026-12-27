@@ -161,7 +161,7 @@ function sbPaint(){
   if (atHome && (document.body.dataset.page === 'me' || document.body.dataset.page === 'admin' && !sbS)) xHomePage(document.body.dataset.page);
   if (!sbS){
     box.innerHTML = '<button type="button" class="acct-in">' + SB_G + '<span>ادخل بحساب Google</span></button>' +
-      '<p class="acct-why">عشان تقدّمك يتحفظ في حسابك وتكمّل من أي جهاز. من غير دخول بيفضل على الجهاز ده بس. صاحب الموقع بيشوف اسمك وإيميلك والدروس اللي خلّصتها، ومحدش غيره.</p><p class="acct-note" hidden></p>';
+      '<p class="acct-why">عشان تقدّمك يتحفظ في حسابك وتكمّل من أي جهاز. من غير دخول بيفضل على الجهاز ده بس. صاحب الموقع بيشوف اسمك وإيميلك والدروس اللي خلّصتها، ومحدش غيره. <a href="privacy.html">الخصوصية</a></p><p class="acct-note" hidden></p>';
     return;
   }
   const u = sbS.user || {}, nm = u.name || u.email || 'حسابك', first = (nm.trim()[0] || '؟').toUpperCase();
