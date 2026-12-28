@@ -10334,6 +10334,58 @@ An invalid form control with name='name' is not focusable.
 
 المتصفح عايز يقف على الخانة، وهي [[display: none]]. حط [[noValidate]] على الـ [[<form>]]، وراجع الخانات بنفسك، وافتح التاب اللي فيه أول غلطة.
 
+### صف اتكتب مرتين: [[<Suspense>]] جنب قايمة
+
+ده bug في React نفسها، قابلنا في مشروع «دورك» على 19.3.1، وموجود في 19.2.9 كمان. تلات حاجات بتحصل ورا بعض في [[<Activity>]] واحدة: [[<Suspense>]] بدأ يحمّل، وصف اتشال من قايمة جنبه، والـ [[<Activity>]] اتخبت على طول. الزرار ده بيعمل التلاتة:
+
+~~~react 260 App.jsx
+import { Activity, Suspense, use, useState } from 'react'
+
+const wait = ms => new Promise(done => setTimeout(() => done('التحاليل: ضغط وسكر'), ms))
+
+function Tests({ promise }) {
+  return <p>{use(promise)}</p>
+}
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'منى', 'نادر'])
+  const [promise, setPromise] = useState(null)
+  const [isShown, setIsShown] = useState(true)
+
+  async function handleRun() {
+    setPromise(wait(1000)) // التحاليل بتتحمّل
+    await wait(50)
+    setNames(names.filter(name => name !== 'كريم')) // كريم مشي
+    await wait(100)
+    setIsShown(false) // فتحت صفحة تانية
+    await wait(500)
+    setIsShown(true) // ورجعت
+  }
+
+  return (
+    <main>
+      <button onClick={handleRun}>كريم مشي، وروح وارجع</button>
+      <Activity mode={isShown ? 'visible' : 'hidden'}>
+        <ol>{names.map(name => <li key={name}>{name}</li>)}</ol>
+        <Suspense fallback={<p>بيجيب التحاليل…</p>}>
+          {promise && <Tests promise={promise} />}
+        </Suspense>
+      </Activity>
+    </main>
+  )
+}
+~~~
+
+رجعت لقيت «منى» و«نادر» مرتين. الـ [[names]] سليمة وفيها تلاتة، والزيادة في الـ DOM بس. ومفيش رسالة في الـ Console، والصفوف دي مبتروحش لو القايمة اتغيرت تاني. ولما خبّينا بعد ٤٠٠ms من بداية التحميل بدل ١٥٠، محصلش. فهتشوفه مرة كل فين وفين، وهو ده اللي بيصعّبه.
+
+السبب: التحميل بيخلّي React تبدأ رسمة جديدة للي جوه، والإخفاء بيقطعها في نصها. ساعتها React بتفك الربط بين صفوف القايمة الحقيقية بالغلط، فمبتعرفش تشيلهم بعد كده. فريق React صلّحها (PR #38593 تحت)، وجرّبنا نسخة canary بتاعة 21 ديسمبر 2026 والصف الزيادة راح. بس لحد 19.3.1 الإصلاح لسه منزلش.
+
+لحد ما ينزل، لو عندك قايمة بتتغير جنب حاجة بتحمّل، اعمل واحدة من دول. جرّبنا كل واحدة ٦٠٠ مرة بترتيب عشوائي، ومفيش صف زيادة:
+
+- لفّ القايمة في [[<Suspense>]] لوحدها، من غير [[fallback]].
+- أو حط القايمة واللي بيحمّل كل واحد في [[<Activity>]] بتاعته.
+- أو خبّي بـ [[<div hidden>]]. الـ effects هتفضل شغالة، زي ما في أول الدرس.
+
 ### [[ref]] على Fragment
 
 لو متخبي، الـ listeners بتاعته بتقف وترجع. والاستثناء اللي لقيناه لو متخبي من أول رسمة مكتوب في درس «Fragment ref».
@@ -12068,6 +12120,7 @@ setTimeout(() => receive('منى: فين المكان؟'), 3000)
           sol: R`«بـ Activity: الـ effect اتنضّف» مش هتظهر مع الخروج، ولا «اشتغل» مع الرجوع. الـ CSS خبّى الشكل بس، و React مش عارفة. لو الـ effect ده كان بيسأل السيرفر كل ٥ ثواني، هيفضل يسأل.`,
           ref: [
             { t: "react.dev: Activity", url: "https://react.dev/reference/react/Activity" },
+            { t: "React PR #38593: old child left in the DOM after an Activity hide", url: "https://github.com/react/react/pull/38593" },
             { t: "MDN: HTMLMediaElement.pause()", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/pause" }
           ]
         }
