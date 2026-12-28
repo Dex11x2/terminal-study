@@ -20,62 +20,317 @@ MORE("css", [
         R`تكتب JavaScript بيحسّن الصفحة من غير ما يقفلها على حد: الأساس شغال من غير سكربت، والأحداث مش للماوس بس.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "naghm-product", t: R`كروت الموديلات بتطلع مع الـ hover`, what: R`أول جزء من صفحة منتج لـ «نغم» (ماركة سماعات متخيلة): العنوان والموديلات. في [[index.html]] جوه [[<main class="wrap">]]: [[<h1>]] «سماعات «نغم»»، و [[<p class="lead">]] سطر تعريف، و [[<section class="products" aria-label="الموديلات">]] فيه تلات [[<article class="card">]]، كل واحد فيه [[<span class="badge">]] (جديد، الأكثر مبيعًا، برو) و [[<h3>]] جواه لينك باسم الموديل و [[<p>]] فيه البطارية والسعر في [[<span class="price">]]، والكارت اللي في النص كمان فيه [[<span class="sale">]] «خصم 20%». وفي [[style.css]]: الكروت grid بـ [[auto-fit]]، والكارت بيطلع 6px ويكبر 2% بظل وقت [[:hover]] و [[:focus-within]] بالخصايص المنفصلة [[translate]] و [[scale]] مع [[transition]]، والشارات مايلة بـ [[rotate]]، ورقّة الخصم متعلّقة على حافة الكارت بـ [[position: absolute]] و [[translate: 0 -50%]]، ومع reduced motion الظل بس اللي بيتغيّر. من درس «transform: translate و scale و rotate».`, done: R`في Computed: [[.card]] ‏[[transition-property: translate, scale, box-shadow]]، و [[.badge]] ‏[[rotate: -6deg]]، و [[.sale]] ‏[[translate: 0px -50%]] و [[rotate: -12deg]]. الـ Tab على اسم أي موديل بيرفع الكارت بتاعه (زي الماوس). وعلى 360 (Device toolbar) مفيش scroll أفقي.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "naghm-product",
+          t: R`كروت الموديلات بتطلع مع الـ hover`,
+          site: 1,
+          pic: "naghm-cards",
+          what: R`«نغم» ماركة سماعات (متخيلة)، وصفحة المنتج بتاعتها جاهزة كلها: الرسومات والألوان والكلام. بس **واقفة**: مفيش حاجة بتميل ولا بتلف ولا بتنط. هتحرّكها على خمس مشاريع في نفس الفولدر، وفي الآخر تبقى صفحة تنفع تتنشر. وكلها من غير ولا سطر JavaScript.
+أول مشروع: الموديلات. في [[css/style.css]]:
+• الكروت grid بـ [[auto-fit]].
+• الكارت بيطلع 6px ويكبر 2% بظل وقت [[:hover]] و [[:focus-within]]، بالخصايص المنفصلة [[translate]] و [[scale]] مع [[transition]].
+• الشارات ([[.badge]]) مايلة بـ [[rotate]]، ورقّة الخصم ([[.sale]]) متعلّقة على حافة الكارت بـ [[position: absolute]] و [[translate: 0 -50%]].
+• مع reduced motion الظل بس اللي بيتغيّر.
+من درس «transform: translate و scale و rotate».`,
+          tree: R`naghm-product/ | فولدر صفحة المنتج
+  index.html | الصفحة كلها. جاهزة، ومش هتتغير في الخمس مشاريع | مفيش وسم script واحد: الرسالة popover، والباقي CSS
+  css/ | ملفات الشكل، في ملفين
+    page.css | الألوان والرسومات والأماكن. جاهز ومتلمسهوش | المصمم يقدر يغيّر لون هنا من غير ما يقرب من الحركة
+    style.css | كل حاجة بتميل أو بتلف أو بتتحرك. انت اللي بتعمله | خمس أقسام مرقّمة، قسم لكل مشروع. أي حركة معاها نسختها الهادية في نفس القسم، فمحدش يعدّل واحدة وينسى التانية
+  images/ | الرسومات، جاهزة
+    hero.svg | السماعتين طالعين من العلبة
+    go.svg | نغم جو
+    naghm.svg | نغم، وبتتعاد في رسالة السلة
+    pro.svg | نغم برو
+    cells.svg | خلايا البطارية، على ضهر الكارت
+    day-bus.svg | الأتوبيس
+    day-work.svg | المكالمة
+    day-run.svg | الجري
+    edge-cream.svg | حافة الموجة بين قسمين، بلاطة بتتكرر
+    edge-top.svg | نفس الموجة مقلوبة
+    logo.svg | أيقونة التاب`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]]، وهو نفسه لحد آخر مشروع في السلسلة. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعات «نغم»</title>
-<link rel="stylesheet" href="style.css">
+<title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="wrap">
-  <h1>سماعات «نغم»</h1>
-  <p class="lead">تلات موديلات بنفس الصوت النضيف، اختار اللي على مزاجك.</p>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
+<a class="skip" href="#main">اتخطى للمحتوى</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
+          <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
+        </svg>
+        <i class="note" aria-hidden="true">♪</i>
+      </div>
+      <p class="name">نغم</p>
+    </div>
+    <nav aria-label="الموقع">
+      <a href="#models">الموديلات</a>
+      <a href="#battery">البطارية</a>
+      <a href="#day">يومك</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <div class="hero wrap">
+      <div>
+        <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
+        <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
+        <section class="buy" aria-labelledby="buy-title">
+          <h2 id="buy-title" class="sr-only">اطلبها دلوقتي</h2>
+          <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
+          <p class="now"><span class="price">1,450 جنيه</span> بدل <s>1,812</s></p>
+          <div popover id="added" class="toast">
+            <img src="images/naghm.svg" alt="" width="340" height="340">
+            <p class="ok">اتضافت سماعة «نغم» للسلة ✓</p>
+            <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
+          </div>
+        </section>
+      </div>
+      <img class="hero__art" src="images/hero.svg" alt="سماعتين «نغم» لونهم طماطمي طالعين من علبتهم" width="640" height="560">
+    </div>
+  </div>
+
+  <div class="models" id="models">
+    <div class="wrap">
+      <h2>تلات موديلات بنفس الصوت</h2>
+      <p class="lead">اختار اللي على مزاجك.</p>
+      <section class="products" aria-label="الموديلات">
+        <article class="card card--go" id="naghm-go">
+          <img src="images/go.svg" alt="" width="340" height="340">
+          <span class="badge">جديد</span>
+          <h3><a href="#naghm-go">نغم جو</a></h3>
+          <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
+        </article>
+        <article class="card card--naghm" id="naghm">
+          <img src="images/naghm.svg" alt="" width="340" height="340">
+          <span class="sale">خصم 20%</span>
+          <span class="badge">الأكثر مبيعًا</span>
+          <h3><a href="#naghm">نغم</a></h3>
+          <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
+        </article>
+        <article class="card card--pro" id="naghm-pro">
+          <img src="images/pro.svg" alt="" width="340" height="340">
+          <span class="badge">برو</span>
+          <h3><a href="#naghm-pro">نغم برو</a></h3>
+          <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <div class="power" id="battery">
+    <section class="specs wrap" aria-labelledby="specs-title">
+      <div>
+        <h2 id="specs-title">اقلب الكارت</h2>
+        <p>أسبوعين مشاوير، ساعتين كل يوم، والشاحن في الدرج.</p>
+        <dl>
+          <div><dt>شحن 10 دقايق</dt><dd>4 ساعات</dd></div>
+          <div><dt>وزن السماعة</dt><dd>4.8 جرام</dd></div>
+          <div><dt>مية وعرق</dt><dd>IPX4</dd></div>
+        </dl>
+      </div>
+      <div class="scene">
+        <div class="flip">
+          <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
+          <div class="face back"><img src="images/cells.svg" alt="" width="260" height="120"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <h2 id="day-title">معاك من الصبح</h2>
+      <ol>
+        <li><img src="images/day-bus.svg" alt="" width="360" height="240"><div><h3>8:00 الأتوبيس</h3><p>عزل الضوضاء بيشيل صوت الموتور، ولمسة طويلة ترجّع صوت الشارع وقت ما تنزل.</p></div></li>
+        <li><img src="images/day-work.svg" alt="" width="360" height="240"><div><h3>11:30 مكالمة الشغل</h3><p>تلات مايكات في كل سماعة، فصوتك واصل حتى لو جنبك مكنة قهوة.</p></div></li>
+        <li><img src="images/day-run.svg" alt="" width="360" height="240"><div><h3>7:00 جري تحت المطر</h3><p>بتستحمل المية والعرق، ومبتقعش من الودن. وتلات مقاسات للجلدة في العلبة.</p></div></li>
+      </ol>
+    </div>
   </section>
 </main>
+
+<footer class="site-footer"><p class="wrap">«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
+~~~css css/page.css
+/* ready: the colours, the pictures and the places. Nothing here moves, turns or tilts. Don't edit it: your work is style.css.
+   Without style.css everything can be read: the two sides of the card lie one under the other, and the logo is already drawn */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
-
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
+:root { --ink: #0c3b2d; --pink: #ffc9d4; --tomato: #f2513b; --brick: #b8301c; --sand: #ffd6a0; --cream: #fff8ef; --muted: #45605a; }
+html { scroll-padding-block-start: 1rem; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.65 system-ui, "Segoe UI", Tahoma, sans-serif; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; }
+ol { list-style: none; }
+img { display: block; max-inline-size: 100%; block-size: auto; }
+.wrap { inline-size: min(72rem, 100% - 2rem); margin-inline: auto; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.skip { display: block; padding: .5rem 1rem; background: var(--ink); color: white; text-align: center; }
+
+.top { background: var(--pink); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding-block: .5rem; }
+.brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .75rem; }
+.brand .name { font-size: 2.25rem; font-weight: 800; line-height: 1.4; }
+.logo-wrap { position: relative; inline-size: 240px; block-size: 80px; }
+.logo { display: block; }
+.wave { fill: none; stroke: var(--tomato); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.note { position: absolute; top: 0; left: 0; font-style: normal; font-size: 2.1rem; line-height: 1; }
+.top nav { display: flex; flex-wrap: wrap; }
+.top nav a { padding: .6rem .8rem; color: inherit; font-weight: 600; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4em; }
+
+.stage { background: var(--pink) url("../images/edge-cream.svg") 50% 100% / 15rem 2.5rem repeat-x; padding-block: 1rem 4rem; }
+h1 { font-size: 2rem; line-height: 1.25; }
+h2 { font-size: 2rem; line-height: 1.35; }
+.lead { margin-block: .5rem 1.25rem; color: var(--muted); font-size: 1.15rem; }
+.stage .lead { color: var(--ink); }
+.order { padding: .8rem 1.8rem; border: 0; border-radius: 14px; background: var(--brick); color: white; font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+.order:hover { background: #a02612; }
+.buy h2 { margin-block-end: .5rem; font-size: 1.25rem; }
+.now { margin-block-start: .75rem; }
+.price { font-weight: 800; }
+.hero__art { inline-size: 36rem; margin-inline: auto; }
+.toast { padding: 1rem 1.5rem; border: 0; border-radius: 16px; background: var(--ink); color: white; text-align: center; }
+.toast img { inline-size: 6rem; margin-inline: auto; }
+.ok { font-weight: 700; }
+.loading { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+
+.models { padding-block: 1.5rem 3rem; }
+.models h2 + .lead { margin-block-start: 0; }
+.card { padding: 1.25rem; border-radius: 28px; background: var(--sand); }
+.card--naghm { background: var(--pink); }
+.card--pro { background: #a9d5c3; }
+.card img { inline-size: 14rem; margin: -2.25rem auto .75rem; }
+.card h3 { margin-block-start: .4rem; font-size: 1.6rem; line-height: 1.4; }
+.card h3 a { color: inherit; }
+.badge, .sale { display: inline-block; padding: .1rem .8rem; border-radius: 999px; background: var(--ink); color: white; font-size: .95rem; font-weight: 700; }
+.sale { padding: .5rem .9rem; background: var(--brick); }
+
+.power { padding-block: 5rem 3.5rem; background: var(--ink) url("../images/edge-top.svg") 50% 0 / 15rem 2.5rem repeat-x; color: white; }
+.specs { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem 4rem; }
+.specs > div:first-child > p { max-inline-size: 30rem; font-size: 1.15rem; }
+.specs dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-block-start: 1.5rem; }
+.specs dt { color: var(--pink); }
+.specs dd { font-size: 1.75rem; font-weight: 800; line-height: 1.4; }
+.power a:focus-visible { outline-color: currentColor; }
+.face { display: grid; place-content: center; justify-items: center; gap: .25rem; padding: 1rem 1.5rem; border-radius: 24px; text-align: center; }
+.front { background: var(--pink); color: var(--ink); }
+.front .big { font-size: 4rem; font-weight: 800; line-height: 1.25; }
+.front a { color: inherit; font-weight: 700; }
+.back { background: var(--brick); color: white; }
+.back img { inline-size: 11rem; }
+
+.day { padding-block: 3rem; }
+.day ol { display: grid; gap: 1.5rem; margin-block-start: 1.25rem; }
+.day li { display: grid; grid-template-columns: 22rem 1fr; align-items: center; gap: 1rem 2.5rem; }
+.day li:nth-child(2) { grid-template-columns: 1fr 22rem; }
+.day li:nth-child(2) img { order: 1; }
+.day img { inline-size: 100%; border-radius: 28px; }
+.day h3 { font-size: 1.6rem; line-height: 1.4; }
+.day p { max-inline-size: 32rem; font-size: 1.15rem; }
+.site-footer { padding-block: 1.25rem; background: var(--pink); }
+
+@media (max-width: 52rem) {
+  .specs { grid-template-columns: minmax(0, 1fr); }
+  .day li, .day li:nth-child(2) { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+}
+@media (max-width: 36rem) {
+  .top .wrap { justify-content: center; }
+  .day li, .day li:nth-child(2) { grid-template-columns: 1fr; }
+  .day li:nth-child(2) img { order: 0; }
+  .front .big { font-size: 3rem; }
+}
+~~~
+
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" width="640" height="560"><circle cx="330" cy="270" r="232" fill="#ffb3c2"/><circle cx="330" cy="270" r="176" fill="#ff9eb0"/><path d="M17 300Q47 245 78 300T138 300T199 300T259 300T320 300T381 300T441 300T502 300T562 300T623 300" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 338Q47 283 78 338T138 338T199 338T259 338T320 338T381 338T441 338T502 338T562 338T623 338" fill="none" stroke="#f2513b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="330" cy="520" rx="210" ry="20" fill="#0c3b2d" fill-opacity=".18"/><g transform="translate(330 388)"><path d="M-150 -30V-90Q-150 -176 -64 -176H64Q150 -176 150 -90V-30z" fill="#c4321f"/><path d="M-132 -30V-88Q-132 -158 -62 -158H62Q132 -158 132 -88V-30z" fill="#5e130a"/><ellipse cx="-62" cy="-30" rx="30" ry="14" fill="#0004"/><ellipse cx="62" cy="-30" rx="30" ry="14" fill="#0004"/><path d="M-156 -34H156V30Q156 126 60 126H-60Q-156 126 -156 30z" fill="#f2513b"/><path d="M100 -34H156V30Q156 126 60 126H20Q112 110 100 -34z" fill="#c4321f"/><path d="M-156 -34H156" fill="none" stroke="#ff8a73" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="24" r="8" fill="#fff"/><path d="M-128 20Q-124 84 -72 102" fill="none" stroke="#ff8a73" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 62Q-24 44 -12 62T12 62T36 62" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(210 104) rotate(-16) scale(-1.18 1.18)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#c4321f"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#f2513b"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#f2513b"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#c4321f"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#5e130a"/><circle cx="-6" cy="64" r="5" fill="#ff8a73"/></g><g transform="translate(446 126) rotate(14) scale(1.18)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#c4321f"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#f2513b"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#f2513b"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#c4321f"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#5e130a"/><circle cx="-6" cy="64" r="5" fill="#ff8a73"/></g><g transform="translate(90 150) rotate(-14)"><ellipse cx="0" cy="20" rx="14" ry="10" fill="#0c3b2d"/><path d="M13 20V-24Q30 -18 28 0" fill="none" stroke="#0c3b2d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(566 212) rotate(12)"><ellipse cx="0" cy="20" rx="14" ry="10" fill="#0c3b2d"/><path d="M13 20V-24Q30 -18 28 0" fill="none" stroke="#0c3b2d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(118 404) rotate(8)"><ellipse cx="0" cy="20" rx="14" ry="10" fill="#0c3b2d"/><path d="M13 20V-24Q30 -18 28 0" fill="none" stroke="#0c3b2d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+~~~
+
+~~~svg images/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" width="340" height="340"><ellipse cx="170" cy="318" rx="128" ry="12" fill="#0c3b2d" fill-opacity=".16"/><g transform="translate(170 190) scale(.98)"><path d="M-150 -30V-90Q-150 -176 -64 -176H64Q150 -176 150 -90V-30z" fill="#eeb26a"/><path d="M-132 -30V-88Q-132 -158 -62 -158H62Q132 -158 132 -88V-30z" fill="#8a4f17"/><g transform="translate(-62 -66) scale(-1 1)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#eeb26a"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#ffd6a0"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#ffd6a0"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#eeb26a"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#fff0d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#8a4f17"/><circle cx="-6" cy="64" r="5" fill="#fff0d6"/></g><g transform="translate(62 -66)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#eeb26a"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#ffd6a0"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#ffd6a0"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#eeb26a"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#fff0d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#8a4f17"/><circle cx="-6" cy="64" r="5" fill="#fff0d6"/></g><path d="M-156 -34H156V30Q156 126 60 126H-60Q-156 126 -156 30z" fill="#ffd6a0"/><path d="M100 -34H156V30Q156 126 60 126H20Q112 110 100 -34z" fill="#eeb26a"/><path d="M-156 -34H156" fill="none" stroke="#fff0d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="24" r="8" fill="#fff"/><path d="M-128 20Q-124 84 -72 102" fill="none" stroke="#fff0d6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 62Q-24 44 -12 62T12 62T36 62" fill="none" stroke="#fff0d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+~~~
+
+~~~svg images/naghm.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" width="340" height="340"><ellipse cx="170" cy="318" rx="128" ry="12" fill="#0c3b2d" fill-opacity=".16"/><g transform="translate(170 190) scale(.98)"><path d="M-150 -30V-90Q-150 -176 -64 -176H64Q150 -176 150 -90V-30z" fill="#c4321f"/><path d="M-132 -30V-88Q-132 -158 -62 -158H62Q132 -158 132 -88V-30z" fill="#5e130a"/><g transform="translate(-62 -66) scale(-1 1)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#c4321f"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#f2513b"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#f2513b"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#c4321f"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#5e130a"/><circle cx="-6" cy="64" r="5" fill="#ff8a73"/></g><g transform="translate(62 -66)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#c4321f"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#f2513b"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#f2513b"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#c4321f"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#5e130a"/><circle cx="-6" cy="64" r="5" fill="#ff8a73"/></g><path d="M-156 -34H156V30Q156 126 60 126H-60Q-156 126 -156 30z" fill="#f2513b"/><path d="M100 -34H156V30Q156 126 60 126H20Q112 110 100 -34z" fill="#c4321f"/><path d="M-156 -34H156" fill="none" stroke="#ff8a73" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="24" r="8" fill="#fff"/><path d="M-128 20Q-124 84 -72 102" fill="none" stroke="#ff8a73" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 62Q-24 44 -12 62T12 62T36 62" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+~~~
+
+~~~svg images/pro.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" width="340" height="340"><ellipse cx="170" cy="318" rx="128" ry="12" fill="#0c3b2d" fill-opacity=".16"/><g transform="translate(170 190) scale(.98)"><path d="M-150 -30V-90Q-150 -176 -64 -176H64Q150 -176 150 -90V-30z" fill="#123c30"/><path d="M-132 -30V-88Q-132 -158 -62 -158H62Q132 -158 132 -88V-30z" fill="#061d16"/><g transform="translate(-62 -66) scale(-1 1)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#123c30"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#1d5a47"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#1d5a47"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#123c30"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#3f8a70" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#061d16"/><circle cx="-6" cy="64" r="5" fill="#3f8a70"/></g><g transform="translate(62 -66)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#123c30"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#1d5a47"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#1d5a47"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#123c30"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#3f8a70" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#061d16"/><circle cx="-6" cy="64" r="5" fill="#3f8a70"/></g><path d="M-156 -34H156V30Q156 126 60 126H-60Q-156 126 -156 30z" fill="#1d5a47"/><path d="M100 -34H156V30Q156 126 60 126H20Q112 110 100 -34z" fill="#123c30"/><path d="M-156 -34H156" fill="none" stroke="#3f8a70" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="24" r="8" fill="#fff"/><path d="M-128 20Q-124 84 -72 102" fill="none" stroke="#3f8a70" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 62Q-24 44 -12 62T12 62T36 62" fill="none" stroke="#3f8a70" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+~~~
+
+~~~svg images/cells.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120" width="260" height="120"><rect x="8" y="22" width="64" height="84" rx="12" fill="#ffd6a0"/><rect x="26" y="10" width="28" height="14" rx="4" fill="#ffd6a0"/><rect x="16" y="34" width="48" height="64" rx="8" fill="#f2513b"/><rect x="88" y="22" width="64" height="84" rx="12" fill="#ffd6a0"/><rect x="106" y="10" width="28" height="14" rx="4" fill="#ffd6a0"/><rect x="96" y="34" width="48" height="64" rx="8" fill="#f2513b"/><rect x="168" y="22" width="64" height="84" rx="12" fill="#ffd6a0"/><rect x="186" y="10" width="28" height="14" rx="4" fill="#ffd6a0"/><rect x="176" y="54" width="48" height="44" rx="8" fill="#ff8a73"/><path d="M42 50l-10 18h16l-10 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 50l-10 18h16l-10 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+~~~
+
+~~~svg images/day-bus.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240"><rect x="0" y="0" width="360" height="240" fill="#ffd6a0"/><circle cx="300" cy="60" r="34" fill="#fff3df"/><path d="M0 200H360V240H0z" fill="#0c3b2d"/><rect x="60" y="70" width="250" height="120" rx="22" fill="#f2513b"/><rect x="60" y="150" width="250" height="14" fill="#c4321f"/><rect x="78" y="88" width="48" height="44" rx="8" fill="#fdeef0"/><rect x="136" y="88" width="48" height="44" rx="8" fill="#fdeef0"/><rect x="194" y="88" width="48" height="44" rx="8" fill="#fdeef0"/><rect x="252" y="88" width="42" height="86" rx="8" fill="#fdeef0"/><circle cx="110" cy="194" r="24" fill="#12201b"/><circle cx="258" cy="194" r="24" fill="#12201b"/><circle cx="110" cy="194" r="9" fill="#fdeef0"/><circle cx="258" cy="194" r="9" fill="#fdeef0"/><circle cx="160" cy="108" r="12" fill="#8a4f17"/><path d="M142 132q2 -14 18 -14t18 14z" fill="#1d5a47"/><path d="M171 106v8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+~~~
+
+~~~svg images/day-work.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240"><rect x="0" y="0" width="360" height="240" fill="#ffc9d4"/><rect x="0" y="176" width="360" height="64" fill="#0c3b2d"/><rect x="34" y="96" width="84" height="80" rx="8" fill="#fff"/><rect x="44" y="106" width="64" height="48" rx="4" fill="#8cc6b0"/><path d="M150 176L160 128Q166 110 190 110T220 128L232 176z" fill="#1d5a47"/><circle cx="190" cy="84" r="24" fill="#c98a5e"/><path d="M164 92Q160 54 190 54T216 92Q214 70 194 70T164 92z" fill="#5e130a"/><circle cx="172" cy="90" r="6" fill="#fff"/><path d="M172 90v12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M222 140Q246 150 262 142" fill="none" stroke="#c98a5e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 118h54v44q0 14 -14 14h-26q-14 0 -14 -14z" fill="#f2513b"/><path d="M304 128q18 0 16 16t-18 14" fill="none" stroke="#f2513b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M266 106q-6 -10 2 -18M286 106q-6 -10 2 -18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+~~~
+
+~~~svg images/day-run.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240"><rect x="0" y="0" width="360" height="240" fill="#8cc6b0"/><path d="M0 180Q90 130 180 170T360 150V240H0z" fill="#1d5a47"/><path d="M0 214H360V240H0z" fill="#0c3b2d"/><path d="M40 20l-10 26M56 70l-8 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 32l-10 26M108 79l-8 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 44l-10 26M316 88l-8 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 56l-10 26M356 97l-8 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 96L176 146L206 178L192 212M176 146L150 172L122 168" fill="none" stroke="#12201b" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 92L214 128L240 118M194 96L166 104L152 130" fill="none" stroke="#a86a44" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 82Q196 72 212 86L200 152H164z" fill="#f2513b"/><circle cx="210" cy="56" r="21" fill="#a86a44"/><path d="M190 54Q190 32 212 32Q232 34 230 48Q212 44 190 54z" fill="#12201b"/><circle cx="206" cy="60" r="6" fill="#fff"/><path d="M206 60v11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+~~~
+
+~~~svg images/edge-cream.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 40" width="240" height="40"><path d="M0 20Q60 -20 120 20T240 20V40H0z" fill="#fff8ef"/></svg>
+~~~
+
+~~~svg images/edge-top.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 40" width="240" height="40"><path d="M0 20Q60 60 120 20T240 20V0H0z" fill="#fff8ef"/></svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><rect x="0" y="0" width="48" height="48" rx="14" fill="#f2513b"/><path d="M7 26Q14 8 20 25T32 25T41 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[naghm-product.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[naghm-product]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd naghm-product
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd naghm-product
+touch css/style.css
+code .
+~~~
+
+**٣. افتح [[index.html]] ولفّ فيها لحد «تلات موديلات بنفس الصوت».** التلات كروت تحت بعض بعرض الشاشة، ورقّة «خصم 20%» قاعدة وسط الكلام. (فوق خالص شريط «اتخطى للمحتوى»، وده هيتظبط في المشروع الخامس.)
+
+**٤. الـ grid الأول، وبعده الـ hover، وبعده الشارات.** وجرّب بالـ Tab زي الماوس: اوصل لاسم الموديل، والكارت لازم يطلع. وفي الآخر Device toolbar على 360 وشوف رقّة الخصم.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed: [[.card]] ‏[[transition-property: translate, scale, box-shadow]]، و [[.badge]] ‏[[rotate: -6deg]]، و [[.sale]] ‏[[translate: 0px -50%]] و [[rotate: -12deg]]. الـ Tab على اسم أي موديل بيرفع الكارت بتاعه (زي الماوس). وعلى 360 (Device toolbar) مفيش scroll أفقي.`,
+          sol: R`~~~css css/style.css
+/* 1. the models: a card rises when you point at it, or when its link has the focus */
+.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 3.5rem 1.5rem; padding-block-start: 2.5rem; }
+.card { position: relative; transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
+.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(12 59 45 / .28); }
+.badge { rotate: -6deg; }
+.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; rotate: -12deg; }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: box-shadow 200ms ease-out; }
@@ -83,160 +338,183 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
 }
 ~~~
 
-~~~view 340 630 الشكل النهائي
+~~~view 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعات «نغم»</title>
-<style>
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
-
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .card { transition: box-shadow 200ms ease-out; }
-  .card:hover, .card:focus-within { translate: none; scale: none; }
-}
-</style>
+<title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="wrap">
-  <h1>سماعات «نغم»</h1>
-  <p class="lead">تلات موديلات بنفس الصوت النضيف، اختار اللي على مزاجك.</p>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
+<a class="skip" href="#main">اتخطى للمحتوى</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
+          <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
+        </svg>
+        <i class="note" aria-hidden="true">♪</i>
+      </div>
+      <p class="name">نغم</p>
+    </div>
+    <nav aria-label="الموقع">
+      <a href="#models">الموديلات</a>
+      <a href="#battery">البطارية</a>
+      <a href="#day">يومك</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <div class="hero wrap">
+      <div>
+        <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
+        <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
+        <section class="buy" aria-labelledby="buy-title">
+          <h2 id="buy-title" class="sr-only">اطلبها دلوقتي</h2>
+          <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
+          <p class="now"><span class="price">1,450 جنيه</span> بدل <s>1,812</s></p>
+          <div popover id="added" class="toast">
+            <img src="images/naghm.svg" alt="" width="340" height="340">
+            <p class="ok">اتضافت سماعة «نغم» للسلة ✓</p>
+            <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
+          </div>
+        </section>
+      </div>
+      <img class="hero__art" src="images/hero.svg" alt="سماعتين «نغم» لونهم طماطمي طالعين من علبتهم" width="640" height="560">
+    </div>
+  </div>
+
+  <div class="models" id="models">
+    <div class="wrap">
+      <h2>تلات موديلات بنفس الصوت</h2>
+      <p class="lead">اختار اللي على مزاجك.</p>
+      <section class="products" aria-label="الموديلات">
+        <article class="card card--go" id="naghm-go">
+          <img src="images/go.svg" alt="" width="340" height="340">
+          <span class="badge">جديد</span>
+          <h3><a href="#naghm-go">نغم جو</a></h3>
+          <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
+        </article>
+        <article class="card card--naghm" id="naghm">
+          <img src="images/naghm.svg" alt="" width="340" height="340">
+          <span class="sale">خصم 20%</span>
+          <span class="badge">الأكثر مبيعًا</span>
+          <h3><a href="#naghm">نغم</a></h3>
+          <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
+        </article>
+        <article class="card card--pro" id="naghm-pro">
+          <img src="images/pro.svg" alt="" width="340" height="340">
+          <span class="badge">برو</span>
+          <h3><a href="#naghm-pro">نغم برو</a></h3>
+          <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <div class="power" id="battery">
+    <section class="specs wrap" aria-labelledby="specs-title">
+      <div>
+        <h2 id="specs-title">اقلب الكارت</h2>
+        <p>أسبوعين مشاوير، ساعتين كل يوم، والشاحن في الدرج.</p>
+        <dl>
+          <div><dt>شحن 10 دقايق</dt><dd>4 ساعات</dd></div>
+          <div><dt>وزن السماعة</dt><dd>4.8 جرام</dd></div>
+          <div><dt>مية وعرق</dt><dd>IPX4</dd></div>
+        </dl>
+      </div>
+      <div class="scene">
+        <div class="flip">
+          <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
+          <div class="face back"><img src="images/cells.svg" alt="" width="260" height="120"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <h2 id="day-title">معاك من الصبح</h2>
+      <ol>
+        <li><img src="images/day-bus.svg" alt="" width="360" height="240"><div><h3>8:00 الأتوبيس</h3><p>عزل الضوضاء بيشيل صوت الموتور، ولمسة طويلة ترجّع صوت الشارع وقت ما تنزل.</p></div></li>
+        <li><img src="images/day-work.svg" alt="" width="360" height="240"><div><h3>11:30 مكالمة الشغل</h3><p>تلات مايكات في كل سماعة، فصوتك واصل حتى لو جنبك مكنة قهوة.</p></div></li>
+        <li><img src="images/day-run.svg" alt="" width="360" height="240"><div><h3>7:00 جري تحت المطر</h3><p>بتستحمل المية والعرق، ومبتقعش من الودن. وتلات مقاسات للجلدة في العلبة.</p></div></li>
+      </ol>
+    </div>
   </section>
 </main>
+
+<footer class="site-footer"><p class="wrap">«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** عنوان كبير وسطر رمادي، وتحتهم تلات كروت برتقالي فاتح جنب بعض (على الموبايل تحت بعض). كل كارت فوقه شارة خضرا مايلة، والكارت اللي في النص على حافته اللي فوق رقّة حمرا مايلة «خصم 20%». وقف على أي كارت أو دوس Tab لحد اللينك اللي فيه: الكارت بيطلع لفوق ويكبر شوية وظلّه بيوضح.
+**هتشوف إيه (انزل لحد الموديلات):** تلات كروت جنب بعض (على الموبايل تحت بعض): رملي، ووردي، ونعناعي، والعلبة طالعة من فوق كل كارت. كل كارت عليه شارة غامقة مايلة، واللي في النص على حافته رقّة حمرا «خصم 20%». وقف على أي كارت أو دوس Tab لحد اللينك اللي فيه: الكارت بيطلع لفوق ويكبر شوية وظلّه بيوضح.
 
 **ليه كده:**
 
-- [[translate]] و [[scale]] كخصايص منفصلة، عشان رقّة الخصم عليها [[translate]] تاني بتاعها، وكمان عشان لو عايز تغيّر واحدة بس في حالة تانية.
+- [[translate]] و [[scale]] كخصايص منفصلة، عشان لو عايز تغيّر واحدة بس في حالة تانية. ورقّة الخصم كمان عليها [[translate]] و [[rotate]] مع بعض، ومفيش واحدة بتمسح التانية.
 - [[:focus-within]] جنب [[:hover]]: الكارت مش بياخد focus، اللينك اللي جواه هو اللي بياخد، فـ [[:focus-within]] بيخلّي الكيبورد يشوف نفس الحركة.
-- رقّة الخصم [[left: .75rem]] و [[translate: 0 -50%]]: نصها فوق الحافة ونصها تحتها. **الغلطة اللي حصلت فعلًا وإحنا بنبني:** في الأول كانت [[left: 0; translate: -25% -45%]] (طالعة من الركن)، وعلى 360 القياس طلّع [[scrollWidth = 350]] و [[clientWidth = 345]]: الرقّة كانت طالعة 5px برّه الشاشة من الشمال، وفي صفحة RTL الحاجة اللي بتطلع من الشمال بتعمل scroll أفقي. نقلناها جوه شوية فبقى [[345 = 345]].
+- رقّة الخصم [[left: .75rem]] و [[translate: 0 -50%]]: نصها فوق الحافة ونصها تحتها. **الغلطة اللي حصلت فعلًا وإحنا بنبني:** في الأول كانت [[left: 0; translate: -25% -45%]] (طالعة من الركن). على 360 القياس طلّع [[scrollWidth = 371]] و [[clientWidth = 360]]: الرقّة طالعة 11px برّه الشاشة من الشمال، وفي صفحة RTL الحاجة اللي بتطلع من الشمال بتعمل scroll أفقي. نقلناها جوه شوية فبقى [[360 = 360]].
 - مع reduced motion مفيش طلوع ولا تكبير، والظل لوحده بيقول «انت واقف هنا».
 
-~~~text القياس من Chrome
+~~~text القياس من Chrome 159
 .card    transition-property: translate, scale, box-shadow
 .badge   rotate: -6deg
 .sale    translate: 0px -50%   rotate: -12deg
-360px:   scrollWidth = clientWidth = 345   (بعد التصليح)
+Tab على «نغم جو»:  .card  translate: 0px -6px   scale: 1.02   box-shadow: 0px 14px 28px
+320 و 360 و 390 و 768 و 1200:  scrollWidth = clientWidth
 reduce:  .card transition-property: box-shadow
+axe: 0 (عادي و reduce)
 ~~~` },
-        { lvl: 'صغير', dir: "naghm-product", cont: true, t: R`كارت البطارية بيتقلب 3D`, what: R`زي المشروع اللي فات (نفس الفولدر والملفين)، وزوّد تحت الموديلات [[<section class="specs">]] فيه [[<h2>]] «اقلب الكارت» و [[<div class="scene">]] جواه [[<div class="flip">]] فيه وشّين: [[.face.front]] (رقم «30 ساعة» كبير، وسطر، ولينك «إيه السر؟») و [[.face.back]] (جملة تشرح السر). في الـ CSS: المسرح [[perspective: 900px]]، والكارت [[transform-style: preserve-3d]] وبيلف [[rotate: y 180deg]] مع [[:hover]] و [[:focus-within]] بـ [[transition]]، والوشّين [[backface-visibility: hidden]] والضهر ملفوف 180 من الأول. ومع reduced motion: مفيش لفة، والضهر بيظهر fade. من درس «perspective و rotateX».`, done: R`الكارت بيتقلب بالماوس، وبالـ Tab على «إيه السر؟»، والوش اللي ورا مكتوب عادي مش معكوس. في Computed: [[.scene]] ‏[[perspective: 900px]]، و [[.flip]] ‏[[preserve-3d]]، و [[.back]] ‏[[rotate: y 180deg]]. ومع reduce (Rendering): [[.back]] ‏[[rotate: none]] وبيظهر بالشفافية.`, sol: R`~~~html زوّد بعد section.products في index.html
-  <section class="specs" aria-labelledby="specs-title">
-    <h2 id="specs-title">اقلب الكارت</h2>
-    <div class="scene">
-      <div class="flip">
-        <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
-        <div class="face back"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
-      </div>
-    </div>
-  </section>
-~~~
+        { lvl: "صغير",
+          dir: "naghm-product",
+          cont: true,
+          t: R`كارت البطارية بيتقلب 3D`,
+          site: 1,
+          pic: "naghm-battery",
+          what: R`نفس الصفحة، انزل لقسم «اقلب الكارت» الأخضر. فيه [[<div class="scene">]] جواه [[<div class="flip">]]، وفيه وشّين تحت بعض: [[.face.front]] (رقم «30 ساعة» كبير، ولينك «إيه السر؟») و [[.face.back]] (السر). خلّيهم كارت واحد بيتقلب:
+• المسرح [[perspective: 900px]] وليه مقاس (عرض 26rem وارتفاع 16rem).
+• الكارت [[transform-style: preserve-3d]] وبيلف [[rotate: y 180deg]] مع [[:hover]] و [[:focus-within]] بـ [[transition]].
+• الوشّين فوق بعض و [[backface-visibility: hidden]]، والضهر ملفوف 180 من الأول.
+• مع reduced motion: مفيش لفة، والضهر بيظهر fade.
+من درس «perspective و rotateX».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[naghm-product]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css زوّد في آخر style.css
-.specs { margin-block-start: 2.5rem; }
-.scene { inline-size: 20rem; max-inline-size: 100%; block-size: 11rem; perspective: 900px; }
-.flip { position: relative; block-size: 100%; transform-style: preserve-3d; transition: rotate 700ms cubic-bezier(.4, 0, .2, 1); }
-.scene:hover .flip, .scene:focus-within .flip { rotate: y 180deg; }
-.face { position: absolute; inset: 0; display: grid; place-content: center; gap: .25rem; padding: 1rem; border-radius: 18px;
-        text-align: center; color: white; backface-visibility: hidden; box-shadow: 0 12px 26px rgb(0 0 0 / .15); }
-.face p { margin: 0; }
-.front { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.front .big { font-size: 2rem; font-weight: 800; line-height: 1.2; }
-.front a { color: white; }
-.back { background: linear-gradient(135deg, #c2410c, #fb923c); rotate: y 180deg; }
+**٢. حط الوشّين فوق بعض الأول** من غير أي 3D: [[.scene]] بمقاس، و [[.face]] عليه [[position: absolute; inset: 0]]. هتشوف الأحمر بس، لأنه الأخير.
 
-@media (prefers-reduced-motion: reduce) {
-  .flip { transition: none; }
-  .scene:hover .flip, .scene:focus-within .flip { rotate: none; }
-  .back { rotate: none; opacity: 0; transition: opacity 300ms; }
-  .scene:hover .back, .scene:focus-within .back { opacity: 1; }
-}
-~~~
+**٣. بعدها لف الضهر، واخفي ضهر كل وش، ولف الكارت.** لو شفت كلام معكوس في أي لحظة، يبقى ناقص [[backface-visibility]] أو [[preserve-3d]].
 
-~~~view 560 890 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعات «نغم»</title>
-<style>
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
-
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+**٤. قارن** من تاب Computed باللي في «تعرف إنك خلصت». وبعدها افتح الحل: الملف كله بعد الخطوة دي، والجديد آخر قسم فيه.`,
+          done: R`الكارت بيتقلب بالماوس، وبالـ Tab على «إيه السر؟»، والوش اللي ورا مكتوب عادي مش معكوس. في Computed: [[.scene]] ‏[[perspective: 900px]]، و [[.flip]] ‏[[preserve-3d]]، و [[.back]] ‏[[rotate: y 180deg]]. ومع reduce (Rendering): [[.back]] ‏[[rotate: none]] وبيظهر بالشفافية.`,
+          sol: R`~~~css css/style.css
+/* 1. the models: a card rises when you point at it, or when its link has the focus */
+.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 3.5rem 1.5rem; padding-block-start: 2.5rem; }
+.card { position: relative; transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
+.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(12 59 45 / .28); }
+.badge { rotate: -6deg; }
+.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; rotate: -12deg; }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: box-shadow 200ms ease-out; }
   .card:hover, .card:focus-within { translate: none; scale: none; }
 }
 
-.specs { margin-block-start: 2.5rem; }
-.scene { inline-size: 20rem; max-inline-size: 100%; block-size: 11rem; perspective: 900px; }
+/* 2. the battery card: the scene gives the depth, .flip turns, the two faces hide their backs */
+.scene { inline-size: 26rem; max-inline-size: 100%; block-size: 16rem; perspective: 900px; }
 .flip { position: relative; block-size: 100%; transform-style: preserve-3d; transition: rotate 700ms cubic-bezier(.4, 0, .2, 1); }
 .scene:hover .flip, .scene:focus-within .flip { rotate: y 180deg; }
-.face { position: absolute; inset: 0; display: grid; place-content: center; gap: .25rem; padding: 1rem; border-radius: 18px;
-        text-align: center; color: white; backface-visibility: hidden; box-shadow: 0 12px 26px rgb(0 0 0 / .15); }
-.face p { margin: 0; }
-.front { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.front .big { font-size: 2rem; font-weight: 800; line-height: 1.2; }
-.front a { color: white; }
-.back { background: linear-gradient(135deg, #c2410c, #fb923c); rotate: y 180deg; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; }
+.back { rotate: y 180deg; }
+.scene:focus-within .back { outline: 3px solid; outline-offset: -10px; }   /* the focused link has turned away: the ring moves to the side you see */
 
 @media (prefers-reduced-motion: reduce) {
   .flip { transition: none; }
@@ -244,130 +522,183 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .back { rotate: none; opacity: 0; transition: opacity 300ms; }
   .scene:hover .back, .scene:focus-within .back { opacity: 1; }
 }
-</style>
+~~~
+
+~~~view 900 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="wrap">
-  <h1>سماعات «نغم»</h1>
-  <p class="lead">تلات موديلات بنفس الصوت النضيف، اختار اللي على مزاجك.</p>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
-  </section>
-  <section class="specs" aria-labelledby="specs-title">
-    <h2 id="specs-title">اقلب الكارت</h2>
-    <div class="scene">
-      <div class="flip">
-        <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
-        <div class="face back"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+<a class="skip" href="#main">اتخطى للمحتوى</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
+          <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
+        </svg>
+        <i class="note" aria-hidden="true">♪</i>
       </div>
+      <p class="name">نغم</p>
+    </div>
+    <nav aria-label="الموقع">
+      <a href="#models">الموديلات</a>
+      <a href="#battery">البطارية</a>
+      <a href="#day">يومك</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <div class="hero wrap">
+      <div>
+        <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
+        <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
+        <section class="buy" aria-labelledby="buy-title">
+          <h2 id="buy-title" class="sr-only">اطلبها دلوقتي</h2>
+          <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
+          <p class="now"><span class="price">1,450 جنيه</span> بدل <s>1,812</s></p>
+          <div popover id="added" class="toast">
+            <img src="images/naghm.svg" alt="" width="340" height="340">
+            <p class="ok">اتضافت سماعة «نغم» للسلة ✓</p>
+            <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
+          </div>
+        </section>
+      </div>
+      <img class="hero__art" src="images/hero.svg" alt="سماعتين «نغم» لونهم طماطمي طالعين من علبتهم" width="640" height="560">
+    </div>
+  </div>
+
+  <div class="models" id="models">
+    <div class="wrap">
+      <h2>تلات موديلات بنفس الصوت</h2>
+      <p class="lead">اختار اللي على مزاجك.</p>
+      <section class="products" aria-label="الموديلات">
+        <article class="card card--go" id="naghm-go">
+          <img src="images/go.svg" alt="" width="340" height="340">
+          <span class="badge">جديد</span>
+          <h3><a href="#naghm-go">نغم جو</a></h3>
+          <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
+        </article>
+        <article class="card card--naghm" id="naghm">
+          <img src="images/naghm.svg" alt="" width="340" height="340">
+          <span class="sale">خصم 20%</span>
+          <span class="badge">الأكثر مبيعًا</span>
+          <h3><a href="#naghm">نغم</a></h3>
+          <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
+        </article>
+        <article class="card card--pro" id="naghm-pro">
+          <img src="images/pro.svg" alt="" width="340" height="340">
+          <span class="badge">برو</span>
+          <h3><a href="#naghm-pro">نغم برو</a></h3>
+          <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <div class="power" id="battery">
+    <section class="specs wrap" aria-labelledby="specs-title">
+      <div>
+        <h2 id="specs-title">اقلب الكارت</h2>
+        <p>أسبوعين مشاوير، ساعتين كل يوم، والشاحن في الدرج.</p>
+        <dl>
+          <div><dt>شحن 10 دقايق</dt><dd>4 ساعات</dd></div>
+          <div><dt>وزن السماعة</dt><dd>4.8 جرام</dd></div>
+          <div><dt>مية وعرق</dt><dd>IPX4</dd></div>
+        </dl>
+      </div>
+      <div class="scene">
+        <div class="flip">
+          <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
+          <div class="face back"><img src="images/cells.svg" alt="" width="260" height="120"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <h2 id="day-title">معاك من الصبح</h2>
+      <ol>
+        <li><img src="images/day-bus.svg" alt="" width="360" height="240"><div><h3>8:00 الأتوبيس</h3><p>عزل الضوضاء بيشيل صوت الموتور، ولمسة طويلة ترجّع صوت الشارع وقت ما تنزل.</p></div></li>
+        <li><img src="images/day-work.svg" alt="" width="360" height="240"><div><h3>11:30 مكالمة الشغل</h3><p>تلات مايكات في كل سماعة، فصوتك واصل حتى لو جنبك مكنة قهوة.</p></div></li>
+        <li><img src="images/day-run.svg" alt="" width="360" height="240"><div><h3>7:00 جري تحت المطر</h3><p>بتستحمل المية والعرق، ومبتقعش من الودن. وتلات مقاسات للجلدة في العلبة.</p></div></li>
+      </ol>
     </div>
   </section>
 </main>
+
+<footer class="site-footer"><p class="wrap">«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** تحت الكروت عنوان «اقلب الكارت» وكارت أخضر متدرّج عليه «30 ساعة» كبير ولينك «إيه السر؟». وقف عليه أو اوصل للينك بـ Tab: بيلف زي باب ويوريك الوش البرتقالي بالشرح.
+**هتشوف إيه (انزل لحد القسم الأخضر):** كارت وردي عليه «30 ساعة» كبير ولينك «إيه السر؟». وقف عليه أو اوصل للينك بـ Tab: بيلف زي باب ويوريك الوش الأحمر وعليه تلات خلايا بطارية والشرح.
 
-**ليه كده:** نفس التلات خطوات بتوع الدرس: [[perspective]] على المسرح الثابت، و [[preserve-3d]] على اللي بيلف، و [[backface-visibility]] على الوشّين. والمسرح [[inline-size: 20rem; max-inline-size: 100%]]: 20rem على الشاشة الواسعة، وعلى قد الشاشة على الموبايل. **الغلطة الشائعة:** تحط [[border-radius]] و [[overflow: hidden]] على [[.flip]] نفسه: الـ 3D بيتفرد (درس «perspective و rotateX»)، فالحواف المدورة على [[.face]].
+**ليه كده:** نفس التلات خطوات بتوع الدرس: [[perspective]] على المسرح الثابت، و [[preserve-3d]] على اللي بيلف، و [[backface-visibility]] على الوشّين. والمسرح [[inline-size: 26rem; max-inline-size: 100%]]: 26rem على الشاشة الواسعة، وعلى قد الشاشة على الموبايل.
 
-~~~text القياس من Chrome
+**الغلطة الشائعة:** تحط [[overflow: hidden]] على [[.flip]] عشان الحواف المدورة. الـ 3D بيتفرد (درس «perspective و rotateX»)، وبعد اللفة بتشوف «30 ساعة» نفسها معكوسة بدل الضهر. والغريب إن Computed لسه بيقول [[preserve-3d]]، فمتصدّقوش لوحده، بص على الكارت. الحواف المدورة مكانها [[.face]].
+
+**فين الـ focus لما الكارت يلف؟** اللينك على الوش، والوش لف وراح، فإطار الـ focus راح معاه، واللي على الكيبورد مبقاش عارف هو فين. عشان كده السطر [[.scene:focus-within .back]] بيرسم الإطار على الضهر اللي قدامك.
+
+~~~text القياس من Chrome 159
 .scene   perspective: 900px
-.flip    transform-style: preserve-3d
+.flip    transform-style: preserve-3d     Tab على «إيه السر؟»: rotate: y 180deg
 .face    backface-visibility: hidden
-.back    rotate: y 180deg      ← reduce: rotate: none
+.back    rotate: y 180deg      ← reduce: rotate: none و opacity: 0
+بـ overflow: hidden على .flip:  Computed لسه preserve-3d، والمرسوم الوش معكوس
+axe: 0 (عادي و reduce)
 ~~~` },
-        { lvl: 'متوسط', dir: "naghm-product", cont: true, t: R`زرار الطلب بينط، و loader بالخطوات، ورسالة بتدخل بـ @starting-style`, what: R`زي المشروع اللي فات، وزوّد [[<section class="buy">]] فيه [[<h2>]] «اطلبها دلوقتي»، و [[<button class="order" popovertarget="added">]] «ضيف «نغم» للسلة»، و [[<p class="loading" role="status">]] «بنجهّز طلبك» وبعده نقط بتتكتب ([[.dots]]) ودايرة بتلف ([[.ring]])، و [[<div popover id="added" class="toast">]] «اتضافت سماعة «نغم» للسلة ✓». في الـ CSS: الزرار بيكبر بشكل سرعة [[cubic-bezier(0.34, 1.56, 0.64, 1)]]، والنقط [[steps(3, jump-none)]]، والدايرة [[linear]]، والرسالة بتدخل من تحت بـ [[@starting-style]] وبتخرج بـ [[allow-discrete]] على [[display]] و [[overlay]]. ومع reduced motion: الزرار من غير نطّة، والنقط ثابتة، والدايرة **أبطأ** مش واقفة، والرسالة fade من غير طلوع. من درس «cubic-bezier و steps و linear».`, done: R`دوسة الزرار بتطلّع الرسالة في آخر الشاشة بحركة، و Esc أو دوسة برّه بتقفلها بحركة. في Computed: [[.order]] ‏[[transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1)]]، و [[.dots::after]] ‏[[steps(3, jump-none)]]، و [[.ring]] ‏[[0.8s]] و [[linear]]، ومع reduce [[.ring]] ‏[[2.4s]].`, sol: R`~~~html زوّد بعد section.specs في index.html
-  <section class="buy" aria-labelledby="buy-title">
-    <h2 id="buy-title">اطلبها دلوقتي</h2>
-    <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
-    <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
-    <div popover id="added" class="toast">اتضافت سماعة «نغم» للسلة ✓</div>
-  </section>
-~~~
+        { lvl: "متوسط",
+          dir: "naghm-product",
+          cont: true,
+          t: R`زرار الطلب بينط، و loader بالخطوات، ورسالة بتدخل بـ @starting-style`,
+          site: 1,
+          pic: "naghm-order",
+          what: R`زرار «ضيف «نغم» للسلة» اللي فوق شغال من دلوقتي: [[popovertarget]] بيفتح الرسالة [[<div popover id="added" class="toast">]]، بس بتظهر فجأة في نص الشاشة. وجواها «بنجهّز طلبك» وبعده مكان لنقط ([[.dots]]) ودايرة ([[.ring]]) لسه فاضيين. حرّكهم:
+• الزرار بيكبر بشكل سرعة [[cubic-bezier(0.34, 1.56, 0.64, 1)]].
+• النقط بتتكتب بـ [[steps(3, jump-none)]]، والدايرة بتلف [[linear]].
+• الرسالة بتدخل من تحت بـ [[@starting-style]] وبتخرج بـ [[allow-discrete]] على [[display]] و [[overlay]].
+• مع reduced motion: الزرار من غير نطّة، والنقط ثابتة، والدايرة **أبطأ** مش واقفة، والرسالة fade من غير طلوع.
+من درس «cubic-bezier و steps و linear».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[naghm-product]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css زوّد في آخر style.css
-.buy { margin-block-start: 2.5rem; }
-.order { padding: .8rem 1.6rem; border: 0; border-radius: 14px; background: var(--accent); color: white; font: inherit; font-weight: 700; cursor: pointer;
-         transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.order:hover, .order:focus-visible { scale: 1.06; }
-.loading { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; color: var(--muted); }
-.dots::after { content: "..."; display: inline-block; inline-size: 0; overflow: hidden; vertical-align: bottom; animation: type 1.2s steps(3, jump-none) infinite; }
-@keyframes type { to { inline-size: 1.2ch; } }
-.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #fed7aa; border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
-@keyframes spin { to { rotate: 1turn; } }
-.toast { margin: auto auto 1.5rem; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: var(--brand); color: white; box-shadow: 0 16px 36px rgb(0 0 0 / .25);
-         opacity: 0; translate: 0 1rem; transition: opacity 300ms ease-out, translate 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete; }
-.toast:popover-open { opacity: 1; translate: 0 0; }
-@starting-style { .toast:popover-open { opacity: 0; translate: 0 1rem; } }
+**٢. دوس الزرار قبل ما تكتب حاجة.** الرسالة بتفتح في النص، و Esc بيقفلها. ده كله من الـ HTML.
 
-@media (prefers-reduced-motion: reduce) {
-  .order { transition: none; }
-  .dots::after { animation: none; inline-size: auto; }
-  .ring { animation-duration: 2.4s; }
-  .toast { translate: none; transition: opacity 300ms, display 300ms allow-discrete, overlay 300ms allow-discrete; }
-}
-~~~
+**٣. ابدأ بالرسالة:** مكانها، وبعدها الدخول، وبعدها الخروج. وعشان تشوف الحركة على مهلها: DevTools › Animations، واختار 10%. وبعدها النقط والدايرة وانت سايب الرسالة مفتوحة، وآخر حاجة الزرار.
 
-~~~view 740 1080 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعات «نغم»</title>
-<style>
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
-
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+**٤. قارن** من تاب Computed باللي في «تعرف إنك خلصت». وبعدها افتح الحل: الملف كله بعد الخطوة دي، والجديد آخر قسم فيه.`,
+          done: R`دوسة الزرار بتطلّع الرسالة في آخر الشاشة بحركة، و Esc أو دوسة برّه بتقفلها بحركة. في Computed: [[.order]] ‏[[transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1)]]، و [[.dots::after]] ‏[[steps(3, jump-none)]]، و [[.ring]] ‏[[0.8s]] و [[linear]]، ومع reduce [[.ring]] ‏[[2.4s]].`,
+          sol: R`~~~css css/style.css
+/* 1. the models: a card rises when you point at it, or when its link has the focus */
+.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 3.5rem 1.5rem; padding-block-start: 2.5rem; }
+.card { position: relative; transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
+.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(12 59 45 / .28); }
+.badge { rotate: -6deg; }
+.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; rotate: -12deg; }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: box-shadow 200ms ease-out; }
   .card:hover, .card:focus-within { translate: none; scale: none; }
 }
 
-.specs { margin-block-start: 2.5rem; }
-.scene { inline-size: 20rem; max-inline-size: 100%; block-size: 11rem; perspective: 900px; }
+/* 2. the battery card: the scene gives the depth, .flip turns, the two faces hide their backs */
+.scene { inline-size: 26rem; max-inline-size: 100%; block-size: 16rem; perspective: 900px; }
 .flip { position: relative; block-size: 100%; transform-style: preserve-3d; transition: rotate 700ms cubic-bezier(.4, 0, .2, 1); }
 .scene:hover .flip, .scene:focus-within .flip { rotate: y 180deg; }
-.face { position: absolute; inset: 0; display: grid; place-content: center; gap: .25rem; padding: 1rem; border-radius: 18px;
-        text-align: center; color: white; backface-visibility: hidden; box-shadow: 0 12px 26px rgb(0 0 0 / .15); }
-.face p { margin: 0; }
-.front { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.front .big { font-size: 2rem; font-weight: 800; line-height: 1.2; }
-.front a { color: white; }
-.back { background: linear-gradient(135deg, #c2410c, #fb923c); rotate: y 180deg; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; }
+.back { rotate: y 180deg; }
+.scene:focus-within .back { outline: 3px solid; outline-offset: -10px; }   /* the focused link has turned away: the ring moves to the side you see */
 
 @media (prefers-reduced-motion: reduce) {
   .flip { transition: none; }
@@ -376,16 +707,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .scene:hover .back, .scene:focus-within .back { opacity: 1; }
 }
 
-.buy { margin-block-start: 2.5rem; }
-.order { padding: .8rem 1.6rem; border: 0; border-radius: 14px; background: var(--accent); color: white; font: inherit; font-weight: 700; cursor: pointer;
-         transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* 3. the order: a button that springs, a loader that counts, a message that comes in from below */
+.order { transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .order:hover, .order:focus-visible { scale: 1.06; }
-.loading { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; color: var(--muted); }
 .dots::after { content: "..."; display: inline-block; inline-size: 0; overflow: hidden; vertical-align: bottom; animation: type 1.2s steps(3, jump-none) infinite; }
 @keyframes type { to { inline-size: 1.2ch; } }
-.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #fed7aa; border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
+.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #ffffff4d; border-top-color: var(--pink); border-radius: 50%; animation: spin 800ms linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
-.toast { margin: auto auto 1.5rem; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: var(--brand); color: white; box-shadow: 0 16px 36px rgb(0 0 0 / .25);
+.toast { margin: auto auto 1.5rem; box-shadow: 0 16px 36px rgb(0 0 0 / .3);
          opacity: 0; translate: 0 1rem; transition: opacity 300ms ease-out, translate 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete; }
 .toast:popover-open { opacity: 1; translate: 0 0; }
 @starting-style { .toast:popover-open { opacity: 0; translate: 0 1rem; } }
@@ -396,140 +725,188 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .ring { animation-duration: 2.4s; }
   .toast { translate: none; transition: opacity 300ms, display 300ms allow-discrete, overlay 300ms allow-discrete; }
 }
-</style>
+~~~
+
+~~~view 900 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="wrap">
-  <h1>سماعات «نغم»</h1>
-  <p class="lead">تلات موديلات بنفس الصوت النضيف، اختار اللي على مزاجك.</p>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
-  </section>
-  <section class="specs" aria-labelledby="specs-title">
-    <h2 id="specs-title">اقلب الكارت</h2>
-    <div class="scene">
-      <div class="flip">
-        <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
-        <div class="face back"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+<a class="skip" href="#main">اتخطى للمحتوى</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
+          <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
+        </svg>
+        <i class="note" aria-hidden="true">♪</i>
       </div>
+      <p class="name">نغم</p>
+    </div>
+    <nav aria-label="الموقع">
+      <a href="#models">الموديلات</a>
+      <a href="#battery">البطارية</a>
+      <a href="#day">يومك</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <div class="hero wrap">
+      <div>
+        <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
+        <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
+        <section class="buy" aria-labelledby="buy-title">
+          <h2 id="buy-title" class="sr-only">اطلبها دلوقتي</h2>
+          <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
+          <p class="now"><span class="price">1,450 جنيه</span> بدل <s>1,812</s></p>
+          <div popover id="added" class="toast">
+            <img src="images/naghm.svg" alt="" width="340" height="340">
+            <p class="ok">اتضافت سماعة «نغم» للسلة ✓</p>
+            <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
+          </div>
+        </section>
+      </div>
+      <img class="hero__art" src="images/hero.svg" alt="سماعتين «نغم» لونهم طماطمي طالعين من علبتهم" width="640" height="560">
+    </div>
+  </div>
+
+  <div class="models" id="models">
+    <div class="wrap">
+      <h2>تلات موديلات بنفس الصوت</h2>
+      <p class="lead">اختار اللي على مزاجك.</p>
+      <section class="products" aria-label="الموديلات">
+        <article class="card card--go" id="naghm-go">
+          <img src="images/go.svg" alt="" width="340" height="340">
+          <span class="badge">جديد</span>
+          <h3><a href="#naghm-go">نغم جو</a></h3>
+          <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
+        </article>
+        <article class="card card--naghm" id="naghm">
+          <img src="images/naghm.svg" alt="" width="340" height="340">
+          <span class="sale">خصم 20%</span>
+          <span class="badge">الأكثر مبيعًا</span>
+          <h3><a href="#naghm">نغم</a></h3>
+          <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
+        </article>
+        <article class="card card--pro" id="naghm-pro">
+          <img src="images/pro.svg" alt="" width="340" height="340">
+          <span class="badge">برو</span>
+          <h3><a href="#naghm-pro">نغم برو</a></h3>
+          <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <div class="power" id="battery">
+    <section class="specs wrap" aria-labelledby="specs-title">
+      <div>
+        <h2 id="specs-title">اقلب الكارت</h2>
+        <p>أسبوعين مشاوير، ساعتين كل يوم، والشاحن في الدرج.</p>
+        <dl>
+          <div><dt>شحن 10 دقايق</dt><dd>4 ساعات</dd></div>
+          <div><dt>وزن السماعة</dt><dd>4.8 جرام</dd></div>
+          <div><dt>مية وعرق</dt><dd>IPX4</dd></div>
+        </dl>
+      </div>
+      <div class="scene">
+        <div class="flip">
+          <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
+          <div class="face back"><img src="images/cells.svg" alt="" width="260" height="120"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <h2 id="day-title">معاك من الصبح</h2>
+      <ol>
+        <li><img src="images/day-bus.svg" alt="" width="360" height="240"><div><h3>8:00 الأتوبيس</h3><p>عزل الضوضاء بيشيل صوت الموتور، ولمسة طويلة ترجّع صوت الشارع وقت ما تنزل.</p></div></li>
+        <li><img src="images/day-work.svg" alt="" width="360" height="240"><div><h3>11:30 مكالمة الشغل</h3><p>تلات مايكات في كل سماعة، فصوتك واصل حتى لو جنبك مكنة قهوة.</p></div></li>
+        <li><img src="images/day-run.svg" alt="" width="360" height="240"><div><h3>7:00 جري تحت المطر</h3><p>بتستحمل المية والعرق، ومبتقعش من الودن. وتلات مقاسات للجلدة في العلبة.</p></div></li>
+      </ol>
     </div>
   </section>
-  <section class="buy" aria-labelledby="buy-title">
-    <h2 id="buy-title">اطلبها دلوقتي</h2>
-    <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
-    <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
-    <div popover id="added" class="toast">اتضافت سماعة «نغم» للسلة ✓</div>
-  </section>
 </main>
+
+<footer class="site-footer"><p class="wrap">«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** في الآخر عنوان «اطلبها دلوقتي» وزرار برتقالي غامق، وتحته «بنجهّز طلبك» والنقط بتتكتب واحدة واحدة ودايرة صغيرة بتلف. وقف على الزرار: بيكبر وينط. دوسه: من تحت الشاشة بتطلع رسالة خضرا بظل وبتوضح.
+**هتشوف إيه:** وقف على الزرار الأحمر: بيكبر وينط. دوسه: من تحت الشاشة بتطلع رسالة خضرا غامقة فيها العلبة و «اتضافت سماعة «نغم» للسلة ✓»، وتحتها «بنجهّز طلبك» والنقط بتتكتب واحدة واحدة ودايرة صغيرة بتلف.
 
 **ليه كده:**
 
 - [[popovertarget]] بيفتح ويقفل الرسالة من غير JavaScript، و Esc والدوسة برّه بيقفلوها لوحدهم.
 - [[.toast]] عادي [[opacity: 0]] و [[translate: 0 1rem]]، و [[:popover-open]] بيرجّعه، و [[@starting-style]] بيدّي الدخول نقطة بداية. و [[margin: auto auto 1.5rem]]: الـ popover افتراضيًا [[inset: 0]] و [[margin: auto]] (في النص)، فإحنا خلّينا الـ margin اللي تحت ثابت والباقي auto، فنزل لتحت.
+- النطّة من رقم أكبر من 1 في الـ [[cubic-bezier]]: الزرار بيعدّي الـ 1.06 المطلوبة وبيرجعلها (القياس تحت).
 - الـ loader [[role="status"]] فيه الكلام، والنقط والدايرة [[aria-hidden]]: قارئ الشاشة بيقول «بنجهّز طلبك» مش «نقطة نقطة».
 - reduce: الدايرة أبطأ مش واقفة (لو وقفت الصفحة تبان هنجت)، والرسالة لسه بتظهر بالشفافية.
+- **الـ loader جوه الرسالة، فمبيشتغلش وهي مقفولة:** العنصر اللي [[display: none]] الحركة اللي عليه مبتجريش أصلًا. عشان كده القياس بيقول 0 والرسالة مقفولة.
 
-~~~text القياس من Chrome (وبـ --force-prefers-reduced-motion)
-.order          transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1)   ← reduce: ease (مفيش transition)
-.dots::after    animation-timing-function: steps(3, jump-none)                ← reduce: مفيش animation
-.ring           linear 0.8s                                                   ← reduce: linear 2.4s
-الصفحة كلها:   7 animations شغالين   ← reduce: 1 بس (الدايرة البطيئة)
+**لو شغّلت الـ CSS validator هيقول 4 أخطاء** على [[jump-none]] و [[allow-discrete]] (مرتين) و [[@starting-style]]. الأداة لسه متعرفش القيم دي، و Chrome بيعرفهم: الدليل القيم اللي في Computed تحت.
+
+~~~text القياس من Chrome 159
+.order          transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1)   ← reduce: مفيش transition
+                scale: 100ms 1.049 | 200ms 1.065 | 300ms 1.064 | 400ms 1.06      ← عدّى وبعدين رجع
+.dots::after    animation-timing-function: steps(3, jump-none)  1.2s             ← reduce: مفيش animation
+.ring           linear 0.8s                                                       ← reduce: 2.4s
+Esc: بعد 50ms الرسالة لسه display: block (بتخرج)، وبعد 450ms display: none
+animations شغالة:  مقفولة 0، مفتوحة 2 (type و spin)     ← reduce: مفتوحة 1 (الدايرة البطيئة)
+axe: 0 (عادي و reduce)
 ~~~` },
-        { lvl: 'متوسط', dir: "naghm-product", cont: true, t: R`لوجو موجة بيترسم ونوتة موسيقى ماشية عليه`, what: R`زي المشروع اللي فات، وزوّد قبل [[<main>]] هيدر: [[<div class="wrap">]] جواه [[<header class="brand">]] فيه [[<div class="logo-wrap">]] (مقاسه 240 × 80 و [[relative]]) جواه [[<svg>]] بنفس المقاس فيه [[<path class="wave" pathLength="1">]] موجة، وجنبه [[<i class="note">]] فيه ♪، وبعد الـ div [[<p class="name">]] «نغم». في الـ CSS: الموجة [[stroke-dasharray: 1]] وبتترسم بـ [[@keyframes]] على [[stroke-dashoffset]]، والنوتة [[offset-path]] بنفس [[d]] الموجة بالحرف وبتمشي عليها بـ [[offset-distance]] في نفس الوقت. الحركة **جوه** [[prefers-reduced-motion: no-preference]]، والقيم الأصلية هي الشكل النهائي (الموجة مرسومة والنوتة في آخرها). من درس «stroke-dasharray و fill-rule» ودرس «offset-path».`, done: R`أول ما الصفحة تفتح الموجة بتترسم من أول المسار (الشمال) لآخره، والنوتة ماشية على راسها بالظبط. مع reduce: الموجة مرسومة كاملة والنوتة في آخرها من غير حركة. في Computed: [[.wave]] ‏[[stroke-dasharray: 1px]]، و [[.note]] ‏[[offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40")]].`, sol: R`~~~html زوّد قبل main في index.html
-<div class="wrap">
-  <header class="brand">
-    <div class="logo-wrap">
-      <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
-        <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
-      </svg>
-      <i class="note" aria-hidden="true">♪</i>
-    </div>
-    <p class="name">نغم</p>
-  </header>
-</div>
-~~~
+        { lvl: "متوسط",
+          dir: "naghm-product",
+          cont: true,
+          t: R`لوجو موجة بيترسم ونوتة موسيقى ماشية عليه`,
+          site: 1,
+          pic: "naghm-logo",
+          what: R`في الهيدر [[<div class="logo-wrap">]] مقاسه 240 × 80، جواه [[<svg>]] بنفس المقاس فيه [[<path class="wave" pathLength="1">]]، و [[<i class="note">]] فيه ♪ قاعدة في الركن. دلوقتي الموجة مرسومة من الأول. خلّيها تترسم والنوتة راكبة على طرفها:
+• الموجة [[stroke-dasharray: 1]] وبتترسم بـ [[@keyframes]] على [[stroke-dashoffset]].
+• النوتة [[offset-path]] بنفس [[d]] الموجة بالحرف، وبتمشي عليها بـ [[offset-distance]] في نفس الوقت.
+• الحركة **جوه** [[prefers-reduced-motion: no-preference]]، والقيم الأصلية هي الشكل النهائي (الموجة مرسومة والنوتة في آخرها).
+من درس «stroke-dasharray و fill-rule» ودرس «offset-path».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[naghm-product]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css زوّد في آخر style.css
-.brand { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-block: .5rem 1.5rem; }
-.brand .name { margin: 0; font-size: 2rem; font-weight: 800; color: var(--brand); }
-.logo-wrap { position: relative; inline-size: 240px; block-size: 80px; }
-.logo { display: block; }
-.wave { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.note { position: absolute; top: 0; left: 0; color: var(--accent); font-style: normal; font-size: 1.5rem; line-height: 1;
-        offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"); offset-rotate: 0deg; offset-distance: 100%; }
+**٢. اكتب الشكل النهائي من غير حركة:** النوتة في آخر الموجة ([[offset-distance: 100%]]). لو مش قاعدة عليها بالظبط، قارن الـ [[path()]] بالـ [[d]] اللي في الـ HTML حرف حرف.
 
-@media (prefers-reduced-motion: no-preference) {
-  .wave { animation: draw 1.8s ease-in-out both; }
-  .note { animation: ride 1.8s ease-in-out both; }
-}
-@keyframes draw { from { stroke-dashoffset: 1; } }
-@keyframes ride { from { offset-distance: 0%; } }
-~~~
+**٣. بعدها الـ keyframes، فيها [[from]] بس.** وعشان تشوف الاتنين مع بعض: DevTools › Animations، وابطّئها لـ 10%.
 
-~~~view 900 1240 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعات «نغم»</title>
-<style>
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
-
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+**٤. قارن** من تاب Computed باللي في «تعرف إنك خلصت». وبعدها افتح الحل: الملف كله بعد الخطوة دي، والجديد آخر قسم فيه.`,
+          done: R`أول ما الصفحة تفتح الموجة بتترسم من أول المسار (الشمال) لآخره، والنوتة ماشية على راسها بالظبط. مع reduce: الموجة مرسومة كاملة والنوتة في آخرها من غير حركة. في Computed: [[.wave]] ‏[[stroke-dasharray: 1px]]، و [[.note]] ‏[[offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40")]].`,
+          sol: R`~~~css css/style.css
+/* 1. the models: a card rises when you point at it, or when its link has the focus */
+.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 3.5rem 1.5rem; padding-block-start: 2.5rem; }
+.card { position: relative; transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
+.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(12 59 45 / .28); }
+.badge { rotate: -6deg; }
+.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; rotate: -12deg; }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: box-shadow 200ms ease-out; }
   .card:hover, .card:focus-within { translate: none; scale: none; }
 }
 
-.specs { margin-block-start: 2.5rem; }
-.scene { inline-size: 20rem; max-inline-size: 100%; block-size: 11rem; perspective: 900px; }
+/* 2. the battery card: the scene gives the depth, .flip turns, the two faces hide their backs */
+.scene { inline-size: 26rem; max-inline-size: 100%; block-size: 16rem; perspective: 900px; }
 .flip { position: relative; block-size: 100%; transform-style: preserve-3d; transition: rotate 700ms cubic-bezier(.4, 0, .2, 1); }
 .scene:hover .flip, .scene:focus-within .flip { rotate: y 180deg; }
-.face { position: absolute; inset: 0; display: grid; place-content: center; gap: .25rem; padding: 1rem; border-radius: 18px;
-        text-align: center; color: white; backface-visibility: hidden; box-shadow: 0 12px 26px rgb(0 0 0 / .15); }
-.face p { margin: 0; }
-.front { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.front .big { font-size: 2rem; font-weight: 800; line-height: 1.2; }
-.front a { color: white; }
-.back { background: linear-gradient(135deg, #c2410c, #fb923c); rotate: y 180deg; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; }
+.back { rotate: y 180deg; }
+.scene:focus-within .back { outline: 3px solid; outline-offset: -10px; }   /* the focused link has turned away: the ring moves to the side you see */
 
 @media (prefers-reduced-motion: reduce) {
   .flip { transition: none; }
@@ -538,16 +915,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .scene:hover .back, .scene:focus-within .back { opacity: 1; }
 }
 
-.buy { margin-block-start: 2.5rem; }
-.order { padding: .8rem 1.6rem; border: 0; border-radius: 14px; background: var(--accent); color: white; font: inherit; font-weight: 700; cursor: pointer;
-         transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* 3. the order: a button that springs, a loader that counts, a message that comes in from below */
+.order { transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .order:hover, .order:focus-visible { scale: 1.06; }
-.loading { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; color: var(--muted); }
 .dots::after { content: "..."; display: inline-block; inline-size: 0; overflow: hidden; vertical-align: bottom; animation: type 1.2s steps(3, jump-none) infinite; }
 @keyframes type { to { inline-size: 1.2ch; } }
-.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #fed7aa; border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
+.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #ffffff4d; border-top-color: var(--pink); border-radius: 50%; animation: spin 800ms linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
-.toast { margin: auto auto 1.5rem; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: var(--brand); color: white; box-shadow: 0 16px 36px rgb(0 0 0 / .25);
+.toast { margin: auto auto 1.5rem; box-shadow: 0 16px 36px rgb(0 0 0 / .3);
          opacity: 0; translate: 0 1rem; transition: opacity 300ms ease-out, translate 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete; }
 .toast:popover-open { opacity: 1; translate: 0 0; }
 @starting-style { .toast:popover-open { opacity: 0; translate: 0 1rem; } }
@@ -559,13 +934,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .toast { translate: none; transition: opacity 300ms, display 300ms allow-discrete, overlay 300ms allow-discrete; }
 }
 
-.brand { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-block: .5rem 1.5rem; }
-.brand .name { margin: 0; font-size: 2rem; font-weight: 800; color: var(--brand); }
-.logo-wrap { position: relative; inline-size: 240px; block-size: 80px; }
-.logo { display: block; }
-.wave { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.note { position: absolute; top: 0; left: 0; color: var(--accent); font-style: normal; font-size: 1.5rem; line-height: 1;
-        offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"); offset-rotate: 0deg; offset-distance: 100%; }
+/* 4. the logo: the wave is drawn while the note rides on its tip. The plain values are the finished drawing */
+.wave { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.note { offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"); offset-rotate: 0deg; offset-distance: 100%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .wave { animation: draw 1.8s ease-in-out both; }
@@ -573,180 +944,190 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
 }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 @keyframes ride { from { offset-distance: 0%; } }
-</style>
+~~~
+
+~~~view 900 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="brand">
-    <div class="logo-wrap">
-      <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
-        <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
-      </svg>
-      <i class="note" aria-hidden="true">♪</i>
-    </div>
-    <p class="name">نغم</p>
-  </header>
-</div>
-<main class="wrap">
-  <h1>سماعات «نغم»</h1>
-  <p class="lead">تلات موديلات بنفس الصوت النضيف، اختار اللي على مزاجك.</p>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
-  </section>
-  <section class="specs" aria-labelledby="specs-title">
-    <h2 id="specs-title">اقلب الكارت</h2>
-    <div class="scene">
-      <div class="flip">
-        <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
-        <div class="face back"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+<a class="skip" href="#main">اتخطى للمحتوى</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
+          <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
+        </svg>
+        <i class="note" aria-hidden="true">♪</i>
       </div>
+      <p class="name">نغم</p>
     </div>
-  </section>
-  <section class="buy" aria-labelledby="buy-title">
-    <h2 id="buy-title">اطلبها دلوقتي</h2>
-    <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
-    <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
-    <div popover id="added" class="toast">اتضافت سماعة «نغم» للسلة ✓</div>
+    <nav aria-label="الموقع">
+      <a href="#models">الموديلات</a>
+      <a href="#battery">البطارية</a>
+      <a href="#day">يومك</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <div class="hero wrap">
+      <div>
+        <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
+        <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
+        <section class="buy" aria-labelledby="buy-title">
+          <h2 id="buy-title" class="sr-only">اطلبها دلوقتي</h2>
+          <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
+          <p class="now"><span class="price">1,450 جنيه</span> بدل <s>1,812</s></p>
+          <div popover id="added" class="toast">
+            <img src="images/naghm.svg" alt="" width="340" height="340">
+            <p class="ok">اتضافت سماعة «نغم» للسلة ✓</p>
+            <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
+          </div>
+        </section>
+      </div>
+      <img class="hero__art" src="images/hero.svg" alt="سماعتين «نغم» لونهم طماطمي طالعين من علبتهم" width="640" height="560">
+    </div>
+  </div>
+
+  <div class="models" id="models">
+    <div class="wrap">
+      <h2>تلات موديلات بنفس الصوت</h2>
+      <p class="lead">اختار اللي على مزاجك.</p>
+      <section class="products" aria-label="الموديلات">
+        <article class="card card--go" id="naghm-go">
+          <img src="images/go.svg" alt="" width="340" height="340">
+          <span class="badge">جديد</span>
+          <h3><a href="#naghm-go">نغم جو</a></h3>
+          <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
+        </article>
+        <article class="card card--naghm" id="naghm">
+          <img src="images/naghm.svg" alt="" width="340" height="340">
+          <span class="sale">خصم 20%</span>
+          <span class="badge">الأكثر مبيعًا</span>
+          <h3><a href="#naghm">نغم</a></h3>
+          <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
+        </article>
+        <article class="card card--pro" id="naghm-pro">
+          <img src="images/pro.svg" alt="" width="340" height="340">
+          <span class="badge">برو</span>
+          <h3><a href="#naghm-pro">نغم برو</a></h3>
+          <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <div class="power" id="battery">
+    <section class="specs wrap" aria-labelledby="specs-title">
+      <div>
+        <h2 id="specs-title">اقلب الكارت</h2>
+        <p>أسبوعين مشاوير، ساعتين كل يوم، والشاحن في الدرج.</p>
+        <dl>
+          <div><dt>شحن 10 دقايق</dt><dd>4 ساعات</dd></div>
+          <div><dt>وزن السماعة</dt><dd>4.8 جرام</dd></div>
+          <div><dt>مية وعرق</dt><dd>IPX4</dd></div>
+        </dl>
+      </div>
+      <div class="scene">
+        <div class="flip">
+          <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
+          <div class="face back"><img src="images/cells.svg" alt="" width="260" height="120"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <h2 id="day-title">معاك من الصبح</h2>
+      <ol>
+        <li><img src="images/day-bus.svg" alt="" width="360" height="240"><div><h3>8:00 الأتوبيس</h3><p>عزل الضوضاء بيشيل صوت الموتور، ولمسة طويلة ترجّع صوت الشارع وقت ما تنزل.</p></div></li>
+        <li><img src="images/day-work.svg" alt="" width="360" height="240"><div><h3>11:30 مكالمة الشغل</h3><p>تلات مايكات في كل سماعة، فصوتك واصل حتى لو جنبك مكنة قهوة.</p></div></li>
+        <li><img src="images/day-run.svg" alt="" width="360" height="240"><div><h3>7:00 جري تحت المطر</h3><p>بتستحمل المية والعرق، ومبتقعش من الودن. وتلات مقاسات للجلدة في العلبة.</p></div></li>
+      </ol>
+    </div>
   </section>
 </main>
+
+<footer class="site-footer"><p class="wrap">«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** فوق الصفحة موجة خضرا تخينة بتترسم في أقل من تانيتين، ونوتة ♪ برتقالي راكبة على طرفها وهي بتتحرك، وجنبهم كلمة «نغم» كبيرة خضرا. بعد كده كل اللي بنيته قبل كده تحتهم.
+**هتشوف إيه:** في الهيدر موجة طماطمي تخينة بتترسم في أقل من تانيتين، ونوتة ♪ راكبة على طرفها وهي بتتحرك، وجنبهم كلمة «نغم». حدّث الصفحة عشان تشوفها تاني.
 
 **ليه كده:**
 
 - الـ SVG والـ [[.note]] جوه نفس [[.logo-wrap]] بنفس المقاس، والنوتة [[top: 0; left: 0]]، فإحداثيات [[offset-path]] = إحداثيات الـ SVG (الـ viewBox 1:1).
 - [[pathLength="1"]] بيخلّي [[stroke-dasharray: 1]] = المسار كله، و [[offset-distance]] بالنسبة برضه من طول المسار، فالاتنين بيمشوا مع بعض بنفس المدة ونفس الـ easing.
-- الـ keyframes فيها [[from]] بس: [[to]] هو القيمة العادية ([[stroke-dashoffset: 0]] و [[offset-distance: 100%]]). فمع reduce (مفيش animation خالص) الشكل هو الشكل النهائي. **الغلطة الشائعة:** تكتب القيم الأصلية [[stroke-dashoffset: 1]] وتعتمد على الحركة توصلها لـ 0: مع reduce اللوجو مش هيبان.
+- الـ keyframes فيها [[from]] بس: [[to]] هو القيمة العادية ([[stroke-dashoffset: 0]] و [[offset-distance: 100%]]). فمع reduce (مفيش animation خالص) الشكل هو الشكل النهائي.
 - الـ SVG [[aria-hidden]] لأن كلمة «نغم» جنبه هي الاسم.
 
-~~~text القياس من Chrome
-عادي:   animations: draw و ride شغالين        النوتة في أول لحظة عند (10، 40) من ركن الـ logo-wrap
-reduce:  .wave stroke-dashoffset: 0px          .note offset-distance: 100% ← (230، 40) آخر الموجة
+**الغلطة الشائعة:** تكتب القيم الأصلية [[stroke-dashoffset: 1]] وتعتمد على الحركة توصلها لـ 0. جرّبناها مع reduce: الهيدر فيه نوتة لوحدها، والموجة مش موجودة.
+
+~~~text القياس من Chrome 159 (الحركة واقفة عند كل لحظة: مركز النوتة، وآخر الجزء المرسوم)
+0ms       النوتة (10.0، 40.0)      الطرف (10.0، 40.0)
+600ms     النوتة (63.8، 33.5)      الطرف (63.9، 33.6)
+900ms     النوتة (124.5، 45.8)     الطرف (124.7، 45.7)
+1800ms    النوتة (230.0، 40.0)     الطرف (230.0، 40.0)
+animations شغالة:  draw و ride     ← reduce: 0
+reduce:   .wave stroke-dashoffset: 0px     .note offset-distance: 100%
+axe: 0 (عادي و reduce)
 ~~~` },
-        { lvl: 'كبير', dir: "naghm-product", cont: true, t: R`صفحة «نغم» كاملة: hero وكل اللي بنيته، و reduced motion، و checklist accessibility`, what: R`المشروع اللي بيقفل الوحدة، في نفس الفولدر: أعد ترتيب [[index.html]] لصفحة منتج حقيقية بتعيد استخدام كل اللي بنيته: لينك [[<a class="skip" href="#main">]] «اتخطى للمحتوى» أول حاجة، والهيدر بتاع اللوجو (المشروع الرابع)، و [[<main id="main">]] أوله [[<div class="hero">]] فيه عمود بـ [[<h1>]] «صوت نضيف، و 30 ساعة من غير شحن» و [[<p class="lead">]] وقسم الطلب (المشروع التالت، وعنوانه بقى [[sr-only]])، وعمود فيه كارت البطارية (المشروع التاني)، وبعدهم [[<h2>]] «الموديلات» والكروت (المشروع الأول)، و [[<footer>]]. في الـ CSS: الـ hero grid بعمودين بيبقوا عمود على الموبايل، والعنوان [[clamp()]] بـ rem، والعنوان والسطر والطلب بيظهروا ورا بعض بـ [[@keyframes]] جوه [[no-preference]]. وبعد ما تخلّص، شغّل الـ checklist اللي في الحل على صفحتك. من كل دروس الوحدة، و «ليه الـ accessibility» و «تكبير الخط و prefers-reduced-motion».`, done: R`الـ checklist كلها ✓: على 360 مفيش scroll أفقي، والـ Tab بيمشي بالترتيب (اتخطى، ضيف للسلة، إيه السر؟، الموديلات التلاتة) وكل واحد focus باين، ومع reduce الحركات الشغالة animation واحدة بس (الدايرة البطيئة)، ومع JavaScript مقفول كل حاجة شغالة (مفيش ولا سطر JS)، و Lighthouse › Accessibility من غير أخطاء.`, ext: R`زوّد مفتاح «خط كبير» بـ [[html:has(#big:checked) { font-size: 125% }]] واتأكد الكروت والكارت اللي بيتقلب بيستحملوا (درس «تكبير الخط»)، وخلّي الكارت اللي بيتقلب يتقلب كمان بزرار حقيقي على الموبايل، و [[inert]] على الوش المستخبي لو حطيت فيه لينك.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<a class="skip" href="#main">اتخطى للمحتوى</a>
-<div class="wrap">
-  <header class="brand">
-    <div class="logo-wrap">
-      <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
-        <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
-      </svg>
-      <i class="note" aria-hidden="true">♪</i>
-    </div>
-    <p class="name">نغم</p>
-  </header>
-</div>
-<main id="main" class="wrap">
-  <div class="hero">
-    <div>
-      <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
-      <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
-      <section class="buy" aria-labelledby="buy-title">
-        <h2 id="buy-title" class="sr-only">اطلبها</h2>
-        <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
-        <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
-        <div popover id="added" class="toast">اتضافت سماعة «نغم» للسلة ✓</div>
-      </section>
-    </div>
-    <section class="specs" aria-labelledby="specs-title">
-      <h2 id="specs-title">اقلب الكارت</h2>
-      <div class="scene">
-        <div class="flip">
-          <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
-          <div class="face back"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
-        </div>
-      </div>
-    </section>
-  </div>
-  <h2>الموديلات</h2>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
-  </section>
-</main>
-<footer class="site-footer"><p>«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
-</body>
-</html>
-~~~
+        { lvl: "كبير",
+          dir: "naghm-product",
+          cont: true,
+          t: R`صفحة «نغم» كاملة: hero وكل اللي بنيته، و reduced motion، و checklist accessibility`,
+          site: 1,
+          pic: "naghm-product",
+          what: R`المشروع اللي بيقفل الوحدة. كل قطعة لوحدها شغالة، ودلوقتي الصفحة كلها تبقى جاهزة للنشر:
+• الـ hero (العنوان والسطر والطلب، وجنبهم السماعة) grid بعمودين بيبقوا عمود على الموبايل، والعنوان [[clamp()]] بـ rem.
+• لينك [[.skip]] «اتخطى للمحتوى» يستخبى فوق الشاشة ويظهر مع أول Tab بس. وعنوان «اطلبها دلوقتي» عليه [[class="sr-only"]]: اعمل الكلاس ده، يستخبى عن العين ويفضل لقارئ الشاشة.
+• العنوان والسطر والطلب بيوصلوا ورا بعض بـ [[@keyframes]] جوه [[no-preference]].
+• وبعد ما تخلّص، شغّل الـ checklist اللي في الحل على صفحتك، بند بند.
+من كل دروس الوحدة، و «ليه الـ accessibility» و «تكبير الخط و prefers-reduced-motion».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[naghm-product]] في VS Code، وافتح [[css/style.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css style.css
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
+**٢. اكتب الـ checklist على ورقة قبل الكود،** وشغّلها على الصفحة زي ما هي دلوقتي. كده تعرف إيه اللي انت صلّحته وإيه اللي كان سليم من الأول.
 
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+**٣. الـ grid الأول، وبعده [[.skip]] و [[.sr-only]]، والحركة آخر حاجة.** ماتستعملش [[display: none]] مع [[.skip]]: اللينك هيتشال من الـ Tab خالص.
+
+**٤. شغّل الـ checklist تاني،** والمرة دي اكتب الرقم اللي طلع جنب كل بند.
+
+**٥. قارن** من تاب Computed باللي في «تعرف إنك خلصت». وبعدها افتح الحل: الملف كله بعد الخطوة دي، والجديد آخر قسم فيه.`,
+          done: R`الـ checklist كلها ✓: على 360 مفيش scroll أفقي، والـ Tab بيمشي بالترتيب (اتخطى، التلات لينكات اللي في الهيدر، ضيف للسلة، الموديلات التلاتة، إيه السر؟) وكل واحد focus باين، ومع reduce مفيش غير animation واحدة والرسالة مفتوحة (الدايرة البطيئة)، ومع JavaScript مقفول كل حاجة شغالة (مفيش ولا سطر JS)، و Lighthouse › Accessibility من غير أخطاء.`,
+          ext: R`زوّد مفتاح «خط كبير» بـ [[html:has(#big:checked) { font-size: 125% }]] واتأكد الكروت والكارت اللي بيتقلب بيستحملوا (درس «تكبير الخط»)، وخلّي الكارت اللي بيتقلب يتقلب كمان بزرار حقيقي على الموبايل، و [[inert]] على الوش المستخبي لو حطيت فيه لينك.`,
+          sol: R`~~~css css/style.css
+/* 1. the models: a card rises when you point at it, or when its link has the focus */
+.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 3.5rem 1.5rem; padding-block-start: 2.5rem; }
+.card { position: relative; transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
+.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(12 59 45 / .28); }
+.badge { rotate: -6deg; }
+.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; rotate: -12deg; }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: box-shadow 200ms ease-out; }
   .card:hover, .card:focus-within { translate: none; scale: none; }
 }
 
-.specs { margin-block-start: 2.5rem; }
-.scene { inline-size: 20rem; max-inline-size: 100%; block-size: 11rem; perspective: 900px; }
+/* 2. the battery card: the scene gives the depth, .flip turns, the two faces hide their backs */
+.scene { inline-size: 26rem; max-inline-size: 100%; block-size: 16rem; perspective: 900px; }
 .flip { position: relative; block-size: 100%; transform-style: preserve-3d; transition: rotate 700ms cubic-bezier(.4, 0, .2, 1); }
 .scene:hover .flip, .scene:focus-within .flip { rotate: y 180deg; }
-.face { position: absolute; inset: 0; display: grid; place-content: center; gap: .25rem; padding: 1rem; border-radius: 18px;
-        text-align: center; color: white; backface-visibility: hidden; box-shadow: 0 12px 26px rgb(0 0 0 / .15); }
-.face p { margin: 0; }
-.front { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.front .big { font-size: 2rem; font-weight: 800; line-height: 1.2; }
-.front a { color: white; }
-.back { background: linear-gradient(135deg, #c2410c, #fb923c); rotate: y 180deg; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; }
+.back { rotate: y 180deg; }
+.scene:focus-within .back { outline: 3px solid; outline-offset: -10px; }   /* the focused link has turned away: the ring moves to the side you see */
 
 @media (prefers-reduced-motion: reduce) {
   .flip { transition: none; }
@@ -755,16 +1136,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .scene:hover .back, .scene:focus-within .back { opacity: 1; }
 }
 
-.buy { margin-block-start: 2.5rem; }
-.order { padding: .8rem 1.6rem; border: 0; border-radius: 14px; background: var(--accent); color: white; font: inherit; font-weight: 700; cursor: pointer;
-         transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* 3. the order: a button that springs, a loader that counts, a message that comes in from below */
+.order { transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .order:hover, .order:focus-visible { scale: 1.06; }
-.loading { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; color: var(--muted); }
 .dots::after { content: "..."; display: inline-block; inline-size: 0; overflow: hidden; vertical-align: bottom; animation: type 1.2s steps(3, jump-none) infinite; }
 @keyframes type { to { inline-size: 1.2ch; } }
-.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #fed7aa; border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
+.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #ffffff4d; border-top-color: var(--pink); border-radius: 50%; animation: spin 800ms linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
-.toast { margin: auto auto 1.5rem; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: var(--brand); color: white; box-shadow: 0 16px 36px rgb(0 0 0 / .25);
+.toast { margin: auto auto 1.5rem; box-shadow: 0 16px 36px rgb(0 0 0 / .3);
          opacity: 0; translate: 0 1rem; transition: opacity 300ms ease-out, translate 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete; }
 .toast:popover-open { opacity: 1; translate: 0 0; }
 @starting-style { .toast:popover-open { opacity: 0; translate: 0 1rem; } }
@@ -776,13 +1155,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .toast { translate: none; transition: opacity 300ms, display 300ms allow-discrete, overlay 300ms allow-discrete; }
 }
 
-.brand { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-block: .5rem 1.5rem; }
-.brand .name { margin: 0; font-size: 2rem; font-weight: 800; color: var(--brand); }
-.logo-wrap { position: relative; inline-size: 240px; block-size: 80px; }
-.logo { display: block; }
-.wave { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.note { position: absolute; top: 0; left: 0; color: var(--accent); font-style: normal; font-size: 1.5rem; line-height: 1;
-        offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"); offset-rotate: 0deg; offset-distance: 100%; }
+/* 4. the logo: the wave is drawn while the note rides on its tip. The plain values are the finished drawing */
+.wave { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.note { offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"); offset-rotate: 0deg; offset-distance: 100%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .wave { animation: draw 1.8s ease-in-out both; }
@@ -791,278 +1166,392 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
 @keyframes draw { from { stroke-dashoffset: 1; } }
 @keyframes ride { from { offset-distance: 0%; } }
 
-.skip { position: absolute; inset-inline-start: 1rem; top: -3rem; padding: .5rem 1rem; border-radius: 8px; background: var(--ink); color: white; }
+/* 5. the first screen: two columns, a skip link, and words that arrive one after the other */
+.skip { position: absolute; inset-inline-start: 1rem; top: -4rem; z-index: 1; border-radius: 8px; }
 .skip:focus { top: 1rem; }
-.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 2rem; align-items: center; margin-block-end: 2.5rem; }
-.hero h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2.6rem); }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 2rem; align-items: center; }
+.hero h1 { font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem); }
 .hero .lead { max-inline-size: 38ch; }
-.hero .specs { margin: 0; justify-self: center; }
-.site-footer { margin-block-start: 3rem; padding-block: 1.5rem; border-block-start: 1px solid #e7e5e4; color: var(--muted); font-size: .9rem; text-align: center; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1, .hero .lead, .hero .buy { animation: rise 600ms ease-out both; }
+  .hero h1 { animation: lift 600ms ease-out both; }                 /* moves only: big words are never invisible */
+  .hero .lead, .hero .buy { animation: rise 600ms ease-out both; }
   .hero .lead { animation-delay: 120ms; }
   .hero .buy { animation-delay: 240ms; }
 }
+@keyframes lift { from { translate: 0 1rem; } }
 @keyframes rise { from { opacity: 0; translate: 0 1rem; } }
-.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero .buy { margin-block-start: 1.25rem; }
 ~~~
 
-~~~view 900 1460 الشكل النهائي
+~~~view 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سماعات «نغم»: صوت نضيف 30 ساعة</title>
-<style>
-:root { --ink: #1c1917; --muted: #57534e; --brand: #0f766e; --accent: #c2410c; --bg: #fafaf9; --card: #fff7ed; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.wrap { max-inline-size: 60rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.3; }
-h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
-
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem; padding-block-start: .75rem; }
-.card { position: relative; padding: 1.25rem; border: 1px solid #fed7aa; border-radius: 16px; background: var(--card);
-        transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out; }
-.card:hover, .card:focus-within { translate: 0 -6px; scale: 1.02; box-shadow: 0 14px 28px rgb(0 0 0 / .12); }
-.card h3 { margin: .5rem 0 .25rem; font-size: 1.15rem; }
-.card h3 a { color: inherit; }
-.card p { margin: 0; color: var(--muted); }
-.price { font-weight: 700; color: var(--ink); }
-.badge { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: var(--brand); color: white; font-size: .85rem; font-weight: 700; rotate: -6deg; }
-.sale { position: absolute; top: 0; left: .75rem; translate: 0 -50%; padding: .3rem .6rem; border-radius: 999px; background: #be123c; color: white; font-size: .85rem; font-weight: 700; rotate: -12deg; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .card { transition: box-shadow 200ms ease-out; }
-  .card:hover, .card:focus-within { translate: none; scale: none; }
-}
-
-.specs { margin-block-start: 2.5rem; }
-.scene { inline-size: 20rem; max-inline-size: 100%; block-size: 11rem; perspective: 900px; }
-.flip { position: relative; block-size: 100%; transform-style: preserve-3d; transition: rotate 700ms cubic-bezier(.4, 0, .2, 1); }
-.scene:hover .flip, .scene:focus-within .flip { rotate: y 180deg; }
-.face { position: absolute; inset: 0; display: grid; place-content: center; gap: .25rem; padding: 1rem; border-radius: 18px;
-        text-align: center; color: white; backface-visibility: hidden; box-shadow: 0 12px 26px rgb(0 0 0 / .15); }
-.face p { margin: 0; }
-.front { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.front .big { font-size: 2rem; font-weight: 800; line-height: 1.2; }
-.front a { color: white; }
-.back { background: linear-gradient(135deg, #c2410c, #fb923c); rotate: y 180deg; }
-
-@media (prefers-reduced-motion: reduce) {
-  .flip { transition: none; }
-  .scene:hover .flip, .scene:focus-within .flip { rotate: none; }
-  .back { rotate: none; opacity: 0; transition: opacity 300ms; }
-  .scene:hover .back, .scene:focus-within .back { opacity: 1; }
-}
-
-.buy { margin-block-start: 2.5rem; }
-.order { padding: .8rem 1.6rem; border: 0; border-radius: 14px; background: var(--accent); color: white; font: inherit; font-weight: 700; cursor: pointer;
-         transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.order:hover, .order:focus-visible { scale: 1.06; }
-.loading { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; color: var(--muted); }
-.dots::after { content: "..."; display: inline-block; inline-size: 0; overflow: hidden; vertical-align: bottom; animation: type 1.2s steps(3, jump-none) infinite; }
-@keyframes type { to { inline-size: 1.2ch; } }
-.ring { inline-size: 1.1rem; block-size: 1.1rem; border: 3px solid #fed7aa; border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
-@keyframes spin { to { rotate: 1turn; } }
-.toast { margin: auto auto 1.5rem; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: var(--brand); color: white; box-shadow: 0 16px 36px rgb(0 0 0 / .25);
-         opacity: 0; translate: 0 1rem; transition: opacity 300ms ease-out, translate 300ms ease-out, display 300ms allow-discrete, overlay 300ms allow-discrete; }
-.toast:popover-open { opacity: 1; translate: 0 0; }
-@starting-style { .toast:popover-open { opacity: 0; translate: 0 1rem; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .order { transition: none; }
-  .dots::after { animation: none; inline-size: auto; }
-  .ring { animation-duration: 2.4s; }
-  .toast { translate: none; transition: opacity 300ms, display 300ms allow-discrete, overlay 300ms allow-discrete; }
-}
-
-.brand { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-block: .5rem 1.5rem; }
-.brand .name { margin: 0; font-size: 2rem; font-weight: 800; color: var(--brand); }
-.logo-wrap { position: relative; inline-size: 240px; block-size: 80px; }
-.logo { display: block; }
-.wave { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.note { position: absolute; top: 0; left: 0; color: var(--accent); font-style: normal; font-size: 1.5rem; line-height: 1;
-        offset-path: path("M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"); offset-rotate: 0deg; offset-distance: 100%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .wave { animation: draw 1.8s ease-in-out both; }
-  .note { animation: ride 1.8s ease-in-out both; }
-}
-@keyframes draw { from { stroke-dashoffset: 1; } }
-@keyframes ride { from { offset-distance: 0%; } }
-
-.skip { position: absolute; inset-inline-start: 1rem; top: -3rem; padding: .5rem 1rem; border-radius: 8px; background: var(--ink); color: white; }
-.skip:focus { top: 1rem; }
-.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 2rem; align-items: center; margin-block-end: 2.5rem; }
-.hero h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2.6rem); }
-.hero .lead { max-inline-size: 38ch; }
-.hero .specs { margin: 0; justify-self: center; }
-.site-footer { margin-block-start: 3rem; padding-block: 1.5rem; border-block-start: 1px solid #e7e5e4; color: var(--muted); font-size: .9rem; text-align: center; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero h1, .hero .lead, .hero .buy { animation: rise 600ms ease-out both; }
-  .hero .lead { animation-delay: 120ms; }
-  .hero .buy { animation-delay: 240ms; }
-}
-@keyframes rise { from { opacity: 0; translate: 0 1rem; } }
-.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero .buy { margin-block-start: 1.25rem; }
-</style>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#main">اتخطى للمحتوى</a>
-<div class="wrap">
-  <header class="brand">
-    <div class="logo-wrap">
-      <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
-        <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
-      </svg>
-      <i class="note" aria-hidden="true">♪</i>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="240" height="80" viewBox="0 0 240 80" aria-hidden="true">
+          <path class="wave" pathLength="1" d="M 10 40 Q 40 5 70 40 T 130 40 T 190 40 T 230 40"/>
+        </svg>
+        <i class="note" aria-hidden="true">♪</i>
+      </div>
+      <p class="name">نغم</p>
     </div>
-    <p class="name">نغم</p>
-  </header>
-</div>
-<main id="main" class="wrap">
-  <div class="hero">
-    <div>
-      <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
-      <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
-      <section class="buy" aria-labelledby="buy-title">
-        <h2 id="buy-title" class="sr-only">اطلبها</h2>
-        <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
-        <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
-        <div popover id="added" class="toast">اتضافت سماعة «نغم» للسلة ✓</div>
+    <nav aria-label="الموقع">
+      <a href="#models">الموديلات</a>
+      <a href="#battery">البطارية</a>
+      <a href="#day">يومك</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <div class="hero wrap">
+      <div>
+        <h1>صوت نضيف، و 30 ساعة من غير شحن</h1>
+        <p class="lead">«نغم» سماعة لاسلكي خفيفة، بعزل للضوضاء ومايك واضح للمكالمات. ضمان سنتين وشحن ببلاش.</p>
+        <section class="buy" aria-labelledby="buy-title">
+          <h2 id="buy-title" class="sr-only">اطلبها دلوقتي</h2>
+          <button class="order" type="button" popovertarget="added">ضيف «نغم» للسلة</button>
+          <p class="now"><span class="price">1,450 جنيه</span> بدل <s>1,812</s></p>
+          <div popover id="added" class="toast">
+            <img src="images/naghm.svg" alt="" width="340" height="340">
+            <p class="ok">اتضافت سماعة «نغم» للسلة ✓</p>
+            <p class="loading" role="status">بنجهّز طلبك<span class="dots" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span></p>
+          </div>
+        </section>
+      </div>
+      <img class="hero__art" src="images/hero.svg" alt="سماعتين «نغم» لونهم طماطمي طالعين من علبتهم" width="640" height="560">
+    </div>
+  </div>
+
+  <div class="models" id="models">
+    <div class="wrap">
+      <h2>تلات موديلات بنفس الصوت</h2>
+      <p class="lead">اختار اللي على مزاجك.</p>
+      <section class="products" aria-label="الموديلات">
+        <article class="card card--go" id="naghm-go">
+          <img src="images/go.svg" alt="" width="340" height="340">
+          <span class="badge">جديد</span>
+          <h3><a href="#naghm-go">نغم جو</a></h3>
+          <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
+        </article>
+        <article class="card card--naghm" id="naghm">
+          <img src="images/naghm.svg" alt="" width="340" height="340">
+          <span class="sale">خصم 20%</span>
+          <span class="badge">الأكثر مبيعًا</span>
+          <h3><a href="#naghm">نغم</a></h3>
+          <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
+        </article>
+        <article class="card card--pro" id="naghm-pro">
+          <img src="images/pro.svg" alt="" width="340" height="340">
+          <span class="badge">برو</span>
+          <h3><a href="#naghm-pro">نغم برو</a></h3>
+          <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
+        </article>
       </section>
     </div>
-    <section class="specs" aria-labelledby="specs-title">
-      <h2 id="specs-title">اقلب الكارت</h2>
+  </div>
+
+  <div class="power" id="battery">
+    <section class="specs wrap" aria-labelledby="specs-title">
+      <div>
+        <h2 id="specs-title">اقلب الكارت</h2>
+        <p>أسبوعين مشاوير، ساعتين كل يوم، والشاحن في الدرج.</p>
+        <dl>
+          <div><dt>شحن 10 دقايق</dt><dd>4 ساعات</dd></div>
+          <div><dt>وزن السماعة</dt><dd>4.8 جرام</dd></div>
+          <div><dt>مية وعرق</dt><dd>IPX4</dd></div>
+        </dl>
+      </div>
       <div class="scene">
         <div class="flip">
           <div class="face front"><p class="big">30 ساعة</p><p>بطارية «نغم» من شحنة واحدة</p><a href="#battery">إيه السر؟</a></div>
-          <div class="face back"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
+          <div class="face back"><img src="images/cells.svg" alt="" width="260" height="120"><p>خلايا أكبر بـ 40%، وشريحة بتقفل البلوتوث لوحدها لما تقلع السماعة.</p></div>
         </div>
       </div>
     </section>
   </div>
-  <h2>الموديلات</h2>
-  <section class="products" aria-label="الموديلات">
-    <article class="card">
-      <span class="badge">جديد</span>
-      <h3><a href="#naghm-go">نغم جو</a></h3>
-      <p>بطارية 20 ساعة · <span class="price">950 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="sale">خصم 20%</span>
-      <span class="badge">الأكثر مبيعًا</span>
-      <h3><a href="#naghm">نغم</a></h3>
-      <p>بطارية 30 ساعة · <span class="price">1,450 جنيه</span></p>
-    </article>
-    <article class="card">
-      <span class="badge">برو</span>
-      <h3><a href="#naghm-pro">نغم برو</a></h3>
-      <p>عزل ضوضاء · <span class="price">2,200 جنيه</span></p>
-    </article>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <h2 id="day-title">معاك من الصبح</h2>
+      <ol>
+        <li><img src="images/day-bus.svg" alt="" width="360" height="240"><div><h3>8:00 الأتوبيس</h3><p>عزل الضوضاء بيشيل صوت الموتور، ولمسة طويلة ترجّع صوت الشارع وقت ما تنزل.</p></div></li>
+        <li><img src="images/day-work.svg" alt="" width="360" height="240"><div><h3>11:30 مكالمة الشغل</h3><p>تلات مايكات في كل سماعة، فصوتك واصل حتى لو جنبك مكنة قهوة.</p></div></li>
+        <li><img src="images/day-run.svg" alt="" width="360" height="240"><div><h3>7:00 جري تحت المطر</h3><p>بتستحمل المية والعرق، ومبتقعش من الودن. وتلات مقاسات للجلدة في العلبة.</p></div></li>
+      </ol>
+    </div>
   </section>
 </main>
-<footer class="site-footer"><p>«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
+
+<footer class="site-footer"><p class="wrap">«نغم» متجر متخيّل للتمرين · الأسعار بالجنيه وشاملة الضريبة</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** فوق لوجو الموجة بيترسم والنوتة ماشية عليه وجنبه «نغم». تحته على اليمين عنوان كبير تقيل «صوت نضيف، و 30 ساعة من غير شحن» وسطر رمادي وزرار الطلب البرتقالي والـ loader، بيظهروا واحد ورا التاني من تحت. وعلى الشمال كارت البطارية الأخضر. تحت «الموديلات» والتلات كروت، وفي الآخر سطر الفوتر. على الموبايل كل ده عمود واحد.
-
-**ترتيب البناء:** (1) انقل الـ HTML للترتيب الجديد من غير ما تغيّر الـ CSS، وشوف الصفحة شغالة. (2) زوّد [[.skip]] و [[.hero]] و [[.site-footer]] و [[.sr-only]]. (3) زوّد حركة الدخول جوه [[no-preference]]. (4) شغّل الـ checklist.
+**هتشوف إيه:** فوق لوجو الموجة بيترسم والنوتة ماشية عليه. تحته على اليمين عنوان كبير تقيل «صوت نضيف، و 30 ساعة من غير شحن» وسطر وزرار الطلب، بيوصلوا واحد ورا التاني من تحت. وعلى الشمال السماعتين طالعين من العلبة. وبعدها الموديلات، وكارت البطارية، ويومك مع السماعة. على الموبايل كل ده عمود واحد.
 
 **ليه كده:**
 
-- **ترتيب الكود = ترتيب المعنى:** العنوان والطلب قبل الكارت في الـ HTML، فالـ Tab وقارئ الشاشة بيبدأوا بالمهم. الـ grid بيحطهم جنب بعض من غير [[order]].
-- **[[.skip]]:** مستخبي فوق الشاشة ([[top: -3rem]])، وأول Tab بيظهّره، والدوسة بتنقلك لـ [[#main]] من غير ما تعدّي على الهيدر.
-- **[[.sr-only]]:** عنوان «اطلبها» موجود لقارئ الشاشة (القسم ليه اسم) ومش باين، لأن الزرار جنب العنوان الكبير كفاية للي بيشوف.
+- **ترتيب الكود = ترتيب المعنى:** العنوان والطلب قبل الصورة في الـ HTML، فالـ Tab وقارئ الشاشة بيبدأوا بالمهم. الـ grid بيحطهم جنب بعض من غير [[order]].
+- **[[.skip]]:** مستخبي فوق الشاشة ([[top: -4rem]])، وأول Tab بيظهّره، والدوسة بتنقلك لـ [[#main]] من غير ما تعدّي على الهيدر.
+- **[[.sr-only]]:** عنوان «اطلبها دلوقتي» موجود لقارئ الشاشة (القسم ليه اسم) ومش باين، لأن الزرار جنب العنوان الكبير كفاية للي بيشوف.
+- **العنوان بيتحرك بس، مبيبدأش شفاف:** [[lift]] فيها [[translate]] من غير [[opacity]]. أكبر كلام في الشاشة ميستناش حركة عشان يتقري (نفس فكرة «حبّاية» في الوحدة اللي فاتت).
 - **reduce:** كل حركة في الصفحة ليها نسخة: الكروت ظل بس، والقلب fade، والزرار من غير نطّة، والنقط ثابتة، والدايرة أبطأ، واللوجو مرسوم، والـ hero ظاهر على طول.
 
 ## الـ checklist (شغّلها على صفحتك)
 
-| الفحص | إزاي | اللي طلع على الحل (Chrome 157) |
+| الفحص | إزاي | اللي طلع على الحل (Chrome 159) |
 |---|---|---|
-| مفيش scroll أفقي على الموبايل | Device toolbar على 360، و [[scrollWidth]] و [[clientWidth]] في Console | 345 و 345 (و 800 و 800 على الكمبيوتر) |
-| ترتيب الـ Tab | دوس Tab من أول الصفحة واكتب الترتيب | اتخطى للمحتوى ← ضيف «نغم» للسلة ← إيه السر؟ ← نغم جو ← نغم ← نغم برو |
-| focus باين | كل Tab لازم تشوف إطار | [[outline: 3px solid]] على اللينكات والأزرار |
-| reduce | Rendering › prefers-reduced-motion: reduce، و [[document.getAnimations().length]] | 7 ← 1 (الدايرة البطيئة) |
-| تكبير الخط والـ zoom | Ctrl و + لحد 200% | الـ grid بقى عمود، مفيش قص |
+| مفيش scroll أفقي على الموبايل | Device toolbar على 360، و [[scrollWidth]] و [[clientWidth]] في Console | 360 و 360 (و 320 و 320، و 1200 و 1200 على الكمبيوتر) |
+| ترتيب الـ Tab | دوس Tab من أول الصفحة واكتب الترتيب | اتخطى للمحتوى ← الموديلات ← البطارية ← يومك ← ضيف «نغم» للسلة ← نغم جو ← نغم ← نغم برو ← إيه السر؟ |
+| focus باين | كل Tab لازم تشوف إطار | [[outline: 3px solid]] على اللينكات والأزرار، وعلى ضهر الكارت لما يتقلب |
+| reduce | Rendering › prefers-reduced-motion: reduce، و [[document.getAnimations().length]] | والرسالة مقفولة 5 ← 0، ومفتوحة 7 ← 1 (الدايرة البطيئة) |
+| تكبير الخط والـ zoom | Ctrl و + لحد 200% | الـ grid بقى عمود، مفيش قص ولا scroll أفقي، حتى على شاشة 600 |
 | من غير JavaScript | Run command › Disable JavaScript | كله شغال: الصفحة مفيهاش JS، والـ popover HTML |
 | أسامي العناصر | Accessibility pane على كل زرار ولينك | كل واحد ليه name، والـ SVG [[aria-hidden]] |
-| Lighthouse و axe | Lighthouse › Accessibility، و axe DevTools | شغّلهم انت: مكانوش متاحين في الـ headless هنا |
+| Lighthouse و axe | Lighthouse › Accessibility، و axe DevTools | Accessibility 100 و Performance 100 (موبايل، Lighthouse 13.9.1)، و axe صفر |
 
-~~~text القياس من Chrome (frame عرضه 360 و 800، وبـ --force-prefers-reduced-motion)
-360:   scrollWidth 345   clientWidth 345      h1 font-size 28.2px
-800:   scrollWidth 800   clientWidth 800      h1 font-size 39.2px
-عادي:  7 animations (draw و ride و rise × 3 و type و spin)
-reduce: 1 animation (spin 2.4s)   .back rotate: none   .wave stroke-dashoffset: 0px   .note offset-distance: 100%
+~~~text القياس من Chrome 159
+320:   scrollWidth 320   clientWidth 320      h1 font-size 36px
+800:   scrollWidth 800   clientWidth 800      h1 font-size 48px
+1200:  scrollWidth 1200  clientWidth 1200     h1 font-size 62.4px
+عادي:   مقفولة 5 (draw و ride و lift و rise × 2)، والرسالة مفتوحة 7 (وكمان type و spin)
+reduce: مقفولة 0، ومفتوحة 1 (spin 2.4s)   .back rotate: none   .wave stroke-dashoffset: 0px   .note offset-distance: 100%
+Lighthouse (موبايل): LCP 0.9s (صورة السماعة)   CLS 0   TBT 0ms
 ~~~` },
-        { lvl: 'فكرة', dir: "shipment-track", t: R`صفحة «فين شحنتك؟» بخريطة وعربية ماشية على الطريق`, what: R`فولدر جديد: صفحة تتبّع شحنة لنفس المتجر. فيها [[<h1>]] «فين شحنتك؟» و [[<p class="status" role="status">]] حالة الطلب، وخريطة SVG (320 × 200) فيها طريق متقطّع بـ [[marker-start]] و [[marker-mid]] (نقطة لكل محطة) و [[marker-end]] (مربع البيت)، وفوقه نفس الطريق تخين لحد المكان الحالي بـ [[stroke-dasharray]]، وأسامي المحطات بـ [[text-anchor: middle]]، وعربية 🚚 ماشية على نفس الطريق بـ [[offset-path]] لحد [[offset-distance]] محسوب من متغيّر [[--p]] (0.62 يعني 62%)، و [[<ol>]] بالمحطات والحالية عليها [[aria-current="step"]]. الحركة بس لو [[no-preference]]. من دروس «offset-path» و «stroke-dasharray و fill-rule» و «cx و cy و marker».`, done: R`لو غيّرت [[--p]] لـ [[.3]] أو [[1]] الخط التخين والعربية بيقفوا في نفس المكان. في Computed: [[.truck]] ‏[[offset-distance: 62%]] و [[offset-anchor: 50% 100%]]، و [[.road]] ‏[[marker-mid: url("#stop")]]. على 360 مفيش scroll أفقي، ومع reduce مفيش حركة.`, ext: R`خلّي [[--p]] يتغيّر من الـ HTML بس (من السيرفر) وكل حاجة تمشي وراه، وزوّد [[@media (prefers-color-scheme: dark)]] للخريطة، وجرّب [[offset-path: url(#route)]] بدل ما تكرر الـ [[d]] (واكتب لاحظت إيه في مكان العربية).`, sol: R`~~~html index.html
+        { lvl: "فكرة",
+          dir: "shipment-track",
+          t: R`صفحة «فين شحنتك؟» بخريطة وعربية ماشية على الطريق`,
+          site: 1,
+          pic: "shipment-track",
+          what: R`صفحة بتقول «هو فين دلوقتي؟» على خريطة: شحنة، أو أتوبيس المدرسة، أو ماراثون، أو رحلتك انت. الفولدر فيه مثال كامل للتمرين: شاشة تتبّع طلب من «نغم»، فيها المدينة والمندوب واللي جوه الكرتونة. الطريق بس هو اللي ناقص. في [[css/style.css]]:
+• الطريق ([[.road]]) متقطّع، بـ [[marker-start]] و [[marker-mid]] (نقطة لكل محطة) و [[marker-end]] (مربع البيت).
+• فوقه نفس الطريق تخين ([[.done]]) لحد المكان الحالي بـ [[stroke-dasharray]]، وأسامي المحطات بـ [[text-anchor: middle]].
+• العربية ([[.truck]]) ماشية على نفس الطريق بـ [[offset-path]] لحد [[offset-distance]] محسوب من متغيّر [[--p]] (0.62 يعني 62%). [[--p]] مكتوب في الـ HTML على [[<main>]].
+• الحركة بس لو [[no-preference]].
+من دروس «offset-path» و «stroke-dasharray و fill-rule» و «cx و cy و marker».`,
+          tree: R`shipment-track/ | فولدر شاشة التتبّع
+  index.html | الشاشة، وجواها الـ SVG بتاع الطريق والعلامات. جاهزة | رقم المكان مكتوب هنا مش في الـ CSS: السيرفر بيكتب الـ HTML، والـ CSS بيترجم الرقم لصورة
+  css/ | ملفات الشكل، في ملفين
+    page.css | الشاشة كلها ومقاس الخريطة. جاهز ومتلمسهوش
+    style.css | الطريق والعربية. انت اللي بتعمله | لو وقع، الحالة والمحطات والمعاد كلهم مكتوبين في الصفحة. الخريطة زيادة
+  images/ | الرسومات، جاهزة
+    city.svg | المدينة من فوق: الشوارع والنيل والبيوت
+    truck.svg | العربية، وعجلها على آخر حافة الصورة
+    courier.svg | المندوب
+    naghm.svg | نغم
+    go.svg | نغم جو
+    logo.svg | اللوجو`,
+          ready: R`ده مثال «نغم»: المدينة جاهزة والطريق ناقص. ولو هتعمل فكرتك، غيّر نقط الطريق وأسامي المحطات والكلام. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فين شحنتك؟</title>
-<link rel="stylesheet" href="style.css">
+<title>فين شحنتك؟ طلب 40817 من «نغم»</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<header class="top">
+  <p class="brand"><img src="images/logo.svg" alt="" width="44" height="44">نغم</p>
+  <nav aria-label="الموقع"><a href="#order">طلبك</a><a href="#help">مساعدة</a></nav>
+</header>
+
+<!-- the number in style is how far the order is: 0 = still in the store, 1 = at the door. The server writes it here, and nothing else changes -->
 <main class="track" style="--p: .62">
-  <h1>فين شحنتك؟</h1>
-  <p class="status" role="status">طلب رقم 40817: <b>في الطريق</b>، وواصل النهارده قبل 6.</p>
-  <div class="map">
-    <svg width="320" height="200" viewBox="0 0 320 200" role="img" aria-label="خريطة الطريق: الشحنة عدّت المخزن والفرز، وبين الفرز والبيت">
-      <defs>
-        <marker id="stop" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="5" fill="#0f766e"/></marker>
-        <marker id="home" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><rect width="10" height="10" rx="2" fill="#c2410c"/></marker>
-      </defs>
-      <path class="road" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
-      <path class="done" pathLength="1" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
-      <text class="label" x="30" y="185">المخزن</text>
-      <text class="label" x="110" y="55">الفرز</text>
-      <text class="label" x="200" y="145">المندوب</text>
-      <text class="label" x="300" y="18">البيت</text>
-    </svg>
-    <span class="truck" aria-hidden="true">🚚</span>
+  <div class="city">
+    <div class="map">
+      <img class="ground" src="images/city.svg" alt="" width="520" height="400">
+      <svg width="320" height="200" viewBox="0 0 320 200" role="img" aria-label="خريطة الطريق: الشحنة عدّت المخزن والفرز، وبين الفرز والبيت">
+        <defs>
+          <marker id="stop" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#0c3b2d" stroke-width="2"/></marker>
+          <marker id="home" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><rect width="10" height="10" rx="2" fill="#b8301c"/></marker>
+        </defs>
+        <path class="road" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
+        <path class="done" pathLength="1" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
+        <text class="label" x="30" y="182">المخزن</text>
+        <text class="label" x="110" y="56">الفرز</text>
+        <text class="label" x="200" y="143">المندوب</text>
+        <text class="label" x="300" y="66">البيت</text>
+      </svg>
+      <span class="truck" aria-hidden="true"><img src="images/truck.svg" alt="" width="34" height="22"></span>
+    </div>
   </div>
-  <ol class="steps">
-    <li>خرجت من المخزن (الساعة 9)</li>
-    <li>عدّت الفرز (الساعة 11)</li>
-    <li aria-current="step">مع المندوب في الطريق</li>
-    <li>وصلت البيت</li>
-  </ol>
+
+  <div class="panel">
+    <h1>فين شحنتك؟</h1>
+    <p class="status" role="status">طلب رقم 40817: <b>في الطريق</b>، وواصل النهارده قبل 6.</p>
+
+    <ol class="steps">
+      <li><span>خرجت من المخزن</span> <span class="time">9:00</span></li>
+      <li><span>عدّت الفرز</span> <span class="time">11:20</span></li>
+      <li aria-current="step"><span>مع المندوب في الطريق</span> <span class="time">دلوقتي</span></li>
+      <li><span>وصلت البيت</span> <span class="time">قبل 6:00</span></li>
+    </ol>
+
+    <section class="courier" aria-labelledby="c-title">
+      <img src="images/courier.svg" alt="" width="120" height="120">
+      <div><h2 id="c-title">حسن معاه شحنتك</h2><p>عربية حمرا صغيرة، وبيرن قبل ما يوصل.</p></div>
+      <a class="call" href="tel:+200000000000">كلّمه</a>
+    </section>
+
+    <section class="order" id="order" aria-labelledby="o-title">
+      <h2 id="o-title">جوه الكرتونة</h2>
+      <ul>
+        <li><img src="images/naghm.svg" alt="" width="340" height="340"><span>نغم، طماطمي</span><b>1,450 جنيه</b></li>
+        <li><img src="images/go.svg" alt="" width="340" height="340"><span>نغم جو، رملي</span><b>950 جنيه</b></li>
+      </ul>
+      <p class="sum"><span>هتدفع وقت الاستلام</span><b>2,400 جنيه</b></p>
+    </section>
+
+    <p class="help" id="help">مش هتبقى في البيت؟ <a href="tel:+200000000000">غيّر المعاد</a> قبل 3:00.</p>
+  </div>
 </main>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-:root { --ink: #1c1917; --muted: #57534e; --road: #0f766e; --truck: #c2410c; }
+~~~css css/page.css
+/* ready: the city, the panel and their places. Nothing here moves. Don't edit it: the road and the truck are yours, in style.css */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #f0fdfa; color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.track { max-inline-size: 40rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
-.status { margin: 0 0 1rem; color: var(--muted); }
-.status b { color: var(--ink); }
-.map { position: relative; inline-size: 320px; margin-inline: auto; }
-.map svg { display: block; border-radius: 16px; background: white; box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
-.road { fill: none; stroke: var(--road); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 10;
-        marker-start: url(#stop); marker-mid: url(#stop); marker-end: url(#home); }
-.done { fill: none; stroke: var(--road); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--p) 1; }
-.label { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.truck { position: absolute; top: 0; left: 0; font-size: 1.4rem; line-height: 1;
-         offset-path: path("M 30 160 L 110 70 L 200 120 L 300 40"); offset-rotate: 0deg; offset-anchor: center bottom; offset-distance: calc(var(--p) * 100%); }
-.steps { display: grid; gap: .25rem; margin: 1.25rem 0 0; padding-inline-start: 1.25rem; }
-.steps [aria-current] { font-weight: 700; color: var(--truck); }
+:root { --ink: #0c3b2d; --pink: #ffc9d4; --brick: #b8301c; --cream: #fff8ef; --muted: #45605a; }
+body { display: flex; flex-direction: column; min-block-size: 100vh; margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img { display: block; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1.5rem; background: var(--pink); }
+.brand { display: flex; align-items: center; gap: .7rem; font-size: 1.6rem; font-weight: 800; }
+.top nav a { display: inline-block; padding: .5rem .8rem; color: inherit; font-weight: 600; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.track { flex: 1; display: grid; grid-template-columns: 25rem 1fr; }
+.panel { order: -1; }
+
+/* the map is always 320 x 200. offset-path counts in px, so the box is never resized: it is scaled whole, by --k */
+.city { --k: 2.35; display: grid; place-items: center; overflow: hidden; direction: ltr; background: #fff8ef; }
+.map { position: relative; inline-size: 320px; block-size: 200px; scale: var(--k); }
+.ground { position: absolute; left: -100px; top: -100px; max-inline-size: none; }
+.map svg { position: relative; display: block; overflow: visible; }
+.road, .done { fill: none; stroke: var(--ink); }
+.label { font-size: calc(15px / var(--k)); font-weight: 700; fill: var(--ink); stroke: #fff; stroke-width: .3em; stroke-linejoin: round; paint-order: stroke; }
+.truck { position: absolute; top: 0; left: 0; }
+
+.panel { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem; background: #fff; }
+h1 { font-size: 2.25rem; line-height: 1.3; }
+.status { margin-block-start: -.75rem; font-size: 1.1rem; }
+.status b { color: var(--brick); }
+.steps li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding-block: .45rem; padding-inline-start: 2rem; }
+.steps li::before { content: ""; position: absolute; inset-inline-start: .25rem; top: .85rem; z-index: 1; inline-size: .9rem; block-size: .9rem; border: 3px solid var(--ink); border-radius: 50%; background: var(--ink); }
+.steps li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: .58rem; top: 1.2rem; inline-size: .25rem; block-size: 100%; background: var(--ink); }
+.steps [aria-current]::before { border-color: var(--brick); background: #fff; }
+.steps [aria-current]::after { opacity: .2; }
+.steps li:last-child::before { background: #fff; }
+.steps [aria-current] { color: var(--brick); font-weight: 700; }
+.time { white-space: nowrap; }
+.courier { display: grid; grid-template-columns: 3.75rem 1fr auto; align-items: center; gap: .9rem; padding-block: 1rem; border-block: 2px solid var(--pink); }
+.courier img { inline-size: 3.75rem; block-size: auto; border-radius: 50%; }
+h2 { font-size: 1.15rem; line-height: 1.5; }
+.courier p { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.call { padding: .5rem 1.1rem; border-radius: 10px; background: var(--brick); color: #fff; font-weight: 700; text-decoration: none; }
+.call:hover { background: #962411; }
+.order li, .sum { display: flex; align-items: center; gap: .75rem; padding-block: .3rem; }
+.order li img { inline-size: 2.75rem; block-size: auto; }
+.order b { margin-inline-start: auto; }
+.sum { border-block-start: 2px dashed var(--pink); margin-block-start: .4rem; padding-block-start: .6rem; }
+.help a { color: var(--brick); font-weight: 700; }
+
+@media (max-width: 70rem) { .city { --k: 1.65; } .track { grid-template-columns: 23rem 1fr; } }
+@media (max-width: 60rem) {
+  .track { grid-template-columns: 1fr; }
+  .panel { order: 0; }
+  .city { --k: 2.1; block-size: 27rem; }
+}
+@media (max-width: 45rem) { .city { --k: 1.5; block-size: 21rem; } }
+@media (max-width: 32rem) { .city { --k: 1.05; block-size: 16rem; } .top { padding-inline: 1rem; } .panel { padding: 1.25rem 1rem; } }
+@media (max-width: 22rem) { .city { --k: .9; } }
+~~~
+
+~~~svg images/city.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" height="400"><rect x="0" y="0" width="520" height="400" fill="#fff8ef"/><g transform="rotate(-6 260 200)"><path d="M252 -56h40v24h-40zM460 -40h40v24h-40zM-50 -44h40v24h-40zM158 -28h40v24h-40zM366 -12h40v24h-40zM-60 -8h40v24h-40zM148 8h40v24h-40zM356 24h40v24h-40zM54 36h40v24h-40zM262 52h40v24h-40zM470 68h40v24h-40zM64 72h40v24h-40zM272 88h40v24h-40zM480 104h40v24h-40zM-50 100h40v24h-40zM158 116h40v24h-40zM366 132h40v24h-40zM-40 136h40v24h-40zM168 152h40v24h-40zM376 168h40v24h-40zM54 180h40v24h-40zM262 196h40v24h-40zM470 212h40v24h-40zM64 216h40v24h-40zM272 232h40v24h-40zM480 248h40v24h-40zM-50 244h40v24h-40zM158 260h40v24h-40zM366 276h40v24h-40z" fill="#ffe9cb" stroke="#ffe9cb" stroke-width="4" stroke-linejoin="round"/><path d="M304 -52h40v24h-40zM512 -36h40v24h-40zM2 -40h40v24h-40zM210 -24h40v24h-40zM418 -8h40v24h-40zM-8 -4h40v24h-40zM200 12h40v24h-40zM408 28h40v24h-40zM-102 24h40v24h-40zM106 40h40v24h-40zM314 56h40v24h-40zM522 72h40v24h-40zM-92 60h40v24h-40zM116 76h40v24h-40zM324 92h40v24h-40zM532 108h40v24h-40zM2 104h40v24h-40zM210 120h40v24h-40zM418 136h40v24h-40zM12 140h40v24h-40zM220 156h40v24h-40zM428 172h40v24h-40zM-102 168h40v24h-40zM106 184h40v24h-40zM314 200h40v24h-40zM522 216h40v24h-40zM-92 204h40v24h-40zM116 220h40v24h-40zM324 236h40v24h-40zM532 252h40v24h-40zM2 248h40v24h-40zM210 264h40v24h-40zM418 280h40v24h-40z" fill="#ffd9a8" stroke="#ffd9a8" stroke-width="4" stroke-linejoin="round"/><path d="M356 -48h40v24h-40zM54 -36h40v24h-40zM262 -20h40v24h-40zM470 -4h40v24h-40zM44 0h40v24h-40zM252 16h40v24h-40zM460 32h40v24h-40zM-50 28h40v24h-40zM158 44h40v24h-40zM366 60h40v24h-40zM-40 64h40v24h-40zM168 80h40v24h-40zM376 96h40v24h-40zM54 108h40v24h-40zM262 124h40v24h-40zM470 140h40v24h-40zM64 144h40v24h-40zM272 160h40v24h-40zM480 176h40v24h-40zM-50 172h40v24h-40zM158 188h40v24h-40zM366 204h40v24h-40zM-40 208h40v24h-40zM168 224h40v24h-40zM376 240h40v24h-40zM54 252h40v24h-40zM262 268h40v24h-40zM470 284h40v24h-40z" fill="#ffe3bd" stroke="#ffe3bd" stroke-width="4" stroke-linejoin="round"/><path d="M408 -44h40v24h-40zM-102 -48h40v24h-40zM106 -32h40v24h-40zM314 -16h40v24h-40zM522 0h40v24h-40zM-112 -12h40v24h-40zM96 4h40v24h-40zM304 20h40v24h-40zM512 36h40v24h-40zM2 32h40v24h-40zM210 48h40v24h-40zM418 64h40v24h-40zM12 68h40v24h-40zM220 84h40v24h-40zM428 100h40v24h-40zM-102 96h40v24h-40zM106 112h40v24h-40zM314 128h40v24h-40zM522 144h40v24h-40zM-92 132h40v24h-40zM116 148h40v24h-40zM324 164h40v24h-40zM532 180h40v24h-40zM2 176h40v24h-40zM210 192h40v24h-40zM418 208h40v24h-40zM12 212h40v24h-40zM220 228h40v24h-40zM428 244h40v24h-40zM-102 240h40v24h-40zM106 256h40v24h-40zM314 272h40v24h-40zM522 288h40v24h-40z" fill="#ffcfc4" stroke="#ffcfc4" stroke-width="4" stroke-linejoin="round"/></g><path d="M300 -10Q280 60 322 120T318 230Q300 300 350 410H440Q385 310 392 240T378 110Q340 50 372 -10z" fill="#a5d8dc"/><path d="M322 20q10 24 22 40M352 236q-4 24 -4 40M362 310q8 24 22 42" fill="none" stroke="#d4eef0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20Q90 0 130 40T110 110Q60 130 24 96T20 20z" fill="#a9d5c3"/><circle cx="48" cy="44" r="5" fill="#5aa583"/><circle cx="49.5" cy="42.5" r="2.6" fill="#7cc0a0"/><circle cx="76" cy="34" r="6" fill="#5aa583"/><circle cx="77.5" cy="32.5" r="3.12" fill="#7cc0a0"/><circle cx="98" cy="62" r="5" fill="#5aa583"/><circle cx="99.5" cy="60.5" r="2.6" fill="#7cc0a0"/><circle cx="56" cy="82" r="5.5" fill="#5aa583"/><circle cx="57.5" cy="80.5" r="2.8600000000000003" fill="#7cc0a0"/><circle cx="84" cy="96" r="5" fill="#5aa583"/><circle cx="85.5" cy="94.5" r="2.6" fill="#7cc0a0"/><path d="M210 290Q290 270 316 310T290 380Q230 396 206 360T210 290z" fill="#a9d5c3"/><circle cx="236" cy="316" r="6" fill="#5aa583"/><circle cx="237.5" cy="314.5" r="3.12" fill="#7cc0a0"/><circle cx="268" cy="304" r="5" fill="#5aa583"/><circle cx="269.5" cy="302.5" r="2.6" fill="#7cc0a0"/><circle cx="284" cy="342" r="5.5" fill="#5aa583"/><circle cx="285.5" cy="340.5" r="2.8600000000000003" fill="#7cc0a0"/><circle cx="244" cy="356" r="5" fill="#5aa583"/><circle cx="245.5" cy="354.5" r="2.6" fill="#7cc0a0"/><path d="M-10 340L130 260L210 170L300 220L400 140L530 60M210 170V-10M300 220V410M130 260L150 410" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M400 140L470 410M-10 180L130 260M300 220L530 290" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M317 194L367 154M331 209L381 169" fill="none" stroke="#d9c3a4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(150 262)"><path d="M0 34V10L26 -4L52 10V34z" fill="#0c3b2d"/><rect x="10" y="14" width="32" height="20" fill="#ffc9d4"/><path d="M10 20H42M10 26H42" fill="none" stroke="#e59aab" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(226 128)"><rect x="0" y="0" width="52" height="28" rx="3" fill="#f2513b"/><path d="M0 0h52l-5 -9H5z" fill="#c4321f"/><rect x="6" y="8" width="10" height="20" rx="1.5" fill="#ffe3bd"/><rect x="21" y="8" width="10" height="20" rx="1.5" fill="#ffe3bd"/><rect x="36" y="8" width="10" height="20" rx="1.5" fill="#ffe3bd"/></g><g transform="translate(386 72)"><path d="M-4 18L18 -2L40 18z" fill="#c4321f"/><rect x="2" y="18" width="32" height="24" fill="#fff"/><rect x="14" y="26" width="9" height="16" fill="#0c3b2d"/><rect x="25" y="22" width="6" height="7" fill="#a5d8dc"/></g><circle cx="440" cy="112" r="5" fill="#5aa583"/><circle cx="441.5" cy="110.5" r="2.6" fill="#7cc0a0"/><circle cx="452" cy="96" r="6" fill="#5aa583"/><circle cx="453.5" cy="94.5" r="3.12" fill="#7cc0a0"/><circle cx="118" cy="206" r="5" fill="#5aa583"/><circle cx="119.5" cy="204.5" r="2.6" fill="#7cc0a0"/><circle cx="166" cy="60" r="5" fill="#5aa583"/><circle cx="167.5" cy="58.5" r="2.6" fill="#7cc0a0"/></svg>
+~~~
+
+~~~svg images/truck.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 44" width="68" height="44"><rect x="0" y="4" width="42" height="30" rx="4" fill="#f2513b"/><rect x="0" y="26" width="42" height="8" fill="#c4321f"/><path d="M8 16q4 -9 8 0t8 0t8 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 12H54Q58 12 60 16L66 25V34H42z" fill="#0c3b2d"/><path d="M46 16H53Q55 16 56 18L60 25H46z" fill="#a5d8dc"/><circle cx="15" cy="36" r="8" fill="#12201b"/><circle cx="52" cy="36" r="8" fill="#12201b"/><circle cx="15" cy="36" r="3" fill="#fff"/><circle cx="52" cy="36" r="3" fill="#fff"/></svg>
+~~~
+
+~~~svg images/courier.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><rect x="0" y="0" width="120" height="120" fill="#ffd6a0"/><path d="M18 120Q22 84 60 82Q98 84 102 120z" fill="#f2513b"/><path d="M48 74H72V88Q60 98 48 88z" fill="#a86a44"/><path d="M36 52Q36 86 60 88Q84 86 84 52Q84 30 60 30Q36 30 36 52z" fill="#b97a52"/><path d="M32 46Q32 18 60 18Q88 18 88 46Q60 38 32 46z" fill="#0c3b2d"/><path d="M58 40Q92 36 98 50Q78 46 58 48z" fill="#072a20"/><circle cx="50" cy="56" r="2.6" fill="#2a1712"/><circle cx="70" cy="56" r="2.6" fill="#2a1712"/><path d="M50 71q10 8 20 0" fill="none" stroke="#7a2b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 66q12 -7 24 0q-12 3 -24 0z" fill="#2a1712"/></svg>
+~~~
+
+~~~svg images/naghm.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" width="340" height="340"><ellipse cx="170" cy="318" rx="128" ry="12" fill="#0c3b2d" fill-opacity=".16"/><g transform="translate(170 190) scale(.98)"><path d="M-150 -30V-90Q-150 -176 -64 -176H64Q150 -176 150 -90V-30z" fill="#c4321f"/><path d="M-132 -30V-88Q-132 -158 -62 -158H62Q132 -158 132 -88V-30z" fill="#5e130a"/><g transform="translate(-62 -66) scale(-1 1)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#c4321f"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#f2513b"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#f2513b"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#c4321f"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#5e130a"/><circle cx="-6" cy="64" r="5" fill="#ff8a73"/></g><g transform="translate(62 -66)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#c4321f"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#f2513b"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#f2513b"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#c4321f"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#5e130a"/><circle cx="-6" cy="64" r="5" fill="#ff8a73"/></g><path d="M-156 -34H156V30Q156 126 60 126H-60Q-156 126 -156 30z" fill="#f2513b"/><path d="M100 -34H156V30Q156 126 60 126H20Q112 110 100 -34z" fill="#c4321f"/><path d="M-156 -34H156" fill="none" stroke="#ff8a73" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="24" r="8" fill="#fff"/><path d="M-128 20Q-124 84 -72 102" fill="none" stroke="#ff8a73" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 62Q-24 44 -12 62T12 62T36 62" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+~~~
+
+~~~svg images/go.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" width="340" height="340"><ellipse cx="170" cy="318" rx="128" ry="12" fill="#0c3b2d" fill-opacity=".16"/><g transform="translate(170 190) scale(.98)"><path d="M-150 -30V-90Q-150 -176 -64 -176H64Q150 -176 150 -90V-30z" fill="#eeb26a"/><path d="M-132 -30V-88Q-132 -158 -62 -158H62Q132 -158 132 -88V-30z" fill="#8a4f17"/><g transform="translate(-62 -66) scale(-1 1)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#eeb26a"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#ffd6a0"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#ffd6a0"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#eeb26a"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#fff0d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#8a4f17"/><circle cx="-6" cy="64" r="5" fill="#fff0d6"/></g><g transform="translate(62 -66)"><path d="M-20 10H20V112Q20 130 0 130Q-20 130 -20 112z" fill="#eeb26a"/><path d="M-20 10H8V122Q4 130 0 130Q-20 130 -20 112z" fill="#ffd6a0"/><rect x="-20" y="104" width="40" height="9" fill="#e8e2dc"/><ellipse cx="40" cy="-4" rx="20" ry="25" fill="#fff"/><ellipse cx="47" cy="-4" rx="11" ry="18" fill="#e6dcd8"/><circle cx="0" cy="0" r="42" fill="#ffd6a0"/><path d="M0 -42A42 42 0 0 1 0 42Q24 0 0 -42z" fill="#eeb26a"/><path d="M-24 -18Q-16 -30 -4 -31" fill="none" stroke="#fff0d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="-2" width="8" height="24" rx="4" fill="#8a4f17"/><circle cx="-6" cy="64" r="5" fill="#fff0d6"/></g><path d="M-156 -34H156V30Q156 126 60 126H-60Q-156 126 -156 30z" fill="#ffd6a0"/><path d="M100 -34H156V30Q156 126 60 126H20Q112 110 100 -34z" fill="#eeb26a"/><path d="M-156 -34H156" fill="none" stroke="#fff0d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="24" r="8" fill="#fff"/><path d="M-128 20Q-124 84 -72 102" fill="none" stroke="#fff0d6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 62Q-24 44 -12 62T12 62T36 62" fill="none" stroke="#fff0d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><rect x="0" y="0" width="48" height="48" rx="14" fill="#f2513b"/><path d="M7 26Q14 8 20 25T32 25T41 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+~~~`,
+          start: R`**١. الفكرة الأول.** إيه اللي بيتحرك؟ وإيه المحطات (تلاتة لخمسة)؟ وهيتغيّر كل قد إيه؟ لو معندكش فكرة، اشتغل على مثال «نغم» زي ما هو.
+
+**٢. نزّل الملفات الجاهزة وفكّها، واعمل ملفك.** افتح «ملفات جاهزة» اللي فوق ونزّل [[shipment-track.zip]]، ومن الترمنال:
+
+~~~powershell
+cd shipment-track
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd shipment-track
+touch css/style.css
+code .
+~~~
+
+**٣. افتح [[index.html]].** الطريق خط رفيع، والعربية قاعدة في الركن اللي فوق على الشمال. مكان الخريطة مقاسه 320 في 200، وكل نقطة في [[d]] رقمها بيتحسب منه.
+
+**٤. عايز طريق تاني؟** غيّر الـ [[d]] في المسارين اللي في الـ HTML، وبعدها انسخه في [[offset-path]]. التلات نسخ لازم يبقوا زي بعض بالحرف.
+
+**٥. الشكل الواقف قبل الحركة.** خلّي [[--p]] مرة [[0]]، ومرة [[.3]]، ومرة [[1]]، والعربية لازم تقف على آخر الخط التخين في التلاتة. ساعتها بس زوّد الـ [[@keyframes]].`,
+          done: R`لو غيّرت [[--p]] لـ [[.3]] أو [[1]] الخط التخين والعربية بيقفوا في نفس المكان. في Computed: [[.truck]] ‏[[offset-distance: 62%]] و [[offset-anchor: 50% 100%]]، و [[.road]] ‏[[marker-mid: url("#stop")]]. على 360 مفيش scroll أفقي، ومع reduce مفيش حركة.`,
+          ext: R`خلّي [[--p]] يتغيّر من الـ HTML بس (من السيرفر) وكل حاجة تمشي وراه، وزوّد [[@media (prefers-color-scheme: dark)]] للخريطة، وجرّب [[offset-path: url(#route)]] بدل ما تكرر الـ [[d]] (واكتب لاحظت إيه في مكان العربية).`,
+          sol: R`المثال: شاشة تتبّع لطلب من «نغم».
+
+~~~css css/style.css
+/* 1. the road: dots all the way, a stop at every corner, a red square at the door */
+.road { stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 10;
+        marker-start: url(#stop); marker-mid: url(#stop); marker-end: url(#home); }
+
+/* 2. what is behind the truck: the same road, thick. pathLength="1" makes --p a share of it */
+.done { stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--p) 1; }
+.label { text-anchor: middle; }
+
+/* 3. the truck reads the same --p, and its wheels (the middle of its bottom edge) are the point that rides */
+.truck { offset-path: path("M 30 160 L 110 70 L 200 120 L 300 40"); offset-rotate: 0deg; offset-anchor: center bottom; offset-distance: calc(var(--p) * 100%); }
+
+/* 4. motion: from the store to where it is now. The plain values above are the last frame */
 @media (prefers-reduced-motion: no-preference) {
   .done { animation: grow 1.6s ease-out both; }
   .truck { animation: drive 1.6s ease-out both; }
@@ -1071,85 +1560,104 @@ h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
 @keyframes drive { from { offset-distance: 0%; } }
 ~~~
 
-~~~view 480 500 الشكل النهائي
+~~~view 900 1040 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فين شحنتك؟</title>
-<style>
-:root { --ink: #1c1917; --muted: #57534e; --road: #0f766e; --truck: #c2410c; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #f0fdfa; color: var(--ink); font: 1rem/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-.track { max-inline-size: 40rem; margin-inline: auto; padding: 1.5rem 1rem; }
-h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
-.status { margin: 0 0 1rem; color: var(--muted); }
-.status b { color: var(--ink); }
-.map { position: relative; inline-size: 320px; margin-inline: auto; }
-.map svg { display: block; border-radius: 16px; background: white; box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
-.road { fill: none; stroke: var(--road); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 10;
-        marker-start: url(#stop); marker-mid: url(#stop); marker-end: url(#home); }
-.done { fill: none; stroke: var(--road); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--p) 1; }
-.label { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.truck { position: absolute; top: 0; left: 0; font-size: 1.4rem; line-height: 1;
-         offset-path: path("M 30 160 L 110 70 L 200 120 L 300 40"); offset-rotate: 0deg; offset-anchor: center bottom; offset-distance: calc(var(--p) * 100%); }
-.steps { display: grid; gap: .25rem; margin: 1.25rem 0 0; padding-inline-start: 1.25rem; }
-.steps [aria-current] { font-weight: 700; color: var(--truck); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .done { animation: grow 1.6s ease-out both; }
-  .truck { animation: drive 1.6s ease-out both; }
-}
-@keyframes grow { from { stroke-dasharray: 0 1; } }
-@keyframes drive { from { offset-distance: 0%; } }
-</style>
+<title>فين شحنتك؟ طلب 40817 من «نغم»</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<header class="top">
+  <p class="brand"><img src="images/logo.svg" alt="" width="44" height="44">نغم</p>
+  <nav aria-label="الموقع"><a href="#order">طلبك</a><a href="#help">مساعدة</a></nav>
+</header>
+
+<!-- the number in style is how far the order is: 0 = still in the store, 1 = at the door. The server writes it here, and nothing else changes -->
 <main class="track" style="--p: .62">
-  <h1>فين شحنتك؟</h1>
-  <p class="status" role="status">طلب رقم 40817: <b>في الطريق</b>، وواصل النهارده قبل 6.</p>
-  <div class="map">
-    <svg width="320" height="200" viewBox="0 0 320 200" role="img" aria-label="خريطة الطريق: الشحنة عدّت المخزن والفرز، وبين الفرز والبيت">
-      <defs>
-        <marker id="stop" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="5" fill="#0f766e"/></marker>
-        <marker id="home" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><rect width="10" height="10" rx="2" fill="#c2410c"/></marker>
-      </defs>
-      <path class="road" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
-      <path class="done" pathLength="1" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
-      <text class="label" x="30" y="185">المخزن</text>
-      <text class="label" x="110" y="55">الفرز</text>
-      <text class="label" x="200" y="145">المندوب</text>
-      <text class="label" x="300" y="18">البيت</text>
-    </svg>
-    <span class="truck" aria-hidden="true">🚚</span>
+  <div class="city">
+    <div class="map">
+      <img class="ground" src="images/city.svg" alt="" width="520" height="400">
+      <svg width="320" height="200" viewBox="0 0 320 200" role="img" aria-label="خريطة الطريق: الشحنة عدّت المخزن والفرز، وبين الفرز والبيت">
+        <defs>
+          <marker id="stop" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="4" fill="#fff" stroke="#0c3b2d" stroke-width="2"/></marker>
+          <marker id="home" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><rect width="10" height="10" rx="2" fill="#b8301c"/></marker>
+        </defs>
+        <path class="road" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
+        <path class="done" pathLength="1" d="M 30 160 L 110 70 L 200 120 L 300 40"/>
+        <text class="label" x="30" y="182">المخزن</text>
+        <text class="label" x="110" y="56">الفرز</text>
+        <text class="label" x="200" y="143">المندوب</text>
+        <text class="label" x="300" y="66">البيت</text>
+      </svg>
+      <span class="truck" aria-hidden="true"><img src="images/truck.svg" alt="" width="34" height="22"></span>
+    </div>
   </div>
-  <ol class="steps">
-    <li>خرجت من المخزن (الساعة 9)</li>
-    <li>عدّت الفرز (الساعة 11)</li>
-    <li aria-current="step">مع المندوب في الطريق</li>
-    <li>وصلت البيت</li>
-  </ol>
+
+  <div class="panel">
+    <h1>فين شحنتك؟</h1>
+    <p class="status" role="status">طلب رقم 40817: <b>في الطريق</b>، وواصل النهارده قبل 6.</p>
+
+    <ol class="steps">
+      <li><span>خرجت من المخزن</span> <span class="time">9:00</span></li>
+      <li><span>عدّت الفرز</span> <span class="time">11:20</span></li>
+      <li aria-current="step"><span>مع المندوب في الطريق</span> <span class="time">دلوقتي</span></li>
+      <li><span>وصلت البيت</span> <span class="time">قبل 6:00</span></li>
+    </ol>
+
+    <section class="courier" aria-labelledby="c-title">
+      <img src="images/courier.svg" alt="" width="120" height="120">
+      <div><h2 id="c-title">حسن معاه شحنتك</h2><p>عربية حمرا صغيرة، وبيرن قبل ما يوصل.</p></div>
+      <a class="call" href="tel:+200000000000">كلّمه</a>
+    </section>
+
+    <section class="order" id="order" aria-labelledby="o-title">
+      <h2 id="o-title">جوه الكرتونة</h2>
+      <ul>
+        <li><img src="images/naghm.svg" alt="" width="340" height="340"><span>نغم، طماطمي</span><b>1,450 جنيه</b></li>
+        <li><img src="images/go.svg" alt="" width="340" height="340"><span>نغم جو، رملي</span><b>950 جنيه</b></li>
+      </ul>
+      <p class="sum"><span>هتدفع وقت الاستلام</span><b>2,400 جنيه</b></p>
+    </section>
+
+    <p class="help" id="help">مش هتبقى في البيت؟ <a href="tel:+200000000000">غيّر المعاد</a> قبل 3:00.</p>
+  </div>
 </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** خلفية فيروزي فاتح، وعنوان «فين شحنتك؟» وسطر الحالة، وكارت أبيض فيه طريق متكسّر من «المخزن» تحت على الشمال لـ «البيت» فوق على اليمين: الجزء اللي اتمشى خط أخضر تخين، والباقي نقط، وعند كل محطة دايرة خضرا، وعند البيت مربع برتقالي. العربية واقفة عند «المندوب» بعد ما مشيت من المخزن. وتحت الخريطة لستة المحطات والحالية بالبرتقالي التقيل.
+**هتشوف إيه:** مدينة من فوق بشوارعها والنيل، وطريق متكسّر من «المخزن» تحت على الشمال لـ «البيت» على اليمين بعد الكوبري. الجزء اللي اتمشى خط أخضر تخين، والباقي نقط، وعند كل محطة دايرة، وعند البيت مربع أحمر. العربية بتمشي من المخزن وتقف قبل «المندوب» بشوية. وجنب الخريطة الحالة والمحطات والمندوب واللي جوه الكرتونة.
 
 **ليه التصميم ده:**
 
 - **رقم واحد بيحرّك كل حاجة:** [[--p]] بيروح لـ [[stroke-dasharray: var(--p) 1]] (مع [[pathLength="1"]]) ولـ [[offset-distance: calc(var(--p) * 100%)]]، فالخط والعربية مستحيل يختلفوا.
-- **[[offset-anchor: center bottom]]:** عجل العربية هو اللي على الطريق مش نصها.
-- **الخريطة عرضها ثابت 320:** الـ [[offset-path]] بالبكسل مبيتكبّرش مع الـ viewBox، فلو الـ SVG صغر على الموبايل العربية هتمشي جنب الطريق. 320 بيدخل في شاشة 360 بالـ padding. (الحل الأنضف في الـ ext: [[url(#route)]].)
+- **[[offset-anchor: center bottom]]:** عجل العربية هو اللي على الطريق مش نصها. وعشان كده الرسمة نفسها مقصوصة على العجل بالظبط: لو تحتيه فراغ، العربية هتطير فوق الطريق بقد الفراغ.
+- **الخريطة بتكبر بـ [[scale]] مش بـ [[width]]:** الـ [[offset-path]] بالبكسل، مبيتكبّرش مع الـ viewBox. لو كبّرت الـ SVG بالعرض، الطريق هيكبر والعربية هتفضل ماشية على الطريق القديم الصغير (جرّبناها على 752: آخر الخط بقى عند (458.7، 275.7) والعربية لسه عند (195.2، 117.3)). فالصندوق كله (الـ SVG والعربية) دايمًا 320 في 200، و [[page.css]] بيكبّره حتة واحدة بـ [[scale: var(--k)]]: ‏2.35 على الكمبيوتر و 1.05 على الموبايل. نفس الأرقام في كل المقاسات.
+- **[[offset-rotate: 0deg]]:** من غيرها العربية بتلف مع الطريق، وفي الطلعة الأولى بتميل 48 درجة وتبان بتتسلّق حيطة.
 - **المعلومة مش في الرسمة بس:** الـ SVG ليه [[aria-label]] بيقول الشحنة فين، والـ [[<ol>]] فيه [[aria-current="step"]]، والحالة في [[role="status"]]. اللي مبيشوفش الخريطة عنده نفس المعلومة.
 
-~~~text القياس من Chrome (frame عرضه 360)
-scrollWidth 360   clientWidth 360
-.truck  offset-distance: 62%   offset-anchor: 50% 100%   ← تحت العربية عند (195.2، 117.3) قبل محطة «المندوب» (200، 120) بشوية
+**جرّبنا أول جزء من «لو عايز تزوّد»:** [[offset-path: url(#route)]] مع [[id="route"]] على [[.road]]. العربية وقفت في نفس النقطة بالظبط، لأن الصندوق والـ viewBox نفس المقاس. مكسبها إن الـ [[d]] بقى مكتوب في مكان أقل.
+
+**لو شغّلت الـ CSS validator** هيقول إن [[offset-path]] وأخواتها «doesn't exist». الأداة لسه متعرفهمش، و Chrome بيعرفهم: القيم تحت من Computed.
+
+~~~text القياس من Chrome 159 (عجل العربية، وآخر الخط التخين، بإحداثيات الـ 320 × 200)
+عرض 1920   k = 2.35   العجل (195.2، 117.3)   آخر الخط (195.2، 117.3)
+عرض 1200   k = 2.35   العجل (195.2، 117.3)   آخر الخط (195.2، 117.3)
+عرض 768    k = 2.1    العجل (195.2، 117.3)   آخر الخط (195.2، 117.3)
+عرض 360    k = 1.05   العجل (195.2، 117.3)   آخر الخط (195.2، 117.3)   scrollWidth 360 = clientWidth 360
+عرض 320    k = 0.9    العجل (195.2، 117.3)   آخر الخط (195.2، 117.3)
+--p: 0     العجل (30، 160) عند المخزن     --p: .3   (100، 81.2)     --p: 1   (300، 40) عند البيت
+.truck  offset-distance: 62%   offset-anchor: 50% 100%
 .road   marker-mid: url("#stop")   marker-end: url("#home")   stroke-dasharray: 2px, 10px   طول الطريق 351.4
 .done   stroke-dasharray: 0.62px, 1px
-~~~` },
+عادي: حركتين (grow و drive)     reduce: 0، والعربية في نفس المكان
+axe: 0
+~~~` }
       ],
       items: [
         {
