@@ -1317,7 +1317,7 @@ code .
     <main class="doc">
       <h1 id="intro">اعرض كتبك على رف</h1>
       <p class="lead">«رف» مكتبة JavaScript صغيرة: بتديها قايمة كتب، وبترسمهم واقفين على رف خشب. ملف واحد، ومن غير أي مكتبة تانية معاه.</p>
-      <div class="shelf" role="img" aria-label="رف خشب عليه ست كتب واقفة جنب بعض"><span class="book" style="--h: 150px; --c: #1f3d36; --k: #fff">بيت على البحر</span><span class="book" style="--h: 128px; --c: #e2574c; --k: #fff">مدينة من ورق</span><span class="book" style="--h: 164px; --c: #f4c95d; --k: #222">ألف ليلة</span><span class="book" style="--h: 118px; --c: #3066be; --k: #fff">النقطة</span><span class="book" style="--h: 142px; --c: #eee4d0; --k: #222">صيف قديم</span><span class="book" style="--h: 156px; --c: #222; --k: #fff">الحي</span></div>
+      <div class="shelf" role="img" aria-label="رف خشب عليه ست كتب واقفة جنب بعض"><span class="book" style="--h: 150px; --c: #1f3d36; --k: #fff">بيت على البحر</span><span class="book" style="--h: 128px; --c: #c43f31; --k: #fff">مدينة من ورق</span><span class="book" style="--h: 164px; --c: #f4c95d; --k: #222">ألف ليلة</span><span class="book" style="--h: 118px; --c: #3066be; --k: #fff">النقطة</span><span class="book" style="--h: 142px; --c: #eee4d0; --k: #222">صيف قديم</span><span class="book" style="--h: 156px; --c: #222; --k: #fff">الحي</span></div>
 
       <h2 id="install">التثبيت</h2>
       <p>نزّل <code>raf.js</code> وحطه جنب صفحتك، واربطه قبل ما تقفل الـ <code>body</code>:</p>
@@ -1532,7 +1532,7 @@ code .
     <main class="doc">
       <h1 id="intro">اعرض كتبك على رف</h1>
       <p class="lead">«رف» مكتبة JavaScript صغيرة: بتديها قايمة كتب، وبترسمهم واقفين على رف خشب. ملف واحد، ومن غير أي مكتبة تانية معاه.</p>
-      <div class="shelf" role="img" aria-label="رف خشب عليه ست كتب واقفة جنب بعض"><span class="book" style="--h: 150px; --c: #1f3d36; --k: #fff">بيت على البحر</span><span class="book" style="--h: 128px; --c: #e2574c; --k: #fff">مدينة من ورق</span><span class="book" style="--h: 164px; --c: #f4c95d; --k: #222">ألف ليلة</span><span class="book" style="--h: 118px; --c: #3066be; --k: #fff">النقطة</span><span class="book" style="--h: 142px; --c: #eee4d0; --k: #222">صيف قديم</span><span class="book" style="--h: 156px; --c: #222; --k: #fff">الحي</span></div>
+      <div class="shelf" role="img" aria-label="رف خشب عليه ست كتب واقفة جنب بعض"><span class="book" style="--h: 150px; --c: #1f3d36; --k: #fff">بيت على البحر</span><span class="book" style="--h: 128px; --c: #c43f31; --k: #fff">مدينة من ورق</span><span class="book" style="--h: 164px; --c: #f4c95d; --k: #222">ألف ليلة</span><span class="book" style="--h: 118px; --c: #3066be; --k: #fff">النقطة</span><span class="book" style="--h: 142px; --c: #eee4d0; --k: #222">صيف قديم</span><span class="book" style="--h: 156px; --c: #222; --k: #fff">الحي</span></div>
 
       <h2 id="install">التثبيت</h2>
       <p>نزّل <code>raf.js</code> وحطه جنب صفحتك، واربطه قبل ما تقفل الـ <code>body</code>:</p>

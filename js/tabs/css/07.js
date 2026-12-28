@@ -1404,7 +1404,7 @@ GET /receipt.html?plan=gold&id=1042&months=3
    غيّر الأربع ألوان دول لألوان نشاطك */
 :root {
   --ask: #4a2545;    /* فقاعة السؤال والعناوين */
-  --act: #c03f1d;    /* الزراير واللينكات */
+  --act: #b83b1a;    /* الزراير واللينكات */
   --reply: #ffffff;  /* فقاعة الرد */
   --room: #fbe9dc;   /* الخلفية */
 }
@@ -1463,7 +1463,7 @@ body > footer { padding: 20px; background: var(--ask); color: #fff; text-align: 
   <rect width="420" height="380" rx="26" fill="#f6d3bb"/>
   <path d="M236 26h132a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22h-34l-22 28-4-28h-72a22 22 0 0 1-22-22V48a22 22 0 0 1 22-22z" fill="#4a2545"/><path d="M48 60h112a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22h-42l-4 26-22-26H48a22 22 0 0 1-22-22V82a22 22 0 0 1 22-22z" fill="#fff"/>
   <g font-family="Segoe UI, Tahoma, sans-serif" font-size="44" font-weight="700" text-anchor="middle"><text x="302" y="95" fill="#fff">أهلًا</text><text x="104" y="119" fill="#4a2545">Hallo</text></g>
-  <g transform="translate(310 250) scale(-1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#c03f1d"/><rect x="-16" y="16" width="32" height="44" fill="#c98b5f"/><circle r="50" fill="#c98b5f"/><path d="M-52 8q-10-66 48-66q58 0 54 48q-24-22-60-20q-14 16-16 50q-22 8-26-12z" fill="#2b1a28"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 16q16 0 24-4q-2 18-14 18q-8 0-10-14z" fill="#7a1f16"/></g>
+  <g transform="translate(310 250) scale(-1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#b83b1a"/><rect x="-16" y="16" width="32" height="44" fill="#c98b5f"/><circle r="50" fill="#c98b5f"/><path d="M-52 8q-10-66 48-66q58 0 54 48q-24-22-60-20q-14 16-16 50q-22 8-26-12z" fill="#2b1a28"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 16q16 0 24-4q-2 18-14 18q-8 0-10-14z" fill="#7a1f16"/></g>
   <g transform="translate(110 250) scale(1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#4a2545"/><rect x="-16" y="16" width="32" height="44" fill="#e8b48c"/><circle r="50" fill="#e8b48c"/><path d="M-50 6q-8-64 50-64t52 50q-32-8-52-30q-18 26-50 44z" fill="#8a3b1c"/><circle cx="-50" cy="6" r="15" fill="#8a3b1c"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 18q12 9 24 0" fill="none" stroke="#7a1f16" stroke-width="4" stroke-linecap="round"/></g>
 </svg>
 ~~~
@@ -1471,9 +1471,9 @@ body > footer { padding: 20px; background: var(--ask); color: #fff; text-align: 
 ~~~svg images/welcome.svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380">
   <rect width="420" height="380" rx="26" fill="#f6d3bb"/>
-  <path d="M236 26h132a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22h-34l-22 28-4-28h-72a22 22 0 0 1-22-22V48a22 22 0 0 1 22-22z" fill="#4a2545"/><path d="M48 60h112a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22h-42l-4 26-22-26H48a22 22 0 0 1-22-22V82a22 22 0 0 1 22-22z" fill="#c03f1d"/>
+  <path d="M236 26h132a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22h-34l-22 28-4-28h-72a22 22 0 0 1-22-22V48a22 22 0 0 1 22-22z" fill="#4a2545"/><path d="M48 60h112a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22h-42l-4 26-22-26H48a22 22 0 0 1-22-22V82a22 22 0 0 1 22-22z" fill="#b83b1a"/>
   <g font-family="Segoe UI, Tahoma, sans-serif" font-size="44" font-weight="700" text-anchor="middle"><text x="302" y="95" fill="#fff">أهلًا</text><path d="M82 104l16 17 32-36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
-  <g transform="translate(310 250) scale(-1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#c03f1d"/><rect x="-16" y="16" width="32" height="44" fill="#c98b5f"/><circle r="50" fill="#c98b5f"/><path d="M-52 8q-10-66 48-66q58 0 54 48q-24-22-60-20q-14 16-16 50q-22 8-26-12z" fill="#2b1a28"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 16q16 0 24-4q-2 18-14 18q-8 0-10-14z" fill="#7a1f16"/></g>
+  <g transform="translate(310 250) scale(-1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#b83b1a"/><rect x="-16" y="16" width="32" height="44" fill="#c98b5f"/><circle r="50" fill="#c98b5f"/><path d="M-52 8q-10-66 48-66q58 0 54 48q-24-22-60-20q-14 16-16 50q-22 8-26-12z" fill="#2b1a28"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 16q16 0 24-4q-2 18-14 18q-8 0-10-14z" fill="#7a1f16"/></g>
   <g transform="translate(110 250) scale(1 1)"><path d="M-74 130q4-84 74-84t74 84z" fill="#4a2545"/><rect x="-16" y="16" width="32" height="44" fill="#e8b48c"/><circle r="50" fill="#e8b48c"/><path d="M-50 6q-8-64 50-64t52 50q-32-8-52-30q-18 26-50 44z" fill="#8a3b1c"/><circle cx="-50" cy="6" r="15" fill="#8a3b1c"/><path d="M14-6h.1M36-6h.1" stroke="#2b1a28" stroke-width="8" stroke-linecap="round"/><path d="M12 18q12 9 24 0" fill="none" stroke="#7a1f16" stroke-width="4" stroke-linecap="round"/></g>
 </svg>
 ~~~`, sol: R`**نسخة نموذجية:** مركز «لسان» (مركز كورسات لغات متخيل).
