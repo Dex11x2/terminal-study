@@ -15620,6 +15620,63 @@ React will try to recreate this component tree from scratch using the error boun
 
 [[throw null]] ممكنة في JavaScript. لو البديل بيسأل [[if (this.state.error)]]، الـ [[null]] بتعدّي، ويرسم اللي وقع تاني، والصفحة بتبقى بيضا.
 
+### [[resetKeys]] من غير المكتبة
+
+[[componentDidUpdate]] بيشتغل بعد كل تغيير على الصفحة، ومعاه الـ props والـ state القديمة. دوس «كريم» وبص على السجل:
+
+~~~react 230 كريم فاتورته ناقصة App.jsx
+import { Component, useState } from 'react'
+
+class ErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error) {
+    console.log('للسجل: ' + error.message)
+  }
+
+  componentDidUpdate(before, stateBefore) {
+    if (stateBefore.hasError && before.resetKey !== this.props.resetKey) this.setState({ hasError: false })
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+
+const patients = [
+  { id: 1, name: 'سلمى', invoice: { total: 300 } },
+  { id: 2, name: 'كريم', invoice: null },
+  { id: 3, name: 'منى', invoice: { total: 450 } },
+]
+
+function Invoice({ invoice }) {
+  return <p>{invoice.total} جنيه</p>
+}
+
+export default function App() {
+  const [id, setId] = useState(1)
+  const patient = patients.find(p => p.id === id)
+
+  return (
+    <main>
+      {patients.map(p => <button key={p.id} onClick={() => setId(p.id)}>{p.name}</button>)}
+      <ErrorBoundary resetKey={patient.id} fallback={<p role="alert">مش متاحة</p>}>
+        <Invoice invoice={patient.invoice} />
+      </ErrorBoundary>
+    </main>
+  )
+}
+~~~
+
+سطر «للسجل» اتكتب مرة. بدّل [[stateBefore.hasError]] بـ [[this.state.hasError]]، ودوس «كريم»: اتكتب مرتين. كريم وخطأه وصلوا في نفس الرسمة، فالـ boundary مسح خطأ **لسه جاي**، والفاتورة رمت تاني. [[stateBefore]] بتسأل: كان واقع قبل كريم؟
+
+[[key]] من قسم ٤ أبسط، بس بيبني اللي جوه من جديد مع كل مريض. [[resetKey]] بيمسح الخطأ وبس.
+
 ### مين حط الجزء ده هنا؟
 
 [[componentStack]] بتقول الجزء اللي وقع جوه مين. و [[captureOwnerStack()]] من [[react]] بتقول مين كتبه في الـ JSX. الأخيرة في التطوير بس.
@@ -16717,8 +16774,8 @@ export class ErrorBoundary extends Component {
     return { hasError: true }
   }
 
-  componentDidUpdate(before) {
-    if (this.state.hasError && before.resetKey !== this.props.resetKey) this.setState({ hasError: false })
+  componentDidUpdate(before, stateBefore) {
+    if (stateBefore.hasError && before.resetKey !== this.props.resetKey) this.setState({ hasError: false })
   }
 
   render() {
