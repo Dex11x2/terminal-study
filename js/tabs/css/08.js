@@ -18,13 +18,239 @@ MORE("css", [
         R`توصف منتج لمحرك البحث بـ [[itemscope]] و [[itemtype]] و [[itemprop]]، وتعرف إمتى JSON-LD أحسن.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "nour-notes", t: R`دفتر نور: قايمة الملاحظات ونافذة «تمسح؟»`, what: R`أول صفحة في «دفتر نور» (تطبيق ملاحظات متخيل)، للي عايز يشوف ملاحظاته ويمسح منها. [[index.html]] فيها: اسم التطبيق في [[<header>]]، وعنوان «ملاحظاتي»، وقايمة [[<ul>]] فيها تلات ملاحظات (مشتريات الأسبوع، أفكار المشروع، كتب عايز أقراها) وجنب كل واحدة زرار «امسح». التلات أزرار بيفتحوا **نفس** نافذة التأكيد: [[<dialog>]] modal ليها عنوان مربوط بـ [[aria-labelledby]]، وجملة «مش هترجع»، وفورم [[method="dialog"]] فيه «إلغاء» الأول و «امسح». من درس «dialog و closedby».`, done: R`أي زرار «امسح» بيفتح النافذة في نص الشاشة والفوكس على «إلغاء». Tab مبيخرجش للقايمة اللي ورا. Esc أو أي زرار بيقفلها، والفوكس بيرجع لزرار «امسح» **بتاع نفس الملاحظة** اللي فتحت منها.`, sol: R`~~~live 244 index.html
+        { lvl: 'صغير', dir: "nour-notes", site: 1, pic: "nour-list", t: R`دفتر نور: قايمة الملاحظات ونافذة «تمسح؟»`, what: R`أول صفحة في «دفتر نور» (تطبيق ملاحظات متخيل)، للي عايز يشوف ملاحظاته ويمسح منها. الفولدر ده هتكمّل عليه في أول خمس مشاريع في الوحدة. المصمم بعت الشكل (حيطة عليها لمبة، والملاحظات ورق ملزوق)، وزميلك المبرمج بعت [[js/app.js]]، وعليك [[index.html]] كلها:
+• **في آخر الـ head تلات سطور بيوصّلوا الملفات الجاهزة**، اكتبهم زي ما هم: [[<link rel="icon" href="images/logo.svg">]] و [[<link rel="stylesheet" href="css/site.css">]] و [[<script src="js/app.js" defer></script>]].
+• **الـ body**: [[<header>]] فيه اسم التطبيق [[<h1>]]، و [[<main>]] فيه عنوان «ملاحظاتي» وقايمة [[<ul>]] فيها ست ملاحظات. كل ملاحظة [[<li>]] عليها [[data-color]] (واحد من yellow و blue و green و pink)، وجواها بالترتيب: اسمها [[<h3>]]، وزرار «امسح»، ونصها [[<p>]].
+• **نافذة التأكيد**: الست أزرار بيفتحوا **نفس** الـ [[<dialog id="del">]]. نافذة modal ليها عنوان مربوط بـ [[aria-labelledby]]، وجملة «مش هترجع»، وفورم [[method="dialog"]] فيه «إلغاء» الأول ([[value="cancel"]]) و «امسح» ([[value="delete"]]).
+الأسامي دي ([[del]] و [[delete]]) لازم تتكتب بالظبط: [[app.js]] بيدوّر عليها. من درس «dialog و closedby».`, tree: R`nour-notes/ | فولدر التطبيق كله
+  index.html | القايمة: دي أول شاشة بتتفتح | بيكبر معاك في الأول والتاني والرابع
+  note.html | ملاحظة واحدة بتتعدّل في مكانها، في المشروع التالت
+  settings.html | الإعدادات، في الخامس
+  email.html | رد فورم الإيميل، في الخامس | مكان السيرفر لحد ما تتعلم تعمله
+  css/ | ملفات الشكل
+    site.css | الورق والحيطة والنوافذ، من المصمم | بيعرف كل جزء من الـ tag والـ attribute بتوعه، زي [[data-color]] و [[inert]]
+  js/ | السكربتات
+    app.js | بينفّذ اللي الزائر اختاره: يمسح ويثبّت ويحفظ، من المبرمج | الفتح والقفل مش هنا، دول شغل الـ HTML بتاعك
+  images/ | الرسومات
+    lamp.svg | اللمبة ونورها | مكتوبة جوه site.css بس، فمش هتلاقيها في أي HTML
+    logo.svg | أيقونة التاب`, done: R`أي زرار «امسح» بيفتح النافذة في نص الشاشة والفوكس على «إلغاء». Tab مبيخرجش للقايمة اللي ورا. Esc أو «إلغاء» بيقفلها، والفوكس بيرجع لزرار «امسح» **بتاع نفس الملاحظة** اللي فتحت منها. و «امسح» اللي في النافذة بيشيل الورقة دي بالذات، ولو حمّلت الصفحة تاني بترجع.`, ready: R`فك فولدر [[nour-notes]]، واعمل جواه [[index.html]]. الملفات اللي مكتوب جنبها «في المشروع كذا» لسه هتتعمل، متدوّرش عليها دلوقتي. و [[app.js]] مش مطلوب تفهمه: ده كورس الـ JavaScript. كفاية تقرا التعليقات اللي فيه عشان تعرف بيدوّر على أنهي أسامي.
+
+~~~css css/site.css
+/* تصميم دفتر نور: لمبة حمرا منوّرة على حيطة، والملاحظات ورق ملوّن */
+:root {
+  color-scheme: light dark;
+  --wall: light-dark(#cdd5de, #1f2530);
+  --ink: light-dark(#20242d, #eef0f4);
+  --soft: light-dark(#434b58, #b9c0cc);
+  --paper: light-dark(#ffffff, #2d3543);
+  --line: light-dark(#7c8794, #667286);
+  --red: #c23322;
+}
+:root[data-wall="yellow"] { --wall: light-dark(#efdc9f, #342c18) }
+:root[data-wall="green"] { --wall: light-dark(#bcd9c2, #1b2f24) }
+:root[data-wall="blue"] { --wall: light-dark(#b5d2ea, #182a3c) }
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--wall) url("../images/lamp.svg") left calc(50% - 60px) top / 700px no-repeat; color: var(--ink); font: 18px/1.65 "Segoe UI", Tahoma, sans-serif }
+h1, h2, h3, p, ul { margin: 0 }
+a { color: inherit; text-underline-offset: 4px }
+:focus-visible { outline: 3px solid light-dark(#0b57a4, #8cc4ff); outline-offset: 3px }
+[hidden]:not([hidden="until-found"]) { display: none !important }
+
+button { padding: 9px 20px; background: var(--paper); border: 2px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer }
+button:hover { border-color: var(--ink) }
+button[value="delete"], button[type="submit"]:not([value]) { background: var(--red); border-color: var(--red); color: #fff }
+button[value="delete"]:hover, button[type="submit"]:not([value]):hover { background: #9f2618 }
+input:not([type="checkbox"]) { width: 100%; padding: 10px 14px; background: var(--paper); border: 2px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit }
+input[type="checkbox"] { width: 20px; height: 20px; vertical-align: -3px; accent-color: var(--red) }
+
+/* فوق */
+header { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 12px 20px; min-height: 186px; padding: 26px max(18px, calc(50% - 540px)) 10px }
+header h1 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 900; line-height: 1.2; margin-inline-end: auto }
+header p { flex-basis: 100%; font-weight: 700 }
+header > a { font-weight: 700 }
+main { width: min(1080px, 100% - 36px); margin: 0 auto; padding: 20px 0 70px }
+h2 { font-size: 28px; font-weight: 900 }
+main > h2:not(:first-child) { margin-top: 46px }
+
+/* الورق: كل li ورقة، ولونها من data-color */
+main > ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 30px; margin-top: 26px; padding: 0; list-style: none }
+main li, article { --note: #f4f1ea; position: relative; background: var(--note); color: #20242d; box-shadow: 0 14px 18px -12px #0008 }
+[data-color="yellow"] { --note: #ffd84d }
+[data-color="green"] { --note: #a5dfb4 }
+[data-color="blue"] { --note: #a4d3f7 }
+[data-color="pink"] { --note: #ffb5b0 }
+main li { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 8px 10px; min-height: 210px; padding: 38px 22px 20px; rotate: -1.2deg }
+main li:nth-child(even) { rotate: 1.4deg }
+main li:nth-child(3n) { rotate: -.5deg }
+main li::before, article::before { content: ""; position: absolute; top: -13px; left: 50%; width: 96px; height: 28px; background: #fffc; box-shadow: 0 1px 2px #0003; translate: -50%; rotate: -2deg }
+h3 { font-size: 24px; font-weight: 900; line-height: 1.35 }
+main li p { grid-column: 1 / -1 }
+main li button { align-self: start; min-width: 44px; padding: 5px 12px; background: #fff9; border-color: #20242d66; color: #20242d }
+main li button:hover { border-color: #20242d }
+main li[data-pinned]::before, article[data-pinned]::before { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #ff8f7f 0 18%, var(--red) 20%); box-shadow: 0 5px 5px #0005 }
+
+/* اللي بيتفتح: قايمة ورسالة ونافذة */
+[popover], dialog { background: var(--paper); border: 0; border-radius: 14px; color: var(--ink); box-shadow: 0 18px 50px #0007 }
+[popover] { max-width: 300px; padding: 12px 16px }
+/* القايمة تحت الزرار اللي فتحها */
+@supports (position-area: bottom) {
+  [popover]:not([popover="manual"]) { inset: auto; margin: 6px 0; position-area: bottom span-right; position-try-fallbacks: flip-inline, flip-block }
+}
+#menu, #theme { min-width: 170px; padding: 8px }
+#menu button, #theme button { width: 100%; padding: 8px 14px; background: none; border: 0; border-radius: 8px; text-align: start }
+#menu button:hover, #theme button:hover { background: light-dark(#e8ecf1, #3c4657) }
+#theme [data-color] { border-inline-start: 26px solid var(--note); border-radius: 4px; margin-block: 3px }
+[popover="manual"] { inset: auto 0 26px; max-width: calc(100% - 24px); padding: 12px 20px; background: #1d6b3a; color: #fff; font-weight: 700 }
+[popover="manual"] button { margin-inline-start: 14px; padding: 2px 12px; background: none; border-color: #fff8; color: #fff }
+dialog { width: min(440px, 100% - 32px); padding: 28px }
+dialog::backdrop { background: #10141cb0 }
+dialog p { margin-block: 8px 22px }
+dialog form { display: flex; flex-wrap: wrap; gap: 12px }
+
+/* صفحة الملاحظة: ورقة كبيرة */
+main:has(section) { width: min(760px, 100% - 36px) }
+article { width: min(680px, 100%); margin: 24px auto 0; padding: 56px clamp(20px, 6vw, 56px) 30px; rotate: -.6deg }
+article h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 900; line-height: 1.3 }
+article [role="textbox"] { min-height: 230px; margin-block: 14px 22px; background: repeating-linear-gradient(#0000 0 37px, #20242d2e 37px 38px); font-size: 21px; line-height: 38px; white-space: pre-wrap }
+[contenteditable]:focus-visible { outline: 3px dashed #20242d; outline-offset: 6px }
+time { font-weight: 700 }
+#saved:not([popover]) { margin-top: 8px; color: #14522b; font-weight: 800 }
+
+/* لوحة الترحيب */
+aside { width: min(1080px, 100% - 36px); margin: 14px auto 6px; padding: 24px 28px; background: light-dark(#20242d, #3a4559); color: #fff; border-radius: 16px }
+aside p { margin-block: 4px 16px }
+aside button { background: #ffd84d; border-color: #ffd84d; color: #20242d }
+aside button:hover { border-color: #fff }
+aside + main > h2:first-child { margin-top: 10px }
+main > p { max-width: 460px; margin-top: 14px }
+main > p label { font-weight: 700 }
+kbd { padding: 2px 9px; background: var(--paper); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 7px; font: 700 15px Consolas, monospace; white-space: nowrap }
+#keys { margin-top: 10px }
+
+/* الإعدادات: كل قسم ورقة بيضا */
+section { margin-bottom: 20px; padding: 24px clamp(18px, 3vw, 32px); background: var(--paper); border-radius: 16px; box-shadow: 0 10px 18px -14px #0009 }
+section h2 { margin-bottom: 10px; font-size: 24px }
+section > p + p { margin-top: 4px }
+section form { max-width: 440px; margin-top: 16px }
+section form p { margin-bottom: 12px }
+section label { font-weight: 700 }
+section input:not([type="checkbox"]), section button { background: light-dark(#f3f5f8, #38424f) }
+section [contenteditable] { padding: 2px 10px; border-bottom: 3px solid var(--red); font-weight: 800 }
+section button[aria-label] { padding: 2px 13px; border-radius: 50% }
+section [popover] button { background: none }
+#sync-title ~ button { margin-top: 10px }
+#danger-title { color: light-dark(#a32616, #ff9d8e) }
+
+footer { margin-top: auto; padding: 18px max(18px, calc(50% - 540px)) 24px; color: var(--ink); font-weight: 600 }
+
+@media (max-width: 860px) { main > ul { grid-template-columns: 1fr 1fr; gap: 30px 20px } }
+@media (max-width: 560px) {
+  body { font-size: 17px; background-size: 460px; background-position: left calc(50% + 40px) top }
+  main > ul { grid-template-columns: 1fr }
+  main li { min-height: 0 }
+  header { min-height: 0; padding-top: 124px }
+}
+~~~
+
+~~~js js/app.js
+// دفتر نور: شغل زميلك المبرمج. الفتح والقفل من الـ HTML بتاعك، والملف ده بينفّذ الاختيار بس.
+// بيدوّر على الأسامي دي: id و value و data-do و data-color. اسم ناقص = الجزء بتاعه ساكت، والباقي شغال.
+const $ = id => document.getElementById(id);
+let note = null; // الورقة اللي آخر زرار اتداس كان فيها
+
+document.addEventListener('click', e => {
+  const li = e.target.closest('main li');
+  if (li) note = li;
+});
+
+// نافذة «تمسح؟»: لو اتقفلت بزرار value="delete"
+$('del')?.addEventListener('close', () => {
+  const yes = $('del').returnValue === 'delete';
+  $('del').returnValue = ''; // عشان Esc في المرة الجاية ميتحسبش مسح
+  // «امسح» كان جوه القايمة والقايمة اتقفلت، فالمتصفح ملقاش يرجّع الفوكس فين: نرجّعه لزرار «⋮» بتاع الورقة
+  if (!yes && document.activeElement === document.body) note?.querySelector('button')?.focus();
+  if (!yes || !note) return;
+  const next = note.nextElementSibling || note.previousElementSibling;
+  note.remove();
+  next?.querySelector('button')?.focus();
+});
+
+// قايمة «⋮»: data-do="pin" و data-do="copy"
+$('menu')?.addEventListener('click', e => {
+  const job = e.target.dataset.do;
+  if (!job || !note) return;
+  if (job === 'pin' && note.toggleAttribute('data-pinned')) note.parentElement.prepend(note);
+  if (job === 'copy') note.after(note.cloneNode(true));
+  $('menu').hidePopover();
+});
+
+// البحث: بيخبّي الورق اللي مفيهوش الكلمة
+$('q')?.addEventListener('input', () => {
+  for (const li of document.querySelectorAll('main li')) li.hidden = !li.textContent.includes($('q').value.trim());
+});
+
+// أي حاجة contenteditable وعليها data-save: بتتحفظ على الجهاز وانت بتكتب، وبترجع لما تفتح تاني
+for (const box of document.querySelectorAll('[contenteditable][data-save]')) {
+  const key = 'nour-' + box.dataset.save;
+  box.textContent = localStorage.getItem(key) ?? box.textContent;
+  box.addEventListener('input', () => {
+    localStorage.setItem(key, box.textContent);
+    if ($('saved')) $('saved').hidden = false;
+  });
+}
+
+// والقايمة بتعرض اسم ونص الملاحظة زي ما اتعدّلوا في note.html
+const link = document.querySelector('main li a[href="note.html"]');
+if (link) {
+  const li = link.closest('li'), title = localStorage.getItem('nour-title') ?? link.textContent;
+  link.textContent = title;
+  li.querySelector('button')?.setAttribute('aria-label', 'خيارات ' + title);
+  li.querySelector('p').textContent = localStorage.getItem('nour-text') ?? li.querySelector('p').textContent;
+}
+
+// لون الحيطة: زراير data-color اللي جوه id="theme"
+const paint = color => { if (color) document.documentElement.dataset.wall = color; };
+paint(localStorage.getItem('nour-wall'));
+$('theme')?.addEventListener('click', e => {
+  if (!e.target.dataset.color) return;
+  localStorage.setItem('nour-wall', e.target.dataset.color);
+  paint(e.target.dataset.color);
+  $('theme').hidePopover();
+});
+
+// «امسح حسابي»: يمسح اللي محفوظ على الجهاز ويرجّعك لأول الدفتر
+$('bye')?.addEventListener('close', () => {
+  if ($('bye').returnValue !== 'delete') return;
+  for (const key of Object.keys(localStorage)) if (key.startsWith('nour-')) localStorage.removeItem(key);
+  location.href = 'index.html';
+});
+~~~
+
+~~~svg images/lamp.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 900" width="760" height="900">
+  <style>.w{stop-color:#fff3bf}@media (prefers-color-scheme: dark){.l{opacity:.3}}</style>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop class="w" stop-opacity=".95"/><stop offset="1" class="w" stop-opacity="0"/></linearGradient>
+  <path class="l" d="M262 176h236l262 724H0z" fill="url(#g)"/>
+  <path d="M380 0v62" stroke="#2a2f3a" stroke-width="7"/><path d="M362 58h36v26h-36z" fill="#2a2f3a"/>
+  <ellipse cx="380" cy="178" rx="58" ry="24" fill="#fff8d8"/><circle cx="380" cy="182" r="30" fill="#ffe98a"/>
+  <path d="M352 82h56c8 26 86 40 102 96H250c16-56 94-70 102-96z" fill="#d23c2a"/><path d="M352 82h16c-6 30-72 44-96 96h-22c16-56 94-70 102-96z" fill="#ee6a55"/><path d="M246 172h268v14H246z" fill="#9f2618"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <path d="M12 14h72v56L66 84H12z" fill="#ffd84d"/><path d="M84 70H66v14z" fill="#d9a800"/><path d="M48 14v12" stroke="#20242d" stroke-width="4"/><path d="M40 26h16c3 8 16 12 20 24H20c4-12 17-16 20-24z" fill="#d23c2a"/><circle cx="48" cy="54" r="8" fill="#fff8d8"/><path d="M26 68h30" stroke="#20242d" stroke-width="4" stroke-linecap="round"/>
+</svg>
+~~~`, sol: R`~~~live 800 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
@@ -33,9 +259,36 @@ MORE("css", [
 <main>
   <h2>ملاحظاتي</h2>
   <ul>
-    <li>مشتريات الأسبوع <button type="button" onclick="del.showModal()">امسح</button></li>
-    <li>أفكار المشروع <button type="button" onclick="del.showModal()">امسح</button></li>
-    <li>كتب عايز أقراها <button type="button" onclick="del.showModal()">امسح</button></li>
+    <li data-color="yellow">
+      <h3>مشتريات الأسبوع</h3>
+      <button type="button" onclick="del.showModal()">امسح</button>
+      <p>لبن وعيش وجبنة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>أفكار المشروع</h3>
+      <button type="button" onclick="del.showModal()">امسح</button>
+      <p>اسم أقصر. لون واحد. ونجرّبه على تلات ناس الأول.</p>
+    </li>
+    <li data-color="green">
+      <h3>كتب عايز أقراها</h3>
+      <button type="button" onclick="del.showModal()">امسح</button>
+      <p>«المينا القديمة»، وكتاب الخرايط اللي عند سارة.</p>
+    </li>
+    <li data-color="pink">
+      <h3>مواعيد الأسبوع</h3>
+      <button type="button" onclick="del.showModal()">امسح</button>
+      <p>الحد: دكتور السنان ٦ م.<br>الأربع: تسليم التصميم.</p>
+    </li>
+    <li data-color="yellow">
+      <h3>كيكة البرتقان</h3>
+      <button type="button" onclick="del.showModal()">امسح</button>
+      <p>كوباية عصير، و٣ بيضات، ونص كوباية زيت. ٤٠ دقيقة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>هدية ماما</h3>
+      <button type="button" onclick="del.showModal()">امسح</button>
+      <p>إيشارب أو زرعة. الميعاد يوم ٢١.</p>
+    </li>
   </ul>
 </main>
 
@@ -53,33 +306,44 @@ MORE("css", [
 
 **هتشوف إيه:**
 
-- عنوان، وقايمة من تلات سطور كل سطر جنبه «امسح».
-- دوس «امسح» بتاع أي ملاحظة: صندوق في النص فيه «تمسح الملاحظة؟»، والصفحة وراه عليها غبشة خفيفة.
-- الفوكس على «إلغاء». Esc بيقفل.
+- حيطة عليها لمبة حمرا، و ٦ ورقات ملوّنة ملزوقين، كل ورقة عليها زرار «امسح». على الموبايل الورق تحت بعضه.
+- دوس «امسح» بتاع أي ورقة: صندوق أبيض في النص فيه «تمسح الملاحظة؟»، والصفحة وراه بتغمق.
+- الفوكس على «إلغاء». Esc بيقفل، والورقة مكانها.
+- افتح تاني ودوس «امسح» الأحمر: الورقة دي بس اللي اختفت.
 
 **ليه كده:**
 
-- نافذة واحدة للتلات أزرار: السؤال واحد، فمش محتاج تلات نسخ. كل زرار بينادي نفس الـ [[id]].
-- النافذة مكتوبة برّه [[<main>]]، في آخر [[<body>]]: مكانها في الكود مش مهم لأنها بتطلع في الـ top layer، وكده القايمة تفضل قايمة بس.
-- «إلغاء» الأول: هو اللي بياخد الفوكس، و Enter بسرعة مبيمسحش.
-- الملاحظة مبتتمسحش فعلًا: الـ HTML فتح النافذة وسجّل الاختيار في [[returnValue]]. المسح نفسه (ومعرفة أنهي ملاحظة) شغل JavaScript.
+- **نافذة واحدة للست أزرار:** السؤال واحد، فمش محتاج ست نسخ. كل زرار بينادي نفس الـ [[id]].
+- **النافذة برّه [[<main>]]، في آخر [[<body>]]:** مكانها في الكود مش مهم لأنها بتطلع في الـ top layer، وكده القايمة تفضل قايمة بس.
+- **«إلغاء» الأول:** هو اللي بياخد الفوكس، و Enter بسرعة مبيمسحش (اتقاس: الورق فضل زي ما هو).
+- **[[data-color]] مش [[style]]:** انت بتقول «الورقة دي صفرا»، والمصمم في [[site.css]] هو اللي بيقرر الأصفر شكله إيه. لو نسيتها الورقة بتطلع بيج.
+- **مين بيعمل إيه:** الـ HTML فتح النافذة وقفلها وسجّل الاختيار في [[returnValue]]. و [[app.js]] بيقرا [[returnValue]] بعد القفل، ولو لقاها [[delete]] بيشيل الورقة. عشان كده [[value="delete"]] على الزرار مش زينة.
 
-**الغلطة الشائعة:** [[<dialog>]] جوه كل [[<li>]] بنفس [[id="del"]]. الـ [[id]] المكرر بيخلّي كل الأزرار تفتح أول نافذة بس.
+~~~text القياس (Chrome 159)
+دوسنا «امسح» بتاع تاني ملاحظة:     matches(':modal') = true ، والفوكس على «إلغاء»
+النافذة في accessibility tree:       dialog "تمسح الملاحظة؟" modal = true
+Tab كذا مرة:                         امسح > شريط المتصفح > إلغاء > امسح      (ولا حاجة من القايمة)
+Esc:                                 اتقفلت ، والفوكس رجع على «امسح» بتاع تاني ملاحظة ، والورق 6
+«امسح» اللي في النافذة:              الورق 5 ، و«أفكار المشروع» هي اللي راحت
+نفس الضغطة ومن غير app.js:           returnValue = delete ، والورق لسه 6
+الزرار من غير value="delete":        النافذة بتتقفل ، والورق لسه 6
+تحميل الصفحة تاني:                   الورق رجع 6
+axe: 0 violations   الـ validator: مفيش رسايل   عرض 360: scrollWidth = 360
+~~~
 
-~~~text القياس من Chrome
-دوسنا «امسح» بتاع تاني ملاحظة:   matches(':modal') = true ، والفوكس على «إلغاء»
-النافذة في accessibility tree:     role = dialog ، name = "تمسح الملاحظة؟"
-Tab تلات مرات:                     رجع على «إلغاء» (زرارين وشريط المتصفح)
-Esc:                               اتقفلت ، والفوكس رجع على «امسح» بتاع تاني ملاحظة
-«امسح» اللي في النافذة:            returnValue = delete ، والقايمة لسه 3 (المسح الفعلي JavaScript)
-~~~` },
-        { lvl: 'صغير', dir: "nour-notes", cont: true, t: R`قايمة «⋮» لكل ملاحظة، ورسالة «اتحفظت»`, what: R`زي المشروع اللي فات (نفس [[index.html]])، وزوّد عليه حاجتين من درس «popover و popovertarget». (١) بدل زرار «امسح» جنب كل ملاحظة، زرار «⋮» ليه [[aria-label]] باسم الملاحظة، والتلاتة بيفتحوا **قايمة واحدة** [[popover]] فيها «ثبّت» و «انسخ» و «امسح». «امسح» اللي في القايمة هو اللي بيفتح نافذة التأكيد بتاعة المشروع اللي فات. (٢) زرار «احفظ الكل» في الـ [[<header>]] بيطلّع رسالة «كل الملاحظات اتحفظت ✓» من نوع [[popover="manual"]] فيها زرار «×» بيقفلها.`, done: R`«⋮» بيفتح القايمة، والضغط برّه بيقفلها. «امسح» من القايمة بيفتح نافذة التأكيد **والقايمة بتتقفل لوحدها**. رسالة «اتحفظت» بتفضل مفتوحة وانت بتفتح وتقفل القايمة وبتدوس Esc، ومبتتقفلش غير بـ «×».`, sol: R`~~~live 266 index.html
+**الغلطة الشائعة:** [[<dialog id="del">]] جوه كل [[<li>]]. الـ [[id]] بقى مكرر، و [[del]] مبقتش نافذة، بقت مجموعة نوافذ ملهاش [[showModal]]. جرّبتها: ولا زرار بيفتح حاجة.` },
+        { lvl: 'صغير', dir: "nour-notes", cont: true, site: 1, pic: "nour-menu", t: R`قايمة «⋮» لكل ملاحظة، ورسالة «اتحفظت»`, what: R`زي المشروع اللي فات (نفس [[index.html]])، وزوّد عليه حاجتين من درس «popover و popovertarget»:
+• **قايمة «⋮»:** بدل زرار «امسح» على كل ورقة، زرار «⋮» ليه [[aria-label]] باسم الملاحظة («خيارات مشتريات الأسبوع»). الستة بيفتحوا **قايمة واحدة** [[<div id="menu" popover>]] فيها تلات أزرار: «ثبّت» عليه [[data-do="pin"]]، و «انسخ» عليه [[data-do="copy"]]، و «امسح» وده اللي بيفتح نافذة التأكيد بتاعة المشروع اللي فات. (الـ [[data-do]] هو اللي [[app.js]] بيعرف منه الزرار شغله إيه.)
+• **رسالة الحفظ:** زرار «احفظ الكل» في الـ [[<header>]] بيطلّع رسالة «كل الملاحظات اتحفظت ✓» من نوع [[popover="manual"]] و الـ [[id]] بتاعها [[saved]]، وفيها زرار «×» بيقفلها.`, done: R`«⋮» بيفتح القايمة جنب الزرار، والضغط برّه بيقفلها. «ثبّت» بينقل الورقة للأول وبيحط عليها دبوس أحمر، و «انسخ» بيعمل نسخة جنبها. «امسح» من القايمة بيفتح نافذة التأكيد **والقايمة بتتقفل لوحدها**. رسالة «اتحفظت» بتفضل مفتوحة وانت بتفتح وتقفل القايمة وبتدوس Esc، ومبتتقفلش غير بـ «×».`, sol: R`~~~live 800 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
@@ -89,16 +353,43 @@ Esc:                               اتقفلت ، والفوكس رجع على 
 <main>
   <h2>ملاحظاتي</h2>
   <ul>
-    <li>مشتريات الأسبوع <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button></li>
-    <li>أفكار المشروع <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button></li>
-    <li>كتب عايز أقراها <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button></li>
+    <li data-color="yellow">
+      <h3>مشتريات الأسبوع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button>
+      <p>لبن وعيش وجبنة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>أفكار المشروع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button>
+      <p>اسم أقصر. لون واحد. ونجرّبه على تلات ناس الأول.</p>
+    </li>
+    <li data-color="green">
+      <h3>كتب عايز أقراها</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button>
+      <p>«المينا القديمة»، وكتاب الخرايط اللي عند سارة.</p>
+    </li>
+    <li data-color="pink">
+      <h3>مواعيد الأسبوع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مواعيد الأسبوع">⋮</button>
+      <p>الحد: دكتور السنان ٦ م.<br>الأربع: تسليم التصميم.</p>
+    </li>
+    <li data-color="yellow">
+      <h3>كيكة البرتقان</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كيكة البرتقان">⋮</button>
+      <p>كوباية عصير، و٣ بيضات، ونص كوباية زيت. ٤٠ دقيقة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>هدية ماما</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات هدية ماما">⋮</button>
+      <p>إيشارب أو زرعة. الميعاد يوم ٢١.</p>
+    </li>
   </ul>
 </main>
 
 <div id="menu" popover>
-  <p><button type="button">ثبّت</button></p>
-  <p><button type="button">انسخ</button></p>
-  <p><button type="button" onclick="del.showModal()">امسح</button></p>
+  <button type="button" data-do="pin">ثبّت</button>
+  <button type="button" data-do="copy">انسخ</button>
+  <button type="button" onclick="del.showModal()">امسح</button>
 </div>
 
 <div id="saved" popover="manual">
@@ -120,27 +411,323 @@ Esc:                               اتقفلت ، والفوكس رجع على 
 
 **هتشوف إيه:**
 
-- كل ملاحظة جنبها «⋮». دوس عليه: صندوق في النص فيه تلات أزرار.
-- «امسح» من الصندوق: القايمة اختفت وطلعت نافذة «تمسح الملاحظة؟».
-- «احفظ الكل»: رسالة في النص. افتح القايمة واقفلها، ودوس Esc: الرسالة لسه موجودة. «×» بيقفلها.
+- كل ورقة عليها «⋮». دوس عليه: قايمة صغيرة تحته فيها تلات أزرار.
+- «ثبّت»: الورقة راحت أول واحدة وعليها دبوس أحمر مكان اللزق.
+- «امسح» من القايمة: القايمة اختفت وطلعت نافذة «تمسح الملاحظة؟».
+- «احفظ الكل»: شريط أخضر تحت. افتح القايمة واقفلها، ودوس Esc: الشريط لسه موجود. «×» بيقفله.
 
 **ليه كده:**
 
-- القايمة [[auto]] (بتتقفل لوحدها) والرسالة [[manual]] (بتفضل): نوعين لحاجتين مختلفتين.
-- [[showModal()]] بيقفل أي popover مفتوح قبل ما يفتح النافذة (اتقاس)، فمش محتاج تقفل القايمة بإيدك.
-- «⋮» مش كلمة، فكل زرار ليه [[aria-label]] فيه اسم ملاحظته: «خيارات مشتريات الأسبوع». من غيره قارئ الشاشة بيقول «⋮» تلات مرات.
-- «احفظ الكل» عليه [[popovertargetaction="show"]]: ضغطة تانية متخبّيش الرسالة.
-- القايمة والرسالة والنافذة مكتوبين مرة واحدة في آخر الصفحة، زي النافذة في المشروع اللي فات.
+- **القايمة [[auto]] (بتتقفل لوحدها) والرسالة [[manual]] (بتفضل):** نوعين لحاجتين مختلفتين.
+- **[[showModal()]] بيقفل أي popover [[auto]] مفتوح** قبل ما يفتح النافذة (اتقاس)، فمش محتاج تقفل القايمة بإيدك.
+- **«⋮» مش كلمة:** من غير [[aria-label]] قارئ الشاشة بيقول «⋮» ست مرات. ومعاه بيقول «خيارات مشتريات الأسبوع».
+- **«احفظ الكل» عليه [[popovertargetaction="show"]]:** ضغطة تانية متخبّيش الرسالة.
+- **القايمة مكتوبة مرة واحدة** في آخر الصفحة، زي النافذة. و [[app.js]] بيفتكر «⋮» اتداس في أنهي ورقة، فالتثبيت والمسح بيروحوا لها هي.
+- **مكان القايمة جنب الزرار** شغل المصمم في [[site.css]] ([[position-area]]). المتصفح اللي مش عارفها بيحط القايمة في نص الشاشة، وكل الأزرار شغالة برضه.
 
-**الغلطة الشائعة:** الرسالة [[popover]] عادي. أول ضغطة على «⋮» هتقفلها، والزائر ميعرفش الحفظ تم ولا لأ.
+~~~text القياس (Chrome 159)
+«⋮» الأول:                          القايمة اتفتحت تحته ، والزرار اسمه "خيارات مشتريات الأسبوع"
+«امسح» من القايمة:                  النافذة اتفتحت ، والقايمة اتقفلت
+Esc من النافذة:                     الفوكس رجع على «⋮» بتاع نفس الورقة
+«احفظ الكل» ثم «⋮» ثم Esc:          الرسالة لسه مفتوحة ، والقايمة اتقفلت
+«⋮» ثم كليك برّه:                   نفس النتيجة
+«×»:                                الرسالة اتقفلت
+«ثبّت» على «كيكة البرتقان»:         بقت أول ورقة ، والقايمة اتقفلت
+«انسخ» على «مشتريات الأسبوع»:       الورق بقى 7 ، والنسخة بعدها على طول
+الرسالة popover عادي، وبعدها «⋮»:   الرسالة اتقفلت
+axe: 0 violations   الـ validator: مفيش رسايل
+~~~
 
-~~~text القياس من Chrome
-«⋮» الأول:                                 القايمة اتفتحت ، والزرار name = "خيارات مشتريات الأسبوع" ، expanded = true
-«امسح» من القايمة:                         النافذة اتفتحت ، والقايمة اتقفلت
-«احفظ الكل» ثم فتح القايمة ثم Esc ثم كليك برّه:   الرسالة لسه مفتوحة ، والقايمة اتقفلت
-«×»:                                       الرسالة اتقفلت
+سطر «Esc من النافذة» فيه تفصيلة: الـ [[<dialog>]] بيرجّع الفوكس للزرار اللي فتحه، والزرار ده («امسح») بقى جوه قايمة مقفولة، فالفوكس كان هيضيع. زميلك في [[app.js]] هو اللي بيرجّعه لـ «⋮»، والسطر عليه تعليق.
+
+**الغلطة الشائعة:** الرسالة [[popover]] من غير [[manual]]. أول ضغطة على «⋮» هتقفلها، والزائر ميعرفش الحفظ تم ولا لأ.` },
+        { lvl: 'متوسط', dir: "nour-notes", cont: true, site: 1, pic: "nour-note", t: R`صفحة الملاحظة: عنوان ونص بيتعدّلوا في مكانهم`, what: R`زي المشروعين اللي فاتوا، وزوّد صفحة تانية [[note.html]] بتتفتح لما الزائر يدوس على «مشتريات الأسبوع» في [[index.html]] (خلّي اسم الملاحظة هناك لينك جوه الـ [[<h3>]]). نفس الـ head بعنوان جديد، والصفحة فيها:
+• لينك «كل الملاحظات» في الـ [[<header>]] بيرجّع.
+• [[<article>]] عليه بيانات الملاحظة: [[data-note-id="12"]] و [[data-color="yellow"]] و [[data-pinned]] (من غير قيمة).
+• جواه العنوان [[<h1>]]: بيتعدّل كنص بس، ومن غير فحص إملائي، وعليه [[data-save="title"]].
+• وصندوق النص [[<div>]]: بيتعدّل كنص بس، وليه دور واسم لقارئ الشاشة، وعليه [[data-save="text"]].
+• وسطر «آخر تعديل» فيه [[<time>]] ومبيتعدّلش، وفقرة [[id="saved"]] فيها «اتحفظت ✓» وعليها [[hidden]].
+• وفي الـ [[<footer>]] اسم التطبيق «Nour Notes» بلغته وممنوع من الترجمة.
+[[data-save]] اسم اخترناه إحنا، و [[app.js]] بيحفظ أي حاجة مكتوب عليها على الجهاز. من درس «contenteditable و spellcheck» و «hidden و inert» و «autofocus و accesskey و draggable» (قسم [[data-*]]).`, done: R`بتعرف تكتب في العنوان وفي النص، و Ctrl+B مبيعملش حاجة فيهم. سطر التاريخ مبيتعدّلش. «اتحفظت ✓» مش باينة لحد ما تكتب أول حرف. حمّل الصفحة تاني: اللي كتبته لسه موجود. وارجع لـ «كل الملاحظات»: الورقة عليها الكلام الجديد. و Tab بيقف على اللينك والعنوان والنص.`, sol: R`الملف الجديد:
+
+~~~live 760 760 note.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشتريات الأسبوع | دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><a href="index.html">كل الملاحظات</a></p>
+</header>
+<main>
+  <article data-note-id="12" data-color="yellow" data-pinned>
+    <h1 contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done" data-save="title">مشتريات الأسبوع</h1>
+    <div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="نص الملاحظة" autocapitalize="sentences" data-save="text">لبن وعيش وجبنة.</div>
+    <p>آخر تعديل: <time datetime="2026-11-03">٣ نوفمبر</time></p>
+    <p id="saved" hidden>اتحفظت ✓</p>
+  </article>
+</main>
+<footer>
+  <p>مكتوبة في <span lang="en" translate="no">Nour Notes</span></p>
+</footer>
+</body>
+</html>
+~~~
+
+والورقة اللي اتغيّرت في [[index.html]] (اسم أول ملاحظة بقى لينك):
+
+~~~html أول ورقة في القايمة
+<li data-color="yellow">
+  <h3><a href="note.html">مشتريات الأسبوع</a></h3>
+  <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button>
+  <p>لبن وعيش وجبنة.</p>
+</li>
+~~~
+
+**هتشوف إيه:**
+
+- ورقة صفرا كبيرة بسطور ودبوس أحمر (ده من [[data-pinned]])، وسطر التاريخ، واسم التطبيق تحت. «اتحفظت ✓» مش موجودة.
+- دوس على العنوان: مؤشر كتابة وإطار متقطّع. اكتب حرف: «اتحفظت ✓» ظهرت.
+- Ctrl+B وبعدها كتابة: نفس الخط، مفيش تغيير.
+- حمّل الصفحة: كلامك لسه موجود.
+
+**ليه كده:**
+
+- **[[contenteditable]] على العنوان والنص كل واحد لوحده**، مش على [[<article>]]: التاريخ والرسالة المستخبية ميتعدّلوش.
+- **الاتنين [[plaintext-only]]:** ملاحظة نص، ومش عايزين لصق بألوان وصور. جرّبت [[true]] مكانها: Ctrl+B حط جوه العنوان [[<span style="font-weight: normal;">]].
+- **العنوان [[<h1>]] من غير [[role]]:** لو اتكتب عليه [[role="textbox"]] كان هيبطّل يبقى عنوان الصفحة. صندوق النص [[<div>]] ملوش معنى، فهو اللي أخد [[role="textbox"]] و [[aria-multiline]] و [[aria-label]].
+- **[[spellcheck="false"]] على العنوان** (ممكن يبقى اسم أو كود)، والنص سايبينه بالفحص.
+- **[[data-*]] بيانات للكود وللشكل:** [[data-color]] و [[data-pinned]] المصمم بيلوّن بيهم، و [[data-note-id]] رقم الملاحظة لما يبقى فيه سيرفر، و [[data-save]] بيقول لـ [[app.js]] «احفظ دي».
+- **«اتحفظت ✓» [[hidden]] في الكود من الأول:** [[app.js]] بيشيل الـ attribute لما الحفظ يحصل.
+
+~~~text القياس (Chrome 159)
+قابل للتعديل:                    العنوان = true ، النص = true ، التاريخ = false
+accessibility tree:              heading level=1 ، textbox "نص الملاحظة" multiline = true
+«اتحفظت ✓» قبل الكتابة:          display = none        بعد أول حرف: display = block
+Ctrl+B على العنوان ثم كتابة:     مشتريات الأسبوع ٢     (من غير أي tag)
+article.dataset:                 {"noteId":"12","color":"yellow","pinned":""}
+Tab:                             كل الملاحظات > العنوان > النص
+تحميل الصفحة تاني:               العنوان والنص الجداد لسه موجودين
+نفس التجربة من غير data-save:    العنوان رجع «مشتريات الأسبوع»
+axe: 0 violations   الـ validator: مفيش رسايل
+~~~
+
+**الغلطة الشائعة:** تنسى [[data-save]] وتستنى إن التعديل يتحفظ. [[contenteditable]] بيغيّر اللي على الشاشة بس: الحفظ سكربت، ومن غيره الكلام القديم بيرجع مع أول تحميل. وهنا الحفظ على الجهاز ده وبس: افتح الدفتر من موبايلك ومش هتلاقي اللي كتبته على اللابتوب. عشان يوصل هناك محتاج سيرفر.
+
+## للرجوع: القايمة كلها
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>دفتر نور</h1>
+  <button type="button" popovertarget="saved" popovertargetaction="show">احفظ الكل</button>
+</header>
+<main>
+  <h2>ملاحظاتي</h2>
+  <ul>
+    <li data-color="yellow">
+      <h3><a href="note.html">مشتريات الأسبوع</a></h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button>
+      <p>لبن وعيش وجبنة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>أفكار المشروع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button>
+      <p>اسم أقصر. لون واحد. ونجرّبه على تلات ناس الأول.</p>
+    </li>
+    <li data-color="green">
+      <h3>كتب عايز أقراها</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button>
+      <p>«المينا القديمة»، وكتاب الخرايط اللي عند سارة.</p>
+    </li>
+    <li data-color="pink">
+      <h3>مواعيد الأسبوع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مواعيد الأسبوع">⋮</button>
+      <p>الحد: دكتور السنان ٦ م.<br>الأربع: تسليم التصميم.</p>
+    </li>
+    <li data-color="yellow">
+      <h3>كيكة البرتقان</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كيكة البرتقان">⋮</button>
+      <p>كوباية عصير، و٣ بيضات، ونص كوباية زيت. ٤٠ دقيقة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>هدية ماما</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات هدية ماما">⋮</button>
+      <p>إيشارب أو زرعة. الميعاد يوم ٢١.</p>
+    </li>
+  </ul>
+</main>
+
+<div id="menu" popover>
+  <button type="button" data-do="pin">ثبّت</button>
+  <button type="button" data-do="copy">انسخ</button>
+  <button type="button" onclick="del.showModal()">امسح</button>
+</div>
+
+<div id="saved" popover="manual">
+  كل الملاحظات اتحفظت ✓
+  <button type="button" popovertarget="saved" popovertargetaction="hide" aria-label="اقفل الرسالة">×</button>
+</div>
+
+<dialog id="del" aria-labelledby="del-title">
+  <h2 id="del-title">تمسح الملاحظة؟</h2>
+  <p>الملاحظة هتتمسح ومش هترجع.</p>
+  <form method="dialog">
+    <button value="cancel">إلغاء</button>
+    <button value="delete">امسح</button>
+  </form>
+</dialog>
+</body>
+</html>
 ~~~` },
-        { lvl: 'متوسط', dir: "nour-notes", cont: true, t: R`صفحة الملاحظة: عنوان ونص بيتعدّلوا في مكانهم`, what: R`زي المشروعين اللي فاتوا، وزوّد صفحة تانية [[note.html]] بتتفتح لما الزائر يدوس على «مشتريات الأسبوع» في [[index.html]] (خلّي اسم الملاحظة هناك لينك). الصفحة فيها: لينك «كل الملاحظات» يرجّع، و [[<article>]] عليه بيانات الملاحظة ([[data-note-id="12"]] و [[data-color="yellow"]] و [[data-pinned]])، وجواه: العنوان [[<h1>]] بيتعدّل كنص بس ومن غير فحص إملائي، وصندوق النص بيتعدّل كنص بس وليه دور واسم لقارئ الشاشة، وسطر «آخر تعديل» فيه [[<time>]] ومبيتعدّلش، وفقرة «اتحفظت ✓» عليها [[hidden]]. وفي الـ [[<footer>]] اسم التطبيق «Nour Notes» بلغته وممنوع من الترجمة. من درس «contenteditable و spellcheck» و «hidden و inert» و «autofocus و accesskey و draggable» (قسم [[data-*]]).`, done: R`بتعرف تكتب في العنوان وفي النص، و Ctrl+B مبيعملش حاجة فيهم. سطر التاريخ مبيتعدّلش. «اتحفظت ✓» مش باينة. Tab بيقف على اللينك والعنوان والنص.`, sol: R`الملف الجديد:
+        { lvl: 'متوسط', dir: "nour-notes", cont: true, site: 1, pic: "nour-tour", t: R`جولة أول مرة: لوحة ترحيب، والصفحة واقفة وراها`, what: R`زي اللي فات، وارجع لـ [[index.html]] وزوّد عليها تجربة «أول زيارة»، من درس «hidden و inert» و «autofocus و accesskey و draggable»:
+• **لوحة ترحيب** [[<aside id="tour">]] بين الـ header والـ main: فيها عنوان وجملة وزرار «فهمت، يلا نبدأ» عليه [[autofocus]].
+• **الصفحة واقفة وراها:** [[<main id="page">]] كله بيبدأ [[inert]]، وباهت بسطر CSS واحد في [[<style>]]. والزرار بسطر [[onclick]] واحد بيخبّي اللوحة ويشغّل الصفحة.
+• **خانة بحث** فوق القايمة: [[type="search"]] و [[id="q"]] و [[enterkeyhint="search"]] وليها label.
+• **قسم «اختصارات الكيبورد»** في آخر الـ main: عنوانه باين، ومحتواه [[hidden="until-found"]] وجواه فقرة [[id="keys"]]، والاختصارات [[<kbd translate="no">]].
+القايمة والرسالة والنافذة بتوع المشروعين الأولانيين **برّه** [[<main>]] زي ما هم.`, done: R`الصفحة بتفتح والفوكس على «فهمت»، والورق باهت ومفيش فيه حاجة بتتداس ولا Tab بيدخله. بعد «فهمت»: اللوحة اختفت والصفحة اشتغلت، والبحث عن «برتقان» بيسيب ورقة واحدة. محتوى الاختصارات مش باين، وبيظهر لما تفتح [[index.html#keys]] أو تدوّر بـ Ctrl+F على «للحفظ».`, sol: R`~~~live 900 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  [inert] { opacity: 0.5; }
+</style>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>دفتر نور</h1>
+  <button type="button" popovertarget="saved" popovertargetaction="show">احفظ الكل</button>
+</header>
+
+<aside id="tour" aria-labelledby="tour-title">
+  <h2 id="tour-title">أهلًا بيك في دفتر نور</h2>
+  <p>كل ورقة عليها زرار «⋮» فيه التثبيت والنسخ والمسح.</p>
+  <button type="button" autofocus onclick="tour.hidden = true; page.inert = false">فهمت، يلا نبدأ</button>
+</aside>
+
+<main id="page" inert>
+  <h2>ملاحظاتي</h2>
+  <p><label for="q">دوّر في الملاحظات</label> <input id="q" name="q" type="search" enterkeyhint="search"></p>
+  <ul>
+    <li data-color="yellow">
+      <h3><a href="note.html">مشتريات الأسبوع</a></h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button>
+      <p>لبن وعيش وجبنة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>أفكار المشروع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button>
+      <p>اسم أقصر. لون واحد. ونجرّبه على تلات ناس الأول.</p>
+    </li>
+    <li data-color="green">
+      <h3>كتب عايز أقراها</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button>
+      <p>«المينا القديمة»، وكتاب الخرايط اللي عند سارة.</p>
+    </li>
+    <li data-color="pink">
+      <h3>مواعيد الأسبوع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مواعيد الأسبوع">⋮</button>
+      <p>الحد: دكتور السنان ٦ م.<br>الأربع: تسليم التصميم.</p>
+    </li>
+    <li data-color="yellow">
+      <h3>كيكة البرتقان</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كيكة البرتقان">⋮</button>
+      <p>كوباية عصير، و٣ بيضات، ونص كوباية زيت. ٤٠ دقيقة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>هدية ماما</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات هدية ماما">⋮</button>
+      <p>إيشارب أو زرعة. الميعاد يوم ٢١.</p>
+    </li>
+  </ul>
+
+  <h2>اختصارات الكيبورد</h2>
+  <div hidden="until-found">
+    <p id="keys"><kbd translate="no">Ctrl+S</kbd> للحفظ، و <kbd translate="no">Ctrl+F</kbd> للبحث في الصفحة.</p>
+  </div>
+</main>
+
+<div id="menu" popover>
+  <button type="button" data-do="pin">ثبّت</button>
+  <button type="button" data-do="copy">انسخ</button>
+  <button type="button" onclick="del.showModal()">امسح</button>
+</div>
+
+<div id="saved" popover="manual">
+  كل الملاحظات اتحفظت ✓
+  <button type="button" popovertarget="saved" popovertargetaction="hide" aria-label="اقفل الرسالة">×</button>
+</div>
+
+<dialog id="del" aria-labelledby="del-title">
+  <h2 id="del-title">تمسح الملاحظة؟</h2>
+  <p>الملاحظة هتتمسح ومش هترجع.</p>
+  <form method="dialog">
+    <button value="cancel">إلغاء</button>
+    <button value="delete">امسح</button>
+  </form>
+</dialog>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:**
+
+- لوحة الترحيب غامقة وواضحة، وكل اللي تحتها (العنوان والبحث والورق) باهت. (المعاينة اللي هنا صفحة جوه صفحة، والمتصفح بيمنع [[autofocus]] فيها. الفوكس على «فهمت» هتشوفه لما تفتح ملفك انت.)
+- جرّب تدوس على خانة البحث أو «⋮»: مفيش.
+- «فهمت، يلا نبدأ»: اللوحة اختفت، واللي تحت رجع بلونه واشتغل.
+- اكتب «برتقان» في البحث: ورقة واحدة بس (ده [[app.js]]).
+- عنوان «اختصارات الكيبورد» تحته فاضي.
+
+**ليه كده:**
+
+- **اللوحة مش [[<dialog>]] modal** هنا عشان تتمرن على [[inert]] بإيدك. في مشروع حقيقي [[showModal()]] كان هيعمل ده كله لوحده، و [[inert]] اليدوي للحالات اللي مفيش فيها modal.
+- **[[inert]] على [[<main>]] بس.** اللوحة والـ [[<header>]] برّاه فشغالين. والقايمة والنافذة برّاه برضه: لو كانوا جوه [[<main>]] كانوا هيقفوا معاه.
+- **سطر [[[inert] { opacity: 0.5; }]]:** [[inert]] ملوش شكل، ولازم الزائر يشوف إن الجزء واقف.
+- **سطر [[onclick]] فيه حاجتين بينهم [[;]]:** [[tour.hidden = true]] بيخبّي اللوحة، و [[page.inert = false]] بيشيل [[inert]] من [[<main>]]. (JavaScript، وهتفهمه في كورسه.)
+- **[[autofocus]] على زرار اللوحة:** اللي ماشي بالكيبورد يبدأ منه، مش من حاجة واقفة.
+- **الاختصارات [[until-found]] مش [[hidden]]:** اللي يدوّر على «للحفظ» يلاقيها.
+- **الجولة بتطلع كل مرة تفتح الصفحة:** الـ HTML مبيفتكرش مين زاره. إنها تطلع مرة واحدة بس محتاجة سطر JavaScript بيحفظ زي ما [[app.js]] بيحفظ الملاحظة.
+
+~~~text القياس (Chrome 159)
+بعد التحميل:               الفوكس على «فهمت، يلا نبدأ» ، و main opacity = 0.5
+كليك على خانة البحث:       الفوكس ماراحش
+Tab بعد «فهمت»:            شريط المتصفح > احفظ الكل > فهمت، يلا نبدأ   (ولا حاجة من main)
+بعد الضغط على «فهمت»:      اللوحة display = none ، inert = false ، opacity = 1 ، وخانة البحث بتاخد فوكس
+البحث عن «برتقان»:         ورقة واحدة: «كيكة البرتقان»
+صندوق الاختصارات:          ارتفاعه 0
+فتح index.html#keys:       hidden اتشال والاختصارات ظهرت (و autofocus اتجاهل لأن العنوان فيه #)
+inert على body:            كليك على «فهمت» معملش حاجة ، واللوحة لسه مكانها
+الـ validator: مفيش رسايل
+axe: رسالة واحدة (مفيش main) والصفحة واقفة ، و 0 بعد «فهمت»
+~~~
+
+(Ctrl+F من MDN، الباقي اتقاس. رسالة axe متوقعة: [[inert]] بيشيل الـ main كله من accessibility tree، وده المطلوب لحد ما الزائر يدوس.)
+
+**الغلطة الشائعة:** [[inert]] على [[<body>]]. اللوحة هتقف هي كمان، والصفحة كلها تبقى ميتة من غير أي طريقة للخروج.
+
+## للرجوع: صفحة الملاحظة زي ما هي
 
 ~~~html note.html
 <!doctype html>
@@ -149,6 +736,9 @@ Esc:                               اتقفلت ، والفوكس رجع على 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مشتريات الأسبوع | دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
@@ -156,8 +746,8 @@ Esc:                               اتقفلت ، والفوكس رجع على 
 </header>
 <main>
   <article data-note-id="12" data-color="yellow" data-pinned>
-    <h1 contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">مشتريات الأسبوع</h1>
-    <div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="نص الملاحظة" autocapitalize="sentences">لبن وعيش وجبنة.</div>
+    <h1 contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done" data-save="title">مشتريات الأسبوع</h1>
+    <div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="نص الملاحظة" autocapitalize="sentences" data-save="text">لبن وعيش وجبنة.</div>
     <p>آخر تعديل: <time datetime="2026-11-03">٣ نوفمبر</time></p>
     <p id="saved" hidden>اتحفظت ✓</p>
   </article>
@@ -167,218 +757,28 @@ Esc:                               اتقفلت ، والفوكس رجع على 
 </footer>
 </body>
 </html>
-~~~
-
-~~~view 250 شكل note.html (دوس على العنوان أو النص واكتب)
-<header>
-  <p><a>كل الملاحظات</a></p>
-</header>
-<main>
-  <article data-note-id="12" data-color="yellow" data-pinned>
-    <h1 contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">مشتريات الأسبوع</h1>
-    <div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="نص الملاحظة" autocapitalize="sentences">لبن وعيش وجبنة.</div>
-    <p>آخر تعديل: <time datetime="2026-11-03">٣ نوفمبر</time></p>
-    <p id="saved" hidden>اتحفظت ✓</p>
-  </article>
-</main>
-<footer>
-  <p>مكتوبة في <span lang="en" translate="no">Nour Notes</span></p>
-</footer>
-~~~
-
-والسطر اللي اتغيّر في [[index.html]] (اسم أول ملاحظة بقى لينك):
-
-~~~html
-<li><a href="note.html">مشتريات الأسبوع</a> <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button></li>
-~~~
-
-**هتشوف إيه:**
-
-- لينك، وعنوان كبير، وسطر النص، وسطر التاريخ، واسم التطبيق تحت. «اتحفظت ✓» مش موجودة.
-- دوس على العنوان: مؤشر كتابة. اكتب وامسح. Ctrl+B: مفيش.
-- نفس الكلام في النص. سطر التاريخ كلام عادي.
-
-**ليه كده:**
-
-- [[contenteditable]] على العنوان والنص كل واحد لوحده، مش على [[<article>]]: التاريخ والرسالة المستخبية ميتعدّلوش.
-- الاتنين [[plaintext-only]]: ملاحظة نص، ومش عايزين لصق بألوان وصور.
-- العنوان [[<h1>]] فضل عنوان (من غير [[role]]): لو اتكتب عليه [[role="textbox"]] كان هيبطّل يبقى عنوان الصفحة. صندوق النص [[<div>]] ملوش معنى، فهو اللي أخد [[role="textbox"]] و [[aria-multiline]] و [[aria-label]].
-- [[spellcheck="false"]] على العنوان (ممكن يبقى اسم أو كود)، والنص سايبينه بالفحص.
-- [[data-*]] على [[<article>]]: دي بيانات الملاحظة للكود. و [[data-pinned]] من غير قيمة.
-- «اتحفظت ✓» [[hidden]] في الكود من دلوقتي: JavaScript بعدين هيشيل الـ attribute لما الحفظ يحصل.
-
-**الغلطة الشائعة:** تستنى إن التعديل يتحفظ. حمّل الصفحة: الكلام القديم رجع. [[contenteditable]] بيغيّر اللي على الشاشة بس.
-
-~~~text القياس من Chrome
-قابل للتعديل:                 العنوان = true ، النص = true ، التاريخ = false
-العنوان في accessibility tree:  role = heading ، level = 1
-النص في accessibility tree:     role = textbox ، name = "نص الملاحظة" ، multiline = true
-Ctrl+B على العنوان ثم كتابة:    مشتريات الأسبوع ٢     (من غير <b>)
-«اتحفظت ✓»:                    display = none
-article.dataset:               {"noteId":"12","color":"yellow","pinned":""}
-Tab:                           اللينك > العنوان > النص
 ~~~` },
-        { lvl: 'متوسط', dir: "nour-notes", cont: true, t: R`جولة أول مرة: لوحة ترحيب، والصفحة واقفة وراها`, what: R`زي اللي فات، وارجع لـ [[index.html]] وزوّد عليها تجربة «أول زيارة»، من درس «hidden و inert» و «autofocus و accesskey و draggable». (١) لوحة ترحيب [[<aside id="tour">]] فوق القايمة فيها عنوان وجملة وزرار «فهمت، يلا نبدأ» عليه [[autofocus]]. (٢) [[<main id="page">]] كله بيبدأ [[inert]]، وباهت بسطر CSS واحد. الزرار بسطر [[onclick]] واحد بيخبّي اللوحة ويشغّل الصفحة. (٣) خانة بحث فوق القايمة ([[type="search"]] و [[enterkeyhint="search"]] وليها label). (٤) قسم «اختصارات الكيبورد» في آخر الصفحة: عنوانه باين، ومحتواه [[hidden="until-found"]] وجواه فقرة [[id="keys"]]، والاختصارات [[<kbd translate="no">]]. والقايمة والرسالة والنافذة بتوع المشروعين الأولانيين **برّه** [[<main>]] زي ما هم.`, done: R`الصفحة بتفتح والفوكس على «فهمت»، والقايمة باهتة ومفيش فيها حاجة بتتداس ولا Tab بيدخلها. بعد «فهمت»: اللوحة اختفت والصفحة اشتغلت. محتوى الاختصارات مش باين، وبيظهر لما تفتح [[index.html#keys]] أو تدوّر بـ Ctrl+F على «للحفظ».`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دفتر نور</title>
-<style>
-  [inert] { opacity: 0.5; }
-</style>
-</head>
-<body>
-<header>
-  <h1>دفتر نور</h1>
-  <button type="button" popovertarget="saved" popovertargetaction="show">احفظ الكل</button>
-</header>
+        { lvl: 'كبير', dir: "nour-notes", cont: true, site: 1, pic: "nour-settings", t: R`صفحة «الإعدادات»: كل الوحدة في صفحة واحدة`, what: R`الصفحة التالتة في «دفتر نور»: [[settings.html]]، للي عايز يظبط حسابه. بتجمع كل اللي بنيته، وكل قسم [[<section>]] ليه عنوان مربوط بـ [[aria-labelledby]]:
+• **الحساب:** «الاسم الظاهر» بيتعدّل في مكانه زي عنوان الملاحظة في المشروع التالت (نص بس، ودور واسم، ومن غير فحص إملائي، و [[autocapitalize="words"]]، و [[data-save="name"]])، وجنبه زرار «؟» بيفتح تلميح popover. وفورم بيغيّر الإيميل: [[post]] على [[email.html]]، وحقل [[type="email"]] إجباري بتلميحات الكتابة.
+• **المظهر:** زرار «اختار لون الحيطة» بيفتح قايمة popover ([[id="theme"]]) فيها تلات ألوان، كل لون زرار عليه [[data-color]].
+• **المزامنة (قريبًا):** قسم كامل [[inert]] وباهت، زي [[<main>]] في المشروع الرابع.
+• **منطقة الخطر:** «امسح حسابي» بيفتح نافذة [[id="bye"]] زي المشروع الأول، بس مبتتقفلش بـ Esc ولا بالضغط برّه ([[closedby="none"]])، والفوكس بيبدأ على «لأ، خليني» بـ [[autofocus]].
+• **عن التطبيق:** بلوك عليه microdata من نوع [[SoftwareApplication]]: الاسم (إنجليزي وممنوع من الترجمة) والنسخة والتصنيف والنظام، وعرض بسعر [[0]] و [[EGP]]، والمصممة كـ [[Person]].
+واعمل [[email.html]]: صفحة صغيرة فيها ورقة بتقول «بصّ في إيميلك». وزوّد لينك «الإعدادات» في [[<header>]] بتاع [[index.html]]. من دروس الوحدة الستة.`, done: R`كل قسم بيشتغل زي ما اتوصف: الاسم بيتعدّل كنص وبيفضل بعد التحميل، و «؟» والألوان بيفتحوا popover وفتح واحد بيقفل التاني، واللون بيغيّر الحيطة في كل الصفحات، وقسم المزامنة مبيردش، ونافذة المسح مبتتقفلش غير بزرار، والفورم الفاضي مبيتبعتش والمليان بيودّي [[email.html]]. والـ microdata بتطلّع حاجة واحدة [[SoftwareApplication]] جواها [[Offer]] و [[Person]].`, ext: R`اعمل نسخة من نافذة المسح بتتفتح بـ [[command="show-modal"]] و [[commandfor]] بدل [[onclick]] وجرّبها. زوّد لون رابع للحيطة (pink): زرار في القايمة وسطر في [[site.css]] زي التلاتة اللي هناك. خلّي قسم «اختصارات الكيبورد» بتاع المشروع الرابع يتنقل هنا. وزوّد في «عن التطبيق» خاصية [[url]] على لينك لصفحة التطبيق، وافحص الصفحة في Schema Markup Validator.`, sol: R`**ترتيب البناء:** الهيكل والأقسام الخمسة بعناوينها ← قسم الحساب ومعاه [[email.html]] ← المظهر ← المزامنة ← النافذة وزرارها ← microdata على آخر قسم ← اللينك في [[index.html]]. وبعد كل قسم افتح الصفحة وجرّبه قبل اللي بعده.
 
-<aside id="tour" aria-labelledby="tour-title">
-  <h2 id="tour-title">أهلًا بيك في دفتر نور</h2>
-  <p>كل ملاحظة جنبها زرار «⋮» فيه التثبيت والنسخ والمسح.</p>
-  <button type="button" autofocus onclick="tour.hidden = true; page.inert = false">فهمت، يلا نبدأ</button>
-</aside>
-
-<main id="page" inert>
-  <h2>ملاحظاتي</h2>
-  <p><label for="q">دوّر في الملاحظات</label> <input id="q" name="q" type="search" enterkeyhint="search"></p>
-  <ul>
-    <li><a href="note.html">مشتريات الأسبوع</a> <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button></li>
-    <li>أفكار المشروع <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button></li>
-    <li>كتب عايز أقراها <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button></li>
-  </ul>
-
-  <h2>اختصارات الكيبورد</h2>
-  <div hidden="until-found">
-    <p id="keys"><kbd translate="no">Ctrl+S</kbd> للحفظ، و <kbd translate="no">Ctrl+F</kbd> للبحث في الصفحة.</p>
-  </div>
-</main>
-
-<div id="menu" popover>
-  <p><button type="button">ثبّت</button></p>
-  <p><button type="button">انسخ</button></p>
-  <p><button type="button" onclick="del.showModal()">امسح</button></p>
-</div>
-
-<div id="saved" popover="manual">
-  كل الملاحظات اتحفظت ✓
-  <button type="button" popovertarget="saved" popovertargetaction="hide" aria-label="اقفل الرسالة">×</button>
-</div>
-
-<dialog id="del" aria-labelledby="del-title">
-  <h2 id="del-title">تمسح الملاحظة؟</h2>
-  <p>الملاحظة هتتمسح ومش هترجع.</p>
-  <form method="dialog">
-    <button value="cancel">إلغاء</button>
-    <button value="delete">امسح</button>
-  </form>
-</dialog>
-</body>
-</html>
-~~~
-
-~~~view 494 شكل index.html (دوس «فهمت، يلا نبدأ»)
-<style>
-  [inert] { opacity: 0.5; }
-</style>
-<header>
-  <h1>دفتر نور</h1>
-  <button type="button" popovertarget="saved" popovertargetaction="show">احفظ الكل</button>
-</header>
-
-<aside id="tour" aria-labelledby="tour-title">
-  <h2 id="tour-title">أهلًا بيك في دفتر نور</h2>
-  <p>كل ملاحظة جنبها زرار «⋮» فيه التثبيت والنسخ والمسح.</p>
-  <button type="button" autofocus onclick="tour.hidden = true; page.inert = false">فهمت، يلا نبدأ</button>
-</aside>
-
-<main id="page" inert>
-  <h2>ملاحظاتي</h2>
-  <p><label for="q">دوّر في الملاحظات</label> <input id="q" name="q" type="search" enterkeyhint="search"></p>
-  <ul>
-    <li><a>مشتريات الأسبوع</a> <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button></li>
-    <li>أفكار المشروع <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button></li>
-    <li>كتب عايز أقراها <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button></li>
-  </ul>
-
-  <h2>اختصارات الكيبورد</h2>
-  <div hidden="until-found">
-    <p id="keys"><kbd translate="no">Ctrl+S</kbd> للحفظ، و <kbd translate="no">Ctrl+F</kbd> للبحث في الصفحة.</p>
-  </div>
-</main>
-
-<div id="menu" popover>
-  <p><button type="button">ثبّت</button></p>
-  <p><button type="button">انسخ</button></p>
-  <p><button type="button" onclick="del.showModal()">امسح</button></p>
-</div>
-
-<div id="saved" popover="manual">
-  كل الملاحظات اتحفظت ✓
-  <button type="button" popovertarget="saved" popovertargetaction="hide" aria-label="اقفل الرسالة">×</button>
-</div>
-
-<dialog id="del" aria-labelledby="del-title">
-  <h2 id="del-title">تمسح الملاحظة؟</h2>
-  <p>الملاحظة هتتمسح ومش هترجع.</p>
-  <form method="dialog">
-    <button value="cancel">إلغاء</button>
-    <button value="delete">امسح</button>
-  </form>
-</dialog>
-~~~
-
-**هتشوف إيه:**
-
-- لوحة الترحيب واضحة، وكل اللي تحتها (العنوان والبحث والقايمة) باهت.
-- جرّب تدوس على خانة البحث أو «⋮»: مفيش.
-- «فهمت، يلا نبدأ»: اللوحة اختفت، واللي تحت رجع بلونه واشتغل.
-- عنوان «اختصارات الكيبورد» تحته فاضي.
-
-**ليه كده:**
-
-- اللوحة مش [[<dialog>]] modal هنا عشان تتمرن على [[inert]] بإيدك. في مشروع حقيقي [[showModal()]] كان هيعمل ده كله لوحده، و [[inert]] اليدوي للحالات اللي مفيش فيها modal.
-- [[inert]] على [[<main>]] بس. اللوحة والـ [[<header>]] برّاه فشغالين. والقايمة والنافذة برّاه برضه: لو كانوا جوه [[<main>]] كانوا هيقفوا معاه.
-- سطر [[[inert] { opacity: 0.5; }]] في [[<style>]]: [[inert]] ملوش شكل، ولازم الزائر يشوف إن الجزء واقف.
-- سطر [[onclick]] فيه حاجتين بينهم [[;]]: [[tour.hidden = true]] بيخبّي اللوحة، و [[page.inert = false]] بيشيل [[inert]] من [[<main>]]. (JavaScript، وهتفهمه في كورسه.)
-- [[autofocus]] على زرار اللوحة: اللي ماشي بالكيبورد يبدأ منه، مش من حاجة واقفة.
-- الاختصارات [[until-found]] مش [[hidden]]: اللي يدوّر على «للحفظ» يلاقيها.
-
-**الغلطة الشائعة:** [[inert]] على [[<body>]]. اللوحة هتقف هي كمان، والصفحة كلها تبقى ميتة من غير أي طريقة للخروج.
-
-~~~text القياس من Chrome
-بعد التحميل:               الفوكس على «فهمت، يلا نبدأ» ، و main opacity = 0.5
-كليك على خانة البحث:       الفوكس ماراحش
-Tab:                       احفظ الكل > فهمت، يلا نبدأ > شريط المتصفح > احفظ الكل   (ولا حاجة من main)
-بعد «فهمت»:                اللوحة display = none ، inert = false ، opacity = 1 ، وخانة البحث بتاخد فوكس
-صندوق الاختصارات:          ارتفاعه 0
-فتح index.html#keys:       hidden اتشال والاختصارات ظهرت (و autofocus اتجاهل لأن العنوان فيه #)
-~~~
-
-(Ctrl+F من MDN، الباقي اتقاس.)` },
-        { lvl: 'كبير', dir: "nour-notes", cont: true, t: R`صفحة «الإعدادات»: كل الوحدة في صفحة واحدة`, what: R`الصفحة التالتة في «دفتر نور»: [[settings.html]]، للي عايز يظبط حسابه. بتجمع كل اللي بنيته، وكل قسم [[<section>]] ليه عنوان مربوط بـ [[aria-labelledby]]: (١) **الحساب:** «الاسم الظاهر» بيتعدّل في مكانه زي عنوان الملاحظة في المشروع التالت (نص بس، ودور واسم، ومن غير فحص إملائي، و [[autocapitalize="words"]])، وجنبه زرار «؟» بيفتح تلميح popover زي قايمة المشروع التاني، وفورم بيغيّر الإيميل ([[post]]، وحقل [[type="email"]] إجباري بتلميحات الكتابة). (٢) **المظهر:** زرار بيفتح قايمة popover فيها تلات ألوان، كل لون زرار عليه [[data-color]]. (٣) **المزامنة (قريبًا):** قسم كامل [[inert]] وباهت، زي [[<main>]] في المشروع الرابع. (٤) **منطقة الخطر:** «امسح حسابي» بيفتح نافذة تأكيد زي المشروع الأول، بس مبتتقفلش بـ Esc ولا بالضغط برّه ([[closedby="none"]])، والفوكس بيبدأ على «لأ، خليني» بـ [[autofocus]]. (٥) **عن التطبيق:** بلوك عليه microdata من نوع [[SoftwareApplication]]: الاسم (إنجليزي وممنوع من الترجمة) والنسخة والتصنيف والنظام، وعرض بسعر [[0]] و [[EGP]]، والمصممة كـ [[Person]]. من دروس الوحدة الستة.`, done: R`كل قسم بيشتغل زي ما اتوصف: الاسم بيتعدّل كنص، و «؟» والألوان بيفتحوا popover وفتح واحد بيقفل التاني، وقسم المزامنة مبيردش، ونافذة المسح مبتتقفلش غير بزرار، والفورم الفاضي مبيتبعتش. والـ microdata بتطلّع حاجة واحدة [[SoftwareApplication]] جواها [[Offer]] و [[Person]].`, ext: R`زوّد لينك «الإعدادات» في [[<header>]] بتاع [[index.html]]. اعمل نسخة من نافذة المسح بتتفتح بـ [[command="show-modal"]] و [[commandfor]] بدل [[onclick]] وجرّبها. خلّي قسم «اختصارات الكيبورد» بتاع المشروع الرابع يتنقل هنا. وزوّد في «عن التطبيق» خاصية [[url]] على لينك لصفحة التطبيق، وافحص الصفحة في Schema Markup Validator.`, sol: R`**شجرة الملفات بعد المشروع ده:**
-
-~~~text
-nour-notes/
-  index.html       القايمة والجولة (المشاريع ١ و ٢ و ٤)
-  note.html        الملاحظة اللي بتتعدّل (المشروع ٣)
-  settings.html    الإعدادات (المشروع ده)
-~~~
-
-**ترتيب البناء:** الهيكل والأقسام الخمسة بعناوينها ← قسم الحساب ← المظهر ← المزامنة ← النافذة وزرارها ← microdata على آخر قسم. وبعد كل قسم افتح الصفحة وجرّبه قبل اللي بعده.
-
-~~~html settings.html
+~~~live 1000 1150 settings.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الإعدادات | دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
 <style>
   [inert] { opacity: 0.5; }
 </style>
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
@@ -389,11 +789,11 @@ nour-notes/
   <section aria-labelledby="acc-title">
     <h2 id="acc-title">الحساب</h2>
     <p>الاسم الظاهر:
-      <span contenteditable="plaintext-only" role="textbox" aria-label="الاسم الظاهر" spellcheck="false" autocapitalize="words" enterkeyhint="done">منى علي</span>
+      <span contenteditable="plaintext-only" role="textbox" aria-label="الاسم الظاهر" spellcheck="false" autocapitalize="words" enterkeyhint="done" data-save="name">منى علي</span>
       <button type="button" popovertarget="namehelp" aria-label="مساعدة عن الاسم الظاهر">؟</button>
     </p>
     <div id="namehelp" popover>دوس على الاسم واكتب الاسم الجديد. ده اللي بيظهر على ملاحظاتك المشتركة.</div>
-    <form action="/settings/email" method="post">
+    <form action="email.html" method="post">
       <p><label for="email">الإيميل</label>
       <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" enterkeyhint="done" required></p>
       <button type="submit">حدّث الإيميل</button>
@@ -402,11 +802,11 @@ nour-notes/
 
   <section aria-labelledby="look-title">
     <h2 id="look-title">المظهر</h2>
-    <button type="button" popovertarget="theme">اختار لون الدفتر</button>
+    <button type="button" popovertarget="theme">اختار لون الحيطة</button>
     <div id="theme" popover>
-      <p><button type="button" data-color="yellow">أصفر</button></p>
-      <p><button type="button" data-color="green">أخضر</button></p>
-      <p><button type="button" data-color="blue">أزرق</button></p>
+      <button type="button" data-color="yellow">أصفر</button>
+      <button type="button" data-color="green">أخضر</button>
+      <button type="button" data-color="blue">أزرق</button>
     </div>
   </section>
 
@@ -445,79 +845,48 @@ nour-notes/
 </html>
 ~~~
 
-~~~view 775 شكل settings.html (جرّب كل قسم)
-<style>
-  [inert] { opacity: 0.5; }
-</style>
+~~~html email.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أكّد الإيميل | دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
 <header>
-  <p><a>كل الملاحظات</a></p>
-  <h1>الإعدادات</h1>
+  <p><a href="settings.html">الإعدادات</a></p>
 </header>
 <main>
-  <section aria-labelledby="acc-title">
-    <h2 id="acc-title">الحساب</h2>
-    <p>الاسم الظاهر:
-      <span contenteditable="plaintext-only" role="textbox" aria-label="الاسم الظاهر" spellcheck="false" autocapitalize="words" enterkeyhint="done">منى علي</span>
-      <button type="button" popovertarget="namehelp" aria-label="مساعدة عن الاسم الظاهر">؟</button>
-    </p>
-    <div id="namehelp" popover>دوس على الاسم واكتب الاسم الجديد. ده اللي بيظهر على ملاحظاتك المشتركة.</div>
-    <form action="/settings/email" method="post">
-      <p><label for="email">الإيميل</label>
-      <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" enterkeyhint="done" required></p>
-      <button type="submit">حدّث الإيميل</button>
-    </form>
-  </section>
-
-  <section aria-labelledby="look-title">
-    <h2 id="look-title">المظهر</h2>
-    <button type="button" popovertarget="theme">اختار لون الدفتر</button>
-    <div id="theme" popover>
-      <p><button type="button" data-color="yellow">أصفر</button></p>
-      <p><button type="button" data-color="green">أخضر</button></p>
-      <p><button type="button" data-color="blue">أزرق</button></p>
-    </div>
-  </section>
-
-  <section aria-labelledby="sync-title" inert>
-    <h2 id="sync-title">المزامنة (قريبًا)</h2>
-    <p><label><input type="checkbox" name="sync"> زامن ملاحظاتي على كل أجهزتي</label></p>
-    <button type="button">زامن دلوقتي</button>
-  </section>
-
-  <section aria-labelledby="danger-title">
-    <h2 id="danger-title">منطقة الخطر</h2>
-    <button type="button" onclick="bye.showModal()">امسح حسابي</button>
-  </section>
-
-  <section aria-labelledby="about-title" itemscope itemtype="https://schema.org/SoftwareApplication">
-    <h2 id="about-title">عن التطبيق</h2>
-    <p><span itemprop="name" lang="en" translate="no">Nour Notes</span>، نسخة <span itemprop="softwareVersion">1.0</span></p>
-    <p>تطبيق <span itemprop="applicationCategory">ملاحظات</span> بيشتغل على <span itemprop="operatingSystem">أي متصفح حديث</span>.</p>
-    <p itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-      السعر: <data itemprop="price" value="0">مجاني</data>
-      <meta itemprop="priceCurrency" content="EGP">
-    </p>
-    <p>من تصميم <span itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">منى علي</span></span></p>
-  </section>
+  <article data-color="blue">
+    <h1>بصّ في إيميلك</h1>
+    <p>بعتنالك رسالة فيها لينك. الإيميل الجديد هيشتغل بعد ما تدوس عليه.</p>
+  </article>
 </main>
+</body>
+</html>
+~~~
 
-<dialog id="bye" aria-labelledby="bye-title" closedby="none">
-  <h2 id="bye-title">تمسح حسابك؟</h2>
-  <p>كل ملاحظاتك هتتمسح ومش هترجع.</p>
-  <form method="dialog">
-    <button value="cancel" autofocus>لأ، خليني</button>
-    <button value="delete">امسح حسابي</button>
-  </form>
-</dialog>
+وهيدر [[index.html]] بعد اللينك:
+
+~~~html الـ header
+<header>
+  <h1>دفتر نور</h1>
+  <a href="settings.html">الإعدادات</a>
+  <button type="button" popovertarget="saved" popovertargetaction="show">احفظ الكل</button>
+</header>
 ~~~
 
 **هتشوف إيه:**
 
-- **الحساب:** دوس على «منى علي» واكتب. «؟» بيطلّع جملة الشرح في نص الصفحة.
-- **المظهر:** الزرار بيطلّع تلات أزرار ألوان. لو تلميح «؟» كان مفتوح، بيتقفل.
+- **الحساب:** دوس على «منى علي» واكتب. «؟» بيطلّع جملة الشرح جنبه.
+- **المظهر:** الزرار بيطلّع تلات ألوان. اختار أخضر: الحيطة كلها اخضرّت، وروح للملاحظات هتلاقيها خضرا هناك كمان.
 - **المزامنة:** القسم باهت، والـ checkbox والزرار مبيردوش.
-- **منطقة الخطر:** النافذة بتفتح والفوكس على «لأ، خليني». Esc والضغط برّه مبيعملوش حاجة.
-- **عن التطبيق:** تلات سطور عادية. كلمة «مجاني» هي السعر.
+- **منطقة الخطر:** النافذة بتفتح والفوكس على «لأ، خليني». Esc والضغط برّه مبيعملوش حاجة. «امسح حسابي» الأحمر بيرجّعك لأول الدفتر، والاسم واللون والكلام المحفوظ رجعوا زي الأول.
+- **عن التطبيق:** أربع سطور عادية. كلمة «مجاني» هي السعر.
 
 **كل قرار وسببه:**
 
@@ -525,10 +894,11 @@ nour-notes/
 |---|---|
 | الاسم الظاهر [[<span contenteditable="plaintext-only">]] مش [[<input>]] | بيتعدّل في مكانه وسط الجملة. ومعاه [[role="textbox"]] و [[aria-label]] لأن [[<span>]] ملوش معنى |
 | الإيميل [[<input>]] جوه فورم | ده بيتبعت للسيرفر، و [[contenteditable]] مبيتبعتش |
+| الفورم رايح [[email.html]] | مفيش سيرفر لسه، فالصفحة دي مكان رده. يوم ما يبقى فيه، [[action]] بس اللي بيتغيّر |
 | [[spellcheck="false"]] على الاسم والإيميل | مش كلام لغة |
 | التلميح والألوان [[popover]] عادي | حاجات صغيرة بتتقفل لوحدها، وواحدة بس في المرة |
 | المزامنة [[inert]] مش [[hidden]] | الزائر يشوف إن الميزة جاية. والعنوان فيه «(قريبًا)» عشان السبب يبقى مكتوب |
-| نافذة المسح [[closedby="none"]] | قرار ميتلغيش ولا يتاخد بالغلط: لازم زرار صريح. وفيها زرار «لأ، خليني» فالزائر مش محبوس |
+| نافذة المسح [[closedby="none"]] | قرار ميتلغيش ولا يتاخد بالغلط: لازم زرار صريح. وفيها «لأ، خليني» فالزائر مش محبوس |
 | [[autofocus]] على «لأ، خليني» | هو الاختيار الآمن |
 | النافذة بـ [[onclick]] مش [[command]] | [[command]] لسه جديد (Chrome 135 و Firefox 144 و Safari 26.2)، وزرار مسح الحساب لازم يشتغل عند الكل |
 | microdata مش JSON-LD | صفحة HTML مكتوبة بالإيد، والبيانات هي نفس الكلام الباين |
@@ -536,17 +906,20 @@ nour-notes/
 
 **الغلطات اللي بتحصل في المشروع ده:**
 
-- [[id]] فيه شرطة للنافذة أو الـ popover اللي بيتنادى من [[onclick]]: [[bye]] شغال، [[bye-dialog]] لأ. (الـ popover بيتنادى من [[popovertarget]] فالشرطة فيه عادي، بس خليهم كلمة واحدة وخلاص.)
+- [[id]] فيه شرطة لنافذة بتتنادى من [[onclick]]. جرّبت [[bye-dialog]]: JavaScript بيقراها «bye ناقص dialog»، وفي الـ Console [[bye is not defined]]، ومفيش نافذة. (الـ popover بيتنادى من [[popovertarget]] فالشرطة فيه عادي، بس خليهم كلمة واحدة وخلاص.)
 - زرار «؟» جوه الفورم من غير [[type="button"]]: هيبعت الفورم. هنا هو برّه الفورم وعليه [[type]] برضه.
-- [[itemprop="name"]] بتاع المصممة برّه الـ [[itemscope]] بتاعها: هيتحسب اسم تاني للتطبيق.
+- [[itemprop="name"]] بتاع المصممة برّه الـ [[itemscope]] بتاعها. جرّبتها: التطبيق بقى ليه اسمين، «Nour Notes» و «منى علي».
 
-~~~text القياس من Chrome
+~~~text القياس (Chrome 159)
 تلميح «؟» ثم قايمة الألوان:          القايمة اتفتحت والتلميح اتقفل
+«أخضر»:                              القايمة اتقفلت ، وخلفية الصفحة rgb(188, 217, 194) ، وفي email.html كمان
 كليك على checkbox المزامنة:           checked = false   (الكليك ماوصلش)
-الاسم الظاهر في accessibility tree:    role = textbox ، name = "الاسم الظاهر"
+الاسم الظاهر في accessibility tree:    textbox "الاسم الظاهر"
 «امسح حسابي»:                         matches(':modal') = true ، والفوكس على «لأ، خليني»
-Esc ، وبعدين كليك برّه:                النافذة لسه مفتوحة
-«حدّث الإيميل» والخانة فاضية:          الفورم مش valid ، ومفيش طلب اتبعت
+Esc مرتين ، وبعدين كليك برّه:          النافذة لسه مفتوحة
+«حدّث الإيميل» والخانة فاضية:          الفورم مش valid ، والصفحة متغيّرتش
+«حدّث الإيميل» بإيميل صح:              email.html ، والعنوان «بصّ في إيميلك»
+تأكيد مسح الحساب:                     index.html ، واللي الدفتر كان حافظه اتمسح
 
 microdata (خوارزمية المواصفة):
 حاجة نوعها https://schema.org/SoftwareApplication
@@ -554,32 +927,347 @@ microdata (خوارزمية المواصفة):
   applicationCategory = "ملاحظات" ، operatingSystem = "أي متصفح حديث"
   offers = حاجة نوعها https://schema.org/Offer:   price = "0" ، priceCurrency = "EGP"
   author = حاجة نوعها https://schema.org/Person:  name = "منى علي"
+
+الأربع صفحات: عرض 360 يبقى scrollWidth = 360 ، والـ validator مفيش رسايل ، و axe صفر (بعد «فهمت» في الرئيسية)
 ~~~
 
-**اللي الصفحة لسه مبتعملوش** (وده شغل JavaScript والسيرفر): حفظ الاسم الجديد، وتطبيق اللون، وتنفيذ المسح بعد [[returnValue = delete]]، واستقبال الإيميل على [[/settings/email]].` },
-        { lvl: 'فكرة', dir: "nour-shop", t: R`صفحة منتج لمتجر صغير: بيانات لمحرك البحث، وطلب في نافذة`, what: R`صفحة منتج واحد لمتجر تعرفه أو تتخيله (هنا: «نوتة نور A5» من «متجر دار نور»)، لزائر جاي من البحث وعايز يعرف السعر ويطلب. [[index.html]] فيها: المنتج في [[<article>]] عليه microdata [[Product]] (اسم، وصف، ماركة، وعرض فيه سعر بالرقم وعملة وحالة التوفر) و [[data-sku]]، وزرار «اطلب دلوقتي» بيفتح نافذة modal فيها فورم طلب حقيقي ([[post]]، اسم وموبايل إجباريين بتلميحات الكتابة) وزرار «إلغاء» بيقفل من غير فحص، وزرار «مقاسات الورق» بيفتح popover، وقسم «أسئلة شائعة» بـ [[<details>]]. الفكرة إنك **تختار الأداة لكل حاجة بتتفتح** من جدول درس «popover و popovertarget»، وتستخدم نفس نافذة وقايمة مشاريع «دفتر نور» في سياق تاني.`, done: R`الـ microdata بتطلّع منتج واحد بعرضه. «اطلب دلوقتي» بيفتح النافذة والفوكس في خانة الاسم. «أكّد الطلب» والخانات فاضية مبيبعتش، و «إلغاء» بيقفل من غير ما يشتكي. المقاسات popover بيتقفل لوحده، والأسئلة بتتفرد في مكانها.`, ext: R`بدّل المنتج بمنتج من عندك وغيّر الخصايص. زوّد [[image]] بصورة و [[aggregateRating]] لو فيه تقييمات حقيقية. اكتب نفس البيانات JSON-LD وقارن الاتنين في Schema Markup Validator (وسيب واحد بس في الصفحة). وزوّد صفحة [[thanks.html]] الفورم يروحلها.`, sol: R`نسخة نموذجية:
+**اللي الدفتر لسه مبيعملوش:** الحفظ على الجهاز ده وفي المتصفح ده بس، والإيميل مبيتبعتش لحد، وورقة اتمسحت أو اتثبّتت بترجع زي ما كانت مع التحميل. التلاتة محتاجين سيرفر وقاعدة بيانات، والـ HTML بتاعك هيفضل زي ما هو.
 
-~~~live 372 index.html
+## للرجوع: باقي الصفحات
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  [inert] { opacity: 0.5; }
+</style>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>دفتر نور</h1>
+  <a href="settings.html">الإعدادات</a>
+  <button type="button" popovertarget="saved" popovertargetaction="show">احفظ الكل</button>
+</header>
+
+<aside id="tour" aria-labelledby="tour-title">
+  <h2 id="tour-title">أهلًا بيك في دفتر نور</h2>
+  <p>كل ورقة عليها زرار «⋮» فيه التثبيت والنسخ والمسح.</p>
+  <button type="button" autofocus onclick="tour.hidden = true; page.inert = false">فهمت، يلا نبدأ</button>
+</aside>
+
+<main id="page" inert>
+  <h2>ملاحظاتي</h2>
+  <p><label for="q">دوّر في الملاحظات</label> <input id="q" name="q" type="search" enterkeyhint="search"></p>
+  <ul>
+    <li data-color="yellow">
+      <h3><a href="note.html">مشتريات الأسبوع</a></h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مشتريات الأسبوع">⋮</button>
+      <p>لبن وعيش وجبنة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>أفكار المشروع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات أفكار المشروع">⋮</button>
+      <p>اسم أقصر. لون واحد. ونجرّبه على تلات ناس الأول.</p>
+    </li>
+    <li data-color="green">
+      <h3>كتب عايز أقراها</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كتب عايز أقراها">⋮</button>
+      <p>«المينا القديمة»، وكتاب الخرايط اللي عند سارة.</p>
+    </li>
+    <li data-color="pink">
+      <h3>مواعيد الأسبوع</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات مواعيد الأسبوع">⋮</button>
+      <p>الحد: دكتور السنان ٦ م.<br>الأربع: تسليم التصميم.</p>
+    </li>
+    <li data-color="yellow">
+      <h3>كيكة البرتقان</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات كيكة البرتقان">⋮</button>
+      <p>كوباية عصير، و٣ بيضات، ونص كوباية زيت. ٤٠ دقيقة.</p>
+    </li>
+    <li data-color="blue">
+      <h3>هدية ماما</h3>
+      <button type="button" popovertarget="menu" aria-label="خيارات هدية ماما">⋮</button>
+      <p>إيشارب أو زرعة. الميعاد يوم ٢١.</p>
+    </li>
+  </ul>
+
+  <h2>اختصارات الكيبورد</h2>
+  <div hidden="until-found">
+    <p id="keys"><kbd translate="no">Ctrl+S</kbd> للحفظ، و <kbd translate="no">Ctrl+F</kbd> للبحث في الصفحة.</p>
+  </div>
+</main>
+
+<div id="menu" popover>
+  <button type="button" data-do="pin">ثبّت</button>
+  <button type="button" data-do="copy">انسخ</button>
+  <button type="button" onclick="del.showModal()">امسح</button>
+</div>
+
+<div id="saved" popover="manual">
+  كل الملاحظات اتحفظت ✓
+  <button type="button" popovertarget="saved" popovertargetaction="hide" aria-label="اقفل الرسالة">×</button>
+</div>
+
+<dialog id="del" aria-labelledby="del-title">
+  <h2 id="del-title">تمسح الملاحظة؟</h2>
+  <p>الملاحظة هتتمسح ومش هترجع.</p>
+  <form method="dialog">
+    <button value="cancel">إلغاء</button>
+    <button value="delete">امسح</button>
+  </form>
+</dialog>
+</body>
+</html>
+~~~
+
+~~~html note.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشتريات الأسبوع | دفتر نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><a href="index.html">كل الملاحظات</a></p>
+</header>
+<main>
+  <article data-note-id="12" data-color="yellow" data-pinned>
+    <h1 contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done" data-save="title">مشتريات الأسبوع</h1>
+    <div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="نص الملاحظة" autocapitalize="sentences" data-save="text">لبن وعيش وجبنة.</div>
+    <p>آخر تعديل: <time datetime="2026-11-03">٣ نوفمبر</time></p>
+    <p id="saved" hidden>اتحفظت ✓</p>
+  </article>
+</main>
+<footer>
+  <p>مكتوبة في <span lang="en" translate="no">Nour Notes</span></p>
+</footer>
+</body>
+</html>
+~~~` },
+        { lvl: 'فكرة', dir: "nour-shop", site: 1, pic: "nour-shop", t: R`صفحة منتج لمتجر صغير: بيانات لمحرك البحث، وطلب في نافذة`, what: R`صفحة منتج واحد لمتجر تعرفه أو تتخيله (هنا: «نوتة نور A5» من «متجر دار نور»)، لزائر جاي من البحث وعايز يعرف السعر ويطلب. الشكل والرسومات وصفحة الشكر [[thanks.html]] جاهزين، وعليك [[index.html]]:
+• **المنتج** في [[<article>]] عليه microdata [[Product]]: صورة ([[images/notebook.svg]])، واسم، ووصف، وماركة، وعرض فيه سعر بالرقم وعملة وحالة التوفر. وعليه [[data-sku]].
+• **زرار «اطلب دلوقتي»** بيفتح نافذة modal فيها فورم طلب حقيقي: [[post]] على [[thanks.html]]، واسم وموبايل إجباريين بتلميحات الكتابة، وزرار «إلغاء» بيقفل من غير فحص.
+• **زرار «مقاسات الورق»** بيفتح popover فيه [[images/sizes.svg]] وسطرين.
+• **قسم «جوه النوتة»**: صورة [[images/open.svg]] وقايمة بتلات مميزات. و **قسم «أسئلة شائعة»** بـ [[<details>]].
+الفكرة إنك **تختار الأداة لكل حاجة بتتفتح** من جدول درس «popover و popovertarget»، وتستخدم نفس نافذة وقايمة مشاريع «دفتر نور» في سياق تاني.`, tree: R`nour-shop/ | فولدر المتجر كله
+  index.html | صفحة المنتج، وعليك انت
+  thanks.html | «طلبك وصلنا»، جاهزة | الفورم بيروحلها بعد الإرسال، فلازم تبقى صفحة لوحدها
+  css/ | ملفات الشكل
+    site.css | شكل الصفحتين، من المصمم
+  images/ | الرسومات
+    notebook.svg | النوتة، صورة المنتج | دي اللي محرك البحث بياخدها من [[itemprop="image"]]
+    open.svg | النوتة مفتوحة
+    sizes.svg | A5 وجنبه A6
+    parcel.svg | الطرد، في صفحة الشكر
+    logo.svg | علامة المتجر، فوق وفي التاب`, done: R`الـ microdata بتطلّع منتج واحد بعرضه. «اطلب دلوقتي» بيفتح النافذة والفوكس في خانة الاسم. «أكّد الطلب» والخانات فاضية مبيبعتش، ولما تتملي بيودّي [[thanks.html]]، و «إلغاء» بيقفل من غير ما يشتكي. المقاسات popover بيتقفل لوحده، والأسئلة بتتفرد في مكانها.`, ext: R`بدّل المنتج بمنتج من عندك وغيّر الخصايص والصورة. زوّد [[aggregateRating]] لو فيه تقييمات حقيقية. اكتب نفس البيانات JSON-LD وقارن الاتنين في Schema Markup Validator (وسيب واحد بس في الصفحة). وزوّد في الفورم خانة «العدد» بـ [[type="number"]] أقل قيمة فيها 1.`, ready: R`فك فولدر [[nour-shop]]، واعمل جواه [[index.html]] جنب [[thanks.html]]. افتح [[thanks.html]] الأول وانسخ منها الـ head والـ header والـ footer: هم نفسهم في الصفحتين، والعنوان بس اللي بيتغيّر.
+
+~~~css css/site.css
+/* تصميم متجر دار نور: ترابيزة مرجاني (وبني محروق بالليل)، ونوتة قماش أخضر */
+:root {
+  color-scheme: light dark;
+  --table: light-dark(#f7917a, #43221a);
+  --ink: light-dark(#0f2f26, #f6ead2);
+  --green: light-dark(#123f32, #f7917a);
+  --on: light-dark(#ffffff, #2b140e);
+  --card: light-dark(#fff8ea, #56301f);
+  --line: light-dark(#0f2f26, #c98a72);
+}
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--table); color: var(--ink); font: 19px/1.7 "Segoe UI", Tahoma, sans-serif }
+h1, h2, p, ul { margin: 0 }
+img { max-width: 100%; height: auto }
+a { color: inherit; font-weight: 700; text-underline-offset: 4px }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px }
+header, footer, article, section { padding-inline: max(20px, calc(50% - 550px)) }
+
+/* فوق */
+header { padding-block: 22px 0 }
+header p { display: flex; align-items: center; gap: 12px; font-size: 21px }
+
+/* المنتج: الصورة ناحية والكلام ناحية */
+article { display: grid; grid-template-columns: 1fr 1.12fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 40px; padding-bottom: 40px }
+article > * { grid-column: 1 }
+article > img { grid-area: 1 / 2 / -1 / 3; align-self: center }
+h1 { font-size: clamp(44px, 6.4vw, 80px); font-weight: 900; line-height: 1.12 }
+article h1 { align-self: end; margin-bottom: 16px }
+[itemprop="description"] { font-size: 23px }
+[itemprop="brand"] { font-weight: 800 }
+[itemprop="offers"] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 18px; font-weight: 700 }
+data { font-size: 44px; font-weight: 900; line-height: 1.2 }
+button { padding: 13px 26px; background: none; border: 3px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer }
+button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px }
+button[onclick], button[type="submit"]:not([formnovalidate]) { background: var(--green); border-color: var(--green); color: var(--on) }
+article button { margin: 22px 0 0 10px }
+
+/* المقاسات والطلب: اللي بيتفتح فوق الصفحة */
+[popover], dialog { background: var(--card); border: 0; border-radius: 12px; color: var(--ink); box-shadow: 0 24px 60px #0008 }
+[popover] { width: min(430px, 100% - 32px); padding: 20px 24px; font-size: 17px }
+@supports (position-area: bottom) {
+  [popover] { inset: auto; margin: 12px 0; position-area: top span-right; position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline }
+}
+dialog { width: min(460px, 100% - 32px); padding: 30px }
+dialog::backdrop { background: #08201acc }
+h2 { font-size: 34px; font-weight: 900; line-height: 1.3 }
+dialog h2 { margin-bottom: 18px; font-size: 27px }
+dialog p { margin-bottom: 16px }
+label { display: block; font-weight: 800 }
+input:not([type="hidden"]) { width: 100%; padding: 11px 14px; background: light-dark(#ffffff, #3a1d15); border: 2px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit }
+dialog button { margin: 6px 0 0 10px }
+
+/* جوه النوتة: شريط أخضر بعرض الصفحة */
+section { padding-block: 56px }
+section:has(ul) { display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; gap: 0 48px; background: #123f32; color: #fdf3dd }
+section:has(ul) h2 { align-self: end }
+section:has(ul) img { grid-area: 1 / 1 / 3 / 2 }
+ul { align-self: start; margin-top: 14px; padding: 0; list-style: none }
+li { padding: 13px 0; border-top: 2px solid #fdf3dd3d }
+
+/* الأسئلة */
+details { max-width: 760px; border-bottom: 3px solid var(--line) }
+summary { padding: 16px 0; font-size: 21px; font-weight: 800; cursor: pointer }
+summary::marker { color: var(--ink) }
+details p { padding-bottom: 18px }
+h2 + details { margin-top: 12px }
+
+/* طلبك وصلنا */
+main:has(#ok-title) { display: grid; flex: 1; align-content: center }
+section:has(#ok-title) { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: 1fr auto 1fr; gap: 14px 40px }
+#ok-title { align-self: end }
+#ok-title ~ img { grid-area: 1 / 2 / 4 / 3; place-self: center }
+
+footer { margin-top: auto; padding-block: 22px; background: light-dark(#0b2a21, #2c140e); color: #fdf3dd; font-size: 17px }
+
+@media (max-width: 760px) {
+  body { font-size: 18px }
+  article, section:has(ul), section:has(#ok-title) { display: block }
+  article > img { width: calc(100% + 24px); max-width: none; margin-inline: -12px }
+  article button { margin-top: 18px }
+  section { padding-block: 40px }
+  section:has(ul) img { margin-top: 18px }
+  #ok-title ~ * { margin-top: 16px }
+}
+~~~
+
+~~~html thanks.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبك وصلنا | متجر دار نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header>
+  <p><img src="images/logo.svg" alt="" width="44" height="44"> <strong>متجر دار نور</strong></p>
+</header>
+<main>
+  <section aria-labelledby="ok-title">
+    <h1 id="ok-title">طلبك وصلنا</h1>
+    <img src="images/parcel.svg" alt="" width="420" height="340">
+    <p>هنكلمك النهارده على الموبايل نأكّد العنوان، والنوتة هتتحرك من الورشة بكرة.</p>
+    <p><a href="index.html">ارجع لصفحة النوتة</a></p>
+  </section>
+</main>
+<footer>
+  <p>دار نور: ورق ونوت من ورشة صغيرة في حي النخيل. <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <path d="M4 0h56a4 4 0 0 1 4 4v56a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#123f32"/><g transform="translate(32 36)" fill="none" stroke="#f7c948" stroke-width="3.2300000000000004" stroke-linecap="round"><path d="M-11.78 6.6499999999999995a13.68 13.68 0 1 1 23.56 0z" stroke-linejoin="round"/><path d="M0 -19.95v-6.6499999999999995M-15.200000000000001 -13.68l-4.75 -4.75M15.200000000000001 -13.68l4.75 -4.75M-6.84 13.68h13.68"/></g>
+</svg>
+~~~
+
+~~~svg images/notebook.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 800" width="900" height="800">
+  <pattern id="c" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.5h6M0 4.5h6" stroke="#fff" stroke-opacity=".07"/><path d="M1.5 0v6M4.5 0v6" stroke="#000" stroke-opacity=".13"/></pattern>
+  <linearGradient id="g" x1="0" x2="1"><stop stop-color="#1f5a48"/><stop offset="1" stop-color="#123f32"/></linearGradient>
+  <linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd24d"/><stop offset="1" stop-color="#e8a820"/></linearGradient>
+  <g transform="rotate(-9 450 380)">
+  <path d="M232 86h470v640H232z" fill="#7a2a1c" opacity=".28" transform="translate(-34 34)"/>
+  <path d="M246 60h452a14 14 0 0 1 14 14v628a14 14 0 0 1-14 14H246z" fill="#0b2a21"/>
+  <path d="M252 68h448v636H252z" fill="#f4e9cf"/><path d="M252 694h448M252 687h448M252 680h448" stroke="#cdbd96" stroke-width="2"/>
+  <path d="M440 660h26v92l-13-16-13 16z" fill="#c8372d"/>
+  <path d="M240 48h452a16 16 0 0 1 16 16v594a16 16 0 0 1-16 16H240a8 8 0 0 1-8-8V56a8 8 0 0 1 8-8z" fill="url(#g)"/>
+  <path d="M240 48h452a16 16 0 0 1 16 16v594a16 16 0 0 1-16 16H240a8 8 0 0 1-8-8V56a8 8 0 0 1 8-8z" fill="url(#c)"/>
+  <path d="M232 56a8 8 0 0 1 8-8h40v626h-40a8 8 0 0 1-8-8z" fill="#0b2a21" opacity=".45"/><path d="M282 48v626" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+  <path d="M636 48h20v626h-20z" fill="#0a211a"/><path d="M640 48h3v626h-3z" fill="#fff" opacity=".16"/>
+  <g transform="translate(460 310)" fill="none" stroke="#e8c46a" stroke-width="9.860000000000001" stroke-linecap="round"><path d="M-35.96 20.299999999999997a41.76 41.76 0 1 1 71.92 0z" stroke-linejoin="round"/><path d="M0 -60.900000000000006v-20.299999999999997M-46.400000000000006 -41.76l-14.5 -14.5M46.400000000000006 -41.76l14.5 -14.5M-20.88 41.76h41.76"/></g>
+  <path d="M392 420h136M418 440h84" stroke="#e8c46a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(792 128) rotate(17)"><path d="M-20 18h40v452l-20 58-20-58z" fill="#7a2a1c" opacity=".26" transform="translate(-20 16)"/><path d="M-20 18h40v420h-40z" fill="url(#p)"/><path d="M-7 18H7v420H-7z" fill="#fff" opacity=".22"/><path d="M-20-6h40v26h-40z" fill="#b9c3c0"/><path d="M-20-34a12 12 0 0 1 12-12H8a12 12 0 0 1 12 12v28h-40z" fill="#d8776a"/><path d="M-20 438h40L6 492H-6z" fill="#f2d6ab"/><path d="M-6 492H6L0 514z" fill="#20352e"/></g>
+</svg>
+~~~
+
+~~~svg images/open.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520">
+  <path d="M60 96h780v380H60z" fill="#7a2a1c" opacity=".25" transform="translate(-14 22)"/>
+  <path d="M44 74h812a10 10 0 0 1 10 10v368a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10V84a10 10 0 0 1 10-10z" fill="#123f32"/>
+  <path d="M450 78C360 44 200 44 58 66v372c142-20 302-20 392 14z" fill="#fbf3df"/><path d="M450 78c90-34 250-34 392-12v372c-142-20-302-20-392 14z" fill="#f6ebcf"/>
+  <path d="M450 78v374" stroke="#b9a677" stroke-width="3"/><path d="M450 78c-30-12-60-18-92-22v376c34 4 64 10 92 20zM450 78c30-12 60-18 92-22v376c-34 4-64 10-92 20z" fill="#8c7440" opacity=".13"/>
+  <g fill="none" stroke="#9db8ae" stroke-width="2"><path d="M96 112c110-12 210-12 316 12M804 112c-110-12-210-12-316 12"/><path d="M96 150c110-12 210-12 316 12M804 150c-110-12-210-12-316 12"/><path d="M96 188c110-12 210-12 316 12M804 188c-110-12-210-12-316 12"/><path d="M96 226c110-12 210-12 316 12M804 226c-110-12-210-12-316 12"/><path d="M96 264c110-12 210-12 316 12M804 264c-110-12-210-12-316 12"/><path d="M96 302c110-12 210-12 316 12M804 302c-110-12-210-12-316 12"/><path d="M96 340c110-12 210-12 316 12M804 340c-110-12-210-12-316 12"/><path d="M96 378c110-12 210-12 316 12M804 378c-110-12-210-12-316 12"/></g>
+  <g fill="none" stroke="#1f3f7a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M776 104c-24-14-40 8-62 0s-36-10-58-2-34 2-54 0M776 144c-30-14-52 6-80-2s-54 2-84 4M776 182c-18-8-34 4-52 0"/></g>
+  <path d="M150 404c0-70 34-110 84-124 6 52-20 104-84 124zM156 398c-34-22-46-56-34-96 28 18 42 52 34 96z" fill="#e06a50"/><path d="M152 408c20-44 42-78 72-114" stroke="#123f32" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M596 62h22v438l-11-14-11 14z" fill="#c8372d"/>
+</svg>
+~~~
+
+~~~svg images/parcel.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" width="420" height="340">
+  <path d="M70 110h300v200H70z" fill="#7a2a1c" opacity=".25" transform="translate(-14 16)"/><path d="M60 100h300v204H60z" fill="#d9a566"/><path d="M60 100h300v26H60z" fill="#c48f50"/><path d="M196 100h28v204h-28zM60 188h300v24H60z" fill="#123f32"/>
+  <path d="M210 100c-60-6-92-36-74-60s60 6 74 60c14-54 56-84 74-60s-14 54-74 60z" fill="#1f5a48"/><circle cx="210" cy="98" r="15" fill="#123f32"/><path d="M256 232h84v52h-84z" fill="#fff8ea"/><path d="M268 248h60M268 262h40" stroke="#123f32" stroke-width="5" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/sizes.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300">
+  <pattern id="c" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.5h6M0 4.5h6" stroke="#fff" stroke-opacity=".07"/><path d="M1.5 0v6M4.5 0v6" stroke="#000" stroke-opacity=".13"/></pattern><path d="M40 36h178v250H40z" fill="#123f32"/><path d="M40 36h178v250H40z" fill="url(#c)"/><path d="M262 110h125v176H262z" fill="#1f5a48"/><path d="M262 110h125v176H262z" fill="url(#c)"/>
+  <g fill="#fff" font-family="Segoe UI, Tahoma, sans-serif" font-weight="800" text-anchor="middle"><text x="129" y="176" font-size="44">A5</text><text x="324" y="212" font-size="34">A6</text></g>
+  <path d="M440 112h18v136l-9 30-9-30z" fill="#e8a820"/><path d="M440 248h18l-9 30z" fill="#f2d6ab"/><path d="M440 96h18v18h-18z" fill="#d8776a"/>
+</svg>
+~~~`, sol: R`نسخة نموذجية:
+
+~~~live 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نوتة نور A5 | متجر دار نور</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
-  <p><strong>متجر دار نور</strong></p>
+  <p><img src="images/logo.svg" alt="" width="44" height="44"> <strong>متجر دار نور</strong></p>
 </header>
 <main>
   <article itemscope itemtype="https://schema.org/Product" data-sku="NB-A5-120">
+    <img itemprop="image" src="images/notebook.svg" alt="نوتة بغلاف قماش أخضر غامق وأستك أسود، وجنبها قلم رصاص" width="900" height="800">
     <h1 itemprop="name">نوتة نور A5</h1>
     <p itemprop="description">نوتة 120 صفحة بغلاف قماش وورق كريمي.</p>
     <p>الماركة: <span itemprop="brand">دار نور</span></p>
     <p itemprop="offers" itemscope itemtype="https://schema.org/Offer">
       <data itemprop="price" value="85.00">٨٥ جنيه</data>
       <meta itemprop="priceCurrency" content="EGP">
-      <link itemprop="availability" href="https://schema.org/InStock">(متاحة)
+      <link itemprop="availability" href="https://schema.org/InStock">متاحة، وبتتشحن بكرة
     </p>
     <p>
       <button type="button" onclick="order.showModal()">اطلب دلوقتي</button>
@@ -588,78 +1276,107 @@ microdata (خوارزمية المواصفة):
   </article>
 
   <div id="sizes" popover>
+    <img src="images/sizes.svg" alt="A5 وجنبه A6 وقلم، بنفس مقياس الرسم" width="520" height="300">
     <p><strong>A5:</strong> 14.8 × 21 سم (نص ورقة الطباعة العادية)</p>
     <p><strong>A6:</strong> 10.5 × 14.8 سم (حجم الجيب)</p>
   </div>
 
-  <h2>أسئلة شائعة</h2>
-  <details>
-    <summary>الشحن بياخد قد إيه؟</summary>
-    <p>من يومين لأربعة أيام شغل.</p>
-  </details>
-  <details>
-    <summary>ينفع أرجّعها؟</summary>
-    <p>أيوه، خلال ١٤ يوم ولو لسه في غلافها.</p>
-  </details>
+  <section aria-labelledby="in-title">
+    <h2 id="in-title">جوه النوتة</h2>
+    <img src="images/open.svg" alt="النوتة مفتوحة: ورق كريمي مسطّر، وشريط أحمر بيعلّم الصفحة" width="900" height="520" loading="lazy">
+    <ul>
+      <li>١٢٠ صفحة مسطّرة، والحبر مبيعدّيش للناحية التانية.</li>
+      <li>بتتفتح مفرودة على الترابيزة من غير ما تمسكها.</li>
+      <li>شريط قماش بيعلّم الصفحة، وأستك بيقفلها في الشنطة.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="faq-title">
+    <h2 id="faq-title">أسئلة شائعة</h2>
+    <details>
+      <summary>الشحن بياخد قد إيه؟</summary>
+      <p>من يومين لأربعة أيام شغل.</p>
+    </details>
+    <details>
+      <summary>ينفع أرجّعها؟</summary>
+      <p>أيوه، خلال ١٤ يوم ولو لسه في غلافها.</p>
+    </details>
+    <details>
+      <summary>الدفع إزاي؟</summary>
+      <p>كاش للمندوب لما النوتة توصلك.</p>
+    </details>
+  </section>
 </main>
 
 <dialog id="order" aria-labelledby="order-title">
   <h2 id="order-title">اطلب «نوتة نور A5»</h2>
-  <form action="/orders" method="post">
+  <form action="thanks.html" method="post">
     <input type="hidden" name="sku" value="NB-A5-120">
-    <p><label for="name">الاسم</label><br>
+    <p><label for="name">الاسم</label>
     <input id="name" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required autofocus></p>
-    <p><label for="phone">الموبايل</label><br>
+    <p><label for="phone">الموبايل</label>
     <input id="phone" name="phone" type="tel" autocomplete="tel" enterkeyhint="send" required></p>
     <button type="submit">أكّد الطلب</button>
     <button type="submit" formmethod="dialog" formnovalidate value="cancel">إلغاء</button>
   </form>
 </dialog>
+<footer>
+  <p>دار نور: ورق ونوت من ورشة صغيرة في حي النخيل. <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+</footer>
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- اسم المتجر، وكارت المنتج: اسم ووصف وماركة و «٨٥ جنيه (متاحة)»، وزرارين.
-- «مقاسات الورق»: صندوق صغير فوق الصفحة، بيتقفل بأي ضغطة برّه.
-- «اطلب دلوقتي»: نافذة فيها خانتين، والمؤشر في «الاسم». «أكّد الطلب» وهي فاضية: رسالة المتصفح. «إلغاء»: بتتقفل.
+- نوتة خضرا كبيرة على ترابيزة مرجاني، وجنبها الاسم والوصف والماركة و «٨٥ جنيه»، وزرارين.
+- «مقاسات الورق»: كارت فوق الزرار فيه المقاسين جنب بعض، بيتقفل بأي ضغطة برّه.
+- «اطلب دلوقتي»: نافذة فيها خانتين، والمؤشر في «الاسم» (في المعاينة هنا المتصفح ممكن يمنعه، وفي ملفك بيشتغل). «أكّد الطلب» وهي فاضية: رسالة المتصفح. «إلغاء»: بتتقفل.
+- املا الخانتين وأكّد: صفحة «طلبك وصلنا» وعليها الطرد.
 - الأسئلة: كل سؤال بيتفرد تحته.
 
 **ليه اخترت كل أداة:**
 
 | الحاجة | الأداة | ليه |
 |---|---|---|
-| فورم الطلب | [[<dialog>]] modal | الزائر بيكتب بيانات: مينفعش ضغطة برّه تضيّعها، ولا يشتغل في الصفحة اللي ورا |
+| فورم الطلب | [[<dialog>]] modal | الزائر بيكتب بيانات: مينفعش ضغطة برّه تقفلها، ولا يشتغل في الصفحة اللي ورا |
 | المقاسات | [[popover]] | معلومة سريعة يبص عليها ويكمّل |
 | الأسئلة | [[<details>]] | محتوى من الصفحة، ولازم يتلاقى بـ Ctrl+F ومن محرك البحث |
+| الشكر | صفحة لوحدها | الطلب خلص. ليها عنوان، والزائر يعرف إنه وصل |
 
 **وتفاصيل الفورم اللي جوه النافذة:**
 
-- الفورم [[method="post"]] عادي، فـ «أكّد الطلب» بيبعت للسيرفر فعلًا. مش [[method="dialog"]]: ده كان هيقفل النافذة ويرمي البيانات.
-- «إلغاء» عليه [[formmethod="dialog"]] (يقفل بدل ما يبعت) و [[formnovalidate]] (من غير ما يطلب ملء الخانات): الاتنين من درس «أزرار الفورم».
+- الفورم [[method="post"]] عادي، فـ «أكّد الطلب» بيبعت ويروح للصفحة التانية. جرّبت [[method="dialog"]] مكانها: النافذة اتقفلت، والصفحة متغيّرتش، والطلب راح.
+- «إلغاء» عليه [[formmethod="dialog"]] (يقفل بدل ما يبعت) و [[formnovalidate]] (من غير ما يطلب ملء الخانات): الاتنين من درس «أزرار الفورم». من غير [[formnovalidate]] الزائر بيدوس «إلغاء» والنافذة مبتتقفلش (اتقاس).
 - «أكّد الطلب» الأول في الكود: Enter جوه خانة بيأكّد.
 - [[autofocus]] على خانة الاسم: الزائر فتح النافذة عشان يكتب.
 - [[enterkeyhint="next"]] على الاسم و [[send]] على الموبايل (آخر خانة)، و [[autocapitalize="words"]] على الاسم.
 - [[data-sku]] على الكارت للكود، ونفس القيمة في حقل [[hidden]] جوه الفورم عشان تتبعت.
 
-**ليه microdata هنا:** صفحة منتج هي أكتر مكان البيانات المنظمة بتفرق فيه: السعر والتوفر ممكن يظهروا تحت النتيجة في البحث. والصفحة مكتوبة بالإيد فالبيانات اتحطت على الكلام نفسه.
+**ليه microdata هنا:** صفحة منتج هي أكتر مكان البيانات المنظمة بتفرق فيه: السعر والتوفر ممكن يظهروا تحت النتيجة في البحث. والصفحة مكتوبة بالإيد فالبيانات اتحطت على الكلام نفسه. و [[itemprop="image"]] على الـ [[<img>]] بياخد الـ [[src]] بتاعها، والـ [[alt]] بيفضل للي مش شايف الصورة.
 
-**الغلطة الشائعة:** فورم الطلب جوه popover. أول ضغطة برّه (أو على الكيبورد اللي طالع في الموبايل) بتقفله واللي اتكتب بيروح.
-
-~~~text القياس من Chrome
-«مقاسات الورق»:                    popover اتفتح
-«اطلب دلوقتي»:                     matches(':modal') = true ، والـ popover اتقفل ، والفوكس في خانة الاسم
+~~~text القياس (Chrome 159)
+«مقاسات الورق»:                    popover اتفتح ، وكليك برّه قفله
+«اطلب دلوقتي» وهو مفتوح:           matches(':modal') = true ، والـ popover اتقفل ، والفوكس في خانة الاسم
 «أكّد الطلب» والخانات فاضية:       النافذة لسه مفتوحة ، والفورم مش valid
-«إلغاء» والخانات فاضية:            اتقفلت ، returnValue = cancel ، ومفيش طلب اتبعت
-أول سؤال:                          details open = true
+«إلغاء» والخانات فاضية:            اتقفلت ، returnValue = cancel ، والفوكس رجع على «اطلب دلوقتي»
+الاسم مكتوب بس ، و Enter:          لسه مفتوحة ، والفوكس راح لخانة الموبايل
+الخانتين مليانين ، و Enter:        thanks.html
+سؤالين ورا بعض:                    الاتنين مفتوحين
 
 microdata (خوارزمية المواصفة):
 حاجة نوعها https://schema.org/Product
-  name = "نوتة نور A5" ، description = "نوتة 120 صفحة بغلاف قماش وورق كريمي." ، brand = "دار نور"
+  image = "images/notebook.svg" ، name = "نوتة نور A5" ، brand = "دار نور"
+  description = "نوتة 120 صفحة بغلاف قماش وورق كريمي."
   offers = حاجة نوعها https://schema.org/Offer:
              price = "85.00" ، priceCurrency = "EGP" ، availability = "https://schema.org/InStock"
-~~~` }
+
+عرض 360: scrollWidth = 360   axe: 0 violations في الوضعين   الـ validator: مفيش رسايل
+~~~
+
+(القيمة بتطلع عنوان كامل على سيرفر حقيقي: المتصفح بيكمّل [[images/notebook.svg]] بعنوان الموقع.)
+
+**الغلطة الشائعة:** فورم الطلب جوه popover. جرّبتها: كتبت الاسم ودوست برّه، والصندوق اختفى، والزائر مش عارف طلبه راح فين.` },
       ],
       items: [
         {
