@@ -10,39 +10,26 @@ MORE("css", [
       l: 2,
       n: "Tailwind بيقرا الكلاسات من ملفاتك ويطلّع CSS للي استخدمته بس، والتوكنز والإعداد كلهم في ملف CSS",
       projects: [
-        { lvl: 'صغير', dir: "tw-badges", t: R`زراير و badges بالتوكنز`, what: R`[[@theme]] فيه لون البراند و ٤ ألوان حالات (نجاح وتحذير وخطر ومحايد) بنسخة [[-soft]] لكل واحد، وصفحة فيها زراير و badges بكل الحالات. من درس [[@theme]].`, done: R`مفيش ولا [[#hex]] ولا [[[...]]] في الـ HTML، وتغيير لون في [[@theme]] بيغيّر كل حاجة بتستخدمه، والكلام على كل badge مقري (درس [[contrast ratio]]).`, sol: R`~~~bash الترمنال
-npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
-npx @tailwindcss/cli -i in.css -o out.css
-~~~
-
-~~~css in.css
-@import "tailwindcss";
-
-/* every colour the page uses, by meaning. bg-brand, text-ok-ink, border-danger… come from these names */
-@theme {
-  --color-brand: #0f766e;
-  --color-brand-soft: #ccfbf1;
-  --color-brand-ink: #134e4a;
-
-  --color-ok: #15803d;
-  --color-ok-soft: #dcfce7;
-  --color-ok-ink: #14532d;
-
-  --color-warn: #b45309;
-  --color-warn-soft: #fef3c7;
-  --color-warn-ink: #78350f;
-
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fee2e2;
-  --color-danger-ink: #7f1d1d;
-
-  --color-neutral: #475569;
-  --color-neutral-soft: #f1f5f9;
-  --color-neutral-ink: #1e293b;
-
-  --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-}
-~~~
+        { lvl: "صغير",
+          dir: "tw-badges",
+          t: R`زراير و badges بالتوكنز`,
+          site: 1,
+          pic: "tw-badges",
+          what: R`شاشة «رصيف ٧» (ميناء متخيل) بتعرض كل حاوية بلون حالتها. الصفحة جاهزة، بس من غير ألوان الحالات: الحاويات في الرسمة رمادي، والشارات كلام سادة. عليك:
+• في [[src/in.css]]: لون [[neutral]]، ولون [[brand]] والتلات حالات [[ok]] و [[warn]] و [[danger]]، وكل واحد من الأربعة معاه [[-soft]] (خلفية فاتحة) و [[-ink]] (كلام غامق).
+• في [[index.html]]: كلاسات ٥ شارات مليانة فوق الجدول، و ٦ شارات فاتحة جواه، و ٤ زراير.
+من درس [[@theme]].`,
+          tree: R`tw-badges/ | فولدر الموقع
+  index.html | الشاشة. جاهزة، وانت بتزوّد كلاسات الشارات والزراير
+  src/ | المصدر: اللي بنكتبه بإيدنا
+    in.css | سطر Tailwind وتوكنز الألوان. انت بتكمّله | كل ألوان الموقع في مكان واحد
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | الصور
+    logo.svg | لوجو الرصيف`,
+          ready: R`الفولدر فيه الشاشة و [[src/in.css]] ناقص ألوان الحالات. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
@@ -50,587 +37,329 @@ npx @tailwindcss/cli -i in.css -o out.css
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>زراير وشارات بالتوكنز</title>
-<link rel="stylesheet" href="out.css">
+<title>رصيف ٧: الحاويات النهارده</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-neutral-soft font-sans text-neutral-ink">
-<main class="mx-auto max-w-3xl space-y-8 p-4">
-  <h1 class="text-2xl font-bold">زراير وشارات «مكتب الشحن»</h1>
+<body class="bg-page font-sans text-neutral-ink">
+<header class="bg-neutral-ink text-white">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <img src="images/logo.svg" alt="" width="64" height="64" class="size-9">
+    <p class="text-xl font-black">رصيف ٧</p>
+    <p class="ms-auto text-sm">الوردية الصباحية، من ٦ لـ ٢</p>
+  </div>
+</header>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">الزراير</h2>
-    <div class="flex flex-wrap gap-3">
-      <button type="button" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">اشحن طرد</button>
-      <button type="button" class="rounded-lg bg-ok px-4 py-2 font-semibold text-white hover:bg-ok-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">أكّد الاستلام</button>
-      <button type="button" class="rounded-lg bg-danger px-4 py-2 font-semibold text-white hover:bg-danger-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">ألغي الشحنة</button>
-      <button type="button" class="rounded-lg border border-neutral bg-white px-4 py-2 font-semibold text-neutral-ink hover:bg-neutral-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">رجوع</button>
+<main>
+  <section class="bg-sky">
+    <div class="mx-auto grid max-w-6xl items-end gap-x-8 px-4 md:grid-cols-5">
+      <div class="py-8 md:col-span-2 md:py-14">
+        <h1 class="text-4xl/tight font-black md:text-6xl/tight">كل حاوية بلون حالتها</h1>
+        <p class="mt-3 max-w-sm text-lg">بص على الرصّة تعرف اللي واقف واللي ماشي، من غير ما تفتح ولا ورقة.</p>
+      </div>
+      <div class="md:col-span-3">
+        <svg viewBox="0 0 760 400" class="block w-full" role="img" aria-label="ونش بيرفع حاوية فوق رصّة حاويات، كل واحدة بلون حالتها">
+          <path d="M0 330h760v70H0z" class="fill-sea"/><path d="M0 322h760v14H0z" class="fill-neutral-ink"/>
+          <path d="M470 322V60M600 322V60M470 190h130M470 322l130-132M600 322L470 190" class="fill-none stroke-crane" stroke-width="12"/><path d="M180 60h560M470 20v40M180 60L470 20M740 60L470 20" class="fill-none stroke-crane" stroke-width="9"/><path d="M620 40h70v44h-70z" class="fill-neutral-ink"/>
+          <path d="M262 60v72M338 60v72" class="fill-none stroke-neutral-ink" stroke-width="3"/><path d="M240 52h120v14H240z" class="fill-neutral-ink"/><g transform="translate(225 132)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(20 256)"><rect width="150" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(174 256)"><rect width="150" height="66" fill="gray" class="fill-neutral"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(328 256)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(20 190)"><rect width="150" height="66" fill="gray" class="fill-danger"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(482 256)"><rect width="106" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h106v5H0zM0 61h106v5H0z" opacity=".25"/></g><g transform="translate(606 256)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(606 190)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <path d="M40 352h90m40 18h120m60-22h70m60 26h130m30-24h80" class="fill-none stroke-page" stroke-width="5"/>
+        </svg>
+      </div>
     </div>
   </section>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">حالة الشحنة</h2>
-    <ul class="flex flex-wrap gap-2">
-      <li class="rounded-full bg-ok-soft px-3 py-1 text-sm font-semibold text-ok-ink">اتسلّمت</li>
-      <li class="rounded-full bg-warn-soft px-3 py-1 text-sm font-semibold text-warn-ink">في الطريق</li>
-      <li class="rounded-full bg-danger-soft px-3 py-1 text-sm font-semibold text-danger-ink">متأخرة</li>
-      <li class="rounded-full bg-neutral-soft px-3 py-1 text-sm font-semibold text-neutral-ink ring-1 ring-neutral">مستنية</li>
-      <li class="rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-ink">جديدة</li>
-    </ul>
-    <ul class="flex flex-wrap gap-2">
-      <li class="rounded-full bg-ok px-3 py-1 text-sm font-semibold text-white">اتسلّمت</li>
-      <li class="rounded-full bg-warn px-3 py-1 text-sm font-semibold text-white">في الطريق</li>
-      <li class="rounded-full bg-danger px-3 py-1 text-sm font-semibold text-white">متأخرة</li>
-      <li class="rounded-full bg-neutral px-3 py-1 text-sm font-semibold text-white">مستنية</li>
-      <li class="rounded-full bg-brand px-3 py-1 text-sm font-semibold text-white">جديدة</li>
-    </ul>
-  </section>
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-3">
+    <section aria-labelledby="yard" class="rounded-xl bg-surface p-5 lg:col-span-2">
+      <h2 id="yard" class="text-2xl font-black">على الرصيف دلوقتي</h2>
+      <!-- the solid badges: a count for every status -->
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <li>اتسلّمت ١٨</li>
+        <li>في البحر ٧</li>
+        <li>متأخرة ٢</li>
+        <li>مستنية ورق ٤</li>
+        <li>جديدة ٥</li>
+      </ul>
+      <table class="mt-4 w-full text-start">
+        <thead class="text-sm"><tr class="border-b-2 border-neutral-ink"><th scope="col" class="py-2 text-start">الحاوية</th><th scope="col" class="text-start">فيها إيه</th><th scope="col" class="hidden text-start sm:table-cell">الوزن</th><th scope="col" class="text-start">الحالة</th></tr></thead>
+        <!-- the soft badges: one in every row -->
+        <tbody class="divide-y divide-neutral-soft">
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٧</td><td>قهوة خضرا</td><td class="hidden sm:table-cell">٢١٫٤ طن</td><td><span>في البحر</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٦</td><td>بلاط</td><td class="hidden sm:table-cell">٢٦ طن</td><td><span>اتسلّمت</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٥</td><td>قطن خام</td><td class="hidden sm:table-cell">١٤٫٢ طن</td><td><span>متأخرة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٤</td><td>موتورات مية</td><td class="hidden sm:table-cell">٩٫٨ طن</td><td><span>مستنية ورق</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٣</td><td>تمر معلّب</td><td class="hidden sm:table-cell">١٨ طن</td><td><span>جديدة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٢</td><td>زجاج</td><td class="hidden sm:table-cell">٢٢٫٥ طن</td><td><span>اتسلّمت</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="space-y-6">
+    <section aria-labelledby="one" class="rounded-xl bg-surface p-5">
+      <h2 id="one" class="text-2xl font-black">ح-٤٠٢٣</h2>
+      <p class="mt-1">تمر معلّب، ١٨ طن. وصلت الفجر ولسه محدش استلمها.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button">ارفعها دلوقتي</button>
+        <button type="button">أكّد الاستلام</button>
+        <button type="button">وقّف الشحنة</button>
+        <button type="button">اطبع الورق</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="wind" class="rounded-xl bg-neutral-ink p-5 text-white">
+      <h2 id="wind" class="text-2xl font-black">الريح ١٨ عقدة</h2>
+      <p class="mt-1">الونش شغال عادي. بيقف لوحده لو عدّت ٣٥.</p>
+    </section>
+    </div>
+  </div>
 </main>
 </body>
 </html>
 ~~~
 
-[[out.css]] الملف اللي Tailwind بيطلّعه (11.7KB)، مبيتكتبش بالإيد ومبيتعدّلش.
+~~~css src/in.css
+@import "tailwindcss";
 
-~~~view 330 460 الشكل النهائي
+/* every colour the page uses, by meaning. bg-brand, text-ok-ink, fill-danger… come from these names */
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #cfd6d8;
+  --color-sky: #f4c430;
+  --color-crane: #e0a800;
+  --color-sea: #3c5a63;
+  --color-surface: #ffffff;
+  --color-neutral-ink: #14202b;
+  --color-neutral-soft: #e6eaec;
+
+  /* هنا: neutral، و brand، و ok، و warn، و danger. ولكل واحد من الأربعة الأخيرة -soft و -ink */
+}
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#f4c430"/>
+<rect x="10" y="34" width="20" height="16" fill="#14202b"/>
+<rect x="34" y="34" width="20" height="16" fill="#14202b"/>
+<rect x="22" y="15" width="20" height="16" fill="#14202b"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-badges.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-badges]] جواه الملفات اللي في الشجرة.
+
+**٢. ادخل الفولدر.** من الترمنال:
+
+~~~powershell
+cd tw-badges
+code .
+~~~
+
+~~~bash
+cd tw-badges
+code .
+~~~
+
+**٣. ركّب Tailwind وسيبه شغال.**
+
+~~~bash
+npm init -y
+npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
+~~~
+
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: هتلاقي الشاشة مترتبة والحاويات كلها رمادي.
+
+**٤. ابدأ بـ [[--color-ok]] لوحده.** اكتب السطر في [[@theme]] واحفظ وبص على الرسمة: الحاويات اللي اتسلّمت هتخضرّ من غير ما تلمس الـ HTML، لأن عليها [[fill-ok]] من الأول.
+
+**٥. كمّل الألوان، وبعدها الشارات، والزراير في الآخر.**
+
+**٦. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في [[index.html]] مفيش ولا [[#hex]] ولا [[[...]]]. ولو غيّرت [[--color-ok]] بس، حاويتين وشارة وزرار بيتغيّروا مع بعض. والكلام على كل شارة وزرار مقري: التباين مش أقل من 4.5 (درس [[contrast ratio]]). وبالـ Tab بتبان حلقة حوالين الزرار.`,
+          sol: R`~~~css src/in.css
+@import "tailwindcss";
+
+/* every colour the page uses, by meaning. bg-brand, text-ok-ink, fill-danger… come from these names */
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #cfd6d8;
+  --color-sky: #f4c430;
+  --color-crane: #e0a800;
+  --color-sea: #3c5a63;
+  --color-surface: #ffffff;
+  --color-neutral-ink: #14202b;
+  --color-neutral-soft: #e6eaec;
+
+  --color-neutral: #55636d;
+
+  --color-brand: #0b5cad;
+  --color-brand-soft: #d9e9f9;
+  --color-brand-ink: #083c72;
+
+  --color-ok: #1c7a3e;
+  --color-ok-soft: #d6f0de;
+  --color-ok-ink: #0f4a25;
+
+  --color-warn: #a84300;
+  --color-warn-soft: #ffe3cc;
+  --color-warn-ink: #6b2b00;
+
+  --color-danger: #b3122e;
+  --color-danger-soft: #fbd9df;
+  --color-danger-ink: #6f0a1c;
+}
+~~~
+
+~~~live 760 640 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>زراير وشارات بالتوكنز</title>
-<style>
-/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, components, utilities;
-@layer theme {
-  :root, :host {
-    --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --color-white: #fff;
-    --spacing: 0.25rem;
-    --container-3xl: 48rem;
-    --text-sm: 0.875rem;
-    --text-sm--line-height: calc(1.25 / 0.875);
-    --text-lg: 1.125rem;
-    --text-lg--line-height: calc(1.75 / 1.125);
-    --text-2xl: 1.5rem;
-    --text-2xl--line-height: calc(2 / 1.5);
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --radius-lg: 0.5rem;
-    --default-font-family: var(--font-sans);
-    --default-mono-font-family: var(--font-mono);
-    --color-brand: #0f766e;
-    --color-brand-soft: #ccfbf1;
-    --color-brand-ink: #134e4a;
-    --color-ok: #15803d;
-    --color-ok-soft: #dcfce7;
-    --color-ok-ink: #14532d;
-    --color-warn: #b45309;
-    --color-warn-soft: #fef3c7;
-    --color-warn-ink: #78350f;
-    --color-danger: #b91c1c;
-    --color-danger-soft: #fee2e2;
-    --color-danger-ink: #7f1d1d;
-    --color-neutral: #475569;
-    --color-neutral-soft: #f1f5f9;
-    --color-neutral-ink: #1e293b;
-  }
-}
-@layer base {
-  *, ::after, ::before, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-  html, :host {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
-    font-feature-settings: var(--default-font-feature-settings, normal);
-    font-variation-settings: var(--default-font-variation-settings, normal);
-    -webkit-tap-highlight-color: transparent;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  abbr:where([title]) {
-    -webkit-text-decoration: underline dotted;
-    text-decoration: underline dotted;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  a {
-    color: inherit;
-    -webkit-text-decoration: inherit;
-    text-decoration: inherit;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
-    font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(--default-mono-font-variation-settings, normal);
-    font-size: 1em;
-  }
-  small {
-    font-size: 80%;
-  }
-  sub, sup {
-    font-size: 75%;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-  }
-  sub {
-    bottom: -0.25em;
-  }
-  sup {
-    top: -0.5em;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  :-moz-focusring:where(:not(iframe)) {
-    outline: auto;
-  }
-  progress {
-    vertical-align: baseline;
-  }
-  summary {
-    display: list-item;
-  }
-  ol, ul, menu {
-    list-style: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
-  }
-  :where(select:is([multiple], [size])) optgroup option {
-    padding-inline-start: 20px;
-  }
-  ::file-selector-button {
-    margin-inline-end: 4px;
-  }
-  ::placeholder {
-    opacity: 1;
-  }
-  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
-    ::placeholder {
-      color: currentcolor;
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, currentcolor 50%, transparent);
-      }
-    }
-  }
-  textarea {
-    resize: vertical;
-  }
-  ::-webkit-search-decoration {
-    -webkit-appearance: none;
-  }
-  ::-webkit-date-and-time-value {
-    min-height: 1lh;
-    text-align: inherit;
-  }
-  ::-webkit-datetime-edit {
-    display: inline-flex;
-  }
-  ::-webkit-datetime-edit-fields-wrapper {
-    padding: 0;
-  }
-  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
-    padding-block: 0;
-  }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
-  :-moz-ui-invalid {
-    box-shadow: none;
-  }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
-  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-}
-@layer utilities {
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .flex {
-    display: flex;
-  }
-  .max-w-3xl {
-    max-width: var(--container-3xl);
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing) * 2);
-  }
-  .gap-3 {
-    gap: calc(var(--spacing) * 3);
-  }
-  :where(.space-y-3 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  :where(.space-y-8 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 8) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 8) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  .rounded-full {
-    border-radius: calc(infinity * 1px);
-  }
-  .rounded-lg {
-    border-radius: var(--radius-lg);
-  }
-  .border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
-  }
-  .border-neutral {
-    border-color: var(--color-neutral);
-  }
-  .bg-brand {
-    background-color: var(--color-brand);
-  }
-  .bg-brand-soft {
-    background-color: var(--color-brand-soft);
-  }
-  .bg-danger {
-    background-color: var(--color-danger);
-  }
-  .bg-danger-soft {
-    background-color: var(--color-danger-soft);
-  }
-  .bg-neutral {
-    background-color: var(--color-neutral);
-  }
-  .bg-neutral-soft {
-    background-color: var(--color-neutral-soft);
-  }
-  .bg-ok {
-    background-color: var(--color-ok);
-  }
-  .bg-ok-soft {
-    background-color: var(--color-ok-soft);
-  }
-  .bg-warn {
-    background-color: var(--color-warn);
-  }
-  .bg-warn-soft {
-    background-color: var(--color-warn-soft);
-  }
-  .bg-white {
-    background-color: var(--color-white);
-  }
-  .p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing) * 3);
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-  .py-1 {
-    padding-block: var(--spacing);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing) * 2);
-  }
-  .font-sans {
-    font-family: var(--font-sans);
-  }
-  .text-2xl {
-    font-size: var(--text-2xl);
-    line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
-  .text-lg {
-    font-size: var(--text-lg);
-    line-height: var(--tw-leading, var(--text-lg--line-height));
-  }
-  .text-sm {
-    font-size: var(--text-sm);
-    line-height: var(--tw-leading, var(--text-sm--line-height));
-  }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .font-semibold {
-    --tw-font-weight: var(--font-weight-semibold);
-    font-weight: var(--font-weight-semibold);
-  }
-  .text-brand-ink {
-    color: var(--color-brand-ink);
-  }
-  .text-danger-ink {
-    color: var(--color-danger-ink);
-  }
-  .text-neutral-ink {
-    color: var(--color-neutral-ink);
-  }
-  .text-ok-ink {
-    color: var(--color-ok-ink);
-  }
-  .text-warn-ink {
-    color: var(--color-warn-ink);
-  }
-  .text-white {
-    color: var(--color-white);
-  }
-  .ring-1 {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .ring-neutral {
-    --tw-ring-color: var(--color-neutral);
-  }
-  @media (hover: hover) {
-    .hover\:bg-brand-ink:hover {
-      background-color: var(--color-brand-ink);
-    }
-    .hover\:bg-danger-ink:hover {
-      background-color: var(--color-danger-ink);
-    }
-    .hover\:bg-neutral-soft:hover {
-      background-color: var(--color-neutral-soft);
-    }
-    .hover\:bg-ok-ink:hover {
-      background-color: var(--color-ok-ink);
-    }
-  }
-  .focus-visible\:outline-3:focus-visible {
-    outline-style: var(--tw-outline-style);
-    outline-width: 3px;
-  }
-  .focus-visible\:outline-offset-2:focus-visible {
-    outline-offset: 2px;
-  }
-  .focus-visible\:outline-warn:focus-visible {
-    outline-color: var(--color-warn);
-  }
-}
-@property --tw-space-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    *, ::before, ::after, ::backdrop {
-      --tw-space-y-reverse: 0;
-      --tw-border-style: solid;
-      --tw-font-weight: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-outline-style: solid;
-    }
-  }
-}
-</style>
+<title>رصيف ٧: الحاويات النهارده</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-neutral-soft font-sans text-neutral-ink">
-<main class="mx-auto max-w-3xl space-y-8 p-4">
-  <h1 class="text-2xl font-bold">زراير وشارات «مكتب الشحن»</h1>
+<body class="bg-page font-sans text-neutral-ink">
+<header class="bg-neutral-ink text-white">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <img src="images/logo.svg" alt="" width="64" height="64" class="size-9">
+    <p class="text-xl font-black">رصيف ٧</p>
+    <p class="ms-auto text-sm">الوردية الصباحية، من ٦ لـ ٢</p>
+  </div>
+</header>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">الزراير</h2>
-    <div class="flex flex-wrap gap-3">
-      <button type="button" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">اشحن طرد</button>
-      <button type="button" class="rounded-lg bg-ok px-4 py-2 font-semibold text-white hover:bg-ok-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">أكّد الاستلام</button>
-      <button type="button" class="rounded-lg bg-danger px-4 py-2 font-semibold text-white hover:bg-danger-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">ألغي الشحنة</button>
-      <button type="button" class="rounded-lg border border-neutral bg-white px-4 py-2 font-semibold text-neutral-ink hover:bg-neutral-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">رجوع</button>
+<main>
+  <section class="bg-sky">
+    <div class="mx-auto grid max-w-6xl items-end gap-x-8 px-4 md:grid-cols-5">
+      <div class="py-8 md:col-span-2 md:py-14">
+        <h1 class="text-4xl/tight font-black md:text-6xl/tight">كل حاوية بلون حالتها</h1>
+        <p class="mt-3 max-w-sm text-lg">بص على الرصّة تعرف اللي واقف واللي ماشي، من غير ما تفتح ولا ورقة.</p>
+      </div>
+      <div class="md:col-span-3">
+        <svg viewBox="0 0 760 400" class="block w-full" role="img" aria-label="ونش بيرفع حاوية فوق رصّة حاويات، كل واحدة بلون حالتها">
+          <path d="M0 330h760v70H0z" class="fill-sea"/><path d="M0 322h760v14H0z" class="fill-neutral-ink"/>
+          <path d="M470 322V60M600 322V60M470 190h130M470 322l130-132M600 322L470 190" class="fill-none stroke-crane" stroke-width="12"/><path d="M180 60h560M470 20v40M180 60L470 20M740 60L470 20" class="fill-none stroke-crane" stroke-width="9"/><path d="M620 40h70v44h-70z" class="fill-neutral-ink"/>
+          <path d="M262 60v72M338 60v72" class="fill-none stroke-neutral-ink" stroke-width="3"/><path d="M240 52h120v14H240z" class="fill-neutral-ink"/><g transform="translate(225 132)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(20 256)"><rect width="150" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(174 256)"><rect width="150" height="66" fill="gray" class="fill-neutral"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(328 256)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(20 190)"><rect width="150" height="66" fill="gray" class="fill-danger"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(482 256)"><rect width="106" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h106v5H0zM0 61h106v5H0z" opacity=".25"/></g><g transform="translate(606 256)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(606 190)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <path d="M40 352h90m40 18h120m60-22h70m60 26h130m30-24h80" class="fill-none stroke-page" stroke-width="5"/>
+        </svg>
+      </div>
     </div>
   </section>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">حالة الشحنة</h2>
-    <ul class="flex flex-wrap gap-2">
-      <li class="rounded-full bg-ok-soft px-3 py-1 text-sm font-semibold text-ok-ink">اتسلّمت</li>
-      <li class="rounded-full bg-warn-soft px-3 py-1 text-sm font-semibold text-warn-ink">في الطريق</li>
-      <li class="rounded-full bg-danger-soft px-3 py-1 text-sm font-semibold text-danger-ink">متأخرة</li>
-      <li class="rounded-full bg-neutral-soft px-3 py-1 text-sm font-semibold text-neutral-ink ring-1 ring-neutral">مستنية</li>
-      <li class="rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-ink">جديدة</li>
-    </ul>
-    <ul class="flex flex-wrap gap-2">
-      <li class="rounded-full bg-ok px-3 py-1 text-sm font-semibold text-white">اتسلّمت</li>
-      <li class="rounded-full bg-warn px-3 py-1 text-sm font-semibold text-white">في الطريق</li>
-      <li class="rounded-full bg-danger px-3 py-1 text-sm font-semibold text-white">متأخرة</li>
-      <li class="rounded-full bg-neutral px-3 py-1 text-sm font-semibold text-white">مستنية</li>
-      <li class="rounded-full bg-brand px-3 py-1 text-sm font-semibold text-white">جديدة</li>
-    </ul>
-  </section>
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-3">
+    <section aria-labelledby="yard" class="rounded-xl bg-surface p-5 lg:col-span-2">
+      <h2 id="yard" class="text-2xl font-black">على الرصيف دلوقتي</h2>
+      <!-- the solid badges: a count for every status -->
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <li class="rounded-full bg-ok px-3 py-1 text-sm font-bold text-white">اتسلّمت ١٨</li>
+        <li class="rounded-full bg-warn px-3 py-1 text-sm font-bold text-white">في البحر ٧</li>
+        <li class="rounded-full bg-danger px-3 py-1 text-sm font-bold text-white">متأخرة ٢</li>
+        <li class="rounded-full bg-neutral px-3 py-1 text-sm font-bold text-white">مستنية ورق ٤</li>
+        <li class="rounded-full bg-brand px-3 py-1 text-sm font-bold text-white">جديدة ٥</li>
+      </ul>
+      <table class="mt-4 w-full text-start">
+        <thead class="text-sm"><tr class="border-b-2 border-neutral-ink"><th scope="col" class="py-2 text-start">الحاوية</th><th scope="col" class="text-start">فيها إيه</th><th scope="col" class="hidden text-start sm:table-cell">الوزن</th><th scope="col" class="text-start">الحالة</th></tr></thead>
+        <!-- the soft badges: one in every row -->
+        <tbody class="divide-y divide-neutral-soft">
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٧</td><td>قهوة خضرا</td><td class="hidden sm:table-cell">٢١٫٤ طن</td><td><span class="rounded-full bg-warn-soft px-3 py-0.5 text-sm font-bold text-warn-ink">في البحر</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٦</td><td>بلاط</td><td class="hidden sm:table-cell">٢٦ طن</td><td><span class="rounded-full bg-ok-soft px-3 py-0.5 text-sm font-bold text-ok-ink">اتسلّمت</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٥</td><td>قطن خام</td><td class="hidden sm:table-cell">١٤٫٢ طن</td><td><span class="rounded-full bg-danger-soft px-3 py-0.5 text-sm font-bold text-danger-ink">متأخرة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٤</td><td>موتورات مية</td><td class="hidden sm:table-cell">٩٫٨ طن</td><td><span class="rounded-full bg-neutral-soft px-3 py-0.5 text-sm font-bold text-neutral-ink">مستنية ورق</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٣</td><td>تمر معلّب</td><td class="hidden sm:table-cell">١٨ طن</td><td><span class="rounded-full bg-brand-soft px-3 py-0.5 text-sm font-bold text-brand-ink">جديدة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٢</td><td>زجاج</td><td class="hidden sm:table-cell">٢٢٫٥ طن</td><td><span class="rounded-full bg-ok-soft px-3 py-0.5 text-sm font-bold text-ok-ink">اتسلّمت</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="space-y-6">
+    <section aria-labelledby="one" class="rounded-xl bg-surface p-5">
+      <h2 id="one" class="text-2xl font-black">ح-٤٠٢٣</h2>
+      <p class="mt-1">تمر معلّب، ١٨ طن. وصلت الفجر ولسه محدش استلمها.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="rounded-lg bg-brand px-5 py-2 font-bold text-white hover:bg-brand-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">ارفعها دلوقتي</button>
+        <button type="button" class="rounded-lg bg-ok px-5 py-2 font-bold text-white hover:bg-ok-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">أكّد الاستلام</button>
+        <button type="button" class="rounded-lg bg-danger px-5 py-2 font-bold text-white hover:bg-danger-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">وقّف الشحنة</button>
+        <button type="button" class="rounded-lg border-2 border-neutral px-5 py-2 font-bold text-neutral-ink hover:bg-neutral-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">اطبع الورق</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="wind" class="rounded-xl bg-neutral-ink p-5 text-white">
+      <h2 id="wind" class="text-2xl font-black">الريح ١٨ عقدة</h2>
+      <p class="mt-1">الونش شغال عادي. بيقف لوحده لو عدّت ٣٥.</p>
+    </section>
+    </div>
+  </div>
 </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٤ زراير (اشحن طرد أخضر مزرق، وأكّد الاستلام أخضر، وألغي الشحنة أحمر، ورجوع أبيض بحد)، وتحتهم سطرين شارات بالـ ٥ حالات: سطر فاتح كلامه غامق، وسطر مليان كلامه أبيض.
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (11,266 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
 
-**[[@theme]] بيعمل utilities:** كل متغير اسمه [[--color-...]] بيبقى لون Tailwind بيعرفه. [[--color-ok-soft]] بيعمل [[bg-ok-soft]] و [[text-ok-soft]] و [[border-ok-soft]] وكل حاجة بتاخد لون. واتقاس في [[out.css]]: [[.bg-ok-soft { background-color: var(--color-ok-soft) }]]. يعني الـ utility بتشاور على المتغير، مش نسخة من اللون.
+~~~css css/out.css
+/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-divide-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-outline-style:solid}}}@layer theme{:root,:host{--font-sans:"Segoe UI", Tahoma, system-ui, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--container-sm:24rem;--container-6xl:72rem;--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-4xl:2.25rem;--text-6xl:3.75rem;--font-weight-bold:700;--font-weight-black:900;--leading-tight:1.25;--radius-lg:.5rem;--radius-xl:.75rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-page:#cfd6d8;--color-sky:#f4c430;--color-crane:#e0a800;--color-sea:#3c5a63;--color-surface:#fff;--color-neutral-ink:#14202b;--color-neutral-soft:#e6eaec;--color-neutral:#55636d;--color-brand:#0b5cad;--color-brand-soft:#d9e9f9;--color-brand-ink:#083c72;--color-ok:#1c7a3e;--color-ok-soft:#d6f0de;--color-ok-ink:#0f4a25;--color-warn:#a84300;--color-warn-soft:#ffe3cc;--color-warn-ink:#6b2b00;--color-danger:#b3122e;--color-danger-soft:#fbd9df;--color-danger-ink:#6f0a1c}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.mx-auto{margin-inline:auto}.ms-auto{margin-inline-start:auto}.mt-1{margin-top:var(--spacing)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.w-full{width:100%}.max-w-6xl{max-width:var(--container-6xl)}.max-w-sm{max-width:var(--container-sm)}.transform{transform:var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, )}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-end{align-items:flex-end}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-6{gap:calc(var(--spacing) * 6)}:where(.space-y-6>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-8{column-gap:calc(var(--spacing) * 8)}:where(.divide-y>:not(:last-child)){--tw-divide-y-reverse:0;border-bottom-style:var(--tw-border-style);border-top-style:var(--tw-border-style);border-top-width:calc(1px * var(--tw-divide-y-reverse));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)))}:where(.divide-neutral-soft>:not(:last-child)){border-color:var(--color-neutral-soft)}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-xl{border-radius:var(--radius-xl)}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-b-2{border-bottom-style:var(--tw-border-style);border-bottom-width:2px}.border-neutral{border-color:var(--color-neutral)}.border-neutral-ink{border-color:var(--color-neutral-ink)}.bg-brand{background-color:var(--color-brand)}.bg-brand-soft{background-color:var(--color-brand-soft)}.bg-danger{background-color:var(--color-danger)}.bg-danger-soft{background-color:var(--color-danger-soft)}.bg-neutral{background-color:var(--color-neutral)}.bg-neutral-ink{background-color:var(--color-neutral-ink)}.bg-neutral-soft{background-color:var(--color-neutral-soft)}.bg-ok{background-color:var(--color-ok)}.bg-ok-soft{background-color:var(--color-ok-soft)}.bg-page{background-color:var(--color-page)}.bg-sky{background-color:var(--color-sky)}.bg-surface{background-color:var(--color-surface)}.bg-warn{background-color:var(--color-warn)}.bg-warn-soft{background-color:var(--color-warn-soft)}.fill-brand{fill:var(--color-brand)}.fill-danger{fill:var(--color-danger)}.fill-neutral{fill:var(--color-neutral)}.fill-neutral-ink{fill:var(--color-neutral-ink)}.fill-none{fill:none}.fill-ok{fill:var(--color-ok)}.fill-sea{fill:var(--color-sea)}.fill-warn{fill:var(--color-warn)}.stroke-crane{stroke:var(--color-crane)}.stroke-neutral-ink{stroke:var(--color-neutral-ink)}.stroke-page{stroke:var(--color-page)}.p-5{padding:calc(var(--spacing) * 5)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-5{padding-inline:calc(var(--spacing) * 5)}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-8{padding-block:calc(var(--spacing) * 8)}.text-start{text-align:start}.font-sans{font-family:var(--font-sans)}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-4xl\/tight{font-size:var(--text-4xl);line-height:var(--leading-tight)}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.text-brand-ink{color:var(--color-brand-ink)}.text-danger-ink{color:var(--color-danger-ink)}.text-neutral-ink{color:var(--color-neutral-ink)}.text-ok-ink{color:var(--color-ok-ink)}.text-warn-ink{color:var(--color-warn-ink)}.text-white{color:var(--color-white)}@media (hover:hover){.hover\:bg-brand-ink:hover{background-color:var(--color-brand-ink)}.hover\:bg-danger-ink:hover{background-color:var(--color-danger-ink)}.hover\:bg-neutral-soft:hover{background-color:var(--color-neutral-soft)}.hover\:bg-ok-ink:hover{background-color:var(--color-ok-ink)}}.focus-visible\:outline-3:focus-visible{outline-style:var(--tw-outline-style);outline-width:3px}.focus-visible\:outline-offset-2:focus-visible{outline-offset:2px}.focus-visible\:outline-neutral-ink:focus-visible{outline-color:var(--color-neutral-ink)}@media (min-width:40rem){.sm\:table-cell{display:table-cell}}@media (min-width:48rem){.md\:col-span-2{grid-column:span 2/span 2}.md\:col-span-3{grid-column:span 3/span 3}.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.md\:py-14{padding-block:calc(var(--spacing) * 14)}.md\:text-6xl\/tight{font-size:var(--text-6xl);line-height:var(--leading-tight)}}@media (min-width:64rem){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-divide-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}
+~~~
 
-**الأسماء بالمعنى:** [[ok]] و [[warn]] و [[danger]] و [[neutral]] و [[brand]]، ولكل واحد ٣: اللون نفسه، و [[-soft]] (خلفية فاتحة)، و [[-ink]] (كلام غامق يتقري على الـ soft). مش [[green-700]]: لو البراند غيّر «النجاح» لأزرق، الاسم [[ok]] لسه صح، و [[green]] بقى كدب.
+**هتشوف إيه:** ونش أصفر بيرفع حاوية برتقاني فوق رصّة ملوّنة. وتحته ٥ شارات مليانة بعدد كل حالة، وجدول في آخر كل سطر شارة فاتحة، و ٤ زراير.
 
-**مفيش ولا [[#hex]] ولا [[[...]]] في الـ HTML:** اتعدّت بـ grep: 0. كل لون من التوكنز. فتغيير سطر في [[@theme]] بيغيّر كل حاجة بتستخدمه: اتقاس بتغيير [[--color-ok]] لأزرق في الصفحة، والشارة والزرار الاتنين اتغيّروا.
+**[[@theme]] بيعمل كلاسات:** أي متغير اسمه [[--color-...]] بيبقى لون Tailwind يعرفه. سطر [[--color-ok-soft]] واحد بيفتحلك [[bg-ok-soft]] و [[text-ok-soft]] و [[border-ok-soft]] و [[fill-ok-soft]]. ولو فتحت [[out.css]] هتلاقي:
 
-**الكلام مقري:** كل [[-ink]] على [[-soft]] بتاعه، والأبيض على اللون المليان. axe: 0 مشاكل تباين.
+~~~css
+.bg-ok-soft{background-color:var(--color-ok-soft)}
+~~~
 
-**الـ focus:** [[focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn]]: حلقة بلون التحذير لما الكيبورد يوصل للزرار بس، مش مع الماوس.
+الكلاس بيشاور على المتغير، ومش واخد نسخة من اللون. عشان كده لما القيمة تتغير كل اللي بيستعملها بيتغير:
 
-~~~text الناتج (Chrome 157)
-npx @tailwindcss/cli -i in.css -o out.css
+| | [[--color-ok]] الأصلي | بعد [[#0369a1]] |
+|---|---|---|
+| الشارة «اتسلّمت ١٨» | rgb(28, 122, 62) | rgb(3, 105, 161) |
+| زرار «أكّد الاستلام» | rgb(28, 122, 62) | rgb(3, 105, 161) |
+| الحاويتين في الرسمة | rgb(28, 122, 62) | rgb(3, 105, 161) |
+| الشارة الفاتحة جوه الجدول | rgb(214, 240, 222) | زي ما هي |
+
+آخر سطر متغيّرش لأن [[--color-ok-soft]] توكن لوحده. لو غيّرت لون حالة، غيّر التلاتة بتوعه.
+
+**الأسماء بالمعنى مش باللون:** [[ok]] و [[warn]] و [[danger]]، مش [[green]] و [[orange]] و [[red]]. لو الميناء قرر إن «اتسلّمت» تبقى زرقا، اسم [[ok]] لسه صح، و [[green]] بقى كدب.
+
+**[[-soft]] و [[-ink]] مع بعض:** الشارة الفاتحة خلفيتها [[-soft]] وكلامها [[-ink]] من نفس اللون. والمليانة خلفيتها اللون نفسه وكلامها أبيض. فاختار اللون الأساسي غامق كفاية للأبيض.
+
+**الرسمة بتاخد من نفس التوكنز:** الـ svg مكتوب جوه الصفحة، فكلاسات زي [[fill-ok]] و [[stroke-crane]] شغالة عليه. لو كانت الرسمة ملف لوحده في [[<img>]]، كلاسات الصفحة مكانتش هتوصلها.
+
+**الحلقة للكيبورد بس:** [[focus-visible:outline-3 focus-visible:outline-offset-2]] بتبان لما توصل للزرار بـ Tab، ومبتبانش مع الماوس.
+
+~~~text الترمنال
+npx @tailwindcss/cli -i src/in.css -o css/out.css --minify
 ≈ tailwindcss v4.3.4
-Done in 42ms
 
-out.css: 11,711 بايت، فيه 40 متغير --color-*
-grep على index.html لـ #hex أو [ : 0
-bg-ok قبل: rgb(21, 128, 61)   بعد --color-ok: #0369a1 ← rgb(3, 105, 161) (الشارة والزرار)
-axe: 0 violations   الـ validator: مفيش رسايل
-~~~` },
-        { lvl: 'صغير', dir: "tw-course-card", t: R`كارت كورس بيتفاعل كله`, what: R`كارت لينك عليه [[group]]: العنوان يتلوّن، والسهم يتحرك (بـ [[rtl:]] عشان يتعكس)، والصورة تكبر جوه حدودها بـ [[overflow-hidden]]. من درس [[group و peer]].`, done: R`الحركة بتحصل بالماوس وبالـ Tab (زوّد [[group-focus-visible:]])، والسهم بيتحرك ناحية القراية في العربي والإنجليزي، ومع reduce الحركة بتقف بـ [[motion-safe:]].`, sol: R`~~~bash الترمنال
-npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
-npx @tailwindcss/cli -i in.css -o out.css
+Done in 82ms
 ~~~
 
-~~~css in.css
-@import "tailwindcss";
-
-@theme {
-  --color-brand: #6d28d9;
-  --color-brand-ink: #4c1d95;
-  --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-}
-~~~
+و axe ملقاش مشاكل على خمس عروض من 1200 لـ 320.` },
+        { lvl: "صغير",
+          dir: "tw-course-card",
+          t: R`كارت كورس بيتفاعل كله`,
+          site: 1,
+          pic: "tw-course-card",
+          what: R`«ورشة» مكان متخيل بيعلّم شغل الإيد، وعنده ٦ كورسات. الصفحة جاهزة وكل كارت لينك واحد كبير، بس الكروت نايمة: مبيحصلش حاجة لما تقف عليها. من غير ما تلمس [[src/in.css]]، زوّد كلاسات بس:
+• [[group]] على اللينك، فأي حاجة جواه تعرف إن الماوس عليه.
+• الصورة تكبر سِنّة جوه حدودها، والعنوان يتلوّن، والسهم يتحرك خطوة.
+• نفس الكلام بالـ Tab، وحلقة حوالين الكارت كله.
+• السهم يبص ويتحرك ناحية القراية في العربي وفي الإنجليزي.
+من درس [[group و peer]].`,
+          tree: R`tw-course-card/ | فولدر الموقع
+  index.html | الصفحة و ٦ كروت. انت بتزوّد كلاسات الحركة | الكارت الأول هو اللي بتجرب عليه، وبعدها تنقل للباقي
+  src/ | المصدر
+    in.css | سطر Tailwind والهوية: لون الورق وحبرين. جاهز ومتلمسهوش
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | رسومات الكورسات واللوجو
+    clay.svg | الفخار، ومعاه wood و sew و print و weave و glass
+    logo.svg | لوجو الورشة`,
+          ready: R`الفولدر فيه الصفحة كاملة والهوية والرسومات. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
@@ -638,594 +367,530 @@ npx @tailwindcss/cli -i in.css -o out.css
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كورسات أكاديمية سطر</title>
-<link rel="stylesheet" href="out.css">
+<title>ورشة: كورسات شغل الإيد</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-slate-100 font-sans text-slate-900">
-<main class="mx-auto grid max-w-4xl gap-4 p-4 sm:grid-cols-2">
-  <h1 class="text-2xl font-bold sm:col-span-2">كورسات الشهر ده</h1>
+<body class="bg-page font-sans text-ink">
+<header class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4">
+  <a href="#top" class="flex items-center gap-3 text-2xl font-black"><img src="images/logo.svg" alt="" width="64" height="64" class="size-10">ورشة</a>
+  <nav aria-label="أقسام الموقع" class="ms-auto flex gap-5 font-bold"><a href="#courses" class="hover:underline">الكورسات</a><a href="#place" class="hover:underline">المكان</a></nav>
+</header>
 
-  <!-- the whole card is ONE link with "group": everything inside reacts when the card is hovered or focused -->
-  <a href="#css" class="group block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand">
-    <div class="overflow-hidden">
-      <img src="img/course.webp" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
-    </div>
-    <div class="space-y-2 p-4">
-      <h2 class="text-lg font-bold transition-colors group-hover:text-brand group-focus-visible:text-brand">CSS من الصفر للمشاريع</h2>
-      <p class="text-slate-600">٢٤ درس و ٦ مشاريع بحلولها.</p>
-      <p class="flex items-center gap-2 font-semibold text-brand-ink">
-        ابدأ الكورس
-        <span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span>
-      </p>
-    </div>
-  </a>
+<main id="top" class="mx-auto max-w-6xl px-4 pb-12">
+  <div class="border-y-4 border-ink py-6 md:flex md:items-end md:justify-between md:gap-8">
+    <h1 class="text-5xl/tight font-black md:text-7xl/tight">إيدك محتاجة شغلة</h1>
+    <p class="mt-2 max-w-xs text-lg md:mt-0 md:pb-3">كورسات صغيرة، ٨ أفراد بالكتير، والخامات علينا.</p>
+  </div>
+
+  <h2 id="courses" class="mt-8 text-2xl font-black">بتبدأ الشهر ده</h2>
+  <ul class="mt-4 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+    <li>
+      <a href="#clay" class="block h-full border-2 border-ink bg-white">
+        <div>
+          <img src="images/clay.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black">فخار على الدولاب</h3>
+          <p>٨ حصص، وبتروّح بطقم فناجين.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">السبت ٥ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#wood" class="block h-full border-2 border-ink bg-white">
+        <div>
+          <img src="images/wood.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black">كرسي من أربع خشبات</h3>
+          <p>٦ حصص من غير ولا مسمار.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الجمعة ١٠ ص<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#sew" class="block h-full border-2 border-ink bg-white">
+        <div>
+          <img src="images/sew.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black">ماكينة الخياطة من الصفر</h3>
+          <p>١٠ حصص، وآخرهم قميص على مقاسك.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">التلات ٦ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#print" class="block h-full border-2 border-ink bg-white">
+        <div>
+          <img src="images/print.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black">طباعة باللينوليوم</h3>
+          <p>٤ حصص حفر، وحبر، وضغط.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الحد ٧ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#weave" class="block h-full border-2 border-ink bg-white">
+        <div>
+          <img src="images/weave.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black">سلال خوص</h3>
+          <p>٣ حصص مع ست نبوية من الفيوم.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الخميس ٤ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#glass" class="block h-full border-2 border-ink bg-white">
+        <div>
+          <img src="images/glass.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black">زجاج معشّق</h3>
+          <p>٧ حصص، وشباك صغير يتعلّق.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الاتنين ٦ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block">→</span></p>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <section id="place" class="mt-12 bg-ink p-6 text-white md:flex md:items-center md:gap-10 md:p-10">
+    <h2 class="text-3xl font-black">الورشة نفسها</h2>
+    <p class="mt-2 max-w-xl text-lg md:mt-0">دور أرضي في شارع هادي، ترابيزة شغل طولها ٦ متر، وفرن فخار بيتفتح كل خميس.</p>
+  </section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~view 420 400 الشكل النهائي
+~~~css src/in.css
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #dfe7e2;      /* الورق */
+  --color-ink: #0c3a44;       /* الحبر الأول */
+  --color-brand: #c21e50;     /* الحبر التاني، غامق كفاية للكلام */
+}
+~~~
+
+~~~svg images/clay.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="2.6" fill="#0b5563"/></pattern><pattern id="e" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="4" fill="#ff6a8e"/></pattern></defs>
+<rect width="800" height="450" fill="#fbfaf5"/>
+<g style="mix-blend-mode:multiply"><circle cx="400" cy="215" r="190" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M300 150c-70 60-70 170 10 210h180c80-40 80-150 10-210-20-20-20-40-10-60H310c10 20 10 40-10 60z" fill="#0b5563"/></g>
+<g style="mix-blend-mode:multiply"><path d="M150 360h500v34H150zM330 394h140v56H330z" fill="#ffc83d"/></g>
+<g style="mix-blend-mode:multiply"><path d="M290 210q110 26 220 0M268 250q132 30 264 0" fill="none" stroke="#ff6a8e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g style="mix-blend-mode:multiply"><path d="M150 300c60-60 100-70 150-60l-10 40c-50 0-80 30-110 70zM650 300c-60-60-100-70-150-60l10 40c50 0 80 30 110 70z" fill="url(#e)"/></g>
+</svg>
+~~~
+
+~~~svg images/wood.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="2.6" fill="#0b5563"/></pattern><pattern id="e" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="4" fill="#ff6a8e"/></pattern></defs>
+<rect width="800" height="450" fill="#fbfaf5"/>
+<g style="mix-blend-mode:multiply"><path d="M0 0h800v450H0z" fill="#ffc83d"/></g>
+<g style="mix-blend-mode:multiply"><path d="M280 60l-30 340M520 60l30 340M262 250H538M252 330H548" fill="none" stroke="#0b5563" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g style="mix-blend-mode:multiply"><path d="M270 70h260v40H270zM266 130h268v40H266z" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M236 226h328v40H236z" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M600 380h170v30H600zM600 380l60-130h30l-40 130z" fill="url(#d)"/></g>
+<g style="mix-blend-mode:multiply"><path d="M70 380q30-60 0-90t40-80" fill="none" stroke="#ff6a8e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+~~~
+
+~~~svg images/sew.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="2.6" fill="#0b5563"/></pattern><pattern id="e" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="4" fill="#ff6a8e"/></pattern></defs>
+<rect width="800" height="450" fill="#fbfaf5"/>
+<g style="mix-blend-mode:multiply"><path d="M0 0h800v450H0z" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M180 120h400c40 0 60 30 60 70v130h-90V230H300v40h-60v-40h-60z" fill="#0b5563"/></g>
+<g style="mix-blend-mode:multiply"><path d="M130 320h560v50H130z" fill="#0b5563"/></g>
+<g style="mix-blend-mode:multiply"><circle cx="600" cy="150" r="44" fill="#ffc83d"/><path d="M400 70h40v50h-40z" fill="#ffc83d"/></g>
+<g style="mix-blend-mode:multiply"><path d="M60 372q200-70 340 0t340 10v70H60z" fill="url(#e)"/></g>
+<g style="mix-blend-mode:multiply"><path d="M270 270v74" fill="none" stroke="#0b5563" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 70q-60-40-120 0t-30 200" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+~~~
+
+~~~svg images/print.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="2.6" fill="#0b5563"/></pattern><pattern id="e" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="4" fill="#ff6a8e"/></pattern></defs>
+<rect width="800" height="450" fill="#fbfaf5"/>
+<g style="mix-blend-mode:multiply"><circle cx="230" cy="230" r="170" fill="#ffc83d"/><circle cx="570" cy="230" r="170" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M300 120h200v210H300z" fill="#0b5563"/></g>
+<path d="M330 290q0-130 70-140 70 10 70 140z" fill="#fbfaf5"/>
+<path d="M400 175v110M372 230l28 24 28-24" stroke="#0b5563" stroke-width="9" fill="none"/>
+<g style="mix-blend-mode:multiply"><path d="M540 300l150-150 30 30-150 150z" fill="#0b5563"/><path d="M500 340l40-40 30 30-40 40z" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M80 360h640v24H80z" fill="url(#d)"/></g>
+</svg>
+~~~
+
+~~~svg images/weave.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="2.6" fill="#0b5563"/></pattern><pattern id="e" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="4" fill="#ff6a8e"/></pattern></defs>
+<rect width="800" height="450" fill="#fbfaf5"/>
+<g style="mix-blend-mode:multiply"><path d="M0 300h800v150H0z" fill="#ffc83d"/></g>
+<g style="mix-blend-mode:multiply"><path d="M250 170q150 40 300 0" fill="none" stroke="#0b5563" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 202q148 40 296 0" fill="none" stroke="#ff6a8e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M254 234q146 40 292 0" fill="none" stroke="#0b5563" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 266q144 40 288 0" fill="none" stroke="#ff6a8e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M258 298q142 40 284 0" fill="none" stroke="#0b5563" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M260 330q140 40 280 0" fill="none" stroke="#ff6a8e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 362q138 40 276 0" fill="none" stroke="#0b5563" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g style="mix-blend-mode:multiply"><path d="M262 170q138-190 276 0" fill="none" stroke="#0b5563" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g style="mix-blend-mode:multiply"><path d="M610 340c-10-80 10-140 60-180 10 70 0 130-30 180zM600 340c-40-40-60-90-50-140 40 30 60 80 70 140z" fill="url(#d)"/></g>
+</svg>
+~~~
+
+~~~svg images/glass.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="2.6" fill="#0b5563"/></pattern><pattern id="e" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="7" cy="7" r="4" fill="#ff6a8e"/></pattern></defs>
+<rect width="800" height="450" fill="#fbfaf5"/>
+<g style="mix-blend-mode:multiply"><path d="M250 0h300v450H250z" fill="#ff6a8e"/></g>
+<g style="mix-blend-mode:multiply"><path d="M300 60h90v150h-90zM410 230h90v160h-90z" fill="#ffc83d"/></g>
+<g style="mix-blend-mode:multiply"><path d="M410 60h90v150h-90zM300 230h90v160h-90z" fill="#0b5563"/></g>
+<path d="M250 40h300v20H250zM250 390h300v20H250zM280 40h20v370h-20zM500 40h20v370h-20zM390 40h20v370h-20zM290 210h220v20H290z" fill="#143038"/>
+<g style="mix-blend-mode:multiply"><path d="M300 390L60 450h240l100-60zM410 390l60 60h260z" fill="url(#e)"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect width="64" height="64" fill="#0b5563"/>
+<path d="M14 46V30q0-6 5-6t5 6V16q0-5 5-5t5 5v12-6q0-5 5-5t5 5v8-3q0-4 4-4t4 4v14q0 12-12 12H28q-8 0-14-7z" fill="#ff6a8e"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-course-card.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-course-card]] جواه الملفات اللي في الشجرة.
+
+**٢. ادخل الفولدر.** من الترمنال:
+
+~~~powershell
+cd tw-course-card
+code .
+~~~
+
+~~~bash
+cd tw-course-card
+code .
+~~~
+
+**٣. ركّب Tailwind وسيبه شغال.**
+
+~~~bash
+npm init -y
+npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
+~~~
+
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: الصفحة مترتبة، والماوس مبيعملش حاجة.
+
+**٤. اشتغل على كارت الفخار لوحده:** [[group]] على الـ [[<a>]]، وبعدها [[group-hover:text-brand]] على العنوان. احفظ وجرّب. ولو اشتغل كمّل الصورة والسهم.
+
+**٥. سيب الماوس واستعمل الكيبورد.** اقف على الصفحة واضغط Tab لحد ما توصل للكارت. لو محصلش حاجة، ناقصك [[group-focus-visible:]].
+
+**٦. اقلب الاتجاه.** من DevTools غيّر [[dir="rtl"]] على الـ [[<html>]] لـ [[ltr]]، وشوف السهم بيبص فين. وبعدها انقل الكلاسات للخمس كروت التانيين.
+
+**٧. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`الكارت طوله ثابت قبل الـ hover وبعده (الصورة بس اللي بتكبر جوه صندوقها). والسهم بيتحرك 4px للشمال في العربي و 4px لليمين في الإنجليزي. والـ Tab بيعمل نفس اللي الماوس بيعمله. ومع «حركة أقل» من إعدادات الجهاز: لا الصورة ولا السهم بيتحركوا، والعنوان بيتلوّن عادي.`,
+          sol: R`~~~live 760 640 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كورسات أكاديمية سطر</title>
-<style>
-/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, components, utilities;
-@layer theme {
-  :root, :host {
-    --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --color-slate-100: oklch(96.8% 0.007 247.896);
-    --color-slate-200: oklch(92.9% 0.013 255.508);
-    --color-slate-600: oklch(44.6% 0.043 257.281);
-    --color-slate-900: oklch(20.8% 0.042 265.755);
-    --color-white: #fff;
-    --spacing: 0.25rem;
-    --container-4xl: 56rem;
-    --text-lg: 1.125rem;
-    --text-lg--line-height: calc(1.75 / 1.125);
-    --text-2xl: 1.5rem;
-    --text-2xl--line-height: calc(2 / 1.5);
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --radius-2xl: 1rem;
-    --aspect-video: 16 / 9;
-    --default-transition-duration: 150ms;
-    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    --default-font-family: var(--font-sans);
-    --default-mono-font-family: var(--font-mono);
-    --color-brand: #6d28d9;
-    --color-brand-ink: #4c1d95;
-  }
-}
-@layer base {
-  *, ::after, ::before, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-  html, :host {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
-    font-feature-settings: var(--default-font-feature-settings, normal);
-    font-variation-settings: var(--default-font-variation-settings, normal);
-    -webkit-tap-highlight-color: transparent;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  abbr:where([title]) {
-    -webkit-text-decoration: underline dotted;
-    text-decoration: underline dotted;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  a {
-    color: inherit;
-    -webkit-text-decoration: inherit;
-    text-decoration: inherit;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
-    font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(--default-mono-font-variation-settings, normal);
-    font-size: 1em;
-  }
-  small {
-    font-size: 80%;
-  }
-  sub, sup {
-    font-size: 75%;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-  }
-  sub {
-    bottom: -0.25em;
-  }
-  sup {
-    top: -0.5em;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  :-moz-focusring:where(:not(iframe)) {
-    outline: auto;
-  }
-  progress {
-    vertical-align: baseline;
-  }
-  summary {
-    display: list-item;
-  }
-  ol, ul, menu {
-    list-style: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
-  }
-  :where(select:is([multiple], [size])) optgroup option {
-    padding-inline-start: 20px;
-  }
-  ::file-selector-button {
-    margin-inline-end: 4px;
-  }
-  ::placeholder {
-    opacity: 1;
-  }
-  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
-    ::placeholder {
-      color: currentcolor;
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, currentcolor 50%, transparent);
-      }
-    }
-  }
-  textarea {
-    resize: vertical;
-  }
-  ::-webkit-search-decoration {
-    -webkit-appearance: none;
-  }
-  ::-webkit-date-and-time-value {
-    min-height: 1lh;
-    text-align: inherit;
-  }
-  ::-webkit-datetime-edit {
-    display: inline-flex;
-  }
-  ::-webkit-datetime-edit-fields-wrapper {
-    padding: 0;
-  }
-  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
-    padding-block: 0;
-  }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
-  :-moz-ui-invalid {
-    box-shadow: none;
-  }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
-  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-}
-@layer utilities {
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .block {
-    display: block;
-  }
-  .flex {
-    display: flex;
-  }
-  .grid {
-    display: grid;
-  }
-  .inline-block {
-    display: inline-block;
-  }
-  .aspect-video {
-    aspect-ratio: var(--aspect-video);
-  }
-  .w-full {
-    width: 100%;
-  }
-  .max-w-4xl {
-    max-width: var(--container-4xl);
-  }
-  .items-center {
-    align-items: center;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing) * 2);
-  }
-  .gap-4 {
-    gap: calc(var(--spacing) * 4);
-  }
-  :where(.space-y-2 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  .overflow-hidden {
-    overflow: hidden;
-  }
-  .rounded-2xl {
-    border-radius: var(--radius-2xl);
-  }
-  .bg-slate-100 {
-    background-color: var(--color-slate-100);
-  }
-  .bg-white {
-    background-color: var(--color-white);
-  }
-  .object-cover {
-    object-fit: cover;
-  }
-  .p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
-  .font-sans {
-    font-family: var(--font-sans);
-  }
-  .text-2xl {
-    font-size: var(--text-2xl);
-    line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
-  .text-lg {
-    font-size: var(--text-lg);
-    line-height: var(--tw-leading, var(--text-lg--line-height));
-  }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .font-semibold {
-    --tw-font-weight: var(--font-weight-semibold);
-    font-weight: var(--font-weight-semibold);
-  }
-  .text-brand-ink {
-    color: var(--color-brand-ink);
-  }
-  .text-slate-600 {
-    color: var(--color-slate-600);
-  }
-  .text-slate-900 {
-    color: var(--color-slate-900);
-  }
-  .shadow-sm {
-    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .ring-1 {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .ring-slate-200 {
-    --tw-ring-color: var(--color-slate-200);
-  }
-  .transition-colors {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
-  @media (hover: hover) {
-    :is(:where(.group):hover .group-hover\:text-brand) {
-      color: var(--color-brand);
-    }
-  }
-  :is(:where(.group):focus-visible .group-focus-visible\:text-brand) {
-    color: var(--color-brand);
-  }
-  .focus-visible\:outline-3:focus-visible {
-    outline-style: var(--tw-outline-style);
-    outline-width: 3px;
-  }
-  .focus-visible\:outline-offset-4:focus-visible {
-    outline-offset: 4px;
-  }
-  .focus-visible\:outline-brand:focus-visible {
-    outline-color: var(--color-brand);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .motion-safe\:transition-transform {
-      transition-property: transform, translate, scale, rotate;
-      transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-      transition-duration: var(--tw-duration, var(--default-transition-duration));
-    }
-    .motion-safe\:duration-300 {
-      --tw-duration: 300ms;
-      transition-duration: 300ms;
-    }
-    @media (hover: hover) {
-      :is(:where(.group):hover .motion-safe\:group-hover\:translate-x-1) {
-        --tw-translate-x: var(--spacing);
-        translate: var(--tw-translate-x) var(--tw-translate-y);
-      }
-      :is(:where(.group):hover .motion-safe\:group-hover\:scale-105) {
-        --tw-scale-x: 105%;
-        --tw-scale-y: 105%;
-        --tw-scale-z: 105%;
-        scale: var(--tw-scale-x) var(--tw-scale-y);
-      }
-    }
-    :is(:where(.group):focus-visible .motion-safe\:group-focus-visible\:translate-x-1) {
-      --tw-translate-x: var(--spacing);
-      translate: var(--tw-translate-x) var(--tw-translate-y);
-    }
-    :is(:where(.group):focus-visible .motion-safe\:group-focus-visible\:scale-105) {
-      --tw-scale-x: 105%;
-      --tw-scale-y: 105%;
-      --tw-scale-z: 105%;
-      scale: var(--tw-scale-x) var(--tw-scale-y);
-    }
-  }
-  @media (width >= 40rem) {
-    .sm\:col-span-2 {
-      grid-column: span 2 / span 2;
-    }
-    .sm\:grid-cols-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .rtl\:rotate-180:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
-    rotate: 180deg;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @media (hover: hover) {
-      :is(:where(.group):hover .motion-safe\:rtl\:group-hover\:-translate-x-1:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *)) {
-        --tw-translate-x: calc(var(--spacing) * -1);
-        translate: var(--tw-translate-x) var(--tw-translate-y);
-      }
-    }
-    :is(:where(.group):focus-visible .motion-safe\:rtl\:group-focus-visible\:-translate-x-1:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *)) {
-      --tw-translate-x: calc(var(--spacing) * -1);
-      translate: var(--tw-translate-x) var(--tw-translate-y);
-    }
-  }
-}
-@property --tw-space-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@property --tw-duration {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-translate-x {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-translate-y {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-translate-z {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-scale-x {
-  syntax: "*";
-  inherits: false;
-  initial-value: 1;
-}
-@property --tw-scale-y {
-  syntax: "*";
-  inherits: false;
-  initial-value: 1;
-}
-@property --tw-scale-z {
-  syntax: "*";
-  inherits: false;
-  initial-value: 1;
-}
-@layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    *, ::before, ::after, ::backdrop {
-      --tw-space-y-reverse: 0;
-      --tw-font-weight: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-outline-style: solid;
-      --tw-duration: initial;
-      --tw-translate-x: 0;
-      --tw-translate-y: 0;
-      --tw-translate-z: 0;
-      --tw-scale-x: 1;
-      --tw-scale-y: 1;
-      --tw-scale-z: 1;
-    }
-  }
-}
-</style>
+<title>ورشة: كورسات شغل الإيد</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-slate-100 font-sans text-slate-900">
-<main class="mx-auto grid max-w-4xl gap-4 p-4 sm:grid-cols-2">
-  <h1 class="text-2xl font-bold sm:col-span-2">كورسات الشهر ده</h1>
+<body class="bg-page font-sans text-ink">
+<header class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4">
+  <a href="#top" class="flex items-center gap-3 text-2xl font-black"><img src="images/logo.svg" alt="" width="64" height="64" class="size-10">ورشة</a>
+  <nav aria-label="أقسام الموقع" class="ms-auto flex gap-5 font-bold"><a href="#courses" class="hover:underline">الكورسات</a><a href="#place" class="hover:underline">المكان</a></nav>
+</header>
 
-  <!-- the whole card is ONE link with "group": everything inside reacts when the card is hovered or focused -->
-  <a href="#css" class="group block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand">
-    <div class="overflow-hidden">
-      <img src="data:image/webp;base64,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" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
-    </div>
-    <div class="space-y-2 p-4">
-      <h2 class="text-lg font-bold transition-colors group-hover:text-brand group-focus-visible:text-brand">CSS من الصفر للمشاريع</h2>
-      <p class="text-slate-600">٢٤ درس و ٦ مشاريع بحلولها.</p>
-      <p class="flex items-center gap-2 font-semibold text-brand-ink">
-        ابدأ الكورس
-        <span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span>
-      </p>
-    </div>
-  </a>
+<main id="top" class="mx-auto max-w-6xl px-4 pb-12">
+  <div class="border-y-4 border-ink py-6 md:flex md:items-end md:justify-between md:gap-8">
+    <h1 class="text-5xl/tight font-black md:text-7xl/tight">إيدك محتاجة شغلة</h1>
+    <p class="mt-2 max-w-xs text-lg md:mt-0 md:pb-3">كورسات صغيرة، ٨ أفراد بالكتير، والخامات علينا.</p>
+  </div>
+
+  <h2 id="courses" class="mt-8 text-2xl font-black">بتبدأ الشهر ده</h2>
+  <ul class="mt-4 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+    <li>
+      <a href="#clay" class="group block h-full border-2 border-ink bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <div class="overflow-hidden">
+          <img src="images/clay.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black transition-colors group-hover:text-brand group-focus-visible:text-brand">فخار على الدولاب</h3>
+          <p>٨ حصص، وبتروّح بطقم فناجين.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">السبت ٥ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#wood" class="group block h-full border-2 border-ink bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <div class="overflow-hidden">
+          <img src="images/wood.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black transition-colors group-hover:text-brand group-focus-visible:text-brand">كرسي من أربع خشبات</h3>
+          <p>٦ حصص من غير ولا مسمار.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الجمعة ١٠ ص<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#sew" class="group block h-full border-2 border-ink bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <div class="overflow-hidden">
+          <img src="images/sew.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black transition-colors group-hover:text-brand group-focus-visible:text-brand">ماكينة الخياطة من الصفر</h3>
+          <p>١٠ حصص، وآخرهم قميص على مقاسك.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">التلات ٦ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#print" class="group block h-full border-2 border-ink bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <div class="overflow-hidden">
+          <img src="images/print.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black transition-colors group-hover:text-brand group-focus-visible:text-brand">طباعة باللينوليوم</h3>
+          <p>٤ حصص حفر، وحبر، وضغط.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الحد ٧ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#weave" class="group block h-full border-2 border-ink bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <div class="overflow-hidden">
+          <img src="images/weave.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black transition-colors group-hover:text-brand group-focus-visible:text-brand">سلال خوص</h3>
+          <p>٣ حصص مع ست نبوية من الفيوم.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الخميس ٤ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span></p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a href="#glass" class="group block h-full border-2 border-ink bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand">
+        <div class="overflow-hidden">
+          <img src="images/glass.svg" alt="" width="800" height="450" class="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105">
+        </div>
+        <div class="border-t-2 border-ink p-4">
+          <h3 class="text-xl font-black transition-colors group-hover:text-brand group-focus-visible:text-brand">زجاج معشّق</h3>
+          <p>٧ حصص، وشباك صغير يتعلّق.</p>
+          <p class="mt-3 flex items-center gap-2 font-bold">الاتنين ٦ م<span class="ms-auto">احجز مكانك</span><span aria-hidden="true" class="inline-block motion-safe:transition-transform rtl:rotate-180 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">→</span></p>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <section id="place" class="mt-12 bg-ink p-6 text-white md:flex md:items-center md:gap-10 md:p-10">
+    <h2 class="text-3xl font-black">الورشة نفسها</h2>
+    <p class="mt-2 max-w-xl text-lg md:mt-0">دور أرضي في شارع هادي، ترابيزة شغل طولها ٦ متر، وفرن فخار بيتفتح كل خميس.</p>
+  </section>
 </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** كارت كورس أبيض فيه صورة وعنوان «CSS من الصفر للمشاريع» وتحته «ابدأ الكورس ←». الماوس على أي حتة في الكارت: الصورة بتكبر شوية جوه حدودها، والعنوان بيبقى بنفسجي، والسهم بيتحرك خطوة لقدام. ونفس الكلام لما توصل للكارت بـ Tab.
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (11,169 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
 
-**[[group]] على اللينك:** أي عنصر جواه يقدر يقول «لما الأب ده يبقى hover»: [[group-hover:text-brand]] على العنوان. و [[group-focus-visible:]] نفس الكلام مع الكيبورد. من غيرهم الكارت بيتفاعل للماوس بس.
-
-**الصورة بتكبر جوه حدودها:** [[motion-safe:group-hover:scale-105]] على الصورة، و [[overflow-hidden]] على الصندوق اللي حواليها: الجزء اللي بيكبر برّه الصندوق بيتقص، فالكارت مبيكبرش.
-
-**السهم في الاتجاهين:** السهم «→» مرسوم ناحية اليمين. في العربي القراية ناحية الشمال، فـ [[rtl:rotate-180]] بيقلبه. والحركة: [[group-hover:translate-x-1]] (يمين) للإنجليزي، و [[rtl:group-hover:-translate-x-1]] (شمال) للعربي. اتقاس: في rtl الـ translate = -4px والسهم اتحرك من 959 لـ 955، وفي ltr = 4px من 307 لـ 311.
-
-**[[motion-safe:]]:** الحركة (التكبير والسهم) بتحصل بس لو المستخدم مش مختار «حركة أقل». تغيير لون العنوان مش حركة، فهو من غير [[motion-safe:]]. اتقاس بـ Playwright و [[reducedMotion: "reduce"]]: الصورة scale none والسهم translate none، والعنوان اتلوّن.
-
-**فخ في القياس:** لما بدّلت الصفحة من rtl لـ ltr وقست على طول، السهم كان لسه [[rotate: 180deg]]. الـ [[transition]] بيحرّك الـ rotate كمان، والقياس كان في نص الحركة. بعد 400ms: [[none]].
-
-~~~text الناتج (Playwright بـ Chrome 157)
-rtl  rest:  translate none, rotate 180deg, x 959   hover: translate -4px, x 955   العنوان rgb(109, 40, 217)، الصورة scale 1.05
-ltr  hover: translate 4px, rotate none, x 311 (كان 307)
-Tab (الكيبورد): نفس ألوان وحركة الـ hover
-reduce + hover: الصورة none، السهم none، العنوان rgb(109, 40, 217)
-ltr right after switching: 180deg   بعد 400ms: none
-axe: 0 violations   الـ validator: مفيش رسايل
-~~~` },
-        { lvl: 'متوسط', dir: "tw-drawer", t: R`navbar و drawer بـ Tailwind بس`, what: R`الـ navbar بتاع وحدة position بس بـ Tailwind: [[sticky top-0]] و [[backdrop-blur]] و [[hidden md:flex]]، و drawer من ناحية النهاية بـ [[translate-x-full rtl:-translate-x-full]] و [[aria-expanded:]] و [[data-[state=open]:]]. بيجمع [[variants]] و [[arbitrary values]].`, done: R`على 360 و 768 و 1280 مفيش scroll أفقي، والـ drawer بيدخل من الناحية الصح في الاتجاهين، و JavaScript بيغيّر attributes بس (مفيش [[classList.add]]).`, sol: R`~~~bash الترمنال
-npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
-npx @tailwindcss/cli -i in.css -o out.css
+~~~css css/out.css
+/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-font-weight:initial;--tw-outline-style:solid;--tw-duration:initial;--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1}}}@layer theme{:root,:host{--font-sans:"Segoe UI", Tahoma, system-ui, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--container-xl:36rem;--container-6xl:72rem;--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-5xl:3rem;--text-7xl:4.5rem;--font-weight-bold:700;--font-weight-black:900;--leading-tight:1.25;--aspect-video:16 / 9;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-page:#dfe7e2;--color-ink:#0c3a44;--color-brand:#c21e50}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.mx-auto{margin-inline:auto}.ms-auto{margin-inline-start:auto}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-8{margin-top:calc(var(--spacing) * 8)}.mt-12{margin-top:calc(var(--spacing) * 12)}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.aspect-video{aspect-ratio:var(--aspect-video)}.size-10{width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10)}.h-full{height:100%}.w-full{width:100%}.max-w-6xl{max-width:var(--container-6xl)}.max-w-xl{max-width:var(--container-xl)}.max-w-xs{max-width:var(--container-xs)}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-5{gap:calc(var(--spacing) * 5)}.gap-x-6{column-gap:calc(var(--spacing) * 6)}.gap-y-2{row-gap:calc(var(--spacing) * 2)}.gap-y-8{row-gap:calc(var(--spacing) * 8)}.overflow-hidden{overflow:hidden}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-y-4{border-block-style:var(--tw-border-style);border-block-width:4px}.border-t-2{border-top-style:var(--tw-border-style);border-top-width:2px}.border-ink{border-color:var(--color-ink)}.bg-ink{background-color:var(--color-ink)}.bg-page{background-color:var(--color-page)}.bg-white{background-color:var(--color-white)}.object-cover{object-fit:cover}.p-4{padding:calc(var(--spacing) * 4)}.p-6{padding:calc(var(--spacing) * 6)}.px-4{padding-inline:calc(var(--spacing) * 4)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-6{padding-block:calc(var(--spacing) * 6)}.pb-12{padding-bottom:calc(var(--spacing) * 12)}.font-sans{font-family:var(--font-sans)}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-5xl\/tight{font-size:var(--text-5xl);line-height:var(--leading-tight)}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.text-ink{color:var(--color-ink)}.text-white{color:var(--color-white)}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}@media (hover:hover){:is(:where(.group):hover .group-hover\:text-brand){color:var(--color-brand)}}:is(:where(.group):focus-visible .group-focus-visible\:text-brand){color:var(--color-brand)}@media (hover:hover){.hover\:underline:hover{text-decoration-line:underline}}.focus-visible\:outline-4:focus-visible{outline-style:var(--tw-outline-style);outline-width:4px}.focus-visible\:outline-offset-4:focus-visible{outline-offset:4px}.focus-visible\:outline-brand:focus-visible{outline-color:var(--color-brand)}@media (prefers-reduced-motion:no-preference){.motion-safe\:transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.motion-safe\:duration-300{--tw-duration:.3s;transition-duration:.3s}@media (hover:hover){:is(:where(.group):hover .motion-safe\:group-hover\:translate-x-1){--tw-translate-x:var(--spacing);translate:var(--tw-translate-x) var(--tw-translate-y)}:is(:where(.group):hover .motion-safe\:group-hover\:scale-105){--tw-scale-x:105%;--tw-scale-y:105%;--tw-scale-z:105%;scale:var(--tw-scale-x) var(--tw-scale-y)}}:is(:where(.group):focus-visible .motion-safe\:group-focus-visible\:translate-x-1){--tw-translate-x:var(--spacing);translate:var(--tw-translate-x) var(--tw-translate-y)}:is(:where(.group):focus-visible .motion-safe\:group-focus-visible\:scale-105){--tw-scale-x:105%;--tw-scale-y:105%;--tw-scale-z:105%;scale:var(--tw-scale-x) var(--tw-scale-y)}}@media (min-width:40rem){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:48rem){.md\:mt-0{margin-top:0}.md\:flex{display:flex}.md\:items-center{align-items:center}.md\:items-end{align-items:flex-end}.md\:justify-between{justify-content:space-between}.md\:gap-8{gap:calc(var(--spacing) * 8)}.md\:gap-10{gap:calc(var(--spacing) * 10)}.md\:p-10{padding:calc(var(--spacing) * 10)}.md\:pb-3{padding-bottom:calc(var(--spacing) * 3)}.md\:text-7xl\/tight{font-size:var(--text-7xl);line-height:var(--leading-tight)}}@media (min-width:64rem){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}.rtl\:rotate-180:where(:dir(rtl),[dir=rtl],[dir=rtl] *){rotate:180deg}@media (prefers-reduced-motion:no-preference){@media (hover:hover){:is(:where(.group):hover .motion-safe\:rtl\:group-hover\:-translate-x-1:where(:dir(rtl),[dir=rtl],[dir=rtl] *)){--tw-translate-x:calc(var(--spacing) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}}:is(:where(.group):focus-visible .motion-safe\:rtl\:group-focus-visible\:-translate-x-1:where(:dir(rtl),[dir=rtl],[dir=rtl] *)){--tw-translate-x:calc(var(--spacing) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}}}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-duration{syntax:"*";inherits:false}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}
 ~~~
 
-~~~css in.css
+**هتشوف إيه:** ٦ كروت مطبوعة بلونين زي بوسترات الحيطة. الماوس على أي حتة في الكارت: الرسمة بتكبر سِنّة، والعنوان بيبقى فوشيا، والسهم بياخد خطوة.
+
+**[[group]] على اللينك:** كلمة ملهاش أي شكل، بس بتخلي أي عنصر جواها يقول «لما الأب ده يحصله كذا». فـ [[group-hover:text-brand]] على العنوان معناها: لوّنني لما الماوس يبقى على الكارت، مش عليّا أنا. و [[group-focus-visible:]] نفس الكلام للكيبورد.
+
+**الصورة بتكبر والكارت لأ:** [[scale-105]] على الصورة، و [[overflow-hidden]] على الصندوق اللي حواليها. اتقاس على 1200: الصورة بقت 209px بدل 199، والصندوق فضل 199 والكارت فضل 325. من غير [[overflow-hidden]] الصورة هتطلع فوق الكلام.
+
+**السهم في الاتجاهين:** حرف «→» مرسوم ناحية اليمين.
+
+- [[rtl:rotate-180]] بيقلبه في العربي بس.
+- [[group-hover:translate-x-1]] بتزقه يمين. والـ translate مش منطقي زي [[ms-]]: مبيتقلبش لوحده مع الاتجاه. فالعربي محتاج [[rtl:group-hover:-translate-x-1]] بالسالب.
+
+| | قبل | بعد الـ hover أو الـ Tab |
+|---|---|---|
+| عربي: مكان السهم من الشمال | 820.7 | 816.7 |
+| إنجليزي: مكان السهم من الشمال | 365.5 | 369.5 |
+| حجم الصورة | none | 1.05 |
+| لون العنوان | rgb(12, 58, 68) | rgb(194, 30, 80) |
+
+**[[motion-safe:]]:** الكلاس بيشتغل بس لو صاحب الجهاز مش مختار «حركة أقل». عليه التكبير والسهم. وتغيير لون العنوان مش حركة، فسايبينه من غيره. اتقاس مع الإعداد شغال: الصورة [[none]] والسهم [[none]]، والعنوان اتلوّن.
+
+**فخ لو قست بنفسك:** لو قلبت الاتجاه من rtl لـ ltr وقست على طول، هتلاقي السهم لسه [[rotate: 180deg]]. الـ [[transition]] بيحرّك القلبة كمان، وانت قست في نص الطريق. استنى 400ms وهتلاقيها [[none]].` },
+        { lvl: "متوسط",
+          dir: "tw-drawer",
+          t: R`navbar و drawer بـ Tailwind بس`,
+          site: 1,
+          pic: "tw-drawer",
+          what: R`«الجنينة» مطعم سهران (متخيل) ويافطته نيون. الصفحة جاهزة ومفيهاش هيدر. عليك تعمله من الأول بـ Tailwind بس:
+• هيدر [[sticky]] شبه شفاف وبيموّه اللي وراه، فيه اللوجو وتلات لينكات (المنيو، والفروع، واحجز). اللينكات من [[md:]] وطالع، وعلى الموبايل مكانهم زرار ☰.
+• درج بيدخل من ناحية النهاية (الشمال في العربي)، ووراه طبقة بتغمّق الصفحة.
+• [[js/nav.js]] بيغيّر attributes بس، والشكل كله من [[aria-expanded:]] و [[data-[state=closed]:]].
+• التلات طبقات (الهيدر والتغميق والدرج) بأسامي في [[@theme]]، مش أرقام [[z-index]] عشوائية.
+من دروس [[variants]] و [[arbitrary values]].`,
+          tree: R`tw-drawer/ | فولدر الموقع
+  index.html | صفحة المطعم. انت بتكتب فيها الهيدر والدرج
+  src/ | المصدر
+    in.css | سطر Tailwind والهوية. انت بتزوّد التلات طبقات
+  js/ | السكربتات
+    nav.js | فتح الدرج وقفله. انت اللي بتعمله | مفيهوش ولا اسم كلاس: الشكل كله في الـ HTML
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | الصور
+    wall.svg | الحيطة ويافطة النيون
+    logo.svg | لوجو الشجرة`,
+          ready: R`الفولدر فيه الصفحة من غير هيدر، ومكانه comment. والصفحة مربوطة بـ [[js/nav.js]] اللي لسه متعملش. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الجنينة: سهرانين لحد ٣ الفجر</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+<script src="js/nav.js" defer></script>
+</head>
+<body class="bg-wall font-sans text-white">
+<!-- هنا الـ header والـ scrim والـ drawer: التلاتة جنب بعض، مش جوه بعض -->
+
+<main id="top">
+  <section class="bg-[url(../images/wall.svg)] bg-[length:max(46rem,100%)_auto] bg-[position:8%_0] bg-no-repeat lg:bg-cover lg:bg-[position:0%_10%]">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-end px-4 pb-10 pt-88 md:pt-[48vw] lg:min-h-[48vw] lg:justify-center lg:py-20 xl:min-h-[70vh] 2xl:min-h-[85vh]">
+      <h1 class="text-6xl/tight font-black text-coral text-shadow-neon xl:text-8xl/tight">سهرانين</h1>
+      <p class="mt-2 max-w-xs text-xl font-semibold">أكل بيت تحت شجرة مانجا، من المغرب لحد ٣ الفجر.</p>
+      <a href="#book" class="mt-5 bg-coral px-7 py-2.5 text-lg font-black text-wall hover:bg-white">احجز ترابيزة</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="menu" class="mx-auto max-w-6xl px-4 py-14">
+    <h2 id="menu" class="scroll-mt-24 text-4xl font-black text-mint">المنيو</h2>
+    <ul class="mt-6 grid gap-x-12 md:grid-cols-2">
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">كفتة على الفحم</h3><p class="text-white/75">مع عيش بلدي وطحينة</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">١٣٥ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">طاجن بامية</h3><p class="text-white/75">باللحمة، ساعتين في الفرن</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">١٥٠ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">فراخ متبّلة</h3><p class="text-white/75">نص فرخة بالزعتر والليمون</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">١٤٠ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">سلطة الجنينة</h3><p class="text-white/75">جرجير وطماطم من الزرعة</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">٥٥ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">محشي ورق عنب</h3><p class="text-white/75">٢٠ صباع، والليمون زيادة</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">٩٥ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">أم علي</h3><p class="text-white/75">سخنة، وبتكفي اتنين</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">٧٠ ج</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="branches" class="bg-coral text-wall">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 id="branches" class="scroll-mt-24 text-4xl font-black">فرعين، ونفس الشجرة</h2>
+      <div class="mt-5 grid gap-6 text-lg md:grid-cols-2">
+        <p><b class="block text-2xl font-black">الكورنيش القديم</b> ٢٢ ترابيزة برّه، والعربية تركن ورا المطعم.</p>
+        <p><b class="block text-2xl font-black">شارع الورش</b> أصغر وأهدى، وفيه ركن للأطفال.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="book" class="mx-auto max-w-6xl px-4 py-14">
+    <h2 id="book" class="scroll-mt-24 text-4xl font-black text-mint">احجز</h2>
+    <p class="mt-3 max-w-xl text-lg">كلّمنا بعد العصر، والترابيزة بتستناك ربع ساعة. أكتر من ٨ أفراد؟ قول قبلها بيوم.</p>
+    <p class="mt-4 text-3xl font-black text-amber"><a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  </section>
+</main>
+
+<footer class="border-t border-white/15 px-4 py-6 text-center text-white/75">الجنينة مطعم متخيل، بس الجوع حقيقي.</footer>
+</body>
+</html>
+~~~
+
+~~~css src/in.css
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #be123c;
-  --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-wall: #231622;
+  --color-mint: #5ff2c0;
+  --color-coral: #ff7a6b;
+  --color-amber: #ffc857;
+  --text-shadow-neon: 0 0 0.35em #ff7a6b99;
+
+  /* هنا التلات طبقات بأساميها: --z-index-header و scrim و drawer */
+}
+~~~
+
+~~~svg images/wall.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560">
+<filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter><radialGradient id="g" cx=".28" cy=".45" r=".7"><stop offset="0" stop-color="#5b2f4a"/><stop offset="1" stop-color="#231622"/></radialGradient>
+<rect width="1200" height="560" fill="url(#g)"/>
+<path d="M0 0h1200M0 0v34M84 0v34M168 0v34M252 0v34M336 0v34M420 0v34M504 0v34M588 0v34M672 0v34M756 0v34M840 0v34M924 0v34M1008 0v34M1092 0v34M1176 0v34M0 34h1200M42 34v34M126 34v34M210 34v34M294 34v34M378 34v34M462 34v34M546 34v34M630 34v34M714 34v34M798 34v34M882 34v34M966 34v34M1050 34v34M1134 34v34M1218 34v34M0 68h1200M0 68v34M84 68v34M168 68v34M252 68v34M336 68v34M420 68v34M504 68v34M588 68v34M672 68v34M756 68v34M840 68v34M924 68v34M1008 68v34M1092 68v34M1176 68v34M0 102h1200M42 102v34M126 102v34M210 102v34M294 102v34M378 102v34M462 102v34M546 102v34M630 102v34M714 102v34M798 102v34M882 102v34M966 102v34M1050 102v34M1134 102v34M1218 102v34M0 136h1200M0 136v34M84 136v34M168 136v34M252 136v34M336 136v34M420 136v34M504 136v34M588 136v34M672 136v34M756 136v34M840 136v34M924 136v34M1008 136v34M1092 136v34M1176 136v34M0 170h1200M42 170v34M126 170v34M210 170v34M294 170v34M378 170v34M462 170v34M546 170v34M630 170v34M714 170v34M798 170v34M882 170v34M966 170v34M1050 170v34M1134 170v34M1218 170v34M0 204h1200M0 204v34M84 204v34M168 204v34M252 204v34M336 204v34M420 204v34M504 204v34M588 204v34M672 204v34M756 204v34M840 204v34M924 204v34M1008 204v34M1092 204v34M1176 204v34M0 238h1200M42 238v34M126 238v34M210 238v34M294 238v34M378 238v34M462 238v34M546 238v34M630 238v34M714 238v34M798 238v34M882 238v34M966 238v34M1050 238v34M1134 238v34M1218 238v34M0 272h1200M0 272v34M84 272v34M168 272v34M252 272v34M336 272v34M420 272v34M504 272v34M588 272v34M672 272v34M756 272v34M840 272v34M924 272v34M1008 272v34M1092 272v34M1176 272v34M0 306h1200M42 306v34M126 306v34M210 306v34M294 306v34M378 306v34M462 306v34M546 306v34M630 306v34M714 306v34M798 306v34M882 306v34M966 306v34M1050 306v34M1134 306v34M1218 306v34M0 340h1200M0 340v34M84 340v34M168 340v34M252 340v34M336 340v34M420 340v34M504 340v34M588 340v34M672 340v34M756 340v34M840 340v34M924 340v34M1008 340v34M1092 340v34M1176 340v34M0 374h1200M42 374v34M126 374v34M210 374v34M294 374v34M378 374v34M462 374v34M546 374v34M630 374v34M714 374v34M798 374v34M882 374v34M966 374v34M1050 374v34M1134 374v34M1218 374v34M0 408h1200M0 408v34M84 408v34M168 408v34M252 408v34M336 408v34M420 408v34M504 408v34M588 408v34M672 408v34M756 408v34M840 408v34M924 408v34M1008 408v34M1092 408v34M1176 408v34M0 442h1200M42 442v34M126 442v34M210 442v34M294 442v34M378 442v34M462 442v34M546 442v34M630 442v34M714 442v34M798 442v34M882 442v34M966 442v34M1050 442v34M1134 442v34M1218 442v34M0 476h1200M0 476v34M84 476v34M168 476v34M252 476v34M336 476v34M420 476v34M504 476v34M588 476v34M672 476v34M756 476v34M840 476v34M924 476v34M1008 476v34M1092 476v34M1176 476v34M0 510h1200M42 510v34M126 510v34M210 510v34M294 510v34M378 510v34M462 510v34M546 510v34M630 510v34M714 510v34M798 510v34M882 510v34M966 510v34M1050 510v34M1134 510v34M1218 510v34M0 544h1200M0 544v34M84 544v34M168 544v34M252 544v34M336 544v34M420 544v34M504 544v34M588 544v34M672 544v34M756 544v34M840 544v34M924 544v34M1008 544v34M1092 544v34M1176 544v34" stroke="#160d15" stroke-width="4" opacity=".55"/>
+<path d="M330 470V250M330 330l-70-60M330 300l80-70M330 250c-90 10-150-40-130-100-10-60 60-100 110-70 50-50 150-20 140 50 60 40 0 130-120 120z" fill="none" stroke="#5ff2c0" stroke-width="16" opacity=".35" filter="url(#b)"/><path d="M330 470V250M330 330l-70-60M330 300l80-70M330 250c-90 10-150-40-130-100-10-60 60-100 110-70 50-50 150-20 140 50 60 40 0 130-120 120z" fill="none" stroke="#5ff2c0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 470V250M330 330l-70-60M330 300l80-70M330 250c-90 10-150-40-130-100-10-60 60-100 110-70 50-50 150-20 140 50 60 40 0 130-120 120z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<path d="M110 470H560" fill="none" stroke="#ffc857" stroke-width="16" opacity=".35" filter="url(#b)"/><path d="M110 470H560" fill="none" stroke="#ffc857" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 470H560" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<path d="M150 470v-60h70v60M160 410l-14-44M185 366v44M210 410l14-44" fill="none" stroke="#ff7a6b" stroke-width="16" opacity=".35" filter="url(#b)"/><path d="M150 470v-60h70v60M160 410l-14-44M185 366v44M210 410l14-44" fill="none" stroke="#ff7a6b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 470v-60h70v60M160 410l-14-44M185 366v44M210 410l14-44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<path d="M470 470l-14-110h70l-14 110zM461 395h60M500 360l26-60h24" fill="none" stroke="#ff7a6b" stroke-width="16" opacity=".35" filter="url(#b)"/><path d="M470 470l-14-110h70l-14 110zM461 395h60M500 360l26-60h24" fill="none" stroke="#ff7a6b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M470 470l-14-110h70l-14 110zM461 395h60M500 360l26-60h24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<path d="M585 150v90a24 24 0 0 0 48 0v-90M609 150v230M680 380V150c36 30 36 100 0 130" fill="none" stroke="#ffc857" stroke-width="16" opacity=".35" filter="url(#b)"/><path d="M585 150v90a24 24 0 0 0 48 0v-90M609 150v230M680 380V150c36 30 36 100 0 130" fill="none" stroke="#ffc857" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M585 150v90a24 24 0 0 0 48 0v-90M609 150v230M680 380V150c36 30 36 100 0 130" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<path d="M80 90h1M620 90h1M40 240h1M560 400h1M700 80h1M480 60h1" fill="none" stroke="#5ff2c0" stroke-width="16" opacity=".35" filter="url(#b)"/><path d="M80 90h1M620 90h1M40 240h1M560 400h1M700 80h1M480 60h1" fill="none" stroke="#5ff2c0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 90h1M620 90h1M40 240h1M560 400h1M700 80h1M480 60h1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#231622" rx="14"/>
+<path d="M32 54V28M32 40l-10-8M32 28C18 30 12 20 18 14c4-8 14-6 14-2 0-4 12-6 15 2 5 7-1 16-15 14z" fill="none" stroke="#5ff2c0" stroke-width="4" stroke-linecap="round" />
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-drawer.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-drawer]] جواه الملفات اللي في الشجرة.
+
+**٢. ادخل الفولدر واعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd tw-drawer
+mkdir js
+ni js/nav.js
+code .
+~~~
+
+~~~bash
+cd tw-drawer
+mkdir js
+touch js/nav.js
+code .
+~~~
+
+**٣. ركّب Tailwind وسيبه شغال.**
+
+~~~bash
+npm init -y
+npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
+~~~
+
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: اليافطة والمنيو موجودين، وفوق مفيش حاجة.
+
+**٤. الهيدر الأول، وعلى شاشة كبيرة.** اللوجو و [[<nav>]] فيه ٣ لينكات. وبعدها صغّر الشاشة لـ 360 وخبّي اللينكات وطلّع الزرار.
+
+**٥. الدرج وهو مفتوح.** اكتبه برّه الـ [[<header>]]، واظبط مكانه وشكله وهو باين. ولما يعجبك زوّد كلاسات القفل، وحط عليه [[data-state="closed"]].
+
+**٦. السكربت في الآخر.** قبل ما تكتبه غيّر [[data-state]] بإيدك من DevTools: لو الدرج بيفتح ويقفل كده، السكربت مش محتاج أكتر من تغيير الكلمة دي.
+
+**٧. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`على 360 و 768 و 1280 مفيش scroll أفقي. والدرج بيدخل من الشمال في العربي ومن اليمين في الإنجليزي (غيّر [[dir]] من DevTools). و Escape بيقفله ويرجّعك لـ ☰. ومن غير ما تفتحه، الـ Tab مبيدخلش جواه. ولو دوّرت في [[nav.js]] على [[classList]] مش هتلاقيها.`,
+          sol: R`~~~css src/in.css
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-wall: #231622;
+  --color-mint: #5ff2c0;
+  --color-coral: #ff7a6b;
+  --color-amber: #ffc857;
+  --text-shadow-neon: 0 0 0.35em #ff7a6b99;
+
   /* layers by name instead of random numbers: z-header, z-scrim, z-drawer */
   --z-index-header: 10;
   --z-index-scrim: 20;
@@ -1233,749 +898,291 @@ npx @tailwindcss/cli -i in.css -o out.css
 }
 ~~~
 
+~~~live 760 640 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الجنينة: سهرانين لحد ٣ الفجر</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+<script src="js/nav.js" defer></script>
+</head>
+<body class="bg-wall font-sans text-white">
+<header class="sticky top-0 z-header flex items-center gap-4 border-b border-white/15 bg-wall/70 px-4 py-3 backdrop-blur md:px-10">
+  <a href="#top" class="flex items-center gap-3 text-xl font-black"><img src="images/logo.svg" alt="" width="64" height="64" class="size-9">الجنينة</a>
+  <nav aria-label="الرئيسية" class="ms-auto hidden md:flex">
+    <ul class="flex gap-7 text-lg font-semibold">
+      <li><a href="#menu" class="hover:text-mint">المنيو</a></li>
+      <li><a href="#branches" class="hover:text-mint">الفروع</a></li>
+      <li><a href="#book" class="hover:text-mint">احجز</a></li>
+    </ul>
+  </nav>
+  <button id="toggle" type="button" aria-expanded="false" aria-controls="drawer"
+    class="ms-auto border-2 border-mint px-3 py-1 text-xl text-mint md:hidden aria-expanded:bg-mint aria-expanded:text-wall">☰<span class="sr-only">القايمة</span></button>
+</header>
+
+<!-- the scrim and the drawer are OUTSIDE the header: backdrop-blur makes the header the box that fixed children measure from -->
+<div id="scrim" data-state="closed" class="fixed inset-0 z-scrim bg-black/60 data-[state=closed]:hidden md:hidden"></div>
+<nav id="drawer" data-state="closed" aria-label="القايمة"
+  class="fixed inset-y-0 end-0 z-drawer w-72 max-w-[80vw] border-s-4 border-mint bg-wall p-6 pt-16 md:hidden
+         data-[state=closed]:invisible data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full
+         motion-safe:transition-transform motion-safe:data-[state=closed]:transition-[translate,visibility]">
+  <ul class="space-y-2 text-2xl font-black">
+    <li><a href="#menu" class="block border-b border-white/15 py-3 hover:text-mint">المنيو</a></li>
+    <li><a href="#branches" class="block border-b border-white/15 py-3 hover:text-mint">الفروع</a></li>
+    <li><a href="#book" class="block border-b border-white/15 py-3 hover:text-mint">احجز</a></li>
+  </ul>
+</nav>
+
+<main id="top">
+  <section class="bg-[url(../images/wall.svg)] bg-[length:max(46rem,100%)_auto] bg-[position:8%_0] bg-no-repeat lg:bg-cover lg:bg-[position:0%_10%]">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-end px-4 pb-10 pt-88 md:pt-[48vw] lg:min-h-[48vw] lg:justify-center lg:py-20 xl:min-h-[70vh] 2xl:min-h-[85vh]">
+      <h1 class="text-6xl/tight font-black text-coral text-shadow-neon xl:text-8xl/tight">سهرانين</h1>
+      <p class="mt-2 max-w-xs text-xl font-semibold">أكل بيت تحت شجرة مانجا، من المغرب لحد ٣ الفجر.</p>
+      <a href="#book" class="mt-5 bg-coral px-7 py-2.5 text-lg font-black text-wall hover:bg-white">احجز ترابيزة</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="menu" class="mx-auto max-w-6xl px-4 py-14">
+    <h2 id="menu" class="scroll-mt-24 text-4xl font-black text-mint">المنيو</h2>
+    <ul class="mt-6 grid gap-x-12 md:grid-cols-2">
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">كفتة على الفحم</h3><p class="text-white/75">مع عيش بلدي وطحينة</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">١٣٥ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">طاجن بامية</h3><p class="text-white/75">باللحمة، ساعتين في الفرن</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">١٥٠ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">فراخ متبّلة</h3><p class="text-white/75">نص فرخة بالزعتر والليمون</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">١٤٠ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">سلطة الجنينة</h3><p class="text-white/75">جرجير وطماطم من الزرعة</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">٥٥ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">محشي ورق عنب</h3><p class="text-white/75">٢٠ صباع، والليمون زيادة</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">٩٥ ج</p></li>
+      <li class="flex items-baseline gap-3 border-b border-white/15 py-4"><div><h3 class="text-xl font-bold">أم علي</h3><p class="text-white/75">سخنة، وبتكفي اتنين</p></div><p class="ms-auto whitespace-nowrap text-xl font-black text-amber">٧٠ ج</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="branches" class="bg-coral text-wall">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 id="branches" class="scroll-mt-24 text-4xl font-black">فرعين، ونفس الشجرة</h2>
+      <div class="mt-5 grid gap-6 text-lg md:grid-cols-2">
+        <p><b class="block text-2xl font-black">الكورنيش القديم</b> ٢٢ ترابيزة برّه، والعربية تركن ورا المطعم.</p>
+        <p><b class="block text-2xl font-black">شارع الورش</b> أصغر وأهدى، وفيه ركن للأطفال.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="book" class="mx-auto max-w-6xl px-4 py-14">
+    <h2 id="book" class="scroll-mt-24 text-4xl font-black text-mint">احجز</h2>
+    <p class="mt-3 max-w-xl text-lg">كلّمنا بعد العصر، والترابيزة بتستناك ربع ساعة. أكتر من ٨ أفراد؟ قول قبلها بيوم.</p>
+    <p class="mt-4 text-3xl font-black text-amber"><a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  </section>
+</main>
+
+<footer class="border-t border-white/15 px-4 py-6 text-center text-white/75">الجنينة مطعم متخيل، بس الجوع حقيقي.</footer>
+</body>
+</html>
+~~~
+
+~~~js js/nav.js
+// the script only changes attributes; Tailwind's aria-expanded: and data-[state=…]: variants do the styling
+const toggle = document.getElementById("toggle");
+const drawer = document.getElementById("drawer");
+const scrim = document.getElementById("scrim");
+
+function setOpen(open) {
+  const state = open ? "open" : "closed";
+  drawer.dataset.state = state;
+  scrim.dataset.state = state;
+  toggle.setAttribute("aria-expanded", String(open));
+  if (open) drawer.querySelector("a").focus();
+}
+toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+scrim.addEventListener("click", () => setOpen(false));
+drawer.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { setOpen(false); toggle.focus(); }
+});
+~~~
+
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (15,226 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
+
+~~~css css/out.css
+/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-space-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-text-shadow-color:initial;--tw-text-shadow-alpha:100%;--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0}}}@layer theme{:root,:host{--font-sans:"Segoe UI", Tahoma, system-ui, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-black:#000;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--container-xl:36rem;--container-6xl:72rem;--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--text-6xl:3.75rem;--text-8xl:6rem;--font-weight-semibold:600;--font-weight-bold:700;--font-weight-black:900;--leading-tight:1.25;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-wall:#231622;--color-mint:#5ff2c0;--color-coral:#ff7a6b;--color-amber:#ffc857;--z-index-header:10;--z-index-scrim:20;--z-index-drawer:30}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0}.inset-y-0{inset-block:0}.end-0{inset-inline-end:calc(var(--spacing) * 0)}.top-0{top:0}.z-drawer{z-index:var(--z-index-drawer)}.z-header{z-index:var(--z-index-header)}.z-scrim{z-index:var(--z-index-scrim)}.mx-auto{margin-inline:auto}.ms-auto{margin-inline-start:auto}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-5{margin-top:calc(var(--spacing) * 5)}.mt-6{margin-top:calc(var(--spacing) * 6)}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.w-72{width:calc(var(--spacing) * 72)}.max-w-6xl{max-width:var(--container-6xl)}.max-w-\[80vw\]{max-width:80vw}.max-w-xl{max-width:var(--container-xl)}.max-w-xs{max-width:var(--container-xs)}.scroll-mt-24{scroll-margin-top:calc(var(--spacing) * 24)}.flex-col{flex-direction:column}.items-baseline{align-items:baseline}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-end{justify-content:flex-end}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}.gap-6{gap:calc(var(--spacing) * 6)}.gap-7{gap:calc(var(--spacing) * 7)}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-12{column-gap:calc(var(--spacing) * 12)}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-s-4{border-inline-start-style:var(--tw-border-style);border-inline-start-width:4px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-mint{border-color:var(--color-mint)}.border-white\/15{border-color:#ffffff26}@supports (color:color-mix(in lab, red, red)){.border-white\/15{border-color:color-mix(in oklab, var(--color-white) 15%, transparent)}}.bg-black\/60{background-color:#0009}@supports (color:color-mix(in lab, red, red)){.bg-black\/60{background-color:color-mix(in oklab, var(--color-black) 60%, transparent)}}.bg-coral{background-color:var(--color-coral)}.bg-wall{background-color:var(--color-wall)}.bg-wall\/70{background-color:#231622b3}@supports (color:color-mix(in lab, red, red)){.bg-wall\/70{background-color:color-mix(in oklab, var(--color-wall) 70%, transparent)}}.bg-\[url\(\.\.\/images\/wall\.svg\)\]{background-image:url(../images/wall.svg)}.bg-\[length\:max\(46rem\,100\%\)_auto\]{background-size:max(46rem,100%)}.bg-\[position\:8\%_0\]{background-position:8% 0}.bg-no-repeat{background-repeat:no-repeat}.p-6{padding:calc(var(--spacing) * 6)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-7{padding-inline:calc(var(--spacing) * 7)}.py-1{padding-block:var(--spacing)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-6{padding-block:calc(var(--spacing) * 6)}.py-12{padding-block:calc(var(--spacing) * 12)}.py-14{padding-block:calc(var(--spacing) * 14)}.pt-16{padding-top:calc(var(--spacing) * 16)}.pt-88{padding-top:calc(var(--spacing) * 88)}.pb-10{padding-bottom:calc(var(--spacing) * 10)}.text-center{text-align:center}.font-sans{font-family:var(--font-sans)}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.text-6xl\/tight{font-size:var(--text-6xl);line-height:var(--leading-tight)}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.whitespace-nowrap{white-space:nowrap}.text-amber{color:var(--color-amber)}.text-coral{color:var(--color-coral)}.text-mint{color:var(--color-mint)}.text-wall{color:var(--color-wall)}.text-white{color:var(--color-white)}.text-white\/75{color:#ffffffbf}@supports (color:color-mix(in lab, red, red)){.text-white\/75{color:color-mix(in oklab, var(--color-white) 75%, transparent)}}.filter{filter:var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, )}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, )}.text-shadow-neon{text-shadow:0 0 .35em var(--tw-text-shadow-color,#ff7a6b99)}@media (hover:hover){.hover\:bg-white:hover{background-color:var(--color-white)}.hover\:text-mint:hover{color:var(--color-mint)}}.aria-expanded\:bg-mint[aria-expanded=true]{background-color:var(--color-mint)}.aria-expanded\:text-wall[aria-expanded=true]{color:var(--color-wall)}.data-\[state\=closed\]\:invisible[data-state=closed]{visibility:hidden}.data-\[state\=closed\]\:hidden[data-state=closed]{display:none}.data-\[state\=closed\]\:translate-x-full[data-state=closed]{--tw-translate-x:100%;translate:var(--tw-translate-x) var(--tw-translate-y)}@media (prefers-reduced-motion:no-preference){.motion-safe\:transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.motion-safe\:data-\[state\=closed\]\:transition-\[translate\,visibility\][data-state=closed]{transition-property:translate,visibility;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}}@media (min-width:48rem){.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:px-10{padding-inline:calc(var(--spacing) * 10)}.md\:pt-\[48vw\]{padding-top:48vw}}@media (min-width:64rem){.lg\:min-h-\[48vw\]{min-height:48vw}.lg\:justify-center{justify-content:center}.lg\:bg-cover{background-size:cover}.lg\:bg-\[position\:0\%_10\%\]{background-position:0 10%}.lg\:py-20{padding-block:calc(var(--spacing) * 20)}}@media (min-width:80rem){.xl\:min-h-\[70vh\]{min-height:70vh}.xl\:text-8xl\/tight{font-size:var(--text-8xl);line-height:var(--leading-tight)}}@media (min-width:96rem){.\32 xl\:min-h-\[85vh\]{min-height:85vh}}.rtl\:data-\[state\=closed\]\:-translate-x-full:where(:dir(rtl),[dir=rtl],[dir=rtl] *)[data-state=closed]{--tw-translate-x:-100%;translate:var(--tw-translate-x) var(--tw-translate-y)}}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@property --tw-text-shadow-color{syntax:"*";inherits:false}@property --tw-text-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}
+~~~
+
+**هتشوف إيه:** يافطة نيون فيها شجرة وشوكة وسكينة، وفوقها هيدر غامق اللون اللي وراه باين منه. ضيّق الشاشة (أو افتحها من الموبايل) ودوس ☰: درج بيدخل من الشمال، والصفحة وراه بتغمق.
+
+**الهيدر:** [[sticky top-0]] بيمسكه فوق. و [[bg-wall/70]] لون الحيطة بشفافية 70%، و [[backdrop-blur]] بيموّه اللي بيعدي وراه. و [[hidden md:flex]] على اللينكات و [[md:hidden]] على ☰: واحد بيظهر مكان التاني عند 48rem.
+
+**الدرج برّه الهيدر، وده مقصود:** أي عنصر [[fixed]] المفروض يتقاس من الشاشة. بس لو أبوه عليه [[backdrop-blur]]، بيتقاس من الأب. جرّبنا نحط الدرج جوه الهيدر على موبايل طوله 700:
+
+| مكان الدرج | من فوق | لتحت |
+|---|---|---|
+| جنب الهيدر | 0 | 700 |
+| جوه الهيدر | 0 | 88 |
+
+يعني كان هيبقى شريط قد الهيدر. فالتلاتة إخوات في الـ [[<body>]]، ومين فوق مين مكتوب بالأسامي: [[z-header]] و [[z-scrim]] و [[z-drawer]]، وجايين من [[--z-index-...]] في [[@theme]].
+
+**الدرج بيتحرك بكلمة:** عليه [[data-state]]. لما تبقى [[closed]]:
+
+- [[data-[state=closed]:translate-x-full]] بتبعده لليمين بعرضه كله. و [[rtl:data-[state=closed]:-translate-x-full]] بتبعده للشمال في العربي. و [[end-0]] هو اللي حاطه على ناحية النهاية في الاتجاهين.
+- [[data-[state=closed]:invisible]] بتشيله من طريق الكيبورد وقارئ الشاشة. لو اكتفيت بإنك تبعده، الـ Tab هيدخل على لينكات محدش شايفها.
+
+**ليه فيه سطرين للحركة؟** [[invisible]] بتخفي في لحظتها، فالدرج كان بيختفي من غير ما يتزحلق وهو بيقفل. فوقت القفل بس بنحرّك الاتنين: [[data-[state=closed]:transition-[translate,visibility]]]، والمتصفح بيخلي الإخفا آخر حاجة. ووقت الفتح الحركة على المكان لوحده، عشان الدرج يبقى ظاهر من أول لحظة والـ [[focus()]] يلحق أول لينك.
+
+**السكربت بيغيّر attributes بس:** [[data-state]] و [[aria-expanded]]. وشكل الزرار وهو مفتوح جاي من [[aria-expanded:bg-mint]]. فالكلمة اللي قارئ الشاشة بيقولها هي نفسها اللي الشكل مبني عليها، ومستحيل واحدة تقول مفتوح والتانية مقفول.
+
+| 360 | الحافة الشمال | الحافة اليمين | الـ focus |
+|---|---|---|---|
+| عربي، مقفول | [[-288]] | 0 | |
+| عربي، مفتوح | 0 | 288 | أول لينك: المنيو |
+| عربي، بعد Escape | [[-288]] | 0 | رجع لـ ☰ |
+| إنجليزي، مقفول | 360 | 648 | |
+| إنجليزي، مفتوح | 72 | 360 | أول لينك: المنيو |
+
+وعرض الصفحة 360 في كل الحالات: الدرج المستخبي مبيعملش scroll. و axe ملقاش مشاكل.` },
+        { lvl: "متوسط",
+          dir: "tw-themes",
+          t: R`ثيمات بـ 3 ألوان من نفس الكلاسات`,
+          site: 1,
+          pic: "tw-themes",
+          what: R`«حروف» مدونة متخيلة عن الخط العربي، وفوق فيها تلات زراير: فاتح، وغامق، وورقي. الـ HTML جاهز وفيه الكلاسات كلها ([[bg-bg]] و [[text-fg]] و [[bg-brand]])، بس مفيش ولا لون منهم متعرّف. من غير ما تلمس الـ HTML، عليك:
+• [[src/in.css]]: [[@theme inline]] بيربط كل توكن بمتغير خام ([[--bg]] و [[--fg]] و [[--muted]] و [[--card]] و [[--brand]] و [[--on-brand]])، وبعده قيم التلات ثيمات تحت [[[data-theme="..."]]].
+• [[js/theme.js]]: الزرار بيغيّر [[data-theme]] على الـ [[<html>]]، والاختيار بيفضل بعد الـ refresh.
+من درس [[@theme]].`,
+          tree: R`tw-themes/ | فولدر الموقع
+  index.html | المدونة، وكل الكلاسات فيها. جاهزة ومتلمسهاش
+  src/ | المصدر
+    in.css | الربط وقيم التلات ثيمات. انت اللي بتعمله | ثيم رابع يعني سطر هنا، مش تعديل في الصفحات
+  js/ | السكربتات
+    theme.js | تبديل الثيم وحفظه. انت اللي بتعمله | مربوط في الـ head من غير defer: لازم يشتغل قبل ما الصفحة تترسم
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | الصور
+    logo.svg | لوجو الحاء`,
+          ready: R`الفولدر فيه المدونة، و [[src/in.css]] فيه سطر Tailwind بس. دي الملفات لو عايز تقراها:
+
 ~~~html index.html
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مطعم الجنينة</title>
-<link rel="stylesheet" href="out.css">
-<script src="nav.js" defer></script>
+<title>مدونة حروف</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+<script src="js/theme.js"></script>
 </head>
-<body class="bg-rose-50 font-sans text-slate-900">
-<header class="sticky top-0 z-header flex items-center gap-4 bg-white/75 px-4 py-3 backdrop-blur border-b border-rose-100">
-  <a href="#top" class="font-extrabold text-brand">مطعم الجنينة</a>
-  <nav aria-label="الرئيسية" class="ms-auto hidden md:flex">
-    <ul class="flex gap-5 font-semibold">
-      <li><a href="#menu" class="hover:text-brand">المنيو</a></li>
-      <li><a href="#branches" class="hover:text-brand">الفروع</a></li>
-      <li><a href="#book" class="hover:text-brand">احجز</a></li>
-    </ul>
-  </nav>
-  <button id="toggle" type="button" aria-expanded="false" aria-controls="drawer"
-    class="ms-auto rounded-lg border border-rose-200 px-3 py-1 text-xl md:hidden aria-expanded:bg-rose-100">☰<span class="sr-only">القايمة</span></button>
+<body class="bg-bg font-sans text-fg">
+<header class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+  <a href="#top" class="text-2xl font-black">حروف</a>
+  <div class="ms-auto flex border-2 border-fg" role="group" aria-label="الثيم">
+    <button type="button" data-set="light" class="cursor-pointer px-4 py-1 font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand aria-pressed:bg-fg aria-pressed:text-bg">فاتح</button>
+    <button type="button" data-set="dark" class="cursor-pointer px-4 py-1 font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand aria-pressed:bg-fg aria-pressed:text-bg">غامق</button>
+    <button type="button" data-set="paper" class="cursor-pointer px-4 py-1 font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand aria-pressed:bg-fg aria-pressed:text-bg">ورقي</button>
+  </div>
 </header>
 
-<!-- the scrim and the drawer are OUTSIDE the header: backdrop-blur makes the header the box that fixed children measure from -->
-<div id="scrim" data-state="closed" class="fixed inset-0 z-scrim bg-slate-900/50 data-[state=closed]:hidden md:hidden"></div>
-<nav id="drawer" data-state="closed" aria-label="القايمة"
-  class="fixed inset-y-0 end-0 z-drawer w-72 max-w-[80vw] bg-white p-6 pt-16 shadow-2xl transition-transform md:hidden
-         data-[state=closed]:invisible data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full motion-reduce:transition-none">
-  <ul class="space-y-1 text-lg font-semibold">
-    <li><a href="#menu" class="block rounded-lg px-3 py-2 hover:bg-rose-50">المنيو</a></li>
-    <li><a href="#branches" class="block rounded-lg px-3 py-2 hover:bg-rose-50">الفروع</a></li>
-    <li><a href="#book" class="block rounded-lg px-3 py-2 hover:bg-rose-50">احجز</a></li>
-  </ul>
-</nav>
+<main id="top">
+  <section class="mx-auto grid max-w-6xl items-center px-4 md:grid-cols-2">
+    <p aria-hidden="true" class="-mt-10 h-96 pointer-events-none select-none text-center text-[20rem]/[22rem] font-black text-brand md:order-1 md:-mt-24 md:h-110 md:text-[30rem]/[28rem]">ح</p>
+    <div class="pb-10 md:pt-8">
+      <h1 class="text-4xl/tight font-black md:text-6xl/tight">مدونة عن الحروف اللي بنشوفها ومبنبصّش عليها</h1>
+      <p class="mt-4 max-w-md text-lg text-muted">يافطات، وكراريس، وخطوط على ضهر العربيات. مقال كل حد.</p>
+      <a href="#read" class="mt-6 inline-block bg-brand px-7 py-2.5 text-lg font-bold text-on-brand">اقرا آخر مقال</a>
+    </div>
+  </section>
 
-<main id="top" class="mx-auto max-w-3xl space-y-6 p-4">
-  <h1 class="pt-8 text-3xl font-bold">أكل بيتي في جنينة</h1>
-  <h2 id="menu" class="text-xl font-bold">المنيو</h2><p>مشويات، وطواجن، وسلطات من الجنينة.</p>
-  <h2 id="branches" class="text-xl font-bold">الفروع</h2><p>فرعين: المعادي ومدينة نصر.</p>
-  <h2 id="book" class="text-xl font-bold">احجز</h2><p>كلّمنا أو ابعت رسالة.</p>
-  <div class="h-[120vh]" aria-hidden="true"></div>
+  <section aria-labelledby="read" class="bg-card">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 id="read" class="text-3xl font-black">اتكتب قريب</h2>
+      <ul class="mt-5 grid gap-x-10 md:grid-cols-2">
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ق</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">ليه بنكتب بخط إيدنا لسه؟</a></h3><p class="text-muted">كراسة بـ ١٢ جنيه لسه بتكسب الموبايل في حاجة واحدة. <b class="whitespace-nowrap">٦ دقايق</b></p></div>
+        </li>
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ن</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">النقطة اللي كانت هتولّع خناقة</a></h3><p class="text-muted">قصة خطّاط نسي نقطة على يافطة محل، والزباين زادوا. <b class="whitespace-nowrap">٤ دقايق</b></p></div>
+        </li>
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ع</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">حرف مبيتنطقش في نص الدنيا</a></h3><p class="text-muted">ليه الأجانب بيحطّوا رقم ٣ مكانه، ومين اللي بدأها. <b class="whitespace-nowrap">٥ دقايق</b></p></div>
+        </li>
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ل</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">اليافطات اللي بتختفي</a></h3><p class="text-muted">مشينا في شارع واحد وصوّرنا ٣١ يافطة مكتوبة بالفرشة. <b class="whitespace-nowrap">٨ دقايق</b></p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- the same classes, but this section always uses the dark theme -->
+  <section data-theme="dark" aria-labelledby="night" class="bg-bg text-fg">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-12 gap-y-4 px-4 py-14">
+      <p aria-hidden="true" class="text-8xl/none font-black text-brand">ليل</p>
+      <div class="max-w-lg">
+        <h2 id="night" class="text-3xl font-black">ركن الليل</h2>
+        <p class="mt-2 text-lg text-muted">القسم ده غامق دايمًا، مهما كان ثيم الصفحة. فيه المقالات الطويلة اللي بتتقري على السرير.</p>
+        <a href="#night" class="mt-4 inline-block bg-brand px-6 py-2 font-bold text-on-brand">افتح الأرشيف</a>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="mx-auto max-w-6xl px-4 py-6 text-muted">حروف مدونة متخيلة، وبتتكتب على مهلها.</footer>
 </body>
 </html>
 ~~~
 
-~~~js nav.js
-// the script only changes attributes; Tailwind's aria-expanded: and data-[state=…]: variants do the styling
-const toggle = document.getElementById("toggle");
-const drawer = document.getElementById("drawer");
-const scrim = document.getElementById("scrim");
+~~~css src/in.css
+@import "tailwindcss";
 
-function setOpen(open) {
-  const state = open ? "open" : "closed";
-  drawer.dataset.state = state;
-  scrim.dataset.state = state;
-  toggle.setAttribute("aria-expanded", String(open));
-  if (open) drawer.querySelector("a").focus();
-}
-toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
-scrim.addEventListener("click", () => setOpen(false));
-drawer.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
-addEventListener("keydown", e => {
-  if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { setOpen(false); toggle.focus(); }
-});
+/* هنا @theme inline، وبعده قيم التلات ثيمات */
 ~~~
 
-~~~view 560 600 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مطعم الجنينة</title>
-<style>
-/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, components, utilities;
-@layer theme {
-  :root, :host {
-    --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --color-rose-50: oklch(96.9% 0.015 12.422);
-    --color-rose-100: oklch(94.1% 0.03 12.58);
-    --color-rose-200: oklch(89.2% 0.058 10.001);
-    --color-slate-900: oklch(20.8% 0.042 265.755);
-    --color-white: #fff;
-    --spacing: 0.25rem;
-    --container-3xl: 48rem;
-    --text-lg: 1.125rem;
-    --text-lg--line-height: calc(1.75 / 1.125);
-    --text-xl: 1.25rem;
-    --text-xl--line-height: calc(1.75 / 1.25);
-    --text-3xl: 1.875rem;
-    --text-3xl--line-height: calc(2.25 / 1.875);
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --font-weight-extrabold: 800;
-    --radius-lg: 0.5rem;
-    --default-transition-duration: 150ms;
-    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    --default-font-family: var(--font-sans);
-    --default-mono-font-family: var(--font-mono);
-    --color-brand: #be123c;
-    --z-index-header: 10;
-    --z-index-scrim: 20;
-    --z-index-drawer: 30;
-  }
-}
-@layer base {
-  *, ::after, ::before, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-  html, :host {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
-    font-feature-settings: var(--default-font-feature-settings, normal);
-    font-variation-settings: var(--default-font-variation-settings, normal);
-    -webkit-tap-highlight-color: transparent;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  abbr:where([title]) {
-    -webkit-text-decoration: underline dotted;
-    text-decoration: underline dotted;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  a {
-    color: inherit;
-    -webkit-text-decoration: inherit;
-    text-decoration: inherit;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
-    font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(--default-mono-font-variation-settings, normal);
-    font-size: 1em;
-  }
-  small {
-    font-size: 80%;
-  }
-  sub, sup {
-    font-size: 75%;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-  }
-  sub {
-    bottom: -0.25em;
-  }
-  sup {
-    top: -0.5em;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  :-moz-focusring:where(:not(iframe)) {
-    outline: auto;
-  }
-  progress {
-    vertical-align: baseline;
-  }
-  summary {
-    display: list-item;
-  }
-  ol, ul, menu {
-    list-style: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
-  }
-  :where(select:is([multiple], [size])) optgroup option {
-    padding-inline-start: 20px;
-  }
-  ::file-selector-button {
-    margin-inline-end: 4px;
-  }
-  ::placeholder {
-    opacity: 1;
-  }
-  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
-    ::placeholder {
-      color: currentcolor;
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, currentcolor 50%, transparent);
-      }
-    }
-  }
-  textarea {
-    resize: vertical;
-  }
-  ::-webkit-search-decoration {
-    -webkit-appearance: none;
-  }
-  ::-webkit-date-and-time-value {
-    min-height: 1lh;
-    text-align: inherit;
-  }
-  ::-webkit-datetime-edit {
-    display: inline-flex;
-  }
-  ::-webkit-datetime-edit-fields-wrapper {
-    padding: 0;
-  }
-  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
-    padding-block: 0;
-  }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
-  :-moz-ui-invalid {
-    box-shadow: none;
-  }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
-  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-}
-@layer utilities {
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
-  .fixed {
-    position: fixed;
-  }
-  .sticky {
-    position: sticky;
-  }
-  .inset-0 {
-    inset: 0px;
-  }
-  .inset-y-0 {
-    inset-block: 0px;
-  }
-  .end-0 {
-    inset-inline-end: calc(var(--spacing) * 0);
-  }
-  .top-0 {
-    top: 0px;
-  }
-  .z-drawer {
-    z-index: var(--z-index-drawer);
-  }
-  .z-header {
-    z-index: var(--z-index-header);
-  }
-  .z-scrim {
-    z-index: var(--z-index-scrim);
-  }
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .ms-auto {
-    margin-inline-start: auto;
-  }
-  .block {
-    display: block;
-  }
-  .flex {
-    display: flex;
-  }
-  .hidden {
-    display: none;
-  }
-  .h-\[120vh\] {
-    height: 120vh;
-  }
-  .w-72 {
-    width: calc(var(--spacing) * 72);
-  }
-  .max-w-3xl {
-    max-width: var(--container-3xl);
-  }
-  .max-w-\[80vw\] {
-    max-width: 80vw;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .gap-4 {
-    gap: calc(var(--spacing) * 4);
-  }
-  .gap-5 {
-    gap: calc(var(--spacing) * 5);
-  }
-  :where(.space-y-1 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
-    margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  :where(.space-y-6 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  .rounded-lg {
-    border-radius: var(--radius-lg);
-  }
-  .border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
-  }
-  .border-b {
-    border-bottom-style: var(--tw-border-style);
-    border-bottom-width: 1px;
-  }
-  .border-rose-100 {
-    border-color: var(--color-rose-100);
-  }
-  .border-rose-200 {
-    border-color: var(--color-rose-200);
-  }
-  .bg-rose-50 {
-    background-color: var(--color-rose-50);
-  }
-  .bg-slate-900\/50 {
-    background-color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 50%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-slate-900) 50%, transparent);
-    }
-  }
-  .bg-white {
-    background-color: var(--color-white);
-  }
-  .bg-white\/75 {
-    background-color: color-mix(in srgb, #fff 75%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-white) 75%, transparent);
-    }
-  }
-  .p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
-  .p-6 {
-    padding: calc(var(--spacing) * 6);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing) * 3);
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-  .py-1 {
-    padding-block: var(--spacing);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing) * 2);
-  }
-  .py-3 {
-    padding-block: calc(var(--spacing) * 3);
-  }
-  .pt-8 {
-    padding-top: calc(var(--spacing) * 8);
-  }
-  .pt-16 {
-    padding-top: calc(var(--spacing) * 16);
-  }
-  .font-sans {
-    font-family: var(--font-sans);
-  }
-  .text-3xl {
-    font-size: var(--text-3xl);
-    line-height: var(--tw-leading, var(--text-3xl--line-height));
-  }
-  .text-lg {
-    font-size: var(--text-lg);
-    line-height: var(--tw-leading, var(--text-lg--line-height));
-  }
-  .text-xl {
-    font-size: var(--text-xl);
-    line-height: var(--tw-leading, var(--text-xl--line-height));
-  }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .font-extrabold {
-    --tw-font-weight: var(--font-weight-extrabold);
-    font-weight: var(--font-weight-extrabold);
-  }
-  .font-semibold {
-    --tw-font-weight: var(--font-weight-semibold);
-    font-weight: var(--font-weight-semibold);
-  }
-  .text-brand {
-    color: var(--color-brand);
-  }
-  .text-slate-900 {
-    color: var(--color-slate-900);
-  }
-  .shadow-2xl {
-    --tw-shadow: 0 25px 50px -12px var(--tw-shadow-color, rgb(0 0 0 / 0.25));
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .backdrop-blur {
-    --tw-backdrop-blur: blur(8px);
-    -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
-    backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
-  }
-  .transition-transform {
-    transition-property: transform, translate, scale, rotate;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
-  @media (hover: hover) {
-    .hover\:bg-rose-50:hover {
-      background-color: var(--color-rose-50);
-    }
-    .hover\:text-brand:hover {
-      color: var(--color-brand);
-    }
-  }
-  .aria-expanded\:bg-rose-100[aria-expanded="true"] {
-    background-color: var(--color-rose-100);
-  }
-  .data-\[state\=closed\]\:invisible[data-state="closed"] {
-    visibility: hidden;
-  }
-  .data-\[state\=closed\]\:hidden[data-state="closed"] {
-    display: none;
-  }
-  .data-\[state\=closed\]\:translate-x-full[data-state="closed"] {
-    --tw-translate-x: 100%;
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .motion-reduce\:transition-none {
-      transition-property: none;
-    }
-  }
-  @media (width >= 48rem) {
-    .md\:flex {
-      display: flex;
-    }
-    .md\:hidden {
-      display: none;
-    }
-  }
-  .rtl\:data-\[state\=closed\]\:-translate-x-full:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *)[data-state="closed"] {
-    --tw-translate-x: -100%;
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
-}
-@property --tw-space-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-backdrop-blur {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-brightness {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-contrast {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-grayscale {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-hue-rotate {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-invert {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-opacity {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-saturate {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-backdrop-sepia {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-translate-x {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-translate-y {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-translate-z {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    *, ::before, ::after, ::backdrop {
-      --tw-space-y-reverse: 0;
-      --tw-border-style: solid;
-      --tw-font-weight: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-backdrop-blur: initial;
-      --tw-backdrop-brightness: initial;
-      --tw-backdrop-contrast: initial;
-      --tw-backdrop-grayscale: initial;
-      --tw-backdrop-hue-rotate: initial;
-      --tw-backdrop-invert: initial;
-      --tw-backdrop-opacity: initial;
-      --tw-backdrop-saturate: initial;
-      --tw-backdrop-sepia: initial;
-      --tw-translate-x: 0;
-      --tw-translate-y: 0;
-      --tw-translate-z: 0;
-    }
-  }
-}
-</style>
-</head>
-<body class="bg-rose-50 font-sans text-slate-900">
-<header class="sticky top-0 z-header flex items-center gap-4 bg-white/75 px-4 py-3 backdrop-blur border-b border-rose-100">
-  <a href="#top" class="font-extrabold text-brand">مطعم الجنينة</a>
-  <nav aria-label="الرئيسية" class="ms-auto hidden md:flex">
-    <ul class="flex gap-5 font-semibold">
-      <li><a href="#menu" class="hover:text-brand">المنيو</a></li>
-      <li><a href="#branches" class="hover:text-brand">الفروع</a></li>
-      <li><a href="#book" class="hover:text-brand">احجز</a></li>
-    </ul>
-  </nav>
-  <button id="toggle" type="button" aria-expanded="false" aria-controls="drawer"
-    class="ms-auto rounded-lg border border-rose-200 px-3 py-1 text-xl md:hidden aria-expanded:bg-rose-100">☰<span class="sr-only">القايمة</span></button>
-</header>
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect width="64" height="64" fill="#1447e6"/>
+<path d="M50 20H22q12 2 18 8-22 2-22 16 0 12 18 12 8 0 14-3" fill="none" stroke="#fff" stroke-width="7"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-themes.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-themes]] جواه الملفات اللي في الشجرة.
 
-<!-- the scrim and the drawer are OUTSIDE the header: backdrop-blur makes the header the box that fixed children measure from -->
-<div id="scrim" data-state="closed" class="fixed inset-0 z-scrim bg-slate-900/50 data-[state=closed]:hidden md:hidden"></div>
-<nav id="drawer" data-state="closed" aria-label="القايمة"
-  class="fixed inset-y-0 end-0 z-drawer w-72 max-w-[80vw] bg-white p-6 pt-16 shadow-2xl transition-transform md:hidden
-         data-[state=closed]:invisible data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full motion-reduce:transition-none">
-  <ul class="space-y-1 text-lg font-semibold">
-    <li><a href="#menu" class="block rounded-lg px-3 py-2 hover:bg-rose-50">المنيو</a></li>
-    <li><a href="#branches" class="block rounded-lg px-3 py-2 hover:bg-rose-50">الفروع</a></li>
-    <li><a href="#book" class="block rounded-lg px-3 py-2 hover:bg-rose-50">احجز</a></li>
-  </ul>
-</nav>
+**٢. ادخل الفولدر واعمل ملفك.** من الترمنال:
 
-<main id="top" class="mx-auto max-w-3xl space-y-6 p-4">
-  <h1 class="pt-8 text-3xl font-bold">أكل بيتي في جنينة</h1>
-  <h2 id="menu" class="text-xl font-bold">المنيو</h2><p>مشويات، وطواجن، وسلطات من الجنينة.</p>
-  <h2 id="branches" class="text-xl font-bold">الفروع</h2><p>فرعين: المعادي ومدينة نصر.</p>
-  <h2 id="book" class="text-xl font-bold">احجز</h2><p>كلّمنا أو ابعت رسالة.</p>
-  <div class="h-[120vh]" aria-hidden="true"></div>
-</main>
-<script>
-// the script only changes attributes; Tailwind's aria-expanded: and data-[state=…]: variants do the styling
-const toggle = document.getElementById("toggle");
-const drawer = document.getElementById("drawer");
-const scrim = document.getElementById("scrim");
-
-function setOpen(open) {
-  const state = open ? "open" : "closed";
-  drawer.dataset.state = state;
-  scrim.dataset.state = state;
-  toggle.setAttribute("aria-expanded", String(open));
-  if (open) drawer.querySelector("a").focus();
-}
-toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
-scrim.addEventListener("click", () => setOpen(false));
-drawer.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
-addEventListener("keydown", e => {
-  if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { setOpen(false); toggle.focus(); }
-});
-</script>
-</body>
-</html>
+~~~powershell
+cd tw-themes
+mkdir js
+ni js/theme.js
+code .
 ~~~
 
-**هتشوف إيه:** هيدر أبيض شبه شفاف فيه «مطعم الجنينة»، وعلى الكمبيوتر ٣ روابط. على الموبايل مكانهم ☰، ولما تدوس عليه بيدخل درج أبيض من الشمال (النهاية في العربي) والصفحة وراه بتغمق.
+~~~bash
+cd tw-themes
+mkdir js
+touch js/theme.js
+code .
+~~~
 
-**الهيدر:** [[sticky top-0]]، و [[bg-white/75]] (أبيض 75%)، و [[backdrop-blur]] (بيموّه اللي وراه). و [[hidden md:flex]] على الروابط: مستخبية، ومن 48rem بتبان. و [[md:hidden]] على ☰ العكس.
+**٣. ركّب Tailwind وسيبه شغال.**
 
-**الدرج برّه الهيدر، وده مقصود:** [[backdrop-blur]] بيخلي الهيدر «مرجع» لأي عنصر [[fixed]] جواه (اتقاس في مشروع عيادة الأسنان في وحدة position: عنصر [[fixed bottom-0]] جوه هيدر فيه blur وقف عند آخر الهيدر مش آخر الشاشة). فالدرج والـ scrim في الـ body جنب الهيدر، والـ z-index بتاعهم من توكنز: [[--z-index-header]] و [[--z-index-scrim]] و [[--z-index-drawer]] بيعملوا [[z-header]] و [[z-scrim]] و [[z-drawer]].
-
-**الدرج بيتحرك بالـ attributes:** [[data-[state=closed]:translate-x-full]] بيبعده يمين، و [[rtl:data-[state=closed]:-translate-x-full]] يبعده شمال في العربي. و [[data-[state=closed]:invisible]] بيخفيه عن الكيبورد وقارئ الشاشة. و [[end-0]] بيحطه على النهاية في الاتجاهين.
-
-**الـ JavaScript بيغيّر attributes بس:** [[data-state]] و [[aria-expanded]]. مفيش ولا [[classList]] (grep: 0). الشكل كله في الـ HTML من الـ variants: [[aria-expanded:bg-rose-100]] على ☰. كده الحالة اللي قارئ الشاشة بيقراها هي نفسها اللي الشكل بيتبني عليها.
-
-**القفل:** الضغط على الـ scrim، أو Escape (والـ focus بيرجع لـ ☰)، أو اختيار لينك.
-
-~~~text الناتج (Playwright بـ Chrome 157)
-360 rtl:  scrollWidth 360، الدرج مقفول -288 لحد 0 (hidden)، مفتوح 0 لحد 288، aria-expanded true، data-state open
-          elementFromPoint في نص الدرج: الدرج، والـ focus على «المنيو»
-          Escape: aria-expanded false، والـ focus على ☰
-360 ltr:  مقفول 360 لحد 648، مفتوح 72 لحد 360
-768 و 1280: ☰ مستخبي، الروابط ظاهرة، scrollWidth = العرض
-nav.js: classList = 0
-axe: 0 violations   الـ validator: مفيش رسايل
-~~~` },
-        { lvl: 'متوسط', dir: "tw-themes", t: R`ثيمات بـ 3 ألوان من نفس الكلاسات`, what: R`[[@theme inline]] بيربط [[--color-bg]] و [[--color-fg]] و [[--color-brand]] بمتغيرات خام، و [[:root]] و [[[data-theme="dark"]]] و [[[data-theme="paper"]]] بيغيّروهم، وزرار بيبدّل [[data-theme]] على الـ html. من درس [[@theme]].`, done: R`الـ HTML مفيهوش ولا [[dark:]]، والتلات ثيمات شغالين، وsection جوه الصفحة ممكن ياخد ثيم مختلف عن الباقي (ده بيثبت إن inline شغال)، والاختيار متحفوظ بعد refresh (localStorage جوه try/catch).`, sol: R`~~~bash الترمنال
+~~~bash
+npm init -y
 npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
-npx @tailwindcss/cli -i in.css -o out.css
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
 ~~~
 
-~~~css in.css
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: الترتيب موجود والصفحة أبيض في أسود.
+
+**٤. ثيم واحد يشتغل الأول.** اكتب [[@theme inline]] وقيم الفاتح تحت [[:root, [data-theme="light"]]]. لما الصفحة تتلوّن زوّد التانيين.
+
+**٥. جرّب من غير سكربت.** من DevTools غيّر [[data-theme]] على الـ [[<html>]] لـ [[dark]] وبعدها [[paper]]. لو الصفحة كلها اتقلبت، الـ CSS خلص. وبص على «ركن الليل» تحت: لازم يفضل غامق في التلاتة.
+
+**٦. دلوقتي [[js/theme.js]].** والـ [[localStorage]] جوه [[try/catch]].
+
+**٧. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`التلات زراير شغالين، والمضغوط باين. و«ركن الليل» [[rgb(21, 24, 31)]] حتى والصفحة ورقي. ولو اخترت ورقي وعملت refresh بتفتح ورقي على طول من غير ومضة. ولو دوّرت في [[index.html]] على [[dark:]] مش هتلاقي ولا واحدة.`,
+          sol: R`~~~css src/in.css
 @import "tailwindcss";
 
 /* inline: the utility gets var(--bg) itself, not a copy of today's value.
@@ -1987,1245 +1194,550 @@ npx @tailwindcss/cli -i in.css -o out.css
   --color-card: var(--card);
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
-  --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
 }
 
 /* the raw values of each theme */
 :root, [data-theme="light"] {
-  --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --brand: #0369a1; --on-brand: #ffffff;
+  --bg: #ffffff; --fg: #111318; --muted: #4c5160; --card: #e8ecfb; --brand: #1447e6; --on-brand: #ffffff;
 }
 [data-theme="dark"] {
-  --bg: #0b1120; --fg: #e2e8f0; --muted: #94a3b8; --card: #1e293b; --brand: #38bdf8; --on-brand: #0b1120;
+  --bg: #15181f; --fg: #f1f3ea; --muted: #b3b9a8; --card: #22262f; --brand: #c6f24e; --on-brand: #15181f;
 }
 [data-theme="paper"] {
-  --bg: #f5f0e6; --fg: #3b2f20; --muted: #6b5a43; --card: #fffaf0; --brand: #9a3412; --on-brand: #fffaf0;
+  --bg: #ecdcbb; --fg: #33230f; --muted: #5f4a2c; --card: #f6ebd3; --brand: #9a2f12; --on-brand: #fff6e2;
 }
 ~~~
+
+~~~js js/theme.js
+// runs in <head>: put the saved theme on <html> before the page is painted (no flash of the wrong theme)
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) { /* private window or storage blocked */ }
+  if (saved) document.documentElement.dataset.theme = saved;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const buttons = document.querySelectorAll("[data-set]");
+    const mark = () => buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === document.documentElement.dataset.theme)));
+    buttons.forEach(b => b.addEventListener("click", () => {
+      document.documentElement.dataset.theme = b.dataset.set;
+      try { localStorage.setItem("theme", b.dataset.set); } catch (e) { /* the theme still changes, it just isn't remembered */ }
+      mark();
+    }));
+    mark();
+  });
+})();
+~~~
+
+~~~view 760 640 index.html
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدونة حروف</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+<script src="js/theme.js"></script>
+</head>
+<body class="bg-bg font-sans text-fg">
+<header class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+  <a href="#top" class="text-2xl font-black">حروف</a>
+  <div class="ms-auto flex border-2 border-fg" role="group" aria-label="الثيم">
+    <button type="button" data-set="light" class="cursor-pointer px-4 py-1 font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand aria-pressed:bg-fg aria-pressed:text-bg">فاتح</button>
+    <button type="button" data-set="dark" class="cursor-pointer px-4 py-1 font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand aria-pressed:bg-fg aria-pressed:text-bg">غامق</button>
+    <button type="button" data-set="paper" class="cursor-pointer px-4 py-1 font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand aria-pressed:bg-fg aria-pressed:text-bg">ورقي</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="mx-auto grid max-w-6xl items-center px-4 md:grid-cols-2">
+    <p aria-hidden="true" class="-mt-10 h-96 pointer-events-none select-none text-center text-[20rem]/[22rem] font-black text-brand md:order-1 md:-mt-24 md:h-110 md:text-[30rem]/[28rem]">ح</p>
+    <div class="pb-10 md:pt-8">
+      <h1 class="text-4xl/tight font-black md:text-6xl/tight">مدونة عن الحروف اللي بنشوفها ومبنبصّش عليها</h1>
+      <p class="mt-4 max-w-md text-lg text-muted">يافطات، وكراريس، وخطوط على ضهر العربيات. مقال كل حد.</p>
+      <a href="#read" class="mt-6 inline-block bg-brand px-7 py-2.5 text-lg font-bold text-on-brand">اقرا آخر مقال</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="read" class="bg-card">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 id="read" class="text-3xl font-black">اتكتب قريب</h2>
+      <ul class="mt-5 grid gap-x-10 md:grid-cols-2">
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ق</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">ليه بنكتب بخط إيدنا لسه؟</a></h3><p class="text-muted">كراسة بـ ١٢ جنيه لسه بتكسب الموبايل في حاجة واحدة. <b class="whitespace-nowrap">٦ دقايق</b></p></div>
+        </li>
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ن</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">النقطة اللي كانت هتولّع خناقة</a></h3><p class="text-muted">قصة خطّاط نسي نقطة على يافطة محل، والزباين زادوا. <b class="whitespace-nowrap">٤ دقايق</b></p></div>
+        </li>
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ع</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">حرف مبيتنطقش في نص الدنيا</a></h3><p class="text-muted">ليه الأجانب بيحطّوا رقم ٣ مكانه، ومين اللي بدأها. <b class="whitespace-nowrap">٥ دقايق</b></p></div>
+        </li>
+        <li class="flex items-center gap-5 border-t-2 border-fg py-5">
+          <span aria-hidden="true" class="grid size-20 shrink-0 place-items-center bg-brand text-5xl/none font-black text-on-brand">ل</span>
+          <div><h3 class="text-xl font-bold"><a href="#read" class="hover:text-brand">اليافطات اللي بتختفي</a></h3><p class="text-muted">مشينا في شارع واحد وصوّرنا ٣١ يافطة مكتوبة بالفرشة. <b class="whitespace-nowrap">٨ دقايق</b></p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- the same classes, but this section always uses the dark theme -->
+  <section data-theme="dark" aria-labelledby="night" class="bg-bg text-fg">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-12 gap-y-4 px-4 py-14">
+      <p aria-hidden="true" class="text-8xl/none font-black text-brand">ليل</p>
+      <div class="max-w-lg">
+        <h2 id="night" class="text-3xl font-black">ركن الليل</h2>
+        <p class="mt-2 text-lg text-muted">القسم ده غامق دايمًا، مهما كان ثيم الصفحة. فيه المقالات الطويلة اللي بتتقري على السرير.</p>
+        <a href="#night" class="mt-4 inline-block bg-brand px-6 py-2 font-bold text-on-brand">افتح الأرشيف</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="mx-auto max-w-6xl px-4 py-6 text-muted">حروف مدونة متخيلة، وبتتكتب على مهلها.</footer>
+</body>
+</html>
+~~~
+
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (9,120 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
+
+~~~css css/out.css
+/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-font-weight:initial;--tw-outline-style:solid}}}@layer theme{:root,:host{--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--spacing:.25rem;--container-md:28rem;--container-lg:32rem;--container-6xl:72rem;--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-4xl:2.25rem;--text-5xl:3rem;--text-6xl:3.75rem;--text-8xl:6rem;--font-weight-semibold:600;--font-weight-bold:700;--font-weight-black:900;--leading-tight:1.25;--default-font-family:"Segoe UI", Tahoma, system-ui, sans-serif;--default-mono-font-family:var(--font-mono)}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-none{pointer-events:none}.mx-auto{margin-inline:auto}.ms-auto{margin-inline-start:auto}.-mt-10{margin-top:calc(var(--spacing) * -10)}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-5{margin-top:calc(var(--spacing) * 5)}.mt-6{margin-top:calc(var(--spacing) * 6)}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.size-20{width:calc(var(--spacing) * 20);height:calc(var(--spacing) * 20)}.h-96{height:calc(var(--spacing) * 96)}.max-w-6xl{max-width:var(--container-6xl)}.max-w-lg{max-width:var(--container-lg)}.max-w-md{max-width:var(--container-md)}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-wrap{flex-wrap:wrap}.place-items-center{place-items:center}.items-center{align-items:center}.gap-3{gap:calc(var(--spacing) * 3)}.gap-5{gap:calc(var(--spacing) * 5)}.gap-x-10{column-gap:calc(var(--spacing) * 10)}.gap-x-12{column-gap:calc(var(--spacing) * 12)}.gap-y-4{row-gap:calc(var(--spacing) * 4)}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t-2{border-top-style:var(--tw-border-style);border-top-width:2px}.border-fg{border-color:var(--fg)}.bg-bg{background-color:var(--bg)}.bg-brand{background-color:var(--brand)}.bg-card{background-color:var(--card)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-6{padding-inline:calc(var(--spacing) * 6)}.px-7{padding-inline:calc(var(--spacing) * 7)}.py-1{padding-block:var(--spacing)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-5{padding-block:calc(var(--spacing) * 5)}.py-6{padding-block:calc(var(--spacing) * 6)}.py-12{padding-block:calc(var(--spacing) * 12)}.py-14{padding-block:calc(var(--spacing) * 14)}.pb-10{padding-bottom:calc(var(--spacing) * 10)}.text-center{text-align:center}.font-sans{font-family:Segoe UI,Tahoma,system-ui,sans-serif}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-4xl\/tight{font-size:var(--text-4xl);line-height:var(--leading-tight)}.text-5xl\/none{font-size:var(--text-5xl);line-height:1}.text-8xl\/none{font-size:var(--text-8xl);line-height:1}.text-\[20rem\]\/\[22rem\]{font-size:20rem;line-height:22rem}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.whitespace-nowrap{white-space:nowrap}.text-brand{color:var(--brand)}.text-fg{color:var(--fg)}.text-muted{color:var(--muted)}.text-on-brand{color:var(--on-brand)}.select-none{-webkit-user-select:none;user-select:none}@media (hover:hover){.hover\:text-brand:hover{color:var(--brand)}}.focus-visible\:outline-3:focus-visible{outline-style:var(--tw-outline-style);outline-width:3px}.focus-visible\:outline-offset-3:focus-visible{outline-offset:3px}.focus-visible\:outline-brand:focus-visible{outline-color:var(--brand)}.aria-pressed\:bg-fg[aria-pressed=true]{background-color:var(--fg)}.aria-pressed\:text-bg[aria-pressed=true]{color:var(--bg)}@media (min-width:48rem){.md\:order-1{order:1}.md\:-mt-24{margin-top:calc(var(--spacing) * -24)}.md\:h-110{height:calc(var(--spacing) * 110)}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:pt-8{padding-top:calc(var(--spacing) * 8)}.md\:text-6xl\/tight{font-size:var(--text-6xl);line-height:var(--leading-tight)}.md\:text-\[30rem\]\/\[28rem\]{font-size:30rem;line-height:28rem}}}:root,[data-theme=light]{--bg:#fff;--fg:#111318;--muted:#4c5160;--card:#e8ecfb;--brand:#1447e6;--on-brand:#fff}[data-theme=dark]{--bg:#15181f;--fg:#f1f3ea;--muted:#b3b9a8;--card:#22262f;--brand:#c6f24e;--on-brand:#15181f}[data-theme=paper]{--bg:#ecdcbb;--fg:#33230f;--muted:#5f4a2c;--card:#f6ebd3;--brand:#9a2f12;--on-brand:#fff6e2}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}
+~~~
+
+**هتشوف إيه:** حرف حاء عملاق أزرق على أبيض. «غامق» بيخليه ليموني على كحلي، و«ورقي» بيخليه طوبي على لون ورق قديم. وتحت «ركن الليل» مبيتغيّرش في التلاتة.
+
+**الكلاسات واحدة والقيم بتتغير:** [[bg-bg]] مكتوبة مرة في الـ HTML. اللي بيتبدل هو [[--bg]] تحت [[[data-theme="dark"]]] وإخواتها. فمفيش [[dark:]] على كل عنصر، والثيم الرابع سطر واحد.
+
+**ليه [[inline]]؟** دي أهم كلمة في المشروع. ولما تبص على «ركن الليل» هتفهمها، لأن عليه [[data-theme="dark"]] لوحده جوه صفحة ممكن تبقى ورقي:
+
+- من غير [[inline]] الكلاس بيبقى [[var(--color-bg)]]، و [[--color-bg]] اتحسبت مرة واحدة فوق على الـ [[<html>]] بلون الصفحة. القسم غيّر [[--bg]] عنده، بس محدش بيسأل عليها.
+- مع [[inline]] الكلاس نفسه بيبقى [[var(--bg)]]، فبيسأل عن [[--bg]] من مكان العنصر.
+
+| ثيم الصفحة | لون الصفحة | ركن الليل بـ [[inline]] | ركن الليل من غيرها |
+|---|---|---|---|
+| light | rgb(255, 255, 255) | rgb(21, 24, 31) | rgb(255, 255, 255) |
+| dark | rgb(21, 24, 31) | rgb(21, 24, 31) | rgb(21, 24, 31) |
+| paper | rgb(236, 220, 187) | rgb(21, 24, 31) | rgb(236, 220, 187) |
+
+ومن غيرها الصفحة نفسها شغالة عادي في التلات ثيمات، فالغلطة مش هتبان غير لما تحط ثيم جوه ثيم.
+
+**[[on-brand]]:** لون الكلام اللي فوق البراند. الأزرق والطوبي محتاجين كلام فاتح، والليموني محتاج كلام غامق. لو كتبت [[text-white]] على الزرار، الثيم الغامق كان هيطلع أبيض على ليموني.
+
+**الحفظ:** [[localStorage]] ممكن يرمي error لو المتصفح مانع التخزين. جرّبناه ممنوع: الضغط على «غامق» اشتغل، ومفيش errors، والاختيار بس هو اللي مبيتحفظش. وده شغل الـ [[try/catch]].
+
+**من غير [[defer]]:** السكربت في الـ [[<head>]] وبيحط الثيم قبل ما أول حاجة تترسم. لو أجّلته، اللي مختار غامق هيشوف ومضة بيضا مع كل صفحة. والزراير لسه مش موجودة في اللحظة دي، فشغلها مستني [[DOMContentLoaded]].
+
+و axe ملقاش مشاكل، والتباين اتقاس في التلات ثيمات ومفيش كلام أقل من 4.5.` },
+        { lvl: "متوسط",
+          dir: "tw-admin",
+          t: R`لوحة طلبات RTL بشارات حالة`,
+          site: 1,
+          pic: "tw-admin",
+          what: R`لوحة أدمن لمحل «ورد البلد» (متخيل). المنيو والرسم البياني والتلاجة جاهزين، والأرقام والجدول طالعين HTML سادة. عليك:
+• توكنز الحالات في [[src/in.css]]، وكلاس واحد [[badge]] بـ [[@utility]]، ولون كل حالة من [[data-status]].
+• الأربع أرقام صف واحد بيتقسم لوحده بـ auto-fit.
+• الجدول: كلاساته، و [[scope="col"]]، وصندوق بيتسحب جواه على الموبايل.
+• كل حالة جوه [[<span class="badge" data-status="...">]]: [[paid]] اتدفع، و [[pending]] مستني الدفع، و [[shipped]] في الطريق، و [[cancelled]] اتلغى.
+من دروس [[@theme]] و [[arbitrary values]]، والجداول من كورس HTML.`,
+          tree: R`tw-admin/ | فولدر الموقع
+  index.html | اللوحة. انت بتزوّد كلاسات الأرقام والجدول وشارات الحالة
+  src/ | المصدر
+    in.css | الهوية جاهزة. انت بتزوّد ألوان الحالات وكلاس badge | شكل الشارة مكتوب مرة واحدة لكل صفحات اللوحة
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | الصور
+    peony.svg | صورة البوكيه، ومعاها tulip و sun و daisy و iris
+    hero.svg | الوردة اللي في المنيو
+    logo.svg | لوجو المحل`,
+          ready: R`الفولدر فيه اللوحة، ناقصها كلاسات الأرقام والجدول، وفي [[src/in.css]] مكانين مستنيينك. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مدونة حروف: ٣ ثيمات</title>
-<link rel="stylesheet" href="out.css">
-<script src="theme.js"></script>
+<title>ورد البلد: طلبات النهارده</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-bg font-sans text-fg">
-<main class="mx-auto max-w-3xl space-y-6 p-4">
-  <header class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold">مدونة حروف</h1>
-    <div class="flex gap-2" role="group" aria-label="الثيم">
-      <button type="button" data-set="light" class="rounded-full border border-muted px-3 py-1 aria-pressed:bg-brand aria-pressed:text-on-brand">فاتح</button>
-      <button type="button" data-set="dark" class="rounded-full border border-muted px-3 py-1 aria-pressed:bg-brand aria-pressed:text-on-brand">غامق</button>
-      <button type="button" data-set="paper" class="rounded-full border border-muted px-3 py-1 aria-pressed:bg-brand aria-pressed:text-on-brand">ورقي</button>
+<body class="bg-page font-sans text-ink lg:grid lg:min-h-screen lg:grid-cols-[13rem_1fr]">
+<header class="relative overflow-hidden bg-side text-white max-lg:flex max-lg:items-center max-lg:gap-4 max-lg:px-4 max-lg:py-2 lg:p-4">
+  <p class="flex items-center gap-3 text-xl font-black whitespace-nowrap"><img src="images/logo.svg" alt="" width="80" height="80" class="size-10">ورد البلد</p>
+  <nav aria-label="الأقسام" class="max-lg:ms-auto max-lg:overflow-x-auto lg:mt-6">
+    <ul class="flex gap-1 lg:flex-col">
+      <li><a href="#orders" aria-current="page" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 6h16v14H4zM8 6V3h8v3M8 12h8M8 16h5"/></svg><span class="max-sm:sr-only">الطلبات</span></a></li>
+      <li><a href="#top" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M12 21v-9M12 12c-6 0-7-8 0-9 7 1 6 9 0 9zM12 18c-2-3-5-3-6-2 1 3 4 4 6 2z"/></svg><span class="max-sm:sr-only">البوكيهات</span></a></li>
+      <li><a href="#top" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span class="max-sm:sr-only">التوصيل</span></a></li>
+      <li><a href="#top" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-9 14-9 14 0M17 4a4 4 0 0 1 0 7M18 14c3 1 4 4 4 7"/></svg><span class="max-sm:sr-only">العملا</span></a></li>
+    </ul>
+  </nav>
+  <img src="images/hero.svg" alt="" width="80" height="80" class="absolute -bottom-14 -start-14 hidden w-64 max-w-none lg:block">
+</header>
+
+<main id="top" class="min-w-0 space-y-4 p-4 lg:p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-black">الطلبات النهارده</h1>
+        <p class="text-soft">الجمعة، والمحل مفتوح لحد ١١</p>
+        <a href="#orders" class="ms-auto rounded-lg bg-brand px-5 py-2 font-bold text-white hover:bg-brand-ink">طلب جديد</a>
+      </div>
+
+      <!-- الأرقام الأربعة -->
+      <ul>
+        <li><p>طلبات النهارده</p><p>٣٢</p><p>١٢ أقل من الخميس</p></li>
+        <li><p>اتدفعت</p><p>٢٤</p><p>١١٬٤٠٠ جنيه</p></li>
+        <li><p>مستنية الدفع</p><p>٦</p><p>أقدمهم من ٣ ساعات</p></li>
+        <li><p>اتلغت</p><p>٢</p><p>الاتنين عنوان غلط</p></li>
+      </ul>
+
+    <div class="grid gap-4 xl:grid-cols-[1fr_17rem]">
+      <section aria-labelledby="orders-t" id="orders" class="min-w-0 overflow-hidden rounded-xl bg-white">
+        <h2 id="orders-t" class="p-4 text-xl font-black">آخر الطلبات</h2>
+        <table>
+          <thead>
+            <tr><th>الطلب</th><th>البوكيه</th><th>العميل</th><th>المنطقة</th><th>المبلغ</th><th>الحالة</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>١٠٤٨</td><td><span><img src="images/peony.svg" alt="" width="80" height="80">بوكيه فاوانيا</span></td><td>هالة سمير</td><td>المعادي</td><td>٦٥٠ ج</td><td>اتدفع</td></tr>
+            <tr><td>١٠٤٧</td><td><span><img src="images/tulip.svg" alt="" width="80" height="80">٢٠ توليب</span></td><td>مروان فتحي</td><td>الدقي</td><td>٤٢٠ ج</td><td>مستني الدفع</td></tr>
+            <tr><td>١٠٤٦</td><td><span><img src="images/sun.svg" alt="" width="80" height="80">عبّاد شمس</span></td><td>نادية عادل</td><td>شبرا</td><td>١٨٠ ج</td><td>في الطريق</td></tr>
+            <tr><td>١٠٤٥</td><td><span><img src="images/daisy.svg" alt="" width="80" height="80">سلة مارجريت</span></td><td>طارق منير</td><td>حلوان</td><td>٢٥٠ ج</td><td>اتلغى</td></tr>
+            <tr><td>١٠٤٤</td><td><span><img src="images/iris.svg" alt="" width="80" height="80">بوكيه سوسن</span></td><td>سلمى رؤوف</td><td>مصر الجديدة</td><td>٣٨٠ ج</td><td>اتدفع</td></tr>
+            <tr><td>١٠٤٣</td><td><span><img src="images/peony.svg" alt="" width="80" height="80">فاوانيا وتوليب</span></td><td>عمرو زكي</td><td>المقطم</td><td>٨٩٠ ج</td><td>في الطريق</td></tr>
+            <tr><td>١٠٤٢</td><td><span><img src="images/sun.svg" alt="" width="80" height="80">بوكيه تخرّج</span></td><td>دنيا شاكر</td><td>فيصل</td><td>٣١٠ ج</td><td>اتدفع</td></tr>
+          </tbody>
+          </table>
+      </section>
+
+      <div class="grid content-start gap-4 sm:max-xl:grid-cols-2">
+        <section aria-labelledby="week" class="rounded-xl bg-white p-4">
+          <h2 id="week" class="text-xl font-black">الأسبوع</h2>
+          <svg viewBox="0 0 280 150" class="mt-2 w-full" role="img" aria-label="الطلبات كل يوم: أعلى يوم الخميس بـ ٤٤ طلب، وأقل يوم الاتنين بـ ١٥">
+            <rect x="246" y="76.4" width="28" height="39.6" rx="4" class="fill-petal"/><text x="260" y="70.4" text-anchor="middle" class="fill-ink text-xs font-bold">١٨</text><text x="260" y="136" text-anchor="middle" class="fill-ink text-[10px]">السبت</text>
+            <rect x="206" y="63.2" width="28" height="52.8" rx="4" class="fill-petal"/><text x="220" y="57.2" text-anchor="middle" class="fill-ink text-xs font-bold">٢٤</text><text x="220" y="136" text-anchor="middle" class="fill-ink text-[10px]">الحد</text>
+            <rect x="166" y="83" width="28" height="33.0" rx="4" class="fill-petal"/><text x="180" y="77" text-anchor="middle" class="fill-ink text-xs font-bold">١٥</text><text x="180" y="136" text-anchor="middle" class="fill-ink text-[10px]">الاتنين</text>
+            <rect x="126" y="69.8" width="28" height="46.2" rx="4" class="fill-petal"/><text x="140" y="63.8" text-anchor="middle" class="fill-ink text-xs font-bold">٢١</text><text x="140" y="136" text-anchor="middle" class="fill-ink text-[10px]">التلات</text>
+            <rect x="86" y="52.2" width="28" height="63.8" rx="4" class="fill-petal"/><text x="100" y="46.2" text-anchor="middle" class="fill-ink text-xs font-bold">٢٩</text><text x="100" y="136" text-anchor="middle" class="fill-ink text-[10px]">الأربع</text>
+            <rect x="46" y="19.2" width="28" height="96.8" rx="4" class="fill-brand"/><text x="60" y="13.2" text-anchor="middle" class="fill-ink text-xs font-bold">٤٤</text><text x="60" y="136" text-anchor="middle" class="fill-ink text-[10px]">الخميس</text>
+            <rect x="6" y="45.6" width="28" height="70.4" rx="4" class="fill-petal"/><text x="20" y="39.6" text-anchor="middle" class="fill-ink text-xs font-bold">٣٢</text><text x="20" y="136" text-anchor="middle" class="fill-ink text-[10px]">الجمعة</text>
+          </svg>
+        </section>
+        <section aria-labelledby="low" class="rounded-xl bg-side p-4 text-white">
+          <h2 id="low" class="text-xl font-black">بيخلص من التلاجة</h2>
+          <ul class="mt-2 divide-y divide-white/20">
+            <li class="flex py-2">فاوانيا <b class="ms-auto">٩ عيدان</b></li>
+            <li class="flex py-2">سوسن أزرق <b class="ms-auto">١٤ عود</b></li>
+            <li class="flex py-2">شريط ساتان <b class="ms-auto">بكرة</b></li>
+          </ul>
+        </section>
+      </div>
     </div>
-  </header>
-
-  <article class="space-y-2 rounded-2xl bg-card p-5 shadow-sm">
-    <h2 class="text-xl font-bold">ليه بنكتب بخط إيدنا لسه؟</h2>
-    <p class="text-muted">مقال عن الكراسة والقلم في زمن الموبايل.</p>
-    <a href="#read" class="inline-block rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand">اقرا المقال</a>
-  </article>
-
-  <!-- the same classes, but this section always uses the dark theme: inline makes that work -->
-  <section data-theme="dark" class="space-y-2 rounded-2xl bg-bg p-5 text-fg">
-    <h2 class="text-xl font-bold">ركن الليل</h2>
-    <p class="text-muted">القسم ده غامق دايمًا، مهما كان ثيم الصفحة.</p>
-    <a href="#night" class="inline-block rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand">مقالات بالليل</a>
-  </section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~js theme.js
-// runs in <head>: put the saved theme on <html> before the page is painted (no flash of the wrong theme)
-(function () {
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) { /* private window or storage blocked */ }
-  if (saved) document.documentElement.dataset.theme = saved;
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const buttons = document.querySelectorAll("[data-set]");
-    const mark = () => buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === document.documentElement.dataset.theme)));
-    buttons.forEach(b => b.addEventListener("click", () => {
-      document.documentElement.dataset.theme = b.dataset.set;
-      try { localStorage.setItem("theme", b.dataset.set); } catch (e) {}
-      mark();
-    }));
-    mark();
-  });
-})();
-~~~
-
-~~~view 430 430 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl" data-theme="light">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مدونة حروف: ٣ ثيمات</title>
-<style>
-/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, components, utilities;
-@layer theme {
-  :root, :host {
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --spacing: 0.25rem;
-    --container-3xl: 48rem;
-    --text-xl: 1.25rem;
-    --text-xl--line-height: calc(1.75 / 1.25);
-    --text-2xl: 1.5rem;
-    --text-2xl--line-height: calc(2 / 1.5);
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --radius-lg: 0.5rem;
-    --radius-2xl: 1rem;
-    --default-font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-    --default-mono-font-family: var(--font-mono);
-  }
-}
-@layer base {
-  *, ::after, ::before, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-  html, :host {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
-    font-feature-settings: var(--default-font-feature-settings, normal);
-    font-variation-settings: var(--default-font-variation-settings, normal);
-    -webkit-tap-highlight-color: transparent;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  abbr:where([title]) {
-    -webkit-text-decoration: underline dotted;
-    text-decoration: underline dotted;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  a {
-    color: inherit;
-    -webkit-text-decoration: inherit;
-    text-decoration: inherit;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
-    font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(--default-mono-font-variation-settings, normal);
-    font-size: 1em;
-  }
-  small {
-    font-size: 80%;
-  }
-  sub, sup {
-    font-size: 75%;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-  }
-  sub {
-    bottom: -0.25em;
-  }
-  sup {
-    top: -0.5em;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  :-moz-focusring:where(:not(iframe)) {
-    outline: auto;
-  }
-  progress {
-    vertical-align: baseline;
-  }
-  summary {
-    display: list-item;
-  }
-  ol, ul, menu {
-    list-style: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
-  }
-  :where(select:is([multiple], [size])) optgroup option {
-    padding-inline-start: 20px;
-  }
-  ::file-selector-button {
-    margin-inline-end: 4px;
-  }
-  ::placeholder {
-    opacity: 1;
-  }
-  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
-    ::placeholder {
-      color: currentcolor;
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, currentcolor 50%, transparent);
-      }
-    }
-  }
-  textarea {
-    resize: vertical;
-  }
-  ::-webkit-search-decoration {
-    -webkit-appearance: none;
-  }
-  ::-webkit-date-and-time-value {
-    min-height: 1lh;
-    text-align: inherit;
-  }
-  ::-webkit-datetime-edit {
-    display: inline-flex;
-  }
-  ::-webkit-datetime-edit-fields-wrapper {
-    padding: 0;
-  }
-  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
-    padding-block: 0;
-  }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
-  :-moz-ui-invalid {
-    box-shadow: none;
-  }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
-  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-}
-@layer utilities {
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .flex {
-    display: flex;
-  }
-  .inline {
-    display: inline;
-  }
-  .inline-block {
-    display: inline-block;
-  }
-  .max-w-3xl {
-    max-width: var(--container-3xl);
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .items-center {
-    align-items: center;
-  }
-  .justify-between {
-    justify-content: space-between;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing) * 2);
-  }
-  .gap-3 {
-    gap: calc(var(--spacing) * 3);
-  }
-  :where(.space-y-2 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  :where(.space-y-6 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  .rounded-2xl {
-    border-radius: var(--radius-2xl);
-  }
-  .rounded-full {
-    border-radius: calc(infinity * 1px);
-  }
-  .rounded-lg {
-    border-radius: var(--radius-lg);
-  }
-  .border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
-  }
-  .border-muted {
-    border-color: var(--muted);
-  }
-  .bg-bg {
-    background-color: var(--bg);
-  }
-  .bg-brand {
-    background-color: var(--brand);
-  }
-  .bg-card {
-    background-color: var(--card);
-  }
-  .p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
-  .p-5 {
-    padding: calc(var(--spacing) * 5);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing) * 3);
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-  .py-1 {
-    padding-block: var(--spacing);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing) * 2);
-  }
-  .font-sans {
-    font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  }
-  .text-2xl {
-    font-size: var(--text-2xl);
-    line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
-  .text-xl {
-    font-size: var(--text-xl);
-    line-height: var(--tw-leading, var(--text-xl--line-height));
-  }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .font-semibold {
-    --tw-font-weight: var(--font-weight-semibold);
-    font-weight: var(--font-weight-semibold);
-  }
-  .text-fg {
-    color: var(--fg);
-  }
-  .text-muted {
-    color: var(--muted);
-  }
-  .text-on-brand {
-    color: var(--on-brand);
-  }
-  .shadow-sm {
-    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .aria-pressed\:bg-brand[aria-pressed="true"] {
-    background-color: var(--brand);
-  }
-  .aria-pressed\:text-on-brand[aria-pressed="true"] {
-    color: var(--on-brand);
-  }
-}
-:root, [data-theme="light"] {
-  --bg: #f8fafc;
-  --fg: #0f172a;
-  --muted: #475569;
-  --card: #ffffff;
-  --brand: #0369a1;
-  --on-brand: #ffffff;
-}
-[data-theme="dark"] {
-  --bg: #0b1120;
-  --fg: #e2e8f0;
-  --muted: #94a3b8;
-  --card: #1e293b;
-  --brand: #38bdf8;
-  --on-brand: #0b1120;
-}
-[data-theme="paper"] {
-  --bg: #f5f0e6;
-  --fg: #3b2f20;
-  --muted: #6b5a43;
-  --card: #fffaf0;
-  --brand: #9a3412;
-  --on-brand: #fffaf0;
-}
-@property --tw-space-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    *, ::before, ::after, ::backdrop {
-      --tw-space-y-reverse: 0;
-      --tw-border-style: solid;
-      --tw-font-weight: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-    }
-  }
-}
-</style>
-</head>
-<body class="bg-bg font-sans text-fg">
-<main class="mx-auto max-w-3xl space-y-6 p-4">
-  <header class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold">مدونة حروف</h1>
-    <div class="flex gap-2" role="group" aria-label="الثيم">
-      <button type="button" data-set="light" class="rounded-full border border-muted px-3 py-1 aria-pressed:bg-brand aria-pressed:text-on-brand">فاتح</button>
-      <button type="button" data-set="dark" class="rounded-full border border-muted px-3 py-1 aria-pressed:bg-brand aria-pressed:text-on-brand">غامق</button>
-      <button type="button" data-set="paper" class="rounded-full border border-muted px-3 py-1 aria-pressed:bg-brand aria-pressed:text-on-brand">ورقي</button>
-    </div>
-  </header>
-
-  <article class="space-y-2 rounded-2xl bg-card p-5 shadow-sm">
-    <h2 class="text-xl font-bold">ليه بنكتب بخط إيدنا لسه؟</h2>
-    <p class="text-muted">مقال عن الكراسة والقلم في زمن الموبايل.</p>
-    <a href="#read" class="inline-block rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand">اقرا المقال</a>
-  </article>
-
-  <!-- the same classes, but this section always uses the dark theme: inline makes that work -->
-  <section data-theme="dark" class="space-y-2 rounded-2xl bg-bg p-5 text-fg">
-    <h2 class="text-xl font-bold">ركن الليل</h2>
-    <p class="text-muted">القسم ده غامق دايمًا، مهما كان ثيم الصفحة.</p>
-    <a href="#night" class="inline-block rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand">مقالات بالليل</a>
-  </section>
-</main>
-<script>
-// runs in <head>: put the saved theme on <html> before the page is painted (no flash of the wrong theme)
-(function () {
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) { /* private window or storage blocked */ }
-  if (saved) document.documentElement.dataset.theme = saved;
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const buttons = document.querySelectorAll("[data-set]");
-    const mark = () => buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === document.documentElement.dataset.theme)));
-    buttons.forEach(b => b.addEventListener("click", () => {
-      document.documentElement.dataset.theme = b.dataset.set;
-      try { localStorage.setItem("theme", b.dataset.set); } catch (e) {}
-      mark();
-    }));
-    mark();
-  });
-})();
-</script>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** مدونة فيها ٣ أزرار: فاتح، وغامق، وورقي. الضغط على أي واحد بيغيّر ألوان الصفحة كلها. وتحت قسم «ركن الليل» غامق دايمًا، حتى لو الصفحة فاتحة أو ورقي. ولو عملت refresh الاختيار بيفضل.
-
-**الفكرة:** الكلاسات في الـ HTML نفسها في الـ ٣ ثيمات: [[bg-bg]] و [[text-fg]] و [[bg-brand]]. اللي بيتغيّر هو قيم المتغيرات الخام ([[--bg]] و [[--fg]]…) تحت [[[data-theme="dark"]]] وأخواته. مفيش ولا [[dark:]] في الـ HTML.
-
-**ليه [[@theme inline]]:** من غير [[inline]]، Tailwind بيطلّع [[.bg-bg { background-color: var(--color-bg) }]]، و [[--color-bg: var(--bg)]] بيتحسب مرة واحدة على [[:root]] بقيمة [[--bg]] اللي هناك. فالقسم اللي عليه [[data-theme="dark"]] بيغيّر [[--bg]] عنده، بس [[--color-bg]] جاي جاهز من فوق ومش بيتغيّر. مع [[inline]] الـ utility نفسها [[var(--bg)]]، فبتقرا [[--bg]] من مكان العنصر.
-
-اتقاس: نسخة من نفس الصفحة من غير [[inline]] والصفحة على «ورقي»: «ركن الليل» طلع [[rgb(245, 240, 230)]] (ورقي زي الصفحة). بـ [[inline]]: [[rgb(11, 17, 32)]] (غامق) في الـ ٣ ثيمات.
-
-**الحفظ:** [[localStorage]] جوه [[try/catch]]: في شباك خاص أو لو الموقع ممنوع من التخزين، [[localStorage]] بيرمي error، والصفحة تكمّل عادي من غير حفظ. اتجرّب: [[localStorage]] بيرمي error، والضغط على «غامق» اشتغل، و 0 errors في الصفحة. و [[theme.js]] في الـ [[head]] من غير [[defer]] عشان الثيم يتحط قبل ما الصفحة تترسم، فمفيش ومضة بالثيم الغلط.
-
-**الأزرار:** [[aria-pressed]] على اللي شغال، والشكل من [[aria-pressed:bg-brand]].
-
-~~~text الناتج (Playwright بـ Chrome 157)
-البداية:  html light، الصفحة rgb(248, 250, 252)، ركن الليل rgb(11, 17, 32)
-dark:     الصفحة rgb(11, 17, 32)
-paper:    الصفحة rgb(245, 240, 230)، ركن الليل rgb(11, 17, 32)
-بعد refresh (كان paper): paper، والزرار المضغوط paper
-من غير inline: ركن الليل rgb(245, 240, 230) = لون الصفحة
-localStorage ممنوع: الثيم اتغيّر لـ dark، page errors 0
-axe (فاتح وغامق وورقي): 0 violations   الـ validator: مفيش رسايل
-~~~` },
-        { lvl: 'متوسط', dir: "tw-admin", t: R`لوحة طلبات RTL بشارات حالة`, what: R`لوحة أدمن لمتجر ورد متخيل بـ Tailwind: ٤ كروت أرقام بـ auto-fit، وجدول آخر الطلبات فيه شارة لكل حالة (اتدفع، مستني الدفع، في الطريق، اتلغى). الشارة كلاس واحد [[badge]] من [[@utility]]، والحالة في الـ HTML [[data-status="paid"]] مش لون، والجدول بيعمل scroll جوه صندوقه على الموبايل. من دروس [[@theme]] و [[arbitrary values]] (والجداول من وحدة HTML).`, done: R`الـ HTML بيقول الحالة ([[data-status]]) والـ CSS بيقرر اللون، والجدول فيه [[th scope="col"]]، وعلى 360 الصفحة [[scrollWidth]] = العرض والجدول بس اللي بيتسحب، و axe صفر مشاكل (ولا [[landmark-unique]]).`, sol: R`~~~bash الترمنال
-npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
-npx @tailwindcss/cli -i in.css -o out.css
-~~~
-
-~~~css in.css
+~~~css src/in.css
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #4338ca;
-  --color-ok: #15803d;     --color-ok-soft: #dcfce7;     --color-ok-ink: #14532d;
-  --color-warn: #b45309;   --color-warn-soft: #fef3c7;   --color-warn-ink: #78350f;
-  --color-danger: #b91c1c; --color-danger-soft: #fee2e2; --color-danger-ink: #7f1d1d;
-  --color-info-soft: #e0e7ff; --color-info-ink: #312e81;
-  --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #f1f4ee;
+  --color-ink: #12251c;
+  --color-soft: #4f6157;
+  --color-line: #d5ddd2;
+  --color-side: #12372a;
+  --color-petal: #f7c6d5;
+  --color-brand: #c2255c;     --color-brand-ink: #8f1545;
+
+  /* ١. هنا ألوان الحالات: ok و warn و danger، كل واحد معاه -soft و -ink، و info-soft و info-ink */
+}
+
+/* ٢. وهنا @utility badge، وبعده لون كل data-status */
+~~~
+
+~~~svg images/peony.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<path d="M40 40V78" fill="none" stroke="#2f7d4f" stroke-width="5" stroke-linecap="round" /><path d="M40 66c-4-14-14-16-22-14 2 10 10 16 22 14zM40 60c4-12 12-14 20-12-2 9-9 14-20 12z" fill="#2f7d4f"/>
+<ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(0 40 34)"/><ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(51.42857142857143 40 34)"/><ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(102.85714285714286 40 34)"/><ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(154.28571428571428 40 34)"/><ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(205.71428571428572 40 34)"/><ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(257.14285714285717 40 34)"/><ellipse cx="40" cy="21" rx="11" ry="14" fill="#f29ab8" transform="rotate(308.57142857142856 40 34)"/>
+<ellipse cx="40" cy="27" rx="8" ry="10" fill="#d6336c" transform="rotate(0 40 34)"/><ellipse cx="40" cy="27" rx="8" ry="10" fill="#d6336c" transform="rotate(60 40 34)"/><ellipse cx="40" cy="27" rx="8" ry="10" fill="#d6336c" transform="rotate(120 40 34)"/><ellipse cx="40" cy="27" rx="8" ry="10" fill="#d6336c" transform="rotate(180 40 34)"/><ellipse cx="40" cy="27" rx="8" ry="10" fill="#d6336c" transform="rotate(240 40 34)"/><ellipse cx="40" cy="27" rx="8" ry="10" fill="#d6336c" transform="rotate(300 40 34)"/>
+<circle cx="40" cy="34" r="7" fill="#8f1545"/>
+</svg>
+~~~
+
+~~~svg images/tulip.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<path d="M40 40V78" fill="none" stroke="#2f7d4f" stroke-width="5" stroke-linecap="round" /><path d="M40 66c-4-14-14-16-22-14 2 10 10 16 22 14zM40 60c4-12 12-14 20-12-2 9-9 14-20 12z" fill="#2f7d4f"/>
+<path d="M22 18l9 9 9-15 9 15 9-9c4 24-4 36-18 36S18 42 22 18z" fill="#e4572e"/>
+<path d="M40 12l9 15c2 12-2 22-9 27-7-5-11-15-9-27z" fill="#ff8a5c"/>
+</svg>
+~~~
+
+~~~svg images/sun.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<path d="M40 40V78" fill="none" stroke="#2f7d4f" stroke-width="5" stroke-linecap="round" /><path d="M40 66c-4-14-14-16-22-14 2 10 10 16 22 14zM40 60c4-12 12-14 20-12-2 9-9 14-20 12z" fill="#2f7d4f"/>
+<ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(0 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(30 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(60 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(90 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(120 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(150 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(180 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(210 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(240 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(270 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(300 40 34)"/><ellipse cx="40" cy="19" rx="5" ry="12" fill="#f4b400" transform="rotate(330 40 34)"/>
+<circle cx="40" cy="34" r="12" fill="#6b3f16"/>
+</svg>
+~~~
+
+~~~svg images/daisy.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<path d="M40 40V78" fill="none" stroke="#2f7d4f" stroke-width="5" stroke-linecap="round" /><path d="M40 66c-4-14-14-16-22-14 2 10 10 16 22 14zM40 60c4-12 12-14 20-12-2 9-9 14-20 12z" fill="#2f7d4f"/>
+<ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(0 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(32.72727272727273 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(65.45454545454545 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(98.18181818181819 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(130.9090909090909 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(163.63636363636363 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(196.36363636363637 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(229.0909090909091 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(261.8181818181818 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(294.54545454545456 40 34)"/><ellipse cx="40" cy="20" rx="4.5" ry="12" fill="#ffffff" transform="rotate(327.27272727272725 40 34)"/>
+<circle cx="40" cy="34" r="9" fill="#f4b400"/>
+</svg>
+~~~
+
+~~~svg images/iris.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<path d="M40 40V78" fill="none" stroke="#2f7d4f" stroke-width="5" stroke-linecap="round" /><path d="M40 66c-4-14-14-16-22-14 2 10 10 16 22 14zM40 60c4-12 12-14 20-12-2 9-9 14-20 12z" fill="#2f7d4f"/>
+<path d="M40 34C20 30 12 40 16 54c12 0 22-8 24-20zM40 34c20-4 28 6 24 20-12 0-22-8-24-20z" fill="#3d6fd1"/>
+<path d="M40 38C26 24 30 10 40 4c10 6 14 20 0 34z" fill="#7ea4ee"/>
+</svg>
+~~~
+
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(0 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(40 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(80 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(120 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(160 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(200 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(240 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(280 40 40)"/><ellipse cx="40" cy="20" rx="8" ry="18" fill="#1d5741" transform="rotate(320 40 40)"/>
+<circle cx="40" cy="40" r="9" fill="#f29ab8"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<rect x="0" y="0" width="80" height="80" fill="#d6336c" rx="18"/>
+<ellipse cx="40" cy="26" rx="9" ry="15" fill="#fff" transform="rotate(0 40 40)"/><ellipse cx="40" cy="26" rx="9" ry="15" fill="#fff" transform="rotate(60 40 40)"/><ellipse cx="40" cy="26" rx="9" ry="15" fill="#fff" transform="rotate(120 40 40)"/><ellipse cx="40" cy="26" rx="9" ry="15" fill="#fff" transform="rotate(180 40 40)"/><ellipse cx="40" cy="26" rx="9" ry="15" fill="#fff" transform="rotate(240 40 40)"/><ellipse cx="40" cy="26" rx="9" ry="15" fill="#fff" transform="rotate(300 40 40)"/>
+<circle cx="40" cy="40" r="8" fill="#12372a"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-admin.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-admin]] جواه الملفات اللي في الشجرة.
+
+**٢. ادخل الفولدر.** من الترمنال:
+
+~~~powershell
+cd tw-admin
+code .
+~~~
+
+~~~bash
+cd tw-admin
+code .
+~~~
+
+**٣. ركّب Tailwind وسيبه شغال.**
+
+~~~bash
+npm init -y
+npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
+~~~
+
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: المنيو الأخضر والرسم البياني مظبوطين، والأرقام تحت بعض والجدول مكركب.
+
+**٤. الشارة قبل أي حاجة.** ألوان الحالات، وبعدها [[@utility badge]]، وبعدها سطر لكل [[data-status]]. جرّبها على أول سطر في الجدول.
+
+**٥. الأرقام،** وبعدها الجدول خانة خانة. وسيب صندوق السحب للآخر.
+
+**٦. افتحها على 360.** لو الصفحة كلها بتتسحب بالعرض، الصندوق اللي حوالين الجدول ناقصه [[overflow-x-auto]].
+
+**٧. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`على 360 الصفحة عرضها 360 ومبتتسحبش، والجدول بس 704 بيتسحب جوه 328. ولو غيّرت [[data-status="pending"]] لـ [[paid]] من DevTools، اللون بيتغير لوحده من غير ما تلمس كلاس. والجدول بيتسحب بأسهم الكيبورد لما توصله بـ Tab. و axe مبيطلّعش ولا مشكلة (ولا [[landmark-unique]]).`,
+          sol: R`~~~css src/in.css
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #f1f4ee;
+  --color-ink: #12251c;
+  --color-soft: #4f6157;
+  --color-line: #d5ddd2;
+  --color-side: #12372a;
+  --color-petal: #f7c6d5;
+  --color-brand: #c2255c;     --color-brand-ink: #8f1545;
+
+  --color-ok: #1b7a43;        --color-ok-soft: #d3f0dd;      --color-ok-ink: #0e4a27;
+  --color-warn: #a65300;      --color-warn-soft: #ffe8c2;    --color-warn-ink: #663300;
+  --color-danger: #b42318;    --color-danger-soft: #fddcd8;  --color-danger-ink: #74150e;
+  --color-info-soft: #d8e6fb; --color-info-ink: #173f80;
 }
 
 /* one status badge, four looks: the HTML says what the status IS (data-status), the CSS decides how it looks */
 @utility badge {
   display: inline-block;
   border-radius: 9999px;
-  padding: 0.125rem 0.625rem;
-  font-size: 0.85rem;
+  padding: 0.125rem 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
 }
 @layer components {
   .badge[data-status="paid"]      { background: var(--color-ok-soft);     color: var(--color-ok-ink); }
   .badge[data-status="pending"]   { background: var(--color-warn-soft);   color: var(--color-warn-ink); }
-  .badge[data-status="cancelled"] { background: var(--color-danger-soft); color: var(--color-danger-ink); }
   .badge[data-status="shipped"]   { background: var(--color-info-soft);   color: var(--color-info-ink); }
+  .badge[data-status="cancelled"] { background: var(--color-danger-soft); color: var(--color-danger-ink); }
 }
 ~~~
 
-~~~html index.html
+~~~live 760 640 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة متجر ورد: الطلبات</title>
-<link rel="stylesheet" href="out.css">
+<title>ورد البلد: طلبات النهارده</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-slate-100 font-sans text-slate-900">
-<main class="mx-auto max-w-6xl space-y-6 p-4">
-  <h1 class="text-2xl font-bold">الطلبات النهارده</h1>
+<body class="bg-page font-sans text-ink lg:grid lg:min-h-screen lg:grid-cols-[13rem_1fr]">
+<header class="relative overflow-hidden bg-side text-white max-lg:flex max-lg:items-center max-lg:gap-4 max-lg:px-4 max-lg:py-2 lg:p-4">
+  <p class="flex items-center gap-3 text-xl font-black whitespace-nowrap"><img src="images/logo.svg" alt="" width="80" height="80" class="size-10">ورد البلد</p>
+  <nav aria-label="الأقسام" class="max-lg:ms-auto max-lg:overflow-x-auto lg:mt-6">
+    <ul class="flex gap-1 lg:flex-col">
+      <li><a href="#orders" aria-current="page" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 6h16v14H4zM8 6V3h8v3M8 12h8M8 16h5"/></svg><span class="max-sm:sr-only">الطلبات</span></a></li>
+      <li><a href="#top" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M12 21v-9M12 12c-6 0-7-8 0-9 7 1 6 9 0 9zM12 18c-2-3-5-3-6-2 1 3 4 4 6 2z"/></svg><span class="max-sm:sr-only">البوكيهات</span></a></li>
+      <li><a href="#top" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span class="max-sm:sr-only">التوصيل</span></a></li>
+      <li><a href="#top" class="flex items-center gap-3 rounded-lg px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-petal aria-[current=page]:text-side"><svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-9 14-9 14 0M17 4a4 4 0 0 1 0 7M18 14c3 1 4 4 4 7"/></svg><span class="max-sm:sr-only">العملا</span></a></li>
+    </ul>
+  </nav>
+  <img src="images/hero.svg" alt="" width="80" height="80" class="absolute -bottom-14 -start-14 hidden w-64 max-w-none lg:block">
+</header>
 
-  <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-4">
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">طلبات جديدة</p><p class="text-3xl font-extrabold">٣٢</p></li>
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">اتدفعت</p><p class="text-3xl font-extrabold text-ok">٢٤</p></li>
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">مستنية الدفع</p><p class="text-3xl font-extrabold text-warn">٦</p></li>
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">اتلغت</p><p class="text-3xl font-extrabold text-danger">٢</p></li>
-  </ul>
+<main id="top" class="min-w-0 space-y-4 p-4 lg:p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-black">الطلبات النهارده</h1>
+        <p class="text-soft">الجمعة، والمحل مفتوح لحد ١١</p>
+        <a href="#orders" class="ms-auto rounded-lg bg-brand px-5 py-2 font-bold text-white hover:bg-brand-ink">طلب جديد</a>
+      </div>
 
-  <section aria-labelledby="orders-t" class="rounded-xl bg-white shadow-sm">
-    <h2 id="orders-t" class="p-4 text-lg font-bold">آخر الطلبات</h2>
-    <!-- the table scrolls inside its own box on a phone; the page does not -->
-    <div class="overflow-x-auto focus-visible:outline-3 focus-visible:outline-brand" tabindex="0" role="region" aria-label="جدول الطلبات، بيتسحب بالعرض">
-      <table class="w-full min-w-[36rem] text-start">
-        <thead class="bg-slate-50 text-slate-600">
-          <tr>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">الطلب</th>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">العميل</th>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">المبلغ</th>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">الحالة</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤١</td><td class="px-4 py-3">هالة سمير</td><td class="px-4 py-3 tabular-nums">٤٥٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="paid">اتدفع</span></td></tr>
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤٢</td><td class="px-4 py-3">مروان فتحي</td><td class="px-4 py-3 tabular-nums">١٢٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="pending">مستني الدفع</span></td></tr>
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤٣</td><td class="px-4 py-3">نادية عادل</td><td class="px-4 py-3 tabular-nums">٨٠٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="shipped">في الطريق</span></td></tr>
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤٤</td><td class="px-4 py-3">طارق منير</td><td class="px-4 py-3 tabular-nums">٢٥٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="cancelled">اتلغى</span></td></tr>
-        </tbody>
-      </table>
+      <!-- الأرقام الأربعة -->
+      <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-px overflow-hidden rounded-xl bg-line">
+        <li class="bg-white p-4"><p>طلبات النهارده</p><p class="text-4xl font-black">٣٢</p><p class="text-sm text-soft">١٢ أقل من الخميس</p></li>
+        <li class="bg-white p-4"><p>اتدفعت</p><p class="text-4xl font-black text-ok">٢٤</p><p class="text-sm text-soft">١١٬٤٠٠ جنيه</p></li>
+        <li class="bg-white p-4"><p>مستنية الدفع</p><p class="text-4xl font-black text-warn">٦</p><p class="text-sm text-soft">أقدمهم من ٣ ساعات</p></li>
+        <li class="bg-white p-4"><p>اتلغت</p><p class="text-4xl font-black text-danger">٢</p><p class="text-sm text-soft">الاتنين عنوان غلط</p></li>
+      </ul>
+
+    <div class="grid gap-4 xl:grid-cols-[1fr_17rem]">
+      <section aria-labelledby="orders-t" id="orders" class="min-w-0 overflow-hidden rounded-xl bg-white">
+        <h2 id="orders-t" class="p-4 text-xl font-black">آخر الطلبات</h2>
+        <!-- the table scrolls inside its own box on a phone; the page does not -->
+        <div class="overflow-x-auto focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand" tabindex="0" role="region" aria-label="جدول الطلبات، بيتسحب بالعرض">
+          <table class="w-full min-w-[44rem]">
+            <thead class="bg-page text-sm">
+              <tr><th scope="col" class="px-4 py-2 text-start font-semibold">الطلب</th><th scope="col" class="px-4 py-2 text-start font-semibold">البوكيه</th><th scope="col" class="px-4 py-2 text-start font-semibold">العميل</th><th scope="col" class="px-4 py-2 text-start font-semibold">المنطقة</th><th scope="col" class="px-4 py-2 text-start font-semibold">المبلغ</th><th scope="col" class="px-4 py-2 text-start font-semibold">الحالة</th></tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٨</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/peony.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">بوكيه فاوانيا</span></td><td class="px-4 py-3">هالة سمير</td><td class="px-4 py-3">المعادي</td><td class="px-4 py-3 tabular-nums">٦٥٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="paid">اتدفع</span></td></tr>
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٧</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/tulip.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">٢٠ توليب</span></td><td class="px-4 py-3">مروان فتحي</td><td class="px-4 py-3">الدقي</td><td class="px-4 py-3 tabular-nums">٤٢٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="pending">مستني الدفع</span></td></tr>
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٦</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/sun.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">عبّاد شمس</span></td><td class="px-4 py-3">نادية عادل</td><td class="px-4 py-3">شبرا</td><td class="px-4 py-3 tabular-nums">١٨٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="shipped">في الطريق</span></td></tr>
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٥</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/daisy.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">سلة مارجريت</span></td><td class="px-4 py-3">طارق منير</td><td class="px-4 py-3">حلوان</td><td class="px-4 py-3 tabular-nums">٢٥٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="cancelled">اتلغى</span></td></tr>
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٤</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/iris.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">بوكيه سوسن</span></td><td class="px-4 py-3">سلمى رؤوف</td><td class="px-4 py-3">مصر الجديدة</td><td class="px-4 py-3 tabular-nums">٣٨٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="paid">اتدفع</span></td></tr>
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٣</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/peony.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">فاوانيا وتوليب</span></td><td class="px-4 py-3">عمرو زكي</td><td class="px-4 py-3">المقطم</td><td class="px-4 py-3 tabular-nums">٨٩٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="shipped">في الطريق</span></td></tr>
+              <tr><td class="px-4 py-3 font-bold tabular-nums">١٠٤٢</td><td class="px-4 py-3"><span class="flex items-center gap-3"><img src="images/sun.svg" alt="" width="80" height="80" class="size-10 rounded-lg bg-petal">بوكيه تخرّج</span></td><td class="px-4 py-3">دنيا شاكر</td><td class="px-4 py-3">فيصل</td><td class="px-4 py-3 tabular-nums">٣١٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="paid">اتدفع</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid content-start gap-4 sm:max-xl:grid-cols-2">
+        <section aria-labelledby="week" class="rounded-xl bg-white p-4">
+          <h2 id="week" class="text-xl font-black">الأسبوع</h2>
+          <svg viewBox="0 0 280 150" class="mt-2 w-full" role="img" aria-label="الطلبات كل يوم: أعلى يوم الخميس بـ ٤٤ طلب، وأقل يوم الاتنين بـ ١٥">
+            <rect x="246" y="76.4" width="28" height="39.6" rx="4" class="fill-petal"/><text x="260" y="70.4" text-anchor="middle" class="fill-ink text-xs font-bold">١٨</text><text x="260" y="136" text-anchor="middle" class="fill-ink text-[10px]">السبت</text>
+            <rect x="206" y="63.2" width="28" height="52.8" rx="4" class="fill-petal"/><text x="220" y="57.2" text-anchor="middle" class="fill-ink text-xs font-bold">٢٤</text><text x="220" y="136" text-anchor="middle" class="fill-ink text-[10px]">الحد</text>
+            <rect x="166" y="83" width="28" height="33.0" rx="4" class="fill-petal"/><text x="180" y="77" text-anchor="middle" class="fill-ink text-xs font-bold">١٥</text><text x="180" y="136" text-anchor="middle" class="fill-ink text-[10px]">الاتنين</text>
+            <rect x="126" y="69.8" width="28" height="46.2" rx="4" class="fill-petal"/><text x="140" y="63.8" text-anchor="middle" class="fill-ink text-xs font-bold">٢١</text><text x="140" y="136" text-anchor="middle" class="fill-ink text-[10px]">التلات</text>
+            <rect x="86" y="52.2" width="28" height="63.8" rx="4" class="fill-petal"/><text x="100" y="46.2" text-anchor="middle" class="fill-ink text-xs font-bold">٢٩</text><text x="100" y="136" text-anchor="middle" class="fill-ink text-[10px]">الأربع</text>
+            <rect x="46" y="19.2" width="28" height="96.8" rx="4" class="fill-brand"/><text x="60" y="13.2" text-anchor="middle" class="fill-ink text-xs font-bold">٤٤</text><text x="60" y="136" text-anchor="middle" class="fill-ink text-[10px]">الخميس</text>
+            <rect x="6" y="45.6" width="28" height="70.4" rx="4" class="fill-petal"/><text x="20" y="39.6" text-anchor="middle" class="fill-ink text-xs font-bold">٣٢</text><text x="20" y="136" text-anchor="middle" class="fill-ink text-[10px]">الجمعة</text>
+          </svg>
+        </section>
+        <section aria-labelledby="low" class="rounded-xl bg-side p-4 text-white">
+          <h2 id="low" class="text-xl font-black">بيخلص من التلاجة</h2>
+          <ul class="mt-2 divide-y divide-white/20">
+            <li class="flex py-2">فاوانيا <b class="ms-auto">٩ عيدان</b></li>
+            <li class="flex py-2">سوسن أزرق <b class="ms-auto">١٤ عود</b></li>
+            <li class="flex py-2">شريط ساتان <b class="ms-auto">بكرة</b></li>
+          </ul>
+        </section>
+      </div>
     </div>
-  </section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~view 620 840 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة متجر ورد: الطلبات</title>
-<style>
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (12,623 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
+
+~~~css css/out.css
 /*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, components, utilities;
-@layer theme {
-  :root, :host {
-    --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --color-slate-50: oklch(98.4% 0.003 247.858);
-    --color-slate-100: oklch(96.8% 0.007 247.896);
-    --color-slate-600: oklch(44.6% 0.043 257.281);
-    --color-slate-900: oklch(20.8% 0.042 265.755);
-    --color-white: #fff;
-    --spacing: 0.25rem;
-    --container-6xl: 72rem;
-    --text-lg: 1.125rem;
-    --text-lg--line-height: calc(1.75 / 1.125);
-    --text-2xl: 1.5rem;
-    --text-2xl--line-height: calc(2 / 1.5);
-    --text-3xl: 1.875rem;
-    --text-3xl--line-height: calc(2.25 / 1.875);
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --font-weight-extrabold: 800;
-    --radius-xl: 0.75rem;
-    --default-font-family: var(--font-sans);
-    --default-mono-font-family: var(--font-mono);
-    --color-brand: #4338ca;
-    --color-ok: #15803d;
-    --color-ok-soft: #dcfce7;
-    --color-ok-ink: #14532d;
-    --color-warn: #b45309;
-    --color-warn-soft: #fef3c7;
-    --color-warn-ink: #78350f;
-    --color-danger: #b91c1c;
-    --color-danger-soft: #fee2e2;
-    --color-danger-ink: #7f1d1d;
-    --color-info-soft: #e0e7ff;
-    --color-info-ink: #312e81;
-  }
-}
-@layer base {
-  *, ::after, ::before, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-  html, :host {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
-    font-feature-settings: var(--default-font-feature-settings, normal);
-    font-variation-settings: var(--default-font-variation-settings, normal);
-    -webkit-tap-highlight-color: transparent;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  abbr:where([title]) {
-    -webkit-text-decoration: underline dotted;
-    text-decoration: underline dotted;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  a {
-    color: inherit;
-    -webkit-text-decoration: inherit;
-    text-decoration: inherit;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
-    font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(--default-mono-font-variation-settings, normal);
-    font-size: 1em;
-  }
-  small {
-    font-size: 80%;
-  }
-  sub, sup {
-    font-size: 75%;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-  }
-  sub {
-    bottom: -0.25em;
-  }
-  sup {
-    top: -0.5em;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  :-moz-focusring:where(:not(iframe)) {
-    outline: auto;
-  }
-  progress {
-    vertical-align: baseline;
-  }
-  summary {
-    display: list-item;
-  }
-  ol, ul, menu {
-    list-style: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
-  }
-  :where(select:is([multiple], [size])) optgroup option {
-    padding-inline-start: 20px;
-  }
-  ::file-selector-button {
-    margin-inline-end: 4px;
-  }
-  ::placeholder {
-    opacity: 1;
-  }
-  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
-    ::placeholder {
-      color: currentcolor;
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, currentcolor 50%, transparent);
-      }
-    }
-  }
-  textarea {
-    resize: vertical;
-  }
-  ::-webkit-search-decoration {
-    -webkit-appearance: none;
-  }
-  ::-webkit-date-and-time-value {
-    min-height: 1lh;
-    text-align: inherit;
-  }
-  ::-webkit-datetime-edit {
-    display: inline-flex;
-  }
-  ::-webkit-datetime-edit-fields-wrapper {
-    padding: 0;
-  }
-  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
-    padding-block: 0;
-  }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
-  :-moz-ui-invalid {
-    box-shadow: none;
-  }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
-  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-}
-@layer utilities {
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .badge {
-    display: inline-block;
-    border-radius: 9999px;
-    padding: 0.125rem 0.625rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .grid {
-    display: grid;
-  }
-  .table {
-    display: table;
-  }
-  .w-full {
-    width: 100%;
-  }
-  .max-w-6xl {
-    max-width: var(--container-6xl);
-  }
-  .min-w-\[36rem\] {
-    min-width: 36rem;
-  }
-  .grid-cols-\[repeat\(auto-fit\,minmax\(min\(12rem\,100\%\)\,1fr\)\)\] {
-    grid-template-columns: repeat(auto-fit,minmax(min(12rem, 100%),1fr));
-  }
-  .gap-4 {
-    gap: calc(var(--spacing) * 4);
-  }
-  :where(.space-y-6 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  :where(.divide-y > :not(:last-child)) {
-    --tw-divide-y-reverse: 0;
-    border-bottom-style: var(--tw-border-style);
-    border-top-style: var(--tw-border-style);
-    border-top-width: calc(1px * var(--tw-divide-y-reverse));
-    border-bottom-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
-  }
-  :where(.divide-slate-100 > :not(:last-child)) {
-    border-color: var(--color-slate-100);
-  }
-  .overflow-x-auto {
-    overflow-x: auto;
-  }
-  .rounded-xl {
-    border-radius: var(--radius-xl);
-  }
-  .bg-slate-50 {
-    background-color: var(--color-slate-50);
-  }
-  .bg-slate-100 {
-    background-color: var(--color-slate-100);
-  }
-  .bg-white {
-    background-color: var(--color-white);
-  }
-  .p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing) * 2);
-  }
-  .py-3 {
-    padding-block: calc(var(--spacing) * 3);
-  }
-  .text-start {
-    text-align: start;
-  }
-  .font-sans {
-    font-family: var(--font-sans);
-  }
-  .text-2xl {
-    font-size: var(--text-2xl);
-    line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
-  .text-3xl {
-    font-size: var(--text-3xl);
-    line-height: var(--tw-leading, var(--text-3xl--line-height));
-  }
-  .text-lg {
-    font-size: var(--text-lg);
-    line-height: var(--tw-leading, var(--text-lg--line-height));
-  }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .font-extrabold {
-    --tw-font-weight: var(--font-weight-extrabold);
-    font-weight: var(--font-weight-extrabold);
-  }
-  .font-semibold {
-    --tw-font-weight: var(--font-weight-semibold);
-    font-weight: var(--font-weight-semibold);
-  }
-  .text-danger {
-    color: var(--color-danger);
-  }
-  .text-ok {
-    color: var(--color-ok);
-  }
-  .text-slate-600 {
-    color: var(--color-slate-600);
-  }
-  .text-slate-900 {
-    color: var(--color-slate-900);
-  }
-  .text-warn {
-    color: var(--color-warn);
-  }
-  .tabular-nums {
-    --tw-numeric-spacing: tabular-nums;
-    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
-  }
-  .shadow-sm {
-    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .focus-visible\:outline-3:focus-visible {
-    outline-style: var(--tw-outline-style);
-    outline-width: 3px;
-  }
-  .focus-visible\:outline-brand:focus-visible {
-    outline-color: var(--color-brand);
-  }
-}
-@layer components {
-  .badge[data-status="paid"] {
-    background: var(--color-ok-soft);
-    color: var(--color-ok-ink);
-  }
-  .badge[data-status="pending"] {
-    background: var(--color-warn-soft);
-    color: var(--color-warn-ink);
-  }
-  .badge[data-status="cancelled"] {
-    background: var(--color-danger-soft);
-    color: var(--color-danger-ink);
-  }
-  .badge[data-status="shipped"] {
-    background: var(--color-info-soft);
-    color: var(--color-info-ink);
-  }
-}
-@property --tw-space-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-divide-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ordinal {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-slashed-zero {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-numeric-figure {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-numeric-spacing {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-numeric-fraction {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    *, ::before, ::after, ::backdrop {
-      --tw-space-y-reverse: 0;
-      --tw-divide-y-reverse: 0;
-      --tw-border-style: solid;
-      --tw-font-weight: initial;
-      --tw-ordinal: initial;
-      --tw-slashed-zero: initial;
-      --tw-numeric-figure: initial;
-      --tw-numeric-spacing: initial;
-      --tw-numeric-fraction: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-outline-style: solid;
-    }
-  }
-}
-</style>
-</head>
-<body class="bg-slate-100 font-sans text-slate-900">
-<main class="mx-auto max-w-6xl space-y-6 p-4">
-  <h1 class="text-2xl font-bold">الطلبات النهارده</h1>
-
-  <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-4">
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">طلبات جديدة</p><p class="text-3xl font-extrabold">٣٢</p></li>
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">اتدفعت</p><p class="text-3xl font-extrabold text-ok">٢٤</p></li>
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">مستنية الدفع</p><p class="text-3xl font-extrabold text-warn">٦</p></li>
-    <li class="rounded-xl bg-white p-4 shadow-sm"><p class="text-slate-600">اتلغت</p><p class="text-3xl font-extrabold text-danger">٢</p></li>
-  </ul>
-
-  <section aria-labelledby="orders-t" class="rounded-xl bg-white shadow-sm">
-    <h2 id="orders-t" class="p-4 text-lg font-bold">آخر الطلبات</h2>
-    <!-- the table scrolls inside its own box on a phone; the page does not -->
-    <div class="overflow-x-auto focus-visible:outline-3 focus-visible:outline-brand" tabindex="0" role="region" aria-label="جدول الطلبات، بيتسحب بالعرض">
-      <table class="w-full min-w-[36rem] text-start">
-        <thead class="bg-slate-50 text-slate-600">
-          <tr>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">الطلب</th>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">العميل</th>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">المبلغ</th>
-            <th scope="col" class="px-4 py-2 text-start font-semibold">الحالة</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤١</td><td class="px-4 py-3">هالة سمير</td><td class="px-4 py-3 tabular-nums">٤٥٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="paid">اتدفع</span></td></tr>
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤٢</td><td class="px-4 py-3">مروان فتحي</td><td class="px-4 py-3 tabular-nums">١٢٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="pending">مستني الدفع</span></td></tr>
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤٣</td><td class="px-4 py-3">نادية عادل</td><td class="px-4 py-3 tabular-nums">٨٠٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="shipped">في الطريق</span></td></tr>
-          <tr><td class="px-4 py-3 tabular-nums">#١٠٤٤</td><td class="px-4 py-3">طارق منير</td><td class="px-4 py-3 tabular-nums">٢٥٠ ج</td><td class="px-4 py-3"><span class="badge" data-status="cancelled">اتلغى</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
-</body>
-</html>
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-divide-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-outline-style:solid}}}@layer theme{:root,:host{--font-sans:"Segoe UI", Tahoma, system-ui, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--font-weight-semibold:600;--font-weight-bold:700;--font-weight-black:900;--radius-lg:.5rem;--radius-xl:.75rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-page:#f1f4ee;--color-ink:#12251c;--color-soft:#4f6157;--color-line:#d5ddd2;--color-side:#12372a;--color-petal:#f7c6d5;--color-brand:#c2255c;--color-brand-ink:#8f1545;--color-ok:#1b7a43;--color-ok-soft:#d3f0dd;--color-ok-ink:#0e4a27;--color-warn:#a65300;--color-warn-soft:#ffe8c2;--color-warn-ink:#630;--color-danger:#b42318;--color-danger-soft:#fddcd8;--color-danger-ink:#74150e;--color-info-soft:#d8e6fb;--color-info-ink:#173f80}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components{.badge[data-status=paid]{background:var(--color-ok-soft);color:var(--color-ok-ink)}.badge[data-status=pending]{background:var(--color-warn-soft);color:var(--color-warn-ink)}.badge[data-status=shipped]{background:var(--color-info-soft);color:var(--color-info-ink)}.badge[data-status=cancelled]{background:var(--color-danger-soft);color:var(--color-danger-ink)}}@layer utilities{.absolute{position:absolute}.relative{position:relative}.-start-14{inset-inline-start:calc(var(--spacing) * -14)}.-bottom-14{bottom:calc(var(--spacing) * -14)}.ms-auto{margin-inline-start:auto}.mt-2{margin-top:calc(var(--spacing) * 2)}.badge{white-space:nowrap;border-radius:9999px;padding:.125rem .75rem;font-size:.875rem;font-weight:700;display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.table{display:table}.size-6{width:calc(var(--spacing) * 6);height:calc(var(--spacing) * 6)}.size-10{width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10)}.w-64{width:calc(var(--spacing) * 64)}.w-full{width:100%}.max-w-none{max-width:none}.min-w-0{min-width:0}.min-w-\[44rem\]{min-width:44rem}.transform{transform:var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, )}.grid-cols-\[repeat\(auto-fit\,minmax\(min\(12rem\,100\%\)\,1fr\)\)\]{grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}.flex-wrap{flex-wrap:wrap}.content-start{align-content:flex-start}.items-center{align-items:center}.gap-1{gap:var(--spacing)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}.gap-px{gap:1px}:where(.space-y-4>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)))}:where(.divide-y>:not(:last-child)){--tw-divide-y-reverse:0;border-bottom-style:var(--tw-border-style);border-top-style:var(--tw-border-style);border-top-width:calc(1px * var(--tw-divide-y-reverse));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)))}:where(.divide-line>:not(:last-child)){border-color:var(--color-line)}:where(.divide-white\/20>:not(:last-child)){border-color:#fff3}@supports (color:color-mix(in lab, red, red)){:where(.divide-white\/20>:not(:last-child)){border-color:color-mix(in oklab, var(--color-white) 20%, transparent)}}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded-lg{border-radius:var(--radius-lg)}.rounded-xl{border-radius:var(--radius-xl)}.bg-brand{background-color:var(--color-brand)}.bg-line{background-color:var(--color-line)}.bg-page{background-color:var(--color-page)}.bg-petal{background-color:var(--color-petal)}.bg-side{background-color:var(--color-side)}.bg-white{background-color:var(--color-white)}.fill-brand{fill:var(--color-brand)}.fill-ink{fill:var(--color-ink)}.fill-none{fill:none}.fill-petal{fill:var(--color-petal)}.stroke-current{stroke:currentColor}.stroke-2{stroke-width:2px}.p-4{padding:calc(var(--spacing) * 4)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-5{padding-inline:calc(var(--spacing) * 5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-3{padding-block:calc(var(--spacing) * 3)}.text-start{text-align:start}.font-sans{font-family:var(--font-sans)}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\[10px\]{font-size:10px}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.whitespace-nowrap{white-space:nowrap}.text-danger{color:var(--color-danger)}.text-ink{color:var(--color-ink)}.text-ok{color:var(--color-ok)}.text-soft{color:var(--color-soft)}.text-warn{color:var(--color-warn)}.text-white{color:var(--color-white)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, )}@media (hover:hover){.hover\:bg-brand-ink:hover{background-color:var(--color-brand-ink)}.hover\:bg-white\/10:hover{background-color:#ffffff1a}@supports (color:color-mix(in lab, red, red)){.hover\:bg-white\/10:hover{background-color:color-mix(in oklab, var(--color-white) 10%, transparent)}}}.focus-visible\:outline-3:focus-visible{outline-style:var(--tw-outline-style);outline-width:3px}.focus-visible\:-outline-offset-3:focus-visible{outline-offset:calc(3px * -1)}.focus-visible\:outline-brand:focus-visible{outline-color:var(--color-brand)}.aria-\[current\=page\]\:bg-petal[aria-current=page]{background-color:var(--color-petal)}.aria-\[current\=page\]\:text-side[aria-current=page]{color:var(--color-side)}@media not all and (min-width:64rem){.max-lg\:ms-auto{margin-inline-start:auto}.max-lg\:flex{display:flex}.max-lg\:items-center{align-items:center}.max-lg\:gap-4{gap:calc(var(--spacing) * 4)}.max-lg\:overflow-x-auto{overflow-x:auto}.max-lg\:px-4{padding-inline:calc(var(--spacing) * 4)}.max-lg\:py-2{padding-block:calc(var(--spacing) * 2)}}@media not all and (min-width:40rem){.max-sm\:sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}}@media (min-width:40rem){@media not all and (min-width:80rem){.sm\:max-xl\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}}@media (min-width:64rem){.lg\:mt-6{margin-top:calc(var(--spacing) * 6)}.lg\:block{display:block}.lg\:grid{display:grid}.lg\:min-h-screen{min-height:100vh}.lg\:grid-cols-\[13rem_1fr\]{grid-template-columns:13rem 1fr}.lg\:flex-col{flex-direction:column}.lg\:p-4{padding:calc(var(--spacing) * 4)}.lg\:p-6{padding:calc(var(--spacing) * 6)}}@media (min-width:80rem){.xl\:grid-cols-\[1fr_17rem\]{grid-template-columns:1fr 17rem}}}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-divide-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}
 ~~~
 
-**هتشوف إيه:** «الطلبات النهارده»، و ٤ كروت (٣٢ جديد، و ٢٤ اتدفعت بالأخضر، و ٦ مستنية بالبرتقاني، و ٢ اتلغت بالأحمر)، وتحتهم جدول ٤ طلبات، وفي آخر كل سطر شارة ملونة بالحالة.
+**هتشوف إيه:** منيو أخضر غامق فيه وردة كبيرة، وفوق أربع أرقام في صف، وتحتهم ٧ طلبات وجنب كل بوكيه رسمته، وفي الآخر شارة ملونة بالحالة.
 
-**الشارة: [[@utility]] و [[data-status]]:** [[@utility badge]] بيعمل كلاس [[badge]] (الشكل: كبسولة، وخط صغير تقيل). واللون من [[data-status]]: [[.badge[data-status="paid"]]] أخضر فاتح، وهكذا. ليه مش [[bg-ok-soft text-ok-ink]] على كل شارة؟ لأن الحالة جاية من البيانات: السيرفر أو الـ JS بيكتب [[data-status="paid"]] وبس، ومحدش محتاج يفتكر أنهي لون لأنهي حالة. والقواعد دي في [[@layer components]] عشان أي utility في الـ HTML تقدر تغلبها.
+**الـ HTML بيقول الحالة والـ CSS بيختار اللون:** [[@utility badge]] بيعمل الشكل: كبسولة وخط تقيل. واللون من [[.badge[data-status="paid"]]] وإخواتها. ليه مش [[bg-ok-soft text-ok-ink]] على كل شارة؟ لأن الحالة جاية من البيانات. اللي بيكتب الصفحة بيحط كلمة [[paid]] زي ما جاتله، ومحدش محتاج يفتكر أنهي لون لأنهي حالة.
 
-**الكروت:** [[grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))]]]: قيمة [[[...]]] واحدة لأن Tailwind معندوش utility جاهزة لـ auto-fit. والأرقام [[tabular-nums]] (كل الأرقام نفس العرض، فالعمود بيتصف).
+| الحالة | الخلفية |
+|---|---|
+| [[paid]] | rgb(211, 240, 221) |
+| [[pending]] | rgb(255, 232, 194) |
+| [[shipped]] | rgb(216, 230, 251) |
+| [[cancelled]] | rgb(253, 220, 216) |
 
-**الجدول على الموبايل:** [[overflow-x-auto]] على صندوق حواليه، و [[min-w-[36rem]]] على الجدول، فبيتسحب جوه الصندوق والصفحة لأ. والصندوق [[tabindex="0"]] و [[role="region"]] عشان الكيبورد يقدر يسحبه.
+**ليه جوه [[@layer components]]؟** الطبقة دي أضعف من طبقة الـ utilities. فلو احتجت تغيّر شارة واحدة بكلاس زي [[bg-white]]، الكلاس هو اللي هيكسب. ولو كتبت القواعد برّه أي layer هي اللي كانت هتكسبه دايمًا.
 
-**الغلطة اللي axe مسكها:** أول نسخة الصندوق كان [[aria-labelledby="orders-t"]]، والـ [[<section>]] اللي فوقه [[aria-labelledby="orders-t"]] برضه. الاتنين بقوا region بنفس الاسم «آخر الطلبات»، و axe قال [[landmark-unique]]: قارئ الشاشة بيعرض اتنين بنفس الاسم ومش هتعرف الفرق. التصليح: الصندوق [[aria-label="جدول الطلبات، بيتسحب بالعرض"]].
+**الأرقام:** [[grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))]]] معناها: أعمدة على قد ما يكفي، ومفيش واحد أقل من 12rem. القوسين المربعين هنا مكانهم، لأن Tailwind معندوش كلاس جاهز لـ auto-fit. والخطوط اللي بينهم مش [[border]]: دي [[gap-px]] وخلفية الـ [[<ul>]] باينة منها.
 
-~~~text الناتج (Playwright بـ Chrome 157)
-360:  الصفحة scrollWidth 360 / 360 | صندوق الجدول 576 / 328 (بيتسحب جواه)
-1280: الصفحة 1280 / 1280 | الصندوق 1120 / 1120
-.badge[data-status="paid"] { background: var(--color-ok-soft); color: var(--color-ok-ink); }
-axe: 0 violations (كانت landmark-unique:1 قبل aria-label)   الـ validator: مفيش رسايل
-~~~` },
-        { lvl: 'كبير', dir: "tw-landing", t: R`landing ثنائية اللغة بـ Tailwind v4`, what: R`أعد بناء landing وحدة position (أو صفحة الاستوديو بتاعة وحدة Grid) بـ Tailwind v4 بس: [[@utility container-app]]، وتوكنز في [[@theme]]، و bento بـ [[grid-cols-12]] و [[col-span-*]]، وأسعار بـ [[grid-rows-subgrid]] وtoggle بـ [[has-checked:]]، وأسئلة بـ [[aria-expanded:]]، وعربي وإنجليزي بـ utilities منطقية ([[ms-*]] و [[ps-*]] و [[start-*]]) و [[rtl:]] للي مش منطقي (الأسهم و translate). بيجمع الوحدة دي مع وحدات Grid و position والصور.`, done: R`[[matrix.js]] (درس [[مصفوفة مقاسات]]) بيطلّع [[all sizes OK]] بالعربي والإنجليزي، و grep على المشروع مفيهوش [[ml-]] ولا [[mr-]] ولا [[pl-]] ولا [[pr-]] ولا [[left-]] ولا [[right-]]، و [[out.css]] بـ [[--minify]] أقل من 30KB، وكل قيمة [[[...]]] اتكتبت مرة واحدة أو اتحوّلت لتوكن.`, ext: R`زوّد dark mode بـ [[@custom-variant]] وثيم تالت، وقسّم الأقسام لـ components في React، واعمل build في CI يفشل لو [[out.css]] عدّى 30KB.`, sol: R`أعدت بناء صفحة عيادة الأسنان (مشروع وحدة position) بـ Tailwind v4 بس. [[lang.js]] و [[img/logo.svg]] زي ما هم من هناك.
+**الجدول على الموبايل:** الصندوق [[overflow-x-auto]] والجدول [[min-w-[44rem]]]، فبيفضل مقروء ويتسحب جوه صندوقه. وعلى الصندوق [[tabindex="0"]] و [[role="region"]] واسم، عشان اللي معاه كيبورد بس يوصله ويسحبه.
 
-~~~text tw-landing/
-in.css  index.html  page.js  lang.js  img/logo.svg  matrix.js
-out.css   (بيتعمل بالأمر، مبيتكتبش)
-~~~
+| عرض الشاشة | عرض الصفحة | الجدول | الصندوق |
+|---|---|---|---|
+| 360 | 360 | 704 | 328 |
+| 1280 | 1280 | 736 | 736 |
 
-~~~bash الترمنال
-npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4 playwright-core@1.64.1
-npx @tailwindcss/cli -i in.css -o out.css --minify
-python -m http.server 8932      # في ترمنال تاني
-node matrix.js
-~~~
+**غلطة axe بيمسكها:** لو سمّيت الصندوق [[aria-labelledby]] بنفس عنوان الـ [[<section>]] اللي حواليه، هتبقى عندك منطقتين باسم «آخر الطلبات». جرّبناها و axe قال [[landmark-unique]]: اللي بيتنقل بين المناطق بقارئ الشاشة هيسمع نفس الاسم مرتين. عشان كده الصندوق اسمه «جدول الطلبات، بيتسحب بالعرض».
 
-~~~css in.css
-@import "tailwindcss";
-
-/* the identity: colours, font, radius by meaning */
-@theme {
-  --color-brand: #0e7490;
-  --color-brand-ink: #155e75;
-  --color-brand-soft: #cffafe;
-  --color-accent: #b45309;
-  --color-page: #f0f9ff;
-  --font-sans: system-ui, "Segoe UI", Tahoma, sans-serif;
-  --radius-card: 1rem;
-  --z-index-header: 10;
-  --z-index-book: 20;
-}
-
-/* one class for the page width, used by every section */
-@utility container-app {
-  margin-inline: auto;
-  max-width: 64rem;
-  padding-inline: 1rem;
-}
-
-/* jumps to a section stop under the sticky header (its height is written by page.js) */
-@layer base {
-  :root { --header-h: 4rem; }
-  h1, h2 { scroll-margin-top: calc(var(--header-h) + 1rem); }
-}
-~~~
+**[[tabular-nums]]:** كل الأرقام بتاخد نفس العرض، فأرقام الطلبات والمبالغ بتقف تحت بعضها بالظبط.` },
+        { lvl: "كبير",
+          dir: "tw-landing",
+          t: R`landing ثنائية اللغة بـ Tailwind v4`,
+          site: 1,
+          pic: "tw-landing",
+          what: R`موقع «دهبية»: رحلات بمركب شراع في النيل (متخيل)، بالعربي والإنجليزي. الـ HTML كامل ومن غير ولا كلاس، وعليك الشكل كله بـ Tailwind v4 بس. الهوية تختارها انت أو تمشي على بتاعتنا:
+• [[src/in.css]]: الألوان في [[@theme]]، وعرض الصفحة في [[@utility container-app]].
+• هيدر لازق شبه شفاف، وهيرو رسمته ورا الكلام على الشاشة الكبيرة وتحته على الصغيرة.
+• «يوم على المركب»: كروت bento بـ [[grid-cols-12]] و [[col-span-*]].
+• الأسعار بـ [[grid-rows-subgrid]]، ومفتاح جنيه/دولار بـ [[group-has-checked:]] من غير JavaScript.
+• الأسئلة بـ [[aria-expanded]]، وزرار «احجز دلوقتي» عايم.
+• [[js/page.js]]: ارتفاع الهيدر، وفتح الأسئلة.
+• الاتجاهين من نفس الكلاسات: [[ms-*]] و [[start-*]] و [[end-*]]، و [[rtl:]] و [[ltr:]] للحاجات اللي مبتتقلبش لوحدها بس.
+بيجمع الوحدة دي مع Grid و position والصور.`,
+          tree: R`tw-landing/ | فولدر الموقع
+  index.html | الصفحة باللغتين. انت بتكتب الكلاسات كلها | الإنجليزي مكتوب جنب كل عنصر في data-en
+  src/ | المصدر
+    in.css | الهوية و container-app. انت اللي بتعمله
+  js/ | السكربتات
+    lang.js | ?lang=en بيقلب الكلام والاتجاه. جاهز
+    page.js | ارتفاع الهيدر والأسئلة. انت اللي بتعمله
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | الرسومات. جاهزة
+    hero.svg | المركب. ناحية منها فاضية للكلام
+    cabin.svg | الكابينة، ومعاها food و temple و night للكروت
+    logo.svg | لوجو الشراع
+  matrix.js | بيفتح الصفحة على ١٥ عرض باللغتين ويقولك المكسور. جاهز | بيتشغّل من جهازك بس، ومبيترفعش مع الموقع`,
+          ready: R`الفولدر فيه الـ HTML باللغتين والرسومات و [[js/lang.js]] و [[matrix.js]] من درس [[مصفوفة مقاسات]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
@@ -3233,132 +1745,150 @@ node matrix.js
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عيادة ابتسامة للأسنان</title>
-<link rel="stylesheet" href="out.css">
-<script src="lang.js"></script>
-<script src="page.js" defer></script>
+<title>دهبية: رحلات بالشراع في النيل</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+<script src="js/lang.js"></script>
+<script src="js/page.js" defer></script>
 </head>
-<body class="bg-page font-sans text-slate-900">
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-book focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-white" data-en="Skip to content">اتخطى للمحتوى</a>
+<body>
+<a href="#main" data-en="Skip to content">اتخطى للمحتوى</a>
 
-<header id="header" class="sticky top-0 z-header border-b border-brand/20 bg-white/80 backdrop-blur">
-  <div class="container-app flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-    <a href="#main" class="flex items-center gap-2 font-extrabold"><img class="logo size-9" src="img/logo.svg" alt="" width="36" height="36"><span data-en="Ebtesama Dental">عيادة ابتسامة</span></a>
-    <a href="?lang=en" lang="en" data-en="عربي" data-en-href="?lang=ar" data-en-lang="ar" class="rounded-lg border border-brand-ink px-3 py-1 font-bold text-brand-ink md:order-1">EN</a>
-    <nav class="nav basis-full md:ms-auto md:basis-auto" aria-label="أقسام الصفحة" data-en-label="Page sections">
-      <ul class="flex flex-wrap gap-x-1">
-        <li><a href="#services" class="inline-block rounded-lg px-2 py-1.5 font-semibold text-brand-ink hover:bg-brand/10" data-en="Services">الخدمات</a></li>
-        <li><a href="#prices" class="inline-block rounded-lg px-2 py-1.5 font-semibold text-brand-ink hover:bg-brand/10" data-en="Prices">الأسعار</a></li>
-        <li><a href="#faq" class="inline-block rounded-lg px-2 py-1.5 font-semibold text-brand-ink hover:bg-brand/10" data-en="FAQ">أسئلة</a></li>
+<header id="header">
+  <div>
+    <a href="#main"><img class="logo" src="images/logo.svg" alt="" width="64" height="64"><span data-en="Dahabeya">دهبية</span></a>
+    <a href="?lang=en" lang="en" data-en="عربي" data-en-href="?lang=ar" data-en-lang="ar">English</a>
+    <nav class="nav" aria-label="أقسام الصفحة" data-en-label="Page sections">
+      <ul>
+        <li><a href="#trip" data-en="On board">على المركب</a></li>
+        <li><a href="#prices" data-en="Prices">الأسعار</a></li>
+        <li><a href="#faq" data-en="FAQ">أسئلة</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
-<main id="main" tabindex="-1" class="focus:outline-none">
-  <section class="container-app py-12 text-center md:py-20">
-    <h1 class="mx-auto max-w-[18ch] text-4xl font-extrabold leading-tight md:text-6xl" data-en="A smile you are not shy of">ابتسامة مش هتتكسف منها</h1>
-    <p class="mx-auto mt-4 max-w-prose text-lg text-slate-600" data-en="Cleaning, whitening, fillings and braces. Same-week appointments.">تنضيف وتبييض وحشو وتقويم، ومواعيد في نفس الأسبوع.</p>
-    <a href="#prices" class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-ink px-6 py-3 font-bold text-white">
-      <span data-en="See prices">شوف الأسعار</span><span aria-hidden="true" class="rtl:rotate-180">→</span>
-    </a>
+<main id="main" tabindex="-1">
+  <section>
+    <!-- the drawing leaves the text side empty: right in Arabic, left in English -->
+    <img src="images/hero.svg" alt="مركب شراع أبيض بشراعين مخططين، ماشي قدام جبل ونخل" data-en-alt="A white sailing houseboat with two striped sails, passing cliffs and palms" width="1600" height="760">
+    <div>
+      <h1 data-en="The slow Nile">النيل مش مستعجل</h1>
+      <p data-en="Eight cabins, two sails, and no engine noise. From Luxor to Aswan.">٨ كباين، وشراعين، ومن غير صوت موتور. من الأقصر لأسوان.</p>
+      <a href="#prices">
+        <span data-en="Pick your nights">اختار لياليك</span><span aria-hidden="true">→</span>
+      </a>
+    </div>
   </section>
 
   <!-- bento: 12 columns, cards of different widths -->
-  <section class="container-app py-10" aria-labelledby="services">
-    <h2 id="services" class="mb-6 text-3xl font-bold" data-en="Services">الخدمات</h2>
-    <ul class="grid grid-cols-12 gap-4">
-      <li class="col-span-12 rounded-card bg-brand-ink p-6 text-white md:col-span-7 md:row-span-2">
-        <h3 class="text-2xl font-bold" data-en="Braces">تقويم</h3>
-        <p class="mt-2 text-brand-soft" data-en="Clear aligners or metal braces, with a follow-up every month and a plan you can see from the first visit.">شفاف أو معدن، ومتابعة كل شهر، وخطة تشوفها من أول زيارة.</p>
+  <section aria-labelledby="trip">
+    <h2 id="trip" data-en="A day on board">يوم على المركب</h2>
+    <ul>
+      <li>
+        <img src="images/cabin.svg" alt="" width="800" height="520" loading="lazy">
+        <div><h3 data-en="Your window is on the water">شباكك على المية على طول</h3><p data-en="Cabins of 14 m², a real bed, and a bathroom with hot water. The window opens.">الكابينة ١٤ متر، وسرير بجد، وحمّام بمية سخنة. والشباك بيتفتح.</p></div>
       </li>
-      <li class="col-span-12 rounded-card bg-white p-6 shadow-sm sm:col-span-6 md:col-span-5">
-        <h3 class="text-xl font-bold" data-en="Cleaning">تنضيف</h3>
-        <p class="mt-1 text-slate-600" data-en="Scaling and polishing in one 40-minute visit.">إزالة الجير وتلميع في زيارة ٤٠ دقيقة.</p>
+      <li>
+        <img src="images/food.svg" alt="" width="480" height="260" loading="lazy">
+        <div><h3 data-en="Fish from the morning market">سمك من سوق الصبح</h3><p data-en="Lunch is whatever the cook found at the quay.">الغدا على حسب اللي الطبّاخ لقاه على المرسى.</p></div>
       </li>
-      <li class="col-span-12 rounded-card bg-white p-6 shadow-sm sm:col-span-6 md:col-span-5">
-        <h3 class="text-xl font-bold" data-en="Whitening">تبييض</h3>
-        <p class="mt-1 text-slate-600" data-en="Two to four shades lighter.">من درجتين لأربعة أفتح.</p>
+      <li>
+        <img src="images/temple.svg" alt="" width="480" height="260" loading="lazy">
+        <div><h3 data-en="Temples before the crowds">المعبد قبل الزحمة</h3><p data-en="We tie up at six, and the big ships arrive at nine.">بنرسى الساعة ٦، والمراكب الكبيرة بتوصل ٩.</p></div>
       </li>
-      <li class="col-span-12 rounded-card bg-brand-soft p-6 md:col-span-12">
-        <h3 class="text-xl font-bold" data-en="Fillings">حشو</h3>
-        <p class="mt-1 text-slate-700" data-en="Tooth-coloured fillings that don't show.">حشو بلون السنة مبيبانش.</p>
-      </li>
-    </ul>
-  </section>
-
-  <!-- prices: the checkbox switches monthly / yearly with has-checked:, no JavaScript -->
-  <section class="group container-app py-10" aria-labelledby="prices">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h2 id="prices" class="text-3xl font-bold" data-en="Care plans">باقات المتابعة</h2>
-      <label class="flex cursor-pointer items-center gap-3 font-semibold">
-        <span data-en="Monthly">شهري</span>
-        <input type="checkbox" class="peer sr-only" id="yearly">
-        <span aria-hidden="true" class="relative h-7 w-12 rounded-full bg-slate-300 transition-colors peer-checked:bg-brand-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent
-                     after:absolute after:start-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"></span>
-        <span data-en="Yearly (save 20%)">سنوي (وفّر ٢٠٪)</span>
-      </label>
-    </div>
-    <ul class="grid gap-4 md:grid-cols-3">
-      <li class="row-span-4 grid grid-rows-subgrid gap-2 rounded-card bg-white p-6 shadow-sm">
-        <h3 class="text-xl font-bold" data-en="Basic">أساسي</h3>
-        <p class="text-3xl font-extrabold text-brand-ink"><span class="group-has-checked:hidden" data-en="EGP 150 / month">١٥٠ ج / شهر</span><span class="hidden group-has-checked:inline" data-en="EGP 1,440 / year">١٬٤٤٠ ج / سنة</span></p>
-        <p class="text-slate-600" data-en="Two cleanings a year.">تنضيفين في السنة.</p>
-        <a href="#book" class="self-end rounded-lg bg-brand-ink px-4 py-2 text-center font-bold text-white" data-en="Choose Basic" aria-label="اختار أساسي" data-en-label="Choose Basic">اختار</a>
-      </li>
-      <li class="row-span-4 grid grid-rows-subgrid gap-2 rounded-card bg-white p-6 shadow-sm ring-2 ring-brand-ink">
-        <h3 class="text-xl font-bold" data-en="Family">عيلة</h3>
-        <p class="text-3xl font-extrabold text-brand-ink"><span class="group-has-checked:hidden" data-en="EGP 400 / month">٤٠٠ ج / شهر</span><span class="hidden group-has-checked:inline" data-en="EGP 3,840 / year">٣٬٨٤٠ ج / سنة</span></p>
-        <p class="text-slate-600" data-en="Four people, cleanings and check-ups, 15% off any treatment.">٤ أفراد، تنضيف وكشف، وخصم ١٥٪ على أي علاج.</p>
-        <a href="#book" class="self-end rounded-lg bg-brand-ink px-4 py-2 text-center font-bold text-white" data-en="Choose Family" aria-label="اختار عيلة" data-en-label="Choose Family">اختار</a>
-      </li>
-      <li class="row-span-4 grid grid-rows-subgrid gap-2 rounded-card bg-white p-6 shadow-sm">
-        <h3 class="text-xl font-bold" data-en="Braces">تقويم</h3>
-        <p class="text-3xl font-extrabold text-brand-ink"><span class="group-has-checked:hidden" data-en="EGP 900 / month">٩٠٠ ج / شهر</span><span class="hidden group-has-checked:inline" data-en="EGP 8,640 / year">٨٬٦٤٠ ج / سنة</span></p>
-        <p class="text-slate-600" data-en="Monthly follow-up.">متابعة كل شهر.</p>
-        <a href="#book" class="self-end rounded-lg bg-brand-ink px-4 py-2 text-center font-bold text-white" data-en="Choose Braces" aria-label="اختار تقويم" data-en-label="Choose Braces">اختار</a>
+      <li>
+        <img src="images/night.svg" alt="" width="960" height="220" loading="lazy">
+        <div><h3 data-en="Dinner on the sand">العشا على الرملة</h3><p data-en="A fire, a drum, and more stars than you remember.">نار، وطبلة، ونجوم أكتر ما انت فاكر.</p></div>
       </li>
     </ul>
   </section>
 
-  <!-- FAQ: buttons with aria-expanded; the icon turns with aria-expanded: -->
-  <section class="container-app py-10" aria-labelledby="faq">
-    <h2 id="faq" class="mb-6 text-3xl font-bold" data-en="FAQ">أسئلة</h2>
-    <div class="space-y-2">
-      <div class="rounded-xl bg-white">
-        <h3><button type="button" aria-expanded="false" aria-controls="a1" class="flex w-full items-center justify-between gap-4 px-4 py-3 text-start font-bold">
-          <span data-en="Does whitening hurt?">التبييض بيوجع؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
-        <p id="a1" hidden class="px-4 pb-4 text-slate-600" data-en="Some people feel sensitivity for a day or two.">ممكن حساسية يوم أو اتنين.</p>
+  <!-- prices: the checkbox switches pounds / dollars with has-checked:, no JavaScript -->
+  <section aria-labelledby="prices">
+    <div>
+      <div>
+        <h2 id="prices" data-en="Pick your nights">اختار لياليك</h2>
+        <label>
+          <span data-en="Pounds">جنيه</span>
+          <input type="checkbox" id="usd">
+          <span aria-hidden="true"></span>
+          <span data-en="Dollars">دولار</span>
+        </label>
       </div>
-      <div class="rounded-xl bg-white">
-        <h3><button type="button" aria-expanded="false" aria-controls="a2" class="flex w-full items-center justify-between gap-4 px-4 py-3 text-start font-bold">
-          <span data-en="Do you work on Fridays?">بتشتغلوا الجمعة؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
-        <p id="a2" hidden class="px-4 pb-4 text-slate-600" data-en="Yes, from 2 pm to 10 pm.">أيوه، من ٢ الضهر لـ ١٠ بالليل.</p>
+      <ul>
+        <li>
+          <h3 data-en="3 nights">٣ ليالي</h3>
+          <p><span data-en="EGP 18,500">١٨٬٥٠٠ ج</span><span data-en="$385">٣٨٥ دولار</span></p>
+          <p data-en="Luxor to Esna. Two temples and one long swim.">من الأقصر لإسنا. معبدين وعومة طويلة.</p>
+          <a href="#book" data-en="Choose" aria-label="اختار ٣ ليالي" data-en-label="Choose 3 nights">اختار</a>
+        </li>
+        <li>
+          <h3 data-en="5 nights">٥ ليالي</h3>
+          <p><span data-en="EGP 29,000">٢٩٬٠٠٠ ج</span><span data-en="$600">٦٠٠ دولار</span></p>
+          <p data-en="Luxor to Aswan. Four temples, a camel market, and a night on an island with no lights at all.">من الأقصر لأسوان. ٤ معابد، وسوق جمال، وليلة على جزيرة مفيهاش ولا لمبة.</p>
+          <a href="#book" data-en="Choose" aria-label="اختار ٥ ليالي" data-en-label="Choose 5 nights">اختار</a>
+        </li>
+        <li>
+          <h3 data-en="7 nights">٧ ليالي</h3>
+          <p><span data-en="EGP 38,500">٣٨٬٥٠٠ ج</span><span data-en="$800">٨٠٠ دولار</span></p>
+          <p data-en="There and back, with two days of doing nothing.">رايح جاي، ومعاهم يومين مبنعملش فيهم حاجة.</p>
+          <a href="#book" data-en="Choose" aria-label="اختار ٧ ليالي" data-en-label="Choose 7 nights">اختار</a>
+        </li>
+      </ul>
+      <p data-en="Per person, all meals and temple tickets included.">السعر للفرد، شامل كل الأكل وتذاكر المعابد.</p>
+    </div>
+  </section>
+
+  <!-- FAQ: buttons with aria-expanded; the icon turns with in-aria-expanded: -->
+  <section aria-labelledby="faq">
+    <h2 id="faq" data-en="People ask">الناس بتسأل</h2>
+    <div>
+      <div>
+        <h3><button type="button" aria-expanded="false" aria-controls="a1">
+          <span data-en="Does the boat have an engine?">المركب فيه موتور؟</span><span aria-hidden="true">▾</span></button></h3>
+        <p id="a1" hidden data-en="No. We sail with the wind, and a small tug helps when it stops.">لأ. بنمشي بالريح، ولو وقفت فيه لنش صغير بيشدّنا.</p>
+      </div>
+      <div>
+        <h3><button type="button" aria-expanded="false" aria-controls="a2">
+          <span data-en="Can children come?">ينفع أطفال؟</span><span aria-hidden="true">▾</span></button></h3>
+        <p id="a2" hidden data-en="From six years old, and there is a life jacket for every size.">من سن ٦ سنين، وفيه سترة نجاة لكل مقاس.</p>
+      </div>
+      <div>
+        <h3><button type="button" aria-expanded="false" aria-controls="a3">
+          <span data-en="What if I get seasick?">لو بدوخ في البحر؟</span><span aria-hidden="true">▾</span></button></h3>
+        <p id="a3" hidden data-en="The Nile has no waves to speak of. Nobody has asked for a pill yet.">النيل مفيهوش موج يتحكي عنه. لسه محدش طلب مننا حبّاية.</p>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="bg-slate-900 py-10 pb-24 text-center text-slate-200"><p data-en="12 Garden St. · 0100 000 0000">١٢ شارع الجنينة، ٠١٠٠٠٠٠٠٠٠٠</p></footer>
+<footer><div><p data-en="See you at the quay">نشوفك على المرسى</p><p data-en="Dahabeya is an invented boat. The Nile is real.">دهبية مركب متخيل، والنيل حقيقي.</p></div></footer>
 
-<a id="book" href="#prices" class="fixed bottom-4 end-4 z-book rounded-full bg-accent px-6 py-3 font-extrabold text-white shadow-xl" data-en="Book now">احجز دلوقتي</a>
+<a id="book" href="#prices" data-en="Book now">احجز دلوقتي</a>
 </body>
 </html>
 ~~~
 
-~~~js page.js
-// 1. the sticky header's real height, for scroll-margin-top (measured now and whenever it changes)
-const header = document.getElementById("header");
-const setHeaderH = () => document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
-document.addEventListener("DOMContentLoaded", setHeaderH);
-new ResizeObserver(setHeaderH).observe(header);
+~~~css src/in.css
+@import "tailwindcss";
 
-// 2. FAQ: a button opens and closes its answer; only attributes change, Tailwind styles from them
-for (const btn of document.querySelectorAll("button[aria-controls]")) {
-  btn.addEventListener("click", () => {
-    const open = btn.getAttribute("aria-expanded") !== "true";
-    btn.setAttribute("aria-expanded", String(open));
-    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+/* هنا الهوية في @theme، و @utility container-app */
+~~~
+
+~~~js js/lang.js
+// جاهز. ?lang=en في العنوان بيقلب الصفحة إنجليزي. مربوط في الـ head من غير defer،
+// فالاتجاه بيتقلب قبل ما أي حاجة تترسم. والكلام الإنجليزي مكتوب جنب كل عنصر في data-en
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  document.title = 'Dahabeya: sailing on the Nile';
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
+    for (const el of document.querySelectorAll('[data-en-alt]')) el.alt = el.dataset.enAlt;
+    for (const el of document.querySelectorAll('[data-en-label]')) el.setAttribute('aria-label', el.dataset.enLabel);
+    for (const el of document.querySelectorAll('[data-en-href]')) el.setAttribute('href', el.dataset.enHref);
+    for (const el of document.querySelectorAll('[data-en-lang]')) el.lang = el.dataset.enLang;
   });
 }
 ~~~
@@ -3369,200 +1899,375 @@ const { chromium } = require("playwright-core");
 const fs = require("fs");
 const BASE = "http://127.0.0.1:8932/";
 const widths = [320, 360, 375, 414, 600, 761, 768, 820, 900, 1000, 1024, 1100, 1280, 1440, 1920];
-fs.mkdirSync("shots", { recursive: true });
+
+// runs inside the page: returns everything that is broken, by name
+async function look() {
+  const box = e => e.getBoundingClientRect();
+  const name = e => (e.textContent.trim().slice(0, 20) || e.tagName.toLowerCase());
+  const frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  // sr-only elements are 1px and sit at -1px on purpose (hidden from the eye, read by screen readers): skip them
+  const hidden = e => getComputedStyle(e).clipPath === "inset(50%)";
+  const bad = [];
+
+  if (document.documentElement.scrollWidth > innerWidth) bad.push("scrollWidth=" + document.documentElement.scrollWidth);
+  for (const e of document.querySelectorAll("body *")) {
+    const b = box(e);
+    if (!hidden(e) && b.width && (b.right > innerWidth + 0.5 || b.left < -0.5)) bad.push("out: " + name(e));
+  }
+  // touch targets smaller than 24×24 (WCAG 2.5.8)
+  for (const e of document.querySelectorAll("a, button, input")) {
+    const b = box(e);
+    if (!hidden(e) && b.width && (b.width < 24 || b.height < 24)) bad.push("small: " + name(e) + " " + Math.round(b.height));
+  }
+  // every nav link: after the jump, the heading starts below the sticky header
+  for (const a of document.querySelectorAll(".nav a")) {
+    const h = document.querySelector(a.getAttribute("href"));
+    h.scrollIntoView();
+    await frame();
+    const top = box(h).top, end = box(document.getElementById("header")).bottom;
+    if (top < end) bad.push("under the header: " + a.getAttribute("href") + " " + Math.round(top) + "<" + Math.round(end));
+  }
+  scrollTo(0, 0);
+  return bad;
+}
 
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage();
-  const bad = [];
+  fs.mkdirSync("shots", { recursive: true });
+  let broken = 0;
+
   for (const lang of ["ar", "en"]) {
-    for (const w of widths) {
-      await page.setViewportSize({ width: w, height: 800 });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(BASE + "?lang=" + lang);
-      const r = await page.evaluate(async () => {
-        const iw = innerWidth, sw = document.documentElement.scrollWidth;
-        // sr-only elements (hidden from the eye, read by screen readers) are 1px and sit at -1px on purpose: skip them
-        const hidden = e => getComputedStyle(e).clipPath === "inset(50%)";
-        // anything sticking out of the screen sideways, by name
-        const out = [...document.querySelectorAll("body *")]
-          .filter(e => { const b = e.getBoundingClientRect(); return !hidden(e) && b.width && (b.right > iw + 0.5 || b.left < -0.5); })
-          .map(e => e.className || e.tagName.toLowerCase());
-        // touch targets smaller than 24×24 (WCAG 2.5.8)
-        const small = [...document.querySelectorAll("a, button, summary, input")]
-          .filter(e => { const b = e.getBoundingClientRect(); return !hidden(e) && b.width && (b.width < 24 || b.height < 24); })
-          .map(e => (e.className || e.tagName) + " " + Math.round(e.getBoundingClientRect().height) + "px");
-        const logo = Math.round(document.querySelector(".logo").getBoundingClientRect().height);
-        // every nav link: after the jump, the heading starts below the sticky header
-        const covered = [];
-        for (const a of document.querySelectorAll(".nav a[href^='#']")) {
-          document.querySelector(a.getAttribute("href")).scrollIntoView();
-          await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
-          const top = document.querySelector(a.getAttribute("href")).getBoundingClientRect().top;
-          const headerBottom = document.getElementById("header").getBoundingClientRect().bottom;
-          if (top < headerBottom) covered.push(a.getAttribute("href") + " " + Math.round(top) + "<" + Math.round(headerBottom));
-        }
-        scrollTo(0, 0);
-        return { iw, sw, out: [...new Set(out)], small, logo, covered };
-      });
-      await page.screenshot({ path: "shots/" + lang + "-" + w + ".png" });
-      const ok = r.sw <= r.iw && !r.out.length && !r.small.length && r.logo <= 40 && !r.covered.length;
-      if (!ok) bad.push(lang + "-" + w);
-      console.log(lang, String(w).padStart(4), "scrollWidth=" + r.sw, ok ? "OK" : "BROKEN",
-        r.out.length ? "out: " + r.out.join(",") : "", r.small.length ? "small: " + r.small.join(",") : "", r.covered.length ? "under the header: " + r.covered.join(",") : "");
+      const bad = await page.evaluate(look);
+      await page.screenshot({ path: $__btshots/$__{lang}-$__{width}.png$__bt });
+      if (bad.length) broken++;
+      console.log(lang, String(width).padStart(4), bad.length ? "BROKEN " + bad.join(" | ") : "OK");
     }
   }
-  // the yearly switch and an FAQ answer work from the keyboard (Space / Enter)
+
+  // the dollars switch and an FAQ answer work from the keyboard (Space / Enter)
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(BASE);
-  await page.focus("#yearly");
+  await page.focus("#usd");
   await page.keyboard.press("Space");
-  const yearly = await page.$eval("[class~=\"group-has-checked:inline\"]", e => getComputedStyle(e).display);
+  const usd = await page.getByText("٦٠٠ دولار").isVisible();
   await page.focus("button[aria-controls=a1]");
   await page.keyboard.press("Enter");
-  const faq = await page.$eval("#a1", e => !e.hidden);
-  const keyOk = yearly === "inline" && faq;
-  console.log("yearly prices after Space:", yearly, "| FAQ open after Enter:", faq, keyOk ? "OK" : "BROKEN");
-  if (!keyOk) bad.push("keyboard");
+  const faq = await page.locator("#a1").isVisible();
+  if (!usd || !faq) broken++;
+  console.log("dollars after Space:", usd, "| answer open after Enter:", faq);
 
-  console.log(bad.length ? "broken: " + bad.join(" ") : "all sizes OK");
+  console.log(broken ? broken + " broken" : "all sizes OK");
   await browser.close();
-  process.exitCode = bad.length ? 1 : 0;
+  process.exitCode = broken ? 1 : 0;
 })();
 ~~~
 
-~~~view 760 900 الشكل النهائي
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#bfe0dc"/><stop offset="1" stop-color="#eef6ec"/></linearGradient><rect x="0" y="0" width="1600" height="760" fill="url(#s)"/>
+<circle cx="640" cy="130" r="58" fill="#fff"/>
+<path d="M0 340l90-70 120 16 80-60 170 10 60 40 160-60 130 30 110-20 120 90 130 40 200 34 230 20v60H0z" fill="#e6a756"/>
+<path d="M0 384l200-30 180 26 220-36 240 30 160 30 300 30 300 20v60H0z" fill="#cf8c3f"/>
+<rect x="0" y="470" width="1600" height="290" fill="#2d8a7c"/>
+<path d="M0 456h1600v26H0z" fill="#4f8a4a"/>
+<g transform="translate(120 470) scale(1)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#6b4a2a"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#215c3a"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f7a4f"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(196 474) scale(0.75)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#6b4a2a"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#215c3a"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f7a4f"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(270 472) scale(0.6)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#6b4a2a"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#215c3a"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f7a4f"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<path d="M1154.2 633.1h35M386.6 643h80.3M1491.1 523.4h89.5M1125.2 554.8h38.1M125.5 681.7h84.5M1063.4 686.9h59.5M1070.5 683.3h36.3M1238.6 722h74.7M701.5 684.3h38.6M248.4 587.1h43.4M772.6 561.3h92.2M40.2 592.6h55.2M187.8 566.1h60.9M1163.8 628.9h98.6M830.7 643.2h99.5M552.4 723.7h51.4M1228.9 721.8h37.7M675 524.9h75.2M266 567.7h74.8M837.4 613.4h37.1M840.7 686.4h83.4M1478.1 555.6h114.8M926.4 672h58.9M1401.7 591.9h84M1389.3 564.3h79.2M1065.6 606.2h56.1" stroke="#a9dccf" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<g transform="translate(700 560) scale(1.15)"><path d="M0 20V-330" fill="none" stroke="#5a3a1e" stroke-width="12" stroke-linecap="round" /><path d="M-10-300C60-330 210-250 330-30 220-60 80-60 0-40z" fill="#fffdf4"/><path d="M-10-300C-40-310-60-316-84-318l74 18z" fill="#fffdf4"/><path d="M60-296l18 246 34 2-12-226zM150-250l24 196 34 6-14-174z" fill="#c8452c"/><path d="M-90-322Q160-300 336-24" fill="none" stroke="#5a3a1e" stroke-width="9" stroke-linecap="round" /></g>
+<g transform="translate(330 570) scale(0.9)"><path d="M0 20V-330" fill="none" stroke="#5a3a1e" stroke-width="12" stroke-linecap="round" /><path d="M-10-300C60-330 210-250 330-30 220-60 80-60 0-40z" fill="#fffdf4"/><path d="M-10-300C-40-310-60-316-84-318l74 18z" fill="#fffdf4"/><path d="M60-296l18 246 34 2-12-226zM150-250l24 196 34 6-14-174z" fill="#c8452c"/><path d="M-90-322Q160-300 336-24" fill="none" stroke="#5a3a1e" stroke-width="9" stroke-linecap="round" /></g>
+<path d="M150 560h860l60-34c-10 70-50 108-110 118H250c-60-8-92-40-100-84z" fill="#fffdf4"/>
+<path d="M160 598h882l-20 26H176z" fill="#c8452c"/>
+<rect x="300" y="486" width="560" height="76" fill="#fffdf4"/>
+<path d="M326 504h36v36h-36zM392 504h36v36h-36zM458 504h36v36h-36zM524 504h36v36h-36zM590 504h36v36h-36zM656 504h36v36h-36zM722 504h36v36h-36zM788 504h36v36h-36z" fill="#14645a"/>
+<rect x="290" y="462" width="600" height="26" fill="#fff"/>
+<path d="M290 462h20v26h-20zM330 462h20v26h-20zM370 462h20v26h-20zM410 462h20v26h-20zM450 462h20v26h-20zM490 462h20v26h-20zM530 462h20v26h-20zM570 462h20v26h-20zM610 462h20v26h-20zM650 462h20v26h-20zM690 462h20v26h-20zM730 462h20v26h-20zM770 462h20v26h-20zM810 462h20v26h-20zM850 462h20v26h-20z" fill="#c8452c"/>
+<path d="M290 488v72M890 488v72M590 488v72" fill="none" stroke="#5a3a1e" stroke-width="6" stroke-linecap="round" />
+<g transform="translate(930 558) scale(0.95)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#c8452c"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(970 558) scale(0.95)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#14645a"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<path d="M200 650q400 40 800 0l-40 36q-360 26-720 0z" fill="#1c6a5f" opacity="0.55"/>
+</svg>
+~~~
+
+~~~svg images/cabin.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">
+<rect x="0" y="0" width="800" height="520" fill="#0f4c44"/>
+<rect x="250" y="60" width="300" height="220" fill="#5a3a1e" rx="150"/>
+<rect x="270" y="80" width="260" height="180" fill="#bfe0dc" rx="130"/>
+<path d="M272 190q130 30 256 0v10a130 60 0 0 1-256 0z" fill="#2d8a7c"/>
+<path d="M330 190l60-36 50 20 60-30 28 46z" fill="#e6a756"/>
+<rect x="170" y="330" width="460" height="120" fill="#fffdf4" rx="16"/>
+<rect x="196" y="294" width="130" height="64" fill="#fff" rx="26"/>
+<rect x="336" y="294" width="130" height="64" fill="#fff" rx="26"/>
+<path d="M170 390h460v60q0 16-16 16H186q-16 0-16-16z" fill="#c8452c"/>
+<path d="M190 390h36v76h-36zM266 390h36v76h-36zM342 390h36v76h-36zM418 390h36v76h-36zM494 390h36v76h-36zM570 390h36v76h-36z" fill="#fffdf4"/>
+<path d="M604 330V270" fill="none" stroke="#5a3a1e" stroke-width="8" stroke-linecap="round" />
+<path d="M568 270h72l-18-50h-36z" fill="#ffe39a"/>
+</svg>
+~~~
+
+~~~svg images/food.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260">
+<rect x="0" y="0" width="480" height="260" fill="#f7d7a8"/>
+<circle cx="170" cy="140" r="92" fill="#fffdf4"/>
+<circle cx="170" cy="140" r="66" fill="#e3ebe0"/>
+<path d="M112 146c30-44 86-44 112 0-26 40-82 40-112 0zM216 146l34-26v52z" fill="#14645a"/>
+<circle cx="136" cy="140" r="5" fill="#fff"/>
+<circle cx="340" cy="150" r="58" fill="#fffdf4"/>
+<path d="M312 126h16v14h-16zM336 126h16v14h-16zM360 126h16v14h-16zM312 146h16v14h-16zM336 146h16v14h-16zM360 146h16v14h-16zM312 166h16v14h-16zM336 166h16v14h-16zM360 166h16v14h-16z" fill="#c8452c"/>
+<path d="M40 60v150M28 60v36M52 60v36" fill="none" stroke="#5a3a1e" stroke-width="6" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/temple.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#f0b37a"/><stop offset="1" stop-color="#fbe3bd"/></linearGradient><rect x="0" y="0" width="480" height="260" fill="url(#s)"/>
+<circle cx="370" cy="70" r="28" fill="#fff"/>
+<rect x="60" y="70" width="300" height="30" fill="#b8762f"/>
+<path d="M72 100h38v130h-38zM130 100h38v130h-38zM188 100h38v130h-38zM246 100h38v130h-38zM304 100h38v130h-38z" fill="#cf8c3f"/>
+<path d="M66 96h50l-8 22h-34zM124 96h50l-8 22h-34zM182 96h50l-8 22h-34zM240 96h50l-8 22h-34zM298 96h50l-8 22h-34z" fill="#b8762f"/>
+<rect x="0" y="226" width="480" height="34" fill="#a8642a"/>
+<g transform="translate(404 232) scale(0.8)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#14645a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(434 232) scale(0.7)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#c8452c"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg images/night.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220">
+<rect x="0" y="0" width="960" height="220" fill="#0b3a44"/>
+<path d="M79.9 116.8h.1M474.4 118.4h.1M224.9 87h.1M542 79.7h.1M140.4 22.8h.1M659.3 104.9h.1M577 79.5h.1M939.5 23.4h.1M452.2 18h.1M565.3 98.5h.1M117.9 134.7h.1M302.6 116.2h.1M74.8 18.4h.1M50.1 95.5h.1M29.8 10.6h.1M530.4 149.9h.1M818.1 121.8h.1M78.9 42.4h.1M162.2 106.2h.1M364.6 21.8h.1M822.5 23.2h.1M655.7 118.3h.1M619 142.6h.1M370.3 126.8h.1M577.9 84.7h.1M381.8 14.5h.1M570.4 67.1h.1M677.9 111.3h.1M941 36.7h.1M790.4 8.5h.1M317.8 45.7h.1M154.6 145.2h.1M760.1 137.2h.1M376.6 8.1h.1M70 133.6h.1M534.8 85.9h.1M861.3 123.5h.1M801.2 130h.1M47.9 59.1h.1M384.3 5.5h.1M454 101.7h.1M589.3 126.5h.1M647.7 99.7h.1M23 123.1h.1M542.6 46.1h.1M156.3 25.2h.1M17.6 27.9h.1M677.3 11.4h.1M156.7 103h.1M125 26.2h.1M3.6 21.9h.1M810.2 112.1h.1M335.4 57.1h.1M659.6 57.2h.1M601 123.8h.1M639.2 61.4h.1M4.8 6.7h.1M35.4 53.1h.1M499.2 26.8h.1M716.3 103.3h.1M374.3 14.1h.1M267.2 63h.1M692.8 24.5h.1M615.6 127.9h.1M423.7 131.9h.1M119.8 104.9h.1M98.9 145.9h.1M502.5 111.4h.1M292.3 87.1h.1M676.7 144h.1M64.6 9.9h.1M511 45.2h.1M333.4 29.4h.1M597.1 26.3h.1M251.9 86.3h.1M407.5 35.8h.1M445.1 68.4h.1M102.3 97h.1M702.7 123.3h.1M48.2 129.1h.1M830.7 110.1h.1M633 59h.1M95 135.7h.1M599.8 146.2h.1M243.8 99.2h.1M414.5 141.7h.1M791 92.6h.1M58.4 96h.1M929.8 5.9h.1M148.5 94.9h.1" stroke="#fff" stroke-width="3.7" stroke-linecap="round" opacity=".8"/>
+<circle cx="800" cy="60" r="26" fill="#ffe9b0"/>
+<path d="M0 150l160-30 200 20 220-36 180 26 200-20v110H0z" fill="#0f5258"/>
+<g transform="translate(260 186) scale(0.62)"><path d="M-60 0h124l-22 30h-78z" fill="#fffdf4"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#e6a756"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#e6a756" opacity="0.8"/></g>
+<path d="M572 206c-6-30 14-34 18-62 20 16 38 36 30 62z" fill="#ffb347"/>
+<path d="M584 206c-2-16 10-20 12-34 10 10 18 22 14 34z" fill="#c8452c"/>
+<g transform="translate(540 206) scale(0.6)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#c8452c"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(660 206) scale(0.6)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#e6a756"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<circle cx="32" cy="32" r="32" fill="#14645a"/>
+<path d="M30 12v30H14c2-14 8-24 16-30zM34 8c10 8 16 20 18 34H34z" fill="#fffdf4"/>
+<path d="M10 46h44c-4 8-10 10-22 10s-18-2-22-10z" fill="#c8452c"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-landing.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-landing]] جواه الملفات اللي في الشجرة.
+
+**٢. ادخل الفولدر واعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd tw-landing
+ni js/page.js
+code .
+~~~
+
+~~~bash
+cd tw-landing
+touch js/page.js
+code .
+~~~
+
+**٣. ركّب Tailwind وسيبه شغال.**
+
+~~~bash
+npm init -y
+npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
+~~~
+
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: كل الكلام والصور موجودين تحت بعض من غير أي شكل.
+
+**٤. التوكنز و [[container-app]] الأول.** بتاعتنا ٦ ألوان: ورق [[#f7f8f1]]، وحبر [[#0b3a44]]، ونيل [[#14645a]]، وسما [[#bfe0dc]]، ورمل [[#f3cf95]]، وطوبي [[#a8331c]]. سمّيهم بالمعنى أو بالمكان، المهم متكتبش [[#hex]] في الـ HTML.
+
+**٥. قسم قسم، من الموبايل للكبير.** ابدأ على 390، وخلي كل حاجة تحت بعض، وبعدها زوّد [[md:]] و [[lg:]]. وبعد كل قسم افتح [[?lang=en]] وشوف إيه اللي متقلبش.
+
+**٦. شغّل المصفوفة.** محتاج ترمنالين غير بتاع الـ [[--watch]]. الأول سيرفر وبيفضل مفتوح، والتاني الاختبار:
+
+~~~bash
+npx serve . -l 8932
+~~~
+
+~~~bash
+npm i -D playwright-core@1.64.1
+node matrix.js
+~~~
+
+هتطلعلك صورة لكل مقاس في فولدر [[shots]]. صلّح اللي قال عليه BROKEN وشغّلها تاني.
+
+**٧. آخر build بـ [[--minify]]:** [[npx @tailwindcss/cli -i src/in.css -o css/out.css --minify]]، وشوف حجم [[css/out.css]].
+
+**٨. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`[[node matrix.js]] آخر سطر فيها [[all sizes OK]]. ومفيش في [[index.html]] ولا [[ml-]] ولا [[mr-]] ولا [[pl-]] ولا [[pr-]] ولا [[left-]] ولا [[right-]]. و [[css/out.css]] بـ [[--minify]] أقل من 30KB. وأي قيمة [[[...]]] مكتوبة مرة واحدة بس، واللي بتتكرر بقت توكن. ومفتاح جنيه/دولار بيشتغل بالمسطرة (Space).`,
+          ext: R`زوّد ثيم ليلي زي مشروع «حروف». أو قسّم الأقسام لـ components في React. أو اعمل build في CI يفشل لو [[out.css]] عدّى 30KB.`,
+          sol: R`~~~css src/in.css
+@import "tailwindcss";
+
+/* the identity: colours and font by meaning */
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #f7f8f1;
+  --color-ink: #0b3a44;
+  --color-nile: #14645a;
+  --color-sky: #bfe0dc;
+  --color-sand: #f3cf95;
+  --color-rust: #a8331c;
+  --z-index-header: 10;
+  --z-index-book: 20;
+}
+
+/* one class for the page width, used by every section */
+@utility container-app {
+  margin-inline: auto;
+  max-width: 72rem;
+  padding-inline: 1rem;
+}
+
+/* jumps to a section stop under the sticky header (its height is written by page.js) */
+@layer base {
+  :root { --header-h: 4rem; }
+  h1, h2 { scroll-margin-top: calc(var(--header-h) + 1rem); }
+}
+~~~
+
+~~~live 760 640 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عيادة ابتسامة للأسنان</title>
-<style>
-/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-space-y-reverse:0;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-outline-style:solid;--tw-content:"";--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0}}}@layer theme{:root,:host{--font-sans:system-ui, "Segoe UI", Tahoma, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-slate-200:oklch(92.9% .013 255.508);--color-slate-300:oklch(86.9% .022 252.894);--color-slate-600:oklch(44.6% .043 257.281);--color-slate-700:oklch(37.2% .044 257.287);--color-slate-900:oklch(20.8% .042 265.755);--color-white:#fff;--spacing:.25rem;--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--text-6xl:3.75rem;--text-6xl--line-height:1;--font-weight-semibold:600;--font-weight-bold:700;--font-weight-extrabold:800;--leading-tight:1.25;--radius-lg:.5rem;--radius-xl:.75rem;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-brand:#0e7490;--color-brand-ink:#155e75;--color-brand-soft:#cffafe;--color-accent:#b45309;--color-page:#f0f9ff;--radius-card:1rem;--z-index-header:10;--z-index-book:20}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}:root{--header-h:4rem}h1,h2{scroll-margin-top:calc(var(--header-h) + 1rem)}}@layer components;@layer utilities{.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.end-4{inset-inline-end:calc(var(--spacing) * 4)}.top-0{top:0}.bottom-4{bottom:calc(var(--spacing) * 4)}.z-book{z-index:var(--z-index-book)}.z-header{z-index:var(--z-index-header)}.col-span-12{grid-column:span 12/span 12}.row-span-4{grid-row:span 4/span 4}.container-app{max-width:64rem;margin-inline:auto;padding-inline:1rem}.mx-auto{margin-inline:auto}.mt-1{margin-top:var(--spacing)}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-6{margin-top:calc(var(--spacing) * 6)}.mb-6{margin-bottom:calc(var(--spacing) * 6)}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline{display:inline}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.h-7{height:calc(var(--spacing) * 7)}.w-12{width:calc(var(--spacing) * 12)}.w-full{width:100%}.max-w-\[18ch\]{max-width:18ch}.max-w-prose{max-width:65ch}.basis-full{flex-basis:100%}.cursor-pointer{cursor:pointer}.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-rows-subgrid{grid-template-rows:subgrid}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-1{column-gap:var(--spacing)}.gap-x-4{column-gap:calc(var(--spacing) * 4)}.gap-y-1{row-gap:var(--spacing)}.self-end{align-self:flex-end}.rounded-card{border-radius:var(--radius-card)}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-xl{border-radius:var(--radius-xl)}.border{border-style:var(--tw-border-style);border-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-brand-ink{border-color:var(--color-brand-ink)}.border-brand\/20{border-color:#0e749033}@supports (color:color-mix(in lab, red, red)){.border-brand\/20{border-color:color-mix(in oklab, var(--color-brand) 20%, transparent)}}.bg-accent{background-color:var(--color-accent)}.bg-brand-ink{background-color:var(--color-brand-ink)}.bg-brand-soft{background-color:var(--color-brand-soft)}.bg-page{background-color:var(--color-page)}.bg-slate-300{background-color:var(--color-slate-300)}.bg-slate-900{background-color:var(--color-slate-900)}.bg-white{background-color:var(--color-white)}.bg-white\/80{background-color:#fffc}@supports (color:color-mix(in lab, red, red)){.bg-white\/80{background-color:color-mix(in oklab, var(--color-white) 80%, transparent)}}.p-6{padding:calc(var(--spacing) * 6)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-6{padding-inline:calc(var(--spacing) * 6)}.py-1{padding-block:var(--spacing)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-10{padding-block:calc(var(--spacing) * 10)}.py-12{padding-block:calc(var(--spacing) * 12)}.pb-4{padding-bottom:calc(var(--spacing) * 4)}.pb-24{padding-bottom:calc(var(--spacing) * 24)}.text-center{text-align:center}.text-start{text-align:start}.font-sans{font-family:var(--font-sans)}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-extrabold{--tw-font-weight:var(--font-weight-extrabold);font-weight:var(--font-weight-extrabold)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-brand-ink{color:var(--color-brand-ink)}.text-brand-soft{color:var(--color-brand-soft)}.text-slate-200{color:var(--color-slate-200)}.text-slate-600{color:var(--color-slate-600)}.text-slate-700{color:var(--color-slate-700)}.text-slate-900{color:var(--color-slate-900)}.text-white{color:var(--color-white)}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a), 0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-2{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-brand-ink{--tw-ring-color:var(--color-brand-ink)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, )}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(:where(.group):has(:checked) .group-has-checked\:hidden){display:none}:is(:where(.group):has(:checked) .group-has-checked\:inline){display:inline}:is(:where(.peer):checked~.peer-checked\:bg-brand-ink){background-color:var(--color-brand-ink)}:is(:where(.peer):focus-visible~.peer-focus-visible\:outline-3){outline-style:var(--tw-outline-style);outline-width:3px}:is(:where(.peer):focus-visible~.peer-focus-visible\:outline-offset-2){outline-offset:2px}:is(:where(.peer):focus-visible~.peer-focus-visible\:outline-accent){outline-color:var(--color-accent)}.after\:absolute:after{content:var(--tw-content);position:absolute}.after\:start-1:after{content:var(--tw-content);inset-inline-start:calc(var(--spacing) * 1)}.after\:top-1:after{content:var(--tw-content);top:var(--spacing)}.after\:size-5:after{content:var(--tw-content);width:calc(var(--spacing) * 5);height:calc(var(--spacing) * 5)}.after\:rounded-full:after{content:var(--tw-content);border-radius:2147483647px}.after\:bg-white:after{content:var(--tw-content);background-color:var(--color-white)}.after\:transition-transform:after{content:var(--tw-content);transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(:where(.peer):checked~.peer-checked\:after\:translate-x-5):after{content:var(--tw-content);--tw-translate-x:calc(var(--spacing) * 5);translate:var(--tw-translate-x) var(--tw-translate-y)}@media (hover:hover){.hover\:bg-brand\/10:hover{background-color:#0e74901a}@supports (color:color-mix(in lab, red, red)){.hover\:bg-brand\/10:hover{background-color:color-mix(in oklab, var(--color-brand) 10%, transparent)}}}.focus\:not-sr-only:focus{clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;position:static;overflow:visible}.focus\:absolute:focus{position:absolute}.focus\:start-4:focus{inset-inline-start:calc(var(--spacing) * 4)}.focus\:top-4:focus{top:calc(var(--spacing) * 4)}.focus\:z-book:focus{z-index:var(--z-index-book)}.focus\:bg-slate-900:focus{background-color:var(--color-slate-900)}.focus\:px-4:focus{padding-inline:calc(var(--spacing) * 4)}.focus\:py-2:focus{padding-block:calc(var(--spacing) * 2)}.focus\:text-white:focus{color:var(--color-white)}.focus\:outline-none:focus{--tw-outline-style:none;outline-style:none}:where([aria-expanded=true]) .in-aria-expanded\:rotate-180{rotate:180deg}@media (min-width:40rem){.sm\:col-span-6{grid-column:span 6/span 6}}@media (min-width:48rem){.md\:order-1{order:1}.md\:col-span-5{grid-column:span 5/span 5}.md\:col-span-7{grid-column:span 7/span 7}.md\:col-span-12{grid-column:span 12/span 12}.md\:row-span-2{grid-row:span 2/span 2}.md\:ms-auto{margin-inline-start:auto}.md\:basis-auto{flex-basis:auto}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:py-20{padding-block:calc(var(--spacing) * 20)}.md\:text-6xl{font-size:var(--text-6xl);line-height:var(--tw-leading,var(--text-6xl--line-height))}}.rtl\:rotate-180:where(:dir(rtl),[dir=rtl],[dir=rtl] *){rotate:180deg}:is(:where(.peer):checked~.rtl\:peer-checked\:after\:-translate-x-5:where(:dir(rtl),[dir=rtl],[dir=rtl] *)):after{content:var(--tw-content);--tw-translate-x:calc(var(--spacing) * -5);translate:var(--tw-translate-x) var(--tw-translate-y)}}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}
-</style>
+<title>دهبية: رحلات بالشراع في النيل</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+<script src="js/lang.js"></script>
+<script src="js/page.js" defer></script>
 </head>
-<body class="bg-page font-sans text-slate-900">
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-book focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-white" data-en="Skip to content">اتخطى للمحتوى</a>
+<body class="bg-page font-sans text-ink">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-book focus:bg-ink focus:px-4 focus:py-2 focus:text-white" data-en="Skip to content">اتخطى للمحتوى</a>
 
-<header id="header" class="sticky top-0 z-header border-b border-brand/20 bg-white/80 backdrop-blur">
-  <div class="container-app flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-    <a href="#main" class="flex items-center gap-2 font-extrabold"><img class="logo size-9" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2Ij48Y2lyY2xlIGN4PSIxOCIgY3k9IjE4IiByPSIxOCIgZmlsbD0iIzBlNzQ5MCIvPjxwYXRoIGQ9Ik0xMSAxMGMzLTIgNSAwIDcgMHM0LTIgNyAwYzIgMiAxIDctMSAxMGwtMSA3YzAgMi0yIDItMiAwbC0xLTVjMC0yLTMtMi0zIDBsLTEgNWMwIDItMiAyLTIgMGwtMS03Yy0yLTMtMy04LTEtMTBaIiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg==" alt="" width="36" height="36"><span data-en="Ebtesama Dental">عيادة ابتسامة</span></a>
-    <a href="?lang=en" lang="en" data-en="عربي" data-en-href="?lang=ar" data-en-lang="ar" class="rounded-lg border border-brand-ink px-3 py-1 font-bold text-brand-ink md:order-1">EN</a>
+<header id="header" class="sticky top-0 z-header bg-page/85 backdrop-blur">
+  <div class="container-app flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2 xl:max-w-none xl:px-16">
+    <a href="#main" class="flex items-center gap-2 text-2xl font-black"><img class="logo size-10" src="images/logo.svg" alt="" width="64" height="64"><span data-en="Dahabeya">دهبية</span></a>
+    <a href="?lang=en" lang="en" data-en="عربي" data-en-href="?lang=ar" data-en-lang="ar" class="border-2 border-ink px-3 py-0.5 font-bold hover:bg-ink hover:text-white md:order-1">English</a>
     <nav class="nav basis-full md:ms-auto md:basis-auto" aria-label="أقسام الصفحة" data-en-label="Page sections">
-      <ul class="flex flex-wrap gap-x-1">
-        <li><a href="#services" class="inline-block rounded-lg px-2 py-1.5 font-semibold text-brand-ink hover:bg-brand/10" data-en="Services">الخدمات</a></li>
-        <li><a href="#prices" class="inline-block rounded-lg px-2 py-1.5 font-semibold text-brand-ink hover:bg-brand/10" data-en="Prices">الأسعار</a></li>
-        <li><a href="#faq" class="inline-block rounded-lg px-2 py-1.5 font-semibold text-brand-ink hover:bg-brand/10" data-en="FAQ">أسئلة</a></li>
+      <ul class="flex flex-wrap gap-x-5">
+        <li><a href="#trip" class="inline-block py-1.5 font-semibold hover:text-rust" data-en="On board">على المركب</a></li>
+        <li><a href="#prices" class="inline-block py-1.5 font-semibold hover:text-rust" data-en="Prices">الأسعار</a></li>
+        <li><a href="#faq" class="inline-block py-1.5 font-semibold hover:text-rust" data-en="FAQ">أسئلة</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <main id="main" tabindex="-1" class="focus:outline-none">
-  <section class="container-app py-12 text-center md:py-20">
-    <h1 class="mx-auto max-w-[18ch] text-4xl font-extrabold leading-tight md:text-6xl" data-en="A smile you are not shy of">ابتسامة مش هتتكسف منها</h1>
-    <p class="mx-auto mt-4 max-w-prose text-lg text-slate-600" data-en="Cleaning, whitening, fillings and braces. Same-week appointments.">تنضيف وتبييض وحشو وتقويم، ومواعيد في نفس الأسبوع.</p>
-    <a href="#prices" class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-ink px-6 py-3 font-bold text-white">
-      <span data-en="See prices">شوف الأسعار</span><span aria-hidden="true" class="rtl:rotate-180">→</span>
-    </a>
+  <section class="grid bg-sky">
+    <!-- the drawing leaves the text side empty: right in Arabic, left in English -->
+    <img src="images/hero.svg" alt="مركب شراع أبيض بشراعين مخططين، ماشي قدام جبل ونخل" data-en-alt="A white sailing houseboat with two striped sails, passing cliffs and palms" width="1600" height="760" class="col-start-1 row-start-2 h-80 w-full object-cover object-[20%_100%] sm:h-110 lg:row-start-1 lg:h-160 lg:object-bottom 2xl:h-[max(47.5rem,40vw)] ltr:-scale-x-100">
+    <div class="container-app col-start-1 row-start-1 w-full py-10 lg:z-1 lg:pt-16 xl:max-w-none xl:px-16">
+      <h1 class="max-w-[9ch] text-5xl/tight font-black md:text-7xl/tight" data-en="The slow Nile">النيل مش مستعجل</h1>
+      <p class="mt-4 max-w-xs text-xl/relaxed font-semibold" data-en="Eight cabins, two sails, and no engine noise. From Luxor to Aswan.">٨ كباين، وشراعين، ومن غير صوت موتور. من الأقصر لأسوان.</p>
+      <a href="#prices" class="mt-6 inline-flex items-center gap-3 bg-rust px-7 py-3 text-lg font-black text-white hover:bg-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink">
+        <span data-en="Pick your nights">اختار لياليك</span><span aria-hidden="true" class="rtl:rotate-180">→</span>
+      </a>
+    </div>
   </section>
 
   <!-- bento: 12 columns, cards of different widths -->
-  <section class="container-app py-10" aria-labelledby="services">
-    <h2 id="services" class="mb-6 text-3xl font-bold" data-en="Services">الخدمات</h2>
-    <ul class="grid grid-cols-12 gap-4">
-      <li class="col-span-12 rounded-card bg-brand-ink p-6 text-white md:col-span-7 md:row-span-2">
-        <h3 class="text-2xl font-bold" data-en="Braces">تقويم</h3>
-        <p class="mt-2 text-brand-soft" data-en="Clear aligners or metal braces, with a follow-up every month and a plan you can see from the first visit.">شفاف أو معدن، ومتابعة كل شهر، وخطة تشوفها من أول زيارة.</p>
+  <section class="container-app py-14" aria-labelledby="trip">
+    <h2 id="trip" class="text-4xl font-black md:text-5xl" data-en="A day on board">يوم على المركب</h2>
+    <ul class="mt-6 grid grid-cols-12 gap-4">
+      <li class="col-span-12 flex flex-col bg-nile text-white md:col-span-7 md:row-span-2">
+        <img src="images/cabin.svg" alt="" width="800" height="520" loading="lazy" class="w-full flex-1 object-cover">
+        <div class="p-5"><h3 class="text-2xl font-black" data-en="Your window is on the water">شباكك على المية على طول</h3><p class="mt-1" data-en="Cabins of 14 m², a real bed, and a bathroom with hot water. The window opens.">الكابينة ١٤ متر، وسرير بجد، وحمّام بمية سخنة. والشباك بيتفتح.</p></div>
       </li>
-      <li class="col-span-12 rounded-card bg-white p-6 shadow-sm sm:col-span-6 md:col-span-5">
-        <h3 class="text-xl font-bold" data-en="Cleaning">تنضيف</h3>
-        <p class="mt-1 text-slate-600" data-en="Scaling and polishing in one 40-minute visit.">إزالة الجير وتلميع في زيارة ٤٠ دقيقة.</p>
+      <li class="col-span-12 bg-white sm:col-span-6 md:col-span-5">
+        <img src="images/food.svg" alt="" width="480" height="260" loading="lazy" class="w-full">
+        <div class="p-5"><h3 class="text-2xl font-black" data-en="Fish from the morning market">سمك من سوق الصبح</h3><p class="mt-1" data-en="Lunch is whatever the cook found at the quay.">الغدا على حسب اللي الطبّاخ لقاه على المرسى.</p></div>
       </li>
-      <li class="col-span-12 rounded-card bg-white p-6 shadow-sm sm:col-span-6 md:col-span-5">
-        <h3 class="text-xl font-bold" data-en="Whitening">تبييض</h3>
-        <p class="mt-1 text-slate-600" data-en="Two to four shades lighter.">من درجتين لأربعة أفتح.</p>
+      <li class="col-span-12 bg-white sm:col-span-6 md:col-span-5">
+        <img src="images/temple.svg" alt="" width="480" height="260" loading="lazy" class="w-full">
+        <div class="p-5"><h3 class="text-2xl font-black" data-en="Temples before the crowds">المعبد قبل الزحمة</h3><p class="mt-1" data-en="We tie up at six, and the big ships arrive at nine.">بنرسى الساعة ٦، والمراكب الكبيرة بتوصل ٩.</p></div>
       </li>
-      <li class="col-span-12 rounded-card bg-brand-soft p-6 md:col-span-12">
-        <h3 class="text-xl font-bold" data-en="Fillings">حشو</h3>
-        <p class="mt-1 text-slate-700" data-en="Tooth-coloured fillings that don't show.">حشو بلون السنة مبيبانش.</p>
-      </li>
-    </ul>
-  </section>
-
-  <!-- prices: the checkbox switches monthly / yearly with has-checked:, no JavaScript -->
-  <section class="group container-app py-10" aria-labelledby="prices">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h2 id="prices" class="text-3xl font-bold" data-en="Care plans">باقات المتابعة</h2>
-      <label class="flex cursor-pointer items-center gap-3 font-semibold">
-        <span data-en="Monthly">شهري</span>
-        <input type="checkbox" class="peer sr-only" id="yearly">
-        <span aria-hidden="true" class="relative h-7 w-12 rounded-full bg-slate-300 transition-colors peer-checked:bg-brand-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent
-                     after:absolute after:start-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"></span>
-        <span data-en="Yearly (save 20%)">سنوي (وفّر ٢٠٪)</span>
-      </label>
-    </div>
-    <ul class="grid gap-4 md:grid-cols-3">
-      <li class="row-span-4 grid grid-rows-subgrid gap-2 rounded-card bg-white p-6 shadow-sm">
-        <h3 class="text-xl font-bold" data-en="Basic">أساسي</h3>
-        <p class="text-3xl font-extrabold text-brand-ink"><span class="group-has-checked:hidden" data-en="EGP 150 / month">١٥٠ ج / شهر</span><span class="hidden group-has-checked:inline" data-en="EGP 1,440 / year">١٬٤٤٠ ج / سنة</span></p>
-        <p class="text-slate-600" data-en="Two cleanings a year.">تنضيفين في السنة.</p>
-        <a href="#book" class="self-end rounded-lg bg-brand-ink px-4 py-2 text-center font-bold text-white" data-en="Choose Basic" aria-label="اختار أساسي" data-en-label="Choose Basic">اختار</a>
-      </li>
-      <li class="row-span-4 grid grid-rows-subgrid gap-2 rounded-card bg-white p-6 shadow-sm ring-2 ring-brand-ink">
-        <h3 class="text-xl font-bold" data-en="Family">عيلة</h3>
-        <p class="text-3xl font-extrabold text-brand-ink"><span class="group-has-checked:hidden" data-en="EGP 400 / month">٤٠٠ ج / شهر</span><span class="hidden group-has-checked:inline" data-en="EGP 3,840 / year">٣٬٨٤٠ ج / سنة</span></p>
-        <p class="text-slate-600" data-en="Four people, cleanings and check-ups, 15% off any treatment.">٤ أفراد، تنضيف وكشف، وخصم ١٥٪ على أي علاج.</p>
-        <a href="#book" class="self-end rounded-lg bg-brand-ink px-4 py-2 text-center font-bold text-white" data-en="Choose Family" aria-label="اختار عيلة" data-en-label="Choose Family">اختار</a>
-      </li>
-      <li class="row-span-4 grid grid-rows-subgrid gap-2 rounded-card bg-white p-6 shadow-sm">
-        <h3 class="text-xl font-bold" data-en="Braces">تقويم</h3>
-        <p class="text-3xl font-extrabold text-brand-ink"><span class="group-has-checked:hidden" data-en="EGP 900 / month">٩٠٠ ج / شهر</span><span class="hidden group-has-checked:inline" data-en="EGP 8,640 / year">٨٬٦٤٠ ج / سنة</span></p>
-        <p class="text-slate-600" data-en="Monthly follow-up.">متابعة كل شهر.</p>
-        <a href="#book" class="self-end rounded-lg bg-brand-ink px-4 py-2 text-center font-bold text-white" data-en="Choose Braces" aria-label="اختار تقويم" data-en-label="Choose Braces">اختار</a>
+      <li class="col-span-12 bg-ink text-white">
+        <img src="images/night.svg" alt="" width="960" height="220" loading="lazy" class="h-44 w-full object-cover md:h-56">
+        <div class="p-5"><h3 class="text-2xl font-black" data-en="Dinner on the sand">العشا على الرملة</h3><p class="mt-1" data-en="A fire, a drum, and more stars than you remember.">نار، وطبلة، ونجوم أكتر ما انت فاكر.</p></div>
       </li>
     </ul>
   </section>
 
-  <!-- FAQ: buttons with aria-expanded; the icon turns with aria-expanded: -->
-  <section class="container-app py-10" aria-labelledby="faq">
-    <h2 id="faq" class="mb-6 text-3xl font-bold" data-en="FAQ">أسئلة</h2>
-    <div class="space-y-2">
-      <div class="rounded-xl bg-white">
-        <h3><button type="button" aria-expanded="false" aria-controls="a1" class="flex w-full items-center justify-between gap-4 px-4 py-3 text-start font-bold">
-          <span data-en="Does whitening hurt?">التبييض بيوجع؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
-        <p id="a1" hidden class="px-4 pb-4 text-slate-600" data-en="Some people feel sensitivity for a day or two.">ممكن حساسية يوم أو اتنين.</p>
+  <!-- prices: the checkbox switches pounds / dollars with has-checked:, no JavaScript -->
+  <section class="group bg-sand" aria-labelledby="prices">
+    <div class="container-app py-14">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="prices" class="text-4xl font-black md:text-5xl" data-en="Pick your nights">اختار لياليك</h2>
+        <label class="flex cursor-pointer items-center gap-3 text-lg font-bold">
+          <span data-en="Pounds">جنيه</span>
+          <input type="checkbox" class="peer sr-only" id="usd">
+          <span aria-hidden="true" class="relative h-8 w-14 rounded-full bg-ink transition-colors peer-checked:bg-rust peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink
+                       after:absolute after:start-1 after:top-1 after:size-6 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-6 rtl:peer-checked:after:-translate-x-6"></span>
+          <span data-en="Dollars">دولار</span>
+        </label>
       </div>
-      <div class="rounded-xl bg-white">
-        <h3><button type="button" aria-expanded="false" aria-controls="a2" class="flex w-full items-center justify-between gap-4 px-4 py-3 text-start font-bold">
-          <span data-en="Do you work on Fridays?">بتشتغلوا الجمعة؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
-        <p id="a2" hidden class="px-4 pb-4 text-slate-600" data-en="Yes, from 2 pm to 10 pm.">أيوه، من ٢ الضهر لـ ١٠ بالليل.</p>
+      <ul class="mt-6 grid gap-4 md:grid-cols-3">
+        <li class="row-span-4 grid grid-rows-subgrid gap-2 border-t-8 p-6 border-nile bg-white/60">
+          <h3 class="text-2xl font-black" data-en="3 nights">٣ ليالي</h3>
+          <p class="text-4xl font-black text-rust"><span class="group-has-checked:hidden" data-en="EGP 18,500">١٨٬٥٠٠ ج</span><span class="hidden group-has-checked:inline" data-en="$385">٣٨٥ دولار</span></p>
+          <p data-en="Luxor to Esna. Two temples and one long swim.">من الأقصر لإسنا. معبدين وعومة طويلة.</p>
+          <a href="#book" class="mt-3 self-end bg-ink px-4 py-2.5 text-center font-bold text-white hover:bg-rust focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink" data-en="Choose" aria-label="اختار ٣ ليالي" data-en-label="Choose 3 nights">اختار</a>
+        </li>
+        <li class="row-span-4 grid grid-rows-subgrid gap-2 border-t-8 p-6 border-rust bg-white">
+          <h3 class="text-2xl font-black" data-en="5 nights">٥ ليالي</h3>
+          <p class="text-4xl font-black text-rust"><span class="group-has-checked:hidden" data-en="EGP 29,000">٢٩٬٠٠٠ ج</span><span class="hidden group-has-checked:inline" data-en="$600">٦٠٠ دولار</span></p>
+          <p data-en="Luxor to Aswan. Four temples, a camel market, and a night on an island with no lights at all.">من الأقصر لأسوان. ٤ معابد، وسوق جمال، وليلة على جزيرة مفيهاش ولا لمبة.</p>
+          <a href="#book" class="mt-3 self-end bg-ink px-4 py-2.5 text-center font-bold text-white hover:bg-rust focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink" data-en="Choose" aria-label="اختار ٥ ليالي" data-en-label="Choose 5 nights">اختار</a>
+        </li>
+        <li class="row-span-4 grid grid-rows-subgrid gap-2 border-t-8 p-6 border-nile bg-white/60">
+          <h3 class="text-2xl font-black" data-en="7 nights">٧ ليالي</h3>
+          <p class="text-4xl font-black text-rust"><span class="group-has-checked:hidden" data-en="EGP 38,500">٣٨٬٥٠٠ ج</span><span class="hidden group-has-checked:inline" data-en="$800">٨٠٠ دولار</span></p>
+          <p data-en="There and back, with two days of doing nothing.">رايح جاي، ومعاهم يومين مبنعملش فيهم حاجة.</p>
+          <a href="#book" class="mt-3 self-end bg-ink px-4 py-2.5 text-center font-bold text-white hover:bg-rust focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink" data-en="Choose" aria-label="اختار ٧ ليالي" data-en-label="Choose 7 nights">اختار</a>
+        </li>
+      </ul>
+      <p class="mt-4" data-en="Per person, all meals and temple tickets included.">السعر للفرد، شامل كل الأكل وتذاكر المعابد.</p>
+    </div>
+  </section>
+
+  <!-- FAQ: buttons with aria-expanded; the icon turns with in-aria-expanded: -->
+  <section class="container-app py-14" aria-labelledby="faq">
+    <h2 id="faq" class="text-4xl font-black md:text-5xl" data-en="People ask">الناس بتسأل</h2>
+    <div class="mt-6 border-b-2 border-ink">
+      <div class="border-t-2 border-ink">
+        <h3><button type="button" aria-expanded="false" aria-controls="a1" class="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-start text-xl font-bold hover:text-rust focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          <span data-en="Does the boat have an engine?">المركب فيه موتور؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
+        <p id="a1" hidden class="max-w-prose pb-5 text-lg" data-en="No. We sail with the wind, and a small tug helps when it stops.">لأ. بنمشي بالريح، ولو وقفت فيه لنش صغير بيشدّنا.</p>
+      </div>
+      <div class="border-t-2 border-ink">
+        <h3><button type="button" aria-expanded="false" aria-controls="a2" class="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-start text-xl font-bold hover:text-rust focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          <span data-en="Can children come?">ينفع أطفال؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
+        <p id="a2" hidden class="max-w-prose pb-5 text-lg" data-en="From six years old, and there is a life jacket for every size.">من سن ٦ سنين، وفيه سترة نجاة لكل مقاس.</p>
+      </div>
+      <div class="border-t-2 border-ink">
+        <h3><button type="button" aria-expanded="false" aria-controls="a3" class="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-start text-xl font-bold hover:text-rust focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          <span data-en="What if I get seasick?">لو بدوخ في البحر؟</span><span aria-hidden="true" class="transition-transform in-aria-expanded:rotate-180">▾</span></button></h3>
+        <p id="a3" hidden class="max-w-prose pb-5 text-lg" data-en="The Nile has no waves to speak of. Nobody has asked for a pill yet.">النيل مفيهوش موج يتحكي عنه. لسه محدش طلب مننا حبّاية.</p>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="bg-slate-900 py-10 pb-24 text-center text-slate-200"><p data-en="12 Garden St. · 0100 000 0000">١٢ شارع الجنينة، ٠١٠٠٠٠٠٠٠٠٠</p></footer>
+<footer class="bg-nile pb-24 pt-10 text-white"><div class="container-app"><p class="text-2xl font-black" data-en="See you at the quay">نشوفك على المرسى</p><p class="mt-1" data-en="Dahabeya is an invented boat. The Nile is real.">دهبية مركب متخيل، والنيل حقيقي.</p></div></footer>
 
-<a id="book" href="#prices" class="fixed bottom-4 end-4 z-book rounded-full bg-accent px-6 py-3 font-extrabold text-white shadow-xl" data-en="Book now">احجز دلوقتي</a>
-<script>
-// ?lang=en switches the page to English before it is drawn (this file runs in <head>, so there is no Arabic flash)
-// every element with data-en has its English text in that attribute; data-en-alt, data-en-label and data-en-href likewise
-if (new URLSearchParams(location.search).get("lang") === "en") {
-  document.documentElement.lang = "en";
-  document.documentElement.dir = "ltr";
-  document.title = "Ebtesama Dental Clinic";
-  document.addEventListener("DOMContentLoaded", () => {
-    for (const el of document.querySelectorAll("[data-en]")) el.textContent = el.dataset.en;
-    for (const el of document.querySelectorAll("[data-en-alt]")) el.alt = el.dataset.enAlt;
-    for (const el of document.querySelectorAll("[data-en-label]")) el.setAttribute("aria-label", el.dataset.enLabel);
-    for (const el of document.querySelectorAll("[data-en-href]")) el.setAttribute("href", el.dataset.enHref);
-    for (const el of document.querySelectorAll("[data-en-lang]")) el.lang = el.dataset.enLang;
-  });
-}
-</script>
-<script>
+<a id="book" href="#prices" class="fixed bottom-4 end-4 z-book bg-rust px-6 py-3 text-lg font-black text-white shadow-xl hover:bg-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink" data-en="Book now">احجز دلوقتي</a>
+</body>
+</html>
+~~~
+
+~~~js js/page.js
 // 1. the sticky header's real height, for scroll-margin-top (measured now and whenever it changes)
 const header = document.getElementById("header");
 const setHeaderH = () => document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
@@ -3577,622 +2282,421 @@ for (const btn of document.querySelectorAll("button[aria-controls]")) {
     document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
   });
 }
-</script>
-</body>
-</html>
 ~~~
 
-**هتشوف إيه:** نفس صفحة العيادة: هيدر زجاجي، وعنوان كبير، وخدمات bento (التقويم كارت كبير غامق)، وباقات بـ ٣ أسعار وفوقها مفتاح «شهري / سنوي»، وأسئلة بتتفتح، وزرار «احجز» عايم. وبـ [[?lang=en]] كلها إنجليزي من الشمال لليمين.
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (18,967 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
 
-**[[@utility container-app]]:** كلاس بتاعك بيدخل Tailwind زي أي utility (بيتطلّع بس لو اتستخدم، وبيشتغل مع [[md:]] وغيره). عرض الصفحة في مكان واحد.
+~~~css css/out.css
+/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-border-style:solid;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-outline-style:solid;--tw-content:"";--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1}}}@layer theme{:root,:host{--font-sans:"Segoe UI", Tahoma, system-ui, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--text-5xl:3rem;--text-5xl--line-height:1;--text-7xl:4.5rem;--font-weight-semibold:600;--font-weight-bold:700;--font-weight-black:900;--leading-tight:1.25;--leading-relaxed:1.625;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-page:#f7f8f1;--color-ink:#0b3a44;--color-nile:#14645a;--color-sky:#bfe0dc;--color-sand:#f3cf95;--color-rust:#a8331c;--z-index-header:10;--z-index-book:20}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}:root{--header-h:4rem}h1,h2{scroll-margin-top:calc(var(--header-h) + 1rem)}}@layer components;@layer utilities{.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.end-4{inset-inline-end:calc(var(--spacing) * 4)}.top-0{top:0}.bottom-4{bottom:calc(var(--spacing) * 4)}.z-book{z-index:var(--z-index-book)}.z-header{z-index:var(--z-index-header)}.col-span-12{grid-column:span 12/span 12}.col-start-1{grid-column-start:1}.row-span-4{grid-row:span 4/span 4}.row-start-1{grid-row-start:1}.row-start-2{grid-row-start:2}.container-app{max-width:72rem;margin-inline:auto;padding-inline:1rem}.mt-1{margin-top:var(--spacing)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-6{margin-top:calc(var(--spacing) * 6)}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.size-10{width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10)}.h-8{height:calc(var(--spacing) * 8)}.h-44{height:calc(var(--spacing) * 44)}.h-80{height:calc(var(--spacing) * 80)}.w-14{width:calc(var(--spacing) * 14)}.w-full{width:100%}.max-w-\[9ch\]{max-width:9ch}.max-w-prose{max-width:65ch}.max-w-xs{max-width:var(--container-xs)}.flex-1{flex:1}.basis-full{flex-basis:100%}.transform{transform:var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, )}.cursor-pointer{cursor:pointer}.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-rows-subgrid{grid-template-rows:subgrid}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}.gap-x-5{column-gap:calc(var(--spacing) * 5)}.gap-x-6{column-gap:calc(var(--spacing) * 6)}.gap-y-1{row-gap:var(--spacing)}.self-end{align-self:flex-end}.rounded-full{border-radius:2147483647px}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t-2{border-top-style:var(--tw-border-style);border-top-width:2px}.border-t-8{border-top-style:var(--tw-border-style);border-top-width:8px}.border-b-2{border-bottom-style:var(--tw-border-style);border-bottom-width:2px}.border-ink{border-color:var(--color-ink)}.border-nile{border-color:var(--color-nile)}.border-rust{border-color:var(--color-rust)}.bg-ink{background-color:var(--color-ink)}.bg-nile{background-color:var(--color-nile)}.bg-page{background-color:var(--color-page)}.bg-page\/85{background-color:#f7f8f1d9}@supports (color:color-mix(in lab, red, red)){.bg-page\/85{background-color:color-mix(in oklab, var(--color-page) 85%, transparent)}}.bg-rust{background-color:var(--color-rust)}.bg-sand{background-color:var(--color-sand)}.bg-sky{background-color:var(--color-sky)}.bg-white{background-color:var(--color-white)}.bg-white\/60{background-color:#fff9}@supports (color:color-mix(in lab, red, red)){.bg-white\/60{background-color:color-mix(in oklab, var(--color-white) 60%, transparent)}}.object-cover{object-fit:cover}.object-\[20\%_100\%\]{object-position:20% 100%}.p-5{padding:calc(var(--spacing) * 5)}.p-6{padding:calc(var(--spacing) * 6)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-6{padding-inline:calc(var(--spacing) * 6)}.px-7{padding-inline:calc(var(--spacing) * 7)}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-10{padding-block:calc(var(--spacing) * 10)}.py-14{padding-block:calc(var(--spacing) * 14)}.pt-10{padding-top:calc(var(--spacing) * 10)}.pb-5{padding-bottom:calc(var(--spacing) * 5)}.pb-24{padding-bottom:calc(var(--spacing) * 24)}.text-center{text-align:center}.text-start{text-align:start}.font-sans{font-family:var(--font-sans)}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.text-5xl\/tight{font-size:var(--text-5xl);line-height:var(--leading-tight)}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xl\/relaxed{font-size:var(--text-xl);line-height:var(--leading-relaxed)}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-ink{color:var(--color-ink)}.text-rust{color:var(--color-rust)}.text-white{color:var(--color-white)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a), 0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );backdrop-filter:var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, )}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(:where(.group):has(:checked) .group-has-checked\:hidden){display:none}:is(:where(.group):has(:checked) .group-has-checked\:inline){display:inline}:is(:where(.peer):checked~.peer-checked\:bg-rust){background-color:var(--color-rust)}:is(:where(.peer):focus-visible~.peer-focus-visible\:outline-3){outline-style:var(--tw-outline-style);outline-width:3px}:is(:where(.peer):focus-visible~.peer-focus-visible\:outline-offset-2){outline-offset:2px}:is(:where(.peer):focus-visible~.peer-focus-visible\:outline-ink){outline-color:var(--color-ink)}.after\:absolute:after{content:var(--tw-content);position:absolute}.after\:start-1:after{content:var(--tw-content);inset-inline-start:calc(var(--spacing) * 1)}.after\:top-1:after{content:var(--tw-content);top:var(--spacing)}.after\:size-6:after{content:var(--tw-content);width:calc(var(--spacing) * 6);height:calc(var(--spacing) * 6)}.after\:rounded-full:after{content:var(--tw-content);border-radius:2147483647px}.after\:bg-white:after{content:var(--tw-content);background-color:var(--color-white)}.after\:transition-transform:after{content:var(--tw-content);transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(:where(.peer):checked~.peer-checked\:after\:translate-x-6):after{content:var(--tw-content);--tw-translate-x:calc(var(--spacing) * 6);translate:var(--tw-translate-x) var(--tw-translate-y)}@media (hover:hover){.hover\:bg-ink:hover{background-color:var(--color-ink)}.hover\:bg-rust:hover{background-color:var(--color-rust)}.hover\:text-rust:hover{color:var(--color-rust)}.hover\:text-white:hover{color:var(--color-white)}}.focus\:not-sr-only:focus{clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;position:static;overflow:visible}.focus\:absolute:focus{position:absolute}.focus\:start-4:focus{inset-inline-start:calc(var(--spacing) * 4)}.focus\:top-4:focus{top:calc(var(--spacing) * 4)}.focus\:z-book:focus{z-index:var(--z-index-book)}.focus\:bg-ink:focus{background-color:var(--color-ink)}.focus\:px-4:focus{padding-inline:calc(var(--spacing) * 4)}.focus\:py-2:focus{padding-block:calc(var(--spacing) * 2)}.focus\:text-white:focus{color:var(--color-white)}.focus\:outline-none:focus{--tw-outline-style:none;outline-style:none}.focus-visible\:outline-3:focus-visible{outline-style:var(--tw-outline-style);outline-width:3px}.focus-visible\:outline-offset-2:focus-visible{outline-offset:2px}.focus-visible\:outline-ink:focus-visible{outline-color:var(--color-ink)}:where([aria-expanded=true]) .in-aria-expanded\:rotate-180{rotate:180deg}@media (min-width:40rem){.sm\:col-span-6{grid-column:span 6/span 6}.sm\:h-110{height:calc(var(--spacing) * 110)}}@media (min-width:48rem){.md\:order-1{order:1}.md\:col-span-5{grid-column:span 5/span 5}.md\:col-span-7{grid-column:span 7/span 7}.md\:row-span-2{grid-row:span 2/span 2}.md\:ms-auto{margin-inline-start:auto}.md\:h-56{height:calc(var(--spacing) * 56)}.md\:basis-auto{flex-basis:auto}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:text-5xl{font-size:var(--text-5xl);line-height:var(--tw-leading,var(--text-5xl--line-height))}.md\:text-7xl\/tight{font-size:var(--text-7xl);line-height:var(--leading-tight)}}@media (min-width:64rem){.lg\:z-1{z-index:1}.lg\:row-start-1{grid-row-start:1}.lg\:h-160{height:calc(var(--spacing) * 160)}.lg\:object-bottom{object-position:bottom}.lg\:pt-16{padding-top:calc(var(--spacing) * 16)}}@media (min-width:80rem){.xl\:max-w-none{max-width:none}.xl\:px-16{padding-inline:calc(var(--spacing) * 16)}}@media (min-width:96rem){.\32 xl\:h-\[max\(47\.5rem\,40vw\)\]{height:max(47.5rem,40vw)}}.ltr\:-scale-x-100:where(:dir(ltr),[dir=ltr],[dir=ltr] *){--tw-scale-x:calc(100% * -1);scale:var(--tw-scale-x) var(--tw-scale-y)}.rtl\:rotate-180:where(:dir(rtl),[dir=rtl],[dir=rtl] *){rotate:180deg}:is(:where(.peer):checked~.rtl\:peer-checked\:after\:-translate-x-6:where(:dir(rtl),[dir=rtl],[dir=rtl] *)):after{content:var(--tw-content);--tw-translate-x:calc(var(--spacing) * -6);translate:var(--tw-translate-x) var(--tw-translate-y)}}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}
+~~~
 
-**Bento:** [[grid grid-cols-12]]، والكروت [[col-span-12 md:col-span-7 md:row-span-2]] وأخواتها: على الموبايل كله 12 (تحت بعض)، ومن md التقسيمة.
+**هتشوف إيه:** مركب أبيض بشراعين مخططين قدام جبل ونخل، والكلام في السما اللي جنبه. تحته ٤ كروت بمقاسات مختلفة، وتلات رحلات على خلفية رمل بمفتاح جنيه/دولار، وأسئلة بتتفتح، وزرار «احجز دلوقتي» عايم. دوس English فوق: الكلام والاتجاه بيتقلبوا، والمركب كمان.
 
-**الأسعار بـ subgrid:** كل باقة [[row-span-4 grid grid-rows-subgrid]]، فالاسم والسعر والوصف والزرار على نفس الخطوط في الـ ٣ باقات (زي مشروع الاستوديو في وحدة Grid).
+**[[@utility container-app]]:** كلاس بتاعك زي أي كلاس من Tailwind: بينزل في [[out.css]] بس لو استعملته، وبيشتغل معاه [[md:]] و [[xl:]]. وعرض الصفحة بقى في مكان واحد.
 
-**«شهري / سنوي» من غير JavaScript:** checkbox [[peer sr-only]] (مستخبي بس الكيبورد بيوصله)، والمفتاح المرسوم جنبه بـ [[peer-checked:bg-brand-ink]] و [[peer-checked:after:translate-x-5]]. والقسم كله [[group]]، والأسعار: [[group-has-checked:hidden]] على الشهري و [[hidden group-has-checked:inline]] على السنوي. [[has-checked]] = «جوايا checkbox متعلّم».
+**الهيرو:** الرسمة والكلام في نفس الـ grid. على الصغير كل واحد في صف. ومن [[lg:]] الرسمة [[row-start-1]] زي الكلام، فبيبقوا فوق بعض من غير [[absolute]]. ومش من [[md:]]: على 768 الكلام كان بينزل على المية والتباين وصل 2.55.
 
-**الأسئلة:** زرار بـ [[aria-expanded]] والإجابة [[hidden]]، والـ JS بيغيّر الاتنين بس. السهم [[in-aria-expanded:rotate-180]]: [[in-*]] = «لو أي جد ليا عليه الحالة دي».
+**الكروت:** الموبايل كله [[col-span-12]]. ومن [[md:]] الكابينة ٧ أعمدة وبارتفاع صفين، والسمك والمعبد ٥ أعمدة، والعشا بالعرض كله:
 
-**لغتين من غير ولا [[ml-]] ولا [[left-]]:** [[ms-auto]] (margin-inline-start)، و [[start-4]]، و [[end-4]]، و [[text-start]]: بتتقلب لوحدها مع [[dir]]. و [[rtl:]] بس للحاجات اللي مش منطقية: السهم ([[rtl:rotate-180]]) والـ translate في المفتاح ([[rtl:peer-checked:after:-translate-x-5]]). اتعدّى بـ grep: [[ml-]] و [[mr-]] و [[pl-]] و [[pr-]] و [[left-]] و [[right-]] = 0.
+| 1280 | العرض | الارتفاع |
+|---|---|---|
+| الكابينة | 647 | 711 |
+| السمك | 457 | 348 |
+| المعبد | 457 | 348 |
+| العشا | 1120 | 324 |
 
-**قيم [[[...]]]:** واحدة بس: [[max-w-[18ch]]] للعنوان. أي قيمة بتتكرر تبقى توكن.
+**الأسعار بـ subgrid:** كل كارت [[row-span-4 grid grid-rows-subgrid]]، يعني بياخد صفوف القايمة نفسها. فالاسم والسعر والوصف والزرار على نفس الخط في التلاتة، حتى ووصف «٥ ليالي» أطول من التانيين. اتقاس على 1280: التلات زراير كلهم على 2247.
 
-**غلطة في الاختبار مش في الصفحة:** أول تشغيل لـ [[matrix.js]] قال BROKEN في الـ 30 مقاس: «out» و «small» على [[sr-only]]. الـ [[sr-only]] بتاع Tailwind عرضه 1px و [[margin: -1px]] عن قصد (مستخبي من العين ومقروء لقارئ الشاشة). اللينك ده بيبان لما الكيبورد يوصله، والـ checkbox بيتداس من الـ label بتاعه. فالسكربت بقى بيتخطى أي عنصر عليه [[clip-path: inset(50%)]]. ولما الأداة تقول «غلط»، اتأكد هي بتقيس صح قبل ما تصلّح الصفحة.
+**جنيه/دولار من غير JavaScript:** checkbox عليه [[peer sr-only]]، يعني مستخبي بس الكيبورد بيوصله. والمفتاح المرسوم جنبه بياخد [[peer-checked:]]. والقسم كله [[group]]، وكل سعر مكتوب مرتين: الجنيه [[group-has-checked:hidden]]، والدولار [[hidden group-has-checked:inline]]. ومعناها: «لو جوه القسم حاجة متعلّم عليها». جرّبناه والـ JavaScript مقفول، وشغال.
 
-~~~text node matrix.js (مرتين ورا بعض، نفس الناتج)
-ar  320 scrollWidth=320 OK
-ar  360 scrollWidth=360 OK
+**الأسئلة:** السكربت بيغيّر [[aria-expanded]] على الزرار و [[hidden]] على الإجابة، وبس. والسهم عليه [[in-aria-expanded:rotate-180]]، يعني «لو أنا جوه حاجة مفتوحة».
+
+**لغتين من نفس الكلاسات:** [[ms-auto]] و [[start-4]] و [[end-4]] و [[text-start]] بيتقلبوا لوحدهم مع [[dir]]. زرار «احجز دلوقتي» عليه [[end-4]] بس، وبقى على 16px من الشمال في العربي و 16px من اليمين في الإنجليزي. وتلات حاجات مبتتقلبش لوحدها، فخدت variant:
+
+- السهم: [[rtl:rotate-180]].
+- دايرة المفتاح: [[rtl:peer-checked:after:-translate-x-6]]، لأن الـ translate دايمًا يمين.
+- رسمة المركب: [[ltr:-scale-x-100]]. الناحية الفاضية للكلام يمين، فبنعكس الرسمة في الإنجليزي.
+
+**القوسين المربعين تلات مرات بس:** [[max-w-[9ch]]] للعنوان، و [[object-[20%_100%]]] لقصّة الرسمة على الموبايل، و [[h-[max(47.5rem,40vw)]]] عشان الرسمة تطول مع الشاشات العريضة جدًا والكلام يفضل في السما. كل واحدة في مكان واحد، فمش محتاجة توكن.
+
+**[[scroll-margin-top]]:** الهيدر اللازق بيغطي العنوان لما تنط عليه من لينك. [[page.js]] بيقيس ارتفاعه ويكتبه في [[--header-h]]، و [[in.css]] بيسيب المسافة دي فوق كل عنوان. الهيدر 56px على الكمبيوتر و 96px على الموبايل، فرقم ثابت كان هيبقى غلط في واحد منهم.
+
+~~~text node matrix.js
+ar  320 OK
+ar  360 OK
 ... (كل العروض باللغتين)
-en 1920 scrollWidth=1920 OK
-yearly prices after Space: inline | FAQ open after Enter: true OK
+en 1440 OK
+en 1920 OK
+dollars after Space: true | answer open after Enter: true
 all sizes OK
-(exit code 0)
-
-قبل تخطّي sr-only:
-ar  320 scrollWidth=320 BROKEN out: sr-only focus:not-sr-only ... small: ... 1px,peer sr-only 1px
 ~~~
 
-~~~text مقاسات تانية
-npx @tailwindcss/cli -i in.css -o out.css --minify  →  out.css = 18,416 بايت (الحد 30KB)
-grep على index.html لـ ml- mr- pl- pr- left- right-: 0
-قيم [...]: max-w-[18ch] مرة واحدة
-axe بالعربي والإنجليزي: 0 violations   الـ validator: مفيش رسايل
-~~~` },
-        { lvl: 'فكرة', dir: "tw-rebrand", t: R`تحدّي الـ rebrand`, what: R`خد صفحة Tailwind جاهزة عملتها، وغيّر هويتها كلها (ألوان وخطوط وتدوير وظلال) من [[@theme]] بس، من غير ما تفتح ولا ملف HTML.`, done: R`[[git diff --stat]] بيوري ملف CSS واحد بس اتغيّر، والصفحة شكلها مختلف تمامًا في لقطتين قبل وبعد، ولو فيه حاجة متغيرتش اكتب ليه (غالبًا لون مكتوب [[[#...]]] أو اسم palette زي [[indigo-600]] بدل توكن بالمعنى).`, ext: R`اعمل ٣ هويات لنفس الصفحة وزرار بيبدّل بينهم، وحط اختبار بيفشل لو ظهر [[#hex]] في أي ملف HTML أو JSX.`, sol: R`المثال اللي عملته: صفحة الزراير والشارات (أول مشروع في الوحدة). الـ HTML زي ما هو بالظبط، والهوية الجديدة كلها في [[in.css]].
+**لما الأداة هي اللي غلطانة:** من غير سطر [[hidden]] اللي في [[matrix.js]]، التلاتين مقاس بيطلعوا BROKEN:
 
-~~~bash الترمنال
-git init
-git add -A
-git commit -m "badges page, first identity"
-# ... غيّرت @theme في in.css بس ...
-npx @tailwindcss/cli -i in.css -o out.css
-git status --short
-git diff --stat
+~~~text
+ar  320 BROKEN out: اتخطى للمحتوى | small: اتخطى للمحتوى 1 | small: input 1
 ~~~
 
-~~~text .gitignore
-out.css
-node_modules/
-~~~
+كلاس [[sr-only]] عن قصد عرضه 1px وبرّه الحافة بـ 1px: مستخبي من العين ومقروء لقارئ الشاشة. فالسكربت بيتخطى أي عنصر عليه [[clip-path: inset(50%)]]. قبل ما تصلّح صفحتك عشان أداة قالت غلط، اتأكد هي بتقيس إيه.
 
-~~~css in.css (بعد)
-@import "tailwindcss";
+وحجم [[out.css]] بـ [[--minify]] طلع 18,967 بايت، والحد 30KB.` },
+        { lvl: "فكرة",
+          dir: "tw-rebrand",
+          t: R`تحدّي الـ rebrand`,
+          site: 1,
+          pic: "tw-rebrand",
+          what: R`خد صفحة Tailwind عملتها وغيّر هويتها كلها (ألوان، وخط، وزوايا، وتُقل الحروف) من [[@theme]] بس، من غير ما تفتح ولا ملف HTML. ولو معندكش صفحة، دي صفحة «رصيف ٧» من أول مشروع في الوحدة، خالصة وجاهزة للتغيير.`,
+          tree: R`tw-rebrand/ | فولدر الموقع
+  index.html | صفحة رصيف ٧ خالصة. ممنوع تتفتح
+  src/ | المصدر
+    in.css | الهوية القديمة. الملف الوحيد اللي بتغيّره
+  css/ | ناتج الـ build. بيتعمل لوحده أول ما تشغّل الأمر
+    out.css | الملف اللي الصفحة بتقراه | متعدّلش فيه بإيدك: أول حفظة هتمسح اللي كتبته
+  package.json | اسم الأدوات ونسخها. npm بيعمله | بيه أي حد ياخد فولدرك ويكتب npm i يطلعله نفس النسخ
+  node_modules/ | الأدوات نفسها | مش جزء من الموقع، فمبتترفعش معاه
+  images/ | الصور
+    logo.svg | اللوجو | ملف لوحده جوه img، فتوكنز الصفحة مبتوصلوش
+  .gitignore | اللي git ميحفظوش: node_modules و out.css | الاتنين بيتعملوا بأمر، فمكانهم مش في السجل`,
+          ready: R`الفولدر فيه صفحة «رصيف ٧» بهويتها القديمة، و [[.gitignore]]. دي الملفات لو عايز تقراها:
 
-/* the new identity: night blue and gold, sharper corners, a different font. Not one HTML file opened */
-@theme {
-  --color-brand: #1e3a8a;
-  --color-brand-soft: #dbeafe;
-  --color-brand-ink: #172554;
-
-  --color-ok: #047857;
-  --color-ok-soft: #d1fae5;
-  --color-ok-ink: #064e3b;
-
-  --color-warn: #a16207;
-  --color-warn-soft: #fef9c3;
-  --color-warn-ink: #713f12;
-
-  --color-danger: #9f1239;
-  --color-danger-soft: #ffe4e6;
-  --color-danger-ink: #881337;
-
-  --color-neutral: #57534e;
-  --color-neutral-soft: #fafaf9;
-  --color-neutral-ink: #1c1917;
-
-  /* Tailwind's own scales can be changed too: every rounded-lg and every font-sans follows */
-  --radius-lg: 0.125rem;
-  --font-sans: Georgia, "Times New Roman", serif;
-}
-~~~
-
-~~~view 330 380 بعد الـ rebrand (قبله: الشكل النهائي بتاع مشروع «زراير و badges بالتوكنز»)
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>زراير وشارات بالتوكنز</title>
-<style>
-/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, components, utilities;
-@layer theme {
-  :root, :host {
-    --font-sans: Georgia, "Times New Roman", serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --color-white: #fff;
-    --spacing: 0.25rem;
-    --container-3xl: 48rem;
-    --text-sm: 0.875rem;
-    --text-sm--line-height: calc(1.25 / 0.875);
-    --text-lg: 1.125rem;
-    --text-lg--line-height: calc(1.75 / 1.125);
-    --text-2xl: 1.5rem;
-    --text-2xl--line-height: calc(2 / 1.5);
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    --radius-lg: 0.125rem;
-    --default-font-family: var(--font-sans);
-    --default-mono-font-family: var(--font-mono);
-    --color-brand: #1e3a8a;
-    --color-brand-soft: #dbeafe;
-    --color-brand-ink: #172554;
-    --color-ok: #047857;
-    --color-ok-soft: #d1fae5;
-    --color-ok-ink: #064e3b;
-    --color-warn: #a16207;
-    --color-warn-soft: #fef9c3;
-    --color-warn-ink: #713f12;
-    --color-danger: #9f1239;
-    --color-danger-soft: #ffe4e6;
-    --color-danger-ink: #881337;
-    --color-neutral: #57534e;
-    --color-neutral-soft: #fafaf9;
-    --color-neutral-ink: #1c1917;
-  }
-}
-@layer base {
-  *, ::after, ::before, ::backdrop, ::file-selector-button {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-  html, :host {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
-    font-feature-settings: var(--default-font-feature-settings, normal);
-    font-variation-settings: var(--default-font-variation-settings, normal);
-    -webkit-tap-highlight-color: transparent;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  abbr:where([title]) {
-    -webkit-text-decoration: underline dotted;
-    text-decoration: underline dotted;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  a {
-    color: inherit;
-    -webkit-text-decoration: inherit;
-    text-decoration: inherit;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
-    font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(--default-mono-font-variation-settings, normal);
-    font-size: 1em;
-  }
-  small {
-    font-size: 80%;
-  }
-  sub, sup {
-    font-size: 75%;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-  }
-  sub {
-    bottom: -0.25em;
-  }
-  sup {
-    top: -0.5em;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  :-moz-focusring:where(:not(iframe)) {
-    outline: auto;
-  }
-  progress {
-    vertical-align: baseline;
-  }
-  summary {
-    display: list-item;
-  }
-  ol, ul, menu {
-    list-style: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  button, input, select, optgroup, textarea, ::file-selector-button {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  :where(select:is([multiple], [size])) optgroup {
-    font-weight: bolder;
-  }
-  :where(select:is([multiple], [size])) optgroup option {
-    padding-inline-start: 20px;
-  }
-  ::file-selector-button {
-    margin-inline-end: 4px;
-  }
-  ::placeholder {
-    opacity: 1;
-  }
-  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
-    ::placeholder {
-      color: currentcolor;
-      @supports (color: color-mix(in lab, red, red)) {
-        color: color-mix(in oklab, currentcolor 50%, transparent);
-      }
-    }
-  }
-  textarea {
-    resize: vertical;
-  }
-  ::-webkit-search-decoration {
-    -webkit-appearance: none;
-  }
-  ::-webkit-date-and-time-value {
-    min-height: 1lh;
-    text-align: inherit;
-  }
-  ::-webkit-datetime-edit {
-    display: inline-flex;
-  }
-  ::-webkit-datetime-edit-fields-wrapper {
-    padding: 0;
-  }
-  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
-    padding-block: 0;
-  }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
-  :-moz-ui-invalid {
-    box-shadow: none;
-  }
-  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
-    appearance: button;
-  }
-  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-}
-@layer utilities {
-  .mx-auto {
-    margin-inline: auto;
-  }
-  .flex {
-    display: flex;
-  }
-  .max-w-3xl {
-    max-width: var(--container-3xl);
-  }
-  .flex-wrap {
-    flex-wrap: wrap;
-  }
-  .gap-2 {
-    gap: calc(var(--spacing) * 2);
-  }
-  .gap-3 {
-    gap: calc(var(--spacing) * 3);
-  }
-  :where(.space-y-3 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  :where(.space-y-8 > :not(:last-child)) {
-    --tw-space-y-reverse: 0;
-    margin-block-start: calc(calc(var(--spacing) * 8) * var(--tw-space-y-reverse));
-    margin-block-end: calc(calc(var(--spacing) * 8) * calc(1 - var(--tw-space-y-reverse)));
-  }
-  .rounded-full {
-    border-radius: calc(infinity * 1px);
-  }
-  .rounded-lg {
-    border-radius: var(--radius-lg);
-  }
-  .border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
-  }
-  .border-neutral {
-    border-color: var(--color-neutral);
-  }
-  .bg-brand {
-    background-color: var(--color-brand);
-  }
-  .bg-brand-soft {
-    background-color: var(--color-brand-soft);
-  }
-  .bg-danger {
-    background-color: var(--color-danger);
-  }
-  .bg-danger-soft {
-    background-color: var(--color-danger-soft);
-  }
-  .bg-neutral {
-    background-color: var(--color-neutral);
-  }
-  .bg-neutral-soft {
-    background-color: var(--color-neutral-soft);
-  }
-  .bg-ok {
-    background-color: var(--color-ok);
-  }
-  .bg-ok-soft {
-    background-color: var(--color-ok-soft);
-  }
-  .bg-warn {
-    background-color: var(--color-warn);
-  }
-  .bg-warn-soft {
-    background-color: var(--color-warn-soft);
-  }
-  .bg-white {
-    background-color: var(--color-white);
-  }
-  .p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
-  .px-3 {
-    padding-inline: calc(var(--spacing) * 3);
-  }
-  .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-  .py-1 {
-    padding-block: var(--spacing);
-  }
-  .py-2 {
-    padding-block: calc(var(--spacing) * 2);
-  }
-  .font-sans {
-    font-family: var(--font-sans);
-  }
-  .text-2xl {
-    font-size: var(--text-2xl);
-    line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
-  .text-lg {
-    font-size: var(--text-lg);
-    line-height: var(--tw-leading, var(--text-lg--line-height));
-  }
-  .text-sm {
-    font-size: var(--text-sm);
-    line-height: var(--tw-leading, var(--text-sm--line-height));
-  }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .font-semibold {
-    --tw-font-weight: var(--font-weight-semibold);
-    font-weight: var(--font-weight-semibold);
-  }
-  .text-brand-ink {
-    color: var(--color-brand-ink);
-  }
-  .text-danger-ink {
-    color: var(--color-danger-ink);
-  }
-  .text-neutral-ink {
-    color: var(--color-neutral-ink);
-  }
-  .text-ok-ink {
-    color: var(--color-ok-ink);
-  }
-  .text-warn-ink {
-    color: var(--color-warn-ink);
-  }
-  .text-white {
-    color: var(--color-white);
-  }
-  .ring-1 {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .ring-neutral {
-    --tw-ring-color: var(--color-neutral);
-  }
-  @media (hover: hover) {
-    .hover\:bg-brand-ink:hover {
-      background-color: var(--color-brand-ink);
-    }
-    .hover\:bg-danger-ink:hover {
-      background-color: var(--color-danger-ink);
-    }
-    .hover\:bg-neutral-soft:hover {
-      background-color: var(--color-neutral-soft);
-    }
-    .hover\:bg-ok-ink:hover {
-      background-color: var(--color-ok-ink);
-    }
-  }
-  .focus-visible\:outline-3:focus-visible {
-    outline-style: var(--tw-outline-style);
-    outline-width: 3px;
-  }
-  .focus-visible\:outline-offset-2:focus-visible {
-    outline-offset: 2px;
-  }
-  .focus-visible\:outline-warn:focus-visible {
-    outline-color: var(--color-warn);
-  }
-}
-@property --tw-space-y-reverse {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
-@layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    *, ::before, ::after, ::backdrop {
-      --tw-space-y-reverse: 0;
-      --tw-border-style: solid;
-      --tw-font-weight: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-outline-style: solid;
-    }
-  }
-}
-</style>
+<title>رصيف ٧: الحاويات النهارده</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
 </head>
-<body class="bg-neutral-soft font-sans text-neutral-ink">
-<main class="mx-auto max-w-3xl space-y-8 p-4">
-  <h1 class="text-2xl font-bold">زراير وشارات «مكتب الشحن»</h1>
+<body class="bg-page font-sans text-neutral-ink">
+<header class="bg-neutral-ink text-white">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <img src="images/logo.svg" alt="" width="64" height="64" class="size-9">
+    <p class="text-xl font-black">رصيف ٧</p>
+    <p class="ms-auto text-sm">الوردية الصباحية، من ٦ لـ ٢</p>
+  </div>
+</header>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">الزراير</h2>
-    <div class="flex flex-wrap gap-3">
-      <button type="button" class="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">اشحن طرد</button>
-      <button type="button" class="rounded-lg bg-ok px-4 py-2 font-semibold text-white hover:bg-ok-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">أكّد الاستلام</button>
-      <button type="button" class="rounded-lg bg-danger px-4 py-2 font-semibold text-white hover:bg-danger-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">ألغي الشحنة</button>
-      <button type="button" class="rounded-lg border border-neutral bg-white px-4 py-2 font-semibold text-neutral-ink hover:bg-neutral-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warn">رجوع</button>
+<main>
+  <section class="bg-sky">
+    <div class="mx-auto grid max-w-6xl items-end gap-x-8 px-4 md:grid-cols-5">
+      <div class="py-8 md:col-span-2 md:py-14">
+        <h1 class="text-4xl/tight font-black md:text-6xl/tight">كل حاوية بلون حالتها</h1>
+        <p class="mt-3 max-w-sm text-lg">بص على الرصّة تعرف اللي واقف واللي ماشي، من غير ما تفتح ولا ورقة.</p>
+      </div>
+      <div class="md:col-span-3">
+        <svg viewBox="0 0 760 400" class="block w-full" role="img" aria-label="ونش بيرفع حاوية فوق رصّة حاويات، كل واحدة بلون حالتها">
+          <path d="M0 330h760v70H0z" class="fill-sea"/><path d="M0 322h760v14H0z" class="fill-neutral-ink"/>
+          <path d="M470 322V60M600 322V60M470 190h130M470 322l130-132M600 322L470 190" class="fill-none stroke-crane" stroke-width="12"/><path d="M180 60h560M470 20v40M180 60L470 20M740 60L470 20" class="fill-none stroke-crane" stroke-width="9"/><path d="M620 40h70v44h-70z" class="fill-neutral-ink"/>
+          <path d="M262 60v72M338 60v72" class="fill-none stroke-neutral-ink" stroke-width="3"/><path d="M240 52h120v14H240z" class="fill-neutral-ink"/><g transform="translate(225 132)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(20 256)"><rect width="150" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(174 256)"><rect width="150" height="66" fill="gray" class="fill-neutral"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(328 256)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(20 190)"><rect width="150" height="66" fill="gray" class="fill-danger"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(482 256)"><rect width="106" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h106v5H0zM0 61h106v5H0z" opacity=".25"/></g><g transform="translate(606 256)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(606 190)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <path d="M40 352h90m40 18h120m60-22h70m60 26h130m30-24h80" class="fill-none stroke-page" stroke-width="5"/>
+        </svg>
+      </div>
     </div>
   </section>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">حالة الشحنة</h2>
-    <ul class="flex flex-wrap gap-2">
-      <li class="rounded-full bg-ok-soft px-3 py-1 text-sm font-semibold text-ok-ink">اتسلّمت</li>
-      <li class="rounded-full bg-warn-soft px-3 py-1 text-sm font-semibold text-warn-ink">في الطريق</li>
-      <li class="rounded-full bg-danger-soft px-3 py-1 text-sm font-semibold text-danger-ink">متأخرة</li>
-      <li class="rounded-full bg-neutral-soft px-3 py-1 text-sm font-semibold text-neutral-ink ring-1 ring-neutral">مستنية</li>
-      <li class="rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-ink">جديدة</li>
-    </ul>
-    <ul class="flex flex-wrap gap-2">
-      <li class="rounded-full bg-ok px-3 py-1 text-sm font-semibold text-white">اتسلّمت</li>
-      <li class="rounded-full bg-warn px-3 py-1 text-sm font-semibold text-white">في الطريق</li>
-      <li class="rounded-full bg-danger px-3 py-1 text-sm font-semibold text-white">متأخرة</li>
-      <li class="rounded-full bg-neutral px-3 py-1 text-sm font-semibold text-white">مستنية</li>
-      <li class="rounded-full bg-brand px-3 py-1 text-sm font-semibold text-white">جديدة</li>
-    </ul>
-  </section>
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-3">
+    <section aria-labelledby="yard" class="rounded-xl bg-surface p-5 lg:col-span-2">
+      <h2 id="yard" class="text-2xl font-black">على الرصيف دلوقتي</h2>
+      <!-- the solid badges: a count for every status -->
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <li class="rounded-full bg-ok px-3 py-1 text-sm font-bold text-white">اتسلّمت ١٨</li>
+        <li class="rounded-full bg-warn px-3 py-1 text-sm font-bold text-white">في البحر ٧</li>
+        <li class="rounded-full bg-danger px-3 py-1 text-sm font-bold text-white">متأخرة ٢</li>
+        <li class="rounded-full bg-neutral px-3 py-1 text-sm font-bold text-white">مستنية ورق ٤</li>
+        <li class="rounded-full bg-brand px-3 py-1 text-sm font-bold text-white">جديدة ٥</li>
+      </ul>
+      <table class="mt-4 w-full text-start">
+        <thead class="text-sm"><tr class="border-b-2 border-neutral-ink"><th scope="col" class="py-2 text-start">الحاوية</th><th scope="col" class="text-start">فيها إيه</th><th scope="col" class="hidden text-start sm:table-cell">الوزن</th><th scope="col" class="text-start">الحالة</th></tr></thead>
+        <!-- the soft badges: one in every row -->
+        <tbody class="divide-y divide-neutral-soft">
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٧</td><td>قهوة خضرا</td><td class="hidden sm:table-cell">٢١٫٤ طن</td><td><span class="rounded-full bg-warn-soft px-3 py-0.5 text-sm font-bold text-warn-ink">في البحر</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٦</td><td>بلاط</td><td class="hidden sm:table-cell">٢٦ طن</td><td><span class="rounded-full bg-ok-soft px-3 py-0.5 text-sm font-bold text-ok-ink">اتسلّمت</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٥</td><td>قطن خام</td><td class="hidden sm:table-cell">١٤٫٢ طن</td><td><span class="rounded-full bg-danger-soft px-3 py-0.5 text-sm font-bold text-danger-ink">متأخرة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٤</td><td>موتورات مية</td><td class="hidden sm:table-cell">٩٫٨ طن</td><td><span class="rounded-full bg-neutral-soft px-3 py-0.5 text-sm font-bold text-neutral-ink">مستنية ورق</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٣</td><td>تمر معلّب</td><td class="hidden sm:table-cell">١٨ طن</td><td><span class="rounded-full bg-brand-soft px-3 py-0.5 text-sm font-bold text-brand-ink">جديدة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٢</td><td>زجاج</td><td class="hidden sm:table-cell">٢٢٫٥ طن</td><td><span class="rounded-full bg-ok-soft px-3 py-0.5 text-sm font-bold text-ok-ink">اتسلّمت</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="space-y-6">
+    <section aria-labelledby="one" class="rounded-xl bg-surface p-5">
+      <h2 id="one" class="text-2xl font-black">ح-٤٠٢٣</h2>
+      <p class="mt-1">تمر معلّب، ١٨ طن. وصلت الفجر ولسه محدش استلمها.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="rounded-lg bg-brand px-5 py-2 font-bold text-white hover:bg-brand-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">ارفعها دلوقتي</button>
+        <button type="button" class="rounded-lg bg-ok px-5 py-2 font-bold text-white hover:bg-ok-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">أكّد الاستلام</button>
+        <button type="button" class="rounded-lg bg-danger px-5 py-2 font-bold text-white hover:bg-danger-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">وقّف الشحنة</button>
+        <button type="button" class="rounded-lg border-2 border-neutral px-5 py-2 font-bold text-neutral-ink hover:bg-neutral-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">اطبع الورق</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="wind" class="rounded-xl bg-neutral-ink p-5 text-white">
+      <h2 id="wind" class="text-2xl font-black">الريح ١٨ عقدة</h2>
+      <p class="mt-1">الونش شغال عادي. بيقف لوحده لو عدّت ٣٥.</p>
+    </section>
+    </div>
+  </div>
 </main>
 </body>
 </html>
 ~~~
 
-**قبل وبعد:** قبل: أخضر مزرق، وزوايا مدورة، وخط النظام. بعد: كحلي ودهبي، وزوايا شبه حادة، وخط Georgia. والـ HTML ما اتفتحش.
+~~~css src/in.css
+@import "tailwindcss";
 
-**ليه الزوايا والخط اتغيّروا كمان:** [[@theme]] مش لألوانك بس. Tailwind نفسه بيقرا [[--radius-lg]] لـ [[rounded-lg]] و [[--font-sans]] لـ [[font-sans]]. فـ [[--radius-lg: 0.125rem]] غيّرت كل زرار [[rounded-lg]] (اتقاس: 2px)، و [[--font-sans]] غيّرت الخط كله.
+/* every colour the page uses, by meaning. bg-brand, text-ok-ink, fill-danger… come from these names */
+@theme {
+  --font-sans: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-page: #cfd6d8;
+  --color-sky: #f4c430;
+  --color-crane: #e0a800;
+  --color-sea: #3c5a63;
+  --color-surface: #ffffff;
+  --color-neutral-ink: #14202b;
+  --color-neutral-soft: #e6eaec;
 
-**[[git diff --stat]] بيثبت:** ملف واحد اتغيّر ([[in.css]]). و [[out.css]] في [[.gitignore]] لأنه بيتعمل من [[in.css]]: لو اتحفظ في git، كل تغيير هيظهر في ملفين.
+  --color-neutral: #55636d;
 
-**اللي متغيّرش:** الكلام الأبيض على الزراير ([[text-white]] ×8) والزرار الأبيض ([[bg-white]] ×1). دول أسامي من palette Tailwind مش توكنز بالمعنى، فالـ rebrand مبيوصلهمش. لو عايزهم يتغيّروا: توكن [[--color-on-brand]] و [[--color-surface]] واستخدمهم بدل [[white]].
+  --color-brand: #0b5cad;
+  --color-brand-soft: #d9e9f9;
+  --color-brand-ink: #083c72;
 
-~~~text الناتج
-git status --short
- M in.css
+  --color-ok: #1c7a3e;
+  --color-ok-soft: #d6f0de;
+  --color-ok-ink: #0f4a25;
 
-git diff --stat
- in.css | 36 +++++++++++++++++++-----------------
- 1 file changed, 19 insertions(+), 17 deletions(-)
+  --color-warn: #a84300;
+  --color-warn-soft: #ffe3cc;
+  --color-warn-ink: #6b2b00;
 
-grep على index.html لأسامي palette: text-white 8، bg-white 1
-بعد: font Georgia, "Times New Roman", serif، و border-radius الزرار 2px
-axe: 0 violations   الـ validator: مفيش رسايل
+  --color-danger: #b3122e;
+  --color-danger-soft: #fbd9df;
+  --color-danger-ink: #6f0a1c;
+}
 ~~~
 
-**الصورتين:** اتصوّروا بـ Playwright ([[page.screenshot]]) على 900×520: [[rebrand-before.png]] من صفحة المشروع الأول، و [[rebrand-after.png]] من هنا.` },
+~~~text .gitignore
+node_modules/
+css/out.css
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#f4c430"/>
+<rect x="10" y="34" width="20" height="16" fill="#14202b"/>
+<rect x="34" y="34" width="20" height="16" fill="#14202b"/>
+<rect x="22" y="15" width="20" height="16" fill="#14202b"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tw-rebrand.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tw-rebrand]] جواه الملفات اللي في الشجرة.
+
+**٢. ادخل الفولدر.** من الترمنال:
+
+~~~powershell
+cd tw-rebrand
+code .
+~~~
+
+~~~bash
+cd tw-rebrand
+code .
+~~~
+
+**٣. ركّب Tailwind وسيبه شغال.**
+
+~~~bash
+npm init -y
+npm i -D tailwindcss@4.3.4 @tailwindcss/cli@4.3.4
+npx @tailwindcss/cli -i src/in.css -o css/out.css --watch
+~~~
+
+[[--watch]] بيفضل شغال: كل ما تحفظ ملف بيطلّع [[css/out.css]] من جديد، وانت بتعمل refresh بس. ولو npm كتبلك تحذير [[install-scripts]] عن [[@parcel/watcher]] سيبه: [[--watch]] شغال من غيره. افتح [[index.html]] بدبل كليك: الونش الأصفر والصفحة الرمادي.
+
+**٤. احفظ الهوية القديمة في git،** وخد صورة للشاشة:
+
+~~~bash
+git init
+git add -A
+git commit -m "first identity"
+~~~
+
+**٥. اختار إحساس واحد وامشي وراه.** «بار قديم»، أو «عيادة أطفال»، أو «جورنال». وبعدها غيّر القيم في [[@theme]] واحدة واحدة، من غير ما تغيّر ولا اسم.
+
+**٦. اتأكد:** [[git diff --stat]] لازم يقول ملف واحد. وحط الصورتين جنب بعض.`,
+          done: R`[[git diff --stat]] بيقول [[1 file changed]] وهو [[src/in.css]]. واللي يشوف الصورتين ميقولش إنها نفس الصفحة. ولو فيه حاجة متغيرتش تعرف تقول ليه. (غالبًا لون مكتوب [[[#...]]] أو اسم من ألوان Tailwind زي [[indigo-600]] بدل توكن بالمعنى.)`,
+          ext: R`اعمل تلات هويات لنفس الصفحة وزرار بيبدّل بينهم زي مشروع «حروف». واكتب اختبار بيفشل لو ظهر [[#hex]] في أي ملف HTML.`,
+          sol: R`دي هوية من عندنا: نبيتي وبمبي، وزوايا حادة، وحروف كتب رفيعة.
+
+~~~css src/in.css
+@import "tailwindcss";
+
+/* the new identity: wine and pink, square corners, thin book letters. Not one HTML file opened */
+@theme {
+  --font-sans: Georgia, "Times New Roman", serif;
+  --color-page: #5c1231;
+  --color-sky: #f4b3bd;
+  --color-crane: #d9698a;
+  --color-sea: #7c2447;
+  --color-surface: #fff6f0;
+  --color-neutral-ink: #3d0c22;
+  --color-neutral-soft: #f3dfd9;
+
+  --color-neutral: #7a5560;
+
+  --color-brand: #0f5f6b;
+  --color-brand-soft: #d3ebee;
+  --color-brand-ink: #083b43;
+
+  --color-ok: #4c6a10;
+  --color-ok-soft: #e4efc6;
+  --color-ok-ink: #2f430a;
+
+  --color-warn: #8a5600;
+  --color-warn-soft: #fbe5b8;
+  --color-warn-ink: #573600;
+
+  --color-danger: #b0124a;
+  --color-danger-soft: #fbd3e0;
+  --color-danger-ink: #6d0a2d;
+
+  /* Tailwind's own scales are tokens too: every rounded-lg, rounded-xl and font-black follows */
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --font-weight-black: 400;
+  --font-weight-bold: 600;
+}
+~~~
+
+~~~view 760 640 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رصيف ٧: الحاويات النهارده</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/out.css">
+</head>
+<body class="bg-page font-sans text-neutral-ink">
+<header class="bg-neutral-ink text-white">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <img src="images/logo.svg" alt="" width="64" height="64" class="size-9">
+    <p class="text-xl font-black">رصيف ٧</p>
+    <p class="ms-auto text-sm">الوردية الصباحية، من ٦ لـ ٢</p>
+  </div>
+</header>
+
+<main>
+  <section class="bg-sky">
+    <div class="mx-auto grid max-w-6xl items-end gap-x-8 px-4 md:grid-cols-5">
+      <div class="py-8 md:col-span-2 md:py-14">
+        <h1 class="text-4xl/tight font-black md:text-6xl/tight">كل حاوية بلون حالتها</h1>
+        <p class="mt-3 max-w-sm text-lg">بص على الرصّة تعرف اللي واقف واللي ماشي، من غير ما تفتح ولا ورقة.</p>
+      </div>
+      <div class="md:col-span-3">
+        <svg viewBox="0 0 760 400" class="block w-full" role="img" aria-label="ونش بيرفع حاوية فوق رصّة حاويات، كل واحدة بلون حالتها">
+          <path d="M0 330h760v70H0z" class="fill-sea"/><path d="M0 322h760v14H0z" class="fill-neutral-ink"/>
+          <path d="M470 322V60M600 322V60M470 190h130M470 322l130-132M600 322L470 190" class="fill-none stroke-crane" stroke-width="12"/><path d="M180 60h560M470 20v40M180 60L470 20M740 60L470 20" class="fill-none stroke-crane" stroke-width="9"/><path d="M620 40h70v44h-70z" class="fill-neutral-ink"/>
+          <path d="M262 60v72M338 60v72" class="fill-none stroke-neutral-ink" stroke-width="3"/><path d="M240 52h120v14H240z" class="fill-neutral-ink"/><g transform="translate(225 132)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(20 256)"><rect width="150" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(174 256)"><rect width="150" height="66" fill="gray" class="fill-neutral"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(328 256)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(20 190)"><rect width="150" height="66" fill="gray" class="fill-danger"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <g transform="translate(482 256)"><rect width="106" height="66" fill="gray" class="fill-ok"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h106v5H0zM0 61h106v5H0z" opacity=".25"/></g><g transform="translate(606 256)"><rect width="150" height="66" fill="gray" class="fill-warn"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g><g transform="translate(606 190)"><rect width="150" height="66" fill="gray" class="fill-brand"/><path d="M12 7v52M24 7v52M36 7v52M48 7v52M60 7v52M72 7v52M84 7v52M96 7v52M108 7v52M120 7v52M132 7v52" stroke="black" stroke-width="4" opacity=".16"/><path d="M0 0h150v5H0zM0 61h150v5H0z" opacity=".25"/></g>
+          <path d="M40 352h90m40 18h120m60-22h70m60 26h130m30-24h80" class="fill-none stroke-page" stroke-width="5"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-3">
+    <section aria-labelledby="yard" class="rounded-xl bg-surface p-5 lg:col-span-2">
+      <h2 id="yard" class="text-2xl font-black">على الرصيف دلوقتي</h2>
+      <!-- the solid badges: a count for every status -->
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <li class="rounded-full bg-ok px-3 py-1 text-sm font-bold text-white">اتسلّمت ١٨</li>
+        <li class="rounded-full bg-warn px-3 py-1 text-sm font-bold text-white">في البحر ٧</li>
+        <li class="rounded-full bg-danger px-3 py-1 text-sm font-bold text-white">متأخرة ٢</li>
+        <li class="rounded-full bg-neutral px-3 py-1 text-sm font-bold text-white">مستنية ورق ٤</li>
+        <li class="rounded-full bg-brand px-3 py-1 text-sm font-bold text-white">جديدة ٥</li>
+      </ul>
+      <table class="mt-4 w-full text-start">
+        <thead class="text-sm"><tr class="border-b-2 border-neutral-ink"><th scope="col" class="py-2 text-start">الحاوية</th><th scope="col" class="text-start">فيها إيه</th><th scope="col" class="hidden text-start sm:table-cell">الوزن</th><th scope="col" class="text-start">الحالة</th></tr></thead>
+        <!-- the soft badges: one in every row -->
+        <tbody class="divide-y divide-neutral-soft">
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٧</td><td>قهوة خضرا</td><td class="hidden sm:table-cell">٢١٫٤ طن</td><td><span class="rounded-full bg-warn-soft px-3 py-0.5 text-sm font-bold text-warn-ink">في البحر</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٦</td><td>بلاط</td><td class="hidden sm:table-cell">٢٦ طن</td><td><span class="rounded-full bg-ok-soft px-3 py-0.5 text-sm font-bold text-ok-ink">اتسلّمت</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٥</td><td>قطن خام</td><td class="hidden sm:table-cell">١٤٫٢ طن</td><td><span class="rounded-full bg-danger-soft px-3 py-0.5 text-sm font-bold text-danger-ink">متأخرة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٤</td><td>موتورات مية</td><td class="hidden sm:table-cell">٩٫٨ طن</td><td><span class="rounded-full bg-neutral-soft px-3 py-0.5 text-sm font-bold text-neutral-ink">مستنية ورق</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٣</td><td>تمر معلّب</td><td class="hidden sm:table-cell">١٨ طن</td><td><span class="rounded-full bg-brand-soft px-3 py-0.5 text-sm font-bold text-brand-ink">جديدة</span></td></tr>
+          <tr><td class="py-2.5 font-bold">ح-٤٠٢٢</td><td>زجاج</td><td class="hidden sm:table-cell">٢٢٫٥ طن</td><td><span class="rounded-full bg-ok-soft px-3 py-0.5 text-sm font-bold text-ok-ink">اتسلّمت</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="space-y-6">
+    <section aria-labelledby="one" class="rounded-xl bg-surface p-5">
+      <h2 id="one" class="text-2xl font-black">ح-٤٠٢٣</h2>
+      <p class="mt-1">تمر معلّب، ١٨ طن. وصلت الفجر ولسه محدش استلمها.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="rounded-lg bg-brand px-5 py-2 font-bold text-white hover:bg-brand-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">ارفعها دلوقتي</button>
+        <button type="button" class="rounded-lg bg-ok px-5 py-2 font-bold text-white hover:bg-ok-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">أكّد الاستلام</button>
+        <button type="button" class="rounded-lg bg-danger px-5 py-2 font-bold text-white hover:bg-danger-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">وقّف الشحنة</button>
+        <button type="button" class="rounded-lg border-2 border-neutral px-5 py-2 font-bold text-neutral-ink hover:bg-neutral-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-neutral-ink">اطبع الورق</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="wind" class="rounded-xl bg-neutral-ink p-5 text-white">
+      <h2 id="wind" class="text-2xl font-black">الريح ١٨ عقدة</h2>
+      <p class="mt-1">الونش شغال عادي. بيقف لوحده لو عدّت ٣٥.</p>
+    </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
+~~~
+
+ده الملف اللي الـ build بيطلّعه من [[--minify]] (11,252 بايت). هنا عشان المعاينة تشتغل، فمتكتبوش بإيدك:
+
+~~~css css/out.css
+/*! tailwindcss v4.3.4 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-divide-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-outline-style:solid}}}@layer theme{:root,:host{--font-sans:Georgia, "Times New Roman", serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--container-sm:24rem;--container-6xl:72rem;--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-4xl:2.25rem;--text-6xl:3.75rem;--font-weight-bold:600;--font-weight-black:400;--leading-tight:1.25;--radius-lg:0;--radius-xl:0;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-page:#5c1231;--color-sky:#f4b3bd;--color-crane:#d9698a;--color-sea:#7c2447;--color-surface:#fff6f0;--color-neutral-ink:#3d0c22;--color-neutral-soft:#f3dfd9;--color-neutral:#7a5560;--color-brand:#0f5f6b;--color-brand-soft:#d3ebee;--color-brand-ink:#083b43;--color-ok:#4c6a10;--color-ok-soft:#e4efc6;--color-ok-ink:#2f430a;--color-warn:#8a5600;--color-warn-soft:#fbe5b8;--color-warn-ink:#573600;--color-danger:#b0124a;--color-danger-soft:#fbd3e0;--color-danger-ink:#6d0a2d}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.mx-auto{margin-inline:auto}.ms-auto{margin-inline-start:auto}.mt-1{margin-top:var(--spacing)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.w-full{width:100%}.max-w-6xl{max-width:var(--container-6xl)}.max-w-sm{max-width:var(--container-sm)}.transform{transform:var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, )}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-end{align-items:flex-end}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-6{gap:calc(var(--spacing) * 6)}:where(.space-y-6>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-8{column-gap:calc(var(--spacing) * 8)}:where(.divide-y>:not(:last-child)){--tw-divide-y-reverse:0;border-bottom-style:var(--tw-border-style);border-top-style:var(--tw-border-style);border-top-width:calc(1px * var(--tw-divide-y-reverse));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)))}:where(.divide-neutral-soft>:not(:last-child)){border-color:var(--color-neutral-soft)}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-xl{border-radius:var(--radius-xl)}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-b-2{border-bottom-style:var(--tw-border-style);border-bottom-width:2px}.border-neutral{border-color:var(--color-neutral)}.border-neutral-ink{border-color:var(--color-neutral-ink)}.bg-brand{background-color:var(--color-brand)}.bg-brand-soft{background-color:var(--color-brand-soft)}.bg-danger{background-color:var(--color-danger)}.bg-danger-soft{background-color:var(--color-danger-soft)}.bg-neutral{background-color:var(--color-neutral)}.bg-neutral-ink{background-color:var(--color-neutral-ink)}.bg-neutral-soft{background-color:var(--color-neutral-soft)}.bg-ok{background-color:var(--color-ok)}.bg-ok-soft{background-color:var(--color-ok-soft)}.bg-page{background-color:var(--color-page)}.bg-sky{background-color:var(--color-sky)}.bg-surface{background-color:var(--color-surface)}.bg-warn{background-color:var(--color-warn)}.bg-warn-soft{background-color:var(--color-warn-soft)}.fill-brand{fill:var(--color-brand)}.fill-danger{fill:var(--color-danger)}.fill-neutral{fill:var(--color-neutral)}.fill-neutral-ink{fill:var(--color-neutral-ink)}.fill-none{fill:none}.fill-ok{fill:var(--color-ok)}.fill-sea{fill:var(--color-sea)}.fill-warn{fill:var(--color-warn)}.stroke-crane{stroke:var(--color-crane)}.stroke-neutral-ink{stroke:var(--color-neutral-ink)}.stroke-page{stroke:var(--color-page)}.p-5{padding:calc(var(--spacing) * 5)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-5{padding-inline:calc(var(--spacing) * 5)}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-8{padding-block:calc(var(--spacing) * 8)}.text-start{text-align:start}.font-sans{font-family:var(--font-sans)}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-4xl\/tight{font-size:var(--text-4xl);line-height:var(--leading-tight)}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.font-black{--tw-font-weight:var(--font-weight-black);font-weight:var(--font-weight-black)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.text-brand-ink{color:var(--color-brand-ink)}.text-danger-ink{color:var(--color-danger-ink)}.text-neutral-ink{color:var(--color-neutral-ink)}.text-ok-ink{color:var(--color-ok-ink)}.text-warn-ink{color:var(--color-warn-ink)}.text-white{color:var(--color-white)}@media (hover:hover){.hover\:bg-brand-ink:hover{background-color:var(--color-brand-ink)}.hover\:bg-danger-ink:hover{background-color:var(--color-danger-ink)}.hover\:bg-neutral-soft:hover{background-color:var(--color-neutral-soft)}.hover\:bg-ok-ink:hover{background-color:var(--color-ok-ink)}}.focus-visible\:outline-3:focus-visible{outline-style:var(--tw-outline-style);outline-width:3px}.focus-visible\:outline-offset-2:focus-visible{outline-offset:2px}.focus-visible\:outline-neutral-ink:focus-visible{outline-color:var(--color-neutral-ink)}@media (min-width:40rem){.sm\:table-cell{display:table-cell}}@media (min-width:48rem){.md\:col-span-2{grid-column:span 2/span 2}.md\:col-span-3{grid-column:span 3/span 3}.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.md\:py-14{padding-block:calc(var(--spacing) * 14)}.md\:text-6xl\/tight{font-size:var(--text-6xl);line-height:var(--leading-tight)}}@media (min-width:64rem){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-divide-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}
+~~~
+
+**قبل وبعد:** قارنها بالشكل النهائي لأول مشروع. نفس الـ HTML بالحرف.
+
+| | قبل | بعد |
+|---|---|---|
+| خلفية الصفحة | rgb(207, 214, 216) | rgb(92, 18, 49) |
+| الخط | Segoe UI | Georgia |
+| تُقل العنوان | 900 | 400 |
+| زوايا الزراير | 8px | 0px |
+| زوايا الصناديق | 12px | 0px |
+
+**[[@theme]] مش للألوان بس:** Tailwind بيقرا منه مقاييسه هو كمان. [[rounded-lg]] بتقرا [[--radius-lg]]، و [[font-black]] بتقرا [[--font-weight-black]]، و [[font-sans]] بتقرا [[--font-sans]]. فسطر [[--radius-lg: 0]] غيّر كل الزراير مرة واحدة.
+
+**الرسمة اتلوّنت لوحدها:** السما والونش والمية في الـ svg بكلاسات [[bg-sky]] و [[stroke-crane]] و [[fill-sea]]، فمشيوا مع الهوية. لو كانت ألوانهم [[#hex]] كان الونش هيفضل أصفر.
+
+~~~text الترمنال
+git status --short
+ M src/in.css
+
+git diff --stat
+ src/in.css | 50 ++++++++++++++++++++++++++++----------------------
+ 1 file changed, 28 insertions(+), 22 deletions(-)
+~~~
+
+و [[css/out.css]] مش ظاهر لأنه في [[.gitignore]]. لو كان محفوظ في git، كل تغيير لون كان هيبان في ملفين.
+
+**إيه اللي متغيرش، وليه:**
+
+- **الكلام الأبيض على الزراير والشارات:** [[text-white]] مكتوبة ١٠ مرات، وده اسم لون من عند Tailwind مش توكن بالمعنى. لو عايزه يمشي مع الهوية اعمل [[--color-on-brand]] واستعمله.
+- **الشارات لسه كبسولات:** [[rounded-full]] مكتوبة ١١ مرة، وده رقم كبير ثابت جوه Tailwind، ومفيش توكن بيغيّره.
+- **اللوجو:** ملف svg جوه [[<img>]]، ومتغيرات الصفحة مبتدخلش جواه.` }
       ],
       items: [
         {
