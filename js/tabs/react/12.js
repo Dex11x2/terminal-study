@@ -853,13 +853,14 @@ it('النت قطع: الرقم رجع، والصفحة شغالة', async () =>
 **اتجرّب.** ٤ من ٤. وفي Chrome: ٣ دوسات، والعدد 3 فورًا، والإجمالي 900 بعد 0.9 ثانية. والرابعة رجعت 3 بالرسالة، ومرة كمان: الرسالة اختفت مع الدوسة ورجعت. و− شالتها.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: طابور بيسبق السيرفر، وسيرفر بيضيّع الرد`,
           what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. لحد دلوقتي طابور الاستقبال بيتغيّر عندك بس. المرة دي «احجز» و«أجّل» و«الغي» بيتبعتوا لسيرفر بطيء، وكل رابع رد منه بيضيع.
+• **السيرفر انت اللي بتكتبه،** في [[src/server.ts]]: بياخد إضافة أو تأجيل أو إلغاء، وبيرد بعد 600ms. بينفّذ الأول، وبعدها كل رابع رد يضيع، من أي نوع. نفس الحجز لو اتبعت تاني ياخد نفس الرقم، وعملية من يوم خلص تترفض.
 • **الشاشة متستناش:** التغيير يظهر مع الدوسة، في الطابور وفي عدد التاب سوا.
 • **اللي لسه متأكدش باين:** سطر متقطّع، والحجز الجديد من غير رقم لحد ما السيرفر يدّيه واحد.
-• **الرد ضاع؟** الملغي والمتأجل يرجعوا مكانهم، ورسالة في نفس السطر. والحجز الجديد سطره يفضل، ومعاه «ابعت».
+• **الرد ضاع؟** الملغي والمتأجل يرجعوا مكانهم، ورسالة في نفس السطر. والحجز الجديد سطره يفضل مكانه بين اللي قبله واللي بعده، ومعاه «ابعت».
 • **بالترتيب:** تأجيلين ورا بعض يوصلوا ورا بعض، مهما كان الرد بطيء.
 • **الصفحة ثابتة والمؤشر مكانه:** ولا سطر يطول أو يقصر لما الرد يوصل.
 • **الزائر بيشوف المؤكد بس:** «قدّامك كام» في الموقع مبيتغيرش قبل السيرفر.`,
-          done: R`اعمل refresh وافتح شاشة الاستقبال. احجز لطارق: سطره ظهر بـ «#…»، وبعدها خد 27. الغي كريم، وأجّل سلمى. احجز لمنى: ده الطلب الرابع، فسطرها فضل من غير رقم، ومكتوب «مفيش رد على الحجز». دوس «ابعت»: خدت 28. أجّل سلمى مرتين ورا بعض: بقت الأخيرة، والمؤشر لسه على زرارها. والغي هبة: اختفت، وبعد لحظة رجعت مكانها ومعاها «مفيش رد على الإلغاء». الغيها تاني: مشيت. دلوقتي احجز لأي حد وابدأ يوم جديد قبل ما الرد يوصل: اليوم فاضي، وفاضل فاضي. و [[npm run check]] أخضر.`,
+          done: R`اعمل refresh وافتح شاشة الاستقبال. احجز لطارق: سطره ظهر بـ «#…»، وبعدها خد 27. الغي كريم، وأجّل سلمى. احجز لمنى: ده الطلب الرابع، فسطرها فضل من غير رقم، ومكتوب «مفيش رد على الحجز». دوس «ابعت»: خدت 28. أجّل سلمى مرتين ورا بعض بـ Enter: بقت الأخيرة، والمؤشر لسه على زرارها. والغي هبة: اختفت، وبعد لحظة رجعت مكانها ومعاها «مفيش رد على الإلغاء». الغيها تاني: مشيت. دلوقتي احجز لأي حد وابدأ يوم جديد قبل ما الرد يوصل: اليوم فاضي، وفاضل فاضي. و [[npm run check]] أخضر.`,
           ext: R`«وصل» و«عدّل» لسه عندك بس. ابعتهم بنفس [[run]]: نوعين جداد في [[Op]]، وسطرين في [[applyOp]]. وجرّب حالة: «وصل» ردها ضاع، وصاحبها اتنادى خلاص. الرسالة تتكتب فين؟ أو علامة على تاب الفرع لو فيه رد ضاع وانت في فرع تاني: [[view]] بترجّع [[lost]] جاهزة، والتاب عرضه ميتغيرش.`,
           ready: R`الأول branch للشغل:
 
@@ -1367,21 +1368,24 @@ export default function BookingRow(props: BookingRowProps) {
         )}
         {!lost && <small dir="ltr">{patient.phone}</small>}
       </p>
-      {isUnsaved && lost ? (
-        <Button aria-label={'ابعت حجز ' + patient.name + ' تاني'} onClick={onResend}>
-          ابعت
-        </Button>
-      ) : (
-        <Button aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} isBlocked={isWaiting} onClick={onArrive}>
-          وصل
-        </Button>
-      )}
+      <Button aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} isBlocked={isUnsaved} onClick={onArrive}>
+        وصل
+      </Button>
       <Button aria-label={'أجّل ' + patient.name} isBlocked={!canDelay} onClick={onDelay}>
         أجّل
       </Button>
-      <Button aria-label={'عدّل ' + patient.name} isBlocked={isUnsaved} onClick={onEdit}>
-        عدّل
-      </Button>
+      {isUnsaved && lost ? (
+        <Button
+          aria-label={(lost === 'canceled' ? 'ابعت إلغاء حجز ' : 'ابعت حجز ') + patient.name + ' تاني'}
+          onClick={onResend}
+        >
+          ابعت
+        </Button>
+      ) : (
+        <Button aria-label={'عدّل ' + patient.name} isBlocked={isUnsaved} onClick={onEdit}>
+          عدّل
+        </Button>
+      )}
       <Button aria-label={'الغي ' + patient.name} isBlocked={isWaiting} onClick={onCancel}>
         الغي
       </Button>
@@ -1860,7 +1864,7 @@ import { useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent }
 import { flushSync } from 'react-dom'
 import { moveTo } from '../board'
 import { hourText } from '../format'
-import { lineOf, rowKey, type DeskData } from '../queue'
+import { lineOf, rowKey, type Booking, type DeskData } from '../queue'
 import HourRow from './HourRow'
 import VisitCard from './VisitCard'
 
@@ -1868,16 +1872,17 @@ type DayBoardProps = {
   branchId: string
   hours: number[]
   desk: DeskData
+  held?: Booking[] // بيتلغوا: ساعتهم لسه محجوزة، ومبيتنقلوش
   onChange: (change: (desk: DeskData) => DeskData) => void
 }
 
 const titleOf = (hour: number | null) => (hour === null ? 'من غير ميعاد' : hourText(hour))
 
-export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardProps) {
+export default function DayBoard({ branchId, hours, desk, held = [], onChange }: DayBoardProps) {
   const [picked, setPicked] = useState<{ number: number; isMoving: boolean } | null>(null)
   const tableRef = useRef<HTMLTableElement>(null)
 
-  const booking = desk.queue.find((b) => b.number === picked?.number)
+  const booking = desk.queue.find((b) => b.number === picked?.number && !held.includes(b))
   const moving = picked?.isMoving ? booking : undefined
   const typeOf = (number?: number) => 'application/x-dork-' + branchId + '-' + number
 
@@ -1971,6 +1976,7 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
                     key={rowKey(b)}
                     booking={b}
                     isInside={b === desk.current}
+                    isUnsaved={b.number === 0 || held.includes(b)}
                     isMoving={b === moving}
                     onDragStart={(e) => handleDragStart(e, b.number)}
                     onDragEnd={() => setPicked(null)}
@@ -1988,7 +1994,7 @@ export default function DayBoard({ branchId, hours, desk, onChange }: DayBoardPr
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { timeText } from '../format'
-import type { Op } from '../ops'
+import { applyOp, type Op } from '../ops'
 import { callNext, peopleText, rowKey, type Booking, type DeskData } from '../queue'
 import Button from '../ui/Button'
 import ConfirmDialog from '../ui/ConfirmDialog'
@@ -2033,7 +2039,10 @@ export default function Desk(props: DeskProps) {
 
   const at = { branchId, day: desk.day }
   const isAbout = (b: Booking) => (op: Op) => rowKey(op.booking) === rowKey(b)
-  const unsent = lost.map((op) => op.booking).filter((b) => b.number === 0) // الحجز اللي رده ضاع: سطره مكانه
+  // الحجز اللي رده ضاع سطره مكانه، بس مبيتعدّش: محدش يعرف هو اتسجّل ولا لأ
+  const unsent = lost.filter((op) => op.booking.number === 0)
+  const all = unsent.map((op): Op => ({ ...op, type: 'booked' })).reduce(applyOp, desk).queue
+  const visible = all.filter((b) => shown.includes(b) || !queue.includes(b))
   // بيتلغي وله ميعاد: الميعاد مبيفضاش في اللوحة غير لما السيرفر يوافق
   const held = saved.queue.filter((b) => b.hour !== null && !queue.some((q) => rowKey(q) === rowKey(b)))
 
@@ -2043,8 +2052,16 @@ export default function Desk(props: DeskProps) {
 
   function handleBook(service: string, name: string, phone: string) {
     const id = crypto.randomUUID()
-    const booking = { id, number: 0, service, hour: null, hasArrived: false, patient: { name, phone } }
+    const ahead = all.map(rowKey)
+    const booking = { id, number: 0, ahead, service, hour: null, hasArrived: false, patient: { name, phone } }
     onRun({ ...at, type: 'booked', booking })
+  }
+
+  // نفس العملية اللي ردها ضاع: حجز أو إلغاء
+  function handleResend(op?: Op) {
+    if (!op) return
+    flushSync(() => onRun(op))
+    if (op.type === 'canceled' || filter === 'arrived') countRef.current?.focus() // السطر مشي من القايمة
   }
 
   function handleArrive(number: number) {
@@ -2108,11 +2125,11 @@ export default function Desk(props: DeskProps) {
         </p>
       </div>
 
-      {queue.length + unsent.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
-      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+      {all.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {all.length > 0 && visible.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
 
       <ol className="queue">
-        {[...shown, ...unsent].map((b) => (
+        {visible.map((b) => (
           <BookingRow
             key={rowKey(b)}
             booking={b}
@@ -2123,7 +2140,7 @@ export default function Desk(props: DeskProps) {
             onDelay={() => handleDelay(b)}
             onEdit={() => setEditing(b)}
             onCancel={() => setCanceling(b)}
-            onResend={() => onRun({ ...at, type: 'booked', booking: b })}
+            onResend={() => handleResend(lost.find(isAbout(b)))}
           />
         ))}
       </ol>
@@ -2131,7 +2148,8 @@ export default function Desk(props: DeskProps) {
       <DayBoard
         branchId={branchId}
         hours={hours}
-        desk={{ ...desk, queue: [...queue, ...unsent, ...held] }}
+        desk={{ ...desk, queue: [...all, ...held] }}
+        held={held}
         onChange={onChange}
       />
 
@@ -2990,15 +3008,16 @@ import Button from '../ui/Button'
 type VisitCardProps = {
   booking: Booking
   isInside: boolean
+  isUnsaved: boolean // من غير رقم، أو بيتلغي
   isMoving: boolean
   onDragStart: (e: DragEvent) => void
   onDragEnd: () => void
   onPick: () => void
 }
 
-export default function VisitCard({ booking, isInside, isMoving, onDragStart, onDragEnd, onPick }: VisitCardProps) {
+export default function VisitCard(props: VisitCardProps) {
+  const { booking, isInside, isUnsaved, isMoving, onDragStart, onDragEnd, onPick } = props
   const { number, service, patient } = booking
-  const isUnsaved = number === 0
 
   return (
     <div
@@ -3007,7 +3026,7 @@ export default function VisitCard({ booking, isInside, isMoving, onDragStart, on
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
-      <b>#{isUnsaved ? '…' : number}</b>
+      <b>#{number === 0 ? '…' : number}</b>
       <span>
         <bdi>{patient.name}</bdi>، {service}
       </span>
@@ -3260,7 +3279,12 @@ export type Op = { branchId: string; day: number; booking: Booking } & (
 export function applyOp(desk: DeskData, op: Op): DeskData {
   const { queue } = desk
   if (op.day !== desk.day) return desk // عملية من يوم خلص متلمسش اليوم الجديد
-  if (op.type === 'booked') return { ...desk, queue: [...queue, op.booking] }
+  if (op.type === 'booked') {
+    const { ahead = queue.map(rowKey) } = op.booking
+    const next = queue.findIndex((b) => !ahead.includes(rowKey(b))) // أول واحد جه بعده
+    const place = next === -1 ? queue.length : next
+    return { ...desk, queue: [...queue.slice(0, place), op.booking, ...queue.slice(place)] }
+  }
   if (op.type === 'delayed') return { ...desk, queue: placeAfter(queue, op.booking.number, op.after) }
   return { ...desk, queue: queue.filter((b) => rowKey(b) !== rowKey(op.booking)) }
 }
@@ -3273,6 +3297,7 @@ export function isSameRow(a: Op, b: Op) {
 export type Booking = {
   id?: string // للي اتحجز من الاستقبال: سطره بيظهر قبل ما رقمه يوصل
   number: number // 0: السيرفر لسه مردّش برقم
+  ahead?: (string | number)[] // مين كان قدّامه على الشاشة ساعة ما اتحجز
   service: string
   hour: number | null // null: من غير ميعاد
   hasArrived: boolean
@@ -3971,12 +3996,13 @@ export function useWizardDispatch() {
 
 **المشكلة:** «الغي» كانت سطر [[filter]] على الطابور. دلوقتي نفس الإلغاء هيتعمل ٣ مرات: على الشاشة قبل الرد، وعلى السيرفر، وعلى الطابور الحقيقي بعد الرد. فلازم يبقى حاجة تتبعت وتتخزن، مش سطر جوه handler.
 
-الأول الطابور نفسه محتاج ٤ حاجات:
+الأول الطابور نفسه محتاج ٥ حاجات:
 
 ~~~ts src/queue.ts (اللي اتغير)
 // في type Booking، مكان سطر number
   id?: string // للي اتحجز من الاستقبال: سطره بيظهر قبل ما رقمه يوصل
   number: number // 0: السيرفر لسه مردّش برقم
+  ahead?: (string | number)[] // مين كان قدّامه على الشاشة ساعة ما اتحجز
 
 // فوق تعليق «اللي جوه الأول»، وبعده سطر فاضي
 export function rowKey({ id, number }: Booking) {
@@ -4002,6 +4028,7 @@ export function placeAfter(queue: Booking[], number: number, after: number) {
 
 - **[[id]] من عندنا، والرقم من السيرفر:** الحجز بيظهر قبل ما يبقى له رقم، و React محتاجة [[key]] من أول رسمة. الـ [[id]] بيفضل في الحجز بعد ما الرقم يوصل، فالسطر هو هو، والمؤشر اللي عليه مبيضيعش.
 - **[[id]] مش إجباري:** حجوزات الموقع والبيانات الأولى بتيجي برقمها، والرقم مفتاح كفاية.
+- **[[ahead]]:** مين كان قدّامه على الشاشة. لو رده ضاع واللي بعده اتسجّل، دي اللي بترجّعه مكانه.
 - **[[placeAfter]] بدل [[delay]]:** «انزل خطوة» بتعتمد على مكانك ساعتها. اتبعتت مرتين؟ نزل خطوتين. «بعد 26» نتيجة، مش حركة: مرة أو عشرة، نفس المكان. [[delay]] هتتمسح في قسم ٥، لما محدش يبقى بيستعملها.
 - **[[callNext]] بقت تاخد رقم:** هتعرف ليه في قسم ٥.
 
@@ -4016,7 +4043,12 @@ export type Op = { branchId: string; day: number; booking: Booking } & (
 export function applyOp(desk: DeskData, op: Op): DeskData {
   const { queue } = desk
   if (op.day !== desk.day) return desk // عملية من يوم خلص متلمسش اليوم الجديد
-  if (op.type === 'booked') return { ...desk, queue: [...queue, op.booking] }
+  if (op.type === 'booked') {
+    const { ahead = queue.map(rowKey) } = op.booking
+    const next = queue.findIndex((b) => !ahead.includes(rowKey(b))) // أول واحد جه بعده
+    const place = next === -1 ? queue.length : next
+    return { ...desk, queue: [...queue.slice(0, place), op.booking, ...queue.slice(place)] }
+  }
   if (op.type === 'delayed') return { ...desk, queue: placeAfter(queue, op.booking.number, op.after) }
   return { ...desk, queue: queue.filter((b) => rowKey(b) !== rowKey(op.booking)) }
 }
@@ -4028,6 +4060,7 @@ export function isSameRow(a: Op, b: Op) {
 ~~~
 
 - **الاسم [[booking]] بعد الـ [[&]]:** كل عملية معاها فرعها ويومها وحجزها، و [[after]] للتأجيل بس.
+- **الإضافة مش «في الآخر»:** قدّام أول واحد مكنش في [[ahead]]، يعني أول واحد جه بعده. ليه مش «بعد هبة»؟ هبة ممكن تتلغي أو تتأجل قبل «ابعت»، ومكانه يضيع معاها.
 - **[[day]]:** بعت حجز، وبدأت يوم جديد، والرد وصل. من غير الشرط ده طارق بتاع امبارح يدخل طابور النهارده.
 - **[[isSameRow]] بتسأل عن الفرع واليوم:** بعد يوم جديد في فرعين، الاتنين عندهم رقم 1.
 
@@ -4116,7 +4149,15 @@ export function useDeskOps(desks: Record<string, DeskData>, onDeskChange: Change
 - **[[startTransition]] بعد [[await]]:** الطابور الحقيقي يتغير، والمتقطّع يختفي، في نفس الرسمة. من غيرها طارق يظهر مرتين.
 - **[[lost]] من غير اللي بيتبعت تاني:** الرسالة القديمة تختفي مع الدوسة، ولو ضاع تاني تظهر من جديد، وقارئ الشاشة يقولها.
 
-**ليه مش زي ردود الشات؟** هناك [[Chat]] بتعمل نفس الفكرة بـ [[useState]]: كل رد لوحده، ومفيش بينهم ترتيب، فكل واحد يظهر أول ما يخلص. هنا الترتيب هو الطابور نفسه. والتمن: ٤ حجوزات ورا بعض، أرقامهم بتظهر **سوا** بعد آخر واحد (2.5 ثانية هنا). لو الرقم لازم يوصل في لحظته، ارجع لطريقة الشات.
+**ليه مش زي ردود الشات؟** هناك [[Chat]] بتعمل نفس الفكرة بـ [[useState]]: كل رد لوحده، ومفيش بينهم ترتيب، فكل واحد يظهر أول ما يخلص. هنا الترتيب هو الطابور نفسه. 
+
+**والتمن: مفيش رد بيوصل للطابور الحقيقي قبل آخر عملية شغالة.** React بتخلّص الـ actions الشغالة سوا، والوثائق بتقول إن ده ممكن يتغيّر (درس «async transitions»، «مين بيستنى مين؟»). يعني هنا:
+
+- ٤ حجوزات ورا بعض: أرقامهم بتظهر سوا، بعد 2.5 ثانية.
+- الفرعين طابور عمليات واحد: صالون ورد بيستنى عيادة النخيل، و«قدّامك» في الموقع بتستناهم.
+- طلب مردّش خالص؟ اللي بعده مبيتبعتش، والردود اللي **قبله** كمان متظهرش، مع إن السيرفر سجّلها. هنا كل طلب ليه رد أو خطأ بعد 600ms، والسيرفر الحقيقي محتاج مهلة (آخر قسم).
+
+لو الرقم لازم يوصل في لحظته، ارجع لطريقة الشات.
 
 **وليه الفورم لسه [[onSubmit]]؟** [[<form action>]] كانت هتستنى الرد وبعدها تفضّي الخانات، والموظف بيكتب اللي بعده. هنا بتفضى مع الدوسة، ولو الرد ضاع الاسم موجود في السطر.
 
@@ -4161,21 +4202,24 @@ export default function BookingRow(props: BookingRowProps) {
         )}
         {!lost && <small dir="ltr">{patient.phone}</small>}
       </p>
-      {isUnsaved && lost ? (
-        <Button aria-label={'ابعت حجز ' + patient.name + ' تاني'} onClick={onResend}>
-          ابعت
-        </Button>
-      ) : (
-        <Button aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} isBlocked={isWaiting} onClick={onArrive}>
-          وصل
-        </Button>
-      )}
+      <Button aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} isBlocked={isUnsaved} onClick={onArrive}>
+        وصل
+      </Button>
       <Button aria-label={'أجّل ' + patient.name} isBlocked={!canDelay} onClick={onDelay}>
         أجّل
       </Button>
-      <Button aria-label={'عدّل ' + patient.name} isBlocked={isUnsaved} onClick={onEdit}>
-        عدّل
-      </Button>
+      {isUnsaved && lost ? (
+        <Button
+          aria-label={(lost === 'canceled' ? 'ابعت إلغاء حجز ' : 'ابعت حجز ') + patient.name + ' تاني'}
+          onClick={onResend}
+        >
+          ابعت
+        </Button>
+      ) : (
+        <Button aria-label={'عدّل ' + patient.name} isBlocked={isUnsaved} onClick={onEdit}>
+          عدّل
+        </Button>
+      )}
       <Button aria-label={'الغي ' + patient.name} isBlocked={isWaiting} onClick={onCancel}>
         الغي
       </Button>
@@ -4184,22 +4228,27 @@ export default function BookingRow(props: BookingRowProps) {
 }
 ~~~
 
-- **زرار «ابعت» مكان «وصل»، بنفس الـ [[<Button>]]:** React بتغيّر كلامه بس. دست «ابعت» بالكيبورد؟ المؤشر لسه مكانه بعد الرد.
-- **الرسالة مكان الموبايل:** السطر ده محجوز في الـ CSS حتى لو فاضي. لو الرسالة زوّدت سطر، كل اللي تحت هيتزحلق وانت بتدوس.
-- **«أجّل» و«عدّل» مقفولين من غير رقم،** لأن السيرفر بيعرف الحجز بيه. و«الغي» لأ: صاحب الحجز مشي قبل الرد؟ لازم السيرفر يعرف، يمكن الحجز وصله.
+- **«ابعت» بتبعت نفس العملية اللي ردها ضاع:** حجز أو إلغاء، واسم الزرار لقارئ الشاشة بيقول أنهي. لو كانت بتحجز دايمًا، «مفيش رد على الإلغاء» وجنبها «ابعت» كانت هتحجز لواحد مشي.
+- **مكان «عدّل»، بنفس الـ [[<Button>]]:** React بتغيّر كلامه بس، فالمؤشر مكانه بعد الرد. وليه مش مكان «وصل»؟ دوسة تانية متأخرة كانت هتعلّم إنه وصل. هنا بتفتح رسالة تتقفل.
+- **الرسالة مكان الموبايل:** السطر ده محجوز في الـ CSS حتى لو فاضي. لو الرسالة زوّدت سطر، كل اللي تحت هيتزحلق وانت بتدوس. الرقم لسه في «عدّل»، والرسالة بتمشي مع أول تأجيل أو إلغاء.
+- **«وصل» و«أجّل» و«عدّل» مقفولين من غير رقم،** لأن السيرفر بيعرف الحجز بيه. و«الغي» لأ: صاحب الحجز مشي قبل الرد؟ لازم السيرفر يعرف، يمكن الحجز وصله.
 
-TypeScript هيعترض على [[Desk]] لحد قسم ٥، وعلى اختبار السطر لحد قسم ٦. وفي اللوحة، حجز من غير رقم ميتنقلش:
+TypeScript هيعترض على [[Desk]] لحد قسم ٥، وعلى اختبار السطر واختبار الطابور لحد قسم ٦. وفي اللوحة، حجز من غير رقم أو بيتلغي ميتنقلش. الملفين دول ورا بعض، وهيعترض على [[DayBoard]] لحد التاني:
 
 ~~~tsx src/components/VisitCard.tsx (اللي اتغير)
-// تحت سطر const { number, service, patient }
-  const isUnsaved = number === 0
+// في type VisitCardProps، تحت isInside
+  isUnsaved: boolean // من غير رقم، أو بيتلغي
+
+// مكان سطر export default function
+export default function VisitCard(props: VisitCardProps) {
+  const { booking, isInside, isUnsaved, isMoving, onDragStart, onDragEnd, onPick } = props
 
 // مكان className و draggable
       className={'visit' + (isMoving ? ' moving' : '') + (isUnsaved ? ' unsaved' : '')}
       draggable={!isInside && !isUnsaved}
 
 // مكان سطر <b>
-      <b>#{isUnsaved ? '…' : number}</b>
+      <b>#{number === 0 ? '…' : number}</b>
 
 // في <Button>، فوق onClick
           isBlocked={isUnsaved}
@@ -4207,10 +4256,22 @@ TypeScript هيعترض على [[Desk]] لحد قسم ٥، وعلى اختبار
 
 ~~~tsx src/components/DayBoard.tsx (اللي اتغير)
 // مكان import بتاع queue
-import { lineOf, rowKey, type DeskData } from '../queue'
+import { lineOf, rowKey, type Booking, type DeskData } from '../queue'
+
+// في type DayBoardProps، تحت desk
+  held?: Booking[] // بيتلغوا: ساعتهم لسه محجوزة، ومبيتنقلوش
+
+// مكان سطر export default function
+export default function DayBoard({ branchId, hours, desk, held = [], onChange }: DayBoardProps) {
+
+// مكان سطر const booking
+  const booking = desk.queue.find((b) => b.number === picked?.number && !held.includes(b))
 
 // في <VisitCard>، مكان key
                     key={rowKey(b)}
+
+// في <VisitCard>، تحت isInside
+                    isUnsaved={b.number === 0 || held.includes(b)}
 ~~~
 
 ## ٥. التوصيل
@@ -4289,13 +4350,13 @@ export default function Reception({ isShown, desks, onDeskChange, send }: Recept
 }
 ~~~
 
-وبعدها [[Desk]]، الملف كله. الجديد: الـ props، والسطور اللي تحت [[shown]]، والـ handlers، والطابور نفسه:
+TypeScript هيعترض هنا كمان، لحد الملف اللي تحت. وبعدها [[Desk]]، الملف كله. الجديد: الـ props، والسطور اللي تحت [[shown]]، والـ handlers، والطابور نفسه:
 
 ~~~tsx src/components/Desk.tsx
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { timeText } from '../format'
-import type { Op } from '../ops'
+import { applyOp, type Op } from '../ops'
 import { callNext, peopleText, rowKey, type Booking, type DeskData } from '../queue'
 import Button from '../ui/Button'
 import ConfirmDialog from '../ui/ConfirmDialog'
@@ -4340,7 +4401,10 @@ export default function Desk(props: DeskProps) {
 
   const at = { branchId, day: desk.day }
   const isAbout = (b: Booking) => (op: Op) => rowKey(op.booking) === rowKey(b)
-  const unsent = lost.map((op) => op.booking).filter((b) => b.number === 0) // الحجز اللي رده ضاع: سطره مكانه
+  // الحجز اللي رده ضاع سطره مكانه، بس مبيتعدّش: محدش يعرف هو اتسجّل ولا لأ
+  const unsent = lost.filter((op) => op.booking.number === 0)
+  const all = unsent.map((op): Op => ({ ...op, type: 'booked' })).reduce(applyOp, desk).queue
+  const visible = all.filter((b) => shown.includes(b) || !queue.includes(b))
   // بيتلغي وله ميعاد: الميعاد مبيفضاش في اللوحة غير لما السيرفر يوافق
   const held = saved.queue.filter((b) => b.hour !== null && !queue.some((q) => rowKey(q) === rowKey(b)))
 
@@ -4350,8 +4414,16 @@ export default function Desk(props: DeskProps) {
 
   function handleBook(service: string, name: string, phone: string) {
     const id = crypto.randomUUID()
-    const booking = { id, number: 0, service, hour: null, hasArrived: false, patient: { name, phone } }
+    const ahead = all.map(rowKey)
+    const booking = { id, number: 0, ahead, service, hour: null, hasArrived: false, patient: { name, phone } }
     onRun({ ...at, type: 'booked', booking })
+  }
+
+  // نفس العملية اللي ردها ضاع: حجز أو إلغاء
+  function handleResend(op?: Op) {
+    if (!op) return
+    flushSync(() => onRun(op))
+    if (op.type === 'canceled' || filter === 'arrived') countRef.current?.focus() // السطر مشي من القايمة
   }
 
   function handleArrive(number: number) {
@@ -4415,11 +4487,11 @@ export default function Desk(props: DeskProps) {
         </p>
       </div>
 
-      {queue.length + unsent.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
-      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+      {all.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {all.length > 0 && visible.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
 
       <ol className="queue">
-        {[...shown, ...unsent].map((b) => (
+        {visible.map((b) => (
           <BookingRow
             key={rowKey(b)}
             booking={b}
@@ -4430,7 +4502,7 @@ export default function Desk(props: DeskProps) {
             onDelay={() => handleDelay(b)}
             onEdit={() => setEditing(b)}
             onCancel={() => setCanceling(b)}
-            onResend={() => onRun({ ...at, type: 'booked', booking: b })}
+            onResend={() => handleResend(lost.find(isAbout(b)))}
           />
         ))}
       </ol>
@@ -4438,7 +4510,8 @@ export default function Desk(props: DeskProps) {
       <DayBoard
         branchId={branchId}
         hours={hours}
-        desk={{ ...desk, queue: [...queue, ...unsent, ...held] }}
+        desk={{ ...desk, queue: [...all, ...held] }}
+        held={held}
         onChange={onChange}
       />
 
@@ -4465,9 +4538,10 @@ export default function Desk(props: DeskProps) {
 ~~~
 
 - **[[callNext(old, arrived[0].number)]]:** أجّلت سلمى، فكريم بقى الأول على **الشاشة**. في الطابور الحقيقي سلمى لسه الأولى، لأن الرد موصلش. «نادي أول واحد» كانت هتنده سلمى، والشاشة بتقول كريم. فبنبعت الرقم اللي الموظف شايفه.
-- **[[unsent]] برا الطابور:** حجز رده ضاع. سطره باين، بس العدد مبيعدّوش: محدش يعرف هو اتسجّل ولا لأ. وبيظهر في كل القوايم، عشان ميتنسيش ورا فلتر.
-- **[[held]]:** سلمى بتتلغي وميعادها ١٠. لو اللوحة فضّت ١٠ على طول وحطيت كريم فيها، والإلغاء ردّه ضاع، يبقى فيه اتنين في نفس الساعة. الميعاد بيفضى لما السيرفر يوافق.
-- **[[flushSync]] لسه شغالة:** تغيير [[useOptimistic]] بيترسم زي أي دوسة، مش زي transition.
+- **[[unsent]] باين ومبيتعدّش:** حجز رده ضاع، ومحدش يعرف هو اتسجّل ولا لأ. [[all]] بتحطه مكانه بنفس [[applyOp]]، وهو باين في كل القوايم عشان ميتنسيش ورا فلتر. و«يوم جديد» بيمسحه، والرسالة هناك مبتعدّوش هي كمان.
+- **المؤشر بعد «ابعت»:** السطر بيمشي في حالتين: الإلغاء اتبعت، أو القايمة على «وصلوا» والحجز رجع للطابور. فالمؤشر يروح على العدد، بعد ما [[flushSync]] تكتب فيه الجديد.
+- **[[held]]:** سلمى بتتلغي وميعادها ١٠. لو اللوحة فضّت ١٠ على طول وحطيت كريم فيها، والإلغاء ردّه ضاع، يبقى فيه اتنين في نفس الساعة. الميعاد بيفضى لما السيرفر يوافق، ولحد ساعتها كارتها متقطّع و«انقل» مقفولة.
+- **[[flushSync]] لسه شغالة:** تغيير [[useOptimistic]] بيترسم زي أي دوسة، مش زي transition. ومن غيرها في [[handleCancel]] المؤشر بيضيع: الرسالة لسه مفتوحة ساعة [[focus()]]، والمتصفح مبينقلش المؤشر وراها.
 - **[[canDelay]] بتبص على اللي بعده:** ملوش رقم؟ «بعد مين» ملهاش إجابة.
 
 دلوقتي محدش بينادي [[delay]]: امسحها هي والسطر الفاضي اللي بعدها من [[src/queue.ts]].
@@ -4502,6 +4576,17 @@ it('إضافة وتأجيل وإلغاء ورا بعض، والأصل زي ما 
   expect(numbers(desk)).toEqual([4, 5, 6])
 })
 
+it('حجز اتقبل متأخر: قدّام أول واحد جه بعده، مهما حصل للي قبله', () => {
+  const add = (queue: Booking[], ahead: number[]) =>
+    numbers(applyOp({ ...desk, queue }, { ...at, type: 'booked', booking: { ...person(7, 'a'), ahead } }))
+
+  expect(add([person(5), person(6), person(8)], [5, 6])).toEqual([5, 6, 7, 8])
+  expect(add([person(5), person(8)], [5, 6])).toEqual([5, 7, 8]) // 6 اتلغت
+  expect(add([person(5), person(8), person(6)], [5, 6])).toEqual([5, 7, 8, 6]) // 6 اتأجلت بعد 8
+  expect(add([person(8)], [])).toEqual([7, 8]) // كان أول واحد في اليوم
+  expect(add([person(5)], [5])).toEqual([5, 7])
+})
+
 it('حجزين من غير رقم: الإلغاء بيشيل بتاعه بالـ id', () => {
   const two = { ...desk, queue: [person(0, 'a'), person(0, 'b')] }
 
@@ -4529,7 +4614,7 @@ it('نفس الرقم في فرع تاني أو يوم تاني: مش نفس ا�
 })
 ~~~
 
-والسيرفر. العدّاد عايش طول الملف، فاختبار واحد بيعدّ ٨ طلبات:
+والسيرفر. العدّاد عايش طول الملف، فاختبار واحد بيعدّ ٩ طلبات:
 
 ~~~ts src/server.test.ts
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -4559,13 +4644,29 @@ it('كل رابع رد بيضيع، والحجز اللي اتبعت تاني ب
   expect(await send(op('canceled', 'a'))).toBe(13)
   expect(await send(op('booked', 'b'))).toBe(14)
   expect(await send(op('booked', 'c'))).toBe('الرد ضاع')
+  expect(await send(op('booked', 'f'))).toBe(16) // 15 اتحجز لـ c، مع إن رده ضاع
   expect(await send(op('booked', 'c'))).toBe(15)
 
   restartNumbers('ward')
   expect(await send(op('booked', 'd'))).toBe('اليوم ده خلص')
-  expect(await send(op('booked', 'd', 1))).toBe(1)
   expect(await send(op('booked', 'e', 1))).toBe('الرد ضاع')
+  expect(await send(op('booked', 'd', 1))).toBe(2)
 })
+~~~
+
+النسخة البسيطة من [[<dialog>]] اللي عندك كانت بتسيب المؤشر يروح ورا رسالة مفتوحة، والمتصفح لأ. فاختبار «المؤشر على العدد» كان أخضر حتى من غير [[flushSync]]:
+
+~~~ts src/test/setup.ts (اللي اتغير)
+// مكان التعليق اللي فوق showModal
+// jsdom 31 مفيهاش الاتنين دول: الشكل البسيط منهم. Esc ورجوع المؤشر شغل المتصفح
+
+// فوق afterEach، وبعده سطر فاضي
+// رسالة مفتوحة؟ المتصفح مبينقلش المؤشر على حاجة وراها
+const { focus } = HTMLElement.prototype
+HTMLElement.prototype.focus = function (options) {
+  const dialog = [...document.querySelectorAll('dialog')].find((d) => d.open)
+  if (!dialog || dialog.contains(this)) focus.call(this, options)
+}
 ~~~
 
 وأهم ملف: سيرفر بيرد لما الاختبار يقول، فتقدر تبص على الشاشة **قبل** الرد. و [[<output>]] بتوري الطابور الحقيقي:
@@ -4622,6 +4723,9 @@ const cards = (draggable: boolean) => screen.queryAllByText((_, el) => el?.getAt
 const hour = (title: string) => screen.getByRole('row', { name: new RegExp('^' + title) })
 const openTab = (name: string) => screen.getByRole('tab', { name: new RegExp('^' + name) })
 
+const names = () => items().map((li) => within(li).getByText((_, el) => el?.tagName === 'BDI').textContent)
+const book = (name: string) => userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), name + '{Enter}')
+
 async function cancel(name: string) {
   await userEvent.click(button('الغي ' + name))
   await userEvent.click(button('الغي الحجز'))
@@ -4630,7 +4734,7 @@ async function cancel(name: string) {
 it('إضافة: السطر والعدد قبل الرد، والرقم بعده في نفس السطر', async () => {
   const { accept } = show()
 
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'طارق{Enter}')
+  await book('طارق')
   expect(rows()).toEqual(['#24', '#25', '#26', '#…'])
   expect(count()).toHaveTextContent('في الطابور: 4 أفراد، وبيتسجّل…')
   expect(openTab('عيادة النخيل')).toHaveTextContent('(4)')
@@ -4652,8 +4756,8 @@ it('إضافة: السطر والعدد قبل الرد، والرقم بعده 
 
 it('حجزين ورا بعض: الاتنين باينين، ورد الأول مبيكررش صاحبه', async () => {
   const { asked, accept } = show()
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'طارق{Enter}')
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'منى{Enter}')
+  await book('طارق')
+  await book('منى')
   expect(rows()).toEqual(['#24', '#25', '#26', '#…', '#…'])
 
   await userEvent.click(button('انقل طارق'))
@@ -4692,7 +4796,8 @@ it('رد الإلغاء ضاع: السطر بيرجع مكانه برسالة، 
 
 it('رد الحجز ضاع: السطر مكانه من غير رقم، وبيتبعت بنفس الـ id', async () => {
   const { asked, accept, lose } = show({ ...firstDesks, nakheel: { day: 0, current: null, queue: [] } })
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'طارق{Enter}')
+  await userEvent.type(screen.getByRole('textbox', { name: /الموبايل/ }), '0100 000 0009')
+  await book('طارق')
   await lose()
   expect(rows()).toEqual(['#…'])
   expect(count()).toHaveTextContent('في الطابور: محدش')
@@ -4701,8 +4806,9 @@ it('رد الحجز ضاع: السطر مكانه من غير رقم، وبيت�
 
   await userEvent.click(button('ابعت حجز طارق تاني'))
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  expect(button('وصل طارق')).toHaveFocus()
+  expect(button('عدّل طارق')).toHaveFocus()
   expect(asked[1].op).toEqual(asked[0].op)
+  expect(asked[1].op.booking.patient.phone).not.toBe('')
   await accept(27)
   expect(rows()).toEqual(['#27'])
   expect(saved()).toBe('27')
@@ -4710,7 +4816,7 @@ it('رد الحجز ضاع: السطر مكانه من غير رقم، وبيت�
 
 it('رد الحجز ضاع وصاحبه مشي: الإلغاء بيتبعت، ولو ضاع هو كمان السطر بيرجع', async () => {
   const { asked, accept, lose } = show()
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'طارق{Enter}')
+  await book('طارق')
   await lose()
 
   await userEvent.click(button('الغي طارق'))
@@ -4722,7 +4828,10 @@ it('رد الحجز ضاع وصاحبه مشي: الإلغاء بيتبعت، و
   expect(rows()).toEqual(['#24', '#25', '#26', '#…'])
   expect(screen.getByRole('alert')).toHaveTextContent('مفيش رد على الإلغاء')
 
-  await cancel('طارق')
+  await userEvent.click(button('ابعت إلغاء حجز طارق تاني')) // الإلغاء هو اللي بيتبعت، مش الحجز
+  expect(asked[2].op).toEqual(asked[1].op)
+  expect(rows()).toEqual(['#24', '#25', '#26'])
+  expect(count()).toHaveFocus()
   await accept()
   expect(rows()).toEqual(['#24', '#25', '#26'])
   expect(saved()).toBe('24,25,26')
@@ -4763,8 +4872,12 @@ it('النداء للي الشاشة بتقول عليه، والتأجيل لس
 
 it('اللي بيتلغي مبيتناداش، وميعاده مبيفضاش قبل الرد', async () => {
   const { accept } = show()
+  await userEvent.click(button('انقل سلمى'))
   await cancel('سلمى')
+  expect(screen.getByText('الحجز ده اتنادى أو اتلغى.')).toBeInTheDocument()
   expect(hour('10 الصبح')).toHaveTextContent('سلمى')
+  expect(button('انقل سلمى')).toHaveAttribute('aria-disabled', 'true')
+  expect(cards(false).map((el) => el.className)).toEqual(['visit unsaved'])
   await userEvent.click(button('انقل كريم'))
   expect(screen.queryByRole('button', { name: 'حط كريم في «10 الصبح»' })).not.toBeInTheDocument()
 
@@ -4778,7 +4891,7 @@ it('اللي بيتلغي مبيتناداش، وميعاده مبيفضاش ق�
 
 it('يوم جديد وفيه رد في السكة: مبيدخلش اليوم الجديد', async () => {
   const { accept } = show()
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'طارق{Enter}')
+  await book('طارق')
   await userEvent.click(button('ابدأ يوم جديد'))
   expect(screen.getByRole('dialog', { name: /يوم جديد/ })).toHaveTextContent('4 أفراد')
   await userEvent.click(button('امسح وابدأ'))
@@ -4791,7 +4904,7 @@ it('يوم جديد وفيه رد في السكة: مبيدخلش اليوم ا�
 
 it('رد ضاع من يوم خلص: مفيش رسالة في اليوم الجديد', async () => {
   const { lose } = show()
-  await userEvent.type(screen.getByRole('textbox', { name: 'الاسم' }), 'طارق{Enter}')
+  await book('طارق')
   await userEvent.click(button('ابدأ يوم جديد'))
   await userEvent.click(button('امسح وابدأ'))
   await lose()
@@ -4821,7 +4934,68 @@ it('فرعين فيهم نفس الرقم: اللي في السكة والرسا
   await userEvent.click(openTab('عيادة النخيل'))
   expect(within(items()[0]).getByRole('alert')).toBeInTheDocument()
 })
+
+it('حجز رده ضاع، واللي بعده اتسجّل: سطره مكانه قبل «ابعت» وبعدها', async () => {
+  const { accept, lose } = show()
+  await book('طارق')
+  await book('منى')
+  await lose()
+  await accept(28)
+  expect(rows()).toEqual(['#24', '#25', '#26', '#…', '#28'])
+  expect(items()[3]).toHaveClass('unsaved')
+  expect(within(items()[3]).getByRole('alert')).toHaveTextContent('مفيش رد على الحجز')
+  expect(button('أجّل طارق')).toHaveAttribute('aria-disabled', 'true')
+
+  await cancel('هبة') // اللي قدّامه على طول
+  await accept()
+  expect(rows()).toEqual(['#24', '#25', '#…', '#28'])
+  await userEvent.click(button('ابعت حجز طارق تاني'))
+  expect(rows()).toEqual(['#24', '#25', '#…', '#28'])
+  await accept(27)
+  expect(rows()).toEqual(['#24', '#25', '#27', '#28'])
+  expect(saved()).toBe('24,25,27,28')
+})
+
+it('حجزين ردهم ضاع: «ابعت» لأي واحد مبتبدّلش السطرين', async () => {
+  const { accept, lose } = show({ ...firstDesks, nakheel: { day: 0, current: null, queue: [] } })
+  await book('طارق')
+  await lose()
+  await book('منى')
+  await lose()
+  expect(names()).toEqual(['طارق', 'منى'])
+
+  await userEvent.click(button('ابعت حجز طارق تاني'))
+  expect(names()).toEqual(['طارق', 'منى'])
+  await lose()
+  expect(names()).toEqual(['طارق', 'منى'])
+  await userEvent.click(button('ابعت حجز منى تاني'))
+  expect(names()).toEqual(['طارق', 'منى'])
+  await accept(2)
+  expect(names()).toEqual(['طارق', 'منى'])
+})
+
+it('حجز رده ضاع باين في كل القوايم، و«ابعت» من «وصلوا» مبتضيّعش المؤشر', async () => {
+  const { accept, lose } = show({ ...firstDesks, nakheel: { day: 0, current: null, queue: [] } })
+  await book('طارق')
+  await lose()
+  await userEvent.click(button('وصلوا (0)'))
+  expect(names()).toEqual(['طارق'])
+  expect(screen.queryByText(/مفيش حد في القايمة/)).not.toBeInTheDocument()
+  await userEvent.click(openTab('صالون ورد'))
+  expect(names()).toEqual(['نهى', 'منة'])
+  await userEvent.click(openTab('عيادة النخيل'))
+
+  let read = '' // العدد كان مكتوب إيه لحظة ما المؤشر وصله
+  count().addEventListener('focus', () => (read = count().textContent))
+  await userEvent.click(button('ابعت حجز طارق تاني'))
+  expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+  expect(count()).toHaveFocus()
+  expect(read).toMatch(/وبيتسجّل…$/)
+  await accept(1)
+})
 ~~~
+
+**كل اختبار هنا بيرد على كل طلب قبل ما يخلص.** action لسه مفتوحة بتوقّف الـ actions بتاعة الاختبار اللي بعده، فيقع هو وهو سليم.
 
 والاختبارات القديمة:
 
@@ -4888,11 +5062,11 @@ it('رد الحجز ضاع: يتبعت تاني أو يتلغي، والباقي
 
 it('رد الإلغاء ضاع: الحجز لسه بزرايره، والموبايل مكانه الرسالة', async () => {
   const user = userEvent.setup()
-  const { onArrive } = showRow(true, 25, 'canceled')
+  const calls = showRow(true, 25, 'canceled')
 
-  await user.click(screen.getByRole('button', { name: 'وصل كريم' }))
+  for (const button of screen.getAllByRole('button')) await user.click(button)
 
-  expect(onArrive).toHaveBeenCalledOnce()
+  expect(Object.values(calls).map((fn) => fn.mock.calls.length)).toEqual([1, 1, 1, 1, 0])
   expect(screen.getByRole('alert')).toHaveTextContent('مفيش رد على الإلغاء')
   expect(screen.queryByText('0100 000 0002')).not.toBeInTheDocument()
 })
@@ -4940,7 +5114,7 @@ npx vitest run
 npm run check
 ~~~
 
-لازم تشوف [[206 passed]]: ١٨٣ من اللي عندك، و ٢٣ جداد. واختبار «أجّل» القديم مشي مع [[delay]].
+لازم تشوف [[210 passed]]: ١٨٣ من اللي عندك، و ٢٧ جداد. واختبار «أجّل» القديم مشي مع [[delay]].
 
 ## الملفات
 
@@ -4962,13 +5136,14 @@ src/components/VisitCard.tsx         اتغير
 src/queue.test.ts                    اتغير
 src/queue.ts                         اتغير
 src/server.ts                        اتغير
+src/test/setup.ts                    اتغير
 ~~~
 
 وباقي الملفات زي ما هي.
 
 ## اتجرّب
 
-**٦٤ كسرة، سطر في كل مرة،** والاختبارات مسكتهم كلهم. أهمهم:
+**٨٤ كسرة، سطر في كل مرة،** والاختبارات مسكتهم كلهم. أهمهم:
 
 | الكسرة | وقع |
 |---|---|
@@ -4977,31 +5152,37 @@ src/server.ts                        اتغير
 | [[callNext]] من غير رقم | «النداء للي الشاشة بتقول عليه» |
 | [[onDeskChange]] بعد [[await]] من غير [[startTransition]] | «حجزين ورا بعض»: طارق مرتين |
 | [[key]] بالرقم مش بالـ [[id]] | نفسه: المؤشر ضاع لما الرقم وصل |
-| [[numbers[id] =]] بدل [[??=]] | «كل رابع رد بيضيع» |
+| [[numbers[id] =]] بدل [[??=]]، أو الرد يضيع قبل الشغل | «كل رابع رد بيضيع» |
+| الإضافة في الآخر دايمًا | «حجز رده ضاع، واللي بعده اتسجّل» |
+| عملية نجحت مسحت رسايل الباقي | نفسه: رسالة طارق راحت |
+| «ابعت» بتحجز دايمًا | «رد الحجز ضاع وصاحبه مشي» |
 | [[held]] اتشالت من اللوحة | «ميعاده مبيفضاش قبل الرد» |
 | عدد التاب من [[desks]] مش من [[view]] | «إضافة: السطر والعدد قبل الرد» |
 | الـ [[catch]] بترمي بدل ما ترجّع القايمة | «رد الإلغاء ضاع» |
-| [[flushSync]] اتشالت من [[handleCancel]] | «الإلغاء بيسأل الأول» |
+| [[flushSync]] اتشالت من [[handleCancel]]، والسطرين اللي جواها فضلوا | «الإلغاء بيسأل الأول» |
 
 **بس الـ CSS بره الاختبارات،** لأن jsdom مبيحسبش أماكن. وفي الأول كان عندنا غلطة منها: «#…» أضيق من «#27»، فالكارت في اللوحة كان بيطول لما الرقم يوصل، وكل الساعات تنزل ١٨ بكسل على 390.
 
 **وده اللي شفناه في Chrome، بماوس وكيبورد بيحرّكهم سكريبت، في التطوير مع StrictMode وفي الـ build:**
 
-- **مكان كل سطر وكل ساعة قبل الرد وبعده،** باسم ٤٠ حرف، على 1240 و 390 و 320: مفيش حاجة اتحركت. إلا حالة واحدة: إلغاء ردّه ضاع. السطر لازم يرجع، فاللي تحته بينزل. عشان كده «الغي» بتسأل الأول، وباقي زراير السطر دوستها بترجع.
+- **مكان كل سطر وكل ساعة قبل الرد وبعده،** باسم ٤٠ حرف، على 1240 و 390 و 320: مفيش حاجة اتحركت، إلا في ٣ حالات لازم الشاشة تتغير فيها: إلغاء ردّه ضاع (السطر بيرجع واللي تحته بينزل)، وتأجيل ردّه ضاع (السطرين بيرجعوا يبدّلوا)، وإلغاء حجز له ميعاد (كارته بيمشي مع الرد، فالساعات اللي تحته بتطلع: ٧ بكسل على 1240، و ٣٦ على 390).
 - **مفيش رسمة في النص غلط:** سجّلنا كل رسمة. المتقطّع والرقم الحقيقي مبيظهروش سوا، والملغي مبيرجعش لحظة قبل ما يمشي.
 - **٤ حجوزات ورا بعض:** ظهروا في لحظتهم، والأرقام سوا بعد 2.5 ثانية. الرابع رده ضاع، والتلاتة خدوا أرقامهم.
+- **الرابع رده ضاع والخامس خد 31:** الرابع فضل بينهم، قبل «ابعت» وبعدها، حتى لما اللي قدّامه على طول اتلغى. خد 30.
+- **«ابعت» والقايمة على «وصلوا»، و«ابعت» لإلغاء ضاع:** السطر مشي والمؤشر على العدد.
+- **دوسة تانية متأخرة على «ابعت»:** فتحت «عدّل»، ومحدش اتعلّم إنه وصل.
 - **أجّل سلمى وبعدها «نادي اللي بعده» قبل الرد:** كريم دخل، وفضل هو بعد الرد.
 - **كريم بيتسحب ورد حجز طارق وصل في النص:** ولا صف اتحرك، وكريم نزل في الساعة اللي اخترناها.
 - **تأجيل مرتين بـ Enter، و Enter مدوسة في الفورم:** المؤشر مكانه، والمدوسة حجزت مرة واحدة.
 - **الفرع التاني مفتوح والرد وصل:** مفيش حاجة اتغيرت فيه، والتاني عدده مظبوط.
-- **الموقع:** «قدّامك 3» فضلت ٣ بعد الإلغاء، وبقت «اتنين» مع الرد.
+- **الموقع:** «قدّامك 3» فضلت ٣ بعد الإلغاء، وبقت 2 مع الرد. ولو وراه ٦ حجوزات في السكة، بتستنى آخرهم.
 
 قارئ شاشة حقيقي متجرّبش: اللي اتجرّب إن الرسالة بتتحط من جديد كل مرة، بـ [[role="alert"]].
 
 ## لما يبقى فيه سيرفر حقيقي
 
 - **الشاشة تتأكد بنفسها:** بعد رد ضاع، اسأل السيرفر «الطابور شكله إيه؟» بدل ما الموظف يخمّن. ده موضوع وحدة جاية.
-- **سيرفر مبيردّش خالص:** العمليات ورا بعض، فواحدة معلّقة بتوقّف اللي بعدها. حط [[AbortSignal.timeout]] زي [[slots.ts]].
+- **سيرفر مبيردّش خالص:** العمليات ورا بعض، فواحدة معلّقة بتوقّف اللي بعدها، وبتخبّي الردود اللي قبلها. حط [[AbortSignal.timeout]] زي [[slots.ts]].
 - **الـ [[id]] يتخزّن في قاعدة البيانات بقيد unique:** الذاكرة هنا بتروح مع refresh.
 - **اتنين موظفين:** «بعد 26» و 26 اتلغت من شاشة تانية. هنا بنسيبه مكانه، والسيرفر لازم يقرر ويبعت الترتيب للاتنين.
 - **الصفحة اتقفلت والعمليات في السكة:** بتضيع. الفكرة الأخيرة في المشاريع بتحلها.

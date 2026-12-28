@@ -21,1296 +21,1650 @@ MORE("css", [
         R`تلاقي غلطة الـ CSS بنفسك: الـ validator، و Styles في DevTools (المشطوب والمتطفي)، ورسمة الـ box model، و overlays الـ flex والـ grid، و responsive mode.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "hay-news", t: R`خبر بصورة مدورة واقتباس على الجنب`, what: R`أول صفحة لـ «جريدة الحي» (جريدة متخيلة لأهل حي): خبر افتتاح المكتبة. [[index.html]] فيه [[<article class="story">]] جواه بالترتيب: [[<p class="kicker">]] «محليات»، و [[<h1>]] العنوان، و [[<p class="byline">]] الكاتب والوقت، و [[<div class="photo" role="img" aria-label="...">]] (دايرة بتدرّج بدل صورة)، وتلات فقرات، وبين الأولى والتانية [[<blockquote class="pull">]] جملة من الخبر، وفي الآخر [[<p class="meta">]] القسم ووقت القراية. وفي [[style.css]]: المقال [[max-inline-size: 65ch]] ومتوسّط و [[display: flow-root]]، والصورة [[float: inline-start]] والكلام يلف عليها كدايرة ([[shape-outside]] و [[shape-margin]])، والاقتباس [[float: inline-end]] وعرضه 40% بخط فوق وتحت، وسطر الـ meta [[clear: both]]، والشارة على قد كلمتها ([[fit-content]]). وعلى الموبايل الاقتباس يرجع سطر عادي. من دروس «float و clear» و «normal flow و margin collapsing» و «min-width و max-width».`, done: R`في Computed: [[.story]] ‏[[display: flow-root]]، و [[.photo]] ‏[[float: inline-start]] و [[shape-outside: circle(50%)]]، و [[.pull]] ‏[[float: inline-end]]، و [[.meta]] ‏[[clear: both]] وبيبدأ تحت آخر الصورة. وأول سطر وآخر سطر جنب الدايرة أقرب ليها من اللي في النص.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "hay-news",
+          t: R`خبر بصورة مدورة واقتباس على الجنب`,
+          site: 1,
+          pic: "hay-news-story",
+          what: R`«جريدة الحي» جريدة متخيلة مطبوعة بحبرين: أسود وبرتقالي. الصفحة الأولى كلها مكتوبة، والورق والخطوط والرسومات جاهزين. اللي ناقص هو **الترتيب**: كل حاجة لسه تحت بعضها. هتوضّبها على خمس مشاريع، كل مشروع حتة. النهارده الخبر الكبير، في [[css/news.css]]:
+• الخبر عرضه [[65ch]] بالكتير، وفي نص الصفحة، وبيحضن الصورة اللي جواه مهما الكلام قصر.
+• الصورة المدورة 260px في ناحية **البداية**، والكلام بيلف حوالين الدايرة نفسها مش حوالين مربع، وبينهم 18px.
+• الاقتباس في ناحية **النهاية** بعرض 38%، والكلام بيعدّي بينهم.
+• سطر «محليات، ٣ دقايق قراية» دايمًا تحت الاتنين.
+• شارة «محليات» على قد كلمتها.
+• تحت 560px: الصورة 150px، والاقتباس سطر عادي.
+من دروس «normal flow و margin collapsing» و «float و clear» و «min-width و max-width».`,
+          tree: R`hay-news/ | فولدر الجريدة
+  index.html | الصفحة الأولى كلها. جاهزة ومتغيّرش فيها حاجة | نفس الملف في الخمس مشاريع: الشكل كله بيتغيّر من الـ CSS
+  css/ | ملفات الشكل، في ملفين | الورق والحبر حاجة، وتوضيب الصفحة حاجة. العدد الجاي بيتوضّب من جديد بنفس الورق
+    theme.css | الورق والحبر والخطوط والترويسة. جاهز ومتلمسهوش
+    news.css | مكان كل حاجة ومقاسها. انت اللي بتعمله، وبيكبر من مشروع لمشروع
+  images/ | الرسومات، جاهزة
+    library.svg | واجهة المكتبة
+    goal.svg | الماتش
+    market.svg | سوق الخميس
+    rain.svg | الشمسية
+    sun.svg | الطقس اللي في الترويسة`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/news.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي: المكتبة الجديدة</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جريدة الحي | العدد ١٢</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-</body>
-</html>
-~~~
+  <header class="mast">
+    <div class="mast__row">
+      <p class="ear"><b>العدد ١٢</b> الخميس ١٩ نوفمبر</p>
+      <p class="name">جريدة الحي</p>
+      <p class="ear"><img src="images/sun.svg" alt="" width="64" height="64"> <span><b>٢٢ درجة</b> وممكن تمطر بالليل</span></p>
+    </div>
+    <nav class="sections" aria-label="الأقسام">
+      <a href="#news">محليات</a> <a href="#more">أخبار تانية</a> <a href="#prices">أسعار السوق</a> <a href="#opinion">رأي</a> <a href="#archive">الأرشيف</a> <a href="#letter">النشرة</a>
+    </nav>
+  </header>
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+  <div class="front">
+    <main class="main">
+      <section class="top" aria-labelledby="top-h">
+        <h2 id="top-h">أهم الأخبار</h2>
+        <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
+          <li><a href="#news">المكتبة الجديدة بتفتح أبوابها</a></li>
+          <li><a href="#match">نادي الحي يكسب ماتش الأسبوع</a></li>
+          <li><a href="#rain">المية هتتقطع بكرة من ١٠ لـ ٢</a></li>
+          <li><a href="#market">سوق الخميس: الطماطم نزلت</a></li>
+          <li><a href="#archive">حفلة المدرسة يوم السبت</a></li>
+        </ol>
+      </section>
 
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
+      <article class="story" id="news">
+        <p class="kicker">محليات</p>
+        <h1>الحي بيفتح أول مكتبة عامة</h1>
+        <p class="byline">كتبت: منى سامي</p>
+        <img class="photo" src="images/library.svg" alt="واجهة المكتبة: باب مدوّر وشباكين ورا كل واحد فيهم رفوف كتب" width="520" height="520">
+        <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
+        <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني»</blockquote>
+        <p>صاحب الفكرة قال إن التبرعات بدأت من شهرين بصندوق قدام الفرن. وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف، فنجار الشارع عمل رفوف زيادة من خشب شبابيك قديمة. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
+        <p>المكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل. ويوم التلات فيه ساعة قراية بصوت عالي للصغيرين، واللي عايز يقرا يكتب اسمه على الباب.</p>
+        <p class="meta">محليات، ٣ دقايق قراية</p>
+      </article>
 
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
+      <section class="more" id="more" aria-labelledby="more-h">
+        <h2 id="more-h">أخبار تانية</h2>
+        <div class="cards">
+          <article class="card" id="match">
+            <img src="images/goal.svg" alt="" width="600" height="340">
+            <p class="tag">رياضة</p>
+            <h3>نادي الحي يكسب ٢ / ١ في الدقيقة الأخيرة</h3>
+          </article>
+          <article class="card" id="market">
+            <img src="images/market.svg" alt="" width="600" height="340">
+            <p class="tag">أسعار</p>
+            <h3>الطماطم نزلت خمسة جنيه في سوق الخميس</h3>
+          </article>
+          <article class="card" id="rain">
+            <img src="images/rain.svg" alt="" width="600" height="340">
+            <p class="tag">طقس</p>
+            <h3>مطر بالليل. تابع التنبيه: <bdi>example.test/weather/alerts/this-week-rain</bdi></h3>
+          </article>
+        </div>
+      </section>
 
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
+      <section class="opinion" id="opinion" aria-labelledby="op-h">
+        <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
+        <p>المكتبة اتملت من أول يوم، وطابور ركن الأطفال وصل للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين، ومحدش سأله.</p>
+        <p>والحل مش صعب. الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
+        <p>واللي معندوش كتب يقدر يدّي ساعة في الأسبوع: يرتّب الرفوف، أو يقرا للصغيرين، أو يعمل شاي. المكتبة ناس قبل ما تبقى كتب.</p>
+      </section>
 
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
+      <section class="archive" id="archive" aria-labelledby="ar-h">
+        <h2 id="ar-h">الأرشيف</h2>
+        <article><h3>أكتوبر</h3><p>افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي. ٣١ خبر.</p></article>
+        <article><h3>سبتمبر</h3><p>أول يوم دراسة، وحملة النضافة، ومسابقة أحلى محشي. ٢٨ خبر.</p></article>
+        <article><h3>أغسطس</h3><p>معسكر الشباب، وحفلة على السطوح، وقطة عالقة على عمود النور. ٣٠ خبر.</p></article>
+      </section>
+    </main>
 
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
-}
-~~~
+    <aside class="side" aria-label="أسعار السوق والنشرة">
+      <section class="box" id="prices">
+        <h2 id="pr-h">سوق الخميس</h2>
+        <table class="prices" aria-labelledby="pr-h">
+          <caption>بالجنيه للكيلو. السعر من الباعة الصبح</caption>
+          <thead><tr><th scope="col">الصنف</th><th scope="col">كان</th><th scope="col">بقى</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">طماطم</th><td>٢٠</td><td>١٥</td></tr>
+            <tr><th scope="row">بطاطس</th><td>١٨</td><td>١٨</td></tr>
+            <tr><th scope="row">فلفل ألوان</th><td>٦٠</td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
 
-~~~view 560 900 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي: المكتبة الجديدة</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
-
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
-
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
-
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
-
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
-}
-</style>
-</head>
-<body>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** كارت أبيض على خلفية كريمي: شارة حمرا صغيرة «محليات»، وعنوان كبير، وسطر الكاتب رمادي. على اليمين دايرة دهبي والكلام لافف عليها، وعلى الشمال الاقتباس الأخضر بخطين فوق وتحت. وفي الآخر خط رفيع وتحته «اتنشر في قسم المحليات». على «موبايل» الاقتباس بيبقى سطر بالعرض كله والدايرة أصغر.
-
-**ليه كده:** الصورة والاقتباس الاتنين float، واحد في أول السطر وواحد في آخره، فالكلام بيعدّي بينهم (ولو ضاق جدًا بيكمّل تحتهم). [[flow-root]] على المقال عشان الخلفية البيضا تحضن الصورة لو الكلام قصير. و [[clear: both]] على سطر الـ meta عشان يبقى تحت الاتنين دايمًا. **الغلطة الشائعة:** [[float: right]] و [[float: left]]: الصفحة لو اتعملت بالإنجليزي مش هتتقلب.
-
-~~~text القياس من Chrome
-.story   display: flow-root   width: 595.66px (65ch بخط 17px + padding)
-.photo   float: inline-start   shape-outside: circle(50%)
-.pull    float: inline-end     .meta   clear: both   (meta.top ≥ photo.bottom)
-~~~` },
-        { lvl: 'صغير', dir: "hay-news", cont: true, t: R`كروت «أخبار تانية» متطلعش برّه أبدًا على 360`, what: R`زي المشروع اللي فات (نفس الفولدر والملفين)، وزوّد تحت المقال [[<section class="more">]] فيه [[<h2>]] «أخبار تانية» و [[<div class="cards">]] فيه تلات [[<article class="card">]]، كل واحد فيه [[<img>]] بـ [[width]] و [[height]] (صورة SVG صغيرة [[data:]])، و [[<p class="tag">]] القسم، و [[<h3>]] العنوان، وواحد منهم عنوانه لينك طويل من غير مسافات. في الـ CSS: الكروت grid بـ [[repeat(auto-fit, minmax(min(200px, 100%), 1fr))]]، والكارت [[min-inline-size: 0]]، والصورة [[max-inline-size: 100%]] و [[block-size: auto]]، والشارة [[fit-content]]، والعنوان الطويل [[overflow-wrap: anywhere]]. المطلوب: على أي عرض من 320 لفوق مفيش scroll أفقي. من دروس «min-width و max-width» و «overflow» و «auto-fit و minmax».`, done: R`على 360 (Device toolbar أو زرار «موبايل»): [[document.documentElement.scrollWidth]] = [[clientWidth]] (اتقاس 360 و 360)، والكروت عمود واحد عرضه 328px، والصور مش متمطوطة، واللينك الطويل بيلف.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
+      <section class="letter" id="letter" aria-labelledby="nl-h">
+        <h2 id="nl-h">الجريدة على إيميلك</h2>
+        <form class="letter__form">
+          <label>الإيميل <input class="field" type="email" name="email" required autocomplete="email"></label>
+          <fieldset>
+            <legend>عايز إيه؟</legend>
+            <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
+            <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
+            <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار</label>
+          </fieldset>
+          <label>عندك خبر؟ <textarea class="field grow" name="note"></textarea></label>
+          <button class="btn">اشترك</button>
+        </form>
+      </section>
+    </aside>
   </div>
-</section>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="#news">محليات</a></li><li><a href="#match">رياضة</a></li><li><a href="#market">أسعار</a></li><li><a href="#rain">طقس</a></li>
+      <li><a href="#opinion">رأي</a></li><li><a href="#archive">الأرشيف</a></li><li><a href="#letter">النشرة</a></li><li><a href="#more">أخبار تانية</a></li>
+    </ul>
+    <p>© ٢٠٢٦ جريدة الحي (اسم متخيل). اتطبعت بحبرين: أسود وبرتقالي</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/theme.css
+/* جاهز، ومتلمسهوش: الورق والحبر والخطوط. الأماكن والمقاسات شغلك في news.css */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+body, h1, h2, h3, p, ol, ul, blockquote, fieldset { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
 
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
+:root { --ink: #161616; --orange: #f47b20; --paper: #e8e6df; --light: #f6f5f0; }
+body { padding: 0 16px; background: var(--paper); color: var(--ink); font: 20px/1.7 "Times New Roman", "Noto Naskh Arabic", serif; }
+h1, h2, h3, .name, .pull { font-weight: 700; line-height: 1.25; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
+/* الترويسة */
+.mast { max-width: 1200px; margin: 0 auto 28px; border-bottom: 6px double; }
+.mast__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+.name { font-size: clamp(56px, 11vw, 136px); line-height: 1.3; text-align: center; }
+.ear { display: flex; align-items: center; gap: 8px; width: 170px; font-size: 17px; line-height: 1.4; }
+.ear:first-child { flex-direction: column; align-items: flex-start; gap: 0; }
+.sections { padding-block: 8px; border-top: 2px solid; font-weight: 700; }
+.sections a { text-decoration: none; }
+.sections a:hover { background: var(--orange); }
 
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
+/* الخبر */
+.kicker, .tag { padding: 0 12px; background: var(--orange); font-size: 17px; font-weight: 700; }
+.story h1 { margin-block: 10px 6px; font-size: clamp(38px, 6vw, 68px); }
+.byline, .meta { font-size: 17px; }
+.story p { margin-bottom: 14px; }
+.photo { border: 3px solid; border-radius: 50%; }
+.pull { padding-block: 12px; border-block: 5px solid; font-size: 28px; }
+.meta { padding-top: 8px; border-top: 1px solid; }
 
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
+/* باقي الصفحة */
+h2 { font-size: 32px; }
+.main > section { margin-top: 36px; }
+.main > section > h2 { margin-bottom: 14px; border-top: 4px solid; padding-top: 6px; }
+.main > .top { margin-top: 0; }
+.main > .top > h2 { padding: 0; border: 0; font-size: 24px; }
+.strip a { display: inline-block; padding: 14px 16px; background: var(--ink); color: var(--light); font-size: 21px; font-weight: 700; line-height: 1.4; text-decoration: none; }
+.strip a:hover { background: var(--orange); color: var(--ink); }
+.card h3 { margin-top: 6px; font-size: 24px; }
+.archive h3 { font-size: 24px; }
+.box { border: 3px solid; background: var(--light); padding: 16px; }
+.prices { font-size: 20px; }
+.prices thead th { border-bottom: 2px solid; }
+.prices td { background: #dcd9cf; }
+.prices td:last-child { background: var(--orange); font-weight: 700; }
+.prices caption { font-size: 16px; }
+.letter { padding: 16px; background: var(--ink); color: var(--light); }
+.letter h2, .box h2 { margin-bottom: 10px; font-size: 28px; }
+.letter :focus-visible { outline-color: var(--orange); }
+.btn { background: var(--orange); color: var(--ink); font-weight: 700; cursor: pointer; }
+.btn:hover { background: var(--light); }
+.foot { max-width: 1200px; margin: 48px auto 0; padding-block: 20px 32px; border-top: 6px double; font-size: 18px; }
 
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
+@media (max-width: 700px) {
+  .mast__row { flex-wrap: wrap; justify-content: space-between; }
+  .name { order: -1; width: 100%; }
 }
-
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
 ~~~
 
-~~~view 900 1300 الشكل النهائي
+~~~svg images/library.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" width="520" height="520"><defs><pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.9" fill="#161616"/></pattern><pattern id="l" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.1" fill="#161616"/></pattern></defs><rect width="520" height="520" fill="#f1efe8"/><circle cx="410" cy="96" r="50" fill="#f47b20"/>
+<path d="M60 150H460V440H60Z" fill="#f1efe8" stroke="#161616" stroke-width="6"/><path d="M60 150H460V440H60Z" fill="url(#l)"/>
+<path d="M40 150L260 56L480 150Z" fill="#f47b20" stroke="#161616" stroke-width="6" stroke-linejoin="round"/><circle cx="260" cy="114" r="20" fill="#f1efe8" stroke="#161616" stroke-width="5"/><path d="M260 102V115L269 120" fill="none" stroke="#161616" stroke-width="4" stroke-linecap="round"/>
+<path d="M96 162H424V192H96Z" fill="#161616"/><path d="M116 177H404" stroke="#f1efe8" stroke-width="4" stroke-dasharray="26 8 40 8 16 8"/>
+<path d="M82 360V210A45 45 0 0 1 172 210V360Z" fill="#f1efe8" stroke="#161616" stroke-width="6"/><rect x="88" y="218" width="9.5" height="44" fill="#f47b20" stroke="#161616" stroke-width="1.5"/><rect x="99" y="214" width="13.5" height="48" fill="#161616" stroke="#161616" stroke-width="1.5"/><rect x="114" y="212" width="7.5" height="50" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="114" y="212" width="7.5" height="50" fill="url(#l)"/><rect x="123" y="224" width="11.5" height="38" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="136" y="221" width="15.5" height="41" fill="#f47b20" stroke="#161616" stroke-width="1.5"/><rect x="153" y="210" width="8.5" height="52" fill="#161616" stroke="#161616" stroke-width="1.5"/><path d="M82 262H172" stroke="#161616" stroke-width="5"/><rect x="88" y="284" width="7.5" height="38" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="88" y="284" width="7.5" height="38" fill="url(#l)"/><rect x="97" y="281" width="11.5" height="41" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="110" y="270" width="15.5" height="52" fill="#f47b20" stroke="#161616" stroke-width="1.5"/><rect x="127" y="266" width="8.5" height="56" fill="#161616" stroke="#161616" stroke-width="1.5"/><rect x="137" y="278" width="10.5" height="44" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="137" y="278" width="10.5" height="44" fill="url(#l)"/><rect x="149" y="274" width="9.5" height="48" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><path d="M82 322H172" stroke="#161616" stroke-width="5"/><path d="M348 360V210A45 45 0 0 1 438 210V360Z" fill="#f1efe8" stroke="#161616" stroke-width="6"/><rect x="354" y="214" width="11.5" height="48" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="367" y="212" width="15.5" height="50" fill="#f47b20" stroke="#161616" stroke-width="1.5"/><rect x="384" y="224" width="8.5" height="38" fill="#161616" stroke="#161616" stroke-width="1.5"/><rect x="394" y="221" width="10.5" height="41" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="394" y="221" width="10.5" height="41" fill="url(#l)"/><rect x="406" y="210" width="9.5" height="52" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="417" y="206" width="13.5" height="56" fill="#f47b20" stroke="#161616" stroke-width="1.5"/><path d="M348 262H438" stroke="#161616" stroke-width="5"/><rect x="354" y="281" width="8.5" height="41" fill="#161616" stroke="#161616" stroke-width="1.5"/><rect x="364" y="270" width="10.5" height="52" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="364" y="270" width="10.5" height="52" fill="url(#l)"/><rect x="376" y="266" width="9.5" height="56" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="387" y="278" width="13.5" height="44" fill="#f47b20" stroke="#161616" stroke-width="1.5"/><rect x="402" y="274" width="7.5" height="48" fill="#161616" stroke="#161616" stroke-width="1.5"/><rect x="411" y="272" width="11.5" height="50" fill="#f1efe8" stroke="#161616" stroke-width="1.5"/><rect x="411" y="272" width="11.5" height="50" fill="url(#l)"/><path d="M348 322H438" stroke="#161616" stroke-width="5"/>
+<path d="M206 440V270A54 54 0 0 1 314 270V440Z" fill="#161616"/><path d="M216 440V272A44 44 0 0 1 260 228V440Z" fill="#f47b20" stroke="#161616" stroke-width="4"/><circle cx="248" cy="350" r="5" fill="#161616"/>
+<path d="M170 440H350V458H170ZM150 458H370V478H150Z" fill="#f1efe8" stroke="#161616" stroke-width="5"/>
+<path d="M0 478H520V520H0Z" fill="#161616"/>
+<g stroke="#161616" stroke-width="4"><circle cx="404" cy="398" r="15" fill="#f1efe8"/><path d="M384 478L390 420Q404 408 418 420L426 478Z" fill="#f47b20"/><path d="M388 436H424V452H388Z" fill="#f1efe8"/></g>
+<g stroke="#161616" stroke-width="4"><circle cx="118" cy="420" r="12" fill="#f1efe8"/><path d="M102 478L107 438Q118 428 129 438L135 478Z" fill="#f1efe8"/><path d="M106 418Q118 398 130 418Z" fill="#161616"/></g></svg>
+~~~
+
+~~~svg images/goal.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340"><defs><pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.9" fill="#161616"/></pattern><pattern id="l" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.1" fill="#161616"/></pattern></defs><rect width="600" height="340" fill="#f1efe8"/><path d="M0 250H600V340H0Z" fill="#f47b20"/><path d="M0 250H600V340H0Z" fill="url(#l)"/>
+<g stroke="#161616" stroke-width="2" opacity=".75"><path d="M70 52L100 250"/><path d="M106 52L131 250"/><path d="M142 52L162 250"/><path d="M178 52L193 250"/><path d="M214 52L224 250"/><path d="M250 52L255 250"/><path d="M286 52L286 250"/><path d="M322 52L317 250"/><path d="M358 52L348 250"/><path d="M394 52L379 250"/><path d="M430 52L410 250"/><path d="M466 52L441 250"/><path d="M502 52L472 250"/><path d="M538 52L503 250"/><path d="M66 80H548"/><path d="M71 112H543"/><path d="M76 144H538"/><path d="M81 176H533"/><path d="M86 208H528"/><path d="M91 240H523"/></g>
+<path d="M54 262V44H560V262" fill="none" stroke="#161616" stroke-width="13" stroke-linejoin="round"/>
+<circle cx="392" cy="122" r="46" fill="#f1efe8" stroke="#161616" stroke-width="6"/><path d="M392 100L413 115L405 140H379L371 115Z" fill="#161616"/><path d="M392 100V78M413 115L434 106M405 140L418 158M379 140L366 158M371 115L350 106" stroke="#161616" stroke-width="5"/>
+<path d="M330 150Q250 190 214 246" fill="none" stroke="#161616" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/>
+<g fill="#161616"><circle cx="150" cy="150" r="21"/><path d="M128 178Q154 166 170 184L236 158L242 172L176 210L180 246L158 318H138L150 250L126 236L84 262L76 248L116 218Z"/></g></svg>
+~~~
+
+~~~svg images/market.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340"><defs><pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.9" fill="#161616"/></pattern><pattern id="l" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.1" fill="#161616"/></pattern></defs><rect width="600" height="340" fill="#f1efe8"/><path d="M0 0H60V56A30 30 0 0 1 0 56Z" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M60 0H120V56A30 30 0 0 1 60 56Z" fill="#f1efe8" stroke="#161616" stroke-width="5"/><path d="M120 0H180V56A30 30 0 0 1 120 56Z" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M180 0H240V56A30 30 0 0 1 180 56Z" fill="#f1efe8" stroke="#161616" stroke-width="5"/><path d="M240 0H300V56A30 30 0 0 1 240 56Z" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M300 0H360V56A30 30 0 0 1 300 56Z" fill="#f1efe8" stroke="#161616" stroke-width="5"/><path d="M360 0H420V56A30 30 0 0 1 360 56Z" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M420 0H480V56A30 30 0 0 1 420 56Z" fill="#f1efe8" stroke="#161616" stroke-width="5"/><path d="M480 0H540V56A30 30 0 0 1 480 56Z" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M540 0H600V56A30 30 0 0 1 540 56Z" fill="#f1efe8" stroke="#161616" stroke-width="5"/>
+<path d="M0 290H600V340H0Z" fill="#161616"/><circle cx="64" cy="204" r="27" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M53 181Q64 191 75 181M64 185V170" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="112" cy="200" r="29" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M101 175Q112 185 123 175M112 179V164" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="160" cy="205" r="27" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M149 182Q160 192 171 182M160 186V171" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="88" cy="166" r="27" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M77 143Q88 153 99 143M88 147V132" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="138" cy="164" r="26" fill="#f47b20" stroke="#161616" stroke-width="5"/><path d="M127 142Q138 152 149 142M138 146V131" stroke="#161616" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 216H192V290H34Z" fill="#f1efe8" stroke="#161616" stroke-width="6"/><path d="M34 241H192M34 266H192" stroke="#161616" stroke-width="5"/><ellipse cx="252" cy="206" rx="30" ry="23" fill="#f1efe8" stroke="#161616" stroke-width="5"/><ellipse cx="252" cy="206" rx="30" ry="23" fill="url(#l)"/><ellipse cx="300" cy="202" rx="30" ry="23" fill="#f1efe8" stroke="#161616" stroke-width="5"/><ellipse cx="300" cy="202" rx="30" ry="23" fill="url(#l)"/><ellipse cx="350" cy="206" rx="30" ry="23" fill="#f1efe8" stroke="#161616" stroke-width="5"/><ellipse cx="350" cy="206" rx="30" ry="23" fill="url(#l)"/><ellipse cx="276" cy="172" rx="30" ry="23" fill="#f1efe8" stroke="#161616" stroke-width="5"/><ellipse cx="276" cy="172" rx="30" ry="23" fill="url(#l)"/><ellipse cx="326" cy="170" rx="30" ry="23" fill="#f1efe8" stroke="#161616" stroke-width="5"/><ellipse cx="326" cy="170" rx="30" ry="23" fill="url(#l)"/><path d="M221 216H379V290H221Z" fill="#f1efe8" stroke="#161616" stroke-width="6"/><path d="M221 241H379M221 266H379" stroke="#161616" stroke-width="5"/><path d="M421 166Q436 158 451 166Q458 204 436 228Q414 204 421 166Z" fill="#161616" stroke="#161616" stroke-width="5"/><path d="M436 162Q438 148 448 146" stroke="#161616" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M429 178V200" stroke="#f1efe8" stroke-width="4" stroke-linecap="round"/><path d="M457 160Q472 152 487 160Q494 198 472 222Q450 198 457 160Z" fill="#161616" stroke="#161616" stroke-width="5"/><path d="M472 156Q474 142 484 140" stroke="#161616" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M465 172V194" stroke="#f1efe8" stroke-width="4" stroke-linecap="round"/><path d="M493 164Q508 156 523 164Q530 202 508 226Q486 202 493 164Z" fill="#161616" stroke="#161616" stroke-width="5"/><path d="M508 160Q510 146 520 144" stroke="#161616" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M501 176V198" stroke="#f1efe8" stroke-width="4" stroke-linecap="round"/><path d="M527 167Q542 159 557 167Q564 205 542 229Q520 205 527 167Z" fill="#161616" stroke="#161616" stroke-width="5"/><path d="M542 163Q544 149 554 147" stroke="#161616" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M535 179V201" stroke="#f1efe8" stroke-width="4" stroke-linecap="round"/><path d="M408 216H566V290H408Z" fill="#f1efe8" stroke="#161616" stroke-width="6"/><path d="M408 241H566M408 266H566" stroke="#161616" stroke-width="5"/>
+<path d="M92 246H140V276H92ZM279 246H327V276H279ZM466 246H514V276H466Z" fill="#f47b20" stroke="#161616" stroke-width="4"/></svg>
+~~~
+
+~~~svg images/rain.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340"><defs><pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.9" fill="#161616"/></pattern><pattern id="l" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.1" fill="#161616"/></pattern></defs><rect width="600" height="340" fill="#f1efe8"/><path d="M0 0H600V210H0Z" fill="url(#l)"/>
+<g stroke="#161616" stroke-width="5" stroke-linecap="round"><path d="M0 0l-11 26"/><path d="M97 61l-11 26"/><path d="M485 55l-11 26"/><path d="M582 116l-11 26"/><path d="M79 177l-11 26"/><path d="M273 49l-11 26"/><path d="M564 232l-11 26"/><path d="M61 43l-11 26"/><path d="M449 37l-11 26"/><path d="M546 98l-11 26"/><path d="M43 159l-11 26"/><path d="M140 220l-11 26"/><path d="M237 31l-11 26"/><path d="M528 214l-11 26"/><path d="M25 25l-11 26"/><path d="M122 86l-11 26"/><path d="M413 19l-11 26"/><path d="M510 80l-11 26"/><path d="M7 141l-11 26"/><path d="M104 202l-11 26"/><path d="M201 13l-11 26"/></g>
+<path d="M0 284Q150 270 300 284T600 284V340H0Z" fill="#161616"/><path d="M300 92V292Q300 318 322 318Q342 318 342 298" fill="none" stroke="#161616" stroke-width="10" stroke-linecap="round"/>
+<path d="M130 196Q150 70 300 62Q450 70 470 196Q442 166 414 196Q386 166 357 196Q329 166 300 196Q271 166 243 196Q214 166 186 196Q158 166 130 196Z" fill="#f47b20" stroke="#161616" stroke-width="7" stroke-linejoin="round"/>
+<path d="M300 64Q238 110 243 194M300 64Q362 110 357 194M300 64Q186 90 186 194M300 64Q414 90 414 194M300 62V44" fill="none" stroke="#161616" stroke-width="5"/></svg>
+~~~
+
+~~~svg images/sun.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.9" fill="#161616"/></pattern><pattern id="l" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.1" fill="#161616"/></pattern></defs><circle cx="26" cy="26" r="13" fill="#f47b20" stroke="#161616" stroke-width="3"/><path d="M26 4V8M4 26H8M10 10L13 13M42 10L39 13M10 42L13 39" stroke="#161616" stroke-width="3" stroke-linecap="round"/><path d="M22 54A10 10 0 0 1 24 34A13 13 0 0 1 49 36A9 9 0 0 1 50 54Z" fill="#f1efe8" stroke="#161616" stroke-width="3" stroke-linejoin="round"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[hay-news.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[hay-news]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd hay-news
+ni css/news.css
+code .
+~~~
+
+~~~bash
+cd hay-news
+touch css/news.css
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** الترويسة تمام، وتحتها الجريدة كلها في عمود واحد والصور كبيرة. وانت بتوضّب سيب الباقي زي ما هو، النهارده الخبر بس.
+
+**٤. اكتب بالترتيب ده:** عرض الخبر، وبعده الصورة [[float]]، وبص: الكلام لافف حوالين مربع. وبعدها ضيف [[shape-outside]] وشوف الفرق. والاقتباس والموبايل في الآخر.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed: [[.story]] ‏[[display: flow-root]]، و [[.photo]] ‏[[float: inline-start]] و [[shape-outside: circle(50%)]]، و [[.pull]] ‏[[float: inline-end]]، و [[.meta]] ‏[[clear: both]]. وأول سطر وآخر سطر جنب الدايرة داخلين عليها أكتر من اللي في النص. ولو مسحت فقرتين من DevTools، الخبر لسه بيخلص بعد الصورة مش قبلها. ولو كتبت [[dir="ltr"]] الصورة والاقتباس بيبدّلوا.`,
+          sol: R`~~~css css/news.css
+/* ---------- ١. الخبر: الكلام لافف حوالين الصورة والاقتباس ---------- */
+.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; }
+.kicker { inline-size: fit-content; }
+
+.photo {
+  float: inline-start;
+  inline-size: 260px;
+  block-size: auto;
+  margin-inline-end: 18px;
+  shape-outside: circle(50%);
+  shape-margin: 18px;
+}
+
+.pull { float: inline-end; inline-size: 38%; margin-block: 6px 12px; margin-inline-start: 24px; }
+.meta { clear: both; }
+
+@media (max-width: 560px) {
+  .photo { inline-size: 150px; margin-inline-end: 10px; shape-margin: 10px; }
+  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
+}
+~~~
+
+~~~view 760 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
-
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
-
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
-
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
-
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
-}
-
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جريدة الحي | العدد ١٢</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
+  <header class="mast">
+    <div class="mast__row">
+      <p class="ear"><b>العدد ١٢</b> الخميس ١٩ نوفمبر</p>
+      <p class="name">جريدة الحي</p>
+      <p class="ear"><img src="images/sun.svg" alt="" width="64" height="64"> <span><b>٢٢ درجة</b> وممكن تمطر بالليل</span></p>
+    </div>
+    <nav class="sections" aria-label="الأقسام">
+      <a href="#news">محليات</a> <a href="#more">أخبار تانية</a> <a href="#prices">أسعار السوق</a> <a href="#opinion">رأي</a> <a href="#archive">الأرشيف</a> <a href="#letter">النشرة</a>
+    </nav>
+  </header>
+
+  <div class="front">
+    <main class="main">
+      <section class="top" aria-labelledby="top-h">
+        <h2 id="top-h">أهم الأخبار</h2>
+        <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
+          <li><a href="#news">المكتبة الجديدة بتفتح أبوابها</a></li>
+          <li><a href="#match">نادي الحي يكسب ماتش الأسبوع</a></li>
+          <li><a href="#rain">المية هتتقطع بكرة من ١٠ لـ ٢</a></li>
+          <li><a href="#market">سوق الخميس: الطماطم نزلت</a></li>
+          <li><a href="#archive">حفلة المدرسة يوم السبت</a></li>
+        </ol>
+      </section>
+
+      <article class="story" id="news">
+        <p class="kicker">محليات</p>
+        <h1>الحي بيفتح أول مكتبة عامة</h1>
+        <p class="byline">كتبت: منى سامي</p>
+        <img class="photo" src="images/library.svg" alt="واجهة المكتبة: باب مدوّر وشباكين ورا كل واحد فيهم رفوف كتب" width="520" height="520">
+        <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
+        <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني»</blockquote>
+        <p>صاحب الفكرة قال إن التبرعات بدأت من شهرين بصندوق قدام الفرن. وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف، فنجار الشارع عمل رفوف زيادة من خشب شبابيك قديمة. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
+        <p>المكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل. ويوم التلات فيه ساعة قراية بصوت عالي للصغيرين، واللي عايز يقرا يكتب اسمه على الباب.</p>
+        <p class="meta">محليات، ٣ دقايق قراية</p>
+      </article>
+
+      <section class="more" id="more" aria-labelledby="more-h">
+        <h2 id="more-h">أخبار تانية</h2>
+        <div class="cards">
+          <article class="card" id="match">
+            <img src="images/goal.svg" alt="" width="600" height="340">
+            <p class="tag">رياضة</p>
+            <h3>نادي الحي يكسب ٢ / ١ في الدقيقة الأخيرة</h3>
+          </article>
+          <article class="card" id="market">
+            <img src="images/market.svg" alt="" width="600" height="340">
+            <p class="tag">أسعار</p>
+            <h3>الطماطم نزلت خمسة جنيه في سوق الخميس</h3>
+          </article>
+          <article class="card" id="rain">
+            <img src="images/rain.svg" alt="" width="600" height="340">
+            <p class="tag">طقس</p>
+            <h3>مطر بالليل. تابع التنبيه: <bdi>example.test/weather/alerts/this-week-rain</bdi></h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="opinion" id="opinion" aria-labelledby="op-h">
+        <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
+        <p>المكتبة اتملت من أول يوم، وطابور ركن الأطفال وصل للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين، ومحدش سأله.</p>
+        <p>والحل مش صعب. الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
+        <p>واللي معندوش كتب يقدر يدّي ساعة في الأسبوع: يرتّب الرفوف، أو يقرا للصغيرين، أو يعمل شاي. المكتبة ناس قبل ما تبقى كتب.</p>
+      </section>
+
+      <section class="archive" id="archive" aria-labelledby="ar-h">
+        <h2 id="ar-h">الأرشيف</h2>
+        <article><h3>أكتوبر</h3><p>افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي. ٣١ خبر.</p></article>
+        <article><h3>سبتمبر</h3><p>أول يوم دراسة، وحملة النضافة، ومسابقة أحلى محشي. ٢٨ خبر.</p></article>
+        <article><h3>أغسطس</h3><p>معسكر الشباب، وحفلة على السطوح، وقطة عالقة على عمود النور. ٣٠ خبر.</p></article>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="أسعار السوق والنشرة">
+      <section class="box" id="prices">
+        <h2 id="pr-h">سوق الخميس</h2>
+        <table class="prices" aria-labelledby="pr-h">
+          <caption>بالجنيه للكيلو. السعر من الباعة الصبح</caption>
+          <thead><tr><th scope="col">الصنف</th><th scope="col">كان</th><th scope="col">بقى</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">طماطم</th><td>٢٠</td><td>١٥</td></tr>
+            <tr><th scope="row">بطاطس</th><td>١٨</td><td>١٨</td></tr>
+            <tr><th scope="row">فلفل ألوان</th><td>٦٠</td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="letter" id="letter" aria-labelledby="nl-h">
+        <h2 id="nl-h">الجريدة على إيميلك</h2>
+        <form class="letter__form">
+          <label>الإيميل <input class="field" type="email" name="email" required autocomplete="email"></label>
+          <fieldset>
+            <legend>عايز إيه؟</legend>
+            <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
+            <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
+            <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار</label>
+          </fieldset>
+          <label>عندك خبر؟ <textarea class="field grow" name="note"></textarea></label>
+          <button class="btn">اشترك</button>
+        </form>
+      </section>
+    </aside>
   </div>
-</section>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="#news">محليات</a></li><li><a href="#match">رياضة</a></li><li><a href="#market">أسعار</a></li><li><a href="#rain">طقس</a></li>
+      <li><a href="#opinion">رأي</a></li><li><a href="#archive">الأرشيف</a></li><li><a href="#letter">النشرة</a></li><li><a href="#more">أخبار تانية</a></li>
+    </ul>
+    <p>© ٢٠٢٦ جريدة الحي (اسم متخيل). اتطبعت بحبرين: أسود وبرتقالي</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** نفس الخبر، وتحته «أخبار تانية»: كروت بيضا فيها صورة ملوّنة وشارة القسم الزرقا والعنوان. على الشاشة الكبيرة جنب بعض، وعلى «موبايل» تحت بعض، والعنوان اللي فيه لينك طويل بيلف لسطور جوه الكارت بدل ما يطلع برّه.
+**هتشوف إيه:** الخبر في نص الصفحة، والمكتبة في دايرة على اليمين والكلام ماشي مع انحناءها. والاقتباس على الشمال بين خطين سود. وباقي الجريدة لسه تحت بعضه: ده شغل المشاريع الجاية.
 
-**ليه كده:** [[min(200px, 100%)]] بتخلي أصغر عمود متعدّيش الشاشة، و [[min-inline-size: 0]] بيلغي الـ [[min-width: auto]] بتاع أولاد الـ grid اللي كان هيخلي الكارت قد أطول كلمة، و [[overflow-wrap: anywhere]] بيكسر اللينك. **الغلطة الشائعة:** [[minmax(200px, 1fr)]] من غير [[min()]]: على شاشة أضيق من 200 + الـ padding بيطلع برّه، وعلاجها بـ [[overflow-x: hidden]] بيقص الكارت.
+**ليه كل سطر:**
 
-~~~text القياس من Chrome
-على 360:   scrollWidth: 360   clientWidth: 360   .cards grid-template-columns: 328px
-.card img  max-inline-size: 100%     .tag  width: 49.66px (على قد الكلمة)
-~~~` },
-        { lvl: 'متوسط', dir: "hay-news", cont: true, t: R`شريط «أهم الأخبار» بيتسحب ويقف على كل خبر`, what: R`زي المشروع اللي فات، وزوّد فوق المقال [[<section class="top">]] فيه [[<h2>]] «أهم الأخبار» و [[<ol class="strip" tabindex="0" aria-label="...">]] فيه خمس [[<li>]] جوه كل واحد لينك. في الـ CSS: الشريط flex بيعمل scroll **أفقي بس** ([[overflow-x: auto]] و [[overflow-y: hidden]])، والـ scroll مبيعدّيش للصفحة ([[overscroll-behavior-inline: contain]])، ويقف على أول كل خبر ([[scroll-snap-type: x mandatory]] و [[scroll-snap-align: start]] و [[scroll-padding-inline]])، والـ scrollbar رفيع بلون الجريدة ([[scrollbar-width]] و [[scrollbar-color]])، وكل خبر عرضه [[min(240px, 75%)]] عشان دايمًا حتة من اللي بعده تبان، وفيه [[:focus-visible]] للكيبورد. من دروس «overflow» و «margin-block و inset-inline» و «scroll-snap و scroll-margin».`, done: R`الشريط بيتسحب يمين وشمال وبيقف على أول كل كارت، والصفحة نفسها مفيهاش scroll أفقي. في Computed: [[overflow-x: auto]] و [[scroll-snap-type: x mandatory]] و [[scrollbar-width: thin]]. وبالكيبورد: Tab يقف على الشريط والأسهم تحرّكه.`, sol: R`~~~html index.html
+- **[[display: flow-root]] على الخبر:** الـ [[float]] بيخرج من حساب طول أبوه. لو الكلام أقصر من الصورة، الخبر بيخلص قبلها والقسم اللي بعده بيلزق في الصورة. جرّبتها بفقرة واحدة: من غيرها الخبر خلص عند 925 والصورة عند 1049. ومعاها خلصوا سوا.
+- **[[max-inline-size: 65ch]]:** حوالي 65 حرف في السطر. أطول من كده والعين بتتوه وهي راجعة لأول السطر الجديد.
+- **[[shape-outside: circle(50%)]]:** [[border-radius]] بيدوّر **الرسمة** بس، والكلام لسه شايف مربع. الخاصية دي اللي بتقوله لف حوالين دايرة.
+- **[[shape-margin]] ومعاها [[margin-inline-end]] بنفس الرقم:** المسافة حوالين الشكل مبتطلعش برّه صندوق العنصر بالـ margin بتاعه. فلو الـ margin بـ 8 والـ [[shape-margin]] بـ 18، هتاخد 8 بس في النص. الاتنين 18.
+- **[[clear: both]] على آخر سطر:** «انزل تحت أي حاجة عايمة على الناحيتين».
+- **[[inline-size: fit-content]] على الشارة:** الـ [[<p>]] بياخد السطر كله، وكده بقى على قد الكلمة.
+
+**الغلطة الشايعة:** [[float: right]]. هتظبط في العربي، ولو الجريدة عملت نسخة إنجليزي الصورة هتفضل يمين والكلام بيبدأ من الشمال.
+
+**مسافة الكلام عن مربع الصورة، سطر سطر من فوق لتحت (Chrome على 1200):**
+
+|  | ١ | ٢ | ٣ | ٤ | ٥ | ٦ | ٧ | ٨ |
+|---|---|---|---|---|---|---|---|---|
+| مع [[shape-outside]] | [[-2]] | [[18]] | [[18]] | [[18]] | [[18]] | [[18]] | [[4]] | [[-29]] |
+| من غيرها | [[18]] | [[18]] | [[18]] | [[18]] | [[18]] | [[18]] | [[18]] | [[18]] |
+
+الرقم السالب معناه إن السطر **دخل** جوه مربع الصورة، في الركن الفاضي جنب الدايرة.
+
+**الـ validator هيعترض على سطرين:** [[shape-outside]] و [[shape-margin]] هيقول إنهم مش موجودين. دول خاصيتين حقيقيتين وشغالين في كل المتصفحات، وقايمة الـ validator هي اللي ناقصة. الحكم هنا لتاب Styles: مفيش علامة تحذير يبقى المتصفح فاهمها.` },
+        { lvl: "صغير",
+          dir: "hay-news",
+          cont: true,
+          t: R`كروت «أخبار تانية» متطلعش برّه أبدًا على 360`,
+          site: 1,
+          pic: "hay-news-cards",
+          what: R`افتح الجريدة على 360 دلوقتي: الصفحة بتتحرك يمين وشمال، والسبب الصور اللي عرضها 600. وضّب قسم «أخبار تانية»، والمطلوب إن **مفيش حاجة تطلع برّه على أي عرض من 320 لفوق**:
+• الكروت grid: كل كارت 220px على الأقل، والعدد في الصف على قد الشاشة، من غير ولا media query.
+• ولو المكان نفسه أضيق من 220، الكارت يصغر معاه.
+• الصورة عمرها ما تعدّي عرض الكارت، ونسبتها متتبوّظش.
+• العنوان اللي فيه لينك طويل يتكسر جوه الكارت.
+• شارة القسم على قد كلمتها.
+من دروس «min-width و max-width» و «overflow» و «auto-fit و minmax».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hay-news]] في VS Code، وافتح [[css/news.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. لاقي اللي طالع برّه الأول.** افتح DevTools على 360، واكتب في الـ Console: [[document.documentElement.scrollWidth]]. هيرجّع 616، وتحت كل صورة في Elements مكتوب 600.
+
+**٣. اكتب في آخر [[css/news.css]]،** وبعد كل قاعدة ارجع اقرا الرقم. هينزل لـ 360 أول ما تظبط الصور.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`[[document.documentElement.scrollWidth]] بـ [[360]] على شاشة 360، وبـ [[320]] على 320. والكارت على 360 عرضه [[328px]]، وعلى 1200 فيه تلاتة في الصف كل واحد [[373px]]. والصور مش ممطوطة، والعنوان اللي فيه لينك بيلف على سطرين.`,
+          sol: R`~~~css css/news.css
+/* ---------- ١. الخبر: الكلام لافف حوالين الصورة والاقتباس ---------- */
+.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; }
+.kicker { inline-size: fit-content; }
+
+.photo {
+  float: inline-start;
+  inline-size: 260px;
+  block-size: auto;
+  margin-inline-end: 18px;
+  shape-outside: circle(50%);
+  shape-margin: 18px;
+}
+
+.pull { float: inline-end; inline-size: 38%; margin-block: 6px 12px; margin-inline-start: 24px; }
+.meta { clear: both; }
+
+@media (max-width: 560px) {
+  .photo { inline-size: 150px; margin-inline-end: 10px; shape-margin: 10px; }
+  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
+}
+
+/* ---------- ٢. أخبار تانية: مفيش كارت بيطلع برّه ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 24px; }
+.card img { display: block; max-inline-size: 100%; block-size: auto; }
+.card h3 { overflow-wrap: anywhere; }
+.tag { inline-size: fit-content; }
+~~~
+
+~~~view 760 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جريدة الحي | العدد ١٢</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
-<section class="top" aria-labelledby="top-h">
-  <h2 id="top-h">أهم الأخبار</h2>
-  <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
-    <li><a href="#">المكتبة الجديدة بتفتح أبوابها</a></li>
-    <li><a href="#">نادي الحي يكسب ماتش الأسبوع</a></li>
-    <li><a href="#">قطع المياه بكرة من ١٠ لـ ٢</a></li>
-    <li><a href="#">سوق الخميس: الطماطم نزلت</a></li>
-    <li><a href="#">حفلة المدرسة يوم السبت</a></li>
-  </ol>
-</section>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
+  <header class="mast">
+    <div class="mast__row">
+      <p class="ear"><b>العدد ١٢</b> الخميس ١٩ نوفمبر</p>
+      <p class="name">جريدة الحي</p>
+      <p class="ear"><img src="images/sun.svg" alt="" width="64" height="64"> <span><b>٢٢ درجة</b> وممكن تمطر بالليل</span></p>
+    </div>
+    <nav class="sections" aria-label="الأقسام">
+      <a href="#news">محليات</a> <a href="#more">أخبار تانية</a> <a href="#prices">أسعار السوق</a> <a href="#opinion">رأي</a> <a href="#archive">الأرشيف</a> <a href="#letter">النشرة</a>
+    </nav>
+  </header>
+
+  <div class="front">
+    <main class="main">
+      <section class="top" aria-labelledby="top-h">
+        <h2 id="top-h">أهم الأخبار</h2>
+        <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
+          <li><a href="#news">المكتبة الجديدة بتفتح أبوابها</a></li>
+          <li><a href="#match">نادي الحي يكسب ماتش الأسبوع</a></li>
+          <li><a href="#rain">المية هتتقطع بكرة من ١٠ لـ ٢</a></li>
+          <li><a href="#market">سوق الخميس: الطماطم نزلت</a></li>
+          <li><a href="#archive">حفلة المدرسة يوم السبت</a></li>
+        </ol>
+      </section>
+
+      <article class="story" id="news">
+        <p class="kicker">محليات</p>
+        <h1>الحي بيفتح أول مكتبة عامة</h1>
+        <p class="byline">كتبت: منى سامي</p>
+        <img class="photo" src="images/library.svg" alt="واجهة المكتبة: باب مدوّر وشباكين ورا كل واحد فيهم رفوف كتب" width="520" height="520">
+        <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
+        <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني»</blockquote>
+        <p>صاحب الفكرة قال إن التبرعات بدأت من شهرين بصندوق قدام الفرن. وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف، فنجار الشارع عمل رفوف زيادة من خشب شبابيك قديمة. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
+        <p>المكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل. ويوم التلات فيه ساعة قراية بصوت عالي للصغيرين، واللي عايز يقرا يكتب اسمه على الباب.</p>
+        <p class="meta">محليات، ٣ دقايق قراية</p>
+      </article>
+
+      <section class="more" id="more" aria-labelledby="more-h">
+        <h2 id="more-h">أخبار تانية</h2>
+        <div class="cards">
+          <article class="card" id="match">
+            <img src="images/goal.svg" alt="" width="600" height="340">
+            <p class="tag">رياضة</p>
+            <h3>نادي الحي يكسب ٢ / ١ في الدقيقة الأخيرة</h3>
+          </article>
+          <article class="card" id="market">
+            <img src="images/market.svg" alt="" width="600" height="340">
+            <p class="tag">أسعار</p>
+            <h3>الطماطم نزلت خمسة جنيه في سوق الخميس</h3>
+          </article>
+          <article class="card" id="rain">
+            <img src="images/rain.svg" alt="" width="600" height="340">
+            <p class="tag">طقس</p>
+            <h3>مطر بالليل. تابع التنبيه: <bdi>example.test/weather/alerts/this-week-rain</bdi></h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="opinion" id="opinion" aria-labelledby="op-h">
+        <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
+        <p>المكتبة اتملت من أول يوم، وطابور ركن الأطفال وصل للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين، ومحدش سأله.</p>
+        <p>والحل مش صعب. الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
+        <p>واللي معندوش كتب يقدر يدّي ساعة في الأسبوع: يرتّب الرفوف، أو يقرا للصغيرين، أو يعمل شاي. المكتبة ناس قبل ما تبقى كتب.</p>
+      </section>
+
+      <section class="archive" id="archive" aria-labelledby="ar-h">
+        <h2 id="ar-h">الأرشيف</h2>
+        <article><h3>أكتوبر</h3><p>افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي. ٣١ خبر.</p></article>
+        <article><h3>سبتمبر</h3><p>أول يوم دراسة، وحملة النضافة، ومسابقة أحلى محشي. ٢٨ خبر.</p></article>
+        <article><h3>أغسطس</h3><p>معسكر الشباب، وحفلة على السطوح، وقطة عالقة على عمود النور. ٣٠ خبر.</p></article>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="أسعار السوق والنشرة">
+      <section class="box" id="prices">
+        <h2 id="pr-h">سوق الخميس</h2>
+        <table class="prices" aria-labelledby="pr-h">
+          <caption>بالجنيه للكيلو. السعر من الباعة الصبح</caption>
+          <thead><tr><th scope="col">الصنف</th><th scope="col">كان</th><th scope="col">بقى</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">طماطم</th><td>٢٠</td><td>١٥</td></tr>
+            <tr><th scope="row">بطاطس</th><td>١٨</td><td>١٨</td></tr>
+            <tr><th scope="row">فلفل ألوان</th><td>٦٠</td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="letter" id="letter" aria-labelledby="nl-h">
+        <h2 id="nl-h">الجريدة على إيميلك</h2>
+        <form class="letter__form">
+          <label>الإيميل <input class="field" type="email" name="email" required autocomplete="email"></label>
+          <fieldset>
+            <legend>عايز إيه؟</legend>
+            <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
+            <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
+            <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار</label>
+          </fieldset>
+          <label>عندك خبر؟ <textarea class="field grow" name="note"></textarea></label>
+          <button class="btn">اشترك</button>
+        </form>
+      </section>
+    </aside>
   </div>
-</section>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="#news">محليات</a></li><li><a href="#match">رياضة</a></li><li><a href="#market">أسعار</a></li><li><a href="#rain">طقس</a></li>
+      <li><a href="#opinion">رأي</a></li><li><a href="#archive">الأرشيف</a></li><li><a href="#letter">النشرة</a></li><li><a href="#more">أخبار تانية</a></li>
+    </ul>
+    <p>© ٢٠٢٦ جريدة الحي (اسم متخيل). اتطبعت بحبرين: أسود وبرتقالي</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+**هتشوف إيه:** تحت الخبر تلات كروت: الماتش، وعربية الخضار، والشمسية. كل صورة على قد كارتها، والشارة البرتقالي لازقة تحتها. وعلى الموبايل تحت بعض.
 
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
+**ليه كل سطر:**
 
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
+- **[[repeat(auto-fit, minmax(…, 1fr))]]:** «حط أكبر عدد أعمدة، كل واحد 220 على الأقل، ووزّع الباقي عليهم».
+- **[[min(220px, 100%)]] جوه الـ minmax:** الـ 220 الثابتة بتفضل 220 حتى لو المكان 200. جرّبتها: القسم في مكان 200px، الكارت طلع 220 من غيرها و 200 معاها. على الموبايل العادي مش هتلاحظ فرق، لأن أقل مكان 288. بس الكروت دي ممكن تتحط في عمود ضيق في صفحة تانية.
+- **[[max-inline-size: 100%]] و [[block-size: auto]]:** الأولى بتصغّر الصورة، والتانية بتخلي الطول يمشي معاها. ومقاس [[width]] و [[height]] اللي في الـ HTML بيخلي المتصفح يحجز المكان بالنسبة الصح قبل ما الصورة تنزل.
+- **[[display: block]] على الصورة:** الصورة في الأصل حرف في سطر، فبيبقى تحتها مسافة فاضية. كده الشارة بتلزق فيها.
+- **[[overflow-wrap: anywhere]]:** اللينك كلمة واحدة من غير مسافات، والمتصفح مبيكسرش كلمة لوحده.
 
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
+**الغلطة الشايعة:** [[body { overflow-x: hidden }]]. الرقم هيبقى 360، بس الكارت لسه عريض وآخره مقصوص، ومحدش هيعرف يوصله.
 
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
+**عرض الصفحة (scrollWidth) لو شلت قاعدة:**
 
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
+|  | على 320 | على 360 |
+|---|---|---|
+| كل القواعد | [[320]] | [[360]] |
+| من غير [[max-inline-size: 100%]] | [[616]] | [[616]] |
+| من غير [[overflow-wrap]] | [[349]] | [[360]] |
+
+خد بالك من آخر صف: على 360 مفيش مشكلة، وعلى 320 فيه. عشان كده بنقيس على الاتنين.` },
+        { lvl: "متوسط",
+          dir: "hay-news",
+          cont: true,
+          t: R`شريط «أهم الأخبار» بيتسحب ويقف على كل خبر`,
+          site: 1,
+          pic: "hay-news-strip",
+          what: R`خمس عناوين فوق الخبر واقفين تحت بعض وواكلين أول الشاشة. خليهم شريط واحد بيتسحب:
+• العناوين جنب بعض، كل واحد [[250px]]، أو 75% من الشريط لو الشاشة ضيقة، عشان دايمًا حتة من اللي بعده تبان.
+• الشريط بيعمل scroll **أفقي بس**، والصفحة نفسها لأ.
+• لما تسيبه يقف على أول عنوان بالظبط، مش في نصه.
+• لما توصل لآخره، السحبة متعدّيش للصفحة ومترجعكش للي قبلها.
+• الـ scrollbar رفيع وبلون الجريدة، ومش مستخبي.
+• الكروت كلها بنفس الطول.
+من دروس «overflow» و «margin-block و inset-inline» و «scroll-snap و scroll-margin».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hay-news]] في VS Code، وافتح [[css/news.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. بص على الـ HTML:** [[<ol class="strip">]] عليها [[tabindex="0"]] و [[aria-label]]. يعني الكيبورد هيقف عليها، وقارئ الشاشة هيقول اسمها. دي جاهزة، ومحتاجة منك scroll يستاهل.
+
+**٣. اعمل الـ flex الأول** ومن غير [[overflow]]، وشوف الصفحة كلها بتتحرك. وبعدها ضيف [[overflow-x: auto]]: الحركة بقت جوه الشريط بس. والوقوف على العناوين في الآخر.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`على 360 الصفحة [[scrollWidth]] بتاعها [[360]]، والشريط [[1248]] جوه [[328]]. اسحبه 200px وسيبه: بيكمّل لوحده لحد 250 ويقف على أول العنوان التاني. وبالكيبورد: Tab يقف على الشريط، والسهم الشمال ينقلك عنوان. وفي Computed: [[scroll-snap-type: x mandatory]] و [[overscroll-behavior-inline: contain]] و [[scrollbar-width: thin]].`,
+          sol: R`~~~css css/news.css
+/* ---------- ١. الخبر: الكلام لافف حوالين الصورة والاقتباس ---------- */
+.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; }
+.kicker { inline-size: fit-content; }
+
+.photo {
+  float: inline-start;
+  inline-size: 260px;
+  block-size: auto;
+  margin-inline-end: 18px;
+  shape-outside: circle(50%);
+  shape-margin: 18px;
+}
+
+.pull { float: inline-end; inline-size: 38%; margin-block: 6px 12px; margin-inline-start: 24px; }
+.meta { clear: both; }
+
+@media (max-width: 560px) {
+  .photo { inline-size: 150px; margin-inline-end: 10px; shape-margin: 10px; }
   .pull { float: none; inline-size: auto; margin-inline-start: 0; }
 }
 
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+/* ---------- ٢. أخبار تانية: مفيش كارت بيطلع برّه ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 24px; }
+.card img { display: block; max-inline-size: 100%; block-size: auto; }
+.card h3 { overflow-wrap: anywhere; }
+.tag { inline-size: fit-content; }
 
-.top { max-inline-size: 65ch; margin: 0 auto 16px; }
-.top h2 { margin: 0 0 8px; font-size: 18px; }
-.strip { display: flex; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none;
-         overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
-         scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
-         scrollbar-width: thin; scrollbar-color: #0f766e #ccfbf1; }
-.strip li { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
-.strip a { display: block; block-size: 100%; padding: 12px; border-radius: 10px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-.strip a:focus-visible, .strip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+/* ---------- ٣. أهم الأخبار: شريط بيتسحب لوحده ---------- */
+.strip {
+  display: flex;
+  gap: 10px;
+  padding: 4px 4px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #161616 #cfccc1;
+}
+.strip li { flex: 0 0 min(250px, 75%); scroll-snap-align: start; }
+.strip a { display: block; block-size: 100%; }
 ~~~
 
-~~~view 1000 1500 الشكل النهائي
+~~~view 760 800 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
-
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
-
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
-
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
-
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
-}
-
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
-
-.top { max-inline-size: 65ch; margin: 0 auto 16px; }
-.top h2 { margin: 0 0 8px; font-size: 18px; }
-.strip { display: flex; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none;
-         overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
-         scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
-         scrollbar-width: thin; scrollbar-color: #0f766e #ccfbf1; }
-.strip li { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
-.strip a { display: block; block-size: 100%; padding: 12px; border-radius: 10px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-.strip a:focus-visible, .strip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جريدة الحي | العدد ١٢</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
-<section class="top" aria-labelledby="top-h">
-  <h2 id="top-h">أهم الأخبار</h2>
-  <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
-    <li><a href="#">المكتبة الجديدة بتفتح أبوابها</a></li>
-    <li><a href="#">نادي الحي يكسب ماتش الأسبوع</a></li>
-    <li><a href="#">قطع المياه بكرة من ١٠ لـ ٢</a></li>
-    <li><a href="#">سوق الخميس: الطماطم نزلت</a></li>
-    <li><a href="#">حفلة المدرسة يوم السبت</a></li>
-  </ol>
-</section>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
+  <header class="mast">
+    <div class="mast__row">
+      <p class="ear"><b>العدد ١٢</b> الخميس ١٩ نوفمبر</p>
+      <p class="name">جريدة الحي</p>
+      <p class="ear"><img src="images/sun.svg" alt="" width="64" height="64"> <span><b>٢٢ درجة</b> وممكن تمطر بالليل</span></p>
+    </div>
+    <nav class="sections" aria-label="الأقسام">
+      <a href="#news">محليات</a> <a href="#more">أخبار تانية</a> <a href="#prices">أسعار السوق</a> <a href="#opinion">رأي</a> <a href="#archive">الأرشيف</a> <a href="#letter">النشرة</a>
+    </nav>
+  </header>
+
+  <div class="front">
+    <main class="main">
+      <section class="top" aria-labelledby="top-h">
+        <h2 id="top-h">أهم الأخبار</h2>
+        <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
+          <li><a href="#news">المكتبة الجديدة بتفتح أبوابها</a></li>
+          <li><a href="#match">نادي الحي يكسب ماتش الأسبوع</a></li>
+          <li><a href="#rain">المية هتتقطع بكرة من ١٠ لـ ٢</a></li>
+          <li><a href="#market">سوق الخميس: الطماطم نزلت</a></li>
+          <li><a href="#archive">حفلة المدرسة يوم السبت</a></li>
+        </ol>
+      </section>
+
+      <article class="story" id="news">
+        <p class="kicker">محليات</p>
+        <h1>الحي بيفتح أول مكتبة عامة</h1>
+        <p class="byline">كتبت: منى سامي</p>
+        <img class="photo" src="images/library.svg" alt="واجهة المكتبة: باب مدوّر وشباكين ورا كل واحد فيهم رفوف كتب" width="520" height="520">
+        <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
+        <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني»</blockquote>
+        <p>صاحب الفكرة قال إن التبرعات بدأت من شهرين بصندوق قدام الفرن. وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف، فنجار الشارع عمل رفوف زيادة من خشب شبابيك قديمة. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
+        <p>المكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل. ويوم التلات فيه ساعة قراية بصوت عالي للصغيرين، واللي عايز يقرا يكتب اسمه على الباب.</p>
+        <p class="meta">محليات، ٣ دقايق قراية</p>
+      </article>
+
+      <section class="more" id="more" aria-labelledby="more-h">
+        <h2 id="more-h">أخبار تانية</h2>
+        <div class="cards">
+          <article class="card" id="match">
+            <img src="images/goal.svg" alt="" width="600" height="340">
+            <p class="tag">رياضة</p>
+            <h3>نادي الحي يكسب ٢ / ١ في الدقيقة الأخيرة</h3>
+          </article>
+          <article class="card" id="market">
+            <img src="images/market.svg" alt="" width="600" height="340">
+            <p class="tag">أسعار</p>
+            <h3>الطماطم نزلت خمسة جنيه في سوق الخميس</h3>
+          </article>
+          <article class="card" id="rain">
+            <img src="images/rain.svg" alt="" width="600" height="340">
+            <p class="tag">طقس</p>
+            <h3>مطر بالليل. تابع التنبيه: <bdi>example.test/weather/alerts/this-week-rain</bdi></h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="opinion" id="opinion" aria-labelledby="op-h">
+        <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
+        <p>المكتبة اتملت من أول يوم، وطابور ركن الأطفال وصل للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين، ومحدش سأله.</p>
+        <p>والحل مش صعب. الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
+        <p>واللي معندوش كتب يقدر يدّي ساعة في الأسبوع: يرتّب الرفوف، أو يقرا للصغيرين، أو يعمل شاي. المكتبة ناس قبل ما تبقى كتب.</p>
+      </section>
+
+      <section class="archive" id="archive" aria-labelledby="ar-h">
+        <h2 id="ar-h">الأرشيف</h2>
+        <article><h3>أكتوبر</h3><p>افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي. ٣١ خبر.</p></article>
+        <article><h3>سبتمبر</h3><p>أول يوم دراسة، وحملة النضافة، ومسابقة أحلى محشي. ٢٨ خبر.</p></article>
+        <article><h3>أغسطس</h3><p>معسكر الشباب، وحفلة على السطوح، وقطة عالقة على عمود النور. ٣٠ خبر.</p></article>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="أسعار السوق والنشرة">
+      <section class="box" id="prices">
+        <h2 id="pr-h">سوق الخميس</h2>
+        <table class="prices" aria-labelledby="pr-h">
+          <caption>بالجنيه للكيلو. السعر من الباعة الصبح</caption>
+          <thead><tr><th scope="col">الصنف</th><th scope="col">كان</th><th scope="col">بقى</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">طماطم</th><td>٢٠</td><td>١٥</td></tr>
+            <tr><th scope="row">بطاطس</th><td>١٨</td><td>١٨</td></tr>
+            <tr><th scope="row">فلفل ألوان</th><td>٦٠</td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="letter" id="letter" aria-labelledby="nl-h">
+        <h2 id="nl-h">الجريدة على إيميلك</h2>
+        <form class="letter__form">
+          <label>الإيميل <input class="field" type="email" name="email" required autocomplete="email"></label>
+          <fieldset>
+            <legend>عايز إيه؟</legend>
+            <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
+            <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
+            <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار</label>
+          </fieldset>
+          <label>عندك خبر؟ <textarea class="field grow" name="note"></textarea></label>
+          <button class="btn">اشترك</button>
+        </form>
+      </section>
+    </aside>
   </div>
-</section>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="#news">محليات</a></li><li><a href="#match">رياضة</a></li><li><a href="#market">أسعار</a></li><li><a href="#rain">طقس</a></li>
+      <li><a href="#opinion">رأي</a></li><li><a href="#archive">الأرشيف</a></li><li><a href="#letter">النشرة</a></li><li><a href="#more">أخبار تانية</a></li>
+    </ul>
+    <p>© ٢٠٢٦ جريدة الحي (اسم متخيل). اتطبعت بحبرين: أسود وبرتقالي</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** فوق الخبر عنوان «أهم الأخبار» وتحته صف كروت خضرا كل واحد فيه عنوان خبر، وآخر كارت باين نصه على الشمال عشان تعرف إن فيه أكتر، وتحتهم scrollbar رفيع أخضر. اسحب الشريط: بيقف على أول كل كارت.
+**هتشوف إيه:** تحت الترويسة شريط عناوين سودا، وآخر واحد باين نصه عشان تعرف إن فيه أكتر. اسحبه وسيبه في أي مكان: بيظبط نفسه على أقرب عنوان.
 
-**ليه كده:** الشريط هو اللي فيه scroll مش الصفحة، و [[overflow-y: hidden]] لأن [[overflow-x: auto]] لوحدها بتخلي الرأسي [[auto]]. [[tabindex="0"]] و [[aria-label]] عشان زائر الكيبورد وقارئ الشاشة يوصلوا للشريط ويعرفوا بيعمل إيه. وفي العربي الشريط بيبدأ من اليمين والـ scroll بيمشي ناحية الشمال لوحده. **الغلطة الشائعة:** [[scrollbar-width: none]]: الكمبيوتر من غير لمس مش هيعرف إن فيه أخبار تانية.
+**ليه كل سطر:**
 
-~~~text القياس من Chrome
-على 360:   .strip scrollWidth: 1214   clientWidth: 313   ← بيتسحب جواه بس
-كل li عرضه 234.75px (75%)   scroll-snap-type: x mandatory
-~~~` },
-        { lvl: 'متوسط', dir: "hay-news", cont: true, t: R`فورم «النشرة الصبح» متنسّق من الصفر`, what: R`زي المشروع اللي فات، وزوّد في الآخر [[<section class="news-letter">]] فيه [[<h2>]] «النشرة الصبح» و [[<form class="nl-form">]] جواه: خانة إيميل [[required]] بـ [[label]]، و [[<fieldset>]] بـ [[<legend>]] «عايز إيه؟» فيه تلات checkboxes (محليات متعلّم عليها)، و [[<textarea>]] للملاحظات، وزرار «اشترك». في الـ CSS: الـ reset ([[font: inherit]])، والخانات بعرض 100% بحد ورُكن مدوّر و [[:focus-visible]] بهالة و [[:user-invalid]] أحمر، والـ checkboxes بـ [[appearance: none]] مربعات خضرا فيها ✓ لما تتعلّم، والـ textarea [[field-sizing: content]] بأقل طول تلات سطور، والـ checkboxes جنب بعض بـ [[flex-flow: row wrap]]، والزرار في أول السطر بـ [[justify-self: start]]. من دروس «appearance وتنسيق الفورم» و «flex-flow و grid-template» و «place-items و align-self».`, done: R`في Computed: [[.field]] ‏[[font-size: 17px]] (زي الصفحة)، و [[.opt input]] ‏[[appearance: none]] والمتعلّم عليه خلفيته [[rgb(15, 118, 110)]]، و [[.grow]] ‏[[field-sizing: content]]. وبالكيبورد: Tab بيوصل لكل checkbox وعليه حلقة صفرا، و Space بيعلّم.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<section class="top" aria-labelledby="top-h">
-  <h2 id="top-h">أهم الأخبار</h2>
-  <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
-    <li><a href="#">المكتبة الجديدة بتفتح أبوابها</a></li>
-    <li><a href="#">نادي الحي يكسب ماتش الأسبوع</a></li>
-    <li><a href="#">قطع المياه بكرة من ١٠ لـ ٢</a></li>
-    <li><a href="#">سوق الخميس: الطماطم نزلت</a></li>
-    <li><a href="#">حفلة المدرسة يوم السبت</a></li>
-  </ol>
-</section>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
-  </div>
-</section>
-<section class="news-letter" aria-labelledby="nl-h">
-  <h2 id="nl-h">النشرة الصبح</h2>
-  <form class="nl-form">
-    <label>الإيميل <input class="field" type="email" name="email" required placeholder="name@example.test" autocomplete="email"></label>
-    <fieldset>
-      <legend>عايز إيه؟</legend>
-      <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
-      <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
-      <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار السوق</label>
-    </fieldset>
-    <label>عايز تقولنا حاجة؟ <textarea class="field grow" name="note"></textarea></label>
-    <button class="btn">اشترك</button>
-  </form>
-</section>
-</body>
-</html>
-~~~
+- **[[flex: 0 0 min(250px, 75%)]]:** «متكبرش، ومتصغرش، وعرضك كذا». من غير الصفر التاني الـ flex كان هيصغّر الخمسة لحد ما يدخلوا، ومفيش scroll.
+- **[[overflow-y: hidden]] مع [[overflow-x: auto]]:** لو سبت الرأسي زي ما هو ([[visible]]) المتصفح بيخليه [[auto]] من نفسه، وممكن يطلعلك scrollbar تاني. اكتبه بإيدك.
+- **[[scroll-snap-type: x mandatory]] و [[scroll-snap-align: start]]:** الأولى على الشريط والتانية على كل عنوان. واحدة لوحدها مبتعملش حاجة.
+- **[[scroll-padding-inline: 4px]]:** الشريط جواه 4px فاضية عشان إطار الـ focus يبان. السطر ده بيقول للوقوف يحسبها.
+- **[[overscroll-behavior-inline: contain]]:** في موبايلات كتير السحبة من الحافة معناها «ارجع للصفحة اللي قبلها». كده آخر الشريط آخره.
+- **[[block-size: 100%]] على اللينك:** الـ flex بيساوي طول العناوين، واللينك بيملا طول عنوانه، فالأسود كله على مستوى واحد.
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+**[[scrollbar-width: none]] مغرية، ومتعملهاش هنا:** اللي على كمبيوتر من غير شاشة لمس مش هيعرف إن فيه عناوين تانية، ومش هيلاقي حاجة يمسكها.
 
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
+**الاتجاه لوحده:** في صفحة عربي الشريط بيبدأ من اليمين و [[scrollLeft]] بتنزل بالسالب: ‏-250 وبعدها ‏-500. ومفيش ولا سطر كتبته لده.
 
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
+**القياس من Chrome:**
 
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
+|  | على 360 | على 1200 |
+|---|---|---|
+| عرض الشريط | [[328]] | [[1168]] |
+| اللي جواه | [[1248]] | [[1298]] |
+| عرض العنوان | [[240]] | [[250]] |
+| عرض الصفحة | [[360]] | [[1200]] |` },
+        { lvl: "متوسط",
+          dir: "hay-news",
+          cont: true,
+          t: R`فورم «النشرة الصبح» متنسّق من الصفر`,
+          site: 1,
+          pic: "hay-news-letter",
+          what: R`صندوق «الجريدة على إيميلك» الخانات فيه لسه بشكل المتصفح: خط صغير، ومربعات زرقا، وكل متصفح بشكل. نسّقه كله، ومن غير ما الفورم يخسر أي حاجة من شغله:
+• الخانات والزرار ياخدوا خط الجريدة ومقاسه.
+• الإيميل والملاحظات بعرض الصندوق، وحدهم 3px بيبقى برتقالي وانت واقف عليهم، وأحمر لو الإيميل غلط.
+• مربعات الاختيار بشكل الجريدة: 26px بحد أبيض، والمتعلّم برتقالي وفيه ✓.
+• التلات اختيارات جنب بعض، وبتلف لو المكان ضاق.
+• خانة «عندك خبر؟» تلات سطور، وبتطول لوحدها مع الكلام.
+• الزرار على قد كلمته، في أول السطر.
+من دروس «appearance وتنسيق الفورم» و «flex-flow و grid-template» و «place-items و align-self».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hay-news]] في VS Code، وافتح [[css/news.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
+**٢. قيس الخط:** اختار خانة الإيميل، وفي Computed هتلاقي [[font-size: 13.3333px]] و [[Arial]]، والصفحة كلها 20px. الخانات مبتورثش خط الصفحة.
 
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
+**٣. ابدأ بسطر [[font: inherit]]،** وبعده الخانات، وبعدها المربعات، وآخر حاجة الزرار. وبعد المربعات دوس Tab: لو مش شايف انت واقف فين يبقى ناقصك حاجة.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`في Computed: [[.field]] ‏[[font-size: 20px]]، و [[.opt input]] ‏[[appearance: none]]، والمتعلّم خلفيته [[rgb(244, 123, 32)]]. وبالكيبورد: Tab بيقف على كل مربع وحواليه إطار، و Space بيعلّمه. واكتب [[x]] في الإيميل واخرج: الحد يحمر. واكتب ست سطور في الملاحظات: الخانة بتطول من 102 لـ 226.`,
+          sol: R`~~~css css/news.css
+/* ---------- ١. الخبر: الكلام لافف حوالين الصورة والاقتباس ---------- */
+.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; }
+.kicker { inline-size: fit-content; }
+
+.photo {
+  float: inline-start;
+  inline-size: 260px;
+  block-size: auto;
+  margin-inline-end: 18px;
+  shape-outside: circle(50%);
+  shape-margin: 18px;
+}
+
+.pull { float: inline-end; inline-size: 38%; margin-block: 6px 12px; margin-inline-start: 24px; }
+.meta { clear: both; }
+
+@media (max-width: 560px) {
+  .photo { inline-size: 150px; margin-inline-end: 10px; shape-margin: 10px; }
   .pull { float: none; inline-size: auto; margin-inline-start: 0; }
 }
 
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+/* ---------- ٢. أخبار تانية: مفيش كارت بيطلع برّه ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 24px; }
+.card img { display: block; max-inline-size: 100%; block-size: auto; }
+.card h3 { overflow-wrap: anywhere; }
+.tag { inline-size: fit-content; }
 
-.top { max-inline-size: 65ch; margin: 0 auto 16px; }
-.top h2 { margin: 0 0 8px; font-size: 18px; }
-.strip { display: flex; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none;
-         overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
-         scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
-         scrollbar-width: thin; scrollbar-color: #0f766e #ccfbf1; }
-.strip li { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
-.strip a { display: block; block-size: 100%; padding: 12px; border-radius: 10px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-.strip a:focus-visible, .strip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+/* ---------- ٣. أهم الأخبار: شريط بيتسحب لوحده ---------- */
+.strip {
+  display: flex;
+  gap: 10px;
+  padding: 4px 4px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #161616 #cfccc1;
+}
+.strip li { flex: 0 0 min(250px, 75%); scroll-snap-align: start; }
+.strip a { display: block; block-size: 100%; }
 
+/* ---------- ٤. الفورم: من الصفر ---------- */
 input, button, select, textarea { font: inherit; }
-.news-letter { max-inline-size: 65ch; margin: 24px auto 0; padding: 20px; background: #f0fdfa; border-radius: 12px; }
-.news-letter h2 { margin: 0 0 12px; font-size: 22px; color: #0f766e; }
-.nl-form { display: grid; gap: 12px; }
-.field { display: block; inline-size: 100%; margin-block-start: 4px; padding: 8px 12px; border: 2px solid #d6d3d1; border-radius: 8px; background: white; }
-.field:focus-visible { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px #99f6e4; }
-.field:user-invalid { border-color: #b91c1c; }
-.grow { field-sizing: content; min-block-size: 3lh; resize: vertical; }
-fieldset { display: flex; flex-flow: row wrap; gap: 8px 16px; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; margin-block-end: 4px; font-weight: 700; }
-.opt { display: flex; align-items: center; gap: 6px; }
-.opt input { appearance: none; display: grid; place-content: center; margin: 0; inline-size: 22px; block-size: 22px; border: 2px solid #0f766e; border-radius: 6px; background: white; }
-.opt input::before { content: "✓"; color: white; font-size: 14px; font-weight: 700; transform: scale(0); }
-.opt input:checked { background: #0f766e; }
-.opt input:checked::before { transform: scale(1); }
-.opt input:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-.btn { justify-self: start; padding: 10px 24px; border: 0; border-radius: 8px; background: #0f766e; color: white; font-weight: 700; cursor: pointer; }
+
+.letter__form { display: grid; gap: 14px; }
+.field { display: block; inline-size: 100%; margin-block-start: 4px; padding: 8px 12px; border: 3px solid transparent; border-radius: 0; background: #f6f5f0; color: #161616; }
+.field:focus-visible { outline: none; border-color: #f47b20; box-shadow: 0 0 0 3px #f6f5f0; }
+.field:user-invalid { border-color: #ff5a4d; }
+.grow { min-block-size: 3lh; resize: vertical; field-sizing: content; }
+
+fieldset { display: flex; flex-flow: row wrap; gap: 8px 18px; padding: 0; border: 0; }
+legend { margin-block-end: 6px; padding: 0; }
+.opt { display: flex; align-items: center; gap: 8px; }
+.opt input { appearance: none; display: grid; place-content: center; inline-size: 26px; block-size: 26px; margin: 0; border: 3px solid #f6f5f0; }
+.opt input::before { content: "✓"; color: #161616; font: 700 20px/1 system-ui; visibility: hidden; }
+.opt input:checked { border-color: #f47b20; background: #f47b20; }
+.opt input:checked::before { visibility: visible; }
+
+.btn { justify-self: start; padding: 8px 28px; border: 0; }
 ~~~
 
-~~~view 1000 1800 الشكل النهائي
+~~~view 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
-
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
-
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
-
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
-
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
-}
-
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
-
-.top { max-inline-size: 65ch; margin: 0 auto 16px; }
-.top h2 { margin: 0 0 8px; font-size: 18px; }
-.strip { display: flex; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none;
-         overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
-         scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
-         scrollbar-width: thin; scrollbar-color: #0f766e #ccfbf1; }
-.strip li { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
-.strip a { display: block; block-size: 100%; padding: 12px; border-radius: 10px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-.strip a:focus-visible, .strip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-
-input, button, select, textarea { font: inherit; }
-.news-letter { max-inline-size: 65ch; margin: 24px auto 0; padding: 20px; background: #f0fdfa; border-radius: 12px; }
-.news-letter h2 { margin: 0 0 12px; font-size: 22px; color: #0f766e; }
-.nl-form { display: grid; gap: 12px; }
-.field { display: block; inline-size: 100%; margin-block-start: 4px; padding: 8px 12px; border: 2px solid #d6d3d1; border-radius: 8px; background: white; }
-.field:focus-visible { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px #99f6e4; }
-.field:user-invalid { border-color: #b91c1c; }
-.grow { field-sizing: content; min-block-size: 3lh; resize: vertical; }
-fieldset { display: flex; flex-flow: row wrap; gap: 8px 16px; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; margin-block-end: 4px; font-weight: 700; }
-.opt { display: flex; align-items: center; gap: 6px; }
-.opt input { appearance: none; display: grid; place-content: center; margin: 0; inline-size: 22px; block-size: 22px; border: 2px solid #0f766e; border-radius: 6px; background: white; }
-.opt input::before { content: "✓"; color: white; font-size: 14px; font-weight: 700; transform: scale(0); }
-.opt input:checked { background: #0f766e; }
-.opt input:checked::before { transform: scale(1); }
-.opt input:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-.btn { justify-self: start; padding: 10px 24px; border: 0; border-radius: 8px; background: #0f766e; color: white; font-weight: 700; cursor: pointer; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جريدة الحي | العدد ١٢</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
-<section class="top" aria-labelledby="top-h">
-  <h2 id="top-h">أهم الأخبار</h2>
-  <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
-    <li><a href="#">المكتبة الجديدة بتفتح أبوابها</a></li>
-    <li><a href="#">نادي الحي يكسب ماتش الأسبوع</a></li>
-    <li><a href="#">قطع المياه بكرة من ١٠ لـ ٢</a></li>
-    <li><a href="#">سوق الخميس: الطماطم نزلت</a></li>
-    <li><a href="#">حفلة المدرسة يوم السبت</a></li>
-  </ol>
-</section>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
+  <header class="mast">
+    <div class="mast__row">
+      <p class="ear"><b>العدد ١٢</b> الخميس ١٩ نوفمبر</p>
+      <p class="name">جريدة الحي</p>
+      <p class="ear"><img src="images/sun.svg" alt="" width="64" height="64"> <span><b>٢٢ درجة</b> وممكن تمطر بالليل</span></p>
+    </div>
+    <nav class="sections" aria-label="الأقسام">
+      <a href="#news">محليات</a> <a href="#more">أخبار تانية</a> <a href="#prices">أسعار السوق</a> <a href="#opinion">رأي</a> <a href="#archive">الأرشيف</a> <a href="#letter">النشرة</a>
+    </nav>
+  </header>
+
+  <div class="front">
+    <main class="main">
+      <section class="top" aria-labelledby="top-h">
+        <h2 id="top-h">أهم الأخبار</h2>
+        <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
+          <li><a href="#news">المكتبة الجديدة بتفتح أبوابها</a></li>
+          <li><a href="#match">نادي الحي يكسب ماتش الأسبوع</a></li>
+          <li><a href="#rain">المية هتتقطع بكرة من ١٠ لـ ٢</a></li>
+          <li><a href="#market">سوق الخميس: الطماطم نزلت</a></li>
+          <li><a href="#archive">حفلة المدرسة يوم السبت</a></li>
+        </ol>
+      </section>
+
+      <article class="story" id="news">
+        <p class="kicker">محليات</p>
+        <h1>الحي بيفتح أول مكتبة عامة</h1>
+        <p class="byline">كتبت: منى سامي</p>
+        <img class="photo" src="images/library.svg" alt="واجهة المكتبة: باب مدوّر وشباكين ورا كل واحد فيهم رفوف كتب" width="520" height="520">
+        <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
+        <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني»</blockquote>
+        <p>صاحب الفكرة قال إن التبرعات بدأت من شهرين بصندوق قدام الفرن. وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف، فنجار الشارع عمل رفوف زيادة من خشب شبابيك قديمة. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
+        <p>المكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل. ويوم التلات فيه ساعة قراية بصوت عالي للصغيرين، واللي عايز يقرا يكتب اسمه على الباب.</p>
+        <p class="meta">محليات، ٣ دقايق قراية</p>
+      </article>
+
+      <section class="more" id="more" aria-labelledby="more-h">
+        <h2 id="more-h">أخبار تانية</h2>
+        <div class="cards">
+          <article class="card" id="match">
+            <img src="images/goal.svg" alt="" width="600" height="340">
+            <p class="tag">رياضة</p>
+            <h3>نادي الحي يكسب ٢ / ١ في الدقيقة الأخيرة</h3>
+          </article>
+          <article class="card" id="market">
+            <img src="images/market.svg" alt="" width="600" height="340">
+            <p class="tag">أسعار</p>
+            <h3>الطماطم نزلت خمسة جنيه في سوق الخميس</h3>
+          </article>
+          <article class="card" id="rain">
+            <img src="images/rain.svg" alt="" width="600" height="340">
+            <p class="tag">طقس</p>
+            <h3>مطر بالليل. تابع التنبيه: <bdi>example.test/weather/alerts/this-week-rain</bdi></h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="opinion" id="opinion" aria-labelledby="op-h">
+        <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
+        <p>المكتبة اتملت من أول يوم، وطابور ركن الأطفال وصل للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين، ومحدش سأله.</p>
+        <p>والحل مش صعب. الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
+        <p>واللي معندوش كتب يقدر يدّي ساعة في الأسبوع: يرتّب الرفوف، أو يقرا للصغيرين، أو يعمل شاي. المكتبة ناس قبل ما تبقى كتب.</p>
+      </section>
+
+      <section class="archive" id="archive" aria-labelledby="ar-h">
+        <h2 id="ar-h">الأرشيف</h2>
+        <article><h3>أكتوبر</h3><p>افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي. ٣١ خبر.</p></article>
+        <article><h3>سبتمبر</h3><p>أول يوم دراسة، وحملة النضافة، ومسابقة أحلى محشي. ٢٨ خبر.</p></article>
+        <article><h3>أغسطس</h3><p>معسكر الشباب، وحفلة على السطوح، وقطة عالقة على عمود النور. ٣٠ خبر.</p></article>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="أسعار السوق والنشرة">
+      <section class="box" id="prices">
+        <h2 id="pr-h">سوق الخميس</h2>
+        <table class="prices" aria-labelledby="pr-h">
+          <caption>بالجنيه للكيلو. السعر من الباعة الصبح</caption>
+          <thead><tr><th scope="col">الصنف</th><th scope="col">كان</th><th scope="col">بقى</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">طماطم</th><td>٢٠</td><td>١٥</td></tr>
+            <tr><th scope="row">بطاطس</th><td>١٨</td><td>١٨</td></tr>
+            <tr><th scope="row">فلفل ألوان</th><td>٦٠</td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="letter" id="letter" aria-labelledby="nl-h">
+        <h2 id="nl-h">الجريدة على إيميلك</h2>
+        <form class="letter__form">
+          <label>الإيميل <input class="field" type="email" name="email" required autocomplete="email"></label>
+          <fieldset>
+            <legend>عايز إيه؟</legend>
+            <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
+            <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
+            <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار</label>
+          </fieldset>
+          <label>عندك خبر؟ <textarea class="field grow" name="note"></textarea></label>
+          <button class="btn">اشترك</button>
+        </form>
+      </section>
+    </aside>
   </div>
-</section>
-<section class="news-letter" aria-labelledby="nl-h">
-  <h2 id="nl-h">النشرة الصبح</h2>
-  <form class="nl-form">
-    <label>الإيميل <input class="field" type="email" name="email" required placeholder="name@example.test" autocomplete="email"></label>
-    <fieldset>
-      <legend>عايز إيه؟</legend>
-      <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
-      <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
-      <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار السوق</label>
-    </fieldset>
-    <label>عايز تقولنا حاجة؟ <textarea class="field grow" name="note"></textarea></label>
-    <button class="btn">اشترك</button>
-  </form>
-</section>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="#news">محليات</a></li><li><a href="#match">رياضة</a></li><li><a href="#market">أسعار</a></li><li><a href="#rain">طقس</a></li>
+      <li><a href="#opinion">رأي</a></li><li><a href="#archive">الأرشيف</a></li><li><a href="#letter">النشرة</a></li><li><a href="#more">أخبار تانية</a></li>
+    </ul>
+    <p>© ٢٠٢٦ جريدة الحي (اسم متخيل). اتطبعت بحبرين: أسود وبرتقالي</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** تحت الكروت صندوق أخضر فاتح «النشرة الصبح»: خانة إيميل عريضة بأركان مدورة، و «عايز إيه؟» وتحتها تلات مربعات خضرا («محليات» متعلّم عليه بـ ✓)، وخانة ملاحظات، وزرار «اشترك» أخضر في أول السطر.
+**هتشوف إيه:** في آخر الصفحة صندوق أسود: خانة إيميل عريضة، وتلات مربعات «محليات» فيهم متعلّم بالبرتقالي، وخانة للأخبار، وزرار «اشترك».
 
-**ليه كده:** [[font: inherit]] أول سطر، وإلا الخانات بخط 13px. الـ checkbox لسه checkbox حقيقي بيتبعت مع الفورم، [[appearance: none]] شالت الرسم بس. و [[field-sizing]] Baseline 2026، فالمتصفح القديم بيعرض textarea عادي، ومفيش ضرر. **الغلطة الشائعة:** [[outline: none]] على الخانات من غير الهالة: زائر الكيبورد مش هيعرف هو فين.
+**ليه كل سطر:**
 
-~~~text القياس من Chrome
-.field   font-size: 17px   inline-size: 100%
-.opt input   appearance: none   (checked) background-color: rgb(15, 118, 110)
-.grow    field-sizing: content
-~~~` },
-        { lvl: 'كبير', dir: "hay-news", cont: true, t: R`الصفحة الأولى كاملة لـ «جريدة الحي»`, what: R`المشروع اللي بيقفل الوحدة: نفس الفولدر، والصفحة الأولى كلها بكل اللي بنيته. استخدم تاني: الخبر بالصورة المدورة (المشروع ١)، والكروت (٢)، وشريط أهم الأخبار (٣)، والفورم (٤)، وزوّد: [[<header class="mast">]] فيه اسم الجريدة والتاريخ و [[<nav class="sections">]] بيعمل scroll أفقي على الموبايل، و [[<div class="front">]] بـ [[grid-template]] فيه منطقتين [[main]] و [[side]] (عمود 320px)، والجنب [[position: sticky]] فيه جدول «أسعار سوق الخميس» ([[table-layout: fixed]] و [[caption-side: bottom]] و [[empty-cells: hide]] لصنف سعره لسه منزلش) وتحته الفورم، وفي الـ main قسم «رأي» بأعمدة جرايد ([[columns: 220px]] و [[column-rule]] والعنوان [[column-span: all]] والفقرات [[break-inside: avoid]])، وقسم «الأرشيف» كل شهر فيه [[content-visibility: auto]] و [[contain-intrinsic-size]]، وفوتر لينكاته في أعمدة. وتحت 800px الصفحة عمود واحد. كل المسافات الجنبية منطقية. من كل دروس الوحدة.`, done: R`على 1200: عمودين والجنب ثابت وانت نازل. على 700: عمود واحد والجنب تحت ([[grid-template-areas: "main" "side"]] و [[position: static]]). على 360: مفيش scroll أفقي (اتقاس [[scrollWidth]] = [[clientWidth]]). الـ validator من غير أخطاء غير اللي في الخصايص الجديدة جدًا، و Styles مفيهاش سطر مشطوب بعلامة تحذير.`, ext: R`زوّد نسخة إنجليزي من الصفحة بـ [[dir="ltr"]] و [[lang="en"]] من غير ما تغيّر ولا سطر CSS، واتأكد إن الصورة والاقتباس والجنب والشريط اتقلبوا لوحدهم. وبعدين زوّد ١٠٠ شهر في الأرشيف بالـ JavaScript وقيس وقت الـ layout في Performance مع وبدون [[content-visibility]].`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي: الصفحة الأولى</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="mast">
-  <p class="logo">جريدة الحي</p>
-  <p class="date">الخميس ١٩ نوفمبر</p>
-  <nav class="sections" aria-label="الأقسام"><a href="#">محليات</a><a href="#">رياضة</a><a href="#">اقتصاد</a><a href="#">طقس</a><a href="#">رأي</a><a href="#">مطبخ</a><a href="#">كتب</a></nav>
-</header>
-<div class="front">
-<main class="main">
-<section class="top" aria-labelledby="top-h">
-  <h2 id="top-h">أهم الأخبار</h2>
-  <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
-    <li><a href="#">المكتبة الجديدة بتفتح أبوابها</a></li>
-    <li><a href="#">نادي الحي يكسب ماتش الأسبوع</a></li>
-    <li><a href="#">قطع المياه بكرة من ١٠ لـ ٢</a></li>
-    <li><a href="#">سوق الخميس: الطماطم نزلت</a></li>
-    <li><a href="#">حفلة المدرسة يوم السبت</a></li>
-  </ol>
-</section>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
-  </div>
-</section>
-<section class="opinion" aria-labelledby="op-h">
-  <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
-  <p>المكتبة الجديدة اتملت من أول يوم، والطوابير على ركن الأطفال وصلت للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين.</p>
-  <p>الحل مش صعب: الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
-  <p>واللي مش عنده كتب يقدر يتبرع بساعة في الأسبوع يرتّب الرفوف أو يقرا للصغيرين. المكتبة مش كتب بس، المكتبة ناس.</p>
-</section>
-<section class="archive" aria-labelledby="ar-h">
-  <h2 id="ar-h">الأرشيف</h2>
-  <article><h3>أكتوبر</h3><p>٣١ خبر: افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي.</p></article>
-  <article><h3>سبتمبر</h3><p>٢٨ خبر: أول يوم دراسة، وحملة النضافة، ومهرجان الأكل البيتي.</p></article>
-  <article><h3>أغسطس</h3><p>٣٠ خبر: الصيف والمياه، ومعسكر الشباب، وحفلة الجمعية.</p></article>
-</section>
-</main>
-<aside class="side">
-<section class="box" aria-labelledby="pr-h">
-  <h2 id="pr-h">أسعار سوق الخميس</h2>
-  <table class="prices">
-    <caption>بالجنيه للكيلو · المصدر: باعة السوق</caption>
-    <thead><tr><th>الصنف</th><th>الأسبوع اللي فات</th><th>النهارده</th></tr></thead>
-    <tbody>
-      <tr><td>طماطم</td><td>٢٠</td><td>١٥</td></tr>
-      <tr><td>بطاطس</td><td>١٨</td><td>١٨</td></tr>
-      <tr><td>فلفل ألوان مستورد</td><td>٦٠</td><td></td></tr>
-    </tbody>
-  </table>
-</section>
-<section class="news-letter" aria-labelledby="nl-h">
-  <h2 id="nl-h">النشرة الصبح</h2>
-  <form class="nl-form">
-    <label>الإيميل <input class="field" type="email" name="email" required placeholder="name@example.test" autocomplete="email"></label>
-    <fieldset>
-      <legend>عايز إيه؟</legend>
-      <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
-      <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
-      <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار السوق</label>
-    </fieldset>
-    <label>عايز تقولنا حاجة؟ <textarea class="field grow" name="note"></textarea></label>
-    <button class="btn">اشترك</button>
-  </form>
-</section>
-</aside>
-</div>
-<footer class="foot">
-  <ul class="links">
-    <li><a href="#">من إحنا</a></li><li><a href="#">اكتب لنا</a></li><li><a href="#">إعلانات</a></li><li><a href="#">الأرشيف</a></li>
-    <li><a href="#">محليات</a></li><li><a href="#">رياضة</a></li><li><a href="#">اقتصاد</a></li><li><a href="#">طقس</a></li>
-  </ul>
-  <p>© ٢٠٢٦ جريدة الحي</p>
-</footer>
-</body>
-</html>
-~~~
+- **[[font: inherit]]:** المتصفح بيدّي الخانات خط خاص بيها. السطر ده بيرجّعهم للصفحة، ومن غيره الموبايل بيعمل zoom لوحده على أي خانة خطها أقل من 16px.
+- **[[appearance: none]] على المربعات:** بتشيل **الرسمة** بس. لسه [[<input type="checkbox">]] حقيقي: بيتعلّم بـ Space، وبيتبعت مع الفورم، وقارئ الشاشة بيقول «متعلّم». لو كنت عملته [[<div>]] كنت هتكتب ده كله بنفسك.
+- **الـ ✓ موجودة دايمًا و [[visibility]] بتخبّيها:** فالمربع مقاسه مبيتغيّرش لما يتعلّم.
+- **[[display: grid]] و [[place-content: center]]:** أقصر توسيط للعلامة جوه المربع.
+- **[[:user-invalid]] مش [[:invalid]]:** التانية بتحمّر الخانة وهي لسه فاضية وانت مكتبتش حاجة. الأولى بتستنى لحد ما تكتب وتخرج.
+- **[[field-sizing: content]] و [[min-block-size: 3lh]]:** الطول على قد الكلام، وأقل حاجة تلات سطور. و [[lh]] يعني «طول سطر». والمتصفح اللي ميعرفهاش بيعرض خانة عادية بتلات سطور، ومفيش حاجة بتتكسر.
+- **[[justify-self: start]] على الزرار:** أولاد الـ grid بيتمطوا بعرض العمود. ده بيرجّعه لعرض كلمته.
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+**[[outline: none]] مسموحة هنا بس عشان فيه بديل:** الحد بقى برتقالي وحواليه خط أبيض. ولو شلت الإطار من غير بديل، اللي بيستخدم الكيبورد مش هيعرف هو واقف فين.
 
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
+**الـ validator:** هيعترض على [[field-sizing]] كمان. نفس حكاية [[shape-outside]].
 
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
+**القياس من Chrome:**
 
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
+|  | قبل | بعد |
+|---|---|---|
+| خط الخانة | [[13.33px Arial]] | [[20px]] بخط الجريدة |
+| «عندك خبر؟» فاضية |  | [[102px]] |
+| فيها ست سطور |  | [[226px]] |
+| علّم «رياضة» بـ Space |  | الفورم بيبعت [[s=local]] و [[s=sport]] |` },
+        { lvl: "كبير",
+          dir: "hay-news",
+          cont: true,
+          t: R`الصفحة الأولى كاملة لـ «جريدة الحي»`,
+          site: 1,
+          pic: "hay-news",
+          what: R`كل قسم لوحده تمام، ودلوقتي وضّبهم صفحة أولى زي الجرايد:
+• لينكات الأقسام تحت الترويسة في سطر واحد، ولو ضاقت بتتسحب جواه.
+• من 900px وطالع: عمودين بـ [[grid-template]]، الأخبار، وعمود جنب 320px. وتحتها عمود واحد.
+• عمود الجنب لازق وانت بتنزل، **وعمره ما يبقى أطول من الشاشة**.
+• جدول السوق: أعمدته ثابتة مهما السعر طوّل، وعنوانه تحته، والخانة اللي سعرها لسه منزلش ملهاش لون.
+• «رأي» بأعمدة جرايد وبينهم خط، وعنوانه فوقهم كلهم، ومفيش فقرة مقسومة بين عمودين.
+• «الأرشيف»: المتصفح ميرسمش الشهر غير لما يقرب من الشاشة.
+• لينكات الفوتر في أعمدة.
+من كل دروس الوحدة.`,
+          tree: R`hay-news/ | فولدر الجريدة
+  index.html | الصفحة الأولى كلها. زي ما هي من أول مشروع
+  css/ | ملفات الشكل
+    theme.css | الورق والحبر والخطوط والترويسة
+    news.css | خمس أجزاء دلوقتي، كل جزء عليه عنوانه | لما حد يطلب تعديل في الكروت، هيفتح الجزء ٢ بس
+  images/ | الرسومات`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hay-news]] في VS Code، وافتح [[css/news.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
+**٢. ارسم الصفحة على ورقة:** مستطيلين، وجوه كل واحد أسامي الأقسام. وبعدين افتح [[index.html]]: هتلاقي [[.main]] و [[.side]] جاهزين جوه [[.front]].
 
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
+**٣. امشي كده:** الـ grid الأول، وبعده الجنب، والجدول، والرأي، والأرشيف، والفوتر، والـ media query. وفي الآخر لف على 1200 و 899 و 360، واقرا [[scrollWidth]] في كل مرة.
+
+**٤. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`على 1200: عمودين [[808px]] و [[320px]]، والجنب عند 16 من فوق بعد scroll 500، و «رأي» تلات أعمدة. وعلى شاشة طولها 760: الجنب بيخلص عند 744، والـ Tab بيوصل لزرار «اشترك» ويبان. وعلى 899: عمود واحد. وعلى 360: [[scrollWidth]] بـ [[360]]. ولو كتبت سعر طويل في الجدول، الأعمدة متتحركش.`,
+          ext: R`زوّد نسخة إنجليزي بـ [[dir="ltr"]] و [[lang="en"]] من غير ولا سطر CSS زيادة، واتأكد إن الصورة والاقتباس والجنب والشريط اتقلبوا لوحدهم. وبعدين زوّد ١٠٠ شهر في الأرشيف بالـ JavaScript، وقيس وقت الـ layout في Performance مع [[content-visibility]] ومن غيرها.`,
+          sol: R`~~~css css/news.css
+/* ---------- ١. الخبر: الكلام لافف حوالين الصورة والاقتباس ---------- */
+.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; }
+.kicker { inline-size: fit-content; }
+
+.photo {
+  float: inline-start;
+  inline-size: 260px;
+  block-size: auto;
+  margin-inline-end: 18px;
+  shape-outside: circle(50%);
+  shape-margin: 18px;
+}
+
+.pull { float: inline-end; inline-size: 38%; margin-block: 6px 12px; margin-inline-start: 24px; }
+.meta { clear: both; }
+
+@media (max-width: 560px) {
+  .photo { inline-size: 150px; margin-inline-end: 10px; shape-margin: 10px; }
   .pull { float: none; inline-size: auto; margin-inline-start: 0; }
 }
 
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+/* ---------- ٢. أخبار تانية: مفيش كارت بيطلع برّه ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 24px; }
+.card img { display: block; max-inline-size: 100%; block-size: auto; }
+.card h3 { overflow-wrap: anywhere; }
+.tag { inline-size: fit-content; }
 
-.top { max-inline-size: 65ch; margin: 0 auto 16px; }
-.top h2 { margin: 0 0 8px; font-size: 18px; }
-.strip { display: flex; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none;
-         overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
-         scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
-         scrollbar-width: thin; scrollbar-color: #0f766e #ccfbf1; }
-.strip li { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
-.strip a { display: block; block-size: 100%; padding: 12px; border-radius: 10px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-.strip a:focus-visible, .strip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+/* ---------- ٣. أهم الأخبار: شريط بيتسحب لوحده ---------- */
+.strip {
+  display: flex;
+  gap: 10px;
+  padding: 4px 4px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #161616 #cfccc1;
+}
+.strip li { flex: 0 0 min(250px, 75%); scroll-snap-align: start; }
+.strip a { display: block; block-size: 100%; }
 
+/* ---------- ٤. الفورم: من الصفر ---------- */
 input, button, select, textarea { font: inherit; }
-.news-letter { max-inline-size: 65ch; margin: 24px auto 0; padding: 20px; background: #f0fdfa; border-radius: 12px; }
-.news-letter h2 { margin: 0 0 12px; font-size: 22px; color: #0f766e; }
-.nl-form { display: grid; gap: 12px; }
-.field { display: block; inline-size: 100%; margin-block-start: 4px; padding: 8px 12px; border: 2px solid #d6d3d1; border-radius: 8px; background: white; }
-.field:focus-visible { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px #99f6e4; }
-.field:user-invalid { border-color: #b91c1c; }
-.grow { field-sizing: content; min-block-size: 3lh; resize: vertical; }
-fieldset { display: flex; flex-flow: row wrap; gap: 8px 16px; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; margin-block-end: 4px; font-weight: 700; }
-.opt { display: flex; align-items: center; gap: 6px; }
-.opt input { appearance: none; display: grid; place-content: center; margin: 0; inline-size: 22px; block-size: 22px; border: 2px solid #0f766e; border-radius: 6px; background: white; }
-.opt input::before { content: "✓"; color: white; font-size: 14px; font-weight: 700; transform: scale(0); }
-.opt input:checked { background: #0f766e; }
-.opt input:checked::before { transform: scale(1); }
-.opt input:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-.btn { justify-self: start; padding: 10px 24px; border: 0; border-radius: 8px; background: #0f766e; color: white; font-weight: 700; cursor: pointer; }
 
-/* الصفحة الأولى: الهيدر */
-.mast { max-inline-size: 1100px; margin: 0 auto 16px; padding-block-end: 8px; border-block-end: 4px double #292524; }
-.logo { margin: 0; font-size: 34px; font-weight: 800; text-align: center; }
-.date { margin: 0 0 8px; text-align: center; color: #78716c; font-size: 14px; }
-.sections { display: flex; gap: 18px; justify-content: center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-.sections a { color: #0f766e; font-weight: 700; text-decoration: none; }
+.letter__form { display: grid; gap: 14px; }
+.field { display: block; inline-size: 100%; margin-block-start: 4px; padding: 8px 12px; border: 3px solid transparent; border-radius: 0; background: #f6f5f0; color: #161616; }
+.field:focus-visible { outline: none; border-color: #f47b20; box-shadow: 0 0 0 3px #f6f5f0; }
+.field:user-invalid { border-color: #ff5a4d; }
+.grow { min-block-size: 3lh; resize: vertical; field-sizing: content; }
 
-/* الصفحة الأولى: الـ grid */
-.front { display: grid; gap: 24px; max-inline-size: 1100px; margin-inline: auto;
-         grid-template: "main side" auto / minmax(0, 1fr) 320px; }
+fieldset { display: flex; flex-flow: row wrap; gap: 8px 18px; padding: 0; border: 0; }
+legend { margin-block-end: 6px; padding: 0; }
+.opt { display: flex; align-items: center; gap: 8px; }
+.opt input { appearance: none; display: grid; place-content: center; inline-size: 26px; block-size: 26px; margin: 0; border: 3px solid #f6f5f0; }
+.opt input::before { content: "✓"; color: #161616; font: 700 20px/1 system-ui; visibility: hidden; }
+.opt input:checked { border-color: #f47b20; background: #f47b20; }
+.opt input:checked::before { visibility: visible; }
+
+.btn { justify-self: start; padding: 8px 28px; border: 0; }
+
+/* ---------- ٥. الصفحة الأولى كلها ---------- */
+.sections { display: flex; gap: 28px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+
+.front {
+  display: grid;
+  grid-template: "main side" auto / minmax(0, 1fr) 320px;
+  gap: 40px;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+}
 .main { grid-area: main; min-inline-size: 0; }
-.side { grid-area: side; display: flex; flex-flow: column; gap: 16px; align-self: start; position: sticky; inset-block-start: 8px; }
-.main .story, .main .more, .main .top { max-inline-size: none; }
-.side .news-letter { margin: 0; }
-.box { padding: 16px; background: white; border-radius: 12px; }
-.box h2 { margin: 0 0 8px; font-size: 18px; }
+.side {
+  grid-area: side;
+  align-self: start;
+  position: sticky;
+  inset-block-start: 16px;
+  max-block-size: calc(100dvh - 32px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.side > * + * { margin-block-start: 20px; }
+.main > .story { max-inline-size: none; margin-block-start: 20px; }
 
-/* الجدول */
-.prices { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 4px; empty-cells: hide; caption-side: bottom; font-size: 15px; }
-.prices th:first-child { inline-size: 45%; }
-.prices th, .prices td { padding: 6px; text-align: start; }
-.prices td { background: #f5f5f4; }
-.prices caption { padding-block-start: 6px; color: #78716c; font-size: 13px; text-align: start; }
+/* الجدول: الأعمدة ثابتة مهما اتغيّر السعر */
+.prices { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 6px; empty-cells: hide; caption-side: bottom; }
+.prices th:first-child { inline-size: 50%; }
+.prices th, .prices td { padding: 4px 8px; text-align: start; }
+.prices caption { padding-block-start: 6px; text-align: start; }
 
 /* الرأي: أعمدة جرايد */
-.opinion { margin-block-start: 24px; padding: 20px; background: white; border-radius: 12px;
-           columns: 220px; column-gap: 28px; column-rule: 1px solid #e7e5e4; }
-.opinion h2 { column-span: all; margin: 0 0 8px; font-size: 22px; }
-.opinion p { margin: 0 0 10px; break-inside: avoid; }
+.opinion { columns: 230px; column-gap: 32px; column-rule: 1px solid; }
+.opinion h2 { column-span: all; }
+.opinion p { margin-block-end: 12px; break-inside: avoid; }
 
-/* الأرشيف: يتأجّل لحد ما يقرب */
-.archive { margin-block-start: 24px; }
-.archive h2 { font-size: 22px; margin: 0 0 8px; }
-.archive article { content-visibility: auto; contain-intrinsic-size: auto 110px; margin-block-end: 8px; padding: 12px; background: white; border-radius: 10px; }
-.archive h3 { margin: 0 0 4px; font-size: 17px; }
-.archive p { margin: 0; }
+/* الأرشيف: المتصفح يرسمه لما يقرب */
+.archive article { content-visibility: auto; contain-intrinsic-size: auto 64px; padding-block: 10px; border-block-end: 1px solid; }
 
 /* الفوتر */
-.foot { max-inline-size: 1100px; margin: 32px auto 0; padding: 20px; background: #292524; color: #e7e5e4; border-radius: 12px 12px 0 0; }
-.links { columns: 120px; column-gap: 24px; margin: 0 0 12px; padding: 0; list-style: none; }
-.links li { break-inside: avoid; padding-block: 2px; }
-.links a { color: #fde68a; }
-.foot p { margin: 0; font-size: 14px; }
+.links { columns: 130px; column-gap: 24px; margin-block-end: 16px; }
+.links li { break-inside: avoid; }
 
-@media (max-width: 800px) {
+@media (max-width: 899px) {
   .front { grid-template: "main" auto "side" auto / minmax(0, 1fr); }
-  .side { position: static; }
+  .side { position: static; max-block-size: none; }
 }
 ~~~
 
-~~~view 1300 2600 الشكل النهائي
+~~~view 900 900 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جريدة الحي: الصفحة الأولى</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #faf7f2; color: #292524; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-.story { display: flow-root; max-inline-size: 65ch; margin-inline: auto; padding: 20px; background: white; border-radius: 12px; }
-.kicker { width: fit-content; margin: 0; padding: 0 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 700; }
-.story h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.3; }
-.byline { margin: 0 0 16px; color: #78716c; font-size: 14px; }
-.story p { margin: 0 0 12px; }
-
-.photo { float: inline-start; inline-size: 160px; block-size: 160px; margin-inline-end: 4px;
-         border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #b45309);
-         shape-outside: circle(50%); shape-margin: 12px; }
-
-.pull { float: inline-end; inline-size: 40%; margin: 4px 0 8px; margin-inline-start: 16px; padding-block: 8px;
-        border-block: 3px solid #0f766e; color: #0f766e; font-size: 20px; font-weight: 700; line-height: 1.4; }
-
-.meta { clear: both; padding-top: 8px; border-top: 1px solid #e7e5e4; color: #78716c; font-size: 14px; }
-
-@media (max-width: 480px) {
-  .photo { inline-size: 110px; block-size: 110px; }
-  .pull { float: none; inline-size: auto; margin-inline-start: 0; }
-}
-
-.more { max-inline-size: 65ch; margin: 24px auto 0; }
-.more h2 { margin: 0 0 12px; font-size: 22px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.card { min-inline-size: 0; padding: 10px; background: white; border-radius: 12px; }
-.card img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 8px; }
-.card .tag { width: fit-content; margin: 8px 0 4px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 13px; font-weight: 700; }
-.card h3 { margin: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
-
-.top { max-inline-size: 65ch; margin: 0 auto 16px; }
-.top h2 { margin: 0 0 8px; font-size: 18px; }
-.strip { display: flex; gap: 10px; margin: 0; padding: 4px 0 10px; list-style: none;
-         overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
-         scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
-         scrollbar-width: thin; scrollbar-color: #0f766e #ccfbf1; }
-.strip li { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
-.strip a { display: block; block-size: 100%; padding: 12px; border-radius: 10px; background: #0f766e; color: white; text-decoration: none; font-weight: 700; }
-.strip a:focus-visible, .strip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-
-input, button, select, textarea { font: inherit; }
-.news-letter { max-inline-size: 65ch; margin: 24px auto 0; padding: 20px; background: #f0fdfa; border-radius: 12px; }
-.news-letter h2 { margin: 0 0 12px; font-size: 22px; color: #0f766e; }
-.nl-form { display: grid; gap: 12px; }
-.field { display: block; inline-size: 100%; margin-block-start: 4px; padding: 8px 12px; border: 2px solid #d6d3d1; border-radius: 8px; background: white; }
-.field:focus-visible { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px #99f6e4; }
-.field:user-invalid { border-color: #b91c1c; }
-.grow { field-sizing: content; min-block-size: 3lh; resize: vertical; }
-fieldset { display: flex; flex-flow: row wrap; gap: 8px 16px; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; margin-block-end: 4px; font-weight: 700; }
-.opt { display: flex; align-items: center; gap: 6px; }
-.opt input { appearance: none; display: grid; place-content: center; margin: 0; inline-size: 22px; block-size: 22px; border: 2px solid #0f766e; border-radius: 6px; background: white; }
-.opt input::before { content: "✓"; color: white; font-size: 14px; font-weight: 700; transform: scale(0); }
-.opt input:checked { background: #0f766e; }
-.opt input:checked::before { transform: scale(1); }
-.opt input:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-.btn { justify-self: start; padding: 10px 24px; border: 0; border-radius: 8px; background: #0f766e; color: white; font-weight: 700; cursor: pointer; }
-
-/* الصفحة الأولى: الهيدر */
-.mast { max-inline-size: 1100px; margin: 0 auto 16px; padding-block-end: 8px; border-block-end: 4px double #292524; }
-.logo { margin: 0; font-size: 34px; font-weight: 800; text-align: center; }
-.date { margin: 0 0 8px; text-align: center; color: #78716c; font-size: 14px; }
-.sections { display: flex; gap: 18px; justify-content: center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-.sections a { color: #0f766e; font-weight: 700; text-decoration: none; }
-
-/* الصفحة الأولى: الـ grid */
-.front { display: grid; gap: 24px; max-inline-size: 1100px; margin-inline: auto;
-         grid-template: "main side" auto / minmax(0, 1fr) 320px; }
-.main { grid-area: main; min-inline-size: 0; }
-.side { grid-area: side; display: flex; flex-flow: column; gap: 16px; align-self: start; position: sticky; inset-block-start: 8px; }
-.main .story, .main .more, .main .top { max-inline-size: none; }
-.side .news-letter { margin: 0; }
-.box { padding: 16px; background: white; border-radius: 12px; }
-.box h2 { margin: 0 0 8px; font-size: 18px; }
-
-/* الجدول */
-.prices { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 4px; empty-cells: hide; caption-side: bottom; font-size: 15px; }
-.prices th:first-child { inline-size: 45%; }
-.prices th, .prices td { padding: 6px; text-align: start; }
-.prices td { background: #f5f5f4; }
-.prices caption { padding-block-start: 6px; color: #78716c; font-size: 13px; text-align: start; }
-
-/* الرأي: أعمدة جرايد */
-.opinion { margin-block-start: 24px; padding: 20px; background: white; border-radius: 12px;
-           columns: 220px; column-gap: 28px; column-rule: 1px solid #e7e5e4; }
-.opinion h2 { column-span: all; margin: 0 0 8px; font-size: 22px; }
-.opinion p { margin: 0 0 10px; break-inside: avoid; }
-
-/* الأرشيف: يتأجّل لحد ما يقرب */
-.archive { margin-block-start: 24px; }
-.archive h2 { font-size: 22px; margin: 0 0 8px; }
-.archive article { content-visibility: auto; contain-intrinsic-size: auto 110px; margin-block-end: 8px; padding: 12px; background: white; border-radius: 10px; }
-.archive h3 { margin: 0 0 4px; font-size: 17px; }
-.archive p { margin: 0; }
-
-/* الفوتر */
-.foot { max-inline-size: 1100px; margin: 32px auto 0; padding: 20px; background: #292524; color: #e7e5e4; border-radius: 12px 12px 0 0; }
-.links { columns: 120px; column-gap: 24px; margin: 0 0 12px; padding: 0; list-style: none; }
-.links li { break-inside: avoid; padding-block: 2px; }
-.links a { color: #fde68a; }
-.foot p { margin: 0; font-size: 14px; }
-
-@media (max-width: 800px) {
-  .front { grid-template: "main" auto "side" auto / minmax(0, 1fr); }
-  .side { position: static; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جريدة الحي | العدد ١٢</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
-<header class="mast">
-  <p class="logo">جريدة الحي</p>
-  <p class="date">الخميس ١٩ نوفمبر</p>
-  <nav class="sections" aria-label="الأقسام"><a href="#">محليات</a><a href="#">رياضة</a><a href="#">اقتصاد</a><a href="#">طقس</a><a href="#">رأي</a><a href="#">مطبخ</a><a href="#">كتب</a></nav>
-</header>
-<div class="front">
-<main class="main">
-<section class="top" aria-labelledby="top-h">
-  <h2 id="top-h">أهم الأخبار</h2>
-  <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
-    <li><a href="#">المكتبة الجديدة بتفتح أبوابها</a></li>
-    <li><a href="#">نادي الحي يكسب ماتش الأسبوع</a></li>
-    <li><a href="#">قطع المياه بكرة من ١٠ لـ ٢</a></li>
-    <li><a href="#">سوق الخميس: الطماطم نزلت</a></li>
-    <li><a href="#">حفلة المدرسة يوم السبت</a></li>
-  </ol>
-</section>
-<article class="story">
-  <p class="kicker">محليات</p>
-  <h1>الحي بيفتح أول مكتبة عامة</h1>
-  <p class="byline">كتبت: منى سامي · ٩ الصبح</p>
-  <div class="photo" role="img" aria-label="رسم لواجهة المكتبة"></div>
-  <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. المكتبة فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
-  <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني أكتر من أي حاجة»</blockquote>
-  <p>وقال صاحب الفكرة إن التبرعات بدأت من شهرين بصندوق قدام الجامع، وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
-  <p>والمكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة بعد الصلاة. وفيه يوم في الأسبوع للقراية بصوت عالي للصغيرين.</p>
-  <p class="meta">اتنشر في قسم المحليات · ٣ دقايق قراية</p>
-</article>
-<section class="more" aria-labelledby="more-h">
-  <h2 id="more-h">أخبار تانية</h2>
-  <div class="cards">
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230f766e'/%3E%3Ccircle cx='450' cy='120' r='70' fill='%23fde68a'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">رياضة</p>
-      <h3>نادي الحي يكسب ماتش الأسبوع ٢ - ١</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%23b45309'/%3E%3Crect x='80' y='200' width='440' height='60' fill='%23fef3c7'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">اقتصاد</p>
-      <h3>أسعار الخضار في سوق الخميس</h3>
-    </article>
-    <article class="card">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='340'%3E%3Crect width='600' height='340' fill='%230369a1'/%3E%3Cpath d='M0 260 L200 140 L360 230 L600 90 L600 340 L0 340Z' fill='%23bae6fd'/%3E%3C/svg%3E" width="600" height="340" alt="">
-      <p class="tag">طقس</p>
-      <h3>اللينك الكامل للتنبيه: https://example.test/weather/alerts/this-week-rain</h3>
-    </article>
-  </div>
-</section>
-<section class="opinion" aria-labelledby="op-h">
-  <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
-  <p>المكتبة الجديدة اتملت من أول يوم، والطوابير على ركن الأطفال وصلت للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين.</p>
-  <p>الحل مش صعب: الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
-  <p>واللي مش عنده كتب يقدر يتبرع بساعة في الأسبوع يرتّب الرفوف أو يقرا للصغيرين. المكتبة مش كتب بس، المكتبة ناس.</p>
-</section>
-<section class="archive" aria-labelledby="ar-h">
-  <h2 id="ar-h">الأرشيف</h2>
-  <article><h3>أكتوبر</h3><p>٣١ خبر: افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي.</p></article>
-  <article><h3>سبتمبر</h3><p>٢٨ خبر: أول يوم دراسة، وحملة النضافة، ومهرجان الأكل البيتي.</p></article>
-  <article><h3>أغسطس</h3><p>٣٠ خبر: الصيف والمياه، ومعسكر الشباب، وحفلة الجمعية.</p></article>
-</section>
-</main>
-<aside class="side">
-<section class="box" aria-labelledby="pr-h">
-  <h2 id="pr-h">أسعار سوق الخميس</h2>
-  <table class="prices">
-    <caption>بالجنيه للكيلو · المصدر: باعة السوق</caption>
-    <thead><tr><th>الصنف</th><th>الأسبوع اللي فات</th><th>النهارده</th></tr></thead>
-    <tbody>
-      <tr><td>طماطم</td><td>٢٠</td><td>١٥</td></tr>
-      <tr><td>بطاطس</td><td>١٨</td><td>١٨</td></tr>
-      <tr><td>فلفل ألوان مستورد</td><td>٦٠</td><td></td></tr>
-    </tbody>
-  </table>
-</section>
-<section class="news-letter" aria-labelledby="nl-h">
-  <h2 id="nl-h">النشرة الصبح</h2>
-  <form class="nl-form">
-    <label>الإيميل <input class="field" type="email" name="email" required placeholder="name@example.test" autocomplete="email"></label>
-    <fieldset>
-      <legend>عايز إيه؟</legend>
-      <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
-      <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
-      <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار السوق</label>
-    </fieldset>
-    <label>عايز تقولنا حاجة؟ <textarea class="field grow" name="note"></textarea></label>
-    <button class="btn">اشترك</button>
-  </form>
-</section>
-</aside>
-</div>
-<footer class="foot">
-  <ul class="links">
-    <li><a href="#">من إحنا</a></li><li><a href="#">اكتب لنا</a></li><li><a href="#">إعلانات</a></li><li><a href="#">الأرشيف</a></li>
-    <li><a href="#">محليات</a></li><li><a href="#">رياضة</a></li><li><a href="#">اقتصاد</a></li><li><a href="#">طقس</a></li>
-  </ul>
-  <p>© ٢٠٢٦ جريدة الحي</p>
-</footer>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** الصفحة الأولى كاملة: اسم الجريدة كبير في النص وتحته التاريخ والأقسام، وخط مزدوج. تحته عمودين: الكبير على اليمين فيه شريط أهم الأخبار، والخبر بالصورة المدورة، والكروت، و «رأي» في تلات أعمدة بخطوط رفيعة بينها، والأرشيف. والعمود الصغير على الشمال فيه جدول الأسعار (الفلفل من غير سعر النهارده، والمصدر تحت الجدول) والفورم، وبيفضل ثابت وانت نازل. وتحت فوتر غامق لينكاته الصفرا في أعمدة. على «موبايل» كله عمود واحد.
-
-**ترتيب البناء:** (١) الهيدر. (٢) الـ grid بالمنطقتين وانقل الأقسام القديمة جوه [[main]]. (٣) الجنب: الجدول ثم الفورم، و sticky. (٤) الرأي بالأعمدة. (٥) الأرشيف. (٦) الفوتر. (٧) الـ media query. (٨) افحص: validator، و Styles، و Device toolbar على 360، والـ snippet بتاع العنصر العريض (درس «فحص الـ CSS: validator و DevTools»).
-
-**ليه كده:** [[minmax(0, 1fr)]] للعمود الكبير و [[min-inline-size: 0]] على [[main]] عشان الشريط اللي جواه ميوسّعش العمود. الجنب [[align-self: start]] عشان sticky يشتغل (لو اتمط بطول الصف مش هيلاقي مكان يلزق فيه). والجدول [[fixed]] عشان الأعمدة متتهزش لما الأسعار تتغيّر. **الغلطة الشائعة:** [[overflow: hidden]] على [[.front]] عشان يخفي حاجة طالعة: بيبوّظ [[sticky]] بتاع الجنب.
-
-~~~text القياس من Chrome
-على 1200:  .front grid-template-areas: "main side"   .side position: sticky
-           .prices table-layout: fixed   caption-side: bottom
-           .opinion column-width: 220px   h2 column-span: all
-           .archive article content-visibility: auto   contain-intrinsic-height: auto 110px
-على 700:   grid-template-areas: "main" "side"   .side position: static
-على 360:   scrollWidth = clientWidth (اللينكات اللي برّه جوه nav بيعمل scroll بس)
-~~~` },
-        { lvl: 'فكرة', dir: "hay-magazine", t: R`صفحة «حوار العدد» في مجلة الحي`, what: R`فولدر جديد: صفحة واحدة من مجلة شهرية للحي فيها حوار. غلاف فوق فيه رقم العدد والعنوان وجملة تعريف، وتحته الحوار نفسه (أسئلة وإجابات) في أعمدة مجلة، وفي أوله صورة الضيفة مدورة والكلام لافف عليها، وصندوق «رقم العدد» مبيتقسمش بين عمودين. فكّر في الألوان والخطوط بنفسك، واستخدم [[columns]] و [[column-rule]] و [[shape-outside]] و [[break-inside]] والخصايص المنطقية.`, done: R`على الشاشة الكبيرة الحوار تلات أعمدة بخطوط بينها، والصورة دايرة والكلام لافف عليها، وصندوق الرقم كامل في عمود واحد. على 360 عمود واحد ومفيش scroll أفقي (اتقاس).`, ext: R`زوّد صفحة تانية «وصفة العدد» بنفس الـ CSS: المقادير في قايمة بأعمدة، والخطوات مرقّمة بعدّاد (درس «list-style و ::marker»).`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مجلة الحي: حوار العدد</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<article class="spread">
-  <header class="cover">
-    <p class="issue">العدد ١٢ · نوفمبر</p>
-    <h1>«الأكل البيتي محتاج صبر»</h1>
-    <p class="lede">حوار مع صاحبة أشهر مطبخ في الحي، من أوضة صغيرة لطابور كل جمعة.</p>
+  <header class="mast">
+    <div class="mast__row">
+      <p class="ear"><b>العدد ١٢</b> الخميس ١٩ نوفمبر</p>
+      <p class="name">جريدة الحي</p>
+      <p class="ear"><img src="images/sun.svg" alt="" width="64" height="64"> <span><b>٢٢ درجة</b> وممكن تمطر بالليل</span></p>
+    </div>
+    <nav class="sections" aria-label="الأقسام">
+      <a href="#news">محليات</a> <a href="#more">أخبار تانية</a> <a href="#prices">أسعار السوق</a> <a href="#opinion">رأي</a> <a href="#archive">الأرشيف</a> <a href="#letter">النشرة</a>
+    </nav>
   </header>
-  <div class="body">
-    <span class="portrait" role="img" aria-label="رسم لصورة الضيفة"></span>
-    <p><b>بدأتي إزاي؟</b> بدأت من مطبخ البيت. كنت بطبخ للجيران في المناسبات، وبعدين الطلبات زادت لدرجة إن الأوضة بقت مخزن.</p>
-    <p><b>إيه أصعب حاجة؟</b> الصبر. الطبخة الحلوة محتاجة نار هادية ووقت، والناس دايمًا مستعجلة.</p>
-    <figure class="note"><b>رقم العدد:</b> ١٢٠ طبق كل جمعة، والطابور بيبدأ الساعة ١١.</figure>
-    <p><b>نصيحة للي عايز يبدأ؟</b> ابدأ صغير، واطبخ الحاجة اللي بتعرفها كويس، واسمع كلام الزباين حتى لو كان صعب.</p>
-    <p><b>وبعدين؟</b> نفسي أفتح ركن تعليم طبخ للبنات والولاد في الجمعية، كل سبت الصبح.</p>
+
+  <div class="front">
+    <main class="main">
+      <section class="top" aria-labelledby="top-h">
+        <h2 id="top-h">أهم الأخبار</h2>
+        <ol class="strip" tabindex="0" aria-label="أهم الأخبار، اسحب للمزيد">
+          <li><a href="#news">المكتبة الجديدة بتفتح أبوابها</a></li>
+          <li><a href="#match">نادي الحي يكسب ماتش الأسبوع</a></li>
+          <li><a href="#rain">المية هتتقطع بكرة من ١٠ لـ ٢</a></li>
+          <li><a href="#market">سوق الخميس: الطماطم نزلت</a></li>
+          <li><a href="#archive">حفلة المدرسة يوم السبت</a></li>
+        </ol>
+      </section>
+
+      <article class="story" id="news">
+        <p class="kicker">محليات</p>
+        <h1>الحي بيفتح أول مكتبة عامة</h1>
+        <p class="byline">كتبت: منى سامي</p>
+        <img class="photo" src="images/library.svg" alt="واجهة المكتبة: باب مدوّر وشباكين ورا كل واحد فيهم رفوف كتب" width="520" height="520">
+        <p>اتفتحت امبارح أول مكتبة عامة في الحي، في الدور الأرضي من مبنى الجمعية القديم. فيها حوالي ألفين كتاب، وركن للأطفال بسجادة ومخدات، وقهوة صغيرة بتقدّم شاي وينسون.</p>
+        <blockquote class="pull">«الكتب كلها جت من أهل الحي، وده اللي فرّحني»</blockquote>
+        <p>صاحب الفكرة قال إن التبرعات بدأت من شهرين بصندوق قدام الفرن. وبعد أسبوعين بقى عندهم كتب أكتر من الرفوف، فنجار الشارع عمل رفوف زيادة من خشب شبابيك قديمة. والدخول ببلاش طول الشهر ده، وبعدها اشتراك رمزي.</p>
+        <p>المكتبة مفتوحة كل يوم من ١٠ الصبح لـ ١٠ بالليل. ويوم التلات فيه ساعة قراية بصوت عالي للصغيرين، واللي عايز يقرا يكتب اسمه على الباب.</p>
+        <p class="meta">محليات، ٣ دقايق قراية</p>
+      </article>
+
+      <section class="more" id="more" aria-labelledby="more-h">
+        <h2 id="more-h">أخبار تانية</h2>
+        <div class="cards">
+          <article class="card" id="match">
+            <img src="images/goal.svg" alt="" width="600" height="340">
+            <p class="tag">رياضة</p>
+            <h3>نادي الحي يكسب ٢ / ١ في الدقيقة الأخيرة</h3>
+          </article>
+          <article class="card" id="market">
+            <img src="images/market.svg" alt="" width="600" height="340">
+            <p class="tag">أسعار</p>
+            <h3>الطماطم نزلت خمسة جنيه في سوق الخميس</h3>
+          </article>
+          <article class="card" id="rain">
+            <img src="images/rain.svg" alt="" width="600" height="340">
+            <p class="tag">طقس</p>
+            <h3>مطر بالليل. تابع التنبيه: <bdi>example.test/weather/alerts/this-week-rain</bdi></h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="opinion" id="opinion" aria-labelledby="op-h">
+        <h2 id="op-h">رأي: الحي محتاج مكتبة تانية</h2>
+        <p>المكتبة اتملت من أول يوم، وطابور ركن الأطفال وصل للشارع. ده معناه إن الحي كان مستني حاجة زي دي من سنين، ومحدش سأله.</p>
+        <p>والحل مش صعب. الجمعية عندها أوضتين فاضيين في المبنى التاني، ولو كل بيت اتبرع بكتابين هيبقى عندنا مكتبة تانية في شهر.</p>
+        <p>واللي معندوش كتب يقدر يدّي ساعة في الأسبوع: يرتّب الرفوف، أو يقرا للصغيرين، أو يعمل شاي. المكتبة ناس قبل ما تبقى كتب.</p>
+      </section>
+
+      <section class="archive" id="archive" aria-labelledby="ar-h">
+        <h2 id="ar-h">الأرشيف</h2>
+        <article><h3>أكتوبر</h3><p>افتتاح السوق الجديد، ودوري المدارس، وتصليح الشارع الرئيسي. ٣١ خبر.</p></article>
+        <article><h3>سبتمبر</h3><p>أول يوم دراسة، وحملة النضافة، ومسابقة أحلى محشي. ٢٨ خبر.</p></article>
+        <article><h3>أغسطس</h3><p>معسكر الشباب، وحفلة على السطوح، وقطة عالقة على عمود النور. ٣٠ خبر.</p></article>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="أسعار السوق والنشرة">
+      <section class="box" id="prices">
+        <h2 id="pr-h">سوق الخميس</h2>
+        <table class="prices" aria-labelledby="pr-h">
+          <caption>بالجنيه للكيلو. السعر من الباعة الصبح</caption>
+          <thead><tr><th scope="col">الصنف</th><th scope="col">كان</th><th scope="col">بقى</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">طماطم</th><td>٢٠</td><td>١٥</td></tr>
+            <tr><th scope="row">بطاطس</th><td>١٨</td><td>١٨</td></tr>
+            <tr><th scope="row">فلفل ألوان</th><td>٦٠</td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="letter" id="letter" aria-labelledby="nl-h">
+        <h2 id="nl-h">الجريدة على إيميلك</h2>
+        <form class="letter__form">
+          <label>الإيميل <input class="field" type="email" name="email" required autocomplete="email"></label>
+          <fieldset>
+            <legend>عايز إيه؟</legend>
+            <label class="opt"><input type="checkbox" name="s" value="local" checked> محليات</label>
+            <label class="opt"><input type="checkbox" name="s" value="sport"> رياضة</label>
+            <label class="opt"><input type="checkbox" name="s" value="prices"> أسعار</label>
+          </fieldset>
+          <label>عندك خبر؟ <textarea class="field grow" name="note"></textarea></label>
+          <button class="btn">اشترك</button>
+        </form>
+      </section>
+    </aside>
   </div>
-</article>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="#news">محليات</a></li><li><a href="#match">رياضة</a></li><li><a href="#market">أسعار</a></li><li><a href="#rain">طقس</a></li>
+      <li><a href="#opinion">رأي</a></li><li><a href="#archive">الأرشيف</a></li><li><a href="#letter">النشرة</a></li><li><a href="#more">أخبار تانية</a></li>
+    </ul>
+    <p>© ٢٠٢٦ جريدة الحي (اسم متخيل). اتطبعت بحبرين: أسود وبرتقالي</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #1c1917; color: #292524; font: 16px/1.7 Georgia, "Times New Roman", serif; }
+**هتشوف إيه:** صفحة أولى بجد: الترويسة، وتحتها عمود الأخبار الكبير، وعلى الشمال أسعار السوق والنشرة ماشيين معاك. وتحت: «رأي» في تلات أعمدة بخطوط رفيعة، والأرشيف، والفوتر. وعلى الموبايل عمود واحد.
 
-.spread { max-inline-size: 900px; margin-inline: auto; background: #fffbeb; border-radius: 4px; overflow: clip; }
-.cover { padding: 32px 24px 24px; background: linear-gradient(135deg, #7c2d12, #b45309); color: #fef3c7; }
-.issue { margin: 0; font: 700 13px/1 system-ui, sans-serif; letter-spacing: 0; }
-.cover h1 { margin: 12px 0 8px; font-size: clamp(28px, 6vw, 48px); line-height: 1.15; }
-.lede { max-inline-size: 45ch; margin: 0; font-size: 18px; }
+**ترتيب البناء:** (١) الـ grid. (٢) الجنب والـ sticky. (٣) الجدول. (٤) الرأي. (٥) الأرشيف. (٦) الفوتر. (٧) الـ media query. (٨) القياس على كل العروض.
 
-.body { padding: 24px; columns: 240px; column-gap: 32px; column-rule: 1px solid #e7d7b8; }
-.body p { margin: 0 0 12px; }
-.portrait { float: inline-start; inline-size: 130px; block-size: 130px; margin-block-end: 8px; border-radius: 50%;
-            background: radial-gradient(circle at 40% 35%, #fde68a, #9a3412); shape-outside: circle(50%); shape-margin: 10px; }
-.note { break-inside: avoid; margin: 0 0 12px; padding: 12px; border-inline-start: 4px solid #b45309; background: #fef3c7; font-family: system-ui, sans-serif; }
+**العمودين:**
+
+- **[[grid-template: "main side" auto / minmax(0, 1fr) 320px]]:** الأسامي، وبعدها طول الصف، وبعد الـ [[/]] عرض الأعمدة. وعلى الموبايل نفس الأسامي مرصوصة فوق بعض، ومفيش عنصر اتنقل في الـ HTML.
+- **[[minmax(0, 1fr)]]:** جوه العمود شريط عرض اللي فيه 1298. الـ [[1fr]] لوحدها كانت هتحاول تاخد مقاسه. الصفر بيقولها «ينفع تصغري».
+
+**عمود الجنب:**
+
+- [[align-self: start]]: من غيرها الـ grid بيمطه لطول الأخبار كلها، ومش هيلاقي مكان يتحرك فيه.
+- [[max-block-size: calc(100dvh - 32px)]] و [[overflow-y: auto]]: الجدول والفورم مع بعض 813px. على شاشة 760 زرار «اشترك» كان هيفضل تحت الشاشة لحد آخر الصفحة. ده نفس عطل «نت الحارة» في الوحدة اللي فاتت.
+- ومفيش [[overflow]] على [[.front]]. جرّبتها: الجنب طلع مع الصفحة (‏-202 بعد scroll 500).
+
+**الجدول:**
+
+- [[table-layout: fixed]]: الأعمدة بتتحسب من أول صف بس. فالسعر الطويل مبيزقش اللي جنبه.
+- [[empty-cells: hide]]: الفلفل سعره لسه منزلش، فخانته ملهاش لون. وبتشتغل مع [[border-collapse: separate]] بس.
+
+**الرأي:** [[columns: 230px]] معناها «كل عمود 230 على الأقل، وانت احسب العدد». تلاتة على 1200، واتنين على 700، وواحد على 360، من غير media query. و [[column-span: all]] بيعدّي العنوان فوقهم. و [[break-inside: avoid]] بيخلي الفقرة كلها في عمود واحد.
+
+**الأرشيف:** [[content-visibility: auto]] بيأجّل رسم الشهر لحد ما يقرب. ولازم معاه [[contain-intrinsic-size]]، وإلا طوله هيتحسب صفر والـ scrollbar هينط. والرقم ده طول **المحتوى** من غير الـ padding: حطيته 84 في الأول، والشهر اللي لسه متأجّل طلع 105 وهو أصله 85. ولما بقى 64 الاتنين اتساووا. و [[auto]] قبله معناها «بعد ما ترسمه مرة، افتكر طوله الحقيقي».
+
+**ملحوظة وانت بتاخد screenshot:** لو صوّرت الصفحة كلها مرة واحدة، ممكن تلاقي شهور فاضية في الأرشيف. دي مش غلطة عندك، ده المتصفح لسه مرسمهاش لأنها بعيد عن الشاشة.
+
+**الغلطة الشايعة:** [[overflow: hidden]] على [[.front]] عشان تخفي حاجة طالعة. هتخفيها، وهتوقّف لزق الجنب معاها. دوّر على اللي طالع وصلّحه في مكانه.
+
+**القياس من Chrome:**
+
+| العرض | الأعمدة | الجنب | أعمدة «رأي» | عرض الصفحة |
+|---|---|---|---|---|
+| [[1200]] | [[808px 320px]] | لازق | ٣ | [[1200]] |
+| [[900]] | [[508px 320px]] | لازق | ٢ | [[900]] |
+| [[899]] | [[867px]] | عادي | ٣ | [[899]] |
+| [[700]] | [[668px]] | عادي | ٢ | [[700]] |
+| [[360]] | [[328px]] | عادي | ١ | [[360]] |
+
+**أعمدة الجدول لو كتبت سعر طويل («١٢٣٤٥٦٧ جنيه»):**
+
+|  | الصنف | كان | بقى |
+|---|---|---|---|
+| قبل السعر الطويل | [[141]] | [[71]] | [[71]] |
+| [[table-layout: fixed]] | [[141]] | [[71]] | [[71]] |
+| [[table-layout: auto]] | [[141]] | [[102]] | [[39]] |` },
+        { lvl: "فكرة",
+          dir: "hay-magazine",
+          t: R`صفحة «حوار العدد» في مجلة الحي`,
+          site: 1,
+          pic: "hay-magazine",
+          what: R`الجريدة نجحت، فعملوا مجلة شهرية. المطلوب صفحة حوار واحدة من أولها، **والـ HTML والشكل عليك**. اختار انت الشخصية: حد في الحي عنده صنعة أو حكاية.
+• غلاف فوق: اسم المجلة، وعنوان كبير أوي، وسطر تعريف، ورسمة لحاجة من شغل الشخصية.
+• الحوار تحته أسئلة وإجابات في أعمدة مجلة بخط بينهم، وجملة من كلامه فوق الأعمدة كلها.
+• صورة الشخصية مدورة في أول الحوار، والكلام لافف حواليها.
+• صندوق «رقم العدد»: رقم كبير وسطر يشرحه، وعمره ما يتقسم بين عمودين.
+• الألوان والخطوط اختيارك، والموبايل عمود واحد.
+الرسومات اللي في الحل تقدر تاخدها. استخدم [[columns]] و [[column-rule]] و [[shape-outside]] و [[break-inside]] والخصايص المنطقية.`,
+          tree: R`hay-magazine/ | فولدر العدد
+  index.html | الغلاف والحوار. انت اللي بتكتبه
+  css/ | ملف الشكل | صفحة واحدة ومفيش غيرها، فملف واحد كفاية
+    magazine.css | الغلاف والأعمدة والألوان. انت اللي بتعمله
+  images/ | الرسومات
+    radio.svg | رسمة الغلاف
+    neama.svg | صورة الضيفة`,
+          start: R`**١. اكتب الحوار قبل أي كود.** خمس أسئلة وإجاباتهم، كل إجابة تلات أو أربع سطور. وطلّع منهم جملة واحدة تنفع عنوان، ورقم واحد يخلي الواحد يقف.
+
+**٢. اعمل الفولدر:**
+
+~~~powershell
+mkdir hay-magazine
+cd hay-magazine
+mkdir css, images
+ni index.html, css/magazine.css
+code .
 ~~~
 
-~~~view 720 1000 الشكل النهائي
+~~~bash
+mkdir -p hay-magazine/css hay-magazine/images
+cd hay-magazine
+touch index.html css/magazine.css
+code .
+~~~
+
+**٣. اكتب الـ HTML كله** وافتحه من غير شكل. لازم يتقري كحوار من أوله لآخره.
+
+**٤. وضّب الأعمدة قبل الغلاف.** الغلاف مغري وهياخد اليوم كله.
+
+**٥. قارن** باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`على 1200 الحوار تلات أعمدة بخطوط بينهم، وعلى 1000 عمودين، وعلى 360 عمود واحد من غير scroll أفقي. والصورة دايرة والكلام لافف حواليها. والصندوق حتة واحدة على أي عرض: اكتب [[document.querySelector(".figure").getClientRects().length]] ولازم يرجّع 1.`,
+          ext: R`زوّد صفحة تانية «وصفة العدد» بنفس الـ CSS: المقادير في قايمة بأعمدة، والخطوات مرقّمة بعدّاد (درس «list-style و ::marker»).`,
+          sol: R`المثال اللي عملته: «مدام نعمة» اللي بتصلّح راديوهات من ٤٠ سنة. شخصية متخيلة.
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مجلة الحي: حوار العدد</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #1c1917; color: #292524; font: 16px/1.7 Georgia, "Times New Roman", serif; }
-
-.spread { max-inline-size: 900px; margin-inline: auto; background: #fffbeb; border-radius: 4px; overflow: clip; }
-.cover { padding: 32px 24px 24px; background: linear-gradient(135deg, #7c2d12, #b45309); color: #fef3c7; }
-.issue { margin: 0; font: 700 13px/1 system-ui, sans-serif; letter-spacing: 0; }
-.cover h1 { margin: 12px 0 8px; font-size: clamp(28px, 6vw, 48px); line-height: 1.15; }
-.lede { max-inline-size: 45ch; margin: 0; font-size: 18px; }
-
-.body { padding: 24px; columns: 240px; column-gap: 32px; column-rule: 1px solid #e7d7b8; }
-.body p { margin: 0 0 12px; }
-.portrait { float: inline-start; inline-size: 130px; block-size: 130px; margin-block-end: 8px; border-radius: 50%;
-            background: radial-gradient(circle at 40% 35%, #fde68a, #9a3412); shape-outside: circle(50%); shape-margin: 10px; }
-.note { break-inside: avoid; margin: 0 0 12px; padding: 12px; border-inline-start: 4px solid #b45309; background: #fef3c7; font-family: system-ui, sans-serif; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مجلة الحي: مدام نعمة والراديوهات</title>
+  <link rel="stylesheet" href="css/magazine.css">
 </head>
 <body>
-<article class="spread">
-  <header class="cover">
-    <p class="issue">العدد ١٢ · نوفمبر</p>
-    <h1>«الأكل البيتي محتاج صبر»</h1>
-    <p class="lede">حوار مع صاحبة أشهر مطبخ في الحي، من أوضة صغيرة لطابور كل جمعة.</p>
-  </header>
-  <div class="body">
-    <span class="portrait" role="img" aria-label="رسم لصورة الضيفة"></span>
-    <p><b>بدأتي إزاي؟</b> بدأت من مطبخ البيت. كنت بطبخ للجيران في المناسبات، وبعدين الطلبات زادت لدرجة إن الأوضة بقت مخزن.</p>
-    <p><b>إيه أصعب حاجة؟</b> الصبر. الطبخة الحلوة محتاجة نار هادية ووقت، والناس دايمًا مستعجلة.</p>
-    <figure class="note"><b>رقم العدد:</b> ١٢٠ طبق كل جمعة، والطابور بيبدأ الساعة ١١.</figure>
-    <p><b>نصيحة للي عايز يبدأ؟</b> ابدأ صغير، واطبخ الحاجة اللي بتعرفها كويس، واسمع كلام الزباين حتى لو كان صعب.</p>
-    <p><b>وبعدين؟</b> نفسي أفتح ركن تعليم طبخ للبنات والولاد في الجمعية، كل سبت الصبح.</p>
-  </div>
-</article>
+  <main>
+    <header class="cover">
+      <p class="cover__name">مجلة الحي</p>
+      <img class="cover__radio" src="images/radio.svg" alt="راديو خشب قديم، وجنبه مفك" width="680" height="560">
+      <h1>الست اللي بترجّع الصوت</h1>
+      <p class="cover__lead">مدام نعمة بتصلّح راديوهات من ٤٠ سنة، ولسه بتزعل لما واحد يشتغل من أول مرة.</p>
+      <p class="cover__no">العدد ١٢، نوفمبر</p>
+    </header>
+
+    <article class="talk">
+      <h2>«الراديو مبيموتش. الناس هي اللي بتبطّل تسمع»</h2>
+      <img class="portrait" src="images/neama.svg" alt="مدام نعمة بنضارة مدوّرة وطرحة حمرا، وفي إيدها مفك" width="480" height="480">
+      <h3>أول راديو صلّحتيه؟</h3>
+      <p>بتاع أبويا. فكّيته وأنا عندي ١١ سنة عشان أشوف المذيع قاعد فين. مالقيتوش، ومعرفتش أرجّعه. قعدت أسبوع أجرّب، ولما اشتغل كان جايب محطة تانية خالص، وأبويا حبّها أكتر.</p>
+      <h3>والناس لسه بتيجي؟</h3>
+      <p>أكتر من الأول. زمان كان الواحد ييجي عشان ده الراديو اللي عنده. دلوقتي ييجي عشان ده راديو جدته. فبقيت بصلّح حاجتين: الجهاز، والحكاية اللي معاه.</p>
+      <aside class="figure" aria-label="رقم العدد">
+        <b>٤٢</b>
+        <p>راديو واقفين على الرف مستنيين دورهم. أقدمهم من سنة ١٩٣٦.</p>
+      </aside>
+      <h3>أصعب عطل قابلك؟</h3>
+      <p>راديو شغال زي الفل، وصاحبته بتقول صوته اتغيّر. فتحته تلات مرات ومفيهوش حاجة. وبعدين سألتها كان محطوط فين. قالتلي في المطبخ، ودلوقتي في الصالة. قلتلها رجّعيه المطبخ.</p>
+      <h3>بتعلّمي حد؟</h3>
+      <p>تلات بنات من الشارع، كل يوم تلات. أول درس مفيهوش مفك: بنقعد نسمع الجهاز وهو بايظ. اللي يعرف يسمع الزنّة صح، يعرف مكانها.</p>
+      <h3>نصيحة للي عنده راديو قديم؟</h3>
+      <p>شغّله مرة في الشهر، حتى لو مش بتسمع. ومتنضفوش بمية. ولو سكت متخبطش عليه. جرّب الأول تغيّر الفيشة.</p>
+    </article>
+  </main>
+  <footer class="end">© ٢٠٢٦ مجلة الحي (اسم متخيل). حوار: كريم عادل</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** صفحة مجلة على خلفية غامقة: غلاف بتدرّج بني فيه «العدد ١٢» والعنوان الكبير بين علامات تنصيص وجملة تعريف. تحته الحوار في تلات أعمدة على ورق كريمي بخطوط رفيعة، وفي أول عمود دايرة دهبي والكلام لافف عليها، وصندوق «رقم العدد» الأصفر بخط بني على جنبه كامل في عمود.
+~~~css css/magazine.css
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
 
-**ليه التصميم ده:** المجلة بتتقري على مهل، فالأعمدة مناسبة على الشاشة العريضة بس، و [[columns: 240px]] بيرجّعها عمود واحد على الموبايل لوحده. الغلاف بتدرّج غامق عشان العنوان الكبير يبقى زي غلاف المجلات، وخط Georgia للحوار عشان إحساس المطبوع. الصورة float جوه أول عمود، والكلام لافف عليها بـ [[shape-outside]]. و [[overflow: clip]] على الصفحة عشان الأركان المدورة تقص الغلاف من غير ما تعمل scroll container.
+:root { --ink: #1c1a17; --teal: #14a39a; --sun: #ffd23f; --red: #d8362a; --page: #fffdf8; }
+body { background: var(--page); color: var(--ink); font: 19px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif; }
 
-~~~text القياس من Chrome
-.body   column-width: 240px     .portrait   shape-outside: circle(50%)     .note   break-inside: avoid
-على 360: scrollWidth = clientWidth = 360
-~~~` },
+/* ---------- الغلاف: الراديو في النص، والكلام حواليه ---------- */
+.cover {
+  display: grid;
+  grid-template:
+    "name  radio" auto
+    "title radio" 1fr
+    "lead  radio" auto
+    "no    radio" auto / minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: 40px;
+  min-block-size: min(100vh, 760px);
+  padding-block: 28px;
+  padding-inline: max(20px, (100% - 1160px) / 2);
+  background: var(--teal);
+}
+.cover__name { grid-area: name; justify-self: start; padding-inline: 16px; background: var(--ink); color: var(--sun); font-size: 26px; font-weight: 900; }
+.cover__radio { grid-area: radio; align-self: center; inline-size: 100%; block-size: auto; }
+.cover h1 { grid-area: title; align-self: center; font-size: clamp(3rem, 1.4rem + 6.4vw, 7rem); font-weight: 900; line-height: 1.1; }
+.cover__lead { grid-area: lead; max-inline-size: 26em; font-size: 23px; font-weight: 600; line-height: 1.6; }
+.cover__no { grid-area: no; margin-block-start: 20px; font-weight: 700; }
+
+/* ---------- الحوار: أعمدة، وعددها على قد الشاشة ---------- */
+.talk {
+  max-inline-size: 1160px;
+  margin-inline: auto;
+  padding-block: 48px;
+  padding-inline: 20px;
+  columns: 290px;
+  column-gap: 48px;
+  column-rule: 2px solid var(--teal);
+}
+.talk h2 { column-span: all; margin-block-end: 32px; font-size: clamp(1.9rem, 1.3rem + 2.1vw, 2.8rem); font-weight: 900; line-height: 1.3; }
+.talk h3 { margin-block-end: 4px; color: #b32a20; font-size: 21px; line-height: 1.5; break-after: avoid; }
+.talk p { margin-block-end: 22px; }
+
+/* الضيفة: دايرة، والكلام لافف عليها */
+.portrait { float: inline-start; inline-size: 168px; block-size: auto; margin-block-end: 4px; border-radius: 50%; shape-outside: circle(50%); shape-margin: 12px; }
+
+/* رقم العدد: عمره ما يتقسم بين عمودين */
+.figure { break-inside: avoid; margin-block-end: 22px; padding: 18px 20px; background: var(--sun); }
+.figure b { display: block; font-size: 88px; font-weight: 900; line-height: 1; }
+.figure p { margin: 6px 0 0; }
+
+.end { padding: 20px; background: var(--ink); color: var(--page); font-size: 16px; text-align: center; }
+
+@media (max-width: 700px) {
+  .cover { grid-template: "name" auto "radio" auto "title" auto "lead" auto "no" auto / minmax(0, 1fr); row-gap: 16px; }
+  .cover__radio { max-inline-size: 330px; justify-self: center; }
+}
+~~~
+
+~~~svg images/radio.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 560" width="680" height="560"><path d="M470 96L604 10" stroke="#1c1a17" stroke-width="8" stroke-linecap="round"/><circle cx="606" cy="9" r="9" fill="#d8362a"/>
+<path d="M180 96Q180 40 340 40Q500 40 500 96" fill="none" stroke="#1c1a17" stroke-width="16"/>
+<rect x="40" y="92" width="600" height="360" rx="52" fill="#a8562a"/><path d="M40 330Q200 306 340 334T640 318V400A52 52 0 0 1 588 452H92A52 52 0 0 1 40 400Z" fill="#8f4420"/>
+<rect x="66" y="118" width="548" height="308" rx="34" fill="#fff7e6"/><rect x="238" y="140" width="352" height="66" rx="10" fill="#1c1a17"/>
+<g stroke="#fff7e6" stroke-width="3"><path d="M262 158V184"/><path d="M277 168V184"/><path d="M292 168V184"/><path d="M307 168V184"/><path d="M322 158V184"/><path d="M337 168V184"/><path d="M352 168V184"/><path d="M367 168V184"/><path d="M382 158V184"/><path d="M397 168V184"/><path d="M412 168V184"/><path d="M427 168V184"/><path d="M442 158V184"/><path d="M457 168V184"/><path d="M472 168V184"/><path d="M487 168V184"/><path d="M502 158V184"/><path d="M517 168V184"/><path d="M532 168V184"/><path d="M547 168V184"/><path d="M562 158V184"/><path d="M577 168V184"/><path d="M592 168V184"/></g><path d="M430 146V200" stroke="#d8362a" stroke-width="6"/>
+<rect x="84" y="140" width="136" height="66" rx="10" fill="#14a39a"/><g fill="#fff7e6"><circle cx="118" cy="173" r="12"/><circle cx="152" cy="173" r="12"/><circle cx="186" cy="173" r="12"/></g>
+<g stroke="#1c1a17" stroke-width="9" stroke-linecap="round"><path d="M84 222H330"/><path d="M84 241H330"/><path d="M84 260H330"/><path d="M84 279H330"/><path d="M84 298H330"/><path d="M84 317H330"/><path d="M84 336H330"/><path d="M84 355H330"/><path d="M84 374H330"/></g>
+<g transform="translate(424 304)"><circle r="66" fill="#1c1a17"/><circle r="48" fill="#ffd23f"/><path d="M0 0L30 -30" stroke="#1c1a17" stroke-width="10" stroke-linecap="round"/></g>
+<g transform="translate(550 270)"><circle r="32" fill="#1c1a17"/><circle r="21" fill="#d8362a"/></g><g transform="translate(550 354)"><circle r="32" fill="#1c1a17"/><circle r="21" fill="#14a39a"/></g>
+<path d="M100 452H172L160 488H112ZM508 452H580L568 488H520Z" fill="#1c1a17"/>
+<g transform="translate(618 470) rotate(-62)"><rect x="-10" y="-150" width="20" height="104" fill="#c9d2d3"/><path d="M-10 -150H10L4 -176H-4Z" fill="#c9d2d3"/><rect x="-23" y="-50" width="46" height="112" rx="20" fill="#d8362a"/><path d="M-9 -34V46M9 -34V46" stroke="#fff7e6" stroke-width="5" stroke-linecap="round"/></g></svg>
+~~~
+
+~~~svg images/neama.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480"><rect width="480" height="480" fill="#ffd23f"/><path d="M0 0H480V120H0Z" fill="#14a39a"/>
+<g fill="none" stroke="#1c1a17" stroke-width="6"><rect x="22" y="44" width="104" height="70" rx="12" fill="#d8362a"/><rect x="352" y="36" width="112" height="78" rx="12" fill="#a8562a"/><circle cx="52" cy="79" r="15" fill="#fff7e6"/><circle cx="430" cy="75" r="17" fill="#fff7e6"/><path d="M80 66H112M80 80H112M80 94H112M368 60H398M368 75H398M368 90H398"/></g>
+<path d="M0 117H480" stroke="#1c1a17" stroke-width="10"/>
+<path d="M66 480Q74 372 176 352H304Q406 372 414 480Z" fill="#24567a"/><path d="M196 346H284L268 400Q240 420 212 400Z" fill="#c98a5e"/>
+<path d="M240 82Q354 82 354 214Q354 318 318 366Q240 416 162 366Q126 318 126 214Q126 82 240 82Z" fill="#d8362a"/>
+<path d="M240 128Q322 128 322 226Q322 332 240 340Q158 332 158 226Q158 128 240 128Z" fill="#dda274"/>
+<path d="M166 178Q240 122 314 178Q300 126 240 122Q180 126 166 178Z" fill="#d8362a"/>
+<g fill="#fff7e6" stroke="#1c1a17" stroke-width="8"><circle cx="203" cy="224" r="32"/><circle cx="277" cy="224" r="32"/></g><path d="M235 222Q240 216 245 222M171 218L158 212M309 218L322 212" fill="none" stroke="#1c1a17" stroke-width="8"/>
+<circle cx="207" cy="226" r="7" fill="#1c1a17"/><circle cx="281" cy="226" r="7" fill="#1c1a17"/><path d="M182 184Q202 172 222 182M258 182Q278 172 298 184" fill="none" stroke="#1c1a17" stroke-width="7" stroke-linecap="round"/>
+<path d="M238 246Q230 268 244 270" fill="none" stroke="#a8683f" stroke-width="6" stroke-linecap="round"/><path d="M206 290Q240 324 274 290Q240 302 206 290Z" fill="#fff7e6" stroke="#1c1a17" stroke-width="6" stroke-linejoin="round"/>
+<path d="M166 378Q240 424 314 378L302 416Q240 446 178 416Z" fill="#b32a20"/>
+<path d="M330 480V430Q330 414 346 414H372V480Z" fill="#dda274"/><path d="M352 340V420" stroke="#c9d2d3" stroke-width="12" stroke-linecap="round"/><rect x="338" y="396" width="28" height="70" rx="12" fill="#1c1a17"/><path d="M328 430Q352 420 384 432M328 448Q352 438 384 450" stroke="#dda274" stroke-width="15" stroke-linecap="round" fill="none"/></svg>
+~~~
+
+~~~view 900 900 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مجلة الحي: مدام نعمة والراديوهات</title>
+  <link rel="stylesheet" href="css/magazine.css">
+</head>
+<body>
+  <main>
+    <header class="cover">
+      <p class="cover__name">مجلة الحي</p>
+      <img class="cover__radio" src="images/radio.svg" alt="راديو خشب قديم، وجنبه مفك" width="680" height="560">
+      <h1>الست اللي بترجّع الصوت</h1>
+      <p class="cover__lead">مدام نعمة بتصلّح راديوهات من ٤٠ سنة، ولسه بتزعل لما واحد يشتغل من أول مرة.</p>
+      <p class="cover__no">العدد ١٢، نوفمبر</p>
+    </header>
+
+    <article class="talk">
+      <h2>«الراديو مبيموتش. الناس هي اللي بتبطّل تسمع»</h2>
+      <img class="portrait" src="images/neama.svg" alt="مدام نعمة بنضارة مدوّرة وطرحة حمرا، وفي إيدها مفك" width="480" height="480">
+      <h3>أول راديو صلّحتيه؟</h3>
+      <p>بتاع أبويا. فكّيته وأنا عندي ١١ سنة عشان أشوف المذيع قاعد فين. مالقيتوش، ومعرفتش أرجّعه. قعدت أسبوع أجرّب، ولما اشتغل كان جايب محطة تانية خالص، وأبويا حبّها أكتر.</p>
+      <h3>والناس لسه بتيجي؟</h3>
+      <p>أكتر من الأول. زمان كان الواحد ييجي عشان ده الراديو اللي عنده. دلوقتي ييجي عشان ده راديو جدته. فبقيت بصلّح حاجتين: الجهاز، والحكاية اللي معاه.</p>
+      <aside class="figure" aria-label="رقم العدد">
+        <b>٤٢</b>
+        <p>راديو واقفين على الرف مستنيين دورهم. أقدمهم من سنة ١٩٣٦.</p>
+      </aside>
+      <h3>أصعب عطل قابلك؟</h3>
+      <p>راديو شغال زي الفل، وصاحبته بتقول صوته اتغيّر. فتحته تلات مرات ومفيهوش حاجة. وبعدين سألتها كان محطوط فين. قالتلي في المطبخ، ودلوقتي في الصالة. قلتلها رجّعيه المطبخ.</p>
+      <h3>بتعلّمي حد؟</h3>
+      <p>تلات بنات من الشارع، كل يوم تلات. أول درس مفيهوش مفك: بنقعد نسمع الجهاز وهو بايظ. اللي يعرف يسمع الزنّة صح، يعرف مكانها.</p>
+      <h3>نصيحة للي عنده راديو قديم؟</h3>
+      <p>شغّله مرة في الشهر، حتى لو مش بتسمع. ومتنضفوش بمية. ولو سكت متخبطش عليه. جرّب الأول تغيّر الفيشة.</p>
+    </article>
+  </main>
+  <footer class="end">© ٢٠٢٦ مجلة الحي (اسم متخيل). حوار: كريم عادل</footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** غلاف فيروزي عليه راديو خشب كبير وعنوان بيملا نص الصفحة. وتحته الحوار في أعمدة، ومدام نعمة بنضارتها في أوله، وصندوق أصفر فيه «٤٢».
+
+**ليه التصميم ده:**
+
+- **حاجة واحدة كبيرة:** الغلاف فيه راديو وعنوان وبس. المجلة بتتشاف من بعيد على الرصيف، فلازم تتفهم في ثانية.
+- **ألوان الصفحة جاية من الراديو:** الفيروزي والأحمر والأصفر هما ألوان زرايره. فالغلاف والحوار باينين من نفس العدد.
+- **الأسئلة حمرا والإجابات سودا:** عينك بتلقط الأسئلة وتختار تقرا أنهي.
+
+**التفاصيل اللي تستاهل:**
+
+- **[[columns: 290px]]** والمتصفح بيحسب العدد. الموبايل بقى عمود واحد من غير ما أكتبله حاجة.
+- **[[break-after: avoid]] على السؤال:** عشان ميقفش لوحده في آخر عمود وإجابته في اللي بعده.
+- **[[break-inside: avoid]] على الصندوق:** جرّبت أشيلها. على 1200 مفيش فرق، وعلى 1000 الصندوق اتقسم حتتين: الرقم في عمود والسطر في التاني. عشان كده جرّب كذا عرض قبل ما تقول «مش محتاجها».
+- **الفقرات سايبها تتقسم:** في الرأي بتاع الجريدة منعتها لأنهم تلاتة قصيرين. هنا لو منعتها الأعمدة هتطلع أطوالها مختلفة وتحتها فراغ.
+- **الغلاف بـ [[grid-template]]:** أربع صفوف كلام والراديو واخد عمود لوحده جنبهم. وعلى الموبايل نفس الأسامي تحت بعض، والراديو بقى بعد اسم المجلة.
+
+**الـ validator:** نفس اعتراض الجريدة على [[shape-outside]] و [[shape-margin]] بس.
+
+**القياس من Chrome:**
+
+| العرض | أعمدة الحوار | خط العنوان | عرض الصفحة |
+|---|---|---|---|
+| [[1200]] | ٣ | [[99.2px]] | [[1200]] |
+| [[1000]] | ٢ | [[86.4px]] | [[1000]] |
+| [[700]] | ٢ | [[67.2px]] | [[700]] |
+| [[360]] | ١ | [[48px]] | [[360]] |` }
       ],
       items: [
         {

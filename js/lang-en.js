@@ -343,6 +343,555 @@ queen | - | ملكة (هنا غالبًا اسم شارع)
 worry | - | يقلق (Don't worry = لا تقلق)
 middle | - | المنتصف، الوسط (in the middle = في المنتصف)
 secret | - | سرّ، سرّي
+lawnmower lawnmowers | - | جزّازة العشب
+patient patients | - | صبور؛ وأيضًا (اسم): مريض عند الطبيب أو في المستشفى
+break breaks | - | استراحة؛ وأيضًا (فعل): يكسر، ينكسر (break down = يتعطّل)
+flat flats | - | شقة؛ وأيضًا (صفة): منبسط، مستوٍ (a flat tyre = إطار فارغ من الهواء)
+present presents | - | هدية؛ وأيضًا: حاضر (غير غائب)، أو يقدّم (جائزة أو برنامجًا)، أو الحاضر (زمن المضارع)
+opposite | - | مقابل، في الجهة المقابلة (the opposite = العكس)
+common | - | شائع، منتشر (in common = مشترك بين اثنين أو أكثر)
+comparisons | comparison | مقارنة
+payday | payday | يوم الراتب
+seasonal | seasonal | موسمي
+Access | Access | الوصول (هنا اسم مستوى A2 في امتحان LanguageCert)
+BADAWY | Badawy | تهجئة أخرى غير صحيحة هنا لاسم بدوي
+BEDAWI | Bedawi | تهجئة أخرى غير صحيحة هنا لاسم بدوي
+fancy | fancy | يرغب في (Do you fancy…? = هل ترغب في…؟)
+fitness | fitness | اللياقة البدنية
+LanguageCert | LanguageCert | اسم مؤسسة امتحانات
+tumble | tumble | يتقلب (tumble dry = يجفف في آلة التجفيف)
+becos | becos | إملاء خاطئ لكلمة because
+cart | cart | عربة صغيرة تُدفع باليد
+dictation | dictation | إملاء
+pauses | pause | توقف قصير
+Pearson | Pearson | اسم شركة امتحانات
+Ras | Ras | رأس (من اسم المصيف رأس البر)
+Riverside | riverside | ضفة النهر (هنا اسم مركز)
+Tahrir | Tahrir | التحرير (اسم شارع)
+cookbook | cookbook | كتاب طبخ
+cookbooks | cookbook | كتاب طبخ
+dive | dive | يغطس
+examiners | examiner | ممتحن
+snorkelling | snorkelling | السباحة بالقناع وأنبوب التنفس
+tiny | tiny | صغير جدًّا
+eraser | eraser | ممحاة
+forever | forever | إلى الأبد
+lockers | locker | خزانة صغيرة بقفل
+mats | mat | حصيرة، سجادة صغيرة
+renew | renew | يجدّد
+wasted | waste | يضيّع، يهدر
+tin | tin | علبة معدنية
+kafr | Kafr | كفر (قرية)
+handle | handle | مقبض
+carriage | carriage | عربة قطار
+carriages | carriage | عربة قطار
+doorman | doorman | بوّاب
+locksmith | locksmith | صانع أقفال
+barrier | barrier | حاجز
+bonnet | bonnet | غطاء محرك السيارة
+frt | FRT | حروف في رقم لوحة السيارة
+kd | KD | حروف في رقم لوحة السيارة
+pc | PC | حاسوب شخصي
+pipes | pipe | ماسورة، أنبوب
+sockets | socket | مقبس كهرباء
+strap | strap | حزام (للحقيبة أو الساعة)
+tel | tel | هاتف (اختصار telephone)
+airmail | airmail | البريد الجوي
+balance | balance | رصيد
+clerk | clerk | موظف
+marital | marital | زوجي (marital status = الحالة الاجتماعية)
+pin | pin | PIN = الرقم السري للبطاقة؛ و a pin = سنّ القابس، وأيضًا دبّوس
+pins | pin | PIN = الرقم السري للبطاقة؛ و pins = أسنان القابس، وأيضًا دبابيس
+scale | scale | ميزان
+scales | scales | ميزان
+status | status | حالة، وضع
+lodge | lodge | نُزُل، فندق صغير
+nakhla | Nakhla | نخلة (اسم)
+damages | damage | يُتلف
+flags | flag | علم، راية
+flash | flash | فلاش الكاميرا، وميض
+prayers | prayer | صلاة
+praying | pray | يصلّي
+cheetah | cheetah | فهد
+cheetahs | cheetah | فهود
+christians | Christian | المسيحيون
+concrete | concrete | الخرسانة
+customs | custom | عادات وتقاليد
+filter | filter | فلتر، مرشّح
+fitr | Fitr | (Eid al-Fitr = عيد الفطر)
+fuji | Fuji | فوجي (جبل في اليابان)
+grasslands | grassland | سهول عشبية
+iran | Iran | إيران
+koshary | koshary | الكشري
+reefs | reef | شعاب (مرجانية)
+spots | spot | بقع
+trade | trade | التجارة
+zone | zone | منطقة
+felucca | felucca | فلوكة (مركب شراعي)
+hibiscus | hibiscus | الكركديه
+libya | Libya | ليبيا
+marsa | Marsa | (مرسى مطروح)
+matruh | Matruh | (مرسى مطروح)
+monastery | monastery | دير
+nasser | Nasser | (بحيرة ناصر)
+shali | Shali | شالي (بلدة قديمة في سيوة)
+sheikh | Sheikh | (شرم الشيخ)
+siwi | Siwi | السيوية (لغة أهل سيوة)
+alaykum | alaykum | (As-salamu alaykum = السلام عليكم)
+salamu | salamu | (As-salamu alaykum = السلام عليكم)
+bow | bow | ينحني
+cheek | cheek | خد
+chopsticks | chopsticks | عيدان الأكل
+el | el | (جزء من اسم عربي: El = ال)
+fanous | fanous | فانوس رمضان
+host | host | مضيف
+iftar | iftar | الإفطار في رمضان
+interrupts | interrupt | يقاطع
+khalili | Khalili | (خان الخليلي)
+khan | Khan | (خان الخليلي)
+kiss | kiss | يقبّل
+maalesh | maalesh | معلش (لا بأس)
+misunderstanding | misunderstanding | سوء فهم
+muslims | Muslim | المسلمون
+native | native | أصلي (native speaker = لغته الأم)
+nessim | Nessim | (شم النسيم)
+ramadan | Ramadan | رمضان
+respect | respect | احترام
+sham | Sham | (شم النسيم)
+slide | slide | شريحة (في عرض)
+slippers | slipper | خفّ، شبشب
+standby | standby | وضع الانتظار (الجهاز مطفأ جزئيًّا)
+tap | tap | صنبور الماء
+tonnes | tonne | أطنان
+waste | waste | يضيّع، يهدر
+da | da | (جزء من الاسم Leonardo da Vinci)
+clay | clay | الطين (للفخار)
+damascus | Damascus | دمشق
+dug | dig | حفر (التصريف الثاني والثالث من dig)
+emperor | emperor | إمبراطور
+granite | granite | الجرانيت (صخر صلب)
+ink | ink | حبر
+liberty | liberty | الحرية
+lotus | lotus | اللوتس (زهرة)
+mediterranean | Mediterranean | البحر الأبيض المتوسط
+monument | monument | نصب تذكاري
+nations | nation | أمم
+penicillin | penicillin | البنسلين (دواء)
+pillar | pillar | عمود
+roman | Roman | روماني
+statue | statue | تمثال
+bay | bay | خليج صغير
+chemicals | chemical | مواد كيميائية
+coral | coral | الشعاب المرجانية، المرجان
+dinosaurs | dinosaur | ديناصورات
+eyelashes | eyelash | رموش العين
+fisherman | fisherman | صياد سمك
+fishermen | fisherman | صيادو السمك
+pollen | pollen | حبوب اللقاح
+turtle | turtle | سلحفاة
+turtles | turtle | سلاحف
+vet | vet | طبيب بيطري
+volunteers | volunteer | متطوعون
+amazon | Amazon | الأمازون (نهر وغابة)
+antarctica | Antarctica | القارة القطبية الجنوبية
+saudi | Saudi | السعودية (Saudi Arabia)
+arabia | Arabia | (Saudi Arabia = السعودية)
+brazilian | Brazilian | برازيلي
+canadians | Canadian | الكنديون
+centimetres | centimetre | سنتيمترات
+hundredth | hundredth | المئة (ترتيبي)
+kilimanjaro | Kilimanjaro | كليمنجارو (جبل)
+mexican | Mexican | مكسيكي
+mexico | Mexico | المكسيك
+mount | mount | جبل (قبل اسم الجبل)
+nepal | Nepal | نيبال
+portuguese | Portuguese | البرتغالية؛ برتغالي
+quebec | Quebec | كيبيك (إقليم في كندا)
+rio | Rio | ريو (مدينة في البرازيل)
+russia | Russia | روسيا
+sahara | Sahara | الصحراء الكبرى
+swahili | Swahili | السواحيلية
+tacos | taco | تاكو (طعام مكسيكي)
+tanzania | Tanzania | تنزانيا
+wolves | wolf | ذئاب
+certainty | certainty | التأكد، اليقين
+chapter | chapter | فصل (في كتاب)
+chapters | chapter | فصول (في كتاب)
+clap | clap | يصفّق
+horror | horror | رعب
+phase | phase | مرحلة
+retire | retire | يتقاعد
+vote | vote | تصويت؛ يصوّت
+voting | vote | التصويت
+examiner | examiner | الممتحن
+sunset | sunset | غروب الشمس
+um | um | همم (صوت تردد)
+clues | clue | دليل (يساعد على حل لغز)
+mystery | mystery | لغز
+youth | youth | الشباب
+entry | entry | الدخول
+clapped | clap | صفّق
+episodes | episode | حلقة
+cheat | cheat | يغش
+clowns | clown | مهرج
+kulthum | Kulthum | كلثوم (في أم كلثوم)
+mazen | Mazen | مازن (اسم)
+umm | Umm | أم (في الأسماء)
+whatever | whatever | أي شيء
+al | Al | الـ (في أسماء الأندية والأماكن)
+bronze | bronze | برونزي
+championship | championship | بطولة
+ghana | Ghana | غانا
+goalkeeper | goalkeeper | حارس المرمى
+malak | Malak | ملك (اسم)
+medals | medal | ميدالية
+mo | Mo | مو (اختصار محمد)
+olympic | Olympic | أولمبي
+referee | referee | حكم (في المباراة)
+referees | referee | حكام
+salah | Salah | صلاح (اسم)
+whistle | whistle | صفارة
+zamalek | Zamalek | الزمالك
+ain | Ain | عين (في أسماء الأماكن)
+catherine | Catherine | كاترين (اسم)
+dahab | Dahab | دهب (مدينة في سيناء)
+karate | karate | الكاراتيه
+retired | retired | متقاعد
+rink | rink | حلبة تزلج
+ropes | rope | حبل
+saint | Saint | سانت (في أسماء الأماكن)
+sokhna | Sokhna | السخنة (في العين السخنة)
+channel | channel | قناة
+fouad | Fouad | فؤاد (اسم)
+kuwait | Kuwait | الكويت
+ministry | ministry | وزارة
+though | though | مع ذلك (في آخر الجملة)
+vietnam | Vietnam | فيتنام
+martin | Martin | مارتن (اسم)
+measured | measure | يقيس
+register | register | يسجّل (اسمه)
+reminds | remind | يذكّر
+soil | soil | تربة
+update | update | يحدّث
+announced | announce | أعلن
+fragile | fragile | هش، سريع الكسر
+kenya | Kenya | كينيا
+organizers | organizer | منظِّم
+pitch | pitch | ملعب
+qena | Qena | قنا (مدينة في مصر)
+salem | Salem | سالم (اسم)
+tombs | tomb | مقبرة
+wonder | wonder | يتساءل
+loading | load | يُحمَّل، يفتح (صفحة)
+medal | medal | ميدالية
+jupiter | Jupiter | المشتري (كوكب)
+mars | Mars | المريخ (كوكب)
+solar | solar | شمسي
+there'll | there will | سيكون هناك
+bulb | bulb | مصباح كهربائي
+carter | Carter | كارتر (اسم عائلة)
+cotton | cotton | قطن
+edison | Edison | إديسون (اسم عائلة)
+howard | Howard | هوارد (اسم)
+korea | Korea | كوريا
+rollers | roller | أسطوانة
+steel | steel | فولاذ، حديد صلب
+textile | textile | نسيج
+thomas | Thomas | توماس (اسم)
+thread | thread | خيط
+tomb | tomb | مقبرة
+tutankhamun | Tutankhamun | توت عنخ آمون
+tutankhamun's | Tutankhamun | توت عنخ آمون
+woven | weave | منسوج (من يَنسج)
+cable | cable | سلك، كابل
+insert | insert | يُدرج، يُدخل
+melts | melt | يذوب
+melt | melt | يذوب
+socket | socket | مقبس كهرباء
+charge | charge | يشحن
+charged | charge | شحن
+frozen | freeze | متجمد، معلّق (جهاز)
+charge, charged, charging | charge | يشحن
+frozen, froze, freeze | freeze | يتجمد، يعلّق (جهاز)
+log | log in | يسجّل الدخول
+restart | restart | يعيد التشغيل
+tech | tech | تقنية (اختصار technology)
+volume | volume | مستوى الصوت
+canal | canal | قناة
+canteen | canteen | مقصف
+gaber | Gaber | جابر (اسم)
+ismailia | Ismailia | الإسماعيلية (مدينة في مصر)
+jana | Jana | جنى (اسم)
+practical | practical | عملي
+sharm | Sharm | شرم الشيخ (مدينة في مصر)
+suez | Suez | السويس (مدينة في مصر)
+sunrise | sunrise | شروق الشمس
+trainee | trainee | متدرب
+wael | Wael | وائل (اسم)
+accountant | accountant | محاسب
+assiut | Assiut | أسيوط (مدينة في مصر)
+hossam | Hossam | حسام (اسم)
+hurghada | Hurghada | الغردقة (مدينة في مصر)
+management | management | إدارة
+rasha | Rasha | رشا (اسم)
+sami | Sami | سامي (اسم)
+silly | silly | سخيف
+technical | technical | تقني
+volcano | volcano | بركان
+weakness | weakness | نقطة ضعف، ضعف
+calm | calm | هادئ
+development | development | تطوّر، تنمية
+economics | economics | علم الاقتصاد
+importance | importance | أهمية
+kindness | kindness | لطف
+learners | learner | متعلم
+patience | patience | صبر
+pressure | pressure | ضغط
+strengths | strength | نقطة قوة، قوة
+weakness, weaknesses | weakness | نقطة ضعف، ضعف
+agency | agency | وكالة
+application | application | طلب (للوظيفة أو الدراسة)
+attach | attach | يُرفق
+attached | attached | مُرفَق
+bookings | booking | حجز
+confirm | confirm | يؤكد
+cv | cv | سيرة ذاتية
+palm | palm | نخلة؛ كف اليد
+client | client | عميل
+summary | summary | ملخص
+intermediate | intermediate | متوسط (في المستوى)
+robots | robot | روبوت
+calmly | calmly | بهدوء
+studio | studio | استوديو
+clients | client | عميل
+court | court | محكمة
+legal | legal | قانوني
+librarian | librarian | أمين مكتبة
+minister | minister | وزير
+picasso | picasso | بيكاسو (رسام إسباني مشهور)
+stressful | stressful | مرهق، فيه ضغط
+allergic | allergic | عنده حساسية من
+antibiotics | antibiotic | مضاد حيوي
+challenge | challenge | تحدٍّ
+infection | infection | عدوى، التهاب
+shallow | shallow | ضحل، غير عميق
+vitamins | vitamin | فيتامين
+bedtime | bedtime | موعد النوم
+marathon | marathon | ماراثون (سباق جري طويل)
+bleeding | bleed | ينزف
+fainted | faint | يُغمى عليه
+operator | operator | موظف الاتصالات (عامل الهاتف)
+surgeon | surgeon | جرّاح
+ward | ward | عنبر في المستشفى
+dizzy | dizzy | يشعر بدوار
+junk | junk | خردة (junk food: وجبات سريعة غير صحية)
+snowman | snowman | رجل الثلج
+sugary | sugary | فيه سكر كثير
+symptoms | symptom | عَرَض (من أعراض المرض)
+needles | needle | إبرة
+needn't | needn't | لا يحتاج إلى، ليس ضروريًّا
+operation | operation | عملية جراحية
+bandage | bandage | رباط طبي، ضمادة
+suitable | suitable | مناسب
+swimmers | swimmer | سبّاح
+enemy | enemy | عدو
+mood | mood | مزاج
+beating | beat | يدق (القلب)
+breathing | breathe | يتنفس
+prescription | prescription | وصفة طبية
+ray | ray | شعاع (X-ray: أشعة سينية)
+stomachache | stomachache | ألم في المعدة
+surgery | surgery | عيادة الطبيب؛ عملية جراحية
+thumb | thumb | إبهام
+urgent | urgent | عاجل
+wrist | wrist | رسغ
+aziza | aziza | عزيزة (اسم امرأة)
+sherif | sherif | شريف (اسم رجل)
+decorations | decoration | زينة
+mecca | mecca | مكة
+oud | oud | العود (آلة موسيقية)
+primary | primary | ابتدائي (primary school: المدرسة الابتدائية)
+sushi | sushi | سوشي (طعام ياباني)
+nubian | nubian | نوبي
+proud | proud | فخور
+theme | theme | موضوع (theme park: مدينة ملاهٍ)
+uncomfortable | uncomfortable | غير مريح
+seventieth | seventieth | السبعون (الترتيبي)
+humour | humour | فكاهة، دعابة (a sense of humour = روح الدعابة)
+jordanian | jordanian | أردني
+generation generations | generation | جيل
+heliopolis | heliopolis | مصر الجديدة (حي في القاهرة)
+annoyed | annoyed | منزعج، متضايق
+beat beats beaten | beat | يهزم، يغلب
+percent | percent | في المئة
+truth | truth | الحقيقة
+cave caves | cave | كهف
+jealous | jealous | غيور، يشعر بالغيرة
+western | western | غربي
+charger chargers | charger | شاحن
+citadel | citadel | قلعة (حصن قديم في مدينة)
+moroccan | moroccan | مغربي
+organise organises organised organising | organise | ينظّم، يرتّب
+spare | spare | زائد، فارغ، احتياطي (a spare room = غرفة فارغة للضيوف)
+helmet helmets | helmet | خوذة
+rush | rush | اندفاع، عجلة (rush hour = ساعة الذروة)
+atlantic | atlantic | الأطلسي (the Atlantic Ocean = المحيط الأطلسي)
+karnak | karnak | الكرنك (معبد كبير في الأقصر)
+lakeside | lakeside | جانب البحيرة (وهنا اسم بلدة)
+plus | plus | زائد، بالإضافة إلى
+walker walkers | walker | ماشٍ، من يمشي مسافات طويلة
+hostel hostels | hostel | نُزُل رخيص (غرف مشتركة غالبًا)
+aisle aisles | aisle | ممر (بين المقاعد)
+baggage | baggage | أمتعة (مثل luggage)
+gentleman gentlemen | gentleman | رجل مهذب، سيد (ladies and gentlemen = سيداتي وسادتي)
+reclaim | reclaim | يستعيد، يستلم (baggage reclaim = مكان استلام الحقائب)
+rows | row | صفوف
+security | security | أمن، أمان (security check = التفتيش الأمني)
+cancel cancels cancelled cancelling | cancel | يلغي
+firmly | firmly | بثبات، بقوة
+handlebars | handlebars | مقود الدراجة
+lifeguard lifeguards | lifeguard | منقذ (على الشاطئ)
+pedal pedals | pedal | دوّاسة
+runway runways | runway | مدرج الطائرات
+sandcastle sandcastles | sandcastle | قلعة من الرمل
+damage | damage | ضرر، أضرار
+firefighter firefighters | firefighter | رجل إطفاء
+forecast forecasts | forecast | توقّع، نشرة (الجو)
+honest | honest | أمين، صادق
+whispered | whisper | همس (ماضي whisper)
+collar collars | collar | طوق (الكلب)؛ ياقة
+happiness | happiness | سعادة، فرح
+chilly | chilly | بارد قليلًا
+minus | minus | ناقص، تحت الصفر
+arrest arrests arresting arrested | arrest | يقبض على (الشرطة)
+block blocks blocking blocked | block | يسدّ
+crash crashes crashing crashed | crash | يصطدم؛ حادث تصادم
+injure injures injuring injured | injure | يُصيب، يجرح
+rob robs robbing robbed | rob | يسرق (شخصًا أو مكانًا)
+slip slips slipping slipped | slip | ينزلق
+thief thieves | thief | لص، سارق
+gently | gently | برفق، بلطف
+handwriting | handwriting | خطّ اليد
+limit limits | limit | حدّ (أقصى)
+messy | messy | غير مرتب، فوضوي
+stir stirs stirring stirred | stir | يقلّب (بملعقة)
+candle candles | candle | شمعة
+earthquake earthquakes | earthquake | زلزال
+doorbell doorbells | doorbell | جرس الباب
+shine shines shining shone | shine | يلمع، يسطع
+watermelon watermelons | watermelon | بطيخ، بطيخة
+path paths | path | ممرّ، طريق صغير للمشي
+shade | shade | ظلّ
+stall stalls | stall | كشك، طاولة بيع في سوق أو مهرجان
+border borders | border | حدود (بين بلدين)
+dam dams | dam | سدّ
+historic | historic | تاريخي، له أهمية في التاريخ
+lighthouse lighthouses | lighthouse | منارة (برج ضوء للسفن)
+mud | mud | طين
+oasis oases | oasis | واحة
+cottage cottages | cottage | بيت ريفي صغير
+delta deltas | delta | دلتا (أرض عند مصب النهر)؛ the Delta = دلتا النيل
+district districts | district | منطقة، حي؛ the Lake District = منطقة البحيرات في إنجلترا
+wheat | wheat | قمح
+aid | aid | مساعدة؛ first aid = الإسعافات الأولية
+corridor corridors | corridor | ممر (داخل مبنى)
+indoor | indoor | داخلي، مغطى (قبل اسم)
+ladder ladders | ladder | سلّم متنقّل
+mosque mosques | mosque | مسجد
+phew | phew | (تعبير عن الارتياح) أخيرًا، الحمد لله
+grill grills grilling | grill | يشوي (تحت نار من فوق أو على الشوّاية)؛ الشوّاية
+tablespoon tablespoons | tablespoon | ملعقة كبيرة (للطبخ)
+loaf loaves | loaf | رغيف (خبز كامل)
+set sets | set | يضع، يضبط؛ ثابت (set menu = قائمة طعام بسعر ثابت)
+careless | careless | مهمل، غير منتبه
+colourful | colourful | ملوّن، فيه ألوان كثيرة
+olive olives | olive | زيتون، زيتونة
+useless | useless | بلا فائدة
+ahead | ahead | إلى الأمام؛ و go ahead = تفضّل، افعل
+dal | dal | دال (طبق هندي من العدس)
+Indian | Indian | هندي
+sparkling | sparkling | فوّار، فيه غاز (للماء)
+spice spices | spice | توابل، بهارات
+spicy | spicy | حارّ (فيه توابل)
+waitress waitresses | waitress | نادلة
+clove cloves | clove | فصّ (ثوم)
+flour | flour | دقيق، طحين
+fry fries fried frying | fry | يقلي
+kg | kilo | كيلوجرام (اختصار)
+lentil lentils | lentil | عدس
+lettuce | lettuce | خسّ
+lid lids | lid | غطاء (قِدر أو علبة)
+millilitre millilitres ml | millilitre | مليلتر
+mint | mint | نعناع
+pint pints | pint | باينت (مقدار للسوائل، أكثر من نصف لتر قليلًا)
+pot pots | pot | إبريق، قِدر
+pour pours poured pouring | pour | يصبّ
+smooth | smooth | ناعم، أملس (بلا قطع)
+butcher butchers | butcher | جزّار، محل الجزارة
+crisps | crisps | رقائق بطاطس في كيس (في البريطانية)
+coupon coupons | coupon | قسيمة خصم
+packet packets | packet | علبة صغيرة، عبوة
+seller sellers | seller | بائع
+buyer buyers | buyer | مشترٍ
+shopper shoppers | shopper | متسوّق
+regards | regards | تحيات (Kind regards: مع التحية، في آخر رسالة رسمية)
+standard | standard | عادي، قياسي (standard delivery: التوصيل العادي)
+stock | stock | المخزون، البضاعة الموجودة (in stock: متوفّر، out of stock: نفد)
+kettle kettles | kettle | غلّاية، إبريق كهربائي لغلي الماء
+refund refunds | refund | استرداد المال (I'd like a refund: أريد أن أسترد مالي)
+label labels | label | بطاقة صغيرة على الشيء (عليها السعر أو المعلومات)
+bargain bargains | bargain | صفقة رابحة، شيء رخيص مقابل قيمته
+worth | worth | يستحق (It isn't worth the money: لا يستحق ثمنه)
+checkout checkouts | checkout | مكان الدفع (في السوبرماركت والمواقع)
+lent | lend | أقرض، أعار (ماضي lend)
+altogether | altogether | في المجموع، إجمالًا
+exchange exchanges exchanged exchanging | exchange | يبدّل، يصرف (العملة)؛ the exchange rate: سعر الصرف
+nought noughts | nought | صفر (في البريطانية)
+value | value | قيمة (good value: يستحق ثمنه)
+wrapping | wrap | تغليف (gift wrapping: تغليف الهدايا)
+frame frames | frame | إطار
+pancake pancakes | pancake | فطيرة مقلية رقيقة (بان كيك)
+woollen | woollen | صوفي، مصنوع من الصوف
+mall malls | mall | مركز تجاري كبير (مول)
+sew sews sewed sewing | sew | يخيط
+tight tighter | tight | ضيّق (على الجسم)
+smart smarter | smart | أنيق؛ ذكي
+hood hoods | hood | غطاء الرأس في المعطف أو الكنزة
+plain | plain | سادة، بلا رسوم ولا نقوش
+silk | silk | حرير
+stripe stripes | stripe | خط عريض (على قماش)
+swap swaps swapped swapping | swap | يتبادل (شيئًا بشيء)
+shook | shake | هزّ، نفض (ماضي shake)
+
+mayor mayors | mayor | عمدة، رئيس البلدية
+queue queues | queue | طابور (صف من الناس ينتظرون)
+shock shocks | shock | صدمة
+grandad grandads | grandad | الجدّ (كلمة يناديه بها أحفاده)
+lonely | lonely | يشعر بالوحدة
+secondary | secondary | ثانوي (a secondary school: مدرسة ثانوية)
+rang | ring | رنّ (ماضي ring)
+seek | seek | يبحث عن (hide-and-seek: لعبة الغمّيضة)
+stick sticks | stick | عصا
+housework | housework | أعمال البيت (التنظيف والغسل والترتيب)
+mess messes | mess | فوضى (a mess: مكان في فوضى كبيرة)
+flatmate flatmates | flatmate | زميل السكن (شخص يسكن معك في الشقة نفسها)
+broad | broad | عريض (broad shoulders = كتفان عريضان)
+untidy | untidy | غير مرتّب، فوضوي
+chatty | chatty | كثير الكلام، يحب الحديث
+confident | confident | واثق من نفسه
+confusing | confuse | مُربِك، غير واضح (confused = مرتبك)
+disappointed | disappoint | محبَط، خاب أمله
+disappointing | disappoint | مخيّب للأمل
+frightening | frighten | مخيف (frightened = خائف)
+generous | generous | كريم، يحب العطاء
+ID | - | الهوية (an ID card = بطاقة الهوية)
+mask masks | mask | قناع
+overweight | overweight | زائد الوزن (كلمة ألطف من fat)
+pharmacist pharmacists | pharmacist | صيدلي، صيدلانية
+relative relatives | relative | قريب (من العائلة)
+strict | strict | صارم، شديد
+weigh weighs weighed | weigh | يزن (How much do you weigh? = كم وزنك؟)
+kick kicks kicked kicking | kick | يركل (بالقدم)
 `;
 const EN_FIX = new Map();
 for (const l of EN_FIX_SRC.trim().split('\n')){
@@ -350,8 +899,8 @@ for (const l of EN_FIX_SRC.trim().split('\n')){
   for (const f of forms.split(/\s+/)) if (!EN_FIX.has(enLow(f))) EN_FIX.set(enLow(f), {base: base === '-' ? f : base, ar});
 }
 /* names in the course: people and places */
-const EN_PEOPLE = new Set('Nour Karim Mona Omar Sara Layla Tarek Hassan Amira Ali Salma Youssef Dina Adam Tom Emma Jack Lucy Ben Kate Sam Anna Peter David Maria Paul Lisa Leo Mia Brown Green White Wilson Smith Taylor Clark Evans Hill King Baker Cooper Mansour Farouk Nabil Adel Said Fathy Ibrahim Saleh Sonny Bill Jill Gill Parker Barker Vicky Zahra Emre Bakers Ahmed Reid Hughes Farida Huda Laila Lily Lina Mahmoud Marco Silva Max Mina Nadia Nadim Rana Seif Tim Yasmin Ziad Rovers Price Bell Hany George Heba Lee Rose Josh Mariam Rex Simsim Samir Ella'.split(' '));
-const EN_PLACES = new Set('Egypt Cairo Alexandria Luxor Aswan Giza Mansoura England Britain UK London York Oxford Cambridge Manchester Liverpool Leeds Bristol Brighton Bath Scotland Edinburgh Glasgow Wales Cardiff Ireland Dublin America USA US York Boston Chicago California Canada Toronto Australia Sydney Germany Berlin France Paris Spain Madrid Italy Rome Turkey Istanbul Ankara Greece Athens China Beijing Japan Tokyo India Brazil Morocco Sudan Syria Jordan Iraq Lebanon Africa Asia Europe Nile Thames Sinai Siwa Tanta Argentina Damietta Port Finland BS XX Fayoum'.split(' '));
+const EN_PEOPLE = new Set('Nour Karim Mona Omar Sara Layla Tarek Hassan Amira Ali Salma Youssef Dina Adam Tom Emma Jack Lucy Ben Kate Sam Anna Peter David Maria Paul Lisa Leo Mia Brown Green White Wilson Smith Taylor Clark Evans Hill King Baker Cooper Mansour Farouk Nabil Adel Said Fathy Ibrahim Saleh Sonny Bill Jill Gill Parker Barker Vicky Zahra Emre Bakers Ahmed Reid Hughes Farida Huda Laila Lily Lina Mahmoud Marco Silva Max Mina Nadia Nadim Rana Seif Tim Yasmin Ziad Rovers Price Bell Hany George Heba Lee Rose Josh Mariam Rex Simsim Samir Ella Amy Eva Farah Fatma Hala Maged Rosa Ruth Yara Hoda Ola Ruby Hardy Hardie Dan Grace Hana Kamal Hazem Salwa Rania Alexander Fleming Leonardo da Vinci Pompey Eiffel Nada Rocky Gustave Naguib Mahfouz Fawzy Badawi'.split(' '));
+const EN_PLACES = new Set('Egypt Cairo Alexandria Luxor Aswan Giza Mansoura England Britain UK London York Oxford Cambridge Manchester Liverpool Leeds Bristol Brighton Bath Scotland Edinburgh Glasgow Wales Cardiff Ireland Dublin America USA US York Boston Chicago California Canada Toronto Australia Sydney Germany Berlin France Paris Spain Madrid Italy Rome Turkey Istanbul Ankara Greece Athens China Beijing Japan Tokyo India Brazil Morocco Sudan Syria Jordan Iraq Lebanon Africa Asia Europe Nile Thames Sinai Siwa Tanta Argentina Damietta Port Finland BS XX Fayoum Dubai Minya'.split(' '));
 
 /* what an ending says about the word it was taken off, shown under the meaning */
 function enNote(tok, base, isNoun){
@@ -368,8 +917,15 @@ function enNote(tok, base, isNoun){
 }
 const EN_IDX = {};
 /* the card index of a tab: each written form of each card → the card. The word itself wins over a form of another word */
+/* the courses before a course: their cards (js/tabs/<tab>/words-<earlier>.js, made by tools/lang/prev-words.js) give the tap meaning
+   of a word the learner met there, after the course's own cards, and the link goes to the lesson in that course */
+const EN_BEFORE = {ena2: ['ena1']};
+function enCards(tab){
+  const own = WORDS[tab] || [], prev = typeof EN_PREV === 'undefined' ? {} : EN_PREV;
+  return own.concat(...(EN_BEFORE[tab] || []).map(t => WORDS[t] && WORDS[t].length ? WORDS[t].map(c => ({...c, tab: t})) : (prev[t] || []).map(([w, ar, lesson]) => ({w, ar, lesson, tab: t}))));
+}
 function enIndex(tab){
-  const cards = WORDS[tab] || [];
+  const cards = enCards(tab);
   if (EN_IDX[tab] && EN_IDX[tab].n === cards.length) return EN_IDX[tab];
   const exact = new Map(), form = new Map(), phrase = [];
   for (const c of cards){

@@ -37,7 +37,8 @@ function langUrls(file, code){
    name/by: «the language» and «in the language» in the page's own sentences; q: the search box's example. */
 const LANG_INFO = {
   dea1: {code: 'de', name: 'الألماني', by: 'بالألمانية', q: 'Familie أو العائلة'},
-  ena1: {code: 'en', name: 'الإنجليزي', by: 'بالإنجليزية', q: 'family أو العائلة'}
+  ena1: {code: 'en', name: 'الإنجليزي', by: 'بالإنجليزية', q: 'family أو العائلة'},
+  ena2: {code: 'en', name: 'الإنجليزي', by: 'بالإنجليزية', q: 'flatmate أو السكن'}
 };
 const LANG_TABS = Object.keys(LANG_INFO);
 /* the rules of each language: what its letters, endings, articles and answers need. German is here, English in js/lang-en.js.

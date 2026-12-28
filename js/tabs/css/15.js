@@ -7,46 +7,188 @@ MORE("css", [
         { to: "css/cascade", why: R`المتغير بيتورث زي أي خاصية` },
       ],
       projects: [
-        { lvl: 'صغير', dir: "type-scale", t: R`مقياس خطوط بيكبر مع الشاشة`, what: R`صفحة فيها ٦ مستويات خط (h1 لحد الفقرة الصغيرة)، كل مستوى [[clamp()]] جواها جزء rem وجزء vw، ومتغيرات [[--step-0]] لحد [[--step-5]] على [[:root]]، وجنب كل مستوى رقم بيتحدّث بيقول حجمه الحالي بالبكسل ([[getComputedStyle]] مع [[resize]]). من دروس «rem و em» و «clamp()» و «CSS variables».`, done: R`على 375 و 768 و 1440 الأرقام بتتغيّر ومحدش فيهم نزل تحت حده الأدنى ولا عدّى الأقصى، ولما تكبّر خط المتصفح لـ Large كل المستويات بتكبر، والـ zoom لـ 200% بيكبّرهم كلهم.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "type-scale",
+          t: R`مقياس خطوط بيكبر مع الشاشة`,
+          site: 1,
+          pic: "type-scale",
+          what: R`«بُن الصباح» (محمصة متخيلة) بتعمل دليل لهويتها، ورقة ورقة. ودي ورقة الخط: ست سطور مكتوبة على كيس بن، وقدام كل سطر مقاسه. الكيس والألوان والمسطرة اللي فوق جاهزين، بس **كل عنوان لسه بالمقاس اللي المتصفح اختاره**. المقاسات شغلك:
+• في [[css/type.css]]: ست متغيرات على [[:root]]، من [[--step-0]] (أصغر سطر) لحد [[--step-5]] (اسم البن). كل واحد [[clamp()]] جواها جزء [[rem]] وجزء [[vw]]، أصغر قيمة ليه عند شاشة 320 وأكبر قيمة عند 1440.
+• وزّعهم: [[h1]] ياخد [[--step-5]]، و [[h2]] و [[h3]] و [[h4]] اللي بعده بالترتيب، و [[.body]] ياخد [[--step-1]]، و [[.small]] ياخد [[--step-0]].
+• في [[js/sizes.js]]: كل [[<output data-for="...">]] يتكتب فيه حجم السطر بتاعه دلوقتي بالبكسل (بـ [[getComputedStyle]])، ويتحدّث مع [[resize]]. و [[#vw]] فوق يتكتب فيه عرض الشاشة.
+من دروس «rem و em» و «clamp()» و «CSS variables».`,
+          tree: R`type-scale/ | فولدر الورقة
+  index.html | الكيس بسطوره الستة، وتحته نفس المقاسات في صفحة. جاهزة
+  css/ | ملفات الشكل، وهنا ملفين | مقاسات الخط لوحدها في ملف، لأنها هي اللي كل صفحة في الموقع هتاخدها. انسخ [[type.css]] لأي مشروع تاني وهيشتغل من غير الكيس
+    page.css | الألوان والكيس والأماكن. جاهز ومتلمسهوش
+    type.css | الست مقاسات ومين بياخد إيه. انت اللي بتعمله
+  js/ | الكود اللي بيشتغل في المتصفح
+    sizes.js | بيكتب جنب كل سطر حجمه دلوقتي. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    logo.svg | لوجو المحمصة
+    ruler.svg | مسطرة 2000 بكسل | مرسومة بمقاسها الحقيقي: كل علامة صغيرة 10 بكسل على الشاشة
+    bags.svg | الأكياس التلاتة`,
+          ready: R`الفولدر فيه كل حاجة ما عدا ملفين: [[css/type.css]] و [[js/sizes.js]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مقياس خطوط بيكبر مع الشاشة</title>
-<link rel="stylesheet" href="style.css">
+<title>بُن الصباح: ورقة الخط</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/type.css">
+<script src="js/sizes.js" defer></script>
 </head>
 <body>
+<header class="top">
+  <p class="brand"><img src="images/logo.svg" alt="" width="44" height="44">بُن الصباح</p>
+  <p class="sheet">دليل الهوية: ورقة الخط</p>
+</header>
+
 <main>
-  <p class="now">عرض الشاشة دلوقتي: <output id="vw">؟</output> بكسل</p>
-  <div class="level"><h1>عنوان الصفحة</h1><output data-for="h1"></output></div>
-  <div class="level"><h2>عنوان جزء</h2><output data-for="h2"></output></div>
-  <div class="level"><h3>عنوان صغير</h3><output data-for="h3"></output></div>
-  <div class="level"><h4>عنوان فرعي</h4><output data-for="h4"></output></div>
-  <div class="level"><p class="body">فقرة عادية بتتقري براحة على أي شاشة.</p><output data-for=".body"></output></div>
-  <div class="level"><p class="small">ملاحظة صغيرة تحت الصورة.</p><output data-for=".small"></output></div>
+  <p class="ruler">عرض الشاشة دلوقتي: <output id="vw">؟</output> بكسل</p>
+  <div class="bag">
+    <div class="level" style="--s: var(--step-5)"><h1>بُن يمني محمّص</h1><p class="size"><b>--step-5</b> <output data-for="h1"></output></p></div>
+    <div class="level" style="--s: var(--step-4)"><h2>من مزارع الجبل</h2><p class="size"><b>--step-4</b> <output data-for="h2"></output></p></div>
+    <div class="level" style="--s: var(--step-3)"><h3>ربع كيلو، حبوب كاملة</h3><p class="size"><b>--step-3</b> <output data-for="h3"></output></p></div>
+    <div class="level" style="--s: var(--step-2)"><h4>طعمه شوكولاتة وتين</h4><p class="size"><b>--step-2</b> <output data-for="h4"></output></p></div>
+    <div class="level" style="--s: var(--step-1)"><p class="body">بنحمّصه كل يوم الفجر على نار هادية، ونقفل الكيس وهو لسه دافي.</p><p class="size"><b>--step-1</b> <output data-for=".body"></output></p></div>
+    <div class="level" style="--s: var(--step-0)"><p class="small">كود ٤٤٧١. يتحفظ في مكان ناشف، ويخلص خلال شهرين من الفتح.</p><p class="size"><b>--step-0</b> <output data-for=".small"></output></p></div>
+  </div>
+
+  <section class="use">
+    <img src="images/bags.svg" alt="تلات أكياس بن من بُن الصباح والشمس طالعة وراهم" width="640" height="520">
+    <div class="use-text">
+      <h2>نفس المقاسات على الموقع</h2>
+      <h3>الكيس والصفحة بنفس الصوت</h3>
+      <p class="body">العنوان اللي على الكيس هو العنوان اللي فوق صفحة المنتج، والسطر الصغير اللي تحته هو نفس السطر الصغير. ست مقاسات بس، وأي حاجة جديدة بنكتبها بتاخد واحد منهم.</p>
+      <h4>لو احتاجت مقاس سابع</h4>
+      <p class="body">غالبًا انت محتاج وزن أتقل أو لون تاني، مش حجم جديد.</p>
+      <p class="small">الورقة دي للي بيصمّم، واللي بيكتب الـ CSS، واللي بيطبع الكيس.</p>
+    </div>
+  </section>
 </main>
-<script src="app.js"></script>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-/* each step: clamp(smallest, rem part + vw part, biggest).
-   the rem part follows the reader's font setting and zoom, the vw part follows the screen width.
-   numbers worked out for 320px (smallest) to 1440px (biggest) */
-:root {
-  --step-0: clamp(0.875rem, 0.857rem + 0.089vw, 0.938rem);  /* 14px → 15px */
-  --step-1: clamp(1.05rem, 0.993rem + 0.285vw, 1.25rem);    /* 16.8px → 20px */
-  --step-2: clamp(1.26rem, 1.144rem + 0.58vw, 1.666rem);    /* 20.2px → 26.7px */
-  --step-3: clamp(1.512rem, 1.31rem + 1.012vw, 2.221rem);   /* 24.2px → 35.5px */
-  --step-4: clamp(1.814rem, 1.487rem + 1.637vw, 2.96rem);   /* 29px → 47.4px */
-  --step-5: clamp(2.177rem, 1.672rem + 2.526vw, 3.946rem);  /* 34.8px → 63.1px */
-}
+~~~css css/page.css
+/* جاهز، متلمسهوش: الألوان، والكيس، والمسطرة، ومكان كل حاجة.
+   مقاسات الخط مش هنا: دي شغلك في css/type.css. */
+:root { --plum: #3c1f33; --apricot: #f08a4b; --sun: #ffcf5c; --rose: #b23a34; --cream: #fff3e6 }
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--apricot); color: var(--plum); font-family: "Segoe UI", system-ui, Tahoma, sans-serif; line-height: 1.6 }
+h1, h2, h3, h4, p { margin: 0 }
+h1, h2, h3 { font-family: "Times New Roman", "Noto Naskh Arabic", serif; line-height: 1.25 }
+img { display: block; max-width: 100%; height: auto }
 
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.4; color: #0f172a; background: #f8fafc; }
-main { max-width: 60rem; margin-inline: auto; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px max(18px, (100% - 1120px) / 2); background: var(--plum); color: #fff }
+.brand { display: flex; align-items: center; gap: 12px; font: 700 27px/1.4 "Times New Roman", "Noto Naskh Arabic", serif }
+.sheet { color: var(--sun) }
+
+/* المسطرة: كل علامة بـ 10 بكسل حقيقي من شمال الشاشة، فرقم آخر علامة = عرض الشاشة */
+.ruler { padding: 42px 18px 6px; background: var(--sun) url("../images/ruler.svg") left top no-repeat; font-weight: 700; text-align: center }
+.ruler output { font: 700 1.25em Consolas, monospace }
+
+/* الكيس: كل سطر فيه الكلام، وقدامه المقاس بتاعه */
+.bag { position: relative; max-width: 1120px; margin: 0 auto; padding-block: 118px 34px }
+.bag::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 70%; background: linear-gradient(var(--plum) 58px, var(--sun) 58px 64px, var(--plum) 64px 86px, transparent 86px), linear-gradient(to right, #efd5c0 26px, var(--cream) 26px) }
+.level { position: relative; display: grid; grid-template-columns: 70% 1fr; align-items: center; padding-block: 12px; border-bottom: 2px dashed rgb(60 31 51 / 0.35) }
+.level:last-child { border: 0 }
+.level > :first-child { padding-inline: 44px 48px }
+.size { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-inline: 20px 0; font-family: Consolas, monospace; font-size: 15px; direction: ltr }
+/* العمود الغامق ده طوله = حجم الخط بالظبط */
+.size::before { content: ""; width: 12px; height: var(--s, 16px); background: var(--plum); border-block: 3px solid var(--sun) }
+.size output { font-size: 21px; font-weight: 700 }
+
+.use { display: grid; grid-template-columns: 1fr 1fr; background: var(--cream) }
+.use img { width: 100%; height: 100%; object-fit: cover }
+.use-text { display: grid; gap: 14px; align-content: center; max-width: 560px; padding: 56px 48px }
+.use-text h3 { color: var(--rose) }
+.use-text h4 { margin-top: 10px }
+
+@media (max-width: 760px) {
+  .bag::before { width: 74% }
+  .level { grid-template-columns: 74% 1fr }
+  .level > :first-child { padding-inline: 18px 38px }
+  .size { padding-inline: 10px 0; font-size: 12px }
+  .size output { font-size: 15px }
+  .use { grid-template-columns: 1fr }
+  .use-text { padding: 32px 18px 44px }
+}
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <circle cx="28" cy="28" r="28" fill="#ffcf5c"/><path d="M0 30h56a28 28 0 0 1-56 0z" fill="#3c1f33"/><path d="M14 30a14 14 0 0 1 28 0z" fill="#d9574f"/><path d="M12 38h32M17 45h22" stroke="#ffcf5c" stroke-width="3"/>
+</svg>
+~~~
+
+~~~svg images/ruler.svg
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="36" viewBox="0 0 2000 36">
+  <defs><pattern id="t" width="100" height="36" patternUnits="userSpaceOnUse"><path d="M10 0v8M20 0v8M30 0v8M40 0v8M50 0v14M60 0v8M70 0v8M80 0v8M90 0v8M99 0v36" stroke="#3c1f33" stroke-width="1.5"/></pattern></defs>
+  <rect width="2000" height="36" fill="#ffcf5c"/><rect width="2000" height="36" fill="url(#t)"/>
+  <g fill="#3c1f33" font-family="Consolas,monospace" font-size="14" font-weight="700"><text x="96" y="30" text-anchor="end">100</text><text x="196" y="30" text-anchor="end">200</text><text x="296" y="30" text-anchor="end">300</text><text x="396" y="30" text-anchor="end">400</text><text x="496" y="30" text-anchor="end">500</text><text x="596" y="30" text-anchor="end">600</text><text x="696" y="30" text-anchor="end">700</text><text x="796" y="30" text-anchor="end">800</text><text x="896" y="30" text-anchor="end">900</text><text x="996" y="30" text-anchor="end">1000</text><text x="1096" y="30" text-anchor="end">1100</text><text x="1196" y="30" text-anchor="end">1200</text><text x="1296" y="30" text-anchor="end">1300</text><text x="1396" y="30" text-anchor="end">1400</text><text x="1496" y="30" text-anchor="end">1500</text><text x="1596" y="30" text-anchor="end">1600</text><text x="1696" y="30" text-anchor="end">1700</text><text x="1796" y="30" text-anchor="end">1800</text><text x="1896" y="30" text-anchor="end">1900</text><text x="1996" y="30" text-anchor="end">2000</text></g>
+</svg>
+~~~
+
+~~~svg images/bags.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" width="640" height="520">
+  <rect width="640" height="520" fill="#f08a4b"/>
+  <circle cx="320" cy="330" r="210" fill="#ffcf5c"/>
+  <path d="M0 400q160-60 320-20t320-10v150H0z" fill="#d9574f"/><path d="M0 456q200-40 640-6v70H0z" fill="#3c1f33"/>
+  <g>
+    <path d="M96 176h150l12 290q-88 16-176 0z" fill="#b23a34"/><path d="M96 134h150v52H96z" fill="#7c2433"/><path d="M96 150h150" stroke="#ffcf5c" stroke-width="5"/>
+    <circle cx="170" cy="312" r="46" fill="#ffcf5c"/><path d="M124 316h92a46 46 0 0 1-92 0z" fill="#3c1f33"/><path d="M130 392h80M146 410h48" stroke="#fff3e6" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M394 176h150l14 290q-88 16-176 0z" fill="#5b3350"/><path d="M394 134h150v52H394z" fill="#3c1f33"/><path d="M394 150h150" stroke="#ffcf5c" stroke-width="5"/>
+    <circle cx="470" cy="312" r="46" fill="#f08a4b"/><path d="M424 316h92a46 46 0 0 1-92 0z" fill="#fff3e6"/><path d="M430 392h80M446 410h48" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M222 130h196l18 352q-116 20-232 0z" fill="#fff3e6"/><path d="M392 130h26l18 352-32 5z" fill="#efd5c0"/><path d="M222 78h196v62H222z" fill="#3c1f33"/><path d="M222 98h196" stroke="#ffcf5c" stroke-width="6"/>
+    <circle cx="312" cy="292" r="62" fill="#ffcf5c"/><path d="M250 298h124a62 62 0 0 1-124 0z" fill="#f08a4b"/><path d="M254 314h116M264 330h96" stroke="#fff3e6" stroke-width="6"/>
+    <path d="M250 184h124M272 206h80" stroke="#3c1f33" stroke-width="10" stroke-linecap="round"/><path d="M244 390h136M266 412h92" stroke="#d9574f" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g fill="#7b3b2a" stroke="#3c1f33" stroke-width="4"><ellipse cx="196" cy="488" rx="21" ry="14" transform="rotate(-24 196 488)"/><ellipse cx="462" cy="492" rx="21" ry="14" transform="rotate(28 462 492)"/><ellipse cx="506" cy="484" rx="21" ry="14" transform="rotate(-14 506 484)"/></g>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[type-scale.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[type-scale]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd type-scale
+ni css/type.css, js/sizes.js
+code .
+~~~
+
+~~~bash
+cd type-scale
+touch css/type.css js/sizes.js
+code .
+~~~
+
+**٣. افتح الصفحة قبل ما تكتب حاجة.** دبل كليك على [[index.html]]، وصغّر الشباك وكبّره وبص على المسطرة: العرض بيتغيّر، والكلام على الكيس واقف على مقاسه.
+
+**٤. ابدأ بمتغير واحد.** اكتب [[--step-5]] وادّيه للـ [[h1]]، واحفظ، ودوس [[Ctrl+R]]، وغيّر عرض الشباك. لما يشتغل اعمل الخمسة الباقيين.
+
+**٥. وبعدها [[js/sizes.js]].** الأرقام هتظهر على الشمال، والعمود الغامق جنب كل رقم طوله = حجم الخط.`,
+          done: R`على 375 و 768 و 1440 الأرقام بتتغيّر ومحدش فيهم نزل تحت حده الأدنى ولا عدّى الأقصى، ولما تكبّر خط المتصفح لـ Large كل المستويات بتكبر، والـ zoom لـ 200% بيكبّرهم كلهم. ورقم «عرض الشاشة» = آخر علامة باينة على المسطرة.`,
+          sol: R`~~~css css/type.css
+/* كل متغير فيه تلات قيم: أصغر مقاس، والمقاس المتحرك، وأكبر مقاس.
+   في المتحرك: جزء rem بيمشي مع إعداد الخط والـ zoom، وجزء vw بيمشي مع عرض الشاشة.
+   الأصغر عند شاشة 320، والأكبر عند 1440 */
+:root {
+  --step-0: clamp(0.875rem, 0.857rem + 0.089vw, 0.938rem);  /* 14   -> 15 */
+  --step-1: clamp(1.05rem, 0.993rem + 0.285vw, 1.25rem);    /* 16.8 -> 20 */
+  --step-2: clamp(1.26rem, 1.144rem + 0.58vw, 1.666rem);    /* 20.2 -> 26.7 */
+  --step-3: clamp(1.512rem, 1.31rem + 1.012vw, 2.221rem);   /* 24.2 -> 35.5 */
+  --step-4: clamp(1.814rem, 1.487rem + 1.637vw, 2.96rem);   /* 29   -> 47.4 */
+  --step-5: clamp(2.177rem, 1.672rem + 2.526vw, 3.946rem);  /* 34.8 -> 63.1 */
+}
 
 h1 { font-size: var(--step-5); }
 h2 { font-size: var(--step-4); }
@@ -54,16 +196,12 @@ h3 { font-size: var(--step-3); }
 h4 { font-size: var(--step-2); }
 .body { font-size: var(--step-1); }
 .small { font-size: var(--step-0); }
-
-.level { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-block-end: 1px solid #e2e8f0; }
-.level > :first-child { margin: 0; }
-.level output { flex: none; font: 0.875rem/1 ui-monospace, Consolas, monospace; color: #475569; direction: ltr; }
-.now { color: #475569; }
 ~~~
 
-~~~js app.js
-// next to each level: its size right now in px, updated whenever the window changes size
+~~~js js/sizes.js
+// جنب كل سطر: حجمه الحالي بالبكسل، وبيتحدّث كل ما الشباك يتغيّر
 const outs = document.querySelectorAll('output[data-for]');
+
 function show() {
   document.getElementById('vw').textContent = innerWidth;
   for (const o of outs) {
@@ -71,164 +209,327 @@ function show() {
     o.textContent = px.toFixed(1) + 'px';
   }
 }
+
 addEventListener('resize', show);
 show();
 ~~~
 
-~~~view 520 640 الشكل النهائي
+~~~view 760 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مقياس خطوط بيكبر مع الشاشة</title>
-<style>
-/* each step: clamp(smallest, rem part + vw part, biggest).
-   the rem part follows the reader's font setting and zoom, the vw part follows the screen width.
-   numbers worked out for 320px (smallest) to 1440px (biggest) */
-:root {
-  --step-0: clamp(0.875rem, 0.857rem + 0.089vw, 0.938rem);  /* 14px → 15px */
-  --step-1: clamp(1.05rem, 0.993rem + 0.285vw, 1.25rem);    /* 16.8px → 20px */
-  --step-2: clamp(1.26rem, 1.144rem + 0.58vw, 1.666rem);    /* 20.2px → 26.7px */
-  --step-3: clamp(1.512rem, 1.31rem + 1.012vw, 2.221rem);   /* 24.2px → 35.5px */
-  --step-4: clamp(1.814rem, 1.487rem + 1.637vw, 2.96rem);   /* 29px → 47.4px */
-  --step-5: clamp(2.177rem, 1.672rem + 2.526vw, 3.946rem);  /* 34.8px → 63.1px */
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.4; color: #0f172a; background: #f8fafc; }
-main { max-width: 60rem; margin-inline: auto; }
-
-h1 { font-size: var(--step-5); }
-h2 { font-size: var(--step-4); }
-h3 { font-size: var(--step-3); }
-h4 { font-size: var(--step-2); }
-.body { font-size: var(--step-1); }
-.small { font-size: var(--step-0); }
-
-.level { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-block-end: 1px solid #e2e8f0; }
-.level > :first-child { margin: 0; }
-.level output { flex: none; font: 0.875rem/1 ui-monospace, Consolas, monospace; color: #475569; direction: ltr; }
-.now { color: #475569; }
-</style>
+<title>بُن الصباح: ورقة الخط</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/type.css">
+<script src="js/sizes.js" defer></script>
 </head>
 <body>
+<header class="top">
+  <p class="brand"><img src="images/logo.svg" alt="" width="44" height="44">بُن الصباح</p>
+  <p class="sheet">دليل الهوية: ورقة الخط</p>
+</header>
+
 <main>
-  <p class="now">عرض الشاشة دلوقتي: <output id="vw">؟</output> بكسل</p>
-  <div class="level"><h1>عنوان الصفحة</h1><output data-for="h1"></output></div>
-  <div class="level"><h2>عنوان جزء</h2><output data-for="h2"></output></div>
-  <div class="level"><h3>عنوان صغير</h3><output data-for="h3"></output></div>
-  <div class="level"><h4>عنوان فرعي</h4><output data-for="h4"></output></div>
-  <div class="level"><p class="body">فقرة عادية بتتقري براحة على أي شاشة.</p><output data-for=".body"></output></div>
-  <div class="level"><p class="small">ملاحظة صغيرة تحت الصورة.</p><output data-for=".small"></output></div>
+  <p class="ruler">عرض الشاشة دلوقتي: <output id="vw">؟</output> بكسل</p>
+  <div class="bag">
+    <div class="level" style="--s: var(--step-5)"><h1>بُن يمني محمّص</h1><p class="size"><b>--step-5</b> <output data-for="h1"></output></p></div>
+    <div class="level" style="--s: var(--step-4)"><h2>من مزارع الجبل</h2><p class="size"><b>--step-4</b> <output data-for="h2"></output></p></div>
+    <div class="level" style="--s: var(--step-3)"><h3>ربع كيلو، حبوب كاملة</h3><p class="size"><b>--step-3</b> <output data-for="h3"></output></p></div>
+    <div class="level" style="--s: var(--step-2)"><h4>طعمه شوكولاتة وتين</h4><p class="size"><b>--step-2</b> <output data-for="h4"></output></p></div>
+    <div class="level" style="--s: var(--step-1)"><p class="body">بنحمّصه كل يوم الفجر على نار هادية، ونقفل الكيس وهو لسه دافي.</p><p class="size"><b>--step-1</b> <output data-for=".body"></output></p></div>
+    <div class="level" style="--s: var(--step-0)"><p class="small">كود ٤٤٧١. يتحفظ في مكان ناشف، ويخلص خلال شهرين من الفتح.</p><p class="size"><b>--step-0</b> <output data-for=".small"></output></p></div>
+  </div>
+
+  <section class="use">
+    <img src="images/bags.svg" alt="تلات أكياس بن من بُن الصباح والشمس طالعة وراهم" width="640" height="520">
+    <div class="use-text">
+      <h2>نفس المقاسات على الموقع</h2>
+      <h3>الكيس والصفحة بنفس الصوت</h3>
+      <p class="body">العنوان اللي على الكيس هو العنوان اللي فوق صفحة المنتج، والسطر الصغير اللي تحته هو نفس السطر الصغير. ست مقاسات بس، وأي حاجة جديدة بنكتبها بتاخد واحد منهم.</p>
+      <h4>لو احتاجت مقاس سابع</h4>
+      <p class="body">غالبًا انت محتاج وزن أتقل أو لون تاني، مش حجم جديد.</p>
+      <p class="small">الورقة دي للي بيصمّم، واللي بيكتب الـ CSS، واللي بيطبع الكيس.</p>
+    </div>
+  </section>
 </main>
-<script>
-// next to each level: its size right now in px, updated whenever the window changes size
-const outs = document.querySelectorAll('output[data-for]');
-function show() {
-  document.getElementById('vw').textContent = innerWidth;
-  for (const o of outs) {
-    const px = parseFloat(getComputedStyle(document.querySelector(o.dataset.for)).fontSize);
-    o.textContent = px.toFixed(1) + 'px';
-  }
-}
-addEventListener('resize', show);
-show();
-</script>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٦ سطور، كل سطر بخط أصغر من اللي فوقه، وجنب كل واحد حجمه دلوقتي بالبكسل. صغّر الشباك وكبّره (أو غيّر عرض الجهاز في DevTools) والأرقام بتتغيّر قدامك، والعناوين الكبيرة بتتغيّر أكتر من الصغيرة.
+**هتشوف إيه:**
 
-**[[clamp(أقل, المفضّل, أكتر)]]:** المتصفح بيحسب القيمة اللي في النص، ولو طلعت أقل من الأولى بياخد الأولى، ولو أكتر من التالتة بياخد التالتة.
+- كيس بن كبير، عليه ست سطور كل واحد أصغر من اللي فوقه، وقدام كل سطر اسم المتغير وحجمه بالبكسل.
+- عمود غامق جنب كل رقم، طوله بيكبر ويصغر مع الخط.
+- صغّر الشباك: «بُن يمني محمّص» بيصغر كتير، والسطر الصغير تقريبًا ثابت.
+- قسم «نفس المقاسات على الموقع» اتظبط لوحده: عناوينه [[h2]] و [[h3]] و [[h4]] وكلامه [[.body]]، فأخد نفس المتغيرات.
 
-**القيمة اللي في النص: [[rem]] زائد [[vw]]:**
+**[[clamp(أقل, المفضّل, أكتر)]]:** المتصفح بيحسب القيمة اللي في النص. لو طلعت أقل من الأولى بياخد الأولى، ولو أكتر من التالتة بياخد التالتة.
+
+**القيمة اللي في النص فيها جزئين:**
+
 - [[vw]] = 1% من عرض الشاشة، وده اللي بيخلّي الخط يكبر مع الشاشة.
-- [[rem]] = خط المتصفح الأساسي (16px لو محدش غيّره). ده اللي بيخلّي الخط يكبر لو القارئ كبّر خط المتصفح أو عمل zoom.
-- لو كتبت [[font-size: 4vw]] بس: الـ zoom مش هيكبّر الخط. لأن الـ zoom بيصغّر عرض الشاشة بالـ CSS pixels، فالـ vw بيصغر بنفس النسبة اللي الـ zoom بيكبّر بيها، والخط يفضل زي ما هو على الشاشة. وده بيخالف WCAG (لازم الكلام يكبر لـ 200%).
+- [[rem]] = خط المتصفح الأساسي (16px لو محدش غيّره)، وده اللي بيخلّي الخط يكبر لو القارئ كبّر خط المتصفح أو عمل zoom.
 
-**الأرقام اتحسبت إزاي:** عايز الخط 16.8px على شاشة 320 و 20px على 1440. الفرق 3.2px على 1120px عرض، يعني 0.00285 بكسل لكل بكسل عرض = 0.285vw. وعلى 320 الجزء ده بـ 0.9px، فالباقي 15.9px = 0.993rem. والأقل والأكتر هما 16.8 و 20 بالـ rem.
+**ليه مش [[4vw]] لوحدها:** جرّبتها على [[h1]]. على شباك 1440 الخط [[57.6px]]، ومع zoom لـ 200% الـ CSS بيشوف الشباك 720 بس، فالخط بقى [[28.8px]] ومتكبّر مرتين = 57.6 تاني. يعني القارئ كبّر الصفحة والعنوان متحركش. و WCAG بتطلب إن الكلام يكبر لحد 200%.
 
-**[[innerWidth]] مش [[clientWidth]]:** الـ vw بيتحسب من عرض الشباك كله **شامل** الـ scrollbar، و [[innerWidth]] هو اللي بيرجع الرقم ده. [[clientWidth]] من غير الـ scrollbar.
+**الأرقام اتحسبت إزاي ([[--step-1]] مثال):** عايز 16.8px على شاشة 320 و 20px على 1440. الفرق 3.2px على 1120px عرض، يعني 0.00285 بكسل لكل بكسل عرض = [[0.285vw]]. وعند 320 الجزء ده بيدّي 0.9px، فالباقي 15.9px = [[0.993rem]]. والأقل والأكتر هما 16.8 و 20 بعد ما تقسمهم على 16.
 
-~~~text الناتج (Chrome)
-عرض الشاشة   h1      h2      h3      h4      فقرة    صغير
-320          34.8    29.0    24.2    20.2    16.8    14.0   (الحد الأدنى بالظبط)
+**[[innerWidth]] مش [[clientWidth]]:** الـ vw بيتحسب من عرض الشباك كله **شامل** شريط السكرول، و [[innerWidth]] هو اللي بيرجّع الرقم ده.
+
+~~~text القياس من Chrome
+عرض الشاشة   step-5  step-4  step-3  step-2  step-1  step-0
+320          34.8    29.0    24.2    20.2    16.8    14.0   (الحد الأدنى)
 375          36.2    29.9    24.8    20.5    17.0    14.0
 768          46.2    36.4    28.7    22.8    18.1    14.4
-1440         63.1    47.4    35.5    26.7    20.0    15.0   (الحد الأقصى بالظبط)
+1440         63.1    47.4    35.5    26.7    20.0    15.0   (الحد الأقصى)
 1920         63.1    47.4    35.5    26.7    20.0    15.0   (وقف ومكبرش)
 
-zoom 200% على شاشة 1440 = الـ CSS بيشوف 720:  h1 = 44.9 CSS px × 2 = 89.8 بكسل على الشاشة (كان 63.1)   الصغير 14.4 × 2 = 28.8 (كان 15)
-خط المتصفح Large (20px)، Chrome headless بـ default_font_size 20 على شباك 1422:
-  16px:  62.7  47.1  35.4  26.6  19.9  15.0
-  20px:  69.4  53.0  40.6  31.1  23.9  18.4    (كلهم كبروا)
-scrollWidth = عرض الشاشة في كل العروض   axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
+zoom 200% على شباك 1440 (الـ CSS بيشوف 720)
+720          44.9    35.6    28.2    22.5    17.9    14.4   (كل رقم ×2 على الشاشة)
+خط المتصفح 20px بدل 16 على شباك 1440
+1440         69.8    53.3    40.8    31.2    24.0    18.4   (كلهم كبروا)
 ~~~
 
-**جرّب «Large» بنفسك:** في Chrome افتح [[chrome://settings/fonts]] وغيّر Font size لـ Large، وارجع للصفحة: كل الأرقام هتكبر. رجّعها Medium بعد ما تخلص.` },
-        { lvl: 'صغير', dir: "btn-vars", t: R`مكتبة أزرار بمتغيرين`, what: R`زرار واحد [[.btn]] بيقرا [[--bg]] و [[--fg]] و [[--pad]]، و ٥ variants (primary، و secondary، و ghost، و danger، و success) كل واحد بيغيّر المتغيرات بس، و ٣ أحجام (sm و md و lg) بتغيّر [[font-size]] والـ padding بـ [[em]] بيكبر لوحده، والـ hover بـ [[color-mix()]] من نفس اللون. من دروس «rem و em» و «CSS variables».`, done: R`كل variant سطر أو اتنين CSS بس، والـ hover مفيهوش ولا لون مكتوب بإيده، وتغيير [[--brand]] على [[:root]] من DevTools بيغيّر الـ primary والـ hover بتاعه مع بعض، والـ ١٥ تركيبة (٥×٣) ظاهرين في صفحة واحدة.`, sol: R`~~~html index.html
+**جرّب «Large» بنفسك:** افتح [[chrome://settings/fonts]] وغيّر Font size لـ Large، وارجع للصفحة. رجّعها Medium بعد ما تخلص.` },
+        { lvl: "صغير",
+          dir: "btn-vars",
+          t: R`مكتبة أزرار بمتغيرين`,
+          site: 1,
+          pic: "btn-vars",
+          what: R`الورقة التانية من دليل «بُن الصباح»: الزراير. الصفحة مكنة إسبريسو، وعلى وشها ١٥ زرار، وتحتها تلات شاشات من الموقع بيستخدموا نفس الزراير. كله جاهز ما عدا الزراير نفسها: لسه بشكل المتصفح الرمادي. في [[css/buttons.css]]:
+• ألوان المحل على [[:root]]: [[--brand]] و [[--danger]] و [[--success]] و [[--ink]].
+• زرار واحد [[.btn]] بيقرا [[--bg]] و [[--fg]] و [[--pad]]، وليهم قيم يبدأوا بيها جواه.
+• ٥ أنواع (primary، و secondary، و ghost، و danger، و success)، كل نوع **بيغيّر متغيرات بس**.
+• ٣ أحجام (sm و md و lg) بتغيّر حجم الخط بس. الـ padding والأركان بالـ [[em]]، فبيكبروا لوحدهم.
+• الـ hover من نفس لون الزرار بـ [[color-mix()]].
+من دروس «rem و em» و «CSS variables».`,
+          tree: R`btn-vars/ | فولدر الورقة
+  index.html | المكنة بالـ ١٥ زرار، وتحتها المنتج والسلة والاستلام. جاهزة
+  css/ | ملفات الشكل، وهنا ملفين | الزراير لوحدها في ملف، لأن أي صفحة جديدة هتحتاجها هي بس. لو كانت وسط ألوان المكنة كنت هتنقلهم سوا
+    page.css | الهيدر والمكنة والشاشات. جاهز ومتلمسهوش
+    buttons.css | الزرار وأنواعه وأحجامه. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    logo.svg | لوجو المحمصة
+    cups.svg | الفناجين اللي فوق المكنة
+    groups.svg | المكنة من تحت: تلات فناجين بيتملوا
+    bag.svg | كيس البن في صفحة المنتج`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/buttons.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مكتبة أزرار بمتغيرات</title>
-<link rel="stylesheet" href="style.css">
+<title>بُن الصباح: ورقة الزراير</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/buttons.css">
 </head>
 <body>
+<header class="top">
+  <p class="brand"><img src="images/logo.svg" alt="" width="44" height="44">بُن الصباح</p>
+  <p class="sheet">دليل الهوية: ورقة الزراير</p>
+</header>
+
 <main>
-  <h1>مكتبة أزرار: ٥ أنواع × ٣ أحجام</h1>
-    <h2>صغير (<code>.btn--sm</code>)</h2>
-    <div class="row">
-      <button type="button" class="btn btn--primary btn--sm">احجز</button>
-      <button type="button" class="btn btn--secondary btn--sm">التفاصيل</button>
-      <button type="button" class="btn btn--ghost btn--sm">إلغاء</button>
-      <button type="button" class="btn btn--danger btn--sm">احذف</button>
-      <button type="button" class="btn btn--success btn--sm">تمام</button>
+  <div class="wall">
+    <h1>زرار واحد، وخمستاشر شكل</h1>
+    <img class="cups" src="images/cups.svg" alt="" width="1200" height="110">
+    <div class="panel">
+      <div class="set">
+        <h2><code>.btn--primary</code></h2>
+        <button type="button" class="btn btn--primary btn--sm">احجز</button>
+        <button type="button" class="btn btn--primary btn--md">احجز</button>
+        <button type="button" class="btn btn--primary btn--lg">احجز</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--secondary</code></h2>
+        <button type="button" class="btn btn--secondary btn--sm">التفاصيل</button>
+        <button type="button" class="btn btn--secondary btn--md">التفاصيل</button>
+        <button type="button" class="btn btn--secondary btn--lg">التفاصيل</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--ghost</code></h2>
+        <button type="button" class="btn btn--ghost btn--sm">إلغاء</button>
+        <button type="button" class="btn btn--ghost btn--md">إلغاء</button>
+        <button type="button" class="btn btn--ghost btn--lg">إلغاء</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--danger</code></h2>
+        <button type="button" class="btn btn--danger btn--sm">احذف</button>
+        <button type="button" class="btn btn--danger btn--md">احذف</button>
+        <button type="button" class="btn btn--danger btn--lg">احذف</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--success</code></h2>
+        <button type="button" class="btn btn--success btn--sm">تمام</button>
+        <button type="button" class="btn btn--success btn--md">تمام</button>
+        <button type="button" class="btn btn--success btn--lg">تمام</button>
+      </div>
     </div>
-    <h2>متوسط (<code>.btn--md</code>)</h2>
-    <div class="row">
-      <button type="button" class="btn btn--primary btn--md">احجز</button>
-      <button type="button" class="btn btn--secondary btn--md">التفاصيل</button>
-      <button type="button" class="btn btn--ghost btn--md">إلغاء</button>
-      <button type="button" class="btn btn--danger btn--md">احذف</button>
-      <button type="button" class="btn btn--success btn--md">تمام</button>
+    <img class="groups" src="images/groups.svg" alt="مكنة إسبريسو بتلات فناجين، والزراير على وشها" width="1200" height="270">
+  </div>
+
+  <section class="screens">
+    <h2>كل زرار في مكانه</h2>
+    <div class="screen">
+      <h3>صفحة المنتج</h3>
+      <div class="item"><img src="images/bag.svg" alt="" width="200" height="240"><p><b>بُن يمني محمّص</b> ربع كيلو<br>٢٦٠ جنيه</p></div>
+      <p class="acts"><button type="button" class="btn btn--primary btn--lg">ضيف للسلة</button> <button type="button" class="btn btn--ghost btn--md">غيّر الطحنة</button></p>
+      <p class="why">فعل واحد كبير بلون البراند، والباقي بحد بس.</p>
     </div>
-    <h2>كبير (<code>.btn--lg</code>)</h2>
-    <div class="row">
-      <button type="button" class="btn btn--primary btn--lg">احجز</button>
-      <button type="button" class="btn btn--secondary btn--lg">التفاصيل</button>
-      <button type="button" class="btn btn--ghost btn--lg">إلغاء</button>
-      <button type="button" class="btn btn--danger btn--lg">احذف</button>
-      <button type="button" class="btn btn--success btn--lg">تمام</button>
+    <div class="screen">
+      <h3>السلة</h3>
+      <ul class="lines">
+        <li><span>بُن يمني محمّص</span> <b>٢٦٠</b> <button type="button" class="btn btn--danger btn--sm" aria-label="شيل بُن يمني محمّص">شيل</button></li>
+        <li><span>تركي محوّج</span> <b>١٨٠</b> <button type="button" class="btn btn--danger btn--sm" aria-label="شيل تركي محوّج">شيل</button></li>
+      </ul>
+      <p class="acts"><button type="button" class="btn btn--primary btn--md">ادفع ٤٤٠ جنيه</button> <button type="button" class="btn btn--secondary btn--md">كمّل شراء</button></p>
+      <p class="why">الأحمر صغير: بيبان لما تدوّر عليه، ومبيناديش عليك.</p>
     </div>
+    <div class="screen">
+      <h3>الطلب وصل؟</h3>
+      <p class="ask">المندوب بيقول إنه سلّم طلب ٤٤٧١ من خمس دقايق.</p>
+      <p class="acts"><button type="button" class="btn btn--success btn--lg">أيوه، استلمته</button> <button type="button" class="btn btn--ghost btn--sm">لسه</button></p>
+      <p class="why">الأخضر للتأكيد بس، مش لكل زرار «كمّل».</p>
+    </div>
+  </section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/page.css
+/* جاهز، متلمسهوش: الهيدر، والمكنة، والتلات شاشات. الزراير مش هنا: دي شغلك في css/buttons.css. */
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: #fff3e6; color: #3c1f33; font: 17px/1.7 "Segoe UI", system-ui, Tahoma, sans-serif }
+h1, h2, h3, p, ul { margin: 0; padding: 0 }
+h1, h2, h3 { font-family: "Times New Roman", "Noto Naskh Arabic", serif; line-height: 1.25 }
+img { display: block; max-width: 100%; height: auto }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px max(18px, (100% - 1120px) / 2); background: #3c1f33; color: #fff }
+.brand { display: flex; align-items: center; gap: 12px; font: 700 27px/1.4 "Times New Roman", "Noto Naskh Arabic", serif }
+.sheet { color: #ffcf5c }
+
+/* المكنة: فناجين فوق، ولوحة الزراير على وشها، والبن بينزل تحت */
+.wall { padding: 26px 18px 0; background: #ffcf5c }
+.wall h1 { max-width: 1120px; margin: 0 auto 8px; font-size: clamp(32px, 4.4vw, 54px) }
+.cups, .groups { width: 100%; max-width: 1120px; margin-inline: auto; object-fit: cover }
+.cups { height: 96px }
+.groups { height: 238px }
+.panel { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 1120px; margin-inline: auto; padding: 20px; background: #b23a34 }
+.set { display: grid; gap: 12px; justify-items: center; align-content: start; padding: 14px 8px 20px; background: #fff3e6; border-inline-end: 1px solid #e2c4ab }
+.set:last-child { border: 0 }
+.set h2 { font: 700 15px/1.5 Consolas, monospace; direction: ltr }
+
+.screens { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1120px; margin: 0 auto; padding: 56px 0 72px }
+.screens > h2 { grid-column: 1 / -1; margin-bottom: 24px; font-size: clamp(28px, 3.4vw, 40px) }
+.screen { display: flex; flex-direction: column; gap: 16px; padding: 22px 26px 0; border-inline-start: 1px solid #d9b89d }
+.screen:nth-child(2) { padding-inline-start: 0; border: 0 }
+.screen h3 { font-size: 23px; color: #b23a34 }
+.item { display: flex; align-items: center; gap: 16px }
+.item img { width: 104px; padding: 8px 8px 0; background: #f08a4b }
+.item b, .lines span { font-weight: 700 }
+.item b { display: block; font-size: 20px }
+.lines { list-style: none }
+.lines li { display: flex; align-items: center; gap: 12px; padding-block: 10px; border-bottom: 1px solid #d9b89d }
+.lines span { flex: 1 }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.why { margin-top: auto; padding-top: 12px; border-top: 6px solid #ffcf5c; font-size: 16px }
+
+@media (max-width: 860px) {
+  .wall { padding-inline: 0 }
+  .wall h1 { padding-inline: 18px }
+  .panel { grid-template-columns: 1fr; padding: 12px }
+  .set { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 10px; padding: 10px 14px 14px; border: 0; border-bottom: 1px solid #e2c4ab }
+  .set h2 { width: 100%; text-align: end }
+  .groups { height: 200px }
+  .screens { grid-template-columns: 1fr; gap: 36px; padding: 40px 18px 56px }
+  .screens > h2 { margin: 0 }
+  .screen, .screen:nth-child(2) { padding: 0; border: 0 }
+}
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <circle cx="28" cy="28" r="28" fill="#ffcf5c"/><path d="M0 30h56a28 28 0 0 1-56 0z" fill="#3c1f33"/><path d="M14 30a14 14 0 0 1 28 0z" fill="#d9574f"/><path d="M12 38h32M17 45h22" stroke="#ffcf5c" stroke-width="3"/>
+</svg>
+~~~
+
+~~~svg images/cups.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 110" width="1200" height="110">
+  <defs>
+    <g id="a"><path d="M0 0h84l-9 54q-2 10-12 10H21Q11 64 9 54z"/><path d="M82 12h12q14 0 12 15t-19 15h-9" fill="none" stroke-width="8"/></g>
+    <g id="b"><path d="M0 0h60l-7 38q-1 8-9 8H16q-8 0-9-8z"/><path d="M58 9h8q11 0 9 11t-14 11h-7" fill="none" stroke-width="6"/></g>
+  </defs>
+  <path d="M0 98h1200v12H0z" fill="#3c1f33"/><path d="M20 84h1160v6H20z" fill="#3c1f33"/><path d="M30 84v16M330 84v16M630 84v16M930 84v16M1170 84v16" stroke="#3c1f33" stroke-width="6"/>
+  <g transform="translate(60 34)" fill="#fff3e6" stroke="#fff3e6"><use href="#a"/><use href="#a" x="118"/><use href="#a" x="236" fill="#f08a4b" stroke="#f08a4b"/></g>
+  <g transform="translate(436 52)" fill="#3c1f33" stroke="#3c1f33"><use href="#b"/><use href="#b" x="88" fill="#d9574f" stroke="#d9574f"/><use href="#b" x="176"/></g>
+  <g transform="translate(480 6)" fill="#fff3e6" stroke="#fff3e6"><use href="#b"/><use href="#b" x="88"/></g>
+  <g transform="translate(730 34)" fill="#fff3e6" stroke="#fff3e6"><use href="#a"/><use href="#a" x="118" fill="#d9574f" stroke="#d9574f"/></g>
+  <g transform="translate(984 52)" fill="#fff3e6" stroke="#fff3e6"><use href="#b"/><use href="#b" x="88" fill="#f08a4b" stroke="#f08a4b"/></g>
+</svg>
+~~~
+
+~~~svg images/groups.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" width="1200" height="270">
+  <defs>
+    <g id="g">
+      <path d="M-62 0H62v30H-62z" fill="#e9d6c6"/><path d="M-50 30H50v20H-50z" fill="#c9b0a2"/><path d="M-58 50H58l-9 24H-49z" fill="#3c1f33"/><path d="M50 54h128q14 0 14 9t-14 9H50z" fill="#3c1f33"/><path d="M-22 74h12v14h-12zM10 74h12v14H10z" fill="#3c1f33"/>
+      <path d="M-16 88v66M16 88v66" stroke="#7b3b2a" stroke-width="6"/>
+      <path d="M-54 128H54l-9 52q-2 12-14 12h-62q-12 0-14-12z" fill="#fff3e6"/><path d="M52 140h12q14 0 12 15t-20 15h-8" fill="none" stroke="#fff3e6" stroke-width="8"/><path d="M-48 144h96l-2 10h-92z" fill="#7b3b2a"/><ellipse cy="200" rx="76" ry="9" fill="#ffcf5c"/>
+    </g>
+  </defs>
+  <rect width="1200" height="270" fill="#8c2a2c"/><path d="M0 0h1200v16H0z" fill="#6d1f26"/>
+  <g><use href="#g" x="330"/><use href="#g" x="600"/><use href="#g" x="870"/></g>
+  <path d="M1040 0q-6 90 22 170" fill="none" stroke="#e9d6c6" stroke-width="12" stroke-linecap="round"/><circle cx="1063" cy="172" r="9" fill="#3c1f33"/><path d="M1050 190q16 12 0 26M1076 190q16 12 0 26" fill="none" stroke="#f7c9b8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="140" cy="88" r="52" fill="#fff3e6"/><circle cx="140" cy="88" r="52" fill="none" stroke="#3c1f33" stroke-width="8"/><path d="M104 104a38 38 0 0 1 60-46" fill="none" stroke="#1f6b45" stroke-width="8"/><path d="M164 58a38 38 0 0 1 12 46" fill="none" stroke="#d9574f" stroke-width="8"/><path d="M140 88l16-28" stroke="#3c1f33" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="88" r="7" fill="#3c1f33"/>
+  <path d="M0 212h1200v58H0z" fill="#3c1f33"/><path d="M40 226h1120" stroke="#6d4a5f" stroke-width="8" stroke-dasharray="34 14"/><path d="M0 250h1200v20H0z" fill="#2a1424"/>
+</svg>
+~~~
+
+~~~svg images/bag.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+  <path d="M42 62h116l12 160q-70 14-140 0z" fill="#fff3e6"/><path d="M142 62h16l12 160-18 3z" fill="#efd5c0"/><path d="M42 26h116v40H42z" fill="#3c1f33"/><path d="M42 40h116" stroke="#ffcf5c" stroke-width="4"/>
+  <path d="M60 84h72M74 98h44" stroke="#3c1f33" stroke-width="6" stroke-linecap="round"/><circle cx="96" cy="146" r="34" fill="#ffcf5c"/><path d="M62 150h68a34 34 0 0 1-68 0z" fill="#f08a4b"/><path d="M58 196h76M72 209h48" stroke="#d9574f" stroke-width="5" stroke-linecap="round"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[btn-vars.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[btn-vars]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd btn-vars
+ni css/buttons.css
+code .
+~~~
+
+~~~bash
+cd btn-vars
+touch css/buttons.css
+code .
+~~~
+
+**٣. افتح [[index.html]] قبل ما تكتب حاجة.** دبل كليك عليه: المكنة ملوّنة والزراير رمادي صغيرين. وبص على أي زرار في [[F12]]: عليه تلات كلاسات، زي [[btn btn--danger btn--lg]]. واحد للأساس، وواحد للنوع، وواحد للحجم.
+
+**٤. اكتب [[.btn]] الأول كاملة** بقيمها الافتراضية واحفظ: كل الـ ٢٣ زرار اللي في الصفحة يبقوا شكل واحد. بعدها كل نوع سطر، وكل حجم سطر.`,
+          done: R`كل variant سطر أو اتنين CSS بس، والـ hover مفيهوش ولا لون مكتوب بإيده، وتغيير [[--brand]] على [[:root]] من DevTools بيغيّر الـ primary والـ hover بتاعه مع بعض (و secondary معاهم)، والـ ١٥ تركيبة (٥×٣) ظاهرين على المكنة. وفي Computed: [[.btn--sm]] [[padding-top: 8.4px]]، و [[.btn--lg]] [[12px]].`,
+          sol: R`~~~css css/buttons.css
 :root {
-  --brand: #0e7490;
-  --danger: #b91c1c;
-  --success: #15803d;
-  --ink: #0f172a;
+  --brand: #7a2f5f;
+  --danger: #b3261e;
+  --success: #1f6b45;
+  --ink: #3c1f33;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: white; }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1rem; margin-block: 1.5rem 0.5rem; }
-.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-
-/* ONE button. Everything that changes between variants is a variable with a default */
+/* الزرار الوحيد. أي حاجة بتختلف من نوع لنوع بقت متغير، وليه قيمة يبدأ بيها */
 .btn {
   --bg: var(--brand);
   --fg: white;
   --line: transparent;
-  --pad: 0.6em 1.2em;           /* em: the padding grows with the button's own font-size */
+  --pad: 0.6em 1.2em;
   padding: var(--pad);
   border: 2px solid var(--line);
   border-radius: 0.5em;
@@ -239,334 +540,572 @@ h2 { font-size: 1rem; margin-block: 1.5rem 0.5rem; }
   font-weight: 700;
   cursor: pointer;
 }
-/* hover: the same colour mixed with 20% black, so no hover colour is written by hand */
+
+/* نفس لون الزرار ومعاه 20% أسود. مفيش لون hover مكتوب بالإيد */
 .btn:hover { background: color-mix(in srgb, var(--bg), black 20%); }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* variants: they only change variables */
-.btn--secondary { --bg: color-mix(in srgb, var(--brand), white 85%); --fg: color-mix(in srgb, var(--brand), black 30%); }
-.btn--ghost { --bg: white; --fg: var(--ink); --line: #cbd5e1; }
+/* الأنواع: بتغيّر متغيرات بس */
+.btn--secondary { --bg: color-mix(in srgb, var(--brand), white 80%); --fg: color-mix(in srgb, var(--brand), black 30%); }
+.btn--ghost { --bg: white; --fg: var(--ink); --line: var(--ink); }
 .btn--danger { --bg: var(--danger); }
 .btn--success { --bg: var(--success); }
 
-/* sizes: only the font size. padding and radius follow because they are in em */
+/* الأحجام: حجم الخط بس. المسافات والأركان بالـ em، فبيكبروا معاه */
 .btn--sm { --size: 0.875rem; }
 .btn--md { --size: 1rem; }
 .btn--lg { --size: 1.25rem; }
 ~~~
 
-~~~view 440 620 الشكل النهائي
+~~~view 760 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مكتبة أزرار بمتغيرات</title>
-<style>
-:root {
-  --brand: #0e7490;
-  --danger: #b91c1c;
-  --success: #15803d;
-  --ink: #0f172a;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: white; }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1rem; margin-block: 1.5rem 0.5rem; }
-.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-
-/* ONE button. Everything that changes between variants is a variable with a default */
-.btn {
-  --bg: var(--brand);
-  --fg: white;
-  --line: transparent;
-  --pad: 0.6em 1.2em;           /* em: the padding grows with the button's own font-size */
-  padding: var(--pad);
-  border: 2px solid var(--line);
-  border-radius: 0.5em;
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
-  font-size: var(--size, 1rem);
-  font-weight: 700;
-  cursor: pointer;
-}
-/* hover: the same colour mixed with 20% black, so no hover colour is written by hand */
-.btn:hover { background: color-mix(in srgb, var(--bg), black 20%); }
-.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-
-/* variants: they only change variables */
-.btn--secondary { --bg: color-mix(in srgb, var(--brand), white 85%); --fg: color-mix(in srgb, var(--brand), black 30%); }
-.btn--ghost { --bg: white; --fg: var(--ink); --line: #cbd5e1; }
-.btn--danger { --bg: var(--danger); }
-.btn--success { --bg: var(--success); }
-
-/* sizes: only the font size. padding and radius follow because they are in em */
-.btn--sm { --size: 0.875rem; }
-.btn--md { --size: 1rem; }
-.btn--lg { --size: 1.25rem; }
-</style>
+<title>بُن الصباح: ورقة الزراير</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/buttons.css">
 </head>
 <body>
+<header class="top">
+  <p class="brand"><img src="images/logo.svg" alt="" width="44" height="44">بُن الصباح</p>
+  <p class="sheet">دليل الهوية: ورقة الزراير</p>
+</header>
+
 <main>
-  <h1>مكتبة أزرار: ٥ أنواع × ٣ أحجام</h1>
-    <h2>صغير (<code>.btn--sm</code>)</h2>
-    <div class="row">
-      <button type="button" class="btn btn--primary btn--sm">احجز</button>
-      <button type="button" class="btn btn--secondary btn--sm">التفاصيل</button>
-      <button type="button" class="btn btn--ghost btn--sm">إلغاء</button>
-      <button type="button" class="btn btn--danger btn--sm">احذف</button>
-      <button type="button" class="btn btn--success btn--sm">تمام</button>
+  <div class="wall">
+    <h1>زرار واحد، وخمستاشر شكل</h1>
+    <img class="cups" src="images/cups.svg" alt="" width="1200" height="110">
+    <div class="panel">
+      <div class="set">
+        <h2><code>.btn--primary</code></h2>
+        <button type="button" class="btn btn--primary btn--sm">احجز</button>
+        <button type="button" class="btn btn--primary btn--md">احجز</button>
+        <button type="button" class="btn btn--primary btn--lg">احجز</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--secondary</code></h2>
+        <button type="button" class="btn btn--secondary btn--sm">التفاصيل</button>
+        <button type="button" class="btn btn--secondary btn--md">التفاصيل</button>
+        <button type="button" class="btn btn--secondary btn--lg">التفاصيل</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--ghost</code></h2>
+        <button type="button" class="btn btn--ghost btn--sm">إلغاء</button>
+        <button type="button" class="btn btn--ghost btn--md">إلغاء</button>
+        <button type="button" class="btn btn--ghost btn--lg">إلغاء</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--danger</code></h2>
+        <button type="button" class="btn btn--danger btn--sm">احذف</button>
+        <button type="button" class="btn btn--danger btn--md">احذف</button>
+        <button type="button" class="btn btn--danger btn--lg">احذف</button>
+      </div>
+      <div class="set">
+        <h2><code>.btn--success</code></h2>
+        <button type="button" class="btn btn--success btn--sm">تمام</button>
+        <button type="button" class="btn btn--success btn--md">تمام</button>
+        <button type="button" class="btn btn--success btn--lg">تمام</button>
+      </div>
     </div>
-    <h2>متوسط (<code>.btn--md</code>)</h2>
-    <div class="row">
-      <button type="button" class="btn btn--primary btn--md">احجز</button>
-      <button type="button" class="btn btn--secondary btn--md">التفاصيل</button>
-      <button type="button" class="btn btn--ghost btn--md">إلغاء</button>
-      <button type="button" class="btn btn--danger btn--md">احذف</button>
-      <button type="button" class="btn btn--success btn--md">تمام</button>
+    <img class="groups" src="images/groups.svg" alt="مكنة إسبريسو بتلات فناجين، والزراير على وشها" width="1200" height="270">
+  </div>
+
+  <section class="screens">
+    <h2>كل زرار في مكانه</h2>
+    <div class="screen">
+      <h3>صفحة المنتج</h3>
+      <div class="item"><img src="images/bag.svg" alt="" width="200" height="240"><p><b>بُن يمني محمّص</b> ربع كيلو<br>٢٦٠ جنيه</p></div>
+      <p class="acts"><button type="button" class="btn btn--primary btn--lg">ضيف للسلة</button> <button type="button" class="btn btn--ghost btn--md">غيّر الطحنة</button></p>
+      <p class="why">فعل واحد كبير بلون البراند، والباقي بحد بس.</p>
     </div>
-    <h2>كبير (<code>.btn--lg</code>)</h2>
-    <div class="row">
-      <button type="button" class="btn btn--primary btn--lg">احجز</button>
-      <button type="button" class="btn btn--secondary btn--lg">التفاصيل</button>
-      <button type="button" class="btn btn--ghost btn--lg">إلغاء</button>
-      <button type="button" class="btn btn--danger btn--lg">احذف</button>
-      <button type="button" class="btn btn--success btn--lg">تمام</button>
+    <div class="screen">
+      <h3>السلة</h3>
+      <ul class="lines">
+        <li><span>بُن يمني محمّص</span> <b>٢٦٠</b> <button type="button" class="btn btn--danger btn--sm" aria-label="شيل بُن يمني محمّص">شيل</button></li>
+        <li><span>تركي محوّج</span> <b>١٨٠</b> <button type="button" class="btn btn--danger btn--sm" aria-label="شيل تركي محوّج">شيل</button></li>
+      </ul>
+      <p class="acts"><button type="button" class="btn btn--primary btn--md">ادفع ٤٤٠ جنيه</button> <button type="button" class="btn btn--secondary btn--md">كمّل شراء</button></p>
+      <p class="why">الأحمر صغير: بيبان لما تدوّر عليه، ومبيناديش عليك.</p>
     </div>
+    <div class="screen">
+      <h3>الطلب وصل؟</h3>
+      <p class="ask">المندوب بيقول إنه سلّم طلب ٤٤٧١ من خمس دقايق.</p>
+      <p class="acts"><button type="button" class="btn btn--success btn--lg">أيوه، استلمته</button> <button type="button" class="btn btn--ghost btn--sm">لسه</button></p>
+      <p class="why">الأخضر للتأكيد بس، مش لكل زرار «كمّل».</p>
+    </div>
+  </section>
 </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٣ صفوف، في كل صف نفس الـ ٥ أزرار: «احجز» بترولي، و «التفاصيل» بترولي فاتح وكلامه غامق، و «إلغاء» أبيض بحد رمادي، و «احذف» أحمر، و «تمام» أخضر. الصف الأول صغير، والتاني متوسط، والتالت كبير. والماوس على أي زرار بيغمّق لونه.
+**هتشوف إيه:**
 
-**الفكرة:** [[.btn]] هو الزرار الوحيد. كل حاجة بتختلف بين الأنواع متغيّر ليه قيمة افتراضية جوه [[.btn]] نفسه ([[--bg]] و [[--fg]] و [[--line]] و [[--pad]]). والـ variant بيغيّر المتغيرات بس، مش الخصايص. يعني [[.btn--danger]] سطر واحد: [[--bg: var(--danger)]].
+- على وش المكنة خمس أعمدة، كل عمود نوع، وفي كل عمود نفس الزرار بتلات أحجام.
+- الماوس على أي زرار بيغمّق لونه هو.
+- في الشاشات اللي تحت: زرار براند واحد كبير في كل شاشة، والأحمر صغير جنب كل سطر في السلة، والأخضر للاستلام.
 
-**ليه [[--bg]] جوه [[.btn]] مش على [[:root]]:** المتغيّر بيتورث لتحت. لو كان على [[:root]] وغيّرته في [[.btn--danger]]، التغيير هيوصل للزرار ده بس برضه. بس حطّه جوه [[.btn]] بيخلّي كل زرار يبدأ من نفس القيمة، ومفيش حاجة برّه الزراير تتأثر بيه.
+**الفكرة:** [[.btn]] هو الزرار الوحيد. كل حاجة بتختلف من نوع لنوع بقت متغير ليه قيمة افتراضية جواه. والنوع بيغيّر المتغير بس، مش الخاصية. عشان كده [[.btn--danger]] سطر واحد: [[--bg: var(--danger)]].
 
-**الـ hover من غير ولا لون:** [[color-mix(in srgb, var(--bg), black 20%)]] بيخلط لون الزرار بـ 20% أسود. نفس السطر شغال للـ ٥ أنواع، ولو غيّرت [[--brand]] الـ hover بيتغيّر معاه.
+**ليه [[--bg]] جوه [[.btn]] مش على [[:root]]:** المتغير بيتورث لتحت. وهو جوه [[.btn]]، كل زرار بيبدأ من نفس القيمة، ومفيش حاجة برّه الزراير بتتأثر بيه.
 
-**الأحجام بـ em:** [[.btn--lg]] بيغيّر [[--size]] بس (الـ font-size). الـ padding [[0.6em 1.2em]] والتدوير [[0.5em]] بالـ em، يعني نسبة من خط الزرار نفسه. فلما الخط كبر، كبروا معاه لوحدهم.
+**الـ hover من غير ولا لون:** [[color-mix(in srgb, var(--bg), black 20%)]] بيخلط لون الزرار بـ 20% أسود. سطر واحد للخمس أنواع.
 
-**[[.btn--secondary]]:** لونه هو كمان من [[--brand]]: فاتح ([[white 85%]]) وكلامه غامق ([[black 30%]]). غيّر البراند والتلاتة بيتغيّروا مع بعض.
+**الأحجام بـ em:** [[.btn--lg]] بيغيّر [[--size]] بس. الـ padding ([[0.6em 1.2em]]) والأركان ([[0.5em]]) نسبة من خط الزرار نفسه، فلما الخط كبر كبروا معاه.
 
-~~~text الناتج (Chrome)
-عدد الأزرار: 15
-الحجم   font-size   padding (فوق / جنب)   التدوير
-sm      14px        8.4px / 16.8px         7px
-md      16px        9.6px / 19.2px         8px
-lg      20px        12px / 24px            10px     (كله 0.6em و 1.2em و 0.5em من خط الزرار)
+**[[.btn--secondary]]** لونه هو كمان من [[--brand]]: فاتح ([[white 80%]]) وكلامه غامق ([[black 30%]]).
 
-«احذف» عادي        rgb(185, 28, 28)
-«احذف» والماوس عليه (hover فعلي)   color(srgb 0.580 0.088 0.088) = 148, 22, 22 (يعني 80% من كل لون)
-غيّرت --brand على :root لـ #7c3aed:
-  primary       rgb(124, 58, 237)
-  hover بتاعه   color(srgb 0.389 0.182 0.744) = 99, 46, 190
-  secondary     color(srgb 0.923 0.884 0.989) (البنفسجي الفاتح)
-axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
+**الغلطات الشايعة:**
+
+- [[font-size]] قبل [[font: inherit]]: الـ [[font]] المختصرة بترجّع الحجم لحجم الصفحة، فالتلات أحجام يبقوا واحد. لازم [[font-size]] تيجي بعدها.
+- الـ padding بالـ [[rem]]: الكلام بيكبر والمسافة حواليه ثابتة، فالزرار الكبير يبان مخنوق.
+
+~~~text القياس من Chrome
+الحجم   font-size   padding (فوق / جنب)   الأركان
+sm      14px        8.4px / 16.8px        7px
+md      16px        9.6px / 19.2px        8px
+lg      20px        12px / 24px           10px
+
+«احذف» عادي           rgb(179, 38, 30)
+«احذف» والماوس عليه    color(srgb 0.561569 0.119216 0.0941176)    (80% من كل رقم)
+
+غيّرت --brand على :root لـ #0f766e
+primary       rgb(15, 118, 110)
+hover بتاعه   color(srgb 0.0470588 0.370196 0.345098)
+secondary     color(srgb 0.811765 0.892549 0.886275)
+axe: 0 violations
 ~~~
 
-**خد بالك:** [[color-mix()]] بيرجّع اللون بصيغة [[color(srgb ...)]] مش [[rgb()]]. الأرقام فيه من 0 لـ 1 بدل 0 لـ 255. لو JavaScript بيقرا اللون ويقارنه بـ [[rgb(...)]] هيلاقيه مختلف.` },
-        { lvl: 'صغير', dir: "book-cq", t: R`كارت كتاب على قد مكانه بـ cqi`, what: R`كارت كتاب واحد بنفس الـ HTML والـ CSS، متحط مرتين: في عمود واسع وفي عمود جانبي ضيق. كل مقاساته (العنوان، والـ padding، والتدوير) بوحدة [[cqi]] (1% من عرض الصندوق اللي هو فيه) جوه [[clamp()]]، فالكارت بيتظبط على مكانه هو مش على الشاشة. من دروس «clamp()» و «الوحدات».`, done: R`على 1280 العنوان في الكارت الواسع أكبر بكتير من الضيق (والاتنين نفس الـ class)، وعلى 360 الاتنين نفس المقاس لأنهم بقوا نفس العرض، ولو بدّلت [[cqi]] بـ [[vw]] الكارتين بياخدوا نفس الحجم على أي شاشة، ومفيش scroll أفقي.`, sol: R`~~~html index.html
+**خد بالك:** [[color-mix()]] بيرجّع اللون بصيغة [[color(srgb ...)]] وأرقامه من 0 لـ 1. لو JavaScript بيقارن اللون بـ [[rgb(...)]] هيلاقيه مختلف.` },
+        { lvl: "صغير",
+          dir: "book-cq",
+          t: R`كارت كتاب على قد مكانه بـ cqi`,
+          site: 1,
+          pic: "book-cq",
+          what: R`«مكتبة حفر» (متخيلة) بتطبع أغلفة كتبها بالحفر على اللينوليوم: أسود، وورق، وأحمر واحد. كتاب الشهر متحط في الصفحة **مرتين بنفس الـ HTML بالظبط**: مرة في عمود واسع، ومرة في عمود ضيق على الجنب. الألوان والأغلفة وترتيب الكارت جاهزين، بس الكارتين مقاساتهم واحدة، فواحد فيهم فاضي والتاني مزنوق.
+في [[css/book.css]] خلّي كل مقاسات الكارت تمشي على مكانه هو، مش على الشاشة:
+• [[.slot]] (الصندوق اللي حوالين الكارت): [[container-type: inline-size]]. ومن بعدها [[1cqi]] جوه الكارت = 1% من عرض الصندوق ده. (الوحدة دي جديدة، وشرحها كله في الحل.)
+• على [[.book]]: الـ [[gap]] والـ [[padding]] والأركان بـ [[cqi]] جوه [[clamp()]].
+• نفس الفكرة لحجم [[.book__title]] و [[.book__tag]] و [[.book__meta]] و [[.book__cta]].
+من دروس «clamp()» و «الوحدات» (‏[[cqi]] زي [[vw]]، بس بتقيس الصندوق بدل الشاشة).`,
+          tree: R`book-cq/ | فولدر المكتبة
+  index.html | كتاب الشهر في مكانين، ورف فيه تلات كتب. جاهزة
+  css/ | ملفات الشكل، وهنا ملفين | الكارت ليه ملف لوحده عشان بيتحط في أي صفحة. وملف الصفحة ميعرفش مقاساته: كل صفحة بتدّيه صندوق، والكارت بيتصرّف
+    page.css | الصفحة، وألوان الكارت، ومكان الغلاف جنب الكلام. جاهز ومتلمسهوش
+    book.css | مقاسات الكارت. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    press.svg | علامة المكتبة: أزميل
+    carve.svg | خربشة الأزميل اللي ورا الكارت
+    city.svg | غلاف «مدينة من ورق»
+    palm.svg | غلاف «نخلة البيت»
+    train.svg | غلاف «آخر قطر»
+    fish.svg | غلاف «سمكة الترعة»`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/book.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كارت كتاب على قد مكانه</title>
-<link rel="stylesheet" href="style.css">
+<title>مكتبة حفر: كتاب الشهر</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/book.css">
 </head>
 <body>
+<header class="top">
+  <p class="logo"><img src="images/press.svg" alt="" width="64" height="64">مكتبة حفر</p>
+  <p>كل غلاف محفور ومطبوع بالإيد</p>
+</header>
+<main>
 <div class="layout">
-  <main class="wide">
+  <section class="wide">
     <h1>كتاب الشهر</h1>
     <div class="slot">
       <article class="book">
-        <p class="book__tag">اختيار النادي</p>
-        <h2 class="book__title">مدينة من ورق</h2>
-        <p class="book__meta">رواية، ٢٤٠ صفحة</p>
-        <a class="book__cta" href="#read">اقرا الفصل الأول</a>
+        <img class="book__cover" src="images/city.svg" alt="غلاف حفر: بيوت من ورق مطوي وشمس حمرا" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">اختيار الشهر</p>
+          <h2 class="book__title">مدينة من ورق</h2>
+          <p class="book__meta">رواية، ٢٤٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
       </article>
     </div>
-  </main>
-  <aside class="narrow">
-    <h2 class="side-title">في الجنب</h2>
+  </section>
+  <aside class="narrow" aria-label="اختيار البيّاع">
+    <h2 class="side">البيّاع بينصحك بـ</h2>
     <div class="slot">
       <article class="book">
-        <p class="book__tag">اختيار النادي</p>
-        <h2 class="book__title">مدينة من ورق</h2>
-        <p class="book__meta">رواية، ٢٤٠ صفحة</p>
-        <a class="book__cta" href="#read">اقرا الفصل الأول</a>
+        <img class="book__cover" src="images/city.svg" alt="غلاف حفر: بيوت من ورق مطوي وشمس حمرا" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">اختيار الشهر</p>
+          <h2 class="book__title">مدينة من ورق</h2>
+          <p class="book__meta">رواية، ٢٤٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
       </article>
     </div>
+    <p class="note">«خلصته في ليلتين، وبعدها بقيت أبص على شبابيك الناس.»</p>
   </aside>
 </div>
+
+<section class="shelf" id="shelf">
+  <h2>على الرف جنبه</h2>
+  <div class="row">
+    <div class="slot">
+      <article class="book">
+        <img class="book__cover" src="images/palm.svg" alt="غلاف حفر: نخلة قدام شمس حمرا" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">رجع تاني</p>
+          <h3 class="book__title">نخلة البيت</h3>
+          <p class="book__meta">قصص، ١٦٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
+      </article>
+    </div>
+    <div class="slot">
+      <article class="book">
+        <img class="book__cover" src="images/train.svg" alt="غلاف حفر: وش قطر على القضبان" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">جديد</p>
+          <h3 class="book__title">آخر قطر</h3>
+          <p class="book__meta">رواية بوليسية، ٣١٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
+      </article>
+    </div>
+    <div class="slot">
+      <article class="book">
+        <img class="book__cover" src="images/fish.svg" alt="غلاف حفر: سمكة كبيرة في مية" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">للصغيرين</p>
+          <h3 class="book__title">سمكة الترعة</h3>
+          <p class="book__meta">حكاية، ٤٨ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot"><p>مكتبة حفر، الدور الأرضي ورا الورشة. مفتوحة كل يوم من ١١ الصبح لـ ٩ بالليل.</p></footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-:root {
-  --ink: #1c1917;
-  --paper: #fafaf9;
-  --cover: #7c2d12;
-  --on-cover: #fff7ed;
-}
+~~~css css/page.css
+/* جاهز، متلمسهوش: الصفحة، وألوان الكارت، ومكان الغلاف جنب الكلام.
+   مقاسات الكارت مش هنا: دي شغلك في css/book.css. */
+:root { --ink: #17130f; --paper: #f6eedd; --red: #c22d17 }
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.7 "Segoe UI", system-ui, Tahoma, sans-serif }
+h1, h2, h3, p { margin: 0 }
+h1, h2, h3, .logo { font-weight: 900; line-height: 1.15 }
+img { display: block; max-width: 100%; height: auto }
 
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; background: var(--paper); color: var(--ink); font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 14px max(16px, (100% - 1120px) / 2); border-bottom: 6px double var(--ink) }
+.logo { display: flex; align-items: center; gap: 12px; font-size: 28px }
+.logo img { width: 50px }
 
-/* a wide column and a narrow one next to each other; one under the other on a phone */
-.layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; max-width: 70rem; margin-inline: auto; }
-@media (min-width: 48rem) { .layout { grid-template-columns: 3fr 1fr; } }
-.side-title { font-size: 1.1rem; }
+/* عمود واسع وعمود ضيق جنب بعض، وعلى الموبايل تحت بعض */
+.layout { display: grid; grid-template-columns: 1fr; gap: 32px; max-width: 1152px; margin: auto; padding: 32px 16px 56px }
+@media (min-width: 768px) { .layout { grid-template-columns: 3fr 1fr; gap: 32px } .side { padding-top: 18px } }
+h1 { margin-bottom: 14px; font-size: clamp(40px, 6vw, 72px) }
+.side { margin-bottom: 16px; font-size: 21px }
+.note { margin-top: 18px; padding-top: 14px; border-top: 3px solid var(--red) }
 
-/* the box the card lives in: cqi below means «1% of THIS box's width» */
-.slot { container-type: inline-size; }
+/* الكارت: ألوانه وترتيبه. نفس القواعد للواسع والضيق */
+.book { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; background: var(--ink) url("../images/carve.svg") left bottom / 1200px; color: var(--paper) }
+.book__cover { width: 100%; border: 1px solid #6b6052 }
+.book__text { display: grid; justify-items: start }
+.book__tag { color: #ff9a83; font-weight: 700 }
+.book__cta { padding: 0.4em 1.1em; background: var(--red); color: #fff; font-weight: 700; text-decoration: none }
+.book__cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px }
 
-/* the same card, the same CSS. Every size follows its own box, not the screen */
-.book {
-  display: grid;
-  gap: 2cqi;
-  padding: clamp(0.75rem, 6cqi, 3rem);
-  border-radius: clamp(0.5rem, 3cqi, 1.5rem);
-  background: linear-gradient(160deg, var(--cover), color-mix(in srgb, var(--cover), black 35%));
-  color: var(--on-cover);
-}
-.book > * { margin: 0; }
-.book__tag { font-size: clamp(0.75rem, 3.5cqi, 1rem); opacity: 0.85; }
-.book__title { font-size: clamp(1.25rem, 10cqi, 4rem); line-height: 1.1; }
-.book__meta { font-size: clamp(0.875rem, 4cqi, 1.25rem); }
-.book__cta { justify-self: start; padding: 0.5em 1.2em; border-radius: 999px; background: var(--on-cover); color: var(--cover); font-weight: 700; font-size: clamp(0.875rem, 4cqi, 1.125rem); text-decoration: none; }
-.book__cta:focus-visible { outline: 3px solid var(--on-cover); outline-offset: 3px; }
+.shelf { padding: 44px max(16px, (100% - 1120px) / 2) 64px; background: var(--red); color: #fff }
+.shelf > h2 { margin-bottom: 22px; font-size: clamp(28px, 4vw, 44px) }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px }
+.shelf .book__cta { background: var(--paper); color: var(--ink) }
+.foot { padding: 22px max(16px, (100% - 1120px) / 2); background: var(--ink); color: var(--paper) }
 ~~~
 
-~~~view 560 900 الشكل النهائي
+~~~svg images/press.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#d8371f"/><path d="M12 46L38 20l8 8-26 24H12z" fill="#f6eedd"/><path d="M40 18l4-6 10 10-6 4z" fill="#17130f"/><path d="M10 56h44" stroke="#f6eedd" stroke-width="4"/></svg>
+~~~
+
+~~~svg images/carve.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" width="1200" height="200"><rect width="1200" height="200" fill="#17130f"/><path d="M0 0q9-6 18 -1M137 53q24.5-6 49 0M274 106q17-6 34 1M411 159q9.5-6 19 -1M548 12q25-6 50 0M685 65q17.5-6 35 1M822 118q10-6 20 -1M959 171q25.5-6 51 0M1096 24q18-6 36 1M33 77q10.5-6 21 -1M170 130q26-6 52 0M307 183q18.5-6 37 1M444 36q11-6 22 -1M581 89q26.5-6 53 0M718 142q19-6 38 1M855 195q11.5-6 23 -1M992 48q27-6 54 0M1129 101q19.5-6 39 1M66 154q12-6 24 -1M203 7q27.5-6 55 0M340 60q20-6 40 1M477 113q12.5-6 25 -1M614 166q28-6 56 0M751 19q20.5-6 41 1M888 72q13-6 26 -1M1025 125q28.5-6 57 0M1162 178q21-6 42 1M99 31q13.5-6 27 -1M236 84q29-6 58 0M373 137q21.5-6 43 1M510 190q14-6 28 -1M647 43q29.5-6 59 0M784 96q22-6 44 1M921 149q14.5-6 29 -1M1058 2q30-6 60 0M1195 55q22.5-6 45 1M132 108q15-6 30 -1M269 161q30.5-6 61 0M406 14q23-6 46 1M543 67q15.5-6 31 -1M680 120q31-6 62 0M817 173q23.5-6 47 1M954 26q16-6 32 -1M1091 79q31.5-6 63 0M28 132q24-6 48 1M165 185q16.5-6 33 -1" fill="none" stroke="#30281f" stroke-width="4" stroke-linecap="round"/></svg>
+~~~
+
+~~~svg images/city.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
+  <defs><pattern id="a" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="b" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 0h7" stroke="#f6eedd" stroke-width="2.4"/></pattern><pattern id="d" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><path d="M0 0h8" stroke="#f6eedd" stroke-width="2.2"/></pattern></defs>
+  <rect width="300" height="420" fill="#17130f"/><path d="M20 22h260v250H20z" fill="url(#a)" opacity=".55"/><circle cx="198" cy="112" r="58" fill="#d8371f"/>
+  <path d="M26 214l37-31.08 37 31.08v190h-74z" fill="#f6eedd"/><path d="M63 182.92000000000002l37 31.08v190h-37z" fill="#17130f"/><path d="M63 182.92000000000002l37 31.08v190h-37z" fill="url(#b)"/><path d="M34.879999999999995 230h16.28v19.240000000000002h-16.28z" fill="#17130f"/><path d="M26 331.8h37" stroke="#17130f" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M196 196l40-33.6 40 33.6v210h-80z" fill="#f6eedd"/><path d="M236 162.4l40 33.6v210h-40z" fill="#17130f"/><path d="M236 162.4l40 33.6v210h-40z" fill="url(#c)"/><path d="M205.6 212h17.6v20.8h-17.6z" fill="#17130f"/><path d="M196 326.2h40" stroke="#17130f" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M112 170l36-30.24 36 30.24v240h-72z" fill="#f6eedd"/><path d="M148 139.76l36 30.24v240h-36z" fill="#17130f"/><path d="M148 139.76l36 30.24v240h-36z" fill="url(#b)"/><path d="M120.64 186h15.84v18.72h-15.84z" fill="#17130f"/><path d="M112 318.8h36" stroke="#17130f" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M62 290l35-29.4 35 29.4v120h-70z" fill="#f6eedd"/><path d="M97 260.6l35 29.4v120h-35z" fill="#17130f"/><path d="M97 260.6l35 29.4v120h-35z" fill="url(#c)"/><path d="M70.4 306h15.4v18.2h-15.4z" fill="#17130f"/><path d="M62 364.4h35" stroke="#17130f" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M160 300l38-31.919999999999998 38 31.919999999999998v110h-76z" fill="#f6eedd"/><path d="M198 268.08l38 31.919999999999998v110h-38z" fill="#17130f"/><path d="M198 268.08l38 31.919999999999998v110h-38z" fill="url(#d)"/><path d="M169.12 316h16.72v19.76h-16.72z" fill="#17130f"/><path d="M160 368.2h38" stroke="#17130f" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <path d="M46 92l42 14-26 8-2 14-8-16-18-2zM118 62l32 12-20 6-2 10-6-12-14-2z" fill="#f6eedd"/>
+  <path d="M10 12l280-3 1 401-282 2z" fill="none" stroke="#f6eedd" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/palm.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
+  <defs><pattern id="a" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="b" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 0h7" stroke="#f6eedd" stroke-width="2.4"/></pattern><pattern id="d" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><path d="M0 0h8" stroke="#f6eedd" stroke-width="2.2"/></pattern></defs>
+  <rect width="300" height="420" fill="#17130f"/><circle cx="150" cy="142" r="104" fill="#d8371f"/><path d="M20 300h260v104H20z" fill="url(#a)"/><path d="M138 398c4-90 2-150 10-226h12c0 80 2 140 14 226z" fill="#f6eedd"/><path d="M140 380h30M140 356h29M141 332h27M142 308h26M143 284h24M144 260h22M145 236h20M146 212h18M147 190h16" stroke="#17130f" stroke-width="5"/>
+  <g fill="#f6eedd"><path d="M152 170Q100 90 40 128q58-4 112 42z"/><path d="M152 170Q200 90 262 128q-60-4-110 42z"/><path d="M152 170Q110 60 78 54q34 34 74 116z"/><path d="M152 170Q192 60 226 54q-36 34-74 116z"/><path d="M152 170q-66-10-104 44 48-30 104-44z"/><path d="M152 170q68-10 106 44-50-30-106-44z"/></g><g stroke="#17130f" stroke-width="3"><path d="M60 122l90 46M244 122l-92 46M88 66l62 100M216 66l-62 100"/></g><path d="M196 400v-54l22-14 22 14v54z" fill="#f6eedd"/><path d="M210 400v-30h14v30z" fill="#17130f"/>
+  <path d="M10 12l280-3 1 401-282 2z" fill="none" stroke="#f6eedd" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/train.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
+  <defs><pattern id="a" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="b" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 0h7" stroke="#f6eedd" stroke-width="2.4"/></pattern><pattern id="d" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><path d="M0 0h8" stroke="#f6eedd" stroke-width="2.2"/></pattern></defs>
+  <rect width="300" height="420" fill="#17130f"/><path d="M20 20h260v150H20z" fill="url(#c)" opacity=".7"/><path d="M52 190Q48 90 150 90t98 100v128H52z" fill="#f6eedd"/><path d="M70 190q0-80 80-80t80 80v20H70z" fill="#17130f"/><path d="M84 190q2-62 58-66v78H84zM158 124q56 4 58 66v12h-58z" fill="#d8371f"/><circle cx="92" cy="262" r="17" fill="#17130f"/><circle cx="92" cy="262" r="8" fill="#d8371f"/><circle cx="208" cy="262" r="17" fill="#17130f"/><circle cx="208" cy="262" r="8" fill="#d8371f"/><path d="M122 238h56v40h-56z" fill="url(#d)" stroke="#17130f" stroke-width="5"/><path d="M44 318h212l-18 28H62z" fill="#f6eedd"/><path d="M90 346l-60 60M210 346l60 60" stroke="#f6eedd" stroke-width="9"/><path d="M78 362h144M62 380h176M46 398h208" stroke="#f6eedd" stroke-width="7"/>
+  <path d="M10 12l280-3 1 401-282 2z" fill="none" stroke="#f6eedd" stroke-width="5"/>
+</svg>
+~~~
+
+~~~svg images/fish.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
+  <defs><pattern id="a" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="b" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><path d="M0 0h9" stroke="#f6eedd" stroke-width="3"/></pattern><pattern id="c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 0h7" stroke="#f6eedd" stroke-width="2.4"/></pattern><pattern id="d" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><path d="M0 0h8" stroke="#f6eedd" stroke-width="2.2"/></pattern></defs>
+  <rect width="300" height="420" fill="#17130f"/><path d="M20 20h260v380H20z" fill="url(#a)" opacity=".5"/><path d="M150 52c74 40 84 150 30 236l44 70-74-26-74 26 44-70C66 202 76 92 150 52z" fill="#f6eedd"/><path d="M150 60c56 44 62 146 14 224h-14z" fill="#17130f"/><path d="M150 60c56 44 62 146 14 224h-14z" fill="url(#b)"/><circle cx="124" cy="116" r="13" fill="#17130f"/><circle cx="124" cy="116" r="5" fill="#f6eedd"/><path d="M104 152q22 18 44 0M96 182q26 20 52 0M96 212q26 20 52 0M102 242q22 18 46 0" fill="none" stroke="#17130f" stroke-width="5"/><path d="M42 74l18 6M236 88l22-8M40 330l22 4M240 300l20 6" stroke="#f6eedd" stroke-width="6"/><circle cx="238" cy="62" r="20" fill="#d8371f"/>
+  <path d="M10 12l280-3 1 401-282 2z" fill="none" stroke="#f6eedd" stroke-width="5"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[book-cq.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[book-cq]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd book-cq
+ni css/book.css
+code .
+~~~
+
+~~~bash
+cd book-cq
+touch css/book.css
+code .
+~~~
+
+**٣. افتح [[index.html]] على الكمبيوتر.** الكارت الواسع كلامه صغير في نص مساحة سودا كبيرة، والضيق كلامه بنفس الحجم. ده اللي هتصلحه.
+
+**٤. ابدأ بسطرين:** [[container-type]] على [[.slot]]، و [[font-size: 9.5cqi]] على [[.book__title]]. احفظ وشوف: العنوانين بقوا مختلفين. بعدها حط الـ [[clamp()]] حواليها، وكمّل الباقي.`,
+          done: R`على 1280 العنوان في الكارت الواسع [[72px]] وفي الضيق [[25.84px]] (والاتنين نفس الـ class)، وعلى 360 الاتنين [[31.16px]] لأنهم بقوا نفس العرض، ولو بدّلت [[cqi]] بـ [[vw]] الكارتين بياخدوا نفس الحجم على أي شاشة، ومفيش scroll أفقي.`,
+          sol: R`~~~css css/book.css
+/* الصندوق اللي الكارت قاعد فيه. من بعد السطر ده: 1cqi = واحد في المية من عرض الصندوق ده */
+.slot { container-type: inline-size; }
+
+/* كل مقاسات الكارت من صندوقه هو، مش من الشاشة. و clamp بتحط أقل وأكتر قيمة */
+.book {
+  gap: clamp(0.75rem, 5cqi, 2.75rem);
+  padding: clamp(0.75rem, 5cqi, 2.75rem);
+  border-radius: clamp(0.5rem, 3cqi, 1.5rem);
+}
+.book__text { gap: 2cqi; }
+.book__tag { font-size: clamp(0.875rem, 3cqi, 1.25rem); }
+.book__title { font-size: clamp(1.25rem, 9.5cqi, 4.5rem); }
+.book__meta { font-size: clamp(0.875rem, 3.5cqi, 1.375rem); }
+.book__cta { font-size: clamp(0.875rem, 3.5cqi, 1.25rem); }
+~~~
+
+~~~view 900 1400 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كارت كتاب على قد مكانه</title>
-<style>
-:root {
-  --ink: #1c1917;
-  --paper: #fafaf9;
-  --cover: #7c2d12;
-  --on-cover: #fff7ed;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; background: var(--paper); color: var(--ink); font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-/* a wide column and a narrow one next to each other; one under the other on a phone */
-.layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; max-width: 70rem; margin-inline: auto; }
-@media (min-width: 48rem) { .layout { grid-template-columns: 3fr 1fr; } }
-.side-title { font-size: 1.1rem; }
-
-/* the box the card lives in: cqi below means «1% of THIS box's width» */
-.slot { container-type: inline-size; }
-
-/* the same card, the same CSS. Every size follows its own box, not the screen */
-.book {
-  display: grid;
-  gap: 2cqi;
-  padding: clamp(0.75rem, 6cqi, 3rem);
-  border-radius: clamp(0.5rem, 3cqi, 1.5rem);
-  background: linear-gradient(160deg, var(--cover), color-mix(in srgb, var(--cover), black 35%));
-  color: var(--on-cover);
-}
-.book > * { margin: 0; }
-.book__tag { font-size: clamp(0.75rem, 3.5cqi, 1rem); opacity: 0.85; }
-.book__title { font-size: clamp(1.25rem, 10cqi, 4rem); line-height: 1.1; }
-.book__meta { font-size: clamp(0.875rem, 4cqi, 1.25rem); }
-.book__cta { justify-self: start; padding: 0.5em 1.2em; border-radius: 999px; background: var(--on-cover); color: var(--cover); font-weight: 700; font-size: clamp(0.875rem, 4cqi, 1.125rem); text-decoration: none; }
-.book__cta:focus-visible { outline: 3px solid var(--on-cover); outline-offset: 3px; }
-</style>
+<title>مكتبة حفر: كتاب الشهر</title>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/book.css">
 </head>
 <body>
+<header class="top">
+  <p class="logo"><img src="images/press.svg" alt="" width="64" height="64">مكتبة حفر</p>
+  <p>كل غلاف محفور ومطبوع بالإيد</p>
+</header>
+<main>
 <div class="layout">
-  <main class="wide">
+  <section class="wide">
     <h1>كتاب الشهر</h1>
     <div class="slot">
       <article class="book">
-        <p class="book__tag">اختيار النادي</p>
-        <h2 class="book__title">مدينة من ورق</h2>
-        <p class="book__meta">رواية، ٢٤٠ صفحة</p>
-        <a class="book__cta" href="#read">اقرا الفصل الأول</a>
+        <img class="book__cover" src="images/city.svg" alt="غلاف حفر: بيوت من ورق مطوي وشمس حمرا" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">اختيار الشهر</p>
+          <h2 class="book__title">مدينة من ورق</h2>
+          <p class="book__meta">رواية، ٢٤٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
       </article>
     </div>
-  </main>
-  <aside class="narrow">
-    <h2 class="side-title">في الجنب</h2>
+  </section>
+  <aside class="narrow" aria-label="اختيار البيّاع">
+    <h2 class="side">البيّاع بينصحك بـ</h2>
     <div class="slot">
       <article class="book">
-        <p class="book__tag">اختيار النادي</p>
-        <h2 class="book__title">مدينة من ورق</h2>
-        <p class="book__meta">رواية، ٢٤٠ صفحة</p>
-        <a class="book__cta" href="#read">اقرا الفصل الأول</a>
+        <img class="book__cover" src="images/city.svg" alt="غلاف حفر: بيوت من ورق مطوي وشمس حمرا" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">اختيار الشهر</p>
+          <h2 class="book__title">مدينة من ورق</h2>
+          <p class="book__meta">رواية، ٢٤٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
       </article>
     </div>
+    <p class="note">«خلصته في ليلتين، وبعدها بقيت أبص على شبابيك الناس.»</p>
   </aside>
 </div>
+
+<section class="shelf" id="shelf">
+  <h2>على الرف جنبه</h2>
+  <div class="row">
+    <div class="slot">
+      <article class="book">
+        <img class="book__cover" src="images/palm.svg" alt="غلاف حفر: نخلة قدام شمس حمرا" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">رجع تاني</p>
+          <h3 class="book__title">نخلة البيت</h3>
+          <p class="book__meta">قصص، ١٦٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
+      </article>
+    </div>
+    <div class="slot">
+      <article class="book">
+        <img class="book__cover" src="images/train.svg" alt="غلاف حفر: وش قطر على القضبان" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">جديد</p>
+          <h3 class="book__title">آخر قطر</h3>
+          <p class="book__meta">رواية بوليسية، ٣١٠ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
+      </article>
+    </div>
+    <div class="slot">
+      <article class="book">
+        <img class="book__cover" src="images/fish.svg" alt="غلاف حفر: سمكة كبيرة في مية" width="300" height="420">
+        <div class="book__text">
+          <p class="book__tag">للصغيرين</p>
+          <h3 class="book__title">سمكة الترعة</h3>
+          <p class="book__meta">حكاية، ٤٨ صفحة</p>
+          <a class="book__cta" href="#shelf">اقرا أول فصل</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot"><p>مكتبة حفر، الدور الأرضي ورا الورشة. مفتوحة كل يوم من ١١ الصبح لـ ٩ بالليل.</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** على الكمبيوتر: عمود كبير فيه «كتاب الشهر» وكارت بني كبير عنوانه ضخم، وجنبه عمود ضيق فيه نفس الكارت بالظبط بس أصغر في كل حاجة (الخط والمسافات والتدوير). على الموبايل العمودين تحت بعض والكارتين شبه بعض.
+**هتشوف إيه:**
 
-**[[container-type: inline-size]] على [[.slot]]:** بيقول «الصندوق ده container، وعرضه هو اللي العناصر اللي جواه هتقيس عليه». من غيره [[cqi]] بيقيس على أقرب container فوق، ولو مفيش بيقيس على الشاشة.
+- على الكمبيوتر: كارت أسود كبير، غلافه وعنوانه ضخام، وجنبه نفس الكارت بالظبط بس مصغّر في كل حاجة: الخط، والمسافات، والأركان.
+- على الرف الأحمر تلات كتب بنفس الـ class، ومقاسهم في النص بين الاتنين.
+- على الموبايل كل الكروت بعرض واحد، فكلهم مقاس واحد.
 
-**[[cqi]]:** 1% من عرض الـ container ([[i]] = inline، يعني اتجاه السطر). [[10cqi]] في صندوق 822px = 82px، وفي صندوق 274px = 27.4px.
+**[[container-type: inline-size]] على [[.slot]]:** بيقول للمتصفح «الصندوق ده مرجع: اللي جواه يقدر يقيس على عرضه». **من غيره** الـ [[cqi]] ملهاش صندوق تقيس عليه فبترجع تقيس على الشاشة. شلته وقست: العنوان في الكارت الضيق بقى 72px زي الواسع.
 
-**ليه [[clamp()]] برضه:** [[10cqi]] لوحده في صندوق ضيق جدًا (150px) يطلع 15px، أصغر من اللي يتقري كعنوان. [[clamp(1.25rem, 10cqi, 4rem)]] بيقول ميقلّش عن 20px ومايزيدش عن 64px.
+**[[cqi]]:** ‏1% من عرض الصندوق ([[i]] من inline، يعني اتجاه السطر). [[9.5cqi]] في صندوق 816px = 77.5px، وفي صندوق 272px = 25.84px.
 
-**ليه مش [[vw]]:** الـ vw بيقيس الشاشة، والشاشة واحدة للكارتين. فالكارت اللي في العمود الضيق كان هياخد نفس حجم العنوان الكبير، والكلام هيتكسر لسطور كتير.
+**ليه الصندوق عنصر لوحده مش الكارت نفسه:** العنصر مينفعش يقيس على نفسه. لو حطيت [[container-type]] على [[.book]]، الـ [[padding]] بتاع [[.book]] هيقيس على حاجة برّه.
 
-**الـ CSS validator:** قال ٨ أخطاء، كلها على [[container-type]] و [[cqi]]: [[Property "container-type" doesn't exist]] و [[Unknown dimension 2cqi]]. الـ validator لسه مبيعرفهمش، بس Chrome و Firefox و Safari بيدعموهم من 2023 (Baseline). ده بيحصل مع أي خاصية جديدة: لو الـ validator قال «مش موجودة»، اتأكد من MDN قبل ما تشيلها.
+**ليه [[clamp()]] برضه:** ‏[[9.5cqi]] في صندوق 150px تطلع 14px، وده مش عنوان. وفي صندوق 816 كانت هتطلع 77.5، فوقفت عند [[4.5rem]] = 72px.
 
-**غلطة شفتها في الصورة:** كنت كاتب «رواية · ٢٤٠ صفحة». النقطة اللي في النص ([[·]]) جنب أرقام عربي اتقرت كأنها صفر: «٢٤٠٠». لأن الصفر العربي ([[٠]]) نقطة. بقت «رواية، ٢٤٠ صفحة».
+**ليه مش [[vw]]:** الشاشة واحدة للكارتين. جرّبت [[5vw]]: العنوان 64px في الاتنين، وفي الكارت الضيق بقى كلمة في كل سطر.
 
-~~~text الناتج (Chrome)
-على 1280:  الكارت الواسع: صندوقه 822   العنوان 64px (وصل للحد الأقصى، 10cqi = 82)   padding 48px
-           الكارت الضيق:  صندوقه 274   العنوان 27.4px                             padding 16.44px
-على 360:   الكارتين: صندوقهم 328   العنوان 32.8px   padding 19.68px
-نفس العنوان بـ clamp(1.25rem, 5vw, 4rem):   على 1280: 64px و 64px    على 360: 20px و 20px
-scrollWidth = عرض الشاشة على 360 و 1280
-axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: 8 errors، كلهم container-type و cqi (الـ validator متأخر عن المتصفحات)
+**الغلطة الشايعة:** تكتب [[@media]] للكارت الضيق. ده بيشتغل لحد ما حد يحط الكارت في مكان تالت.
+
+~~~text القياس من Chrome
+                    عرض الصندوق   العنوان     padding    الأركان
+1280  الواسع        816           72px        40.8px     24px       (العنوان وصل لحده الأقصى)
+1280  الضيق         272           25.84px     13.6px     8.16px
+1280  على الرف      357           33.95px     17.87px    10.72px
+360   كلهم          328           31.16px     16.4px     9.84px
+
+نفس العنوان بـ clamp(1.25rem, 5vw, 4.5rem)
+1280  64px في الاتنين (الضيق كلامه تلات سطور)      360  20px في الاتنين
+من غير container-type على 1280: التلاتة 72px
+scrollWidth = عرض الشاشة على 1280 و 360     axe: 0 violations
 ~~~` },
-        { lvl: 'متوسط', dir: "style-guide", t: R`صفحة «style guide» لمتجر قهوة متخيل`, what: R`صفحة بتعرض كل الـ tokens بتاعة «بُن الصباح»: الألوان (مربع لكل لون واسمه وقيمته من [[getPropertyValue]])، والمسافات ([[--space-1]] لحد [[--space-6]] مرسومين كمستطيلات)، والتدوير، والظلال (٣ مستويات: صغير حاد وكبير ناعم فوق بعض)، والخطوط. وفوق ٣ أزرار بتبدّل البراند (قهوة، ونعناع، وتوت) بتغيير ٥ متغيرات بس على [[:root]]. من دروس الوحدة كلها.`, done: R`الضغط على براند بيغيّر الصفحة كلها من غير ما ولا قاعدة غير [[:root]] تتلمس، والأرقام المكتوبة جنب كل token بتتحدّث لوحدها، ومفيش ولا لون مكتوب بإيده برّه [[:root]] (اعمل بحث على [[#]] و [[rgb(]] و [[oklch(]] في باقي الملف).`, sol: R`~~~html index.html
+        { lvl: "متوسط",
+          dir: "style-guide",
+          t: R`صفحة «style guide» لمتجر قهوة متخيل`,
+          site: 1,
+          pic: "style-guide",
+          what: R`الورقة التالتة هي الدليل كله. «بُن الصباح» عندها تلات خطوط إنتاج (قهوة، ونعناع، وتوت)، والكيس واحد: اللي بيتغيّر بينهم **خمس ألوان بس**. الصفحة بتعرض كل قيمة في الهوية، وفوقها تلات زراير بيبدّلوا الخط. الـ HTML ورسمة الكيس جاهزين، ورمادي.
+في [[css/style.css]]:
+• على [[:root]]: الخمس ألوان ([[--brand]] و [[--brand-soft]] و [[--accent]] و [[--bg]] و [[--ink]])، و [[--on-brand]] للكلام اللي على لون البراند، والمسافات من [[--space-1]] لـ [[--space-6]]، وتلات أركان، وتلات ظلال (كل واحد صغير حاد وكبير ناعم فوق بعض)، وخطين.
+• تحت [[:root]] **مفيش ولا لون مكتوب بالإيد**: الصفحة، والهيدر، وزراير التبديل، والهيرو، والفوتر، كلهم [[var()]].
+• المربعات بقاعدة واحدة: [[.chip]] بيقرا [[--c]]، و [[.bar]] بيقرا [[--w]]، و [[.tile]] بيقرا [[--r]] و [[--s]]. القيم دي مكتوبة على كل عنصر في الـ HTML.
+وفي [[js/brands.js]]: كل زرار بيغيّر الخمس متغيرات على [[:root]] بـ [[setProperty]]، ويعلّم المختار بـ [[aria-pressed]]، وكل [[data-token]] يتكتب فيه قيمة المتغير بتاعه من [[getPropertyValue]].
+من دروس الوحدة كلها.`,
+          tree: R`style-guide/ | فولدر الدليل
+  index.html | الدليل: الألوان، والمسافات، والأركان، والخطوط. جاهزة | كل مربع مكتوب عليه **اسم** المتغير بتاعه ([[--c: var(--brand)]]) مش قيمته، فلما القيمة تتغيّر المربع يتغيّر
+  css/ | ملفات الشكل، وهنا ملفين
+    layout.css | الأماكن، ورمادي مؤقت، وألوان رسمة الكيس. جاهز ومتلمسهوش | الرسمة جوه الـ HTML وبتقرا متغيراتك: [[fill: var(--brand, #777)]]. الرمادي بيشتغل لحد ما تكتب المتغير
+    style.css | القيم كلها على [[:root]]، والقواعد اللي بتقراها. انت اللي بتعمله
+  js/ | الكود اللي بيشتغل في المتصفح
+    brands.js | التلات خطوط، والتبديل، وكتابة القيم. انت اللي بتعمله`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]] و [[js/brands.js]]. دول الملفين لو عايز تقراهم:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>style guide: بُن الصباح</title>
-<link rel="stylesheet" href="style.css">
+<title>بُن الصباح: دليل الهوية</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/brands.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <h1>«بُن الصباح»: الـ style guide</h1>
-  <div class="brands" role="group" aria-label="البراند">
+  <p class="top-name">دليل الهوية، نسخة ٣</p>
+  <div class="brands" role="group" aria-label="خط الإنتاج">
     <button type="button" data-brand="coffee" aria-pressed="true">قهوة</button>
     <button type="button" data-brand="mint" aria-pressed="false">نعناع</button>
     <button type="button" data-brand="berry" aria-pressed="false">توت</button>
   </div>
 </header>
+
 <main>
-  <section>
+  <section class="hero">
+    <div>
+      <h1>بُن الصباح</h1>
+      <p class="lead">تلات خطوط إنتاج، وكيس واحد. اللي بيتغيّر بينهم خمس ألوان بس، والباقي ثابت: المسافات، والأركان، والظلال، والخطين.</p>
+      <p><a class="btn" href="#colors">ابدأ بالألوان</a></p>
+    </div>
+    <svg class="art" viewBox="0 0 620 460" role="img" aria-label="كيس بن بألوان خط الإنتاج، والشمس طالعة وراه">
+      <circle class="f-accent" cx="310" cy="300" r="230"/>
+      <path class="f-bg" opacity=".35" d="M310 300L70 60l70-50zM310 300L190 0h84zM310 300L430 0h-84zM310 300L550 60l-70-50zM310 300L0 250v-80z"/>
+      <path class="f-brand" d="M0 380q160-70 330-16t290 96H0z"/>
+      <path class="f-bg" d="M206 128h208l20 316q-124 22-248 0z"/><path class="f-soft" d="M386 128h28l20 316-34 5z"/><path class="f-ink" d="M206 62h208v72H206z"/><path class="s-accent" d="M206 84h208" stroke-width="7"/>
+      <path class="s-ink" d="M236 172h124M258 196h80" stroke-width="10" stroke-linecap="round"/>
+      <circle class="f-accent" cx="298" cy="284" r="62"/><path class="f-brand" d="M236 290h124a62 62 0 0 1-124 0z"/><path class="s-bg" d="M242 308h112M254 326h88" stroke-width="6"/>
+      <path class="s-brand" d="M228 382h140M250 406h96" stroke-width="8" stroke-linecap="round"/>
+      <path class="f-ink" d="M0 430q180-34 620 30H0z"/>
+    </svg>
+  </section>
+
+  <section id="colors" class="part">
     <h2>الألوان</h2>
     <ul class="swatches">
-      <li><span class="chip" style="--c: var(--brand)"></span><b>--brand</b><code data-token="--brand"></code></li>
-      <li><span class="chip" style="--c: var(--brand-soft)"></span><b>--brand-soft</b><code data-token="--brand-soft"></code></li>
-      <li><span class="chip" style="--c: var(--accent)"></span><b>--accent</b><code data-token="--accent"></code></li>
-      <li><span class="chip" style="--c: var(--bg)"></span><b>--bg</b><code data-token="--bg"></code></li>
-      <li><span class="chip" style="--c: var(--ink)"></span><b>--ink</b><code data-token="--ink"></code></li>
+      <li><span class="chip" style="--c: var(--brand)"></span><b>--brand</b><code data-token="--brand"></code><small>الهيدر والزراير والعناوين</small></li>
+      <li><span class="chip" style="--c: var(--brand-soft)"></span><b>--brand-soft</b><code data-token="--brand-soft"></code><small>خلفية الأقسام المهمة</small></li>
+      <li><span class="chip" style="--c: var(--accent)"></span><b>--accent</b><code data-token="--accent"></code><small>الشمس، وحلقة الكيبورد</small></li>
+      <li><span class="chip" style="--c: var(--bg)"></span><b>--bg</b><code data-token="--bg"></code><small>ورق الصفحة</small></li>
+      <li><span class="chip" style="--c: var(--ink)"></span><b>--ink</b><code data-token="--ink"></code><small>الكلام، وقفلة الكيس</small></li>
     </ul>
   </section>
-  <section>
+
+  <section class="part">
     <h2>المسافات</h2>
     <ul class="spaces">
       <li><span class="bar" style="--w: var(--space-1)"></span><b>--space-1</b><code data-token="--space-1"></code></li>
@@ -577,35 +1116,144 @@ axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: 8 err
       <li><span class="bar" style="--w: var(--space-6)"></span><b>--space-6</b><code data-token="--space-6"></code></li>
     </ul>
   </section>
-  <section>
-    <h2>التدوير والظلال</h2>
-    <ul class="boxes">
-      <li class="box" style="--r: var(--radius-sm); --s: var(--shadow-1)"><b>--radius-sm</b> و <b>--shadow-1</b></li>
-      <li class="box" style="--r: var(--radius-md); --s: var(--shadow-2)"><b>--radius-md</b> و <b>--shadow-2</b></li>
-      <li class="box" style="--r: var(--radius-lg); --s: var(--shadow-3)"><b>--radius-lg</b> و <b>--shadow-3</b></li>
+
+  <section class="part">
+    <h2>الأركان والظلال</h2>
+    <ul class="tiles">
+      <li class="tile" style="--r: var(--radius-sm); --s: var(--shadow-1)"><b>للخانات</b><code>--radius-sm <span data-token="--radius-sm"></span></code><code>--shadow-1</code></li>
+      <li class="tile" style="--r: var(--radius-md); --s: var(--shadow-2)"><b>للكروت</b><code>--radius-md <span data-token="--radius-md"></span></code><code>--shadow-2</code></li>
+      <li class="tile" style="--r: var(--radius-lg); --s: var(--shadow-3)"><b>للنوافذ</b><code>--radius-lg <span data-token="--radius-lg"></span></code><code>--shadow-3</code></li>
     </ul>
   </section>
-  <section>
+
+  <section class="part fonts">
     <h2>الخطوط</h2>
-    <p class="font-head">العنوان: <code data-token="--font-head"></code></p>
-    <p class="font-body">الكلام: <code data-token="--font-body"></code></p>
-    <p><a class="btn" href="#menu">شوف المنيو</a></p>
+    <div class="font-head"><p class="sample">أول كوباية قبل الشمس</p><code>--font-head: <span data-token="--font-head"></span></code></div>
+    <div class="font-body"><p class="sample">بنحمّص كل يوم الفجر، ونكتب تاريخ التحميص على الكيس بخط الإيد.</p><code>--font-body: <span data-token="--font-body"></span></code></div>
   </section>
 </main>
-<script src="app.js"></script>
+
+<footer class="foot"><p>الدليل ده صفحة شغالة، مش صورة: كل رقم مكتوب هنا مقري من الـ CSS وقت ما الصفحة فتحت.</p></footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-/* every colour, size and shadow lives here. Nothing below :root writes a colour by hand */
+~~~css css/layout.css
+/* جاهز، متلمسهوش: أماكن العناصر ومقاساتها، ورمادي مؤقت.
+   رسمة الكيس بتاخد ألوانها من متغيراتك. طول ما المتغير لسه متكتبش، بتاخد الرمادي اللي بعد الفاصلة. */
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: #f3f3f3; color: #333; font: 17px/1.7 system-ui, sans-serif }
+h1, h2, p, ul { margin: 0; padding: 0 }
+ul { list-style: none }
+h1, h2 { line-height: 1.2 }
+code { font: 15px/1.6 Consolas, ui-monospace, monospace; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere }
+
+.swatches b, .spaces b { direction: ltr; unicode-bidi: isolate; justify-self: start }
+
+.f-brand { fill: var(--brand, #777) }
+.f-soft { fill: var(--brand-soft, #ddd) }
+.f-accent { fill: var(--accent, #bbb) }
+.f-bg { fill: var(--bg, #fff) }
+.f-ink { fill: var(--ink, #444) }
+.s-brand { stroke: var(--brand, #777) }
+.s-accent { stroke: var(--accent, #bbb) }
+.s-bg { stroke: var(--bg, #fff) }
+.s-ink { stroke: var(--ink, #444) }
+
+.top, .hero, .part, .foot { padding-inline: max(20px, (100% - 1120px) / 2) }
+.top { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 10px; background: #e2e2e2 }
+.top-name { font-weight: 700 }
+.brands { display: flex; gap: 8px }
+.brands button { min-width: 76px; padding: 5px 16px; font: inherit; font-weight: 700; cursor: pointer }
+
+.hero { display: grid; grid-template-columns: 1fr 1.25fr; align-items: end; gap: 12px; padding-inline-end: 0; background: #e9e9e9 }
+.hero > div { align-self: center; padding-block: 40px }
+.hero h1 { font-size: clamp(64px, 10vw, 128px); line-height: 1.05 }
+.lead { max-width: 40ch; margin-block: 18px 26px; font-size: 20px }
+.art { display: block; width: 100%; height: auto; fill: none }
+.btn { display: inline-block; font-weight: 700; text-decoration: none }
+
+.part { padding-block: 64px 0 }
+.part h2 { margin-bottom: 24px; font-size: clamp(30px, 4vw, 46px) }
+.swatches { display: grid; grid-template-columns: 2.4fr 1.6fr 1.2fr 1fr 1.4fr }
+.swatches li { display: grid; align-content: start }
+.swatches li > :not(.chip) { padding-inline-end: 10px }
+.swatches small { font-size: 15px; line-height: 1.5 }
+.swatches code { justify-self: start }
+.chip { height: 210px; margin-bottom: 12px; background: #d4d4d4; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1) }
+
+.spaces { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 44px }
+.spaces li { display: grid; justify-items: start }
+.spaces b { margin-top: 10px }
+.bar { display: block; width: 16px; height: 16px; background: #bbb }
+
+.tiles { display: grid; grid-template-columns: 1fr 1.3fr 1.7fr; align-items: end; gap: 40px }
+.tile { display: grid; justify-items: start; padding: 24px; border: 1px solid #ccc }
+.tile:nth-child(2) { padding-block: 40px }
+.tile:nth-child(3) { padding-block: 60px }
+.tile b { font-size: 22px }
+
+.fonts { padding-bottom: 72px }
+.fonts div { padding-block: 14px 18px; border-top: 1px solid }
+.sample { font-size: clamp(24px, 3vw, 34px); line-height: 1.5 }
+.font-head .sample { font-size: clamp(38px, 6.6vw, 84px); line-height: 1.25 }
+.foot { padding-block: 26px; background: #ddd }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 0 }
+  .hero > div { padding-block: 32px 8px; padding-inline-end: 20px }
+  .part { padding-block-start: 48px }
+  .swatches { grid-template-columns: 1fr }
+  .swatches li { grid-template-columns: 120px 1fr; column-gap: 16px; align-content: center }
+  .chip { grid-row: 1 / span 3; height: 100%; min-height: 96px; margin: 0 }
+  .spaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px }
+  .tiles { grid-template-columns: 1fr; gap: 28px }
+  .tile:nth-child(n) { padding-block: 24px }
+}
+~~~
+
+ودول قيم التلات خطوط، عشان متضيّعش وقتك في اختيار ألوان:
+
+~~~text الخمس ألوان
+           --brand   --brand-soft   --accent   --bg      --ink
+قهوة       #7a2f5f   #ffdcb8        #e4572e    #fff6ec   #3c1f33
+نعناع      #0b6655   #c9ecd9        #e08a1e    #f6fbf4   #12322c
+توت        #a8144a   #ffd3dd        #3f8f5b    #fff7f7   #3f0c22
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[style-guide.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[style-guide]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd style-guide
+ni css/style.css, js/brands.js
+code .
+~~~
+
+~~~bash
+cd style-guide
+touch css/style.css js/brands.js
+code .
+~~~
+
+**٣. افتح [[index.html]] وهي رمادي.** كل حاجة في مكانها، ومربعات الألوان كلها زي بعض.
+
+**٤. اكتب الخمس ألوان على [[:root]] واحفظ.** قبل ما تكتب أي قاعدة تانية، الكيس والشمس هيتلوّنوا: الرسمة كانت مستنية المتغيرات. بعدها باقي الـ [[:root]]، وبعده القواعد.
+
+**٥. آخر حاجة [[js/brands.js]].** ابدأ بكتابة القيم جنب كل مربع، وبعدها زراير التبديل.`,
+          done: R`الضغط على براند بيغيّر الصفحة كلها من غير ما ولا قاعدة غير [[:root]] تتلمس، والأرقام المكتوبة جنب كل token بتتحدّث لوحدها، ومفيش ولا لون مكتوب بإيده برّه [[:root]] (اعمل بحث على [[#]] و [[rgb(]] و [[oklch(]] في باقي الملف).`,
+          sol: R`~~~css css/style.css
+/* كل لون ومسافة وضل مكتوب هنا مرة واحدة. تحت :root مفيش ولا لون مكتوب بالإيد */
 :root {
-  /* the 5 brand variables: the buttons on top change only these */
-  --brand: #6f4e37;
-  --brand-soft: #f3e9e1;
-  --accent: #c2410c;
-  --bg: #fffaf5;
-  --ink: #2b1d14;
+  /* الخمسة دول هم اللي زراير البراند بتغيّرهم */
+  --brand: #7a2f5f;
+  --brand-soft: #ffdcb8;
+  --accent: #e4572e;
+  --bg: #fff6ec;
+  --ink: #3c1f33;
+
+  /* الباقي ثابت في التلات خطوط */
+  --on-brand: white;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -616,164 +1264,119 @@ axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: 8 err
 
   --radius-sm: 4px;
   --radius-md: 12px;
-  --radius-lg: 24px;
+  --radius-lg: 28px;
 
-  /* each shadow: a small sharp one and a big soft one on top of each other */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
-  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.1), 0 8px 16px rgb(0 0 0 / 0.08);
-  --shadow-3: 0 4px 8px rgb(0 0 0 / 0.08), 0 20px 40px rgb(0 0 0 / 0.14);
+  /* كل ضل اتنين فوق بعض: صغير حاد، وكبير ناعم */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.12), 0 10px 20px rgb(0 0 0 / 0.12);
+  --shadow-3: 0 4px 8px rgb(0 0 0 / 0.1), 0 24px 48px rgb(0 0 0 / 0.2);
 
-  --font-head: Georgia, "Times New Roman", serif;
-  --font-body: system-ui, "Segoe UI", Tahoma, sans-serif;
-  --on-brand: white;
+  --font-head: "Times New Roman", "Noto Naskh Arabic", serif;
+  --font-body: "Segoe UI", system-ui, Tahoma, sans-serif;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.6; }
-h1, h2 { font-family: var(--font-head); }
-h2 { margin-block: var(--space-5) var(--space-3); color: var(--brand); }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+h1, h2 { font-family: var(--font-head); color: var(--brand); }
 
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--brand-soft); }
-.top h1 { margin: 0; font-size: 1.4rem; }
-.brands { display: flex; gap: var(--space-2); }
-.brands button { padding: var(--space-2) var(--space-3); border: 2px solid var(--brand); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
-.brands button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
-.brands button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.top { background: var(--brand); color: var(--on-brand); }
+.brands button { border: 2px solid var(--on-brand); border-radius: var(--radius-sm); background: transparent; color: inherit; }
+.brands button[aria-pressed="true"] { background: var(--on-brand); color: var(--brand); }
+.brands button:focus-visible { outline: 3px solid var(--on-brand); outline-offset: 3px; }
 
-main { max-width: 56rem; margin-inline: auto; padding: 0 var(--space-4) var(--space-6); }
-ul { margin: 0; padding: 0; list-style: none; }
-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; direction: ltr; unicode-bidi: isolate; }
+.hero { background: var(--brand-soft); }
+.btn { padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-3); }
-.swatches li { display: grid; gap: var(--space-1); }
-.chip { height: 4rem; border-radius: var(--radius-md); background: var(--c); box-shadow: var(--shadow-1); }
+/* كل مربع بيقول هو أنهي متغير، والقاعدة واحدة للكل */
+.chip { background: var(--c); }
+.bar { width: var(--w); height: var(--w); background: var(--accent); }
+.tile { border: 0; border-radius: var(--r); background: var(--bg); box-shadow: var(--s); }
 
-.spaces li { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-2); }
-.bar { flex: none; width: var(--w); height: 1rem; background: var(--accent); }
-
-.boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--space-4); }
-.box { padding: var(--space-4); border-radius: var(--r); background: var(--bg); box-shadow: var(--s); }
-
-.font-head { font-family: var(--font-head); font-size: 1.5rem; }
-.btn { display: inline-block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); font-weight: 700; text-decoration: none; }
+.font-head { font-family: var(--font-head); }
+.font-body { font-family: var(--font-body); }
+.foot { background: var(--ink); color: var(--bg); }
 ~~~
 
-~~~js app.js
-// the three brands: the same 5 variables, other values
+~~~js js/brands.js
+// تلات خطوط إنتاج: نفس الخمس متغيرات بقيم تانية
 const BRANDS = {
-  coffee: { '--brand': '#6f4e37', '--brand-soft': '#f3e9e1', '--accent': '#c2410c', '--bg': '#fffaf5', '--ink': '#2b1d14' },
-  mint:   { '--brand': '#0f766e', '--brand-soft': '#dcf5ef', '--accent': '#0369a1', '--bg': '#f7fdfb', '--ink': '#10302b' },
-  berry:  { '--brand': '#9d174d', '--brand-soft': '#fbe4ee', '--accent': '#6d28d9', '--bg': '#fffafc', '--ink': '#3b0a22' },
+  coffee: { '--brand': '#7a2f5f', '--brand-soft': '#ffdcb8', '--accent': '#e4572e', '--bg': '#fff6ec', '--ink': '#3c1f33' },
+  mint:   { '--brand': '#0b6655', '--brand-soft': '#c9ecd9', '--accent': '#e08a1e', '--bg': '#f6fbf4', '--ink': '#12322c' },
+  berry:  { '--brand': '#a8144a', '--brand-soft': '#ffd3dd', '--accent': '#3f8f5b', '--bg': '#fff7f7', '--ink': '#3f0c22' },
 };
 const root = document.documentElement;
 
-// the text next to every token is read from the page, so it is always the value in use
+// الرقم اللي جنب كل متغير مقري من الصفحة، فهو دايمًا القيمة اللي شغالة دلوقتي
 function showValues() {
   for (const el of document.querySelectorAll('[data-token]')) {
     el.textContent = getComputedStyle(root).getPropertyValue(el.dataset.token).trim();
   }
 }
 
-for (const btn of document.querySelectorAll('[data-brand]')) {
+const buttons = document.querySelectorAll('[data-brand]');
+for (const btn of buttons) {
   btn.addEventListener('click', () => {
-    // setProperty on <html> = on :root: no other rule is touched
+    // setProperty على <html> يعني على :root. مفيش قاعدة تانية بتتلمس
     for (const [name, value] of Object.entries(BRANDS[btn.dataset.brand])) root.style.setProperty(name, value);
-    for (const b of document.querySelectorAll('[data-brand]')) b.setAttribute('aria-pressed', String(b === btn));
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
     showValues();
   });
 }
 showValues();
 ~~~
 
-~~~view 640 1500 الشكل النهائي
+~~~view 760 1100 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>style guide: بُن الصباح</title>
-<style>
-/* every colour, size and shadow lives here. Nothing below :root writes a colour by hand */
-:root {
-  /* the 5 brand variables: the buttons on top change only these */
-  --brand: #6f4e37;
-  --brand-soft: #f3e9e1;
-  --accent: #c2410c;
-  --bg: #fffaf5;
-  --ink: #2b1d14;
-
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
-
-  --radius-sm: 4px;
-  --radius-md: 12px;
-  --radius-lg: 24px;
-
-  /* each shadow: a small sharp one and a big soft one on top of each other */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
-  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.1), 0 8px 16px rgb(0 0 0 / 0.08);
-  --shadow-3: 0 4px 8px rgb(0 0 0 / 0.08), 0 20px 40px rgb(0 0 0 / 0.14);
-
-  --font-head: Georgia, "Times New Roman", serif;
-  --font-body: system-ui, "Segoe UI", Tahoma, sans-serif;
-  --on-brand: white;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.6; }
-h1, h2 { font-family: var(--font-head); }
-h2 { margin-block: var(--space-5) var(--space-3); color: var(--brand); }
-
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--brand-soft); }
-.top h1 { margin: 0; font-size: 1.4rem; }
-.brands { display: flex; gap: var(--space-2); }
-.brands button { padding: var(--space-2) var(--space-3); border: 2px solid var(--brand); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
-.brands button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
-.brands button:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-main { max-width: 56rem; margin-inline: auto; padding: 0 var(--space-4) var(--space-6); }
-ul { margin: 0; padding: 0; list-style: none; }
-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; direction: ltr; unicode-bidi: isolate; }
-
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-3); }
-.swatches li { display: grid; gap: var(--space-1); }
-.chip { height: 4rem; border-radius: var(--radius-md); background: var(--c); box-shadow: var(--shadow-1); }
-
-.spaces li { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-2); }
-.bar { flex: none; width: var(--w); height: 1rem; background: var(--accent); }
-
-.boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--space-4); }
-.box { padding: var(--space-4); border-radius: var(--r); background: var(--bg); box-shadow: var(--s); }
-
-.font-head { font-family: var(--font-head); font-size: 1.5rem; }
-.btn { display: inline-block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); font-weight: 700; text-decoration: none; }
-</style>
+<title>بُن الصباح: دليل الهوية</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/brands.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <h1>«بُن الصباح»: الـ style guide</h1>
-  <div class="brands" role="group" aria-label="البراند">
+  <p class="top-name">دليل الهوية، نسخة ٣</p>
+  <div class="brands" role="group" aria-label="خط الإنتاج">
     <button type="button" data-brand="coffee" aria-pressed="true">قهوة</button>
     <button type="button" data-brand="mint" aria-pressed="false">نعناع</button>
     <button type="button" data-brand="berry" aria-pressed="false">توت</button>
   </div>
 </header>
+
 <main>
-  <section>
+  <section class="hero">
+    <div>
+      <h1>بُن الصباح</h1>
+      <p class="lead">تلات خطوط إنتاج، وكيس واحد. اللي بيتغيّر بينهم خمس ألوان بس، والباقي ثابت: المسافات، والأركان، والظلال، والخطين.</p>
+      <p><a class="btn" href="#colors">ابدأ بالألوان</a></p>
+    </div>
+    <svg class="art" viewBox="0 0 620 460" role="img" aria-label="كيس بن بألوان خط الإنتاج، والشمس طالعة وراه">
+      <circle class="f-accent" cx="310" cy="300" r="230"/>
+      <path class="f-bg" opacity=".35" d="M310 300L70 60l70-50zM310 300L190 0h84zM310 300L430 0h-84zM310 300L550 60l-70-50zM310 300L0 250v-80z"/>
+      <path class="f-brand" d="M0 380q160-70 330-16t290 96H0z"/>
+      <path class="f-bg" d="M206 128h208l20 316q-124 22-248 0z"/><path class="f-soft" d="M386 128h28l20 316-34 5z"/><path class="f-ink" d="M206 62h208v72H206z"/><path class="s-accent" d="M206 84h208" stroke-width="7"/>
+      <path class="s-ink" d="M236 172h124M258 196h80" stroke-width="10" stroke-linecap="round"/>
+      <circle class="f-accent" cx="298" cy="284" r="62"/><path class="f-brand" d="M236 290h124a62 62 0 0 1-124 0z"/><path class="s-bg" d="M242 308h112M254 326h88" stroke-width="6"/>
+      <path class="s-brand" d="M228 382h140M250 406h96" stroke-width="8" stroke-linecap="round"/>
+      <path class="f-ink" d="M0 430q180-34 620 30H0z"/>
+    </svg>
+  </section>
+
+  <section id="colors" class="part">
     <h2>الألوان</h2>
     <ul class="swatches">
-      <li><span class="chip" style="--c: var(--brand)"></span><b>--brand</b><code data-token="--brand"></code></li>
-      <li><span class="chip" style="--c: var(--brand-soft)"></span><b>--brand-soft</b><code data-token="--brand-soft"></code></li>
-      <li><span class="chip" style="--c: var(--accent)"></span><b>--accent</b><code data-token="--accent"></code></li>
-      <li><span class="chip" style="--c: var(--bg)"></span><b>--bg</b><code data-token="--bg"></code></li>
-      <li><span class="chip" style="--c: var(--ink)"></span><b>--ink</b><code data-token="--ink"></code></li>
+      <li><span class="chip" style="--c: var(--brand)"></span><b>--brand</b><code data-token="--brand"></code><small>الهيدر والزراير والعناوين</small></li>
+      <li><span class="chip" style="--c: var(--brand-soft)"></span><b>--brand-soft</b><code data-token="--brand-soft"></code><small>خلفية الأقسام المهمة</small></li>
+      <li><span class="chip" style="--c: var(--accent)"></span><b>--accent</b><code data-token="--accent"></code><small>الشمس، وحلقة الكيبورد</small></li>
+      <li><span class="chip" style="--c: var(--bg)"></span><b>--bg</b><code data-token="--bg"></code><small>ورق الصفحة</small></li>
+      <li><span class="chip" style="--c: var(--ink)"></span><b>--ink</b><code data-token="--ink"></code><small>الكلام، وقفلة الكيس</small></li>
     </ul>
   </section>
-  <section>
+
+  <section class="part">
     <h2>المسافات</h2>
     <ul class="spaces">
       <li><span class="bar" style="--w: var(--space-1)"></span><b>--space-1</b><code data-token="--space-1"></code></li>
@@ -784,382 +1387,891 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; direct
       <li><span class="bar" style="--w: var(--space-6)"></span><b>--space-6</b><code data-token="--space-6"></code></li>
     </ul>
   </section>
-  <section>
-    <h2>التدوير والظلال</h2>
-    <ul class="boxes">
-      <li class="box" style="--r: var(--radius-sm); --s: var(--shadow-1)"><b>--radius-sm</b> و <b>--shadow-1</b></li>
-      <li class="box" style="--r: var(--radius-md); --s: var(--shadow-2)"><b>--radius-md</b> و <b>--shadow-2</b></li>
-      <li class="box" style="--r: var(--radius-lg); --s: var(--shadow-3)"><b>--radius-lg</b> و <b>--shadow-3</b></li>
+
+  <section class="part">
+    <h2>الأركان والظلال</h2>
+    <ul class="tiles">
+      <li class="tile" style="--r: var(--radius-sm); --s: var(--shadow-1)"><b>للخانات</b><code>--radius-sm <span data-token="--radius-sm"></span></code><code>--shadow-1</code></li>
+      <li class="tile" style="--r: var(--radius-md); --s: var(--shadow-2)"><b>للكروت</b><code>--radius-md <span data-token="--radius-md"></span></code><code>--shadow-2</code></li>
+      <li class="tile" style="--r: var(--radius-lg); --s: var(--shadow-3)"><b>للنوافذ</b><code>--radius-lg <span data-token="--radius-lg"></span></code><code>--shadow-3</code></li>
     </ul>
   </section>
-  <section>
+
+  <section class="part fonts">
     <h2>الخطوط</h2>
-    <p class="font-head">العنوان: <code data-token="--font-head"></code></p>
-    <p class="font-body">الكلام: <code data-token="--font-body"></code></p>
-    <p><a class="btn" href="#menu">شوف المنيو</a></p>
+    <div class="font-head"><p class="sample">أول كوباية قبل الشمس</p><code>--font-head: <span data-token="--font-head"></span></code></div>
+    <div class="font-body"><p class="sample">بنحمّص كل يوم الفجر، ونكتب تاريخ التحميص على الكيس بخط الإيد.</p><code>--font-body: <span data-token="--font-body"></span></code></div>
   </section>
 </main>
-<script>
-// the three brands: the same 5 variables, other values
-const BRANDS = {
-  coffee: { '--brand': '#6f4e37', '--brand-soft': '#f3e9e1', '--accent': '#c2410c', '--bg': '#fffaf5', '--ink': '#2b1d14' },
-  mint:   { '--brand': '#0f766e', '--brand-soft': '#dcf5ef', '--accent': '#0369a1', '--bg': '#f7fdfb', '--ink': '#10302b' },
-  berry:  { '--brand': '#9d174d', '--brand-soft': '#fbe4ee', '--accent': '#6d28d9', '--bg': '#fffafc', '--ink': '#3b0a22' },
-};
-const root = document.documentElement;
 
-// the text next to every token is read from the page, so it is always the value in use
-function showValues() {
-  for (const el of document.querySelectorAll('[data-token]')) {
-    el.textContent = getComputedStyle(root).getPropertyValue(el.dataset.token).trim();
-  }
-}
-
-for (const btn of document.querySelectorAll('[data-brand]')) {
-  btn.addEventListener('click', () => {
-    // setProperty on <html> = on :root: no other rule is touched
-    for (const [name, value] of Object.entries(BRANDS[btn.dataset.brand])) root.style.setProperty(name, value);
-    for (const b of document.querySelectorAll('[data-brand]')) b.setAttribute('aria-pressed', String(b === btn));
-    showValues();
-  });
-}
-showValues();
-</script>
+<footer class="foot"><p>الدليل ده صفحة شغالة، مش صورة: كل رقم مكتوب هنا مقري من الـ CSS وقت ما الصفحة فتحت.</p></footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** فوق اسم المتجر و ٣ أزرار (قهوة، ونعناع، وتوت). تحت: ٥ مربعات ألوان وتحت كل واحد اسمه وقيمته، و ٦ شرايط مسافات بتطول، و ٣ كروت بتدوير وظل بيكبروا، وسطرين بالخطين، وزرار. دوس «توت»: الصفحة كلها تبقى بمبي وبنفسجي، والقيم المكتوبة تحت المربعات تتغيّر لوحدها.
+**هتشوف إيه:**
 
-**ليه الصفحة كلها بتتغيّر:** كل قاعدة تحت [[:root]] بتقرا متغيّر ([[var(--brand)]] وأخواتها). والزرار بيعمل [[root.style.setProperty('--brand', ...)]] على [[<html>]]، وده هو [[:root]]. القيمة الجديدة بتتورث لكل عنصر في الصفحة، فمحتاجين نغيّر ٥ قيم بس.
+- هيدر بلون البراند وفيه التلات زراير، و «قهوة» هو المليان.
+- كيس بن كبير والشمس وراه، وتحته الخمس ألوان شريط واحد من الحافة للحافة، وتحت كل لون اسمه وقيمته وبيتستخدم فين.
+- ست مربعات بيكبروا للمسافات، وتلات كروت كل واحد أركانه وضله أكبر، وسطرين بالخطين.
+- دوس «نعناع»: الصفحة كلها تخضر، والكيس والشمس معاها، والقيم اللي تحت الألوان تتغيّر.
 
-**[[style="--c: var(--brand)"]] في الـ HTML:** المربعات كلها نفس الـ class ([[.chip]] بيقرا [[--c]]). كل مربع بيقول لونه هو مين **باسم المتغيّر**، مش بقيمة. فلما البراند يتغيّر، المربعات بتتغيّر.
+**ليه الصفحة كلها بتتغيّر:** كل قاعدة تحت [[:root]] بتقرا متغير. والزرار بيعمل [[root.style.setProperty('--brand', ...)]] على [[<html>]]، وده هو [[:root]]. القيمة الجديدة بتتورث لكل عنصر، فخمس قيم كفاية. ورسمة الكيس كمان: مكتوبة جوه الـ HTML وألوانها [[var()]]. لو كانت ملف [[<img>]] مكانتش هتشوف متغيرات الصفحة.
 
-**القيم المكتوبة:** [[getComputedStyle(root).getPropertyValue('--brand')]] بيرجّع قيمة المتغيّر زي ما هي مكتوبة ([[#6f4e37]])، مش متحولة لـ [[rgb]] زي الخصايص العادية. ولازم [[.trim()]] لأن القيمة ممكن تيجي بمسافة في أولها.
+**[[style="--c: var(--brand)"]] في الـ HTML:** كل المربعات نفس الـ class. كل واحد بيقول هو أنهي متغير **بالاسم**، والقاعدة [[.chip { background: var(--c) }]] مكتوبة مرة واحدة.
 
-**الظلال:** كل ظل اتنين فوق بعض بفاصلة: واحد صغير وحاد قريب من الكارت، وواحد كبير وناعم بعيد. الصغير بيدّي إحساس إن الكارت لازق في حاجة، والكبير بيدّي إحساس إنه مرفوع.
+**القيم المكتوبة:** ‏[[getPropertyValue('--brand')]] بيرجّع المتغير زي ما هو مكتوب ([[#7a2f5f]])، مش متحوّل لـ [[rgb]] زي الخصايص العادية. و [[.trim()]] بتشيل أي مسافة في أوله.
 
-**[[aria-pressed]]:** الأزرار التلاتة بتقول لقارئ الشاشة مين المختار. والـ CSS بيلوّن المختار من نفس الـ attribute ([[button[aria-pressed="true"]]])، فالشكل والمعنى مش ممكن يختلفوا.
+**الظلال:** الصغير الحاد بيقول إن الكارت لازق في حاجة، والكبير الناعم بيقول إنه مرفوع. واحد لوحده شكله ناقص.
 
-~~~text الناتج (Chrome)
-أول فتحة (قهوة)   #6f4e37 #f3e9e1 #c2410c #fffaf5 #2b1d14   لون h2: rgb(111, 78, 55)
-بعد «توت»          #9d174d #fbe4ee #6d28d9 #fffafc #3b0a22   لون h2: rgb(157, 23, 77)
+**[[aria-pressed]]:** بيقول لقارئ الشاشة مين المختار. والـ CSS بيلوّن المختار من نفس الـ attribute، فالشكل والمعنى مينفعش يختلفوا.
+
+**[[--on-brand]] مش من الخمسة:** الأبيض مقروء على التلات ألوان الغامقة. لو زوّدت خط لون برانده فاتح (أصفر مثلًا)، ضيفه للخمسة وخلّيه غامق في الخط ده.
+
+~~~text القياس من Chrome
+أول فتحة (قهوة)   #7a2f5f #ffdcb8 #e4572e #fff6ec #3c1f33    لون h2: rgb(122, 47, 95)
+بعد «نعناع»        #0b6655 #c9ecd9 #e08a1e #f6fbf4 #12322c    لون h2: rgb(11, 102, 85)
+بعد «توت»          #a8144a #ffd3dd #3f8f5b #fff7f7 #3f0c22    لون h2: rgb(168, 20, 74)
                    aria-pressed: false,false,true
-                   style على <html>: --brand: #9d174d; --brand-soft: #fbe4ee; --accent: #6d28d9; --bg: #fffafc; --ink: #3b0a22;
-بعد «نعناع»        #0f766e #dcf5ef #0369a1 #f7fdfb #10302b
+                   style على <html>: --brand: #a8144a; --brand-soft: #ffd3dd; --accent: #3f8f5b; --bg: #fff7f7; --ink: #3f0c22;
 المسافات           0.25rem 0.5rem 1rem 1.5rem 2.5rem 4rem
 بحث على # و rgb( و oklch( في style.css بعد :root: ولا واحد
-axe في التلات براندات: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
+axe في التلات خطوط: 0 violations
 ~~~` },
-        { lvl: 'متوسط', dir: "club-hero", t: R`هيرو بيملا الشاشة صح على الموبايل`, what: R`هيرو لنادي كتاب متخيل: [[min-height: 100svh]] (و [[100vh]] قبلها احتياطي)، وعنوان [[clamp()]] كبير، ومسافات [[padding-block]] بـ clamp، وزرار «انضم» لازم يبان من غير scroll، وخلفية هالة بـ radial-gradients ألوانها من متغيرات. وتحته [[.app-shell]] صغير بـ [[100dvh]] (هيدر وفوتر ثابتين). من دروس «dvh» و «clamp()» و «CSS variables».`, done: R`على موبايل حقيقي (أو DevTools بأبعاد 375×667 و 360×640) الزرار ظاهر من غير scroll، ومفيش [[100vw]] في الملف ولا scroll أفقي، وعنوان الهيرو مبيعدّيش سطرين على 320px.`, sol: R`~~~html index.html
+        { lvl: "متوسط",
+          dir: "club-hero",
+          t: R`هيرو بيملا الشاشة صح على الموبايل`,
+          site: 1,
+          pic: "club-hero",
+          what: R`نادي كتاب متخيل اسمه «صفحة»: بيتقابلوا كل خميس على كليم، وفي النص ترابيزة وشاي. أول شاشة لازم تملا الموبايل بالظبط، والزرار باين فيها **من غير سكرول**. الـ HTML والكليم وأماكن العناصر جاهزين، ومقاساتها شغلك في [[css/style.css]]:
+• [[.hero]]: ‏[[min-height: 100svh]]، وقبلها [[100vh]] احتياطي. والمسافات اللي فوق وتحت بـ [[clamp()]] في متغير.
+• الهالة: تلات [[radial-gradient]] ألوانهم متغيرات، كأن في نور على الكليم. وشريط النقشة اللي تحت ([[images/border.svg]]) أول طبقة في نفس الـ [[background]].
+• [[.hero__title]]: ‏[[clamp()]] كبير، وعرضه بالكتير [[14ch]]. و [[.hero__cta]]: زرار غامق، والـ padding بتاعه بالـ [[em]].
+• [[.app-shell]] (شاشة التطبيق تحت): طولها [[100dvh]] وقبلها [[100vh]]. الشريطين ثابتين، والليستة بس هي اللي بتتحرك.
+• ومن غير ولا [[100vw]] في الملف.
+من دروس «dvh» و «clamp()» و «CSS variables».`,
+          tree: R`club-hero/ | فولدر الموقع
+  index.html | الهيرو، وشاشة التطبيق، وحجز القعدة الجاية. جاهزة
+  css/ | ملفات الشكل، وهنا ملفين
+    layout.css | أماكن العناصر، وألوان الأقسام اللي تحت. جاهز ومتلمسهوش | على الموبايل الكليم بياخد «المكان اللي فاضل» تحت الزرار. عشان كده طول الهيرو اللي انت هتكتبه هو اللي هيحدد حجمه
+    style.css | مقاسات الهيرو والهالة وشاشة التطبيق. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    rug.svg | الكليم والترابيزة من فوق
+    border.svg | معيّن واحد من النقشة | صورة صغيرة بتتكرر بالعرض، فالشريط بيمشي على أي عرض شاشة`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نادي «صفحة» للقراءة</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
 <section class="hero">
-  <p class="hero__tag">نادي «صفحة» للقراءة</p>
-  <h1 class="hero__title">كتاب كل شهر، وقعدة كل خميس</h1>
-  <p class="hero__text">بنقرا نفس الكتاب ونتقابل نتكلم عنه. مفيش امتحانات ولا واجب.</p>
-  <a class="hero__cta" href="#join">انضم</a>
+  <div class="hero__text">
+    <p class="hero__tag">نادي «صفحة» للقراءة</p>
+    <h1 class="hero__title">كتاب كل شهر، وقعدة كل خميس</h1>
+    <p>بنقرا نفس الكتاب ونتقابل نتكلم عنه. مفيش امتحانات ولا واجب.</p>
+    <a class="hero__cta" href="#join">انضم</a>
+  </div>
+  <img class="hero__art" src="images/rug.svg" alt="ترابيزة مدورة على كليم، عليها أربع كتب مفتوحة وأربع كوبايات شاي، وقطة نايمة على الطرف" width="640" height="600">
 </section>
 
-<section class="demo">
-  <h2>نفس الفكرة لشاشة تطبيق: <code>100dvh</code></h2>
-  <div class="app-shell">
-    <header class="app-shell__bar">الكتب</header>
-    <ul class="app-shell__list">
-      <li>رواية «الطريق للبحر»</li>
-      <li>«حكايات الحارة»</li>
-      <li>«دفتر السفر»</li>
-      <li>«شاي بالنعناع»</li>
-      <li>«مدينة من ورق»</li>
-      <li>«آخر قطر»</li>
-      <li>«الشباك اللي فوق»</li>
-      <li>«صندوق الجوابات»</li>
-    </ul>
-    <footer class="app-shell__bar">٨ كتب السنة دي</footer>
+<section class="app">
+  <div class="app__text">
+    <h2>كتب السنة في جيبك</h2>
+    <p>التطبيق بيفتح على ليستة الكتب على طول. الشريطين اللي فوق وتحت ثابتين، والكتب بس هي اللي بتتحرك.</p>
+    <p>علّم على الكتاب لما تخلصه، وهتلاقي ميعاد القعدة اللي بعده جاهز تحت.</p>
   </div>
+  <div class="app-shell">
+    <header class="app-shell__bar"><b>كتب السنة</b> <span>خلصت ٤ من ٨</span></header>
+    <ul class="app-shell__list" tabindex="0" aria-label="كتب السنة، بتتحرك بالأسهم">
+      <li><span class="cover cover--a"></span><p><b>الطريق للبحر</b><br>رواية، يناير</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--b"></span><p><b>حكايات الحارة</b><br>قصص قصيرة، فبراير</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--c"></span><p><b>دفتر السفر</b><br>رحلات، مارس</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--d"></span><p><b>شاي بالنعناع</b><br>رواية، أبريل</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--e"></span><p><b>مدينة من ورق</b><br>رواية، مايو</p></li>
+      <li><span class="cover cover--b"></span><p><b>آخر قطر</b><br>رواية بوليسية، يونيو</p></li>
+      <li><span class="cover cover--a"></span><p><b>الشباك اللي فوق</b><br>رواية، يوليو</p></li>
+      <li><span class="cover cover--c"></span><p><b>صندوق الجوابات</b><br>رسايل، أغسطس</p></li>
+    </ul>
+    <footer class="app-shell__bar"><span>القعدة الجاية</span> <b>الخميس ٧ مساءً</b></footer>
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div>
+    <h2>القعدة الجاية</h2>
+    <p>الخميس الساعة ٧، على سطح العمارة. الكتاب: «مدينة من ورق». هات كوبايتك، والشاي علينا.</p>
+  </div>
+  <form action="#join">
+    <label for="name">اسمك</label>
+    <input id="name" name="name" autocomplete="name" required>
+    <button class="hero__cta">احجزلي مكان</button>
+  </form>
 </section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-:root {
-  --ink: #1e1b4b;
-  --paper: #fdfcff;
-  --glow-1: rgb(129 140 248 / 0.45);
-  --glow-2: rgb(244 114 182 / 0.35);
-  --glow-3: rgb(250 204 21 / 0.3);
-  --cta: #4338ca;
-  --space-hero: clamp(1.5rem, 1rem + 4vw, 5rem);
-}
+~~~css css/layout.css
+/* جاهز، متلمسهوش: أماكن العناصر، وألوان الأقسام اللي تحت.
+   مقاسات الهيرو والهالة وشاشة التطبيق مش هنا: دول شغلك في css/style.css. */
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: #fbeed7; color: #2a0f1e; font: 18px/1.7 "Segoe UI", system-ui, Tahoma, sans-serif }
+h1, h2, p, ul { margin: 0; padding: 0 }
+h1, h2 { line-height: 1.15; font-weight: 900 }
+img { display: block; max-width: 100%; height: auto }
+ul { list-style: none }
 
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+/* الكلام على ناحية والكليم على الناحية التانية. وعلى الموبايل الكليم بياخد المكان اللي فاضل تحت الزرار */
+.hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: #ddd url("../images/border.svg") center bottom / 64px repeat-x }
+.hero__text { display: grid; justify-items: start; gap: 18px; max-width: 580px; margin-inline-start: auto; padding-bottom: 32px }
+.hero__tag { font-weight: 700 }
+.hero__art { width: min(100%, 78vh); max-height: 100%; margin: auto; padding-bottom: 32px }
+.hero__cta { display: inline-block; border: 0; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer }
+
+.app { display: grid; grid-template-columns: 1fr minmax(0, 430px); align-items: center; gap: 48px; max-width: 1120px; margin: auto; padding: 72px 20px }
+.app__text { display: grid; gap: 16px; max-width: 26em }
+.app h2, .join h2 { font-size: clamp(30px, 4.4vw, 52px) }
+.app-shell { background: #fff }
+.app-shell__bar { display: flex; justify-content: space-between; padding: 14px 20px; background: #23315c; color: #fff }
+.app-shell__list li { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #ecdcc2 }
+.app-shell__list p { flex: 1; line-height: 1.5 }
+.app-shell__list:focus-visible { outline: 4px solid #f4b23c; outline-offset: -4px }
+.cover { width: 48px; height: 68px; background: linear-gradient(#fbeed7, #fbeed7) center 14px / 26px 5px no-repeat, linear-gradient(to left, #0004 6px, #0000 6px), var(--c) }
+.cover--a { --c: #2f7f79 } .cover--b { --c: #a62639 } .cover--c { --c: #b86a10 } .cover--d { --c: #4c6b2f } .cover--e { --c: #23315c }
+.read { padding: 0 12px; border: 2px solid #2f7f79; color: #1f625d; font-size: 15px; font-weight: 700 }
+
+.join { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 64px; padding: 56px max(20px, (100% - 1080px) / 2) 104px; background: #23315c url("../images/border.svg") center bottom / 64px repeat-x; color: #fbeed7 }
+.join form { display: grid; gap: 8px; align-content: start; justify-items: start }
+.join .hero__cta { background: #f4b23c; color: #2a0f1e }
+.join label { font-weight: 700 }
+.join input { width: 100%; padding: 10px 14px; border: 0; background: #fff; color: #2a0f1e; font: inherit }
+.join input:focus-visible { outline: 4px solid #f4b23c }
+
+@media (max-width: 760px) {
+  body { font-size: 17px }
+  .hero { display: flex; flex-direction: column; align-items: stretch }
+  .hero__text { gap: 12px; margin: 0; padding: 0 }
+  .hero__art { flex: 1 1 0px; width: 100%; min-height: 0; object-fit: contain; padding: 14px 0 32px }
+  .app, .join { grid-template-columns: minmax(0, 1fr); gap: 28px }
+  .app { padding-block: 48px }
+}
+~~~
+
+~~~svg images/rug.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" width="640" height="600">
+  <defs>
+    <pattern id="k" width="80" height="60" patternUnits="userSpaceOnUse"><path d="M0 0h80v60H0z" fill="#a62639"/><path d="M40 4l32 26-32 26L8 30z" fill="#f4b23c"/><path d="M40 14l20 16-20 16-20-16z" fill="#23315c"/><path d="M40 23l9 7-9 7-9-7z" fill="#fbeed7"/><path d="M0 22l8 8-8 8zM80 22l-8 8 8 8z" fill="#2f7f79"/></pattern>
+    <pattern id="z" width="32" height="28" patternUnits="userSpaceOnUse"><path d="M0 0h32v28H0z" fill="#23315c"/><path d="M0 28L16 4l16 24z" fill="#fbeed7"/></pattern>
+  </defs>
+  <g transform="rotate(-7 320 300)">
+    <path d="M52 60v480M588 60v480" stroke="#fbeed7" stroke-width="34" stroke-dasharray="5 7"/>
+    <rect x="64" y="56" width="512" height="488" fill="#23315c"/><rect x="64" y="64" width="512" height="28" fill="url(#z)"/><rect x="64" y="508" width="512" height="28" fill="url(#z)"/>
+    <rect x="80" y="100" width="480" height="400" fill="url(#k)"/>
+  </g>
+  <g transform="translate(320 64) rotate(-3)"><rect x="-62" y="-44" width="124" height="88" rx="20" fill="#2f7f79"/><path d="M-62 0L0-44 62 0 0 44z" fill="#fbeed7"/><path d="M-26 0L0-19 26 0 0 19z" fill="#2f7f79"/></g><g transform="translate(88 300) rotate(84)"><rect x="-62" y="-44" width="124" height="88" rx="20" fill="#f4b23c"/><path d="M-62 0L0-44 62 0 0 44z" fill="#a62639"/><path d="M-26 0L0-19 26 0 0 19z" fill="#f4b23c"/></g><g transform="translate(560 286) rotate(96)"><rect x="-62" y="-44" width="124" height="88" rx="20" fill="#fbeed7"/><path d="M-62 0L0-44 62 0 0 44z" fill="#23315c"/><path d="M-26 0L0-19 26 0 0 19z" fill="#fbeed7"/></g><g transform="translate(336 546) rotate(4)"><rect x="-62" y="-44" width="124" height="88" rx="20" fill="#23315c"/><path d="M-62 0L0-44 62 0 0 44z" fill="#f4b23c"/><path d="M-26 0L0-19 26 0 0 19z" fill="#23315c"/></g>
+  <circle cx="326" cy="310" r="158" fill="#2a0f1e" opacity=".28"/><circle cx="320" cy="300" r="156" fill="#8a4b2a"/><circle cx="320" cy="300" r="140" fill="#a8623a"/><path d="M196 250q124-28 248 0M182 300q138-22 276 0M196 354q124-22 248 0" stroke="#8a4b2a" stroke-width="4" fill="none"/>
+  <g transform="translate(320 212) rotate(3)"><path d="M-50-32h100v66h-100z" fill="#2f7f79"/><path d="M-46-35Q-20-42 0-32q20-10 46-3v62Q20 22 0 31q-20-9-46-4z" fill="#fbeed7"/><path d="M0-32v63" stroke="#d8c3a5" stroke-width="3"/><path d="M-37-20h26M-37-9h26M-37 2h20M12-20h26M12-9h26M12 2h26M12 13h16" stroke="#c4a98a" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(232 308) rotate(82)"><path d="M-50-32h100v66h-100z" fill="#a62639"/><path d="M-46-35Q-20-42 0-32q20-10 46-3v62Q20 22 0 31q-20-9-46-4z" fill="#fbeed7"/><path d="M0-32v63" stroke="#d8c3a5" stroke-width="3"/><path d="M-37-20h26M-37-9h26M-37 2h20M12-20h26M12-9h26M12 2h26M12 13h16" stroke="#c4a98a" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(412 318) rotate(-86)"><path d="M-50-32h100v66h-100z" fill="#23315c"/><path d="M-46-35Q-20-42 0-32q20-10 46-3v62Q20 22 0 31q-20-9-46-4z" fill="#fbeed7"/><path d="M0-32v63" stroke="#d8c3a5" stroke-width="3"/><path d="M-37-20h26M-37-9h26M-37 2h20M12-20h26M12-9h26M12 2h26M12 13h16" stroke="#c4a98a" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(318 398) rotate(184)"><path d="M-50-32h100v66h-100z" fill="#f4b23c"/><path d="M-46-35Q-20-42 0-32q20-10 46-3v62Q20 22 0 31q-20-9-46-4z" fill="#fbeed7"/><path d="M0-32v63" stroke="#d8c3a5" stroke-width="3"/><path d="M-37-20h26M-37-9h26M-37 2h20M12-20h26M12-9h26M12 2h26M12 13h16" stroke="#c4a98a" stroke-width="4" stroke-linecap="round"/></g>
+  <g transform="translate(258 238)"><circle r="24" fill="#fbeed7"/><circle r="24" fill="none" stroke="#a62639" stroke-width="3" stroke-dasharray="6 5"/><circle r="15" fill="#fff"/><circle r="12" fill="#a8431c"/><path d="M-6-4a8 8 0 0 1 9-4" stroke="#f3b98a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(392 242)"><circle r="24" fill="#fbeed7"/><circle r="24" fill="none" stroke="#a62639" stroke-width="3" stroke-dasharray="6 5"/><circle r="15" fill="#fff"/><circle r="12" fill="#a8431c"/><path d="M-6-4a8 8 0 0 1 9-4" stroke="#f3b98a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(396 394)"><circle r="24" fill="#fbeed7"/><circle r="24" fill="none" stroke="#a62639" stroke-width="3" stroke-dasharray="6 5"/><circle r="15" fill="#fff"/><circle r="12" fill="#a8431c"/><path d="M-6-4a8 8 0 0 1 9-4" stroke="#f3b98a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(244 378)"><circle r="24" fill="#fbeed7"/><circle r="24" fill="none" stroke="#a62639" stroke-width="3" stroke-dasharray="6 5"/><circle r="15" fill="#fff"/><circle r="12" fill="#a8431c"/><path d="M-6-4a8 8 0 0 1 9-4" stroke="#f3b98a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <circle cx="320" cy="304" r="38" fill="#f4b23c"/><circle cx="320" cy="304" r="27" fill="#ffe3a3"/><circle cx="320" cy="304" r="12" fill="#fff"/>
+  <g transform="translate(516 470) rotate(-18)"><path d="M-46 6a46 38 0 1 1 92 0 46 34 0 0 1-92 0z" fill="#e98b3a"/><path d="M-30 26q34 20 66-6" stroke="#fbeed7" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="-26" cy="-8" r="21" fill="#e98b3a"/><path d="M-44-18l-2-18 15 9zM-14-26l12-13 3 18z" fill="#e98b3a"/><path d="M-36-6q4 4 8 0M-22-9q4 4 8 0" stroke="#2a0f1e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8-30q6 10 2 18M24-24q6 10 2 18" stroke="#c2651f" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+</svg>
+~~~
+
+~~~svg images/border.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 48" width="96" height="48"><path d="M0 0h96v48H0z" fill="#23315c"/><path d="M48 4l28 20-28 20-28-20z" fill="#f4b23c"/><path d="M48 14l14 10-14 10-14-10z" fill="#a62639"/><path d="M0 4l14 20L0 44zM96 4L82 24l14 20z" fill="#fbeed7"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[club-hero.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[club-hero]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd club-hero
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd club-hero
+touch css/style.css
+code .
+~~~
+
+**٣. افتح [[index.html]] على مقاس موبايل:** ‏[[F12]] وبعدها [[Ctrl+Shift+M]]، واختار 375×667. الهيرو على قد كلامه، والكليم مضغوط في 46px.
+
+**٤. اكتب سطرين الطول بس واحفظ.** الهيرو يملا الشاشة والكليم يظهر في المكان اللي فاضل. بعدها الهالة، والعنوان، والزرار، وآخر حاجة [[.app-shell]].`,
+          done: R`على موبايل حقيقي (أو DevTools بأبعاد 375×667 و 360×640) الزرار ظاهر من غير scroll، ومفيش [[100vw]] في الملف ولا scroll أفقي، وعنوان الهيرو مبيعدّيش سطرين على 320px. وفي شاشة التطبيق: اسحب الكتب، والشريطين يفضلوا مكانهم.`,
+          sol: R`~~~css css/style.css
+:root {
+  --base: #f0785a;
+  --ink: #2a0f1e;
+  --glow-1: rgb(255 219 130 / 0.95);
+  --glow-2: rgb(255 176 150 / 0.8);
+  --glow-3: rgb(232 72 85 / 0.7);
+  --cta: #2a0f1e;
+  --on-cta: #ffe9c4;
+  --space-hero: clamp(1.25rem, 0.75rem + 3vw, 4.5rem);
+}
 
 .hero {
-  /* 100vh first: browsers that don't know svh keep it. svh = the screen with the browser bars SHOWING,
-     the smallest it gets, so the button is visible before any scroll */
+  /* السطر الأول للمتصفح اللي ميعرفش svh. والتاني = الشاشة وأشرطة المتصفح ظاهرة:
+     أصغر حالة ليها، فالزرار باين قبل أي سكرول */
   min-height: 100vh;
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 1rem;
   padding-block: var(--space-hero);
-  padding-inline: clamp(1rem, 5vw, 4rem);
+  padding-inline: clamp(1rem, 4vw, 4rem);
+  color: var(--ink);
   background:
-    radial-gradient(circle at 20% 20%, var(--glow-1), transparent 45%),
-    radial-gradient(circle at 85% 40%, var(--glow-2), transparent 45%),
-    radial-gradient(circle at 40% 95%, var(--glow-3), transparent 50%),
-    var(--paper);
+    url("../images/border.svg") center bottom / 64px repeat-x,
+    radial-gradient(circle at 25% 45%, var(--glow-1), transparent 42%),
+    radial-gradient(circle at 92% 8%, var(--glow-2), transparent 45%),
+    radial-gradient(circle at 60% 110%, var(--glow-3), transparent 50%),
+    var(--base);
 }
-.hero__tag { margin: 0; font-weight: 700; color: var(--cta); }
-.hero__title { margin: 0; max-width: 18ch; font-size: clamp(1.75rem, 1rem + 4vw, 4.5rem); line-height: 1.15; }
-.hero__text { margin: 0; max-width: 40ch; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); }
-.hero__cta { padding: 0.8em 2em; border-radius: 999px; background: var(--cta); color: white; font-weight: 700; text-decoration: none; }
+
+.hero__title { max-width: 14ch; font-size: clamp(1.9rem, 1.1rem + 4vw, 4.75rem); }
+
+.hero__cta {
+  padding: 0.7em 2em;
+  background: var(--cta);
+  color: var(--on-cta);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+}
 .hero__cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.demo { padding: 2rem clamp(1rem, 5vw, 4rem); }
-.demo h2 { font-size: 1.25rem; }
-
-/* a full-screen app layout: dvh follows the bars as they show and hide, so the footer is always at the bottom */
+/* شاشة تطبيق كاملة: dvh بيمشي مع أشرطة المتصفح وهي بتظهر وتختفي، فالشريط اللي تحت دايمًا باين */
 .app-shell {
   height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--ink);
-  border-radius: 1rem;
+  border: 10px solid var(--ink);
+  border-radius: 34px;
   overflow: hidden;
 }
-.app-shell__bar { flex: none; padding: 0.75rem 1rem; background: var(--ink); color: white; font-weight: 700; }
-.app-shell__list { flex: 1; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-.app-shell__list li { padding: 1.25rem 1rem; border-block-end: 1px solid #e0e7ff; }
+.app-shell__bar { flex: none; }
+.app-shell__list { flex: 1; overflow-y: auto; }
 ~~~
 
-~~~view 560 640 الشكل النهائي
+~~~view 700 780 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نادي «صفحة» للقراءة</title>
-<style>
-:root {
-  --ink: #1e1b4b;
-  --paper: #fdfcff;
-  --glow-1: rgb(129 140 248 / 0.45);
-  --glow-2: rgb(244 114 182 / 0.35);
-  --glow-3: rgb(250 204 21 / 0.3);
-  --cta: #4338ca;
-  --space-hero: clamp(1.5rem, 1rem + 4vw, 5rem);
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-
-.hero {
-  /* 100vh first: browsers that don't know svh keep it. svh = the screen with the browser bars SHOWING,
-     the smallest it gets, so the button is visible before any scroll */
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 1rem;
-  padding-block: var(--space-hero);
-  padding-inline: clamp(1rem, 5vw, 4rem);
-  background:
-    radial-gradient(circle at 20% 20%, var(--glow-1), transparent 45%),
-    radial-gradient(circle at 85% 40%, var(--glow-2), transparent 45%),
-    radial-gradient(circle at 40% 95%, var(--glow-3), transparent 50%),
-    var(--paper);
-}
-.hero__tag { margin: 0; font-weight: 700; color: var(--cta); }
-.hero__title { margin: 0; max-width: 18ch; font-size: clamp(1.75rem, 1rem + 4vw, 4.5rem); line-height: 1.15; }
-.hero__text { margin: 0; max-width: 40ch; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); }
-.hero__cta { padding: 0.8em 2em; border-radius: 999px; background: var(--cta); color: white; font-weight: 700; text-decoration: none; }
-.hero__cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-
-.demo { padding: 2rem clamp(1rem, 5vw, 4rem); }
-.demo h2 { font-size: 1.25rem; }
-
-/* a full-screen app layout: dvh follows the bars as they show and hide, so the footer is always at the bottom */
-.app-shell {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  border: 2px solid var(--ink);
-  border-radius: 1rem;
-  overflow: hidden;
-}
-.app-shell__bar { flex: none; padding: 0.75rem 1rem; background: var(--ink); color: white; font-weight: 700; }
-.app-shell__list { flex: 1; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-.app-shell__list li { padding: 1.25rem 1rem; border-block-end: 1px solid #e0e7ff; }
-</style>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
 <section class="hero">
-  <p class="hero__tag">نادي «صفحة» للقراءة</p>
-  <h1 class="hero__title">كتاب كل شهر، وقعدة كل خميس</h1>
-  <p class="hero__text">بنقرا نفس الكتاب ونتقابل نتكلم عنه. مفيش امتحانات ولا واجب.</p>
-  <a class="hero__cta" href="#join">انضم</a>
+  <div class="hero__text">
+    <p class="hero__tag">نادي «صفحة» للقراءة</p>
+    <h1 class="hero__title">كتاب كل شهر، وقعدة كل خميس</h1>
+    <p>بنقرا نفس الكتاب ونتقابل نتكلم عنه. مفيش امتحانات ولا واجب.</p>
+    <a class="hero__cta" href="#join">انضم</a>
+  </div>
+  <img class="hero__art" src="images/rug.svg" alt="ترابيزة مدورة على كليم، عليها أربع كتب مفتوحة وأربع كوبايات شاي، وقطة نايمة على الطرف" width="640" height="600">
 </section>
 
-<section class="demo">
-  <h2>نفس الفكرة لشاشة تطبيق: <code>100dvh</code></h2>
-  <div class="app-shell">
-    <header class="app-shell__bar">الكتب</header>
-    <ul class="app-shell__list">
-      <li>رواية «الطريق للبحر»</li>
-      <li>«حكايات الحارة»</li>
-      <li>«دفتر السفر»</li>
-      <li>«شاي بالنعناع»</li>
-      <li>«مدينة من ورق»</li>
-      <li>«آخر قطر»</li>
-      <li>«الشباك اللي فوق»</li>
-      <li>«صندوق الجوابات»</li>
-    </ul>
-    <footer class="app-shell__bar">٨ كتب السنة دي</footer>
+<section class="app">
+  <div class="app__text">
+    <h2>كتب السنة في جيبك</h2>
+    <p>التطبيق بيفتح على ليستة الكتب على طول. الشريطين اللي فوق وتحت ثابتين، والكتب بس هي اللي بتتحرك.</p>
+    <p>علّم على الكتاب لما تخلصه، وهتلاقي ميعاد القعدة اللي بعده جاهز تحت.</p>
   </div>
+  <div class="app-shell">
+    <header class="app-shell__bar"><b>كتب السنة</b> <span>خلصت ٤ من ٨</span></header>
+    <ul class="app-shell__list" tabindex="0" aria-label="كتب السنة، بتتحرك بالأسهم">
+      <li><span class="cover cover--a"></span><p><b>الطريق للبحر</b><br>رواية، يناير</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--b"></span><p><b>حكايات الحارة</b><br>قصص قصيرة، فبراير</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--c"></span><p><b>دفتر السفر</b><br>رحلات، مارس</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--d"></span><p><b>شاي بالنعناع</b><br>رواية، أبريل</p><span class="read">اتقرا</span></li>
+      <li><span class="cover cover--e"></span><p><b>مدينة من ورق</b><br>رواية، مايو</p></li>
+      <li><span class="cover cover--b"></span><p><b>آخر قطر</b><br>رواية بوليسية، يونيو</p></li>
+      <li><span class="cover cover--a"></span><p><b>الشباك اللي فوق</b><br>رواية، يوليو</p></li>
+      <li><span class="cover cover--c"></span><p><b>صندوق الجوابات</b><br>رسايل، أغسطس</p></li>
+    </ul>
+    <footer class="app-shell__bar"><span>القعدة الجاية</span> <b>الخميس ٧ مساءً</b></footer>
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div>
+    <h2>القعدة الجاية</h2>
+    <p>الخميس الساعة ٧، على سطح العمارة. الكتاب: «مدينة من ورق». هات كوبايتك، والشاي علينا.</p>
+  </div>
+  <form action="#join">
+    <label for="name">اسمك</label>
+    <input id="name" name="name" autocomplete="name" required>
+    <button class="hero__cta">احجزلي مكان</button>
+  </form>
 </section>
 </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** شاشة كاملة فيها اسم النادي بلون نيلي، وعنوان كبير، وسطر وصف، وزرار «انضم» كبسولة، ووراهم ٣ بقع ألوان ناعمة (بنفسجي وبمبي وأصفر). انزل تحت: صندوق بحدود شكله شاشة تطبيق، شريط فوق وشريط تحت ثابتين، والكتب في النص بتعمل scroll لوحدها.
+**هتشوف إيه:**
 
-**[[100vh]] ثم [[100svh]] (سطرين لنفس الخاصية):** المتصفح بياخد آخر سطر يفهمه. القديم مبيعرفش [[svh]]، فبيرمي السطر التاني ويفضل على [[100vh]].
+- شاشة كاملة مرجاني، وفي حتة منها نور أصفر، وعليها كليم فيه أربع كتب مفتوحة وشاي وقطة نايمة.
+- على الموبايل: الكلام والزرار فوق، والكليم مالي اللي فاضل، وشريط النقشة لازق في آخر الشاشة.
+- تحتها شاشة تطبيق بطول الموبايل: شريط فوق، وشريط تحت فيه القعدة الجاية، والكتب بتتحرك بينهم.
 
-**ليه مش [[100vh]] بس:** على الموبايل [[vh]] بيتحسب كأن شريط العنوان مستخبي (الشاشة في أكبر حالاتها). فأول ما الصفحة تفتح والشريط ظاهر، آخر الهيرو بيبقى تحت الشاشة، والزرار ممكن يستخبى.
+**[[100vh]] ثم [[100svh]]:** نفس الخاصية مرتين، والمتصفح بياخد آخر سطر يفهمه. القديم مبيعرفش [[svh]]، فبيرمي السطر التاني ويفضل على الأول.
 
-**الـ ٣ وحدات:**
-- [[svh]] (small): الشاشة وأشرطة المتصفح **ظاهرة**، أصغر حالة. مناسبة للهيرو: اللي فيه دايمًا ظاهر من غير scroll.
-- [[lvh]] (large): والأشرطة **مستخبية**، أكبر حالة. هي نفس [[vh]] القديم.
-- [[dvh]] (dynamic): بتتغيّر وانت بتعمل scroll والأشرطة بتظهر وتستخبى. مناسبة لشاشة تطبيق ([[.app-shell]]) عشان الفوتر يفضل لازق تحت. بس مش للهيرو: الصفحة هتتهز وانت بتعمل scroll.
+**ليه مش [[100vh]] بس:** على الموبايل [[vh]] محسوب كأن شريط العنوان مستخبي. فأول ما الصفحة تفتح والشريط ظاهر، آخر الهيرو بيبقى تحت الشاشة.
 
-**[[.app-shell]]:** [[flex-direction: column]]، والشريطين [[flex: none]] (مقاسهم ثابت)، والليستة [[flex: 1]] (تاخد الباقي) و [[overflow-y: auto]] (الـ scroll جواها هي).
+**التلات وحدات:**
 
-**مفيش [[100vw]]:** [[vw]] بيشمل عرض الـ scrollbar. على الكمبيوتر الصفحة اللي فيها scroll عرضها الحقيقي أقل من [[100vw]] بعرض الـ scrollbar (اتقاس في مشروع العيادة: 1280 شباك و 1265 صفحة). فعنصر [[width: 100vw]] بيعمل scroll أفقي 15px. الـ block بياخد العرض كله لوحده من غير ما تكتب حاجة.
+- [[svh]] (small): الشاشة وأشرطة المتصفح **ظاهرة**. للهيرو: اللي فيه باين من أول لحظة.
+- [[lvh]] (large): والأشرطة **مستخبية**. هي نفس [[vh]].
+- [[dvh]] (dynamic): بتتغيّر مع الأشرطة. لشاشة التطبيق، عشان الشريط اللي تحت يفضل باين. ومش للهيرو: الصفحة هتتهز وانت بتسحب.
 
-**[[max-width: 18ch]] على العنوان:** [[ch]] عرض حرف الصفر في الخط ده، فالسطر مبيطولش أوي على الشاشات الكبيرة. والعنوان مبيعدّيش سطرين على 320.
+**[[.app-shell]]:** الشريطين [[flex: none]] (على قد كلامهم)، والليستة [[flex: 1]] (الباقي) و [[overflow-y: auto]] (السحب جواها هي). والليستة عليها [[tabindex="0"]] في الـ HTML عشان اللي على الكيبورد يحرّكها بالأسهم.
 
-**الغلطة اللي axe مسكها:** أول نسخة كانت [[<section>]] ورا بعض في [[<body>]] من غير [[<main>]]، و axe قال [[landmark-one-main]] و [[region]].
+**الهالة:** كل [[radial-gradient]] لون شفاف في النص بيختفي قبل ما يوصل للحافة (عند 42% لـ 50%). الأولى في القايمة هي اللي فوق، واللون السادة [[var(--base)]] آخر واحدة. والكلام غامق على كل الدرجات: قست أغمق نقطة ورا الكلام وطلعت 5.64:1.
 
-~~~text الناتج (Chrome، DevTools بموبايل)
-375×667 (DPR 2)   الزرار تحته عند 449 والشاشة 667   العنوان 31px في سطرين   scrollWidth 375
-360×640 (DPR 3)   الزرار تحته عند 435 والشاشة 640   العنوان 30.4px في سطرين   scrollWidth 360
-320×568           الزرار تحته عند 397 والشاشة 568   العنوان 28.8px في سطرين   scrollWidth 320
-.app-shell        طوله = طول الشاشة (667 على 375×667)
-بحث على 100vw في style.css: مفيش
-axe: 0 violations (كانت landmark-one-main و region قبل <main>)   الـ validator: مفيش رسايل   CSS validator: No Error Found
+**مفيش [[100vw]]:** ‏[[vw]] بيشمل عرض شريط السكرول. جرّبت [[width: 100vw]] على الهيرو على الكمبيوتر: الشباك 1280 والصفحة 1265، فطلع سكرول بالعرض 15px. القسم بياخد العرض كله لوحده من غير ما تكتب حاجة.
+
+**[[max-width: 14ch]]:** ‏[[ch]] عرض حرف الصفر في الخط ده. العنوان بيكسر بعد «شهر،» على كل الشاشات، من غير [[<br>]].
+
+~~~text القياس من Chrome (أبعاد موبايل)
+            الزرار بيخلص عند   الهيرو   العنوان            .app-shell   scrollWidth
+375×667     276                667      32.6px، سطرين      667          375
+360×640     274                640      32px، سطرين        640          360
+320×568     269                568      30.4px، سطرين      568          320
+1200×760    531                760      65.6px، سطرين      760          1200
+
+375×667 وشاشة التطبيق قدامك: الشريط اللي فوق عند 10 واللي تحت بيخلص عند 657
+بعد ما سحبت الكتب 200px: نفس الرقمين
+بحث على 100vw في style.css: مفيش     axe: 0 violations
 ~~~
 
-**حدود القياس:** DevTools مبيعملش شريط عنوان بيظهر ويستخبى، فـ [[svh]] و [[dvh]] و [[vh]] بيطلعوا نفس الرقم فيه. عشان تشوف الفرق افتح الصفحة على موبايل حقيقي: من نفس الـ Wi-Fi، شغّل [[npx serve]] على الكمبيوتر وافتح عنوانه من الموبايل.` },
-        { lvl: 'كبير', dir: "coffee-ds", t: R`design system صغير لمتجر قهوة متخيل`, what: R`ملف [[tokens.css]] فيه طبقتين: ألوان خام ([[--coffee-700]] وأخواتها) وفوقها أسامي بالمعنى ([[--color-bg]] و [[--color-fg]] و [[--color-brand]] و [[--color-success-soft]] و [[--color-success-text]] وزيهم للتحذير والخطأ)، ومسافات، وتدوير، وظلال، و [[--z-header]] و [[--z-modal]] بدل أرقام z-index عشوائية، و [[--ease]] للحركة. وفوقهم مكوّنات بتقرا الأسامي بس: زرار بـ variants، وشارات حالة (soft و solid)، وكارت منتج، وحقل input بحلقة focus من متغير، وتنبيه. والثيم الغامق بيعيد تعريف الأسامي بس جوه [[ [data-theme="dark"] ]]، وزرار بيبدّل ويفتكر الاختيار. يجمع الوحدة دي مع وحدة «CSS: مين بيكسب» (الطبقات و BEM).`, done: R`المكوّنات مفيهاش ولا لون خام (بحث على [[--coffee-]] جوه ملف المكوّنات يرجّع صفر)، والثيم الغامق ٢٠ سطر أو أقل وكله [[--color-*]]، وتباين كل كلام على خلفيته 4.5:1 أو أكتر في الثيمين (DevTools color picker، أو axe)، وتغيير البراند كله بيتعمل بتغيير ٣ متغيرات خام، والصفحة على 360 و 1280 من غير scroll أفقي، و axe صفر مشاكل في الثيمين.`, ext: R`صدّر الـ tokens لملف JSON وولّد منه الـ CSS بسكربت Node صغير، وزوّد ثيم تالت «ورقي»، وصفحة بتقارن الثيمات جنب بعض.`, sol: R`~~~html index.html
+**حدود القياس:** DevTools مبيعملش شريط عنوان بيظهر ويستخبى، فالتلات وحدات بيطلعوا فيه نفس الرقم. عشان تشوف الفرق افتح الصفحة من موبايل حقيقي: شغّل [[npx serve]] على الكمبيوتر، وافتح عنوانه من موبايل على نفس الـ Wi-Fi.` },
+        { lvl: "كبير",
+          dir: "coffee-ds",
+          t: R`design system صغير لمتجر قهوة متخيل`,
+          site: 1,
+          pic: "coffee-ds",
+          what: R`دلوقتي المحل نفسه: موقع «بُن الصباح» من أربع صفحات (المحل، والسلة، وتأكيد الطلب، وصفحة بتعرض المكوّنات). الـ HTML والرسومات والأماكن جاهزين، ومفيش ولا مكوّن ليه شكل. هتعمل النظام اللي الصفحات الأربعة ماشية عليه، في تلات ملفات:
+• [[css/tokens.css]]، طبقتين. الأولى ألوان خام ([[--coffee-700]] وأخواتها، والرمادي، والأخضر والكهرماني والأحمر). والتانية أسامي **بالمعنى**: ‏[[--color-bg]] و [[--color-surface]] و [[--color-fg]] و [[--color-brand]] و [[--color-success-soft]] و [[--color-success-text]] وزيهم للتحذير والخطأ. ومعاهم مسافات، وأركان، وظلال، و [[--z-header]] و [[--z-modal]] بدل أرقام z-index عشوائية، و [[--ease]] للحركة.
+• [[css/components.css]]: مكوّنات بتقرا الأسامي بس: الهيدر اللازق، والزرار بأنواعه، وشارات الحالة (soft و solid)، وكارت المنتج، والخانة بحلقة focus من متغير، والتنبيه.
+• الوضع الغامق بيعيد تعريف الأسامي **بس** جوه [[ [data-theme="dark"] ]]. و [[js/theme.js]] بيبدّل ويفتكر الاختيار في الأربع صفحات.
+يجمع الوحدة دي مع وحدة «CSS: مين بيكسب»: التوكنز في [[@layer tokens]] والمكوّنات في [[@layer components]]، والأسامي BEM.`,
+          tree: R`coffee-ds/ | فولدر الموقع
+  index.html | المحل: الهيرو والمنتجات. جاهزة
+  cart.html | السلة، والطلبات اللي فاتت، وفورم التوصيل. جاهزة
+  done.html | الطلب اتسجّل وحالته. جاهزة
+  system.html | كل مكوّن لوحده وجنبه المتغيرات اللي بيقراها. جاهزة | اللي هيزوّد صفحة جديدة بيبص هنا الأول، بدل ما يخترع زرار سابع
+  css/ | ملفات الشكل، وهنا تلاتة | كل ملف ليه سبب واحد يتغيّر عشانه: التصميم اتنقل من مكانه، أو لون المحل اتغيّر، أو مكوّن اتعدّل
+    layout.css | الأماكن، وترتيب الطبقات. جاهز ومتلمسهوش | أول سطر فيه [[@layer reset, layout, tokens, components]]: الترتيب ده بيحدد مين يكسب، مهما كان مين اتربط الأول
+    tokens.css | الألوان الخام، والأسامي، والمقاسات، والوضع الغامق. انت اللي بتعمله | الملف الوحيد اللي مكتوب فيه لون
+    components.css | الهيدر والزرار والشارة والكارت والخانة والتنبيه. انت اللي بتعمله
+  js/ | الكود اللي بيشتغل في المتصفح
+    theme.js | الوضع الغامق. انت اللي بتعمله | مربوط في الـ [[head]] من غير [[defer]]: لازم يشتغل قبل ما الصفحة تترسم
+  images/ | صور المنتجات، جاهزة. كل صورة بخلفيتها، فبتنفع في الوضعين
+    turkish.svg | كنكة وفنجان
+    espresso.svg | كيس الإسبريسو
+    filter.svg | قمع ودورق
+    hazelnut.svg | كيس البندق
+    cardamom.svg | برطمان الحبهان
+    mug.svg | المج`,
+          ready: R`الفولدر فيه كل حاجة ما عدا التلات ملفات بتوعك. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بُن الصباح: المحل</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="header__logo" href="index.html">بُن الصباح</a>
+  <nav aria-label="الموقع">
+    <ul class="menu">
+      <li><a href="index.html" aria-current="page">المحل</a></li>
+      <li><a href="cart.html">السلة</a></li>
+      <li><a href="system.html">المكوّنات</a></li>
+    </ul>
+  </nav>
+  <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">الوضع الغامق</button>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero__text">
+      <h1>اتحمّص الفجر، ويوصلك قبل الضهر</h1>
+      <p>اختار البن والطحنة، والباقي علينا. الكيس عليه تاريخ التحميص مكتوب بالإيد.</p>
+      <p class="row"><a class="btn" href="#shop">شوف البن</a> <a class="btn btn--soft" href="cart.html">كمّل طلبك</a></p>
+    </div>
+    <svg class="scene" viewBox="0 0 620 400" role="img" aria-label="محمصة بُن الصباح في الشارع">
+      <circle class="sun" cx="150" cy="120" r="66"/>
+      <path class="hill" d="M0 300q150-90 330-40 210 60 290 140H0z"/>
+      <path class="wall" d="M210 130h330v232H210z"/><path class="roof" d="M190 108h370v30H190z"/>
+      <path class="sign" d="M236 152h278v42H236z"/><path class="sign-line" d="M300 173h150"/>
+      <path class="lamp" d="M238 224h150v92H238zM420 214h88v148h-88z"/>
+      <path class="frame" d="M238 224h150v92H238zM313 224v92M238 268h150M420 214h88v148h-88zM432 292v18"/>
+      <path class="roof" d="M226 206h174l12 26H214z"/>
+      <path class="ground" d="M0 356q300-16 620 44H0z"/>
+      <g class="roof"><path d="M72 356V262h8v94z"/><circle cx="76" cy="246" r="40"/><path d="M566 356v-60h6v60zM552 280h34v18h-34z"/></g>
+      <path class="steam" d="M560 268q-10-14 0-26t0-24M578 268q-10-14 0-26t0-24"/>
+    </svg>
+  </section>
+
+  <section class="part" id="shop">
+    <h2>البن والأدوات</h2>
+    <p class="alert alert--warning">التوصيل النهارده متأخر ساعة بسبب الزحمة.</p>
+    <ul class="cards">
+    <li class="card">
+      <img src="images/turkish.svg" alt="" width="400" height="300">
+      <h3 class="card__title">تركي محوّج</h3>
+      <p class="card__note">ربع كيلو، تحميص وسط، بالحبهان</p>
+      <p class="card__price">١٨٠ جنيه</p>
+      <span class="badge badge--solid badge--success">الأكتر طلبًا</span>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/espresso.svg" alt="" width="400" height="300">
+      <h3 class="card__title">إسبريسو بلند</h3>
+      <p class="card__note">ربع كيلو، تحميص غامق</p>
+      <p class="card__price">٢٤٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/filter.svg" alt="" width="400" height="300">
+      <h3 class="card__title">قهوة فلتر</h3>
+      <p class="card__note">ربع كيلو، تحميص فاتح</p>
+      <p class="card__price">٢١٠ جنيه</p>
+      <span class="badge badge--warning">باقي ٤ أكياس</span>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/hazelnut.svg" alt="" width="400" height="300">
+      <h3 class="card__title">فرنساوي بالبندق</h3>
+      <p class="card__note">ربع كيلو، تحميص وسط</p>
+      <p class="card__price">٢٢٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/cardamom.svg" alt="" width="400" height="300">
+      <h3 class="card__title">حبهان مطحون</h3>
+      <p class="card__note">برطمان ٥٠ جرام</p>
+      <p class="card__price">٧٥ جنيه</p>
+      <span class="badge badge--danger">خلص</span>
+      <a class="btn btn--ghost" href="cart.html">نبّهني لما يرجع</a>
+    </li>
+    <li class="card">
+      <img src="images/mug.svg" alt="" width="400" height="300">
+      <h3 class="card__title">مج الصباح</h3>
+      <p class="card__note">سيراميك، ٣٠٠ مللي</p>
+      <p class="card__price">١٢٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    </ul>
+  </section>
+</main>
+<footer class="foot">
+  <p><b>بُن الصباح</b> بنحمّص كل يوم الساعة ٥ الفجر.</p>
+  <p>التوصيل جوه القاهرة والجيزة، من ١٠ الصبح لـ ٩ بالليل.</p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html cart.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بُن الصباح: السلة</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="header__logo" href="index.html">بُن الصباح</a>
+  <nav aria-label="الموقع">
+    <ul class="menu">
+      <li><a href="index.html">المحل</a></li>
+      <li><a href="cart.html" aria-current="page">السلة</a></li>
+      <li><a href="system.html">المكوّنات</a></li>
+    </ul>
+  </nav>
+  <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">الوضع الغامق</button>
+</header>
+<main class="part split">
+  <section>
+    <h1>السلة</h1>
+    <ul class="lines">
+      <li class="line"><img src="images/turkish.svg" alt="" width="400" height="300"><p><b>تركي محوّج</b><br>كيسين، طحن ناعم</p><b>٣٦٠ جنيه</b><button type="button" class="btn btn--danger" aria-label="شيل تركي محوّج">شيل</button></li>
+      <li class="line"><img src="images/mug.svg" alt="" width="400" height="300"><p><b>مج الصباح</b><br>واحد</p><b>١٢٠ جنيه</b><button type="button" class="btn btn--danger" aria-label="شيل مج الصباح">شيل</button></li>
+    </ul>
+    <p class="total">الإجمالي <b>٤٨٠ جنيه</b></p>
+    <h2>طلباتك اللي فاتت</h2>
+    <ul class="orders">
+      <li><b>٤٤٧١</b> <span>إسبريسو بلند</span> <span class="badge badge--success">اتوصّل</span></li>
+      <li><b>٤٤٦٠</b> <span>قهوة فلتر، ومج الصباح</span> <span class="badge badge--warning">بيتجهّز</span></li>
+      <li><b>٤٤٣٢</b> <span>حبهان مطحون</span> <span class="badge badge--danger">اتلغى</span></li>
+    </ul>
+  </section>
+  <form class="card form" action="done.html">
+    <h2>التوصيل</h2>
+    <div class="field">
+      <label for="name">الاسم</label>
+      <input class="field__input" id="name" name="name" autocomplete="name" required>
+    </div>
+    <div class="field">
+      <label for="phone">رقم الموبايل</label>
+      <input class="field__input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="phone-hint" required>
+      <p class="field__hint" id="phone-hint">المندوب هيكلمك عليه لما يوصل.</p>
+    </div>
+    <div class="field">
+      <label for="addr">العنوان</label>
+      <input class="field__input" id="addr" name="addr" autocomplete="address-line1" required>
+    </div>
+    <p class="alert alert--warning">آخر ميعاد لتوصيل النهارده الساعة ٦.</p>
+    <button class="btn">أكّد الطلب</button>
+  </form>
+</main>
+<footer class="foot">
+  <p><b>بُن الصباح</b> بنحمّص كل يوم الساعة ٥ الفجر.</p>
+  <p>التوصيل جوه القاهرة والجيزة، من ١٠ الصبح لـ ٩ بالليل.</p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html done.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بُن الصباح: الطلب اتسجّل</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="header__logo" href="index.html">بُن الصباح</a>
+  <nav aria-label="الموقع">
+    <ul class="menu">
+      <li><a href="index.html">المحل</a></li>
+      <li><a href="cart.html">السلة</a></li>
+      <li><a href="system.html">المكوّنات</a></li>
+    </ul>
+  </nav>
+  <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">الوضع الغامق</button>
+</header>
+<main class="part narrow">
+  <h1>الطلب اتسجّل</h1>
+  <p class="alert alert--success">رقم طلبك ٤٤٨٠. هنبعتلك رسالة أول ما يخرج من المحمصة.</p>
+  <ol class="track">
+    <li><b>اتسجّل</b> <span class="badge badge--solid badge--success">تم</span></li>
+    <li><b>بيتحمّص</b> <span class="badge badge--solid badge--warning">دلوقتي</span></li>
+    <li><b>في الطريق</b> <span class="badge badge--warning">بعد الضهر</span></li>
+  </ol>
+  <p class="row"><a class="btn" href="index.html">ارجع للمحل</a> <a class="btn btn--ghost" href="cart.html">شوف طلباتك</a></p>
+</main>
+<footer class="foot">
+  <p><b>بُن الصباح</b> بنحمّص كل يوم الساعة ٥ الفجر.</p>
+  <p>التوصيل جوه القاهرة والجيزة، من ١٠ الصبح لـ ٩ بالليل.</p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html system.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بُن الصباح: المكوّنات</title>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="components.css">
-<script src="theme.js"></script>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script src="js/theme.js"></script>
 </head>
 <body>
 <header class="header">
-  <h1 class="header__logo">بُن الصباح</h1>
+  <a class="header__logo" href="index.html">بُن الصباح</a>
+  <nav aria-label="الموقع">
+    <ul class="menu">
+      <li><a href="index.html">المحل</a></li>
+      <li><a href="cart.html">السلة</a></li>
+      <li><a href="system.html" aria-current="page">المكوّنات</a></li>
+    </ul>
+  </nav>
   <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">الوضع الغامق</button>
 </header>
-<main class="page">
-  <section>
-    <h2>الأزرار</h2>
-    <div class="row">
-      <button type="button" class="btn">اطلب دلوقتي</button>
-      <button type="button" class="btn btn--soft">ضيف للسلة</button>
-      <button type="button" class="btn btn--ghost">التفاصيل</button>
-      <button type="button" class="btn btn--danger">شيل من السلة</button>
-    </div>
-  </section>
-  <section>
-    <h2>حالة الطلب</h2>
-    <div class="row">
-      <span class="badge badge--success">اتوصّل</span>
-      <span class="badge badge--warning">بيتجهّز</span>
-      <span class="badge badge--danger">اتلغى</span>
-      <span class="badge badge--solid badge--success">اتوصّل</span>
-      <span class="badge badge--solid badge--warning">بيتجهّز</span>
-      <span class="badge badge--solid badge--danger">اتلغى</span>
-    </div>
-  </section>
-  <section>
-    <h2>المنتجات</h2>
-    <ul class="cards">
-      <li class="card"><h3 class="card__title">بُن تركي محوّج</h3><p class="card__price">١٨٠ ج</p><p class="card__note">ربع كيلو، تحميص وسط</p><button type="button" class="btn">ضيف للسلة</button></li>
-      <li class="card"><h3 class="card__title">إسبريسو بلند</h3><p class="card__price">٢٤٠ ج</p><p class="card__note">ربع كيلو، تحميص غامق</p><button type="button" class="btn">ضيف للسلة</button></li>
-      <li class="card"><h3 class="card__title">قهوة فلتر</h3><p class="card__price">٢١٠ ج</p><p class="card__note">ربع كيلو، تحميص فاتح</p><button type="button" class="btn">ضيف للسلة</button></li>
-    </ul>
-  </section>
-  <section>
-    <h2>حقل</h2>
-    <div class="field">
-      <label for="phone">رقم الموبايل</label>
-      <input class="field__input" id="phone" type="tel" autocomplete="tel" inputmode="tel">
-      <p class="field__hint">هنكلمك عليه لما الطلب يخرج.</p>
-    </div>
-  </section>
-  <section>
-    <h2>تنبيه</h2>
-    <p class="alert alert--warning">التوصيل النهارده متأخر ساعة بسبب الزحمة.</p>
-    <p class="alert alert--success">الطلب اتسجّل. رقمه ٢٠٤٨.</p>
-  </section>
+<main class="part docs">
+  <nav class="toc" aria-label="المكوّنات">
+    <a href="#buttons">الزراير</a> <a href="#badges">شارات الحالة</a> <a href="#card">كارت المنتج</a> <a href="#field">الخانة</a> <a href="#alerts">التنبيه</a>
+  </nav>
+  <div>
+    <h1>المكوّنات</h1>
+    <section class="doc" id="buttons">
+      <h2>الزراير</h2>
+      <p>زرار أساسي واحد في الشاشة. الباقي soft أو ghost، والأحمر للحاجة اللي مترجعش.</p>
+      <div class="demo">
+        <p class="row"><button type="button" class="btn">اطلب دلوقتي</button> <button type="button" class="btn btn--soft">ضيف للسلة</button> <button type="button" class="btn btn--ghost">التفاصيل</button> <button type="button" class="btn btn--danger">شيل من السلة</button></p>
+      </div>
+      <p class="reads">بيقرا: <code>--color-brand</code> <code>--color-on-brand</code> <code>--color-surface</code> <code>--color-line</code> <code>--ease</code></p>
+    </section>
+    <section class="doc" id="badges">
+      <h2>شارات الحالة</h2>
+      <p>الفاتح جوه القوايم، والمليان لما الحالة هي أهم حاجة في الشاشة.</p>
+      <div class="demo">
+        <p class="row"><span class="badge badge--success">اتوصّل</span> <span class="badge badge--warning">بيتجهّز</span> <span class="badge badge--danger">اتلغى</span></p>
+        <p class="row"><span class="badge badge--solid badge--success">اتوصّل</span> <span class="badge badge--solid badge--warning">بيتجهّز</span> <span class="badge badge--solid badge--danger">اتلغى</span></p>
+      </div>
+      <p class="reads">بيقرا: <code>--color-success-soft</code> <code>--color-success-text</code> <code>--radius-pill</code></p>
+    </section>
+    <section class="doc" id="card">
+      <h2>كارت المنتج</h2>
+      <p>صورة، واسم، وسطر، وسعر، وفعل واحد.</p>
+      <div class="demo">
+        <ul class="cards">
+    <li class="card">
+      <img src="images/filter.svg" alt="" width="400" height="300">
+      <h3 class="card__title">قهوة فلتر</h3>
+      <p class="card__note">ربع كيلو، تحميص فاتح</p>
+      <p class="card__price">٢١٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+        </ul>
+      </div>
+      <p class="reads">بيقرا: <code>--color-surface</code> <code>--color-muted</code> <code>--shadow-1</code> <code>--radius-md</code></p>
+    </section>
+    <section class="doc" id="field">
+      <h2>الخانة</h2>
+      <p>العنوان فوقها على طول، والملاحظة تحتها. الحلقة بتظهر وانت جواها.</p>
+      <div class="demo">
+        <div class="field"><label for="demo">رقم الموبايل</label><input class="field__input" id="demo" type="tel" aria-describedby="demo-hint"><p class="field__hint" id="demo-hint">من غير كود الدولة.</p></div>
+      </div>
+      <p class="reads">بيقرا: <code>--color-surface</code> <code>--color-line</code> <code>--color-focus</code></p>
+    </section>
+    <section class="doc" id="alerts">
+      <h2>التنبيه</h2>
+      <p>جملة واحدة: حصل إيه، والزبون يعمل إيه.</p>
+      <div class="demo">
+        <p class="alert alert--warning">التوصيل النهارده متأخر ساعة بسبب الزحمة.</p>
+        <p class="alert alert--success">الطلب اتسجّل. رقمه ٤٤٨٠.</p>
+      </div>
+      <p class="reads">بيقرا: <code>--color-warning-soft</code> <code>--color-warning-text</code></p>
+    </section>
+  </div>
 </main>
+<footer class="foot">
+  <p><b>بُن الصباح</b> بنحمّص كل يوم الساعة ٥ الفجر.</p>
+  <p>التوصيل جوه القاهرة والجيزة، من ١٠ الصبح لـ ٩ بالليل.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~css tokens.css
+~~~css css/layout.css
+/* جاهز، متلمسهوش: أماكن العناصر ومقاساتها.
+   السطر الأول بيرتّب الطبقات: كل طبقة بتكسب اللي مكتوبة قبلها في السطر. components الأخيرة، فمكوّناتك بتكسب الملف ده. */
+@layer reset, layout, tokens, components;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box }
+  body, h1, h2, h3, p, ul, ol { margin: 0; padding: 0 }
+  ul, ol { list-style: none }
+  img, svg { display: block; max-width: 100%; height: auto }
+}
+
+@layer layout {
+  body { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; background: #f3f3f3; color: #333; font: 17px/1.7 system-ui, sans-serif }
+  main { min-width: 0 }
+  h1, h2, .header__logo { font-family: var(--font-head, serif) }
+  h1 { font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.2rem); line-height: 1.15 }
+  h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem); line-height: 1.25 }
+  h3 { font-size: 1.2rem }
+  .header, .hero, .part, .foot { padding-inline: max(18px, (100% - 1120px) / 2) }
+  .header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding-block: 12px }
+  .header__logo { margin-inline-end: auto; font-size: 1.6rem; font-weight: 700; text-decoration: none }
+  .menu { display: flex; gap: 20px }
+  .menu a { color: inherit; text-decoration: none; padding-block: 4px }
+  .menu [aria-current] { font-weight: 700; border-bottom: 3px solid var(--color-brand, #777) }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+
+  /* الهيرو: السما والشمس والمحل ألوانهم من أسامي tokens.css، فالوضع الغامق بيقلبها ليل */
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; align-items: end; gap: 12px; padding-inline-end: 0; background: var(--color-brand-soft, #ddd); color: var(--color-brand-strong, #333) }
+  .hero__text { display: grid; gap: 18px; align-self: center; padding-block: 48px }
+  .hero__text p { max-width: 42ch; font-size: 1.15rem }
+  .scene { width: 100% }
+  .sun { fill: var(--color-sun, #eee) }
+  .hill { fill: var(--color-line, #ccc) }
+  .wall { fill: var(--color-surface, #fff) }
+  .roof { fill: var(--color-brand, #777) }
+  .ground { fill: var(--color-bg, #f3f3f3) }
+  .sign { fill: var(--color-brand-strong, #555) }
+  .sign-line { stroke: var(--color-brand-soft, #ddd); stroke-width: 12; stroke-linecap: round }
+  .lamp { fill: var(--color-lamp, #eee) }
+  .frame { fill: none; stroke: var(--color-brand, #777); stroke-width: 7 }
+  .steam { fill: none; stroke: var(--color-surface, #fff); stroke-width: 6; stroke-linecap: round }
+
+  .part { padding-block: 48px 72px }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 26px; margin-top: 26px }
+  .part > h2 + .alert { margin-top: 18px }
+  .card { display: grid; justify-items: start; align-content: start; gap: 4px; padding-bottom: 22px; overflow: hidden }
+  .card > :not(img) { margin-inline: 20px }
+  .card img { width: 100%; margin-bottom: 12px }
+  .card .badge { margin-bottom: 8px }
+  .card .btn { margin-top: 8px }
+
+  .split { display: grid; grid-template-columns: 1.4fr 1fr; align-items: start; gap: 48px }
+  .split h2 { margin-block: 40px 8px }
+  .form { justify-items: stretch; gap: 16px; padding: 26px 4px }
+  .form h2 { margin-block: 0 }
+  .lines { margin-top: 20px }
+  .line, .orders li, .track li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 14px; border-bottom: 1px solid var(--color-line, #ccc) }
+  .line img { width: 92px }
+  .line p, .orders span:nth-child(2), .track b { flex: 1; min-width: 8em }
+  .total { display: flex; justify-content: space-between; padding-block: 16px; font-size: 1.4rem }
+  .narrow > * { max-width: 640px }
+  .narrow { display: grid; gap: 22px; align-content: start }
+
+  .docs { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 48px }
+  .toc { position: sticky; top: 96px; display: grid; gap: 4px; border-inline-start: 3px solid var(--color-line, #ccc) }
+  .toc a { padding: 5px 16px; color: inherit; text-decoration: none }
+  .doc { display: grid; gap: 14px; padding-top: 44px; scroll-margin-top: 70px }
+  .demo { display: grid; gap: 14px; padding: 26px; border: 1px solid var(--color-line, #ccc) }
+  .demo .cards { margin: 0 }
+  .reads code { direction: ltr; unicode-bidi: isolate; display: inline-block; font: 15px/1.7 Consolas, ui-monospace, monospace; margin-inline-end: 12px }
+
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 30px; padding-block: 26px; background: var(--color-brand-strong, #ddd); color: var(--color-bg, #333) }
+
+  @media (max-width: 820px) {
+    .hero, .split, .docs { grid-template-columns: minmax(0, 1fr) }
+    .header nav { order: 1; flex-basis: 100% }
+    .hero { gap: 0 }
+    .hero__text { padding-block: 32px 0; padding-inline-end: 18px }
+    .split { gap: 32px }
+    .docs { gap: 24px }
+    .toc { position: static; display: flex; flex-wrap: wrap; border: 0 }
+    .toc a { padding: 4px 12px 4px 0 }
+    .demo { padding: 18px 14px }
+  }
+}
+~~~
+
+~~~svg images/turkish.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#f08a4b"/><circle cx="200" cy="210" r="140" fill="#ffcf5c"/><path d="M0 252h400v48H0z" fill="#3c1f33"/>
+  <path d="M124 118h104l18 124q2 18-16 18H122q-18 0-16-18z" fill="#b23a34"/><path d="M118 106h116v16H118z" fill="#7c2433"/><path d="M234 118l118-44" stroke="#7b3b2a" stroke-width="15" stroke-linecap="round"/><path d="M118 172h118" stroke="#ffcf5c" stroke-width="6" stroke-dasharray="14 8"/><path d="M150 92q-16-18 0-36t0-34M192 92q-16-18 0-36t0-34" fill="none" stroke="#fff3e6" stroke-width="8" stroke-linecap="round"/><g fill="#fff3e6"><path d="M280 214h76l-8 34q-2 10-12 10h-36q-10 0-12-10z"/><path d="M270 258h96v8h-96z"/></g>
+</svg>
+~~~
+
+~~~svg images/espresso.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#3c1f33"/><circle cx="200" cy="160" r="120" fill="#5b3350"/><path d="M0 252h400v48H0z" fill="#b23a34"/>
+  <g transform="translate(200 0) scale(1)"><path d="M-62 62H62l10 204q-72 14-144 0z" fill="#f08a4b"/><path d="M44 62h18l10 204-22 4z" fill="#000" opacity=".12"/><path d="M-62 22H62v44H-62z" fill="#fff3e6"/><path d="M-62 38H62" stroke="#ffcf5c" stroke-width="5"/><circle cx="-6" cy="150" r="38" fill="#fff3e6"/><path d="M-44 154h76a38 38 0 0 1-76 0z" fill="#3c1f33"/><path d="M-46 88h80M-30 104h48" stroke="#3c1f33" stroke-width="7" stroke-linecap="round"/><path d="M-48 212h84M-32 228h52" stroke="#3c1f33" stroke-width="6" stroke-linecap="round" opacity=".8"/></g><g transform="translate(80 254) rotate(-20)"><ellipse rx="17" ry="11" fill="#7b3b2a"/><path d="M-15 0q8-6 15 0t15 0" fill="none" stroke="#3c1f33" stroke-width="3"/></g><g transform="translate(322 262) rotate(24)"><ellipse rx="17" ry="11" fill="#7b3b2a"/><path d="M-15 0q8-6 15 0t15 0" fill="none" stroke="#3c1f33" stroke-width="3"/></g><g transform="translate(292 250) rotate(-8)"><ellipse rx="17" ry="11" fill="#7b3b2a"/><path d="M-15 0q8-6 15 0t15 0" fill="none" stroke="#3c1f33" stroke-width="3"/></g>
+</svg>
+~~~
+
+~~~svg images/filter.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#9fcfb8"/><path d="M0 252h400v48H0z" fill="#2f6b52"/>
+  <path d="M126 50h148l-46 86h-56z" fill="#fff3e6"/><path d="M118 40h164v16H118z" fill="#d9574f"/><path d="M160 136h80v12h-80z" fill="#d9574f"/><path d="M200 148v36" stroke="#7b3b2a" stroke-width="5"/><path d="M152 164h96l14 84q2 14-14 14h-96q-16 0-14-14z" fill="#fff" fill-opacity=".55"/><path d="M144 212h112l6 38q0 12-12 12H150q-12 0-12-12z" fill="#7b3b2a"/><path d="M258 182h20q16 0 14 26t-26 28" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="10"/>
+</svg>
+~~~
+
+~~~svg images/hazelnut.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#b23a34"/><circle cx="200" cy="170" r="126" fill="#d9574f"/><path d="M0 252h400v48H0z" fill="#3c1f33"/>
+  <g transform="translate(200 0) scale(1)"><path d="M-62 62H62l10 204q-72 14-144 0z" fill="#2f6b52"/><path d="M44 62h18l10 204-22 4z" fill="#000" opacity=".12"/><path d="M-62 22H62v44H-62z" fill="#3c1f33"/><path d="M-62 38H62" stroke="#ffcf5c" stroke-width="5"/><circle cx="-6" cy="150" r="38" fill="#ffcf5c"/><path d="M-44 154h76a38 38 0 0 1-76 0z" fill="#7b3b2a"/><path d="M-46 88h80M-30 104h48" stroke="#fff3e6" stroke-width="7" stroke-linecap="round"/><path d="M-48 212h84M-32 228h52" stroke="#fff3e6" stroke-width="6" stroke-linecap="round" opacity=".8"/></g><g transform="translate(92 246)"><path d="M-24-6a24 26 0 0 0 48 0z" fill="#c98a4e"/><path d="M-28-6q28-26 56 0z" fill="#7b3b2a"/></g><g transform="translate(318 252) scale(.85)"><path d="M-24-6a24 26 0 0 0 48 0z" fill="#c98a4e"/><path d="M-28-6q28-26 56 0z" fill="#7b3b2a"/></g>
+</svg>
+~~~
+
+~~~svg images/cardamom.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#cfe3b4"/><path d="M0 252h400v48H0z" fill="#2f6b52"/>
+  <path d="M136 92h128v156q0 16-16 16h-96q-16 0-16-16z" fill="#fff" fill-opacity=".6"/><path d="M136 158h128v90q0 16-16 16h-96q-16 0-16-16z" fill="#8a9a4b"/><path d="M128 60h144v36H128z" fill="#7b3b2a"/><path d="M150 176h100v56H150z" fill="#fff3e6"/><path d="M166 194h68M178 212h44" stroke="#3c1f33" stroke-width="6" stroke-linecap="round"/><g fill="#8a9a4b" stroke="#2f6b52" stroke-width="3"><ellipse cx="84" cy="256" rx="24" ry="11" transform="rotate(-16 84 256)"/><ellipse cx="322" cy="260" rx="24" ry="11" transform="rotate(18 322 260)"/></g>
+</svg>
+~~~
+
+~~~svg images/mug.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#f3d3ae"/><path d="M0 252h400v48H0z" fill="#7a2f5f"/>
+  <path d="M128 104h136v124q0 34-34 34h-68q-34 0-34-34z" fill="#3c1f33"/><path d="M262 128h22q34 0 34 38t-40 38h-18" fill="none" stroke="#3c1f33" stroke-width="18"/><path d="M128 104h136v14H128z" fill="#5b3350"/><circle cx="196" cy="184" r="36" fill="#ffcf5c"/><path d="M160 188h72a36 36 0 0 1-72 0z" fill="#d9574f"/><path d="M166 80q-14-16 0-32t0-30M214 80q-14-16 0-32t0-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[coffee-ds.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[coffee-ds]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd coffee-ds
+ni css/tokens.css, css/components.css, js/theme.js
+code .
+~~~
+
+~~~bash
+cd coffee-ds
+touch css/tokens.css css/components.css js/theme.js
+code .
+~~~
+
+**٣. افتح [[system.html]] الأول، مش المحل.** دي ليستة شغلك: خمس مكوّنات، وتحت كل واحد أسامي المتغيرات اللي بيقراها.
+
+**٤. الترتيب:** الألوان الخام، وبعدها الأسامي ([[--color-bg: var(--gray-50)]])، وبعدها مكوّن مكوّن. كل ما تخلّص واحد افتح [[index.html]] و [[cart.html]] وشوفه في مكانه الحقيقي.
+
+**٥. الوضع الغامق آخر حاجة.** قبل ما تكتب [[theme.js]]، حط [[data-theme="dark"]] بإيدك على [[<html>]] من تاب Elements، وظبط الأسامي لحد ما الصفحات الأربعة تبقى مقروءة.`,
+          done: R`المكوّنات مفيهاش ولا لون خام (بحث على [[--coffee-]] جوه ملف المكوّنات يرجّع صفر)، والثيم الغامق ٢٠ سطر أو أقل وكله [[--color-*]]، وتباين كل كلام على خلفيته 4.5:1 أو أكتر في الثيمين (DevTools color picker، أو axe)، وتغيير البراند كله بيتعمل بتغيير ٣ متغيرات خام، والصفحات الأربعة على 360 و 1280 من غير scroll أفقي، و axe صفر مشاكل في الثيمين. ولو شغّلت الغامق في المحل ورحت السلة، تفتح غامق.`,
+          ext: R`صدّر الـ tokens لملف JSON وولّد منه الـ CSS بسكربت Node صغير، وزوّد ثيم تالت «ورقي»، وصفحة بتقارن الثيمات جنب بعض.`,
+          sol: R`~~~css css/tokens.css
 @layer tokens {
   :root {
-    /* ---------- layer 1: raw colours (only this file knows them) ---------- */
-    /* the brand: change these 3 and the whole shop changes */
-    --coffee-100: #f5ebe0;
-    --coffee-700: #7a4a26;
-    --coffee-900: #3d2412;
+    /* ---------- الطبقة الأولى: ألوان خام. الملف ده بس اللي يعرفها ---------- */
+    /* لون الماركة: غيّر التلاتة دول والمحل كله يتغيّر */
+    --coffee-100: #ffdcb8;
+    --coffee-700: #7a2f5f;
+    --coffee-900: #3c1f33;
 
     --gray-0: #ffffff;
-    --gray-50: #faf8f6;
-    --gray-200: #e7e2dc;
-    --gray-600: #5f5650;
-    --gray-800: #2a2522;
-    --gray-900: #1a1715;
-    --green-100: #dcfce7;
-    --green-800: #166534;
-    --amber-100: #fef3c7;
-    --amber-300: #fcd34d;
-    --amber-800: #92400e;
-    --red-100: #fee2e2;
-    --red-800: #991b1b;
+    --gray-50: #fff8f0;
+    --gray-200: #ead3bf;
+    --gray-600: #6d5162;
+    --gray-800: #33202f;
+    --gray-900: #1f121c;
+    --sun-400: #f2842f;
+    --moon-100: #f7ecd2;
+    --green-100: #d5f0de;
+    --green-800: #1d5c3c;
+    --amber-100: #ffefb8;
+    --amber-300: #ffcf5c;
+    --amber-800: #7d4300;
+    --red-100: #ffdfda;
+    --red-800: #97211b;
 
-    /* ---------- layer 2: names by meaning (the components read only these) ---------- */
+    /* ---------- الطبقة التانية: أسامي بالمعنى. المكوّنات بتقرا دي بس ---------- */
     --color-bg: var(--gray-50);
     --color-surface: var(--gray-0);
-    --color-fg: var(--gray-900);
+    --color-fg: var(--coffee-900);
     --color-muted: var(--gray-600);
     --color-line: var(--gray-200);
     --color-brand: var(--coffee-700);
@@ -1173,25 +2285,28 @@ axe: 0 violations (كانت landmark-one-main و region قبل <main>)   الـ 
     --color-danger-soft: var(--red-100);
     --color-danger-text: var(--red-800);
     --color-focus: var(--coffee-700);
+    --color-sun: var(--sun-400);
+    --color-lamp: var(--amber-100);
 
-    /* ---------- sizes, shapes, layers, motion ---------- */
+    /* ---------- مقاسات، وأركان، وظلال، وطبقات، وحركة ---------- */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 1rem;
     --space-4: 1.5rem;
     --space-5: 2.5rem;
     --radius-sm: 6px;
-    --radius-md: 12px;
+    --radius-md: 14px;
     --radius-pill: 999px;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.06);
-    --shadow-2: 0 4px 8px rgb(0 0 0 / 0.08), 0 16px 32px rgb(0 0 0 / 0.12);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.14), 0 3px 8px rgb(0 0 0 / 0.08);
+    --shadow-2: 0 4px 8px rgb(0 0 0 / 0.1), 0 16px 32px rgb(0 0 0 / 0.16);
     --z-header: 10;
     --z-modal: 100;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --font: system-ui, "Segoe UI", Tahoma, sans-serif;
+    --font-head: "Times New Roman", "Noto Naskh Arabic", serif;
+    --font: "Segoe UI", system-ui, Tahoma, sans-serif;
   }
 
-  /* the dark theme: only the names by meaning change */
+  /* الوضع الغامق: الأسامي بس هي اللي بتتغيّر */
   [data-theme="dark"] {
     --color-bg: var(--gray-900);
     --color-surface: var(--gray-800);
@@ -1209,71 +2324,71 @@ axe: 0 violations (كانت landmark-one-main و region قبل <main>)   الـ 
     --color-danger-soft: var(--red-800);
     --color-danger-text: var(--red-100);
     --color-focus: var(--amber-300);
+    --color-sun: var(--moon-100);
+    --color-lamp: var(--amber-300);
   }
 }
 ~~~
 
-~~~css components.css
-@layer tokens, reset, components;
-
-@layer reset {
-  *, *::before, *::after { box-sizing: border-box; }
-  body, h1, h2, h3, p, ul { margin: 0; }
-}
-
+~~~css css/components.css
 @layer components {
-  body { background: var(--color-bg); color: var(--color-fg); font: 1rem/1.6 var(--font); }
+  body { background: var(--color-bg); color: var(--color-fg); font: 1.0625rem/1.7 var(--font); }
 
-  /* ---------- header ---------- */
-  .header { position: sticky; top: 0; z-index: var(--z-header); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
-    padding: var(--space-3) var(--space-4); background: var(--color-surface); border-block-end: 1px solid var(--color-line); }
-  .header__logo { font-weight: 800; font-size: 1.25rem; color: var(--color-brand); }
-  .page { max-width: 64rem; margin-inline: auto; padding: var(--space-4); display: grid; gap: var(--space-5); }
-  .page h2 { font-size: 1.25rem; margin-block-end: var(--space-3); }
-  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  /* ---------- الهيدر ---------- */
+  .header { position: sticky; top: 0; z-index: var(--z-header); background: var(--color-surface); border-block-end: 1px solid var(--color-line); }
+  .header__logo { color: var(--color-brand); }
 
-  /* ---------- button: one block, the variants change variables ---------- */
-  .btn { --bg: var(--color-brand); --fg: var(--color-on-brand); --line: transparent;
-    padding: 0.6em 1.3em; border: 2px solid var(--line); border-radius: var(--radius-md);
-    background: var(--bg); color: var(--fg); font: inherit; font-weight: 700; cursor: pointer;
-    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+  /* ---------- الزرار: بلوك واحد، والأنواع بتغيّر متغيراته ---------- */
+  .btn {
+    --bg: var(--color-brand);
+    --fg: var(--color-on-brand);
+    --line: transparent;
+    display: inline-block;
+    padding: 0.5em 1.3em;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  }
   .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-1); }
-  .btn--soft { --bg: var(--color-brand-soft); --fg: var(--color-brand-strong); }
+  .btn--soft { --bg: var(--color-surface); --fg: var(--color-brand); }
   .btn--ghost { --bg: transparent; --fg: var(--color-fg); --line: var(--color-line); }
   .btn--danger { --bg: var(--color-danger-soft); --fg: var(--color-danger-text); }
-  .btn:focus-visible, .field__input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
-  /* ---------- status badges: soft and solid ---------- */
-  .badge { display: inline-block; padding: 0.15em 0.8em; border-radius: var(--radius-pill); font-size: 0.875rem; font-weight: 700;
-    background: var(--soft); color: var(--text); }
+  /* ---------- حلقة الكيبورد: لون واحد لكل حاجة بتاخد focus ---------- */
+  a:focus-visible,
+  .btn:focus-visible,
+  .field__input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+  /* ---------- شارات الحالة: soft و solid ---------- */
+  .badge { display: inline-block; padding: 0.05em 0.85em; border-radius: var(--radius-pill); background: var(--soft); color: var(--text); font-size: 0.9375rem; font-weight: 700; }
   .badge--solid { background: var(--text); color: var(--soft); }
-  .badge--success { --soft: var(--color-success-soft); --text: var(--color-success-text); }
-  .badge--warning { --soft: var(--color-warning-soft); --text: var(--color-warning-text); }
+  .badge--success, .alert--success { --soft: var(--color-success-soft); --text: var(--color-success-text); }
+  .badge--warning, .alert--warning { --soft: var(--color-warning-soft); --text: var(--color-warning-text); }
   .badge--danger { --soft: var(--color-danger-soft); --text: var(--color-danger-text); }
 
-  /* ---------- product card ---------- */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); padding: 0; list-style: none; }
-  .card { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
-  .card__title { font-size: 1.125rem; }
-  .card__price { font-size: 1.5rem; font-weight: 800; color: var(--color-brand); }
+  /* ---------- كارت المنتج ---------- */
+  .card { border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
+  .card__price { color: var(--color-brand); font-size: 1.5rem; font-weight: 800; }
   .card__note { color: var(--color-muted); }
 
-  /* ---------- field ---------- */
-  .field { display: grid; gap: var(--space-1); max-width: 24rem; }
-  .field__input { padding: var(--space-2) var(--space-3); border: 2px solid var(--color-line); border-radius: var(--radius-sm);
-    background: var(--color-surface); color: var(--color-fg); font: inherit; }
-  .field__hint { color: var(--color-muted); font-size: 0.875rem; }
+  /* ---------- الخانة ---------- */
+  .field label { font-weight: 700; }
+  .field__input { width: 100%; padding: var(--space-2) var(--space-3); border: 2px solid var(--color-muted); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-fg); font: inherit; }
+  .field__hint { color: var(--color-muted); font-size: 0.9375rem; }
 
-  /* ---------- alert ---------- */
-  .alert { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border-inline-start: 6px solid var(--text); background: var(--soft); color: var(--text); }
-  .alert + .alert { margin-block-start: var(--space-3); }
-  .alert--warning { --soft: var(--color-warning-soft); --text: var(--color-warning-text); }
-  .alert--success { --soft: var(--color-success-soft); --text: var(--color-success-text); }
+  /* ---------- التنبيه ---------- */
+  .alert { padding: var(--space-2) var(--space-4); border-inline-start: 6px solid var(--text); border-radius: var(--radius-sm); background: var(--soft); color: var(--text); }
 }
 ~~~
 
-~~~js theme.js
-// runs in <head>, before anything is drawn: puts the saved theme on <html> so the page never flashes the wrong one
+~~~js js/theme.js
+// بيشتغل من الـ <head> قبل ما الصفحة تترسم: بيحط الوضع المحفوظ على <html>، فمفيش لمحة بالوضع الغلط
 try {
   const saved = localStorage.getItem('bon-theme');
   const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1282,272 +2397,171 @@ try {
   document.documentElement.dataset.theme = 'light';
 }
 
-// the button: switch, remember, and say which state it is in
+// الزرار: بيقلب، ويحفظ، ويقول هو مضغوط ولا لأ
 addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('theme');
-  const sync = () => btn.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+  const root = document.documentElement, btn = document.getElementById('theme');
+  const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
   btn.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('bon-theme', next); } catch {}
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('bon-theme', root.dataset.theme); } catch {}
     sync();
   });
   sync();
 });
 ~~~
 
-~~~view 640 1600 الشكل النهائي
+~~~view 760 1200 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بُن الصباح: المكوّنات</title>
-<style>
-@layer tokens {
-  :root {
-    /* ---------- layer 1: raw colours (only this file knows them) ---------- */
-    /* the brand: change these 3 and the whole shop changes */
-    --coffee-100: #f5ebe0;
-    --coffee-700: #7a4a26;
-    --coffee-900: #3d2412;
-
-    --gray-0: #ffffff;
-    --gray-50: #faf8f6;
-    --gray-200: #e7e2dc;
-    --gray-600: #5f5650;
-    --gray-800: #2a2522;
-    --gray-900: #1a1715;
-    --green-100: #dcfce7;
-    --green-800: #166534;
-    --amber-100: #fef3c7;
-    --amber-300: #fcd34d;
-    --amber-800: #92400e;
-    --red-100: #fee2e2;
-    --red-800: #991b1b;
-
-    /* ---------- layer 2: names by meaning (the components read only these) ---------- */
-    --color-bg: var(--gray-50);
-    --color-surface: var(--gray-0);
-    --color-fg: var(--gray-900);
-    --color-muted: var(--gray-600);
-    --color-line: var(--gray-200);
-    --color-brand: var(--coffee-700);
-    --color-brand-soft: var(--coffee-100);
-    --color-brand-strong: var(--coffee-900);
-    --color-on-brand: var(--gray-0);
-    --color-success-soft: var(--green-100);
-    --color-success-text: var(--green-800);
-    --color-warning-soft: var(--amber-100);
-    --color-warning-text: var(--amber-800);
-    --color-danger-soft: var(--red-100);
-    --color-danger-text: var(--red-800);
-    --color-focus: var(--coffee-700);
-
-    /* ---------- sizes, shapes, layers, motion ---------- */
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-3: 1rem;
-    --space-4: 1.5rem;
-    --space-5: 2.5rem;
-    --radius-sm: 6px;
-    --radius-md: 12px;
-    --radius-pill: 999px;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.06);
-    --shadow-2: 0 4px 8px rgb(0 0 0 / 0.08), 0 16px 32px rgb(0 0 0 / 0.12);
-    --z-header: 10;
-    --z-modal: 100;
-    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --font: system-ui, "Segoe UI", Tahoma, sans-serif;
-  }
-
-  /* the dark theme: only the names by meaning change */
-  [data-theme="dark"] {
-    --color-bg: var(--gray-900);
-    --color-surface: var(--gray-800);
-    --color-fg: var(--gray-50);
-    --color-muted: var(--gray-200);
-    --color-line: var(--gray-600);
-    --color-brand: var(--coffee-100);
-    --color-brand-soft: var(--coffee-900);
-    --color-brand-strong: var(--coffee-100);
-    --color-on-brand: var(--gray-900);
-    --color-success-soft: var(--green-800);
-    --color-success-text: var(--green-100);
-    --color-warning-soft: var(--amber-800);
-    --color-warning-text: var(--amber-100);
-    --color-danger-soft: var(--red-800);
-    --color-danger-text: var(--red-100);
-    --color-focus: var(--amber-300);
-  }
-}
-</style>
-<style>
-@layer tokens, reset, components;
-
-@layer reset {
-  *, *::before, *::after { box-sizing: border-box; }
-  body, h1, h2, h3, p, ul { margin: 0; }
-}
-
-@layer components {
-  body { background: var(--color-bg); color: var(--color-fg); font: 1rem/1.6 var(--font); }
-
-  /* ---------- header ---------- */
-  .header { position: sticky; top: 0; z-index: var(--z-header); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
-    padding: var(--space-3) var(--space-4); background: var(--color-surface); border-block-end: 1px solid var(--color-line); }
-  .header__logo { font-weight: 800; font-size: 1.25rem; color: var(--color-brand); }
-  .page { max-width: 64rem; margin-inline: auto; padding: var(--space-4); display: grid; gap: var(--space-5); }
-  .page h2 { font-size: 1.25rem; margin-block-end: var(--space-3); }
-  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-
-  /* ---------- button: one block, the variants change variables ---------- */
-  .btn { --bg: var(--color-brand); --fg: var(--color-on-brand); --line: transparent;
-    padding: 0.6em 1.3em; border: 2px solid var(--line); border-radius: var(--radius-md);
-    background: var(--bg); color: var(--fg); font: inherit; font-weight: 700; cursor: pointer;
-    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
-  .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-1); }
-  .btn--soft { --bg: var(--color-brand-soft); --fg: var(--color-brand-strong); }
-  .btn--ghost { --bg: transparent; --fg: var(--color-fg); --line: var(--color-line); }
-  .btn--danger { --bg: var(--color-danger-soft); --fg: var(--color-danger-text); }
-  .btn:focus-visible, .field__input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-
-  /* ---------- status badges: soft and solid ---------- */
-  .badge { display: inline-block; padding: 0.15em 0.8em; border-radius: var(--radius-pill); font-size: 0.875rem; font-weight: 700;
-    background: var(--soft); color: var(--text); }
-  .badge--solid { background: var(--text); color: var(--soft); }
-  .badge--success { --soft: var(--color-success-soft); --text: var(--color-success-text); }
-  .badge--warning { --soft: var(--color-warning-soft); --text: var(--color-warning-text); }
-  .badge--danger { --soft: var(--color-danger-soft); --text: var(--color-danger-text); }
-
-  /* ---------- product card ---------- */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); padding: 0; list-style: none; }
-  .card { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
-  .card__title { font-size: 1.125rem; }
-  .card__price { font-size: 1.5rem; font-weight: 800; color: var(--color-brand); }
-  .card__note { color: var(--color-muted); }
-
-  /* ---------- field ---------- */
-  .field { display: grid; gap: var(--space-1); max-width: 24rem; }
-  .field__input { padding: var(--space-2) var(--space-3); border: 2px solid var(--color-line); border-radius: var(--radius-sm);
-    background: var(--color-surface); color: var(--color-fg); font: inherit; }
-  .field__hint { color: var(--color-muted); font-size: 0.875rem; }
-
-  /* ---------- alert ---------- */
-  .alert { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border-inline-start: 6px solid var(--text); background: var(--soft); color: var(--text); }
-  .alert + .alert { margin-block-start: var(--space-3); }
-  .alert--warning { --soft: var(--color-warning-soft); --text: var(--color-warning-text); }
-  .alert--success { --soft: var(--color-success-soft); --text: var(--color-success-text); }
-}
-</style>
-<script>
-// runs in <head>, before anything is drawn: puts the saved theme on <html> so the page never flashes the wrong one
-try {
-  const saved = localStorage.getItem('bon-theme');
-  const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-} catch {
-  document.documentElement.dataset.theme = 'light';
-}
-
-// the button: switch, remember, and say which state it is in
-addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('theme');
-  const sync = () => btn.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
-  btn.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('bon-theme', next); } catch {}
-    sync();
-  });
-  sync();
-});
-</script>
+<title>بُن الصباح: المحل</title>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script src="js/theme.js"></script>
 </head>
 <body>
 <header class="header">
-  <h1 class="header__logo">بُن الصباح</h1>
+  <a class="header__logo" href="index.html">بُن الصباح</a>
+  <nav aria-label="الموقع">
+    <ul class="menu">
+      <li><a href="index.html" aria-current="page">المحل</a></li>
+      <li><a href="cart.html">السلة</a></li>
+      <li><a href="system.html">المكوّنات</a></li>
+    </ul>
+  </nav>
   <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">الوضع الغامق</button>
 </header>
-<main class="page">
-  <section>
-    <h2>الأزرار</h2>
-    <div class="row">
-      <button type="button" class="btn">اطلب دلوقتي</button>
-      <button type="button" class="btn btn--soft">ضيف للسلة</button>
-      <button type="button" class="btn btn--ghost">التفاصيل</button>
-      <button type="button" class="btn btn--danger">شيل من السلة</button>
+<main>
+  <section class="hero">
+    <div class="hero__text">
+      <h1>اتحمّص الفجر، ويوصلك قبل الضهر</h1>
+      <p>اختار البن والطحنة، والباقي علينا. الكيس عليه تاريخ التحميص مكتوب بالإيد.</p>
+      <p class="row"><a class="btn" href="#shop">شوف البن</a> <a class="btn btn--soft" href="cart.html">كمّل طلبك</a></p>
     </div>
+    <svg class="scene" viewBox="0 0 620 400" role="img" aria-label="محمصة بُن الصباح في الشارع">
+      <circle class="sun" cx="150" cy="120" r="66"/>
+      <path class="hill" d="M0 300q150-90 330-40 210 60 290 140H0z"/>
+      <path class="wall" d="M210 130h330v232H210z"/><path class="roof" d="M190 108h370v30H190z"/>
+      <path class="sign" d="M236 152h278v42H236z"/><path class="sign-line" d="M300 173h150"/>
+      <path class="lamp" d="M238 224h150v92H238zM420 214h88v148h-88z"/>
+      <path class="frame" d="M238 224h150v92H238zM313 224v92M238 268h150M420 214h88v148h-88zM432 292v18"/>
+      <path class="roof" d="M226 206h174l12 26H214z"/>
+      <path class="ground" d="M0 356q300-16 620 44H0z"/>
+      <g class="roof"><path d="M72 356V262h8v94z"/><circle cx="76" cy="246" r="40"/><path d="M566 356v-60h6v60zM552 280h34v18h-34z"/></g>
+      <path class="steam" d="M560 268q-10-14 0-26t0-24M578 268q-10-14 0-26t0-24"/>
+    </svg>
   </section>
-  <section>
-    <h2>حالة الطلب</h2>
-    <div class="row">
-      <span class="badge badge--success">اتوصّل</span>
-      <span class="badge badge--warning">بيتجهّز</span>
-      <span class="badge badge--danger">اتلغى</span>
-      <span class="badge badge--solid badge--success">اتوصّل</span>
-      <span class="badge badge--solid badge--warning">بيتجهّز</span>
-      <span class="badge badge--solid badge--danger">اتلغى</span>
-    </div>
-  </section>
-  <section>
-    <h2>المنتجات</h2>
+
+  <section class="part" id="shop">
+    <h2>البن والأدوات</h2>
+    <p class="alert alert--warning">التوصيل النهارده متأخر ساعة بسبب الزحمة.</p>
     <ul class="cards">
-      <li class="card"><h3 class="card__title">بُن تركي محوّج</h3><p class="card__price">١٨٠ ج</p><p class="card__note">ربع كيلو، تحميص وسط</p><button type="button" class="btn">ضيف للسلة</button></li>
-      <li class="card"><h3 class="card__title">إسبريسو بلند</h3><p class="card__price">٢٤٠ ج</p><p class="card__note">ربع كيلو، تحميص غامق</p><button type="button" class="btn">ضيف للسلة</button></li>
-      <li class="card"><h3 class="card__title">قهوة فلتر</h3><p class="card__price">٢١٠ ج</p><p class="card__note">ربع كيلو، تحميص فاتح</p><button type="button" class="btn">ضيف للسلة</button></li>
+    <li class="card">
+      <img src="images/turkish.svg" alt="" width="400" height="300">
+      <h3 class="card__title">تركي محوّج</h3>
+      <p class="card__note">ربع كيلو، تحميص وسط، بالحبهان</p>
+      <p class="card__price">١٨٠ جنيه</p>
+      <span class="badge badge--solid badge--success">الأكتر طلبًا</span>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/espresso.svg" alt="" width="400" height="300">
+      <h3 class="card__title">إسبريسو بلند</h3>
+      <p class="card__note">ربع كيلو، تحميص غامق</p>
+      <p class="card__price">٢٤٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/filter.svg" alt="" width="400" height="300">
+      <h3 class="card__title">قهوة فلتر</h3>
+      <p class="card__note">ربع كيلو، تحميص فاتح</p>
+      <p class="card__price">٢١٠ جنيه</p>
+      <span class="badge badge--warning">باقي ٤ أكياس</span>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/hazelnut.svg" alt="" width="400" height="300">
+      <h3 class="card__title">فرنساوي بالبندق</h3>
+      <p class="card__note">ربع كيلو، تحميص وسط</p>
+      <p class="card__price">٢٢٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
+    <li class="card">
+      <img src="images/cardamom.svg" alt="" width="400" height="300">
+      <h3 class="card__title">حبهان مطحون</h3>
+      <p class="card__note">برطمان ٥٠ جرام</p>
+      <p class="card__price">٧٥ جنيه</p>
+      <span class="badge badge--danger">خلص</span>
+      <a class="btn btn--ghost" href="cart.html">نبّهني لما يرجع</a>
+    </li>
+    <li class="card">
+      <img src="images/mug.svg" alt="" width="400" height="300">
+      <h3 class="card__title">مج الصباح</h3>
+      <p class="card__note">سيراميك، ٣٠٠ مللي</p>
+      <p class="card__price">١٢٠ جنيه</p>
+      <a class="btn" href="cart.html">ضيف للسلة</a>
+    </li>
     </ul>
   </section>
-  <section>
-    <h2>حقل</h2>
-    <div class="field">
-      <label for="phone">رقم الموبايل</label>
-      <input class="field__input" id="phone" type="tel" autocomplete="tel" inputmode="tel">
-      <p class="field__hint">هنكلمك عليه لما الطلب يخرج.</p>
-    </div>
-  </section>
-  <section>
-    <h2>تنبيه</h2>
-    <p class="alert alert--warning">التوصيل النهارده متأخر ساعة بسبب الزحمة.</p>
-    <p class="alert alert--success">الطلب اتسجّل. رقمه ٢٠٤٨.</p>
-  </section>
 </main>
+<footer class="foot">
+  <p><b>بُن الصباح</b> بنحمّص كل يوم الساعة ٥ الفجر.</p>
+  <p>التوصيل جوه القاهرة والجيزة، من ١٠ الصبح لـ ٩ بالليل.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** هيدر أبيض فيه «بُن الصباح» بني، وزرار «الوضع الغامق». تحته ٤ أزرار، و ٦ شارات حالة (٣ فاتحة و ٣ مليانة)، و ٣ كروت منتجات، وحقل رقم موبايل، وتنبيهين (أصفر وأخضر). دوس «الوضع الغامق»: الخلفية تبقى بني غامق جدًا، والكلام فاتح، والأزرار البني تبقى بيج وكلامها غامق.
+**هتشوف إيه:**
+
+- المحل: محمصة في الشارع والشمس جنبها، وتحتها ست منتجات كل واحد في كارت، وشارات «الأكتر طلبًا» و «باقي ٤ أكياس» و «خلص».
+- دوس «الوضع الغامق»: السما تبقى ليل، والشمس قمر، وشبابيك المحل تنوّر. وبعدها افتح السلة: لسه غامق.
+- السلة: كل منتج جنبه زرار «شيل»، وطلباتك اللي فاتت بحالتها، وفورم التوصيل.
+- «المكوّنات»: نفس الزرار والشارة والكارت، كل واحد لوحده.
 
 **الطبقتين في [[tokens.css]]:**
-1. **ألوان خام** ([[--coffee-700]] و [[--green-800]]): اسمها بيقول اللون ودرجته، ومحدش يستخدمها غير الملف ده.
-2. **أسامي بالمعنى** ([[--color-brand]] و [[--color-success-text]]): اسمها بيقول **الاستخدام**. المكوّنات بتقرا دي بس.
 
-**ليه طبقتين:** الثيم الغامق مبيغيّرش ولا مكوّن. بيقول بس إن [[--color-bg]] بقى [[--gray-900]] بدل [[--gray-50]] (١٦ سطر، كلهم [[--color-*]]). ولو عايز تغيّر البراند لأزرق، بتغيّر الـ ٣ ألوان الخام بتوع القهوة، وكل حاجة بتمشي وراهم، في الثيمين.
+1. **ألوان خام** ([[--coffee-700]] و [[--green-800]]): الاسم بيقول اللون ودرجته. محدش يستخدمها غير الملف ده.
+2. **أسامي بالمعنى** ([[--color-brand]] و [[--color-success-text]]): الاسم بيقول **الاستخدام**. المكوّنات بتقرا دي بس.
 
-**المكوّنات بتقرا متغيرات محلية:** [[.badge]] بيقرا [[--soft]] و [[--text]]، و [[.badge--success]] بيقول هم مين. و [[.badge--solid]] بيعكسهم (الخلفية بلون الكلام والكلام بلون الخلفية). كده ٣ حالات × شكلين بـ ٦ سطور.
+**ليه طبقتين:** الوضع الغامق مبيلمسش ولا مكوّن. بيقول بس إن [[--color-bg]] بقى [[--gray-900]] بدل [[--gray-50]]. ١٨ سطر، كلهم [[--color-*]]. ولو المحل غيّر لونه، بتغيّر التلات ألوان بتوع القهوة، والوضعين بيمشوا وراهم.
 
-**[[--z-header]] و [[--z-modal]]:** بدل [[z-index: 9999]] في مكان و [[99999]] في مكان تاني. الأرقام متجمعة في مكان واحد، وتشوف ترتيب الطبقات من نظرة.
+**ليه «تركي محوّج» مبيتغيّرش:** صور المنتجات ملفات، والملف ميشوفش متغيرات الصفحة. رسمة المحمصة جوه الـ HTML وألوانها [[var(--color-sun)]] و [[var(--color-lamp)]]، عشان كده بتعمل ليل.
 
-**[[theme.js]] في الـ [[<head>]]:** بيتنفّذ قبل ما المتصفح يرسم الـ body، فبيحط [[data-theme]] على [[<html>]] من الأول ومفيش لمحة بالثيم الغلط. ولو مفيش اختيار محفوظ بياخد إعداد الجهاز ([[prefers-color-scheme]]): أول ما فتحت الصفحة جت غامقة، لأن ويندوز عندي على الوضع الغامق.
+**[[@layer]] هنا بيعمل إيه:** ‏[[layout.css]] كاتب [[h1]] و [[.card]] و [[body]]، وانت كمان. من غير الطبقات كنت هتحسب specificity كل مرة. بالترتيب اللي في أول سطر، [[components]] آخر واحدة، فأي قاعدة فيها بتكسب [[layout]]. وفخ مهم: أي CSS **من غير** طبقة بيكسب كل الطبقات، فلو نسيت [[@layer components]] حوالين ملفك هيشتغل برضه، بس مش هتعرف تغلبه من طبقة تانية.
 
-**الزرار:** كلامه ثابت «الوضع الغامق»، و [[aria-pressed]] بيقول هو شغال ولا لأ. لو الكلام بيتغيّر («فاتح»/«غامق») مع [[aria-pressed]]، قارئ الشاشة هيقول «الوضع الفاتح، مضغوط»، ومحدش هيفهم.
+**المكوّنات بتقرا متغيرات محلية:** ‏[[.badge]] بيقرا [[--soft]] و [[--text]]، و [[.badge--success]] بيقول هم مين. و [[.badge--solid]] بيعكسهم. كده ٣ حالات × شكلين بأربع قواعد، والتنبيه بياخد نفس الأسامي.
 
-**الغلطة اللي axe مسكها:** [[page-has-heading-one]]: اسم المتجر كان [[<p>]]، وبقى [[<h1>]].
+**[[theme.js]] في الـ [[<head>]]:** بيحط [[data-theme]] على [[<html>]] قبل ما الـ [[body]] يترسم، فمفيش لمحة بيضا. ولو مفيش اختيار محفوظ بياخد إعداد الجهاز ([[prefers-color-scheme]]).
 
-~~~text الناتج (Chrome)
-أقل تباين في الصفحة: الفاتح 6.37:1   الغامق 6.37:1   (المطلوب 4.5)
-                 الزرار   soft    danger  شارات (نجاح/تحذير/خطأ)  السعر   ملاحظة الكارت  التنبيه
-  الفاتح         7.41     12.22   6.80    6.49 / 6.37 / 6.80       7.41    7.16           6.37
-  الغامق         15.16    12.22   6.80    6.49 / 6.37 / 6.80       12.87   11.77          6.37
-بحث على --coffee- و --gray- وأخواتها في components.css: 0      ألوان # فيه: 0
-الثيم الغامق: 16 سطر، كلهم --color-*
-غيّرت --coffee-100 و --coffee-700 و --coffee-900 بس (أزرق):
-  السعر rgb(29, 78, 216)   الزرار rgb(29, 78, 216)   soft rgb(219, 234, 254) وكلامه rgb(30, 58, 138)
-بعد «الوضع الغامق» و Refresh:   data-theme = dark   aria-pressed = true   localStorage bon-theme = dark
-scrollWidth = clientWidth على 360 (345) و 1280 (1265)
-axe في الثيمين: 0 violations (كانت page-has-heading-one قبل الـ h1)   الـ validator: مفيش رسايل   CSS validator: No Error Found للملفين
+**زرار الوضع:** كلامه ثابت «الوضع الغامق»، و [[aria-pressed]] بيقول شغال ولا لأ. لو الكلام بيتغيّر مع [[aria-pressed]]، قارئ الشاشة هيقول «الوضع الفاتح، مضغوط»، ومحدش هيفهم.
+
+**[[--z-header]] و [[--z-modal]]:** الأرقام في مكان واحد، فترتيب الطبقات باين من نظرة. الموقع لسه مفيهوش نافذة، والرقم محجوز ليها.
+
+~~~text القياس من Chrome
+أقل تباين في الأربع صفحات: الفاتح 6.55:1   الغامق 6.55:1   (المطلوب 4.5)
+            الزرار   soft    danger  شارات (نجاح/تحذير/خطأ)   السعر   ملاحظة الكارت
+الفاتح      8.75     8.75    6.60    6.55 / 6.84 / 6.60       8.75    6.99
+الغامق      13.93    11.65   6.60    6.55 / 6.84 / 6.60       11.65   10.49
+
+بحث في components.css على أي لون خام أو #: صفر      الوضع الغامق: 18 سطر
+غيّرت --coffee-100 و --coffee-700 و --coffee-900 بس (أزرق)
+السعر والزرار rgb(29, 78, 216)     الهيرو rgb(219, 234, 254)     الفوتر rgb(23, 37, 84)
+
+بعد «الوضع الغامق» و Refresh:  data-theme = dark   aria-pressed = true   bon-theme = dark   والسلة: dark
+بعد سكرول 900px: الهيدر عند 0، و z-index: 10
+scrollWidth = clientWidth في الأربع صفحات على 360 و 1280     axe في الوضعين: 0 violations
 ~~~` },
-        { lvl: 'فكرة', dir: "pharmacy-id", t: R`هوية لمكان حقيقي حواليك`, what: R`اختار مكان تعرفه (قهوة، أو صيدلية، أو جيم في الحي) واعمله tokens: ٥ ألوان بالمعنى، وخطين، ومقياس مسافات، وصفحة واحدة بتستخدمهم. انت اللي تختار الألوان والسبب.`, done: R`كل لون ليه سبب مكتوب (ليه الأخضر للحجز مثلًا)، والتباين سليم، وتقدر تغيّر الهوية كلها من [[:root]] بس.`, ext: R`اعمل منها ٣ صفحات (رئيسية، ومنيو، وتواصل) بنفس الـ tokens، وورّيها لصاحب المكان.`, sol: R`المكان اللي اخترته: صيدلية حي متخيلة اسمها «الشفا». ده مثال واحد، وانت اعمل لمكانك انت.
+        { lvl: "فكرة",
+          dir: "pharmacy-id",
+          t: R`هوية لمكان حقيقي حواليك`,
+          what: R`اختار مكان تعرفه (قهوة، أو صيدلية، أو جيم في الحي) واعمله tokens: ٥ ألوان بالمعنى، وخطين، ومقياس مسافات، وصفحة واحدة بتستخدمهم. انت اللي تختار الألوان والسبب.`,
+          done: R`كل لون ليه سبب مكتوب (ليه الأخضر للحجز مثلًا)، والتباين سليم، وتقدر تغيّر الهوية كلها من [[:root]] بس.`,
+          ext: R`اعمل منها ٣ صفحات (رئيسية، ومنيو، وتواصل) بنفس الـ tokens، وورّيها لصاحب المكان.`,
+          sol: R`المكان اللي اخترته: صيدلية حي متخيلة اسمها «الشفا». ده مثال واحد، وانت اعمل لمكانك انت.
 
 ~~~html index.html
 <!doctype html>
@@ -1749,7 +2763,7 @@ h2 { font-size: 1.25rem; margin: var(--space-6) 0 var(--space-3); }
 غيّرت --color-main و --color-call و --color-bg من DevTools بس:
   الشريط rgb(124, 45, 18)   زرار التليفون rgb(67, 56, 202)   الخلفية rgb(255, 251, 235)   دايرة اللون rgb(124, 45, 18)
 axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
-~~~` },
+~~~` }
       ],
       l: 1,
       n: "px ثابت، و rem بيحترم إعدادات المستخدم، و clamp بيكبّر مع الشاشة، والمتغيرات بتخلي التغيير في مكان واحد",

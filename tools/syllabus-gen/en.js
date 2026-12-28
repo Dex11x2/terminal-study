@@ -25,9 +25,9 @@ for (const r of cefr.filter(r => C.levels.includes(r[5]) && !/^Signing/.test(r[1
 }
 
 // the Oxford 3000, this level's part. Two entries are broken over two lines («light (from the sun/a lamp) n.,» + «adj.»), and a digit
-// marks homographs («can1», «close1»)
+// marks homographs («can1», «close1»). One entry spells its noun «noun.» («per cent noun., adj./adv.»)
 const lines = [], before = [];
-for (const l of fs.readFileSync(C.oxford, 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
+for (const l of fs.readFileSync(C.oxford, 'utf8').split(/\r?\n/).map(s => s.trim().replace(/ noun\.,/, ' n.,')).filter(Boolean)) {
   if (/^(adj\.|number)$/.test(l)) lines[lines.length - 1] = lines[lines.length - 1].replace(/,$/, '') + ' ' + l; else lines.push(l);
 }
 const P = '(?:(?:in)?definite article|(?:auxiliary|modal) v\\.|infinitive marker|number|exclam\\.|n\\.|v\\.|adj\\.|adv\\.|prep\\.|pron\\.|det\\.|conj\\.)';

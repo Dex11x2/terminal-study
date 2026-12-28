@@ -28,7 +28,8 @@ if (!srcs.length) throw new Error('مفيش <script src> في index.html');
 // lessons about HTML can show </script>, which would end the inline <script>, so the < goes in as $__lt and core.js restores it
 // the project pictures (img/look) go in as data: addresses right after the file that lists them; js/look.js reads LOOK.img first
 const pics = fs.readdirSync(path.join(ROOT, 'img', 'look')).filter(f => f.endsWith('.jpg'));
-const picsJS = '\nLOOK.img = {' + pics.map(f => JSON.stringify(f.slice(0, -4)) + ':"data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'img', 'look', f)).toString('base64') + '"').join(',') + '};\n';
+const projPics = fs.existsSync(path.join(ROOT, 'img', 'proj')) ? fs.readdirSync(path.join(ROOT, 'img', 'proj')).filter(f => f.endsWith('.jpg')).map(f => ['proj', f]) : []; // js/proj.js reads LOOK.img['proj/…']
+const picsJS = '\nLOOK.img = {' + [...pics.map(f => ['look', f]), ...projPics].map(([d, f]) => JSON.stringify((d === 'proj' ? 'proj/' : '') + f.slice(0, -4)) + ':"data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'img', d, f)).toString('base64') + '"').join(',') + '};\n';
 // one <script> per file, as on the page: in a single script every function is visible from the first line while a later file's const isn't ready yet,
 // so app.js called syncMark() before sync.js had run and the file opened with no lessons
 const parts = srcs.map(f => '/* ===== ' + f + ' ===== */\n' + (f.startsWith('js/tabs/') ? read(f).replace(/<(?=\/script)/gi, '$__lt') : read(f) + (f === 'js/look-data.js' ? picsJS : '')));

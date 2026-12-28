@@ -22,7 +22,164 @@ MORE("css", [
         cs: R`الفرق بين الملف (نص على الديسك)، واللي المتصفح بيبنيه منه في الذاكرة (الـ DOM)، والعنوان اللي بيوصلك ليه (URL).`,
       },
       projects: [
-        { lvl: 'صغير', dir: "rokn-books", cont: true, t: R`ركن الأطفال: صفحة تالتة لموقع المكتبة`, what: R`كمّل من الفولدر اللي الدروس خلصت بيه: [[rokn-books]] وفيه [[index.html]] و [[about.html]] و [[images/logo.svg]]. صاحب المكتبة عايز صفحة لركن الأطفال. اعمل ملف جديد [[kids.html]] من الترمنال، وفيه: [[<h1>]] باسم الركن، وفقرة تعريف (لأنهي سن، وفيه إيه)، و [[<h2>]] «كتب بنرشّحها» وتحته [[<ul>]] من تلات كتب، و [[<h2>]] «ساعة الحدوتة» وتحته فقرة بالميعاد، ولينك يرجّع للرئيسية. وفي [[index.html]] زوّد لينك للصفحة الجديدة. انت أصلًا جوه الفولدر، فمن الخطوة ١ في «ابدأ إزاي» نفّذ [[ni kids.html]] (أو [[touch kids.html]]) بس: لو كتبت [[mkdir rokn-books]] هيرد بـ [[already exists]]، وده معناه إنك في المكان الصح. من دروس الوحدة الخمسة.`, done: R`[[tree /f]] (أو [[ls -R]]) فيه تلات ملفات HTML وفولدر [[images]]. والتاب مكتوب عليه «ركن الأطفال | مكتبة الركن». ومن الرئيسية بتوصل للصفحة وبترجع بكليك. والـ validator بيقول valid على [[kids.html]] و [[index.html]]. وعلى عرض 360 مفيش scroll أفقي.`, sol: R`**الأوامر** (في الترمنال اللي جوه VS Code، وانت في [[rokn-books]]):
+        { lvl: 'صغير', dir: "rokn-books", cont: true, site: 1, pic: "rokn-kids", t: R`ركن الأطفال: صفحة تالتة لموقع المكتبة`, what: R`كمّل من الفولدر اللي الدروس خلصت بيه: [[rokn-books]] وفيه [[index.html]] و [[about.html]] و [[images/logo.svg]]. صاحب المكتبة جاب مصمم، والمصمم بعتلك التصميم ([[css/site.css]]) والرسومات، ومعاهم طلب: صفحة لركن الأطفال.
+• حط [[css]] والرسومات في الفولدر، واربط التصميم بالصفحتين اللي عندك: سطر واحد في الـ [[head]] بعد الـ [[title]]: [[<link rel="stylesheet" href="css/site.css">]].
+• اعمل [[kids.html]] من الترمنال، وفيها نفس سطر التصميم.
+• جواها بالترتيب: صورة [[images/kids.svg]] بوصفها، و [[h1]] باسم الركن، وفقرة تعريف (لأنهي سن، وفيه إيه).
+• و [[h2]] «كتب بنرشّحها» وتحته [[ul]] من تلات كتب، و [[h2]] «ساعة الحدوتة» وتحته فقرة بالميعاد، ولينك يرجّع للرئيسية.
+• وفي [[index.html]] زوّد لينك للصفحة الجديدة.
+متعملش فولدر جديد: لو كتبت [[mkdir rokn-books]] هيرد بـ [[already exists]]، وده معناه إنك في المكان الصح.`, tree: R`rokn-books/ | فولدر المكتبة: نفس الفولدر اللي الدروس خلصت بيه
+  index.html | الرئيسية، من الدروس
+  about.html | عن المكتبة، من الدروس
+  kids.html | الصفحة الجديدة | جنب أخواتها، فاللينك ليها اسمها بس من غير مسار
+  css/ | فولدر جديد: ملفات الشكل | أول ملف نوعه مختلف عن الصفحات، فخد فولدر لوحده زي ما الصور خدت
+    site.css | تصميم المكتبة كله، جاهز
+  images/ | الصور
+    logo.svg | اللوجو، من الدروس
+    kids.svg | رسمة ركن الأطفال
+    shelf.svg | رفوف المكتبة، هتحتاجها في المشروع التالت
+    bag.svg | للعروض، في المشروع الرابع
+    color.svg | للعروض
+    swap.svg | للعروض`, done: R`[[tree /f]] (أو [[ls -R]]) فيه تلات ملفات HTML وفولدر [[css]] وفولدر [[images]]. والتلات صفحات بنفس الشكل: ورقة فاتحة فوقها شريط أزرق. والتاب مكتوب عليه «ركن الأطفال | مكتبة الركن». ومن الرئيسية بتوصل للصفحة وبترجع بكليك. والـ validator بيقول valid على التلاتة. وعلى عرض 360 مفيش scroll أفقي.`, ready: R`نزّل الـ zip وفكّه في أي مكان، وبعدين انقل اللي جواه: فولدر [[css]] كله حطه جوه [[rokn-books]] بتاعك، والرسومات اللي جوه [[images]] حطها جوه [[images]] اللي عندك.
+
+~~~css css/site.css
+/* تصميم مكتبة الركن. القواعد بتمسك الـ tags نفسها، فكل صفحة بتاخد شكلها من الـ HTML الصح. */
+:root { --teal: #1f4e5f; --paper: #fdf8ec; --desk: #e8dcc3; --rust: #a83f28; --ink: #2b2a27; --soft: #665f52 }
+* { box-sizing: border-box }
+html { background: var(--desk) }
+body { margin: 0; color: var(--ink); font: 18px/1.85 "Segoe UI", Tahoma, sans-serif }
+img { max-width: 100%; height: auto }
+a { color: var(--rust) }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px }
+h1 { margin: 0; color: var(--teal); font-size: clamp(34px, 5vw, 54px); line-height: 1.3 }
+h2 { margin: 0; color: var(--teal); font-size: 23px; line-height: 1.5 }
+p, ul { margin: 0 }
+
+/* صفحة لسه من غير main: ورقة واحدة في نص المكتب */
+body:not(:has(main)) { max-width: 760px; margin: 40px auto; padding: 40px max(24px, 6%); background: var(--paper); border-top: 12px solid var(--teal) }
+body:not(:has(main)) > * + * { margin-top: 16px }
+
+/* الفوتر في آخر الشاشة حتى لو الصفحة قصيرة */
+body:has(main) { display: flex; flex-direction: column; min-height: 100vh }
+body:has(main) main { flex: 1; align-content: start; width: 100% }
+
+/* الهيدر: شريط بلون المكتبة، واللينكات زي ألسنة الكتاب */
+body > header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 28px; padding: 18px max(20px, calc(50% - 520px)) 0; background: var(--teal) }
+body > header > a { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; color: #fff; font-size: 23px; font-weight: 700; text-decoration: none }
+body > header > a img { width: 44px; height: 44px; border-radius: 8px; box-shadow: 0 0 0 2px #ffffff55 }
+nav { display: flex; flex-wrap: wrap; gap: 4px }
+nav a { padding: 9px 16px; border-radius: 8px 8px 0 0; color: #e4eef0; font-size: 17px; text-decoration: none }
+nav a:hover { background: #2e6577 }
+nav a[aria-current="page"] { background: var(--paper); color: var(--teal); font-weight: 700 }
+body > header a:focus-visible { outline-color: #f3c65b }
+
+/* المحتوى: عنوان القسم على اليمين، وكلامه قدامه */
+main { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px 36px; max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; background: var(--paper) }
+main > * { grid-column: 1 / -1 }
+main > img:first-child { width: calc(100% + 40px); max-width: none; margin: 0 -20px 14px }
+main > h1:first-child { margin-top: 48px }
+main > h1 ~ p { max-width: 62ch }
+main > h1 + p { color: var(--soft); font-size: 21px }
+main > h2 { grid-column: 1; margin-top: 18px; padding-top: 14px; border-top: 4px solid var(--teal) }
+main > h2 + * { grid-column: 2; margin-top: 18px; padding-top: 14px; border-top: 1px solid #d9cba9 }
+ul { padding: 0; list-style: none }
+li { padding: 6px 0 }
+li + li { border-top: 1px dashed #d9cba9 }
+
+/* العروض: كل article كوبون */
+article { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 26px; align-content: center; background: #fff; border: 2px dashed #cdb98d; border-radius: 12px; overflow: hidden }
+article img { grid-row: 1 / span 3; width: 100%; height: 100%; object-fit: cover }
+article h2 { margin-top: 18px; font-size: 25px }
+article p { padding-inline-end: 20px; color: var(--soft) }
+article p:last-child { margin: 4px 0 18px; color: var(--rust); font-size: 20px; font-weight: 700 }
+
+/* الفورم */
+form { display: grid; gap: 18px; max-width: 520px; margin-top: 10px; padding: 26px; background: #fff; border: 1px solid #d9cba9; border-radius: 12px }
+label { display: block; font-weight: 700 }
+input { width: 100%; padding: 10px 14px; border: 1px solid #a39a84; border-radius: 8px; background: #fff; color: inherit; font: inherit }
+button { justify-self: start; padding: 11px 28px; border: 0; border-radius: 8px; background: var(--rust); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
+button:hover { background: #872f1b }
+
+body > footer { padding: 26px max(20px, calc(50% - 520px)); background: var(--teal); color: #e4eef0 }
+body > footer a { color: #f3c65b }
+
+@media (max-width: 720px) {
+  body > header { padding-top: 14px }
+  nav a { padding: 8px 11px; font-size: 16px }
+  main { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  main > h2, main > h2 + * { grid-column: 1 }
+  main > h2 + * { margin-top: 0; padding-top: 0; border-top: 0 }
+  main > img:first-child { height: 170px; object-fit: cover }
+  article { grid-template-columns: 1fr; padding-bottom: 4px }
+  article img { grid-row: auto; height: 170px }
+  article h2, article p { padding-inline: 18px }
+}
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<rect width="120" height="120" rx="16" fill="#1f4e5f"/>
+  <path d="M60 36 C48 28 32 28 22 32 V88 C32 84 48 84 60 92 C72 84 88 84 98 88 V32 C88 28 72 28 60 36 Z" fill="#fdf6e3"/>
+  <path d="M60 36 V92" stroke="#1f4e5f" stroke-width="3"/>
+</svg>
+~~~
+
+~~~svg images/kids.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380">
+<rect width="1200" height="380" fill="#1f4e5f"/>
+  <g fill="#f3c65b"><circle cx="150" cy="70" r="5"/><circle cx="300" cy="130" r="4"/><circle cx="420" cy="52" r="5"/><circle cx="820" cy="60" r="4"/><circle cx="910" cy="150" r="5"/><circle cx="1090" cy="200" r="4"/><circle cx="230" cy="220" r="4"/></g>
+  <circle cx="1040" cy="92" r="46" fill="#f3c65b"/><circle cx="1062" cy="80" r="40" fill="#1f4e5f"/>
+  <path d="M0 330q150-40 300 0t300 0 300 0 300 0v50H0z" fill="#2f7d78"/>
+  <path d="M600 214C520 168 400 172 330 192v128c80-16 190-14 270 26 80-40 190-42 270-26V192c-70-20-190-24-270 22z" fill="#fdf6e3"/>
+  <path d="M600 214v132" stroke="#d9c79f" stroke-width="5"/>
+  <path d="M372 226c56-10 118-6 180 18M372 256c56-10 118-6 180 18M372 286c56-10 118-6 180 18" stroke="#d9c79f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(18 720 150)"><path d="M720 38c30 26 40 64 36 112h-72c-4-48 6-86 36-112z" fill="#f7ecd2"/><path d="M720 38c14 12 24 27 30 46h-60c6-19 16-34 30-46z" fill="#c9543b"/><circle cx="720" cy="112" r="13" fill="#4a7fa7" stroke="#1f4e5f" stroke-width="5"/><path d="M684 118l-24 40 26-6zM756 118l24 40-26-6z" fill="#c9543b"/><path d="M704 152h32l-16 46z" fill="#f3a53a"/></g>
+  <path d="M640 248q40-22 60-10" stroke="#d9c79f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g fill="#e3a32c"><path d="M806 236l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/></g>
+</svg>
+~~~
+
+~~~svg images/shelf.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380">
+  <rect width="1200" height="380" fill="#e9cf9f"/>
+  <rect x="40" y="78" width="30" height="98" rx="2" fill="#7a3b52"/><path d="M40 94h30M40 160h30" stroke="#f7ecd2" stroke-width="3"/><rect x="72" y="61" width="36" height="115" rx="2" fill="#8aa65a"/><rect x="86" y="79" width="8" height="40" rx="2" fill="#f7ecd2"/><rect x="110" y="89" width="35" height="87" rx="2" fill="#1f4e5f"/><circle cx="127.5" cy="154" r="5" fill="#f7ecd2"/><rect x="147" y="83" width="23" height="93" rx="2" fill="#c9543b"/><path d="M147 99h23M147 160h23" stroke="#f7ecd2" stroke-width="3"/><rect x="172" y="91" width="26" height="85" rx="2" fill="#4a7fa7"/><rect x="181" y="109" width="8" height="30" rx="2" fill="#f7ecd2"/><rect x="200" y="55" width="35" height="121" rx="2" fill="#c9543b"/><circle cx="217.5" cy="154" r="5" fill="#f7ecd2"/><rect x="237" y="69" width="30" height="107" rx="2" fill="#e3a32c"/><path d="M237 85h30M237 160h30" stroke="#f7ecd2" stroke-width="3"/><rect x="269" y="89" width="34" height="87" rx="2" fill="#8aa65a"/><rect x="282" y="107" width="8" height="30" rx="2" fill="#f7ecd2"/><rect x="305" y="91" width="22" height="85" rx="2" fill="#4a7fa7"/><circle cx="316" cy="154" r="5" fill="#f7ecd2"/><rect x="329" y="52" width="32" height="124" rx="2" fill="#8aa65a"/><path d="M329 68h32M329 160h32" stroke="#f7ecd2" stroke-width="3"/><rect x="363" y="58" width="33" height="118" rx="2" fill="#c9543b"/><rect x="375.5" y="76" width="8" height="41" rx="2" fill="#f7ecd2"/><rect x="560" y="85" width="25" height="91" rx="2" fill="#4a7fa7"/><circle cx="572.5" cy="154" r="5" fill="#f7ecd2"/><rect x="587" y="78" width="26" height="98" rx="2" fill="#8aa65a"/><path d="M587 94h26M587 160h26" stroke="#f7ecd2" stroke-width="3"/><rect x="615" y="52" width="25" height="124" rx="2" fill="#7a3b52"/><rect x="623.5" y="70" width="8" height="43" rx="2" fill="#f7ecd2"/><rect x="642" y="71" width="23" height="105" rx="2" fill="#f2e2c0"/><circle cx="653.5" cy="154" r="5" fill="#c9543b"/><rect x="667" y="53" width="25" height="123" rx="2" fill="#7a3b52"/><path d="M667 69h25M667 160h25" stroke="#f7ecd2" stroke-width="3"/><rect x="694" y="59" width="26" height="117" rx="2" fill="#f2e2c0"/><rect x="703" y="77" width="8" height="41" rx="2" fill="#c9543b"/><rect x="722" y="81" width="29" height="95" rx="2" fill="#c9543b"/><circle cx="736.5" cy="154" r="5" fill="#f7ecd2"/><rect x="753" y="68" width="29" height="108" rx="2" fill="#f2e2c0"/><path d="M753 84h29M753 160h29" stroke="#c9543b" stroke-width="3"/><rect x="784" y="71" width="25" height="105" rx="2" fill="#c9543b"/><rect x="792.5" y="89" width="8" height="37" rx="2" fill="#f7ecd2"/><rect x="811" y="83" width="32" height="93" rx="2" fill="#8aa65a"/><circle cx="827" cy="154" r="5" fill="#f7ecd2"/><rect x="845" y="64" width="30" height="112" rx="2" fill="#1f4e5f"/><path d="M845 80h30M845 160h30" stroke="#f7ecd2" stroke-width="3"/><rect x="985" y="70" width="24" height="106" rx="2" fill="#f2e2c0"/><rect x="993" y="88" width="8" height="37" rx="2" fill="#c9543b"/><rect x="1011" y="61" width="30" height="115" rx="2" fill="#e3a32c"/><circle cx="1026" cy="154" r="5" fill="#f7ecd2"/><rect x="1043" y="64" width="23" height="112" rx="2" fill="#c9543b"/><path d="M1043 80h23M1043 160h23" stroke="#f7ecd2" stroke-width="3"/><rect x="1068" y="56" width="25" height="120" rx="2" fill="#8aa65a"/><rect x="1076.5" y="74" width="8" height="42" rx="2" fill="#f7ecd2"/><rect x="1095" y="75" width="27" height="101" rx="2" fill="#7a3b52"/><circle cx="1108.5" cy="154" r="5" fill="#f7ecd2"/><rect x="1124" y="79" width="24" height="97" rx="2" fill="#8aa65a"/><path d="M1124 95h24M1124 160h24" stroke="#f7ecd2" stroke-width="3"/>
+  <rect x="40" y="235" width="25" height="111" rx="2" fill="#c9543b"/><path d="M40 251h25M40 330h25" stroke="#f7ecd2" stroke-width="3"/><rect x="67" y="230" width="34" height="116" rx="2" fill="#f2e2c0"/><rect x="80" y="248" width="8" height="41" rx="2" fill="#c9543b"/><rect x="103" y="224" width="23" height="122" rx="2" fill="#2f7d78"/><circle cx="114.5" cy="324" r="5" fill="#f7ecd2"/><rect x="128" y="241" width="24" height="105" rx="2" fill="#8aa65a"/><path d="M128 257h24M128 330h24" stroke="#f7ecd2" stroke-width="3"/><rect x="262" y="262" width="26" height="84" rx="2" fill="#f2e2c0"/><rect x="271" y="280" width="8" height="29" rx="2" fill="#c9543b"/><rect x="290" y="216" width="22" height="130" rx="2" fill="#2f7d78"/><circle cx="301" cy="324" r="5" fill="#f7ecd2"/><rect x="314" y="235" width="29" height="111" rx="2" fill="#1f4e5f"/><path d="M314 251h29M314 330h29" stroke="#f7ecd2" stroke-width="3"/><rect x="345" y="217" width="32" height="129" rx="2" fill="#2f7d78"/><rect x="357" y="235" width="8" height="45" rx="2" fill="#f7ecd2"/><rect x="379" y="239" width="24" height="107" rx="2" fill="#f2e2c0"/><circle cx="391" cy="324" r="5" fill="#c9543b"/><rect x="405" y="239" width="33" height="107" rx="2" fill="#1f4e5f"/><path d="M405 255h33M405 330h33" stroke="#f7ecd2" stroke-width="3"/><rect x="440" y="239" width="32" height="107" rx="2" fill="#f2e2c0"/><rect x="452" y="257" width="8" height="37" rx="2" fill="#c9543b"/><rect x="474" y="221" width="29" height="125" rx="2" fill="#2f7d78"/><circle cx="488.5" cy="324" r="5" fill="#f7ecd2"/><rect x="505" y="221" width="32" height="125" rx="2" fill="#8aa65a"/><path d="M505 237h32M505 330h32" stroke="#f7ecd2" stroke-width="3"/><rect x="539" y="251" width="23" height="95" rx="2" fill="#2f7d78"/><rect x="546.5" y="269" width="8" height="33" rx="2" fill="#f7ecd2"/><rect x="564" y="256" width="21" height="90" rx="2" fill="#4a7fa7"/><circle cx="574.5" cy="324" r="5" fill="#f7ecd2"/><rect x="587" y="251" width="33" height="95" rx="2" fill="#7a3b52"/><path d="M587 267h33M587 330h33" stroke="#f7ecd2" stroke-width="3"/><rect x="622" y="253" width="25" height="93" rx="2" fill="#4a7fa7"/><rect x="630.5" y="271" width="8" height="33" rx="2" fill="#f7ecd2"/><rect x="649" y="220" width="35" height="126" rx="2" fill="#e3a32c"/><circle cx="666.5" cy="324" r="5" fill="#f7ecd2"/><rect x="860" y="257" width="31" height="89" rx="2" fill="#8aa65a"/><path d="M860 273h31M860 330h31" stroke="#f7ecd2" stroke-width="3"/><rect x="893" y="248" width="25" height="98" rx="2" fill="#4a7fa7"/><rect x="901.5" y="266" width="8" height="34" rx="2" fill="#f7ecd2"/><rect x="920" y="223" width="22" height="123" rx="2" fill="#2f7d78"/><circle cx="931" cy="324" r="5" fill="#f7ecd2"/><rect x="944" y="234" width="24" height="112" rx="2" fill="#f2e2c0"/><path d="M944 250h24M944 330h24" stroke="#c9543b" stroke-width="3"/><rect x="970" y="219" width="29" height="127" rx="2" fill="#1f4e5f"/><rect x="980.5" y="237" width="8" height="44" rx="2" fill="#f7ecd2"/><rect x="1001" y="235" width="21" height="111" rx="2" fill="#4a7fa7"/><circle cx="1011.5" cy="324" r="5" fill="#f7ecd2"/><rect x="1024" y="234" width="23" height="112" rx="2" fill="#8aa65a"/><path d="M1024 250h23M1024 330h23" stroke="#f7ecd2" stroke-width="3"/><rect x="1049" y="260" width="29" height="86" rx="2" fill="#1f4e5f"/><rect x="1059.5" y="278" width="8" height="30" rx="2" fill="#f7ecd2"/><rect x="1080" y="242" width="28" height="104" rx="2" fill="#8aa65a"/><circle cx="1094" cy="324" r="5" fill="#f7ecd2"/><rect x="1110" y="255" width="32" height="91" rx="2" fill="#1f4e5f"/><path d="M1110 271h32M1110 330h32" stroke="#f7ecd2" stroke-width="3"/><rect x="1144" y="258" width="25" height="88" rx="2" fill="#e3a32c"/><rect x="1152.5" y="276" width="8" height="31" rx="2" fill="#f7ecd2"/>
+  <path d="M0 176h1200v16H0zM0 346h1200v16H0z" fill="#8a5a34"/><path d="M0 192h1200v5H0zM0 362h1200v5H0z" fill="#6f4627"/>
+  <g><path d="M462 176h56l-7-44h-42z" fill="#c9543b"/><path d="M490 134c-34-10-40-46-30-70 22 12 32 40 30 70zM490 134c34-10 42-48 30-74-22 14-32 42-30 74z" fill="#4f8f5a"/><path d="M490 134c-10-34-4-64 4-82 14 24 10 56-4 82z" fill="#86b96c"/></g>
+  <g><rect x="914" y="112" width="58" height="64" rx="5" fill="#fdf6e3"/><circle cx="943" cy="142" r="21" fill="#1f4e5f"/><path d="M943 128v14l10 6" stroke="#fdf6e3" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <g><path d="M196 346v-52a10 10 0 0 1 10-10h36a10 10 0 0 1 10 10v52z" fill="#2f7d78"/><path d="M206 284c0-14 36-14 36 0z" fill="#f7ecd2"/><rect x="206" y="304" width="36" height="22" rx="3" fill="#f7ecd2"/></g>
+  <g><path d="M712 346c-6-34 12-58 44-60 40-4 66 22 70 60z" fill="#e08a3c"/><circle cx="730" cy="296" r="24" fill="#e08a3c"/><path d="M711 288l-1-22 17 11zM742 276l14-15 3 22z" fill="#e08a3c"/><path d="M826 346c22-6 26-34 12-46" fill="none" stroke="#e08a3c" stroke-width="12" stroke-linecap="round"/><path d="M718 296q5 5 10 0M734 296q5 5 10 0" stroke="#5a2f12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M728 304h6l-3 4z" fill="#5a2f12"/><path d="M770 290q8 12 4 24M790 292q8 12 5 24" stroke="#c0692a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+</svg>
+~~~
+
+~~~svg images/bag.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240">
+<rect width="360" height="240" fill="#f0dcb4"/>
+  <g><rect x="132" y="40" width="26" height="110" fill="#c9543b" transform="rotate(-7 145 95)"/><rect x="166" y="30" width="28" height="120" fill="#2f7d78"/><rect x="202" y="44" width="26" height="106" fill="#7a3b52" transform="rotate(7 215 97)"/></g>
+  <path d="M140 108c0-62 80-62 80 0" fill="none" stroke="#8a5a34" stroke-width="8"/>
+  <path d="M106 104h148l12 116H94z" fill="#fdf6e3"/><path d="M160 150c8-6 14-6 20-2 6-4 12-4 20 2v30c-8-5-14-5-20-1-6-4-12-4-20 1z" fill="#1f4e5f"/>
+</svg>
+~~~
+
+~~~svg images/color.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240">
+<rect width="360" height="240" fill="#cfe3e0"/>
+  <rect x="78" y="52" width="150" height="150" rx="6" fill="#fdf6e3" transform="rotate(-6 153 127)"/>
+  <g transform="rotate(-6 153 127)" fill="none" stroke="#1f4e5f" stroke-width="5" stroke-linejoin="round"><path d="M112 160c0-40 26-58 52-58 24 0 38 20 38 36 0 14-10 24-26 24h-64"/><path d="M202 132l18-14v30z" fill="#e3a32c"/></g>
+  <circle cx="135" cy="127" r="5" fill="#1f4e5f"/>
+  <g stroke-linecap="butt" stroke-width="16"><path d="M252 204l24-120" stroke="#c9543b"/><path d="M280 208l10-122" stroke="#e3a32c"/><path d="M308 206l-2-120" stroke="#2f7d78"/></g>
+  <path d="M267 86l13-22 4 25zM282 87l10-24 7 25zM298 86l7-24 9 24z" fill="#f0dcb4"/>
+</svg>
+~~~
+
+~~~svg images/swap.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240">
+<rect width="360" height="240" fill="#f3d9c8"/>
+  <rect x="58" y="70" width="70" height="100" rx="4" fill="#7a3b52"/><rect x="70" y="60" width="70" height="100" rx="4" fill="#c9543b"/><path d="M82 82h46M82 96h30" stroke="#f7ecd2" stroke-width="6" stroke-linecap="round"/>
+  <rect x="226" y="66" width="76" height="106" rx="4" fill="#2f7d78"/><path d="M240 90h48M240 104h32" stroke="#f7ecd2" stroke-width="6" stroke-linecap="round"/>
+  <g fill="none" stroke="#1f4e5f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M160 92h42M190 78l14 14-14 14M206 146h-42M178 132l-14 14 14 14"/></g>
+</svg>
+~~~`, sol: R`**الأوامر** (في الترمنال اللي جوه VS Code، وانت في [[rokn-books]]):
 
 ~~~powershell
 ni kids.html
@@ -32,17 +189,19 @@ ni kids.html
 touch kids.html
 ~~~
 
-وبعدين افتح [[kids.html]] من الـ Explorer، و [[!]] ثم Tab، وغيّر [[lang]] و [[dir]] و [[title]]، واكتب المحتوى ([[h1]] ثم [[p]] ثم [[h2+ul>li*3]] ثم [[h2+p]] ثم [[p>a]]).
+وبعدين افتح [[kids.html]] من الـ Explorer، و [[!]] ثم Tab، وغيّر [[lang]] و [[dir]] و [[title]]، واكتب المحتوى ([[h1]] ثم [[p]] ثم [[h2+ul>li*3]] ثم [[h2+p]] ثم [[p>a]]). والأول سطر التصميم في الـ [[head]].
 
-~~~live 360 400 kids.html
+~~~live 560 520 kids.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ركن الأطفال | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+    <img src="images/kids.svg" alt="كتاب مفتوح طالع منه صاروخ وسط النجوم" width="1200" height="380">
     <h1>ركن الأطفال</h1>
     <p>ركن هادي في آخر المكتبة للأطفال من ٤ لـ ١٠ سنين: كتب مصوّرة، وحواديت، وألوان.</p>
     <h2>كتب بنرشّحها</h2>
@@ -64,7 +223,52 @@ touch kids.html
     <p><a href="kids.html">ركن الأطفال</a></p>
 ~~~
 
+وسطر التصميم بيتزوّد في الـ [[head]] بتاع [[index.html]] و [[about.html]] كمان. [[index.html]] بعد السطرين:
+
+~~~live 700 760 index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <img src="images/logo.svg" alt="لوجو مكتبة الركن: كتاب مفتوح" width="120" height="120">
+    <h1>مكتبة الركن</h1>
+    <p>مكتبة صغيرة على ناصية شارع النخيل: كتب جديدة ومستعملة، وركن للأطفال.</p>
+    <p>العنوان: ٧ شارع النخيل، جنب الصيدلية.</p>
+    <h2>مواعيد العمل</h2>
+    <ul>
+        <li>من السبت للخميس: ١٠ الصبح لـ ٩ بالليل</li>
+        <li>الجمعة: ٤ العصر لـ ٩ بالليل</li>
+        <li>أول يوم في كل شهر: جرد، والمكتبة مقفولة</li>
+    </ul>
+    <h2>أقسام المكتبة</h2>
+    <ul>
+        <li>روايات</li>
+        <li>كتب أطفال</li>
+        <li>كتب مستعملة</li>
+    </ul>
+    <h2>عرض الأسبوع</h2>
+    <p>أي كتابين مستعملين بـ ٥٠ جنيه.</p>
+    <p>التليفون: <a href="tel:+200000000000">كلّمنا</a></p>
+    <p><a href="about.html">عن المكتبة</a></p>
+    <p><a href="kids.html">ركن الأطفال</a></p>
+</body>
+</html>
+~~~
+
+~~~html السطر اللي اتزوّد في الـ head بتاع about.html
+    <link rel="stylesheet" href="css/site.css">
+~~~
+
 **ليه كده:**
+
+- التصميم ملف واحد والتلات صفحات بتشاور عليه. لو كل صفحة شايلة شكلها جواها، تغيير لون يبقى تلات تعديلات.
+- [[href="css/site.css"]] نفس قاعدة الصورة: من مكان الصفحة، ادخل [[css]]، وخد [[site.css]]. لو الصفحة فضلت بيضا بعد السطر ده، المسار هو أول حاجة تبص عليها، و Console بيقول الملف اللي مش لاقيه.
+- الـ CSS نفسه مش مطلوب منك دلوقتي: شرحه بيبدأ بعد وحدات الـ HTML. اللي يهمك إنه بيمسك الـ tags اللي انت كتبتها.
 
 - الملف اتعمل جنب [[index.html]]، فاللينك [[href="kids.html"]] من غير أي مسار: «ملف في نفس الفولدر».
 - الـ [[<title>]] فيه اسم الصفحة ثم اسم الموقع، زي [[about.html]]: كل تاب بيقول هو أنهي صفحة.
@@ -73,23 +277,56 @@ touch kids.html
 
 **الغلطة الشائعة:** تنسخ [[index.html]] وتسمّي النسخة [[kids.html]] وتغيّر المحتوى، وتنسى الـ [[<title>]]. الصفحتين يبقوا بنفس الاسم على التاب. لو هتنسخ، أول حاجة تغيّرها العنوان.
 
-(اللينك في المعاينة مش هيفتح: المعاينة صفحة واحدة. على جهازك هيفتح.)
+(لينك الصفحة في المعاينة دي مش هيفتح. افتح «الموقع وهو شغال» من فوق وهتتنقل بينهم.)
 
-~~~text الناتج (PowerShell 7.6 و Chrome 157)
+~~~text الناتج (PowerShell 7.6 و Chrome 159)
 C:.
 │   about.html
 │   index.html
 │   kids.html
 │
+├───css
+│       site.css
+│
 └───images
+        bag.svg
+        color.svg
+        kids.svg
         logo.svg
+        shelf.svg
+        swap.svg
 
 kids.html:   h1: 1   h2: 2   li: 3   لينك: index.html   title = ركن الأطفال | مكتبة الركن
 index.html:  اللينكات: tel:+200000000000 ، about.html ، kids.html
-الـ validator على الاتنين: The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0
+الـ validator على التلاتة: The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0
 عرض 360: scrollWidth = 360
+~~~
+
+## للرجوع: about.html كاملة
+
+~~~html about.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عن المكتبة | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <h1>عن المكتبة</h1>
+    <p>مكتبة الركن فتحت سنة ٢٠١٩ في دكان صغير على الناصية. بدأنا برفّين كتب مستعملة، والنهارده عندنا أكتر من ألفين كتاب.</p>
+    <p>بنشتري الكتب المستعملة اللي حالتها كويسة، وبنبدّل كتاب بكتاب كل يوم خميس.</p>
+    <p><a href="index.html">ارجع للرئيسية</a></p>
+</body>
+</html>
 ~~~` },
-        { lvl: 'صغير', dir: "rokn-books", cont: true, t: R`اطلب كتاب: فورم وصفحة شكر`, what: R`زي المشروع اللي فات (ملف جديد من الترمنال ولينك ليه من الرئيسية)، وزوّد عليه حاجة واحدة: فورم بيوديك لصفحة تانية. في نفس الفولدر اعمل ملفين. الأول [[contact.html]]: [[<h1>]] «اطلب كتاب»، وفقرة، و [[<form action="thanks.html" method="get">]] فيه تلات حقول كل واحد بـ [[<label>]] مربوط بيه (الاسم، ورقم الموبايل [[type="tel"]] و [[dir="ltr"]]، واسم الكتاب) وكلهم [[required]]، وزرار [[type="submit"]]. التاني [[thanks.html]]: عنوان «طلبك وصل» وفقرة ولينك للرئيسية. وفي [[index.html]] لينك لـ [[contact.html]]. نفّذ [[ni contact.html, thanks.html]] بس من الخطوة ١. من درس «form و label» ودروس الوحدة.`, done: R`الضغط على أي [[label]] بيحط المؤشر في حقله. ولو دوست الزرار والحقول فاضية المتصفح بيوقّفك برسالة. ولما تملا وتبعت بتوصل [[thanks.html]]، وشريط العنوان آخره [[?name=…&phone=…&book=…]] بالقيم اللي كتبتها. والـ validator بيقول valid على الملفين.`, sol: R`~~~powershell
+        { lvl: 'صغير', dir: "rokn-books", cont: true, site: 1, pic: "rokn-contact", t: R`اطلب كتاب: فورم وصفحة شكر`, what: R`زي المشروع اللي فات (ملف جديد من الترمنال، بسطر التصميم، ولينك ليه من الرئيسية)، وزوّد عليه حاجة واحدة: فورم بيوديك لصفحة تانية. اعمل ملفين بـ [[ni contact.html, thanks.html]]:
+• [[contact.html]]: [[h1]] «اطلب كتاب»، وفقرة، و [[<form action="thanks.html" method="get">]].
+• الفورم فيه تلات حقول كلهم [[required]]، وكل واحد بـ [[label]] مربوط بيه: الاسم، ورقم الموبايل ([[type="tel"]] و [[dir="ltr"]])، واسم الكتاب. وبعدهم زرار [[type="submit"]].
+• [[thanks.html]]: عنوان «طلبك وصل» وفقرة ولينك للرئيسية.
+• وفي [[index.html]] لينك لـ [[contact.html]].
+من درس «form و label» ودروس الوحدة.`, done: R`الضغط على أي [[label]] بيحط المؤشر في حقله. ولو دوست الزرار والحقول فاضية المتصفح بيوقّفك برسالة. ولما تملا وتبعت بتوصل [[thanks.html]]، وشريط العنوان آخره [[?name=…&phone=…&book=…]] بالقيم اللي كتبتها. والـ validator بيقول valid على الملفين.`, sol: R`~~~powershell
 ni contact.html, thanks.html
 ~~~
 
@@ -97,13 +334,14 @@ ni contact.html, thanks.html
 touch contact.html thanks.html
 ~~~
 
-~~~live 310 310 contact.html
+~~~live 640 700 contact.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>اطلب كتاب | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <h1>اطلب كتاب</h1>
@@ -128,13 +366,14 @@ touch contact.html thanks.html
 </html>
 ~~~
 
-~~~live 160 160 thanks.html
+~~~live 260 280 thanks.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>طلبك وصل | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <h1>طلبك وصل</h1>
@@ -155,10 +394,10 @@ touch contact.html thanks.html
 - [[action="thanks.html"]] نفس قاعدة اللينك: «ملف جنب الصفحة دي». لما الفورم يتبعت، المتصفح بيروح للصفحة دي.
 - [[method="get"]] بيحط القيم في العنوان نفسه بعد علامة [[?]]، كل حقل [[name=value]] وبينهم [[&]]. الاسم اللي قبل [[=]] هو الـ [[name]] بتاع الحقل. عشان كده حقل من غير [[name]] مبيتبعتش.
 - مفيش سيرفر هنا، فالطلب مبيروحش لحد: الفايدة إنك **تشوف** الفورم بيبعت إيه. في موقع حقيقي الـ [[action]] بيبقى عنوان على سيرفر والـ [[method]] يبقى [[post]]، فالبيانات متظهرش في العنوان (درس «form و label»).
-- كل حقل جوه [[<p>]] مع الـ [[label]] بتاعه، عشان كل واحد ياخد سطر من غير CSS.
+- كل حقل جوه [[<p>]] مع الـ [[label]] بتاعه، عشان كل سؤال وحقله يبقوا حتة واحدة.
 - الموبايل [[dir="ltr"]]: الأرقام بتتكتب من الشمال حتى في صفحة عربي.
 
-**ملحوظة:** زرار الإرسال في المعاينة اللي فوق مش هيوديك لحتة، لأن المعاينة بتعرض صفحة واحدة. جرّب الإرسال على جهازك.
+**ملحوظة:** زرار الإرسال في المعاينة اللي فوق مش هيوديك لحتة. جرّبه من «افتح الموقع وهو شغال»، أو على جهازك.
 
 **الغلطة الشائعة:** تنسى تعمل [[thanks.html]] أو تكتب اسمها غلط في الـ [[action]]. ساعتها بعد الإرسال هتشوف «Your file couldn’t be accessed» و [[ERR_FILE_NOT_FOUND]] اللي عرفتهم في درس «start index.html و Ctrl+R».
 
@@ -172,11 +411,57 @@ touch contact.html thanks.html
 الـ validator على contact.html و thanks.html: The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0
 ~~~
 
-الحروف العربي اتحولت لرموز [[%D9…]] والمسافة بقت [[+]]: نفس اللي حصل لاسم الفولدر العربي في أول درس. Chrome ممكن يعرضها عربي في الشريط، ولما تنسخ العنوان بتطلع بالرموز. (رسالة الحقل الفاضي بلغة المتصفح نفسه: عندي إنجليزي.)` },
-        { lvl: 'متوسط', dir: "rokn-books", cont: true, t: R`هيكل واحد لكل الصفحات`, what: R`الموقع بقى خمس صفحات، وكل واحدة فيها لينكات رجوع مختلفة. وحّدهم: في **كل** صفحة حط نفس الـ [[<header>]] وجواه [[<nav aria-label="صفحات الموقع">]] فيه أربع لينكات (الرئيسية، وعن المكتبة، وركن الأطفال، واطلب كتاب)، ولفّ محتوى الصفحة في [[<main>]]، وفي الآخر نفس الـ [[<footer>]] فيه عنوان المكتبة ولينك التليفون. وامسح اللينكات المتبعترة اللي في آخر كل صفحة («ارجع للرئيسية» واللي في آخر [[index.html]]). وبعدين الجديد: افحص الخمس صفحات من الترمنال بأمر واحد بدل ما تلصق كل واحدة. مفيش ملفات جديدة، فمتنفّذش الخطوة ١ من «ابدأ إزاي» خالص: ابدأ من [[code .]]. من درس «semantic HTML» ودرس «View Source و validator» (التمرين الخامس).`, done: R`كل صفحة فيها [[header]] و [[nav]] و [[main]] و [[footer]] مرة واحدة، و ٥ لينكات (أربعة في الـ nav وواحد تليفون). ومن أي صفحة بتوصل لأي صفحة بكليك واحد. والأمر الواحد طلّع valid خمس مرات. و [[grep]] (أو [[Select-String]]) على [[<title>]] طلّع خمس عناوين مختلفين.`, sol: R`**الحتة المشتركة.** دي بتتحط في كل صفحة زي ما هي، أول حاجة جوه الـ [[<body>]]:
+الحروف العربي اتحولت لرموز [[%D9…]] والمسافة بقت [[+]]: نفس اللي حصل لاسم الفولدر العربي في أول درس. Chrome ممكن يعرضها عربي في الشريط، ولما تنسخ العنوان بتطلع بالرموز. (رسالة الحقل الفاضي بلغة المتصفح نفسه: عندي إنجليزي.)
+
+## للرجوع: الرئيسية بعد اللينك الجديد
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <img src="images/logo.svg" alt="لوجو مكتبة الركن: كتاب مفتوح" width="120" height="120">
+    <h1>مكتبة الركن</h1>
+    <p>مكتبة صغيرة على ناصية شارع النخيل: كتب جديدة ومستعملة، وركن للأطفال.</p>
+    <p>العنوان: ٧ شارع النخيل، جنب الصيدلية.</p>
+    <h2>مواعيد العمل</h2>
+    <ul>
+        <li>من السبت للخميس: ١٠ الصبح لـ ٩ بالليل</li>
+        <li>الجمعة: ٤ العصر لـ ٩ بالليل</li>
+        <li>أول يوم في كل شهر: جرد، والمكتبة مقفولة</li>
+    </ul>
+    <h2>أقسام المكتبة</h2>
+    <ul>
+        <li>روايات</li>
+        <li>كتب أطفال</li>
+        <li>كتب مستعملة</li>
+    </ul>
+    <h2>عرض الأسبوع</h2>
+    <p>أي كتابين مستعملين بـ ٥٠ جنيه.</p>
+    <p>التليفون: <a href="tel:+200000000000">كلّمنا</a></p>
+    <p><a href="about.html">عن المكتبة</a></p>
+    <p><a href="kids.html">ركن الأطفال</a></p>
+    <p><a href="contact.html">اطلب كتاب</a></p>
+</body>
+</html>
+~~~` },
+        { lvl: 'متوسط', dir: "rokn-books", cont: true, site: 1, pic: "rokn-books", t: R`هيكل واحد لكل الصفحات`, what: R`الموقع بقى خمس صفحات، وكل واحدة فيها لينكات رجوع مختلفة. وحّدهم، وساعتها التصميم هيتعرّف على الهيكل ويلبّسه:
+• في **كل** صفحة نفس الـ [[header]]، وجواه حاجتين: لينك للرئيسية فيه اللوجو (بـ [[alt=""]] ومقاس 44) واسم المكتبة، وبعده [[nav]] عليه [[aria-label]] قيمته «صفحات الموقع»، وفيه أربع لينكات: الرئيسية، وعن المكتبة، وركن الأطفال، واطلب كتاب.
+• لينك الصفحة المفتوحة عليه [[aria-current="page"]].
+• محتوى الصفحة كله جوه [[main]]، وفي الآخر نفس الـ [[footer]] فيه عنوان المكتبة ولينك التليفون.
+• اللوجو الكبير في الرئيسية راح الهيدر، فحط مكانه [[images/shelf.svg]] بوصفها.
+• امسح اللينكات المتبعترة اللي في آخر كل صفحة.
+• وبعدين الجديد: افحص الخمس صفحات من الترمنال بأمر واحد بدل ما تلصق كل واحدة.
+مفيش ملفات جديدة: ابدأ من [[code .]]. من درس «semantic HTML» ودرس «View Source و validator» (التمرين الخامس).`, done: R`كل صفحة فيها [[header]] و [[nav]] و [[main]] و [[footer]] مرة واحدة، و ٦ لينكات (اللوجو، وأربعة في الـ nav، والتليفون). ولسان الصفحة المفتوحة في القايمة بلون الورقة. ومن أي صفحة بتوصل لأي صفحة بكليك واحد. والأمر الواحد طلّع valid خمس مرات. و [[grep]] (أو [[Select-String]]) على [[<title>]] طلّع خمس عناوين مختلفين.`, sol: R`**الحتة المشتركة.** دي بتتحط في كل صفحة زي ما هي، أول حاجة جوه الـ [[<body>]]:
 
 ~~~html أول الـ body في كل صفحة
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
             <a href="about.html">عن المكتبة</a>
@@ -185,6 +470,8 @@ touch contact.html thanks.html
         </nav>
     </header>
 ~~~
+
+وفي كل صفحة زوّد [[aria-current="page"]] على اللينك بتاعها هي في الـ [[nav]]. [[thanks.html]] مش في القايمة، فمفيهاش.
 
 ودي آخر حاجة قبل [[</body>]]:
 
@@ -198,25 +485,27 @@ touch contact.html thanks.html
 
 [[index.html]] بعد التعديل:
 
-~~~html index.html
+~~~live 860 900 index.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
+            <a href="index.html" aria-current="page">الرئيسية</a>
             <a href="about.html">عن المكتبة</a>
             <a href="kids.html">ركن الأطفال</a>
             <a href="contact.html">اطلب كتاب</a>
         </nav>
     </header>
     <main>
-        <img src="images/logo.svg" alt="لوجو مكتبة الركن: كتاب مفتوح" width="120" height="120">
+        <img src="images/shelf.svg" alt="رفوف المكتبة: كتب ملونة، وزرعة، وقطة نايمة" width="1200" height="380">
         <h1>مكتبة الركن</h1>
         <p>مكتبة صغيرة على ناصية شارع النخيل: كتب جديدة ومستعملة، وركن للأطفال.</p>
         <p>العنوان: ٧ شارع النخيل، جنب الصيدلية.</p>
@@ -242,70 +531,29 @@ touch contact.html thanks.html
 </html>
 ~~~
 
-~~~view 670 690 شكل index.html
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مكتبة الركن</title>
-</head>
-<body>
-    <header>
-        <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
-            <a href="about.html">عن المكتبة</a>
-            <a href="kids.html">ركن الأطفال</a>
-            <a href="contact.html">اطلب كتاب</a>
-        </nav>
-    </header>
-    <main>
-        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2216%22%20fill%3D%22%231f4e5f%22%2F%3E%3Cpath%20d%3D%22M60%2036%20C48%2028%2032%2028%2022%2032%20V88%20C32%2084%2048%2084%2060%2092%20C72%2084%2088%2084%2098%2088%20V32%20C88%2028%2072%2028%2060%2036%20Z%22%20fill%3D%22%23fdf6e3%22%2F%3E%3Cpath%20d%3D%22M60%2036%20V92%22%20stroke%3D%22%231f4e5f%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" alt="لوجو مكتبة الركن: كتاب مفتوح" width="120" height="120">
-        <h1>مكتبة الركن</h1>
-        <p>مكتبة صغيرة على ناصية شارع النخيل: كتب جديدة ومستعملة، وركن للأطفال.</p>
-        <p>العنوان: ٧ شارع النخيل، جنب الصيدلية.</p>
-        <h2>مواعيد العمل</h2>
-        <ul>
-            <li>من السبت للخميس: ١٠ الصبح لـ ٩ بالليل</li>
-            <li>الجمعة: ٤ العصر لـ ٩ بالليل</li>
-            <li>أول يوم في كل شهر: جرد، والمكتبة مقفولة</li>
-        </ul>
-        <h2>أقسام المكتبة</h2>
-        <ul>
-            <li>روايات</li>
-            <li>كتب أطفال</li>
-            <li>كتب مستعملة</li>
-        </ul>
-        <h2>عرض الأسبوع</h2>
-        <p>أي كتابين مستعملين بـ ٥٠ جنيه.</p>
-    </main>
-    <footer>
-        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
-    </footer>
-</body>
-</html>
-~~~
+وصفحة تانية كاملة، عشان تقارن. الفرق بينهم اللي جوه الـ [[<main>]] والـ [[<title>]] ومكان [[aria-current]] بس:
 
-وصفحة تانية كاملة، عشان تقارن. الفرق بينهم اللي جوه الـ [[<main>]] والـ [[<title>]] بس:
-
-~~~live 390 430 kids.html
+~~~live 760 760 kids.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ركن الأطفال | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
             <a href="about.html">عن المكتبة</a>
-            <a href="kids.html">ركن الأطفال</a>
+            <a href="kids.html" aria-current="page">ركن الأطفال</a>
             <a href="contact.html">اطلب كتاب</a>
         </nav>
     </header>
     <main>
+        <img src="images/kids.svg" alt="كتاب مفتوح طالع منه صاروخ وسط النجوم" width="1200" height="380">
         <h1>ركن الأطفال</h1>
         <p>ركن هادي في آخر المكتبة للأطفال من ٤ لـ ١٠ سنين: كتب مصوّرة، وحواديت، وألوان.</p>
         <h2>كتب بنرشّحها</h2>
@@ -324,7 +572,7 @@ touch contact.html thanks.html
 </html>
 ~~~
 
-والتلاتة الباقيين ([[about.html]] و [[contact.html]] و [[thanks.html]]) نفس الخطوات بالظبط: الـ header فوق، والمحتوى القديم جوه [[<main>]] من غير سطر «ارجع للرئيسية»، والـ footer تحت.
+والتلاتة الباقيين نفس الخطوات بالظبط: الـ header فوق، والمحتوى القديم جوه [[<main>]] من غير سطر «ارجع للرئيسية»، والـ footer تحت. كاملين في آخر الحل.
 
 **الفحص بأمر واحد:**
 
@@ -343,6 +591,9 @@ foreach ($f in ls *.html) { "== $($f.Name)"; curl.exe -s -H "Content-Type: text/
 **ليه كده:**
 
 - [[<header>]] و [[<nav>]] و [[<main>]] و [[<footer>]] بيقولوا للمتصفح ولقارئ الشاشة كل جزء هو إيه (درس «semantic HTML»). و [[aria-label]] بيدّي الـ nav اسم.
+- الصفحات كانت ورقة وبقت موقع من غير ولا سطر CSS جديد: قواعد الهيدر والقايمة كانت في [[css/site.css]] من الأول، ومستنية tags تمسكها. ده الفرق بين [[<nav>]] و [[<div>]].
+- [[aria-current="page"]] بيقول لقارئ الشاشة «انت هنا»، والتصميم بيرسم بيه لسان الصفحة المفتوحة.
+- اللوجو اللي في الهيدر [[alt=""]] فاضي لأن اسم المكتبة مكتوب جنبه في نفس اللينك، فميتقالش مرتين.
 - لما القايمة واحدة في كل صفحة، الزائر مبيتوهش، وانت مبتفكرش «الصفحة دي بترجّع لفين».
 - لينك التليفون اتنقل للـ footer فبقى في كل صفحة، مش في الرئيسية بس.
 
@@ -361,11 +612,11 @@ The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter 
 The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
 
 $ grep -c "<a " *.html
-about.html:5
-contact.html:5
-index.html:5
-kids.html:5
-thanks.html:5
+about.html:6
+contact.html:6
+index.html:6
+kids.html:6
+thanks.html:6
 
 $ grep -n "<title>" *.html
 about.html:6:    <title>عن المكتبة | مكتبة الركن</title>
@@ -377,43 +628,164 @@ thanks.html:6:    <title>طلبك وصل | مكتبة الركن</title>
 كل صفحة: header و nav و main و footer = 4 عناصر   عرض 360: scrollWidth = 360
 ~~~
 
-[[grep -c "<a "]] بيعدّ السطور اللي فيها لينك في كل ملف، و [[grep -n "<title>"]] بيطبع سطر العنوان من كل ملف برقمه. في PowerShell: [[Select-String -Path *.html -Pattern "<title>"]].` },
-        { lvl: 'متوسط', dir: "rokn-books", cont: true, t: R`عروض الشهر، وفحص التسليم`, what: R`زي المشروع اللي فات (صفحة جوه نفس الهيكل، وفحص من الترمنال)، وزوّد عليه: سيرفر محلي، وفحص تسليم كامل. صاحب المكتبة بعتلك عروض ديسمبر: «شنطة الشتا» (تلات روايات مستعملة في شنطة قماش، ١٢٠ جنيه)، و «كتاب وكراسة تلوين» (أي كتاب أطفال ومعاه كراسة هدية، ٨٥ جنيه)، و «بدّل وخد» (كتابين قريتهم بكتاب مستعمل، كل خميس، من غير فلوس). اعمل [[offers.html]] بنفس الهيكل: [[<h1>]]، وفقرة بمدة العروض، وكل عرض [[<article>]] فيه [[<h2>]] وفقرة وصف وفقرة سعر، وفي الآخر فقرة فيها لينك لـ [[contact.html]]. وزوّد لينك «عروض الشهر» في الـ nav بتاع **الست** صفحات. وبعدين شغّل الموقع من سيرفر محلي ([[npx serve]]، أو Live Server) واملا جدول التسليم: لكل صفحة، الـ validator و Console وعرض 360. نفّذ [[ni offers.html]] بس من الخطوة ١. لو معندكش Node ولا الإضافة: اعمل الفحص على [[file:///]] واقرا جزء السيرفر في الحل.`, done: R`[[grep -c "<a "]] بيطلّع 6 لكل صفحة و 7 لـ [[offers.html]]. والجدول فيه ست صفوف كلها سليمة. وعنوان السيرفر من غير اسم ملف بيفتح الرئيسية. وقلت في جملة ليه تعديل الـ nav في ست ملفات كان متعب.`, sol: R`~~~powershell
+[[grep -c "<a "]] بيعدّ السطور اللي فيها لينك في كل ملف، و [[grep -n "<title>"]] بيطبع سطر العنوان من كل ملف برقمه. في PowerShell: [[Select-String -Path *.html -Pattern "<title>"]].
+
+## للرجوع: التلات صفحات الباقيين كاملين
+
+~~~html about.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عن المكتبة | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="about.html" aria-current="page">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html">اطلب كتاب</a>
+        </nav>
+    </header>
+    <main>
+        <h1>عن المكتبة</h1>
+        <p>مكتبة الركن فتحت سنة ٢٠١٩ في دكان صغير على الناصية. بدأنا برفّين كتب مستعملة، والنهارده عندنا أكتر من ألفين كتاب.</p>
+        <p>بنشتري الكتب المستعملة اللي حالتها كويسة، وبنبدّل كتاب بكتاب كل يوم خميس.</p>
+    </main>
+    <footer>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~
+
+~~~html contact.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اطلب كتاب | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="about.html">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html" aria-current="page">اطلب كتاب</a>
+        </nav>
+    </header>
+    <main>
+        <h1>اطلب كتاب</h1>
+        <p>مش لاقي كتاب عندنا؟ اكتب اسمه وهنكلّمك أول ما يوصل.</p>
+        <form action="thanks.html" method="get">
+            <p>
+                <label for="name">اسمك</label>
+                <input id="name" name="name" autocomplete="name" required>
+            </p>
+            <p>
+                <label for="phone">رقم الموبايل</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" required>
+            </p>
+            <p>
+                <label for="book">اسم الكتاب</label>
+                <input id="book" name="book" required>
+            </p>
+            <button type="submit">ابعت الطلب</button>
+        </form>
+    </main>
+    <footer>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~
+
+~~~html thanks.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلبك وصل | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="about.html">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html">اطلب كتاب</a>
+        </nav>
+    </header>
+    <main>
+        <h1>طلبك وصل</h1>
+        <p>شكرًا. هنكلّمك على الرقم اللي كتبته أول ما الكتاب يوصل.</p>
+    </main>
+    <footer>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~` },
+        { lvl: 'متوسط', dir: "rokn-books", cont: true, site: 1, pic: "rokn-offers", t: R`عروض الشهر، وفحص التسليم`, what: R`زي المشروع اللي فات (صفحة جوه نفس الهيكل، وفحص من الترمنال)، وزوّد عليه: سيرفر محلي، وفحص تسليم كامل. صاحب المكتبة بعتلك عروض ديسمبر:
+• «شنطة الشتا»: تلات روايات مستعملة في شنطة قماش، ١٢٠ جنيه ([[images/bag.svg]]).
+• «كتاب وكراسة تلوين»: أي كتاب أطفال ومعاه كراسة هدية، ٨٥ جنيه ([[images/color.svg]]).
+• «بدّل وخد»: كتابين قريتهم بكتاب مستعمل، كل خميس، من غير فلوس ([[images/swap.svg]]).
+المطلوب منك:
+• [[offers.html]] بنفس الهيكل (الملف الوحيد الجديد: [[ni offers.html]]): [[h1]]، وفقرة بمدة العروض، وكل عرض [[article]] فيه بالترتيب صورة و [[h2]] وفقرة وصف وفقرة سعر، وفي الآخر فقرة فيها لينك لـ [[contact.html]].
+• لينك «عروض الشهر» في الـ nav بتاع **الست** صفحات.
+• شغّل الموقع من سيرفر محلي ([[npx serve]]، أو Live Server) واملا جدول التسليم: لكل صفحة، الـ validator و Console وعرض 360.
+لو معندكش Node ولا الإضافة: اعمل الفحص على [[file:///]] واقرا جزء السيرفر في الحل.`, done: R`[[grep -c "<a "]] بيطلّع 7 لكل صفحة و 8 لـ [[offers.html]]. وكل عرض طالع كوبون: صورته على ناحية وكلامه على الناحية التانية. والجدول فيه ست صفوف كلها سليمة. وعنوان السيرفر من غير اسم ملف بيفتح الرئيسية. وقلت في جملة ليه تعديل الـ nav في ست ملفات كان متعب.`, sol: R`~~~powershell
 ni offers.html
 ~~~
 
-~~~live 580 580 offers.html
+~~~live 860 900 offers.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>عروض شهر ديسمبر | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
             <a href="about.html">عن المكتبة</a>
             <a href="kids.html">ركن الأطفال</a>
             <a href="contact.html">اطلب كتاب</a>
-            <a href="offers.html">عروض الشهر</a>
+            <a href="offers.html" aria-current="page">عروض الشهر</a>
         </nav>
     </header>
     <main>
         <h1>عروض شهر ديسمبر</h1>
         <p>العروض سارية من أول الشهر لآخره، ولحد ما الكمية تخلص.</p>
         <article>
+            <img src="images/bag.svg" alt="شنطة قماش فيها تلات روايات" width="360" height="240">
             <h2>شنطة الشتا</h2>
             <p>تلات روايات مستعملة من اختيارك في شنطة قماش.</p>
             <p>السعر: ١٢٠ جنيه</p>
         </article>
         <article>
+            <img src="images/color.svg" alt="كراسة تلوين فيها سمكة وتلات أقلام" width="360" height="240">
             <h2>كتاب وكراسة تلوين</h2>
             <p>أي كتاب من ركن الأطفال ومعاه كراسة تلوين هدية.</p>
             <p>السعر: ٨٥ جنيه</p>
         </article>
         <article>
+            <img src="images/swap.svg" alt="كتابين بيتبدّلوا بكتاب" width="360" height="240">
             <h2>بدّل وخد</h2>
             <p>هات كتابين قريتهم وخد كتاب مستعمل ببلاش، كل يوم خميس.</p>
             <p>السعر: من غير فلوس</p>
@@ -457,26 +829,31 @@ npx serve -l tcp://127.0.0.1:8793 .
 
 **الغلطة الشائعة:** تقفل الترمنال والسيرفر شغال وتستغرب إن الصفحة «مبقتش تفتح». السيرفر برنامج: لما يقف، عنوان الـ [[http://]] بيقف معاه. وملفاتك زي ما هي.
 
-~~~text الناتج (serve على Node 24، و Chrome 157)
+~~~text الناتج (serve على Node 24، و Chrome 159، مختصر)
  INFO  Accepting connections at http://127.0.0.1:8793
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 GET /
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 Returned 200 in 12 ms
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 GET /about.html
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 Returned 301 in 0 ms
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 GET /about
- HTTP  11/18/2026 6:35:29 PM 127.0.0.1 Returned 200 in 1 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 200 in 28 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /css/site.css
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /images/shelf.svg
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /images/logo.svg
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /favicon.ico
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 404 in 2 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /about.html
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 301 in 1 ms
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 GET /about
+ HTTP  12/26/2026 2:50:31 PM 127.0.0.1 Returned 200 in 2 ms
 
 $ grep -c "<a " *.html
-about.html:6
-contact.html:6
-index.html:6
-kids.html:6
-offers.html:7
-thanks.html:6
+about.html:7
+contact.html:7
+index.html:7
+kids.html:7
+offers.html:8
+thanks.html:7
 
 جدول التسليم:
 الصفحة          validator    Console    عرض 360 (scrollWidth)
-index.html      valid        فاضي       360
+index.html      valid        404 favicon  360
 about.html      valid        فاضي       360
 kids.html       valid        فاضي       360
 contact.html    valid        فاضي       360
@@ -484,57 +861,13 @@ thanks.html     valid        فاضي       360
 offers.html     valid        فاضي       360
 ~~~
 
-[[301]] معناها «العنوان ده اتنقل، روح للعنوان التاني»: ده تحويل [[/about.html]] لـ [[/about]].` },
-        { lvl: 'كبير', dir: "yasmin-nursery", t: R`من الصفر لوحدك: موقع مشتل الياسمين`, what: R`عميل جديد، وفولدر جديد، ومن غير خطوات: اعمل الطريق كله لوحدك. «مشتل الياسمين» (اسم متخيل) عايز موقع من أربع صفحات بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]]). **[[index.html]]:** لوجو من [[images/logo.svg]]، و [[<h1>]]، وفقرة تعريف، و [[<h2>]] «مواعيد العمل» وتحته قايمة، و [[<h2>]] «بنوصّل لحد البيت» وتحته فقرة، ولينك لصفحة النباتات. **[[plants.html]]:** تلات نباتات، كل واحدة [[<article>]] فيه [[<h2>]] وفقرة عناية وفقرة سعر، ولينك للطلب. **[[contact.html]]:** فورم بيروح [[thanks.html]] بـ [[get]]: الاسم، والموبايل، والنبتة، و checkbox «عايز توصيل للبيت». **[[thanks.html]]:** رسالة شكر ولينك. هتعيد استخدام اللي بنيته: الهيكل المشترك من المشروع التالت، والفورم وصفحة الشكر من التاني، والـ [[<article>]] من الرابع، وطريقة اللوجو من درس «فولدر لكل مشروع». والدروس: الخمسة كلهم. شغّل ساعة الموبايل قبل ما تبدأ.`, done: R`الشجرة: أربع ملفات HTML وفولدر [[images]] فيه [[logo.svg]]، وكله جوه [[projects/yasmin-nursery]] مش جوه [[rokn-books]]. والـ validator بيقول valid أربع مرات من أمر واحد. و Console فاضي في الأربعة (يعني اللوجو اتحمّل). وعلى 360 مفيش scroll أفقي. والفورم بيوصل [[thanks.html]] والعنوان فيه [[delivery=yes]] لما تعلّم على الـ checkbox. وسجّلت الوقت.`, ext: R`زوّد صفحة خامسة (نصايح العناية) وشوف هتعدّل كام ملف. ارسم لوجو بتاعك بدل الجاهز. اعمل [[git init]] في الفولدر وامشي مع أول تلات دروس في كورس Git. وأعد المشروع بعد أسبوع من غير ما تبص على الحل، وقارن الوقت.`, sol: R`**شجرة الملفات:**
+[[301]] معناها «العنوان ده اتنقل، روح للعنوان التاني»: ده تحويل [[/about.html]] لـ [[/about]].
 
-~~~text
-yasmin-nursery/
-├── index.html       الرئيسية: لوجو، وتعريف، ومواعيد، وتوصيل
-├── plants.html      تلات نباتات، كل واحدة article
-├── contact.html     فورم الطلب
-├── thanks.html      بعد الإرسال
-└── images/
-    └── logo.svg     اللوجو
-~~~
+**الصفحة الواحدة كذا طلب:** المتصفح طلب [[/]]، قراها، ولقى فيها [[site.css]] والرسومات فراح طلبهم واحد واحد. وكل مسار في اللوج هو مكان الملف في الفولدر: [[/css/site.css]] هو [[css/site.css]]. لو ملف طالع [[404]]، المسار اللي مكتوب جنبه هو اللي غلط.
 
-**ترتيب البناء:**
+**و [[/favicon.ico]]؟** أيقونة التاب. Chrome بيدوّر عليها لوحده من السيرفر حتى لو مفيش سطر بيطلبها، ومش عندنا، فالرد 404 وبيظهر سطر واحد في Console أول مرة. ده مش غلطة في صفحاتك. الأيقونة بتتزوّد في وحدة «HTML: الـ head والسكربتات».
 
-1. الفولدر والملفات كلها مرة واحدة من الترمنال، و [[code .]].
-2. [[index.html]] الأول، كامل بالهيكل (header و main و footer)، وافتحه وافحصه.
-3. انسخ منه الهيكل للتلات صفحات، وغيّر الـ [[<title>]] والـ [[<main>]] في كل واحدة.
-4. الفحص على الأربعة بأمر واحد، وبعدين المتصفح: كل لينك، والفورم، وعرض 360، و Console.
-
-**١. الفولدر والملفات:**
-
-~~~powershell
-cd ~\projects
-mkdir yasmin-nursery
-cd yasmin-nursery
-mkdir images
-ni index.html, plants.html, contact.html, thanks.html, images\logo.svg
-code .
-~~~
-
-~~~bash
-mkdir -p ~/projects/yasmin-nursery/images && cd ~/projects/yasmin-nursery
-touch index.html plants.html contact.html thanks.html images/logo.svg
-code .
-~~~
-
-أول سطر [[cd ~\projects]]: لو كنت لسه واقف في [[rokn-books]]، المشروع الجديد كان هيتعمل جواه.
-
-**٢. اللوجو** ([[images/logo.svg]]، انسخه زي ما هو: دايرة فاتحة وجواها نبتة بورقتين):
-
-~~~xml
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <rect width="120" height="120" rx="60" fill="#e8f3e8"/>
-  <path d="M60 100 V56" stroke="#2f6b3a" stroke-width="5" stroke-linecap="round"/>
-  <path d="M60 60 C38 58 28 44 28 26 C48 26 60 38 60 60 Z" fill="#3f8f4f"/>
-  <path d="M60 72 C82 70 92 56 92 38 C72 38 60 50 60 72 Z" fill="#5fae6a"/>
-</svg>
-~~~
-
-**٣. الصفحات:**
+## للرجوع: الصفحات الخمسة بعد اللينك الجديد
 
 ~~~html index.html
 <!DOCTYPE html>
@@ -542,134 +875,142 @@ code .
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مشتل الياسمين</title>
+    <title>مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
-            <a href="plants.html">النباتات</a>
-            <a href="contact.html">اطلب نبتة</a>
+            <a href="index.html" aria-current="page">الرئيسية</a>
+            <a href="about.html">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html">اطلب كتاب</a>
+            <a href="offers.html">عروض الشهر</a>
         </nav>
     </header>
     <main>
-        <img src="images/logo.svg" alt="لوجو مشتل الياسمين: نبتة بورقتين" width="120" height="120">
-        <h1>مشتل الياسمين</h1>
-        <p>نباتات للبيت والبلكونة، وتربة وأصص، ونصيحة ببلاش لكل نبتة تشتريها.</p>
+        <img src="images/shelf.svg" alt="رفوف المكتبة: كتب ملونة، وزرعة، وقطة نايمة" width="1200" height="380">
+        <h1>مكتبة الركن</h1>
+        <p>مكتبة صغيرة على ناصية شارع النخيل: كتب جديدة ومستعملة، وركن للأطفال.</p>
+        <p>العنوان: ٧ شارع النخيل، جنب الصيدلية.</p>
         <h2>مواعيد العمل</h2>
         <ul>
-            <li>كل يوم: من ٩ الصبح لـ ٧ المغرب</li>
-            <li>الاتنين: إجازة</li>
+            <li>من السبت للخميس: ١٠ الصبح لـ ٩ بالليل</li>
+            <li>الجمعة: ٤ العصر لـ ٩ بالليل</li>
+            <li>أول يوم في كل شهر: جرد، والمكتبة مقفولة</li>
         </ul>
-        <h2>بنوصّل لحد البيت</h2>
-        <p>التوصيل جوه الحي بـ ٢٠ جنيه، وببلاش للطلبات فوق ٣٠٠ جنيه.</p>
-        <p><a href="plants.html">شوف النباتات المتاحة</a></p>
-    </main>
-    <footer>
-        <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
-    </footer>
-</body>
-</html>
-~~~
-
-~~~view 530 550 شكل index.html
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مشتل الياسمين</title>
-</head>
-<body>
-    <header>
-        <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
-            <a href="plants.html">النباتات</a>
-            <a href="contact.html">اطلب نبتة</a>
-        </nav>
-    </header>
-    <main>
-        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2260%22%20fill%3D%22%23e8f3e8%22%2F%3E%3Cpath%20d%3D%22M60%20100%20V56%22%20stroke%3D%22%232f6b3a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M60%2060%20C38%2058%2028%2044%2028%2026%20C48%2026%2060%2038%2060%2060%20Z%22%20fill%3D%22%233f8f4f%22%2F%3E%3Cpath%20d%3D%22M60%2072%20C82%2070%2092%2056%2092%2038%20C72%2038%2060%2050%2060%2072%20Z%22%20fill%3D%22%235fae6a%22%2F%3E%3C%2Fsvg%3E" alt="لوجو مشتل الياسمين: نبتة بورقتين" width="120" height="120">
-        <h1>مشتل الياسمين</h1>
-        <p>نباتات للبيت والبلكونة، وتربة وأصص، ونصيحة ببلاش لكل نبتة تشتريها.</p>
-        <h2>مواعيد العمل</h2>
+        <h2>أقسام المكتبة</h2>
         <ul>
-            <li>كل يوم: من ٩ الصبح لـ ٧ المغرب</li>
-            <li>الاتنين: إجازة</li>
+            <li>روايات</li>
+            <li>كتب أطفال</li>
+            <li>كتب مستعملة</li>
         </ul>
-        <h2>بنوصّل لحد البيت</h2>
-        <p>التوصيل جوه الحي بـ ٢٠ جنيه، وببلاش للطلبات فوق ٣٠٠ جنيه.</p>
-        <p><a href="plants.html">شوف النباتات المتاحة</a></p>
+        <h2>عرض الأسبوع</h2>
+        <p>أي كتابين مستعملين بـ ٥٠ جنيه.</p>
     </main>
     <footer>
-        <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
     </footer>
 </body>
 </html>
 ~~~
 
-~~~live 580 580 plants.html
+~~~html about.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>النباتات | مشتل الياسمين</title>
+    <title>عن المكتبة | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
-            <a href="plants.html">النباتات</a>
-            <a href="contact.html">اطلب نبتة</a>
+            <a href="about.html" aria-current="page">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html">اطلب كتاب</a>
+            <a href="offers.html">عروض الشهر</a>
         </nav>
     </header>
     <main>
-        <h1>النباتات المتاحة</h1>
-        <p>الأسعار للأصيص المتوسط. اسأل عن المقاسات التانية.</p>
-        <article>
-            <h2>ريحان</h2>
-            <p>بيحب الشمس، ويتروي كل يومين.</p>
-            <p>السعر: ٢٥ جنيه</p>
-        </article>
-        <article>
-            <h2>صبّار</h2>
-            <p>بيستحمل النسيان: مية مرة كل أسبوعين.</p>
-            <p>السعر: ٤٠ جنيه</p>
-        </article>
-        <article>
-            <h2>بوتس</h2>
-            <p>للأوضة اللي نورها قليل، ويتروي مرة في الأسبوع.</p>
-            <p>السعر: ٦٠ جنيه</p>
-        </article>
-        <p>عجبتك واحدة؟ <a href="contact.html">اطلبها من هنا</a>.</p>
+        <h1>عن المكتبة</h1>
+        <p>مكتبة الركن فتحت سنة ٢٠١٩ في دكان صغير على الناصية. بدأنا برفّين كتب مستعملة، والنهارده عندنا أكتر من ألفين كتاب.</p>
+        <p>بنشتري الكتب المستعملة اللي حالتها كويسة، وبنبدّل كتاب بكتاب كل يوم خميس.</p>
     </main>
     <footer>
-        <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
     </footer>
 </body>
 </html>
 ~~~
 
-~~~live 370 370 contact.html
+~~~html kids.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اطلب نبتة | مشتل الياسمين</title>
+    <title>ركن الأطفال | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
-            <a href="plants.html">النباتات</a>
-            <a href="contact.html">اطلب نبتة</a>
+            <a href="about.html">عن المكتبة</a>
+            <a href="kids.html" aria-current="page">ركن الأطفال</a>
+            <a href="contact.html">اطلب كتاب</a>
+            <a href="offers.html">عروض الشهر</a>
         </nav>
     </header>
     <main>
-        <h1>اطلب نبتة</h1>
-        <p>اكتب اسمك ورقمك والنبتة اللي عايزها، وهنكلّمك نأكّد الميعاد.</p>
+        <img src="images/kids.svg" alt="كتاب مفتوح طالع منه صاروخ وسط النجوم" width="1200" height="380">
+        <h1>ركن الأطفال</h1>
+        <p>ركن هادي في آخر المكتبة للأطفال من ٤ لـ ١٠ سنين: كتب مصوّرة، وحواديت، وألوان.</p>
+        <h2>كتب بنرشّحها</h2>
+        <ul>
+            <li>القطة اللي بتحب القراية</li>
+            <li>رحلة نقطة مية</li>
+            <li>أسامي النجوم</li>
+        </ul>
+        <h2>ساعة الحدوتة</h2>
+        <p>كل سبت الساعة ١١ الصبح. الحضور مجاني، والمكان بيكفّي ١٥ طفل.</p>
+    </main>
+    <footer>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~
+
+~~~html contact.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اطلب كتاب | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="about.html">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html" aria-current="page">اطلب كتاب</a>
+            <a href="offers.html">عروض الشهر</a>
+        </nav>
+    </header>
+    <main>
+        <h1>اطلب كتاب</h1>
+        <p>مش لاقي كتاب عندنا؟ اكتب اسمه وهنكلّمك أول ما يوصل.</p>
         <form action="thanks.html" method="get">
             <p>
                 <label for="name">اسمك</label>
@@ -680,13 +1021,421 @@ code .
                 <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" required>
             </p>
             <p>
-                <label for="plant">النبتة</label>
-                <input id="plant" name="plant" required>
-            </p>
-            <p>
-                <label><input type="checkbox" name="delivery" value="yes"> عايز توصيل للبيت</label>
+                <label for="book">اسم الكتاب</label>
+                <input id="book" name="book" required>
             </p>
             <button type="submit">ابعت الطلب</button>
+        </form>
+    </main>
+    <footer>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~
+
+~~~html thanks.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلبك وصل | مكتبة الركن</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="44" height="44"> مكتبة الركن</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="about.html">عن المكتبة</a>
+            <a href="kids.html">ركن الأطفال</a>
+            <a href="contact.html">اطلب كتاب</a>
+            <a href="offers.html">عروض الشهر</a>
+        </nav>
+    </header>
+    <main>
+        <h1>طلبك وصل</h1>
+        <p>شكرًا. هنكلّمك على الرقم اللي كتبته أول ما الكتاب يوصل.</p>
+    </main>
+    <footer>
+        <p>مكتبة الركن، ٧ شارع النخيل. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~` },
+        { lvl: 'كبير', dir: "yasmin-nursery", site: 1, pic: "yasmin-nursery", t: R`موقع مشتل الياسمين: ٤ صفحات كاملة`, what: R`«مشتل الياسمين» (اسم متخيل) عايز موقع من أربع صفحات. المصمم خلّص شغله وسلّمك حاجتين: التصميم ([[css/site.css]]) والرسومات ([[images]]). انت مطوّر الـ HTML: الصفحات عليك.
+• الهيكل واحد في الأربعة: [[header]] فيه لينك بلوجو واسم المشتل، وبعده [[nav]] بتلات لينكات. وبعده [[main]]، وبعده [[footer]]. لينك الصفحة المفتوحة عليه [[aria-current="page"]].
+• كل صفحة بتربط التصميم من الـ [[head]]: [[<link rel="stylesheet" href="css/site.css">]].
+• [[index.html]]: تلات [[section]]. الأولى فيها [[div]] (عنوان [[h1]]، وفقرة، ولينك «شوف النباتات» لوحده في فقرة) وبعده صورة [[shop.svg]]. التانية «مواعيد العمل» وتحتها قايمة. والتالتة «بنوصّل لحد البيت».
+• [[plants.html]]: [[section]] فيها العنوان وفقرة، وتحتهم تلات [[article]]، كل واحد فيه صورة و [[h2]] وفقرة عناية وفقرة سعر.
+• [[contact.html]]: فورم بيروح [[thanks.html]] بـ [[get]]: الاسم، والموبايل، والنبتة، و checkbox للتوصيل.
+• [[thanks.html]]: رسالة شكر ولينك يرجّعه للنباتات.
+التصميم مش بيمسك classes، بيمسك الـ tags نفسها: لو كتبت الـ HTML صح الصفحة هتتلبس لوحدها، ولو حطيت [[div]] مكان [[article]] هتشوف الفرق بعينك.`, tree: R`yasmin-nursery/ | فولدر المشروع: كل حاجة تخصّ الموقع جواه | تنقله أو ترفعه أو تبعته لحد، ويفضل شغال زي ما هو
+  index.html | الصفحة الرئيسية | الاسم مش اختيارك: السيرفر بيفتح الملف ده لما حد يكتب عنوان الموقع من غير اسم صفحة
+  plants.html | صفحة النباتات | كل صفحة ليها عنوان لوحدها تتبعت وتتحفظ، فكل صفحة ملف
+  contact.html | فورم الطلب
+  thanks.html | بتظهر بعد إرسال الفورم
+  css/ | ملفات الشكل، وفيه هنا ملف واحد | الشكل في مكان واحد والأربع صفحات بتشاور عليه. تغيّر لون مرة، فيتغيّر في الأربعة
+    site.css | التصميم: جاهز من المصمم
+  images/ | كل الصور | الصفحات تفضل باينة قدامك أول ما تفتح الفولدر، والصور مهما كترت في مكان واحد
+    logo.svg | اللوجو، في هيدر كل صفحة
+    shop.svg | رسمة المحل في الرئيسية
+    basil.svg | ريحان | الاسم بيقول اللي جوه الصورة، مش [[img1.svg]]: بعد شهر هتعرفها من غير ما تفتحها
+    cactus.svg | صبّار
+    pothos.svg | بوتس`, done: R`الأربع صفحات شبه الشكل النهائي على الكمبيوتر وعلى عرض 390، ومن غير ما تلمس [[css/site.css]]. والـ validator بيقول valid أربع مرات. و Console فاضي في الأربعة (يعني التصميم والصور كلهم اتحمّلوا). وبتعرف توصل لكل لينك وكل حقل بـ Tab بس. والفورم بيوصل [[thanks.html]] والعنوان فيه [[delivery=yes]] لما تعلّم على الـ checkbox.`, ext: R`غيّر الألوان الستة اللي في أول [[css/site.css]] وشوف الموقع كله بيتغيّر من سطر واحد. زوّد نبتة رابعة: كام ملف اتلمس؟ وزوّد صفحة «نصايح العناية» ولينكها: كام ملف اتلمس المرة دي؟ وليه الفرق؟`, ready: R`الزرار بينزّل فولدر [[yasmin-nursery]] وفيه [[css]] و [[images]] بملفاتهم. فكّه جوه [[projects]]، وافتحه في VS Code، واعمل جواه الأربع ملفات الـ HTML بإيدك. ودي الملفات نفسها لو عايز تقراها:
+
+~~~css css/site.css
+/* تصميم مشتل الياسمين. كل قاعدة هنا بتمسك tag، مش class: لو الـ HTML صح، الصفحة بتتلبس لوحدها. */
+:root { --leaf: #1f4d3a; --cream: #fbf7ee; --clay: #b8472f; --ink: #22302a; --soft: #5b6a62; --line: #e4dcc8 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.8 "Cairo", "Segoe UI", Tahoma, sans-serif }
+a { color: var(--clay) }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px }
+img { max-width: 100%; height: auto }
+
+/* الهيدر: اللوجو في ناحية، واللينكات في الناحية التانية */
+body > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 14px max(20px, calc(50% - 540px)); background: #fff; border-bottom: 1px solid var(--line) }
+body > header > a { display: flex; align-items: center; gap: 12px; color: var(--leaf); font-size: 21px; font-weight: 700; text-decoration: none }
+nav { display: flex; flex-wrap: wrap; gap: 4px 22px }
+nav a { padding: 6px 0; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent }
+nav a:hover { color: var(--clay) }
+nav a[aria-current="page"] { color: var(--leaf); font-weight: 700; border-bottom-color: var(--clay) }
+
+/* المحتوى */
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 56px max(20px, calc(50% - 540px)) 72px }
+main > * { grid-column: 1 / -1; margin: 0 }
+h1 { margin: 0 0 14px; color: var(--leaf); font-size: clamp(32px, 5vw, 52px); line-height: 1.25 }
+h2 { margin: 0 0 12px; color: var(--leaf); font-size: 26px; line-height: 1.4 }
+main p { max-width: 58ch; margin: 0 0 14px }
+
+/* أول section فيه صورة = الواجهة */
+main > section:first-child:has(img) { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 48px }
+main > section:first-child img { display: block; width: 100%; border-radius: 14px }
+main > section:first-child p { color: var(--soft); font-size: 20px }
+
+/* لينك لوحده في فقرة = زرار */
+main p > a:only-child, button { display: inline-block; padding: 11px 26px; border: 0; border-radius: 8px; background: var(--clay); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer }
+main p > a:only-child:hover, button:hover { background: #97371f }
+
+/* section عادية (عنوان وكلام أو قايمة) بتاخد نص العرض، فاتنين ورا بعض بيقفوا جنب بعض */
+main > section:not(:first-child):not(:has(article)) { grid-column: auto; padding-top: 20px; border-top: 3px solid var(--leaf) }
+
+/* القوايم: سطور بخط بينها */
+main ul { margin: 0; padding: 0; list-style: none }
+main li { padding: 12px 0; border-bottom: 1px solid var(--line) }
+
+/* section فيه articles = رف نباتات */
+main > section:has(> article) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 26px }
+main > section:has(> article) > :not(article) { grid-column: 1 / -1; margin: 0 }
+article { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 14px }
+article img { display: block; width: 100% }
+article h2 { margin: 18px 20px 4px; font-size: 22px }
+article p { margin: 0 20px 8px; color: var(--soft) }
+article p:last-child { margin-bottom: 20px; color: var(--clay); font-size: 19px; font-weight: 700 }
+
+/* الفورم */
+form { display: grid; gap: 18px; max-width: 560px; padding: 30px; background: #fff; border: 1px solid var(--line); border-radius: 14px }
+form p { margin: 0 }
+label { display: block; margin-bottom: 4px; font-weight: 700 }
+input:not([type="checkbox"]), select { width: 100%; padding: 11px 14px; border: 1px solid #a9b3ab; border-radius: 8px; background: #fff; color: inherit; font: inherit }
+input[type="checkbox"] { width: 20px; height: 20px; margin-inline-end: 8px; vertical-align: -4px; accent-color: var(--leaf) }
+label:has(input[type="checkbox"]) { margin: 0; font-weight: 400 }
+
+/* الفوتر */
+body > footer { padding: 34px max(20px, calc(50% - 540px)); background: var(--leaf); color: #e9efe6 }
+body > footer p { margin: 0 }
+body > footer a { color: #f3cf7d }
+
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; gap: 40px; padding-block: 32px 48px }
+  main > section:first-child:has(img) { grid-template-columns: 1fr; gap: 24px }
+  form { padding: 20px }
+}
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <circle cx="24" cy="24" r="24" fill="#1f4d3a"/>
+  <g fill="#fbf7ee">
+    <ellipse cx="24" cy="14" rx="4.5" ry="8"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(72 24 24)"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(144 24 24)"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(216 24 24)"/>
+    <ellipse cx="24" cy="14" rx="4.5" ry="8" transform="rotate(288 24 24)"/>
+  </g>
+  <circle cx="24" cy="24" r="3.6" fill="#e9b44c"/>
+</svg>
+~~~
+
+~~~svg images/shop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" width="640" height="520">
+  <rect width="640" height="520" fill="#2c6249"/>
+  <circle cx="500" cy="110" r="58" fill="#f0c25e"/>
+  <path d="M0 300C90 240 170 262 250 226S430 170 640 236V520H0z" fill="#3b7a59"/>
+  <path d="M0 372C120 330 260 352 380 322S560 300 640 318V520H0z" fill="#d9c39c"/>
+  <path d="M150 212h300v190H150z" fill="#fbf7ee"/>
+  <path d="M128 212l34-62h276l34 62z" fill="#c8553d"/>
+  <g fill="#fbf7ee"><path d="M190 150h38l-14 62h-42zM266 150h34v62h-42zM338 150h36l8 62h-44zM410 150h28l34 62h-48z" opacity=".9"/></g>
+  <path d="M128 212h344v14H128z" fill="#a4432e"/>
+  <rect x="180" y="252" width="110" height="78" rx="4" fill="#bfe0dc"/><path d="M235 252v78M180 291h110" stroke="#fbf7ee" stroke-width="6"/>
+  <path d="M336 402V262a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v140z" fill="#1f4d3a"/><circle cx="400" cy="332" r="5" fill="#f0c25e"/>
+  <rect x="170" y="330" width="130" height="12" fill="#a77c52"/>
+  <g><path d="M184 330v-20h24v20zM224 330v-16h20v16zM260 330v-22h26v22z" fill="#c8623f"/>
+  <g fill="#4f9a55"><circle cx="190" cy="302" r="11"/><circle cx="203" cy="298" r="12"/><circle cx="234" cy="304" r="12"/><circle cx="266" cy="298" r="12"/><circle cx="280" cy="300" r="12"/></g></g>
+  <g><path d="M60 402h76l-10 60H70z" fill="#c8623f"/><path d="M98 402c-50-20-62-70-44-106 34 12 50 54 44 106zM98 402c50-20 66-78 46-124-36 16-54 66-46 124zM98 402c-14-50-6-104 8-132 20 34 18 88-8 132z" fill="#4f9a55"/><path d="M98 402c-14-50-6-104 8-132 20 34 18 88-8 132z" fill="#86c36f"/></g>
+  <g><path d="M486 412h92l-12 66h-68z" fill="#3b5f8a"/><rect x="478" y="402" width="108" height="16" rx="4" fill="#5179a8"/><g fill="none" stroke="#2f7a5b" stroke-width="26" stroke-linecap="round"><path d="M504 350v-22M504 350q0 16 28 16"/></g><rect x="512" y="286" width="42" height="118" rx="21" fill="#3a8f6b"/><g fill="#e2566b"><circle cx="526" cy="284" r="8"/><circle cx="541" cy="284" r="8"/><circle cx="533" cy="276" r="8"/></g></g>
+</svg>
+~~~
+
+~~~svg images/basil.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#dfe9d8"/>
+  <rect y="232" width="400" height="68" fill="#cbb79a"/>
+  <g stroke="#3d7a45" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M200 190V92M200 170C180 150 160 140 146 118M200 170C220 150 240 140 254 118M200 130C188 116 176 108 170 88M200 130C212 116 224 108 230 88"/>
+  </g>
+  <g fill="#4f9a55">
+    <ellipse cx="200" cy="76" rx="20" ry="28"/>
+    <ellipse cx="138" cy="106" rx="18" ry="27" transform="rotate(-42 138 106)"/>
+    <ellipse cx="262" cy="106" rx="18" ry="27" transform="rotate(42 262 106)"/>
+    <ellipse cx="176" cy="150" rx="15" ry="24" transform="rotate(-62 176 150)"/>
+    <ellipse cx="224" cy="150" rx="15" ry="24" transform="rotate(62 224 150)"/>
+  </g>
+  <g fill="#6fb56c">
+    <ellipse cx="164" cy="74" rx="16" ry="24" transform="rotate(-28 164 74)"/>
+    <ellipse cx="236" cy="74" rx="16" ry="24" transform="rotate(28 236 74)"/>
+    <ellipse cx="150" cy="140" rx="14" ry="22" transform="rotate(-78 150 140)"/>
+    <ellipse cx="250" cy="140" rx="14" ry="22" transform="rotate(78 250 140)"/>
+    <ellipse cx="200" cy="116" rx="14" ry="22"/>
+  </g>
+  <path d="M146 186h108l-13 66a10 10 0 0 1-10 8h-62a10 10 0 0 1-10-8z" fill="#c8623f"/>
+  <rect x="138" y="178" width="124" height="22" rx="5" fill="#dc7a54"/>
+</svg>
+~~~
+
+~~~svg images/cactus.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#f3e3cd"/>
+  <rect y="232" width="400" height="68" fill="#cbb79a"/>
+  <g fill="none" stroke="#2f7a5b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M166 142v-28M166 142q0 16 34 16M236 118V92M236 118q0 16-36 16"/>
+  </g>
+  <rect x="174" y="48" width="52" height="150" rx="26" fill="#3a8f6b"/>
+  <g stroke="#bfe0c9" stroke-width="3" stroke-linecap="round">
+    <path d="M188 78v8M200 66v8M212 84v8M188 112v8M200 100v8M212 122v8M188 148v8M200 138v8M212 160v8M166 118v6M236 98v6"/>
+  </g>
+  <g fill="#e2566b"><circle cx="190" cy="46" r="9"/><circle cx="210" cy="46" r="9"/><circle cx="200" cy="36" r="9"/></g>
+  <circle cx="200" cy="44" r="5" fill="#f6cf5d"/>
+  <path d="M146 186h108l-13 66a10 10 0 0 1-10 8h-62a10 10 0 0 1-10-8z" fill="#3b5f8a"/>
+  <rect x="138" y="178" width="124" height="22" rx="5" fill="#5179a8"/>
+  <path d="M152 214h96" stroke="#f3e3cd" stroke-width="5" stroke-dasharray="10 8"/>
+</svg>
+~~~
+
+~~~svg images/pothos.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#d9e4ea"/>
+  <rect x="60" y="150" width="280" height="14" rx="3" fill="#a77c52"/>
+  <path d="M88 164v24M312 164v24" stroke="#8a6340" stroke-width="8"/>
+  <path d="M158 84h84l-9 58a9 9 0 0 1-9 8h-48a9 9 0 0 1-9-8z" fill="#fbf7ee"/>
+  <rect x="150" y="76" width="100" height="18" rx="5" fill="#ffffff"/>
+  <g fill="none" stroke="#3d7a45" stroke-width="5" stroke-linecap="round">
+    <path d="M168 78C120 70 104 120 112 172S96 240 104 268M232 78C284 66 300 124 288 180S302 236 292 254M200 76C196 60 200 46 212 36"/>
+  </g>
+  <g fill="#4f9a55">
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(212 44)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(180 76) rotate(-20)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(226 78) rotate(60)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(116 112) rotate(200) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(112 170) rotate(-60) scale(1.15)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(104 262) rotate(190) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(290 160) rotate(70) scale(1.15)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(292 250) rotate(170) scale(1.1)"/>
+  </g>
+  <g fill="#86c36f">
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(204 58) rotate(70)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(130 82) rotate(-70)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(112 150) rotate(90) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(104 222) rotate(-80) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(284 104) rotate(110) scale(1.1)"/>
+    <path d="M0 0C-20-4-26-24-14-38C2-34 12-18 0 0Z" transform="translate(292 206) rotate(-70) scale(1.1)"/>
+  </g>
+</svg>
+~~~`, sol: R`## ترتيب الشغل
+
+1. **الفولدر الأول.** فك الملفات الجاهزة، وبعدين اعمل الصفحات:
+
+~~~powershell
+cd ~\projects\yasmin-nursery
+ni index.html, plants.html, contact.html, thanks.html
+code .
+~~~
+
+~~~bash
+cd ~/projects/yasmin-nursery
+touch index.html plants.html contact.html thanks.html
+code .
+~~~
+
+2. **صفحة واحدة لحد الآخر.** [[index.html]] بالهيكل كله، وافتحها في Chrome. أول ما الهيدر الأبيض والفوتر الأخضر يظهروا تعرف إن سطر الـ [[link]] صح.
+3. **انسخ الهيكل** للتلات صفحات، وغيّر في كل واحدة تلات حاجات: الـ [[title]]، ومكان [[aria-current]]، واللي جوه [[main]].
+4. **الفحص:** الـ validator على الأربعة، وبعده المتصفح: كل لينك، والفورم، وعرض 390، و Console.
+
+## الصفحة الرئيسية
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html" aria-current="page">الرئيسية</a>
+            <a href="plants.html">النباتات</a>
+            <a href="contact.html">اطلب نبتة</a>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <div>
+                <h1>بيتك محتاج حاجة خضرا</h1>
+                <p>نباتات للبيت والبلكونة، وتربة وأصص، ونصيحة ببلاش مع كل نبتة تشتريها.</p>
+                <p><a href="plants.html">شوف النباتات</a></p>
+            </div>
+            <img src="images/shop.svg" alt="واجهة المشتل: محل صغير بتندة حمرا وقدامه أصص نباتات" width="640" height="520">
+        </section>
+        <section>
+            <h2>مواعيد العمل</h2>
+            <ul>
+                <li>كل يوم: من ٩ الصبح لـ ٧ المغرب</li>
+                <li>الاتنين: إجازة</li>
+            </ul>
+        </section>
+        <section>
+            <h2>بنوصّل لحد البيت</h2>
+            <p>التوصيل جوه الحي بـ ٢٠ جنيه، وببلاش للطلبات فوق ٣٠٠ جنيه.</p>
+        </section>
+    </main>
+    <footer>
+        <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~
+
+**ليه كده:**
+
+- **[[section]] مش [[div]]:** كل واحدة فيها عنوان وكلام عنه، وده معنى [[section]]. الـ [[div]] الوحيد هنا حوالين الكلام اللي جنب الصورة: ملوش معنى، شغلته بس إنه يلمّ التلات سطور في حتة واحدة، عشان الصورة تقف جنبهم كلهم.
+- **اللوجو [[alt=""]] فاضي:** اسم المشتل مكتوب جنبه في نفس اللينك. لو كتبنا وصف كمان، قارئ الشاشة هيقول الاسم مرتين. إنما [[shop.svg]] عليها وصف، لأن مفيش كلام بيقول اللي فيها.
+- **[[aria-current="page"]]:** بيقول لقارئ الشاشة «انت هنا»، والتصميم بيستخدمه نفسه عشان يرسم الخط تحت اللينك.
+
+## صفحة النباتات
+
+~~~html plants.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النباتات | مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="plants.html" aria-current="page">النباتات</a>
+            <a href="contact.html">اطلب نبتة</a>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h1>النباتات المتاحة</h1>
+            <p>الأسعار للأصيص المتوسط. اسأل عن المقاسات التانية.</p>
+            <article>
+                <img src="images/basil.svg" alt="ريحان في أصيص فخار" width="400" height="300">
+                <h2>ريحان</h2>
+                <p>بيحب الشمس، ويتروي كل يومين.</p>
+                <p>٢٥ جنيه</p>
+            </article>
+            <article>
+                <img src="images/cactus.svg" alt="صبّار عليه وردة حمرا في أصيص أزرق" width="400" height="300">
+                <h2>صبّار</h2>
+                <p>بيستحمل النسيان: مية مرة كل أسبوعين.</p>
+                <p>٤٠ جنيه</p>
+            </article>
+            <article>
+                <img src="images/pothos.svg" alt="بوتس فروعه نازلة من فوق رف" width="400" height="300">
+                <h2>بوتس</h2>
+                <p>للأوضة اللي نورها قليل، ويتروي مرة في الأسبوع.</p>
+                <p>٦٠ جنيه</p>
+            </article>
+        </section>
+        <p><a href="contact.html">اطلب نبتة</a></p>
+    </main>
+    <footer>
+        <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
+    </footer>
+</body>
+</html>
+~~~
+
+[[article]] عشان كل نبتة كلام كامل لوحده: ينفع تاخدها وتحطها في صفحة تانية وتفضل مفهومة. جرّب تبدّل واحد منهم بـ [[div]]: الكارت الأبيض بيضيع والصورة بتاخد سطر لوحدها، والاتنين التانيين فاضلين كروت.
+
+## الفورم وصفحة الشكر
+
+~~~html contact.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اطلب نبتة | مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
+        <nav aria-label="صفحات الموقع">
+            <a href="index.html">الرئيسية</a>
+            <a href="plants.html">النباتات</a>
+            <a href="contact.html" aria-current="page">اطلب نبتة</a>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h1>اطلب نبتة</h1>
+            <p>اكتب اسمك ورقمك والنبتة اللي عايزها، وهنكلّمك نأكّد الميعاد.</p>
+        </section>
+        <form action="thanks.html" method="get">
+            <p>
+                <label for="name">اسمك</label>
+                <input id="name" name="name" autocomplete="name" required>
+            </p>
+            <p>
+                <label for="phone">رقم الموبايل</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+            </p>
+            <p>
+                <label for="plant">النبتة</label>
+                <select id="plant" name="plant">
+                    <option>ريحان</option>
+                    <option>صبّار</option>
+                    <option>بوتس</option>
+                </select>
+            </p>
+            <p>
+                <label><input name="delivery" type="checkbox" value="yes"> عايز توصيل للبيت</label>
+            </p>
+            <p><button>ابعت الطلب</button></p>
         </form>
     </main>
     <footer>
@@ -696,16 +1445,18 @@ code .
 </html>
 ~~~
 
-~~~live 220 220 thanks.html
+~~~html thanks.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>طلبك وصل | مشتل الياسمين</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
+        <a href="index.html"><img src="images/logo.svg" alt="" width="48" height="48"> مشتل الياسمين</a>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
             <a href="plants.html">النباتات</a>
@@ -713,9 +1464,11 @@ code .
         </nav>
     </header>
     <main>
-        <h1>طلبك وصل</h1>
-        <p>شكرًا. هنكلّمك على الرقم اللي كتبته عشان نأكّد الميعاد.</p>
-        <p><a href="plants.html">ارجع للنباتات</a></p>
+        <section>
+            <h1>طلبك وصل</h1>
+            <p>هنكلّمك النهارده نأكّد الميعاد. لو مستعجل، رقمنا تحت.</p>
+            <p><a href="plants.html">كمّل فرجة على النباتات</a></p>
+        </section>
     </main>
     <footer>
         <p>مشتل الياسمين، ١٢ شارع الترعة. <a href="tel:+200000000000">كلّمنا</a></p>
@@ -724,55 +1477,103 @@ code .
 </html>
 ~~~
 
-**٤. الفحص:**
+كل [[label]] مربوط بحقله بـ [[for]] و [[id]] زي بعض، والـ checkbox جوه الـ [[label]] نفسه، فالضغط على الكلام بيعلّم عليه. والفورم بيستخدم [[get]]، فاللي اتكتب بيظهر في العنوان بعد الإرسال:
 
-~~~bash
-for f in *.html; do echo "== $f"; curl -s -H "Content-Type: text/html; charset=utf-8" --data-binary @"$f" "https://html5.validator.nu/?out=text"; done
+~~~text العنوان بعد الإرسال
+thanks.html?name=%D9%85%D9%86%D9%89&phone=01000000000&plant=%D8%B5%D8%A8%D9%91%D8%A7%D8%B1&delivery=yes
 ~~~
 
-~~~powershell
-foreach ($f in ls *.html) { "== $($f.Name)"; curl.exe -s -H "Content-Type: text/html; charset=utf-8" --data-binary "@$($f.Name)" "https://html5.validator.nu/?out=text" }
+الاسم العربي بيظهر كده لأن العناوين بتتكتب بحروف محدودة، والمتصفح بيرجّعه عربي في شريط العنوان. موقع حقيقي بيبعت بيانات زي دي بـ [[post]] لسيرفر، لأن العنوان بيتحفظ في الـ history.
+
+## الأخطاء اللي بتقابلك هنا
+
+| اللي ظهر | السبب | الحل |
+|---|---|---|
+| الصفحة بيضا من غير تصميم | الـ [[href]] بتاع الـ [[link]] غلط، أو الـ HTML مش جنب فولدر [[css]] | Console بيقول الملف اللي مش لاقيه. قارن المسار بشجرة الفولدر |
+| الصورة الكبيرة نزلت تحت الكلام على الكمبيوتر | الصورة جوه الـ [[div]] مش جنبه | قفّل الـ [[div]] قبل الـ [[img]] |
+| كروت النباتات تحت بعض مش جنب بعض | الـ [[article]] مش جوه [[section]] على طول | شيل أي [[div]] بينهم |
+| زرار «شوف النباتات» ظهر لينك عادي | فيه tag تاني جنبه في نفس الفقرة (لينك تاني أو [[strong]]) | خليه لوحده في الـ [[p]] |
+
+## ليه الفولدر مترتّب كده
+
+اتنين بس بيقرّروا: **مين بينادي على الملف**، و**مين بيعدّل فيه**. الصفحات الناس بتفتحها بعنوانها، فهي في الأول. الـ CSS والصور الصفحات هي اللي بتنادي عليهم، فكل نوع في فولدره. والمصمم لما يبعت نسخة جديدة هيبدّل [[css]] و [[images]] ومش هيلمس ولا صفحة من بتوعك.
+
+ولما الموقع يكبر، الترتيب بيكبر معاه: مقالات كتير تبقى في [[blog/]]، والـ CSS يتقسم كذا ملف. متعملش فولدر فاضي «عشان المستقبل»: اعمله لما يبقى عندك اللي هيتحط فيه.` },
+        { lvl: 'فكرة', dir: "my-place", site: 1, pic: "my-place", t: R`من الصفر لوحدك: موقع لمكان انت عارفه`, what: R`اختار مكان حقيقي انت عارفه كويس (كشك، ورشة، محل، مركز دروس) واعمله موقع صغير، **باسم متخيل** مش اسمه الحقيقي. انت اللي بتقرر الصفحات والمحتوى. الحد الأدنى: صفحتين بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]])، وقايمة واحدة على الأقل، ولينك تليفون، وكل ده في فولدر جديد اسمه [[my-place]] (أو اسم يوصف المكان). قبل ما تكتب أي كود: اكتب على ورقة مين هيفتح الموقع ده وعايز يعرف إيه، ورتّب الصفحة على أساس إجابتك. ومن غير ما تبص على أي خطوات. الشكل جاهز في [[css/site.css]]، وأول أربع سطور فيه ألوان: غيّرهم لألوان المكان بتاعك.`, tree: R`my-place/ | فولدر جديد لموقع جديد
+  index.html | الرئيسية: فين، وإمتى، وأكلّمك إزاي
+  menu.html | صفحة تانية، باسم اللي جواها | لو مكانك مش بيبيع أكل، سمّيها [[prices.html]] أو [[services.html]]
+  css/ | ملفات الشكل
+    site.css | جاهز، وفيه أربع ألوان تغيّرهم
+  images/ | الصور
+    place.svg | رسمة الكشك في النموذج | شيلها أو حط مكانها صورة لمكانك انت`, done: R`واحد غيرك فتح الموقع وجاوب في أقل من نص دقيقة: المكان فين؟ وبيفتح إمتى؟ وأكلّمه إزاي؟ والـ validator بيقول valid على كل صفحة. وعلى 360 مفيش scroll أفقي. و [[tree /f]] مفيهوش ولا اسم فيه مسافة أو حرف كبير.`, ext: R`زوّد صورة للمكان في [[images]] (صورة انت اللي مصوّرها) بـ [[alt]] بيوصفها. زوّد صفحة فيها فورم. واعرض الموقع على صاحب المكان واسأله إيه اللي ناقص: إجابته هي المشروع الجاي.`, ready: R`حط فولدر [[css]] جوه [[my-place]]. ورسمة الكشك للنموذج بس.
+
+~~~css css/site.css
+/* شكل الموقع. غيّر الأربع ألوان دول بس، وكل الصفحات هتتغير معاهم */
+:root {
+  --main: #c8451b;   /* لون المكان: التندة والعناوين واللينكات */
+  --second: #f3b33d; /* اللون التاني: علامات القوايم والخط اللي تحت العنوان */
+  --page: #fff8ea;   /* ورق الصفحة */
+  --ink: #3a2417;    /* لون الكلام */
+}
+
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  font: 18px/1.8 "Segoe UI", Tahoma, Arial, sans-serif; color: var(--ink);
+}
+
+/* التندة اللي فوق */
+header { padding-block-end: 26px; position: relative; background: repeating-linear-gradient(90deg, var(--main) 0 44px, var(--page) 44px 88px); }
+header::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 26px;
+  background: radial-gradient(circle at 22px 0, transparent 22px, var(--page) 22.6px) 0 0 / 44px 26px;
+}
+nav { background: var(--ink); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; padding: 10px 16px; margin-block-end: 46px; }
+nav a { color: var(--page); text-decoration: none; padding: 6px 18px; border-radius: 99px; }
+nav a:hover { text-decoration: underline; }
+nav a[aria-current] { background: var(--second); color: var(--ink); font-weight: 700; }
+
+main { flex: 1; width: 100%; max-width: 780px; margin-inline: auto; padding: 20px 20px 48px; }
+main > img { display: block; width: 100%; height: auto; margin-block-end: 20px; }
+h1 { margin: 0; font-size: clamp(34px, 7vw, 54px); line-height: 1.25; color: var(--main); }
+h1 + p { font-size: 20px; margin-block: 8px 0; max-width: 34em; }
+h2 { margin: 36px 0 10px; font-size: 24px; line-height: 1.4; padding-block-end: 8px; border-block-end: 4px solid var(--second); }
+p { margin-block: 10px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 12px 38px 12px 0; position: relative; border-block-end: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+li::before { content: ""; position: absolute; right: 6px; top: 21px; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; background: var(--second); }
+
+main a { color: var(--main); }
+main a[href^="tel:"] { display: inline-block; margin-block-start: 20px; background: var(--main); color: #fff; font-weight: 700; text-decoration: none; padding: 12px 28px; border-radius: 99px; }
+main a[href^="tel:"]:hover { background: var(--ink); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+nav a:focus-visible { outline-color: var(--page); }
+
+footer { background: var(--ink); color: var(--page); text-align: center; padding: 18px 20px; }
+footer p { margin: 0; }
 ~~~
 
-**ليه كده:**
-
-- **[[index.html]] الأول وكامل:** الهيكل المشترك بيتكتب مرة ويتفحص مرة. لو نسخته وفيه غلطة، هتبقى في أربع ملفات.
-- **الـ checkbox جوه الـ [[label]] بتاعه:** الضغط على الكلام بيعلّم المربع من غير [[for]] ولا [[id]]. و [[value="yes"]] هي اللي بتظهر في العنوان. ولو المربع مش متعلّم، الحقل مبيتبعتش خالص.
-- **[[thanks.html]] بيرجّع للنباتات مش للرئيسية:** اللي لسه طالب نبتة غالبًا عايز يشوف غيرها.
-- **الأسعار في فقرة «السعر: …»:** الرقم لوحده من غير كلمة مبيتفهمش لما يتقري بصوت.
-- **فين الأخطاء المتعامل معاها؟** في موقع HTML بس، «المتانة» هي الفحص: الـ validator على كل صفحة، و Console فاضي (مفيش ملف ناقص)، و [[required]] على الحقول (المتصفح بيمنع الإرسال الناقص)، و [[alt]] على اللوجو (لو الصورة متحمّلتش الكلام بيظهر مكانها). والمشروع يتعاد من الأول من غير مشاكل: أوامر الخطوة ١ لو اتنفّذت تاني مبتمسحش حاجة ([[mkdir]] و [[ni]] بيقولوا already exists، و [[touch]] مبيلمسش المحتوى).
-
-**الغلطة الشائعة:** تبدأ تكتب قبل ما تعمل [[cd]] للفولدر الجديد، فملفات المشتل تتعمل جوه موقع المكتبة. أول فحص في المشروع ده [[pwd]].
-
-**ولما حاجة تبوظ:** ارجع لترتيب الفحص. الصفحة مش بتتغيّر: درس «start index.html و Ctrl+R» (النقطة، ثم العنوان). اللوجو مش ظاهر: Console فيه اسم الملف اللي المتصفح دوّر عليه. الشكل غريب: الـ validator ثم Elements.
-
-~~~text الناتج (PowerShell 7.6 و Git Bash و Chrome 157)
-C:.
-│   contact.html
-│   index.html
-│   plants.html
-│   thanks.html
-│
-└───images
-        logo.svg
-
-== contact.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-== index.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-== plants.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-== thanks.html
-The document is valid HTML5 + ARIA + SVG 1.1 + MathML 2.0 (subject to the utter previewness of this service).
-
-كل صفحة: header و nav و main و footer = 4   عرض 360: scrollWidth = 360   Console: فاضي
-index.html:   اللوجو 120×120   h2: 2   li: 2
-plants.html:  article: 3   h2: 3
-contact.html: الحقول: 4   وكل label مربوط بحقله: 4
-بعد الإرسال (سلمى ، 01000000000 ، ريحان ، والتوصيل متعلّم) العنوان لما تفكّه:
-  thanks.html?name=سلمى&phone=01000000000&plant=ريحان&delivery=yes
-~~~` },
-        { lvl: 'فكرة', dir: "my-place", t: R`من الصفر لوحدك: موقع لمكان انت عارفه`, what: R`اختار مكان حقيقي انت عارفه كويس (كشك، ورشة، محل، مركز دروس) واعمله موقع صغير، **باسم متخيل** مش اسمه الحقيقي. انت اللي بتقرر الصفحات والمحتوى. الحد الأدنى: صفحتين بنفس الهيكل ([[header]] فيه [[nav]]، و [[main]]، و [[footer]])، وقايمة واحدة على الأقل، ولينك تليفون، وكل ده في فولدر جديد اسمه [[my-place]] (أو اسم يوصف المكان). قبل ما تكتب أي كود: اكتب على ورقة مين هيفتح الموقع ده وعايز يعرف إيه، ورتّب الصفحة على أساس إجابتك. ومن غير ما تبص على أي خطوات.`, done: R`واحد غيرك فتح الموقع وجاوب في أقل من نص دقيقة: المكان فين؟ وبيفتح إمتى؟ وأكلّمه إزاي؟ والـ validator بيقول valid على كل صفحة. وعلى 360 مفيش scroll أفقي. و [[tree /f]] مفيهوش ولا اسم فيه مسافة أو حرف كبير.`, ext: R`زوّد صورة للمكان في [[images]] (صورة انت اللي مصوّرها) بـ [[alt]] بيوصفها. زوّد صفحة فيها فورم. واعرض الموقع على صاحب المكان واسأله إيه اللي ناقص: إجابته هي المشروع الجاي.`, sol: R`ده مشروع مفتوح، فمفيش حل واحد. دي نسخة نموذجية لـ «عصير عم حسن» (كشك عصير متخيل)، وليه اتعملت كده.
+~~~svg images/place.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300">
+  <rect width="780" height="300" rx="14" fill="#ffe3ac"/>
+  <circle cx="650" cy="74" r="38" fill="#f3b33d"/>
+  <path d="M0 246 H780 V286 Q780 300 766 300 H14 Q0 300 0 286 Z" fill="#d9a066"/>
+  <g fill="#7ba05b"><path d="M96 250 Q70 150 92 60 Q104 150 108 250 Z"/><path d="M122 250 Q124 140 156 72 Q146 160 138 250 Z"/><path d="M66 250 Q50 180 34 120 Q70 170 82 250 Z"/></g>
+  <g stroke="#567a3c" stroke-width="3" fill="none"><path d="M99 210 H105 M96 170 H104 M95 130 H101 M127 200 H140 M132 160 H146"/></g>
+  <rect x="230" y="92" width="320" height="158" fill="#3a2417"/>
+  <rect x="246" y="110" width="288" height="78" fill="#fff8ea"/>
+  <rect x="216" y="188" width="348" height="16" rx="4" fill="#8a4b25"/>
+  <rect x="230" y="204" width="320" height="46" fill="#c8451b"/>
+  <g fill="#c8451b"><path d="M214 60 H566 L582 104 H198 Z"/></g>
+  <g fill="#fff8ea"><path d="M253 60 H292 L286 104 H243 Z"/><path d="M331 60 H370 L373 104 H330 Z"/><path d="M409 60 H448 L460 104 H416 Z"/><path d="M487 60 H526 L545 104 H502 Z"/></g>
+  <g><path d="M198 104 a22 14 0 0 0 45 0 Z M286 104 a22 14 0 0 0 44 0 Z M373 104 a22 14 0 0 0 43 0 Z M460 104 a21 14 0 0 0 42 0 Z M545 104 a19 14 0 0 0 37 0 Z" fill="#c8451b"/><path d="M243 104 a22 14 0 0 0 43 0 Z M330 104 a22 14 0 0 0 43 0 Z M416 104 a22 14 0 0 0 44 0 Z M502 104 a22 14 0 0 0 43 0 Z" fill="#fff8ea"/></g>
+  <g><path d="M268 138 H304 L299 188 H273 Z" fill="#a9c26b"/><path d="M322 138 H358 L353 188 H327 Z" fill="#f3b33d"/><path d="M376 138 H412 L407 188 H381 Z" fill="#e8743b"/><path d="M430 138 H466 L461 188 H435 Z" fill="#d6455d"/></g>
+  <g stroke="#3a2417" stroke-width="4" stroke-linecap="round"><path d="M290 138 L298 122 M344 138 L352 122 M398 138 L406 122 M452 138 L460 122"/></g>
+  <g fill="#f08a24"><circle cx="494" cy="178" r="11"/><circle cx="516" cy="178" r="11"/><circle cx="505" cy="160" r="11"/></g>
+  <g fill="#8a4b25"><rect x="620" y="206" width="70" height="8" rx="3"/><rect x="628" y="214" width="6" height="36"/><rect x="676" y="214" width="6" height="36"/></g>
+</svg>
+~~~`, sol: R`ده مشروع مفتوح، فمفيش حل واحد. دي نسخة نموذجية لـ «عصير عم حسن» (كشك عصير متخيل)، وليه اتعملت كده.
 
 ~~~powershell
 cd ~\projects
@@ -782,22 +1583,24 @@ ni index.html, menu.html
 code .
 ~~~
 
-~~~live 410 420 index.html
+~~~live 900 960 index.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>عصير عم حسن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
         <nav aria-label="صفحات الموقع">
-            <a href="index.html">الرئيسية</a>
+            <a href="index.html" aria-current="page">الرئيسية</a>
             <a href="menu.html">المنيو</a>
         </nav>
     </header>
     <main>
+        <img src="images/place.svg" alt="رسمة الكشك: تندة مخططة، وأربع كوبايات عصير، وبرتقال على الرخامة" width="780" height="300">
         <h1>عصير عم حسن</h1>
         <p>كشك عصير على أول شارع المدرسة من سنة ١٩٩٨. قصب وفواكه الموسم، معصورين قدامك.</p>
         <h2>هتلاقينا فين</h2>
@@ -816,19 +1619,20 @@ code .
 </html>
 ~~~
 
-~~~live 410 410 menu.html
+~~~live 700 760 menu.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المنيو | عصير عم حسن</title>
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <header>
         <nav aria-label="صفحات الموقع">
             <a href="index.html">الرئيسية</a>
-            <a href="menu.html">المنيو</a>
+            <a href="menu.html" aria-current="page">المنيو</a>
         </nav>
     </header>
     <main>
@@ -859,15 +1663,22 @@ code .
 - **صفحتين بس:** المحتوى ميستاهلش أكتر. صفحة «عن الكشك» كانت هتبقى فقرة واحدة، فدخلت في أول فقرة في الرئيسية.
 - **المنيو قايمتين بعنوانين** («طول السنة» و «في الموسم بس»): الزبون اللي بيسأل «فيه مانجة؟» بيلاقي الإجابة من العنوان.
 - **«الدفع كاش بس» في الـ footer:** معلومة لازم تبان في كل صفحة، فمكانها الحتة المشتركة.
-- **مفيش صور:** مفيش صورة حقيقية للمكان، وصورة من النت لمكان تاني كدب على الزائر. الصورة تتزوّد لما تتصوّر.
+- **رسمة مش صورة:** مفيش صورة حقيقية للمكان، وصورة من النت لمكان تاني كدب على الزائر. الرسمة بتقول «كشك عصير» من غير ما تدّعي إنها هو. وصورة المكان تتحط مكانها لما تتصوّر.
+- **الألوان في أول الملف:** [[--main]] و [[--second]] أسامي لألوان، وباقي الملف بيستخدم الأسامي. فلون واحد بيتغير في سطر، وبيتغير في الموقع كله. (اسمها CSS variables، ودرسها في وحدة «الوحدات والمتغيرات».)
 - **الاسم متخيل:** الموقع تمرين. متنشرش رقم تليفون ولا عنوان حد حقيقي من غير إذنه.
 
 **الغلطة الشائعة:** تبدأ بـ «عايز الموقع يبقى فيه إيه» بدل «الزائر عايز إيه». النتيجة صفحة فيها تاريخ المكان في الأول، والمواعيد في الآخر.
 
-~~~text الناتج (PowerShell 7.6 و Chrome 157)
+~~~text الناتج (PowerShell 7.7 و Chrome 159)
 C:.
-    index.html
-    menu.html
+│   index.html
+│   menu.html
+│
+├───css
+│       site.css
+│
+└───images
+        place.svg
 
 index.html:  header و nav و main و footer = 4   h2: 2   li: 2   لينك تليفون: 1
 menu.html:   header و nav و main و footer = 4   h2: 2   li: 5

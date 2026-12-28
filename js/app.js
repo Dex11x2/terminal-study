@@ -126,6 +126,7 @@ function mdHTML(t){
       const code = [];
       for (i++; i < src.length && !/^~~~\s*$/.test(src[i]); i++) code.push(src[i]);
       if (m[1] === 'live' || m[1] === 'view'){ out.push(liveHTML(code.join('\n'), m[2], m[1] === 'view')); continue; }
+      if (m[1] === 'tree'){ out.push((m[2] ? '<p class="ptree-c">'+inl(m[2])+'</p>' : '')+treeHTML(parseTree(code.join('\n')))); continue; } // js/proj.js: a folder explained line by line
       if (m[1] === 'react' || m[1] === 'reactview'){ out.push(reactHTML(code.join('\n'), m[2], m[1] === 'reactview')); continue; } // js/react-live.js
       // German lines, word cards, dictation, speaking and videos (js/lang.js)
       if (typeof LANG_FENCES !== 'undefined' && LANG_FENCES.includes(m[1])){ const h = langFence(m[1], code, m[2]); if (h !== null){ out.push(h); continue; } }
@@ -202,22 +203,23 @@ function showHTML(code, name, h, hm, auto, rx){
 }
 /* the solution box of a project or challenge: closed (the reader tries first), but its summary is a big, obvious button
    that says what is inside (owner, 20 Nov: the code and the explanation were there but nobody noticed the small line) */
-const solBox = (sol, first) => {
+const solBox = (sol, first, solFiles) => {
   if (!sol) return '';
-  const files = [...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].length + rxFileNames(sol).length;
+  const files = new Set([...String(sol).matchAll(/^~~~(?!react|view)\w+[ \t]+(?:\d+[ \t]+)*((?:[\w.-]+\/)*[\w.-]*\.\w+)[ \t]*$/gm)].map(m => m[1])).size + rxFileNames(sol).length;
   const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+(files > 10 ? ' ملف)' : ' ملفات)')+' والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
   const eager = typeof window !== 'undefined' && window.EAGER_SOLS;
-  if (!eager) SOLS.push(sol);
-  return '<details class="psol psol--sol"'+(eager ? '' : ' data-sol="'+(SOLS.length - 1)+'"')+'><summary><span class="psol-t">'+what+'</span><span class="psol-h">'+first+(isLang(shell) ? '، ثم افتح الحل وقارن' : '، وبعدين افتحه وقارن')+'</span></summary><div class="psol-b">'+(eager ? mdHTML(sol) : '')+'</div></details>';
+  if (!eager) SOLS.push({sol, files: solFiles});
+  return '<details class="psol psol--sol"'+(eager ? '' : ' data-sol="'+(SOLS.length - 1)+'"')+'><summary><span class="psol-t">'+what+'</span><span class="psol-h">'+first+(isLang(shell) ? '، ثم افتح الحل وقارن' : '، وبعدين افتحه وقارن')+'</span></summary><div class="psol-b">'+(eager ? inFiles(solFiles, () => mdHTML(sol)) : '')+'</div></details>';
 };
 const SOLS = [];
 // toggle doesn't bubble, so listen in the capture phase for every solution box on the page
 if (typeof document !== 'undefined') document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d.matches || !d.matches('details[data-sol]') || !d.open || d.dataset.filled) return;
-  d.querySelector('.psol-b').innerHTML = mdHTML(SOLS[+d.dataset.sol]);
+  const S = SOLS[+d.dataset.sol];
+  d.querySelector('.psol-b').innerHTML = inFiles(S.files, () => mdHTML(S.sol));
   d.dataset.filled = '1';
 }, true);
 const solFences = sol => [...String(sol || '').matchAll(/^~~~(live|view|html|reactview|react)\b[ \t]*([^\n]*)\n([\s\S]*?)^~~~[ \t]*$/gm)].map(m => ({lang: m[1], title: m[2].trim(), code: m[3].replace(/\n$/, '')}));
@@ -230,11 +232,13 @@ const fenceH = (f, cap) => { const m = f.title.match(/^(\d{2,4})(?:\s+(\d{2,4}))
    The page is kept in SHOWS and only turned into a frame when asked for. */
 const SHOWS = [];
 function projShowHTML(p){
+  if (p.site){ SHOWS.push({code: siteShell(dirFiles(null, p), p.dir), title: String(p.t), h: 620, hm: 620}); return projPicHTML(p, SHOWS.length - 1); } // js/proj.js
   const fs = solFences(p.sol).filter(f => f.lang !== 'html');
   const f = fs.find(f => f.lang === 'view' || f.lang === 'reactview') || fs.find(f => /(^|[\s/])index\.html$/.test(f.title)) || fs[0];
   if (!f) return '';
   const [h, hm] = fenceH(f, 440);
-  SHOWS.push({code: f.code, rx: rxFence(f), title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
+  SHOWS.push({code: rxFence(f) ? f.code : inFiles(p.dir ? dirFiles(null, p) : null, () => withFiles(f.code, f.title)), rx: rxFence(f), title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
+  if (p.pic) return projPicHTML(p, SHOWS.length - 1, 'افتح الشكل النهائي بعرض الشاشة');
   return '<button type="button" class="show-open" data-show="'+(SHOWS.length - 1)+'">شوف الشكل النهائي اللي هتبنيه <span aria-hidden="true">↗</span></button>';
 }
 // the new tab: a small page of our own (title, phone/tablet/full buttons) around the same sandboxed frame the site always uses.
@@ -319,14 +323,20 @@ function projWhatHTML(p){
   });
   return '<div class="pwhat">'+h+(ul ? '</ul>' : '')+'</div>';
 }
-const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+mdHTML(p.ready)+'</div></details>' : '';
+const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+projZipHTML(p)+mdHTML(p.ready)+'</div></details>' : '';
 function projStartHTML(p){
   if (!p.dir) return '';
+  if (p.start) return '<details class="psol pstart"><summary>ابدأ إزاي: خطوة خطوة</summary><div class="psol-b">'+mdHTML(p.start)+'</div></details>'; // a project that is not one page to double-click writes its own steps
   if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
-  const files = [...new Set([...((p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
-  if (!files.includes('index.html')) files.unshift('index.html');
+  const zip = p.site && !p.cont && /^~~~\w+[ \t]+[\w.\/-]+\.\w+\s*$/m.test(p.ready || ''); // the ready files come as a zip that holds the folder itself
+  const files = [...new Set([...((p.site ? '' : p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
+  const given = zip ? Object.keys(projFiles(p.ready)) : [];   // what the zip already holds isn't made again
+  if (!files.includes('index.html') && !given.includes('index.html')) files.unshift('index.html');
+  const make = files.filter(f => !given.includes(f)), page = make.includes('index.html') ? 'index.html' : make.find(f => /\.html$/.test(f)) || 'index.html';
+  const deep = l => l.filter(x => !l.some(y => y.startsWith(x+'/')));   // mkdir blog/posts makes blog too
+  const dirs = deep([...new Set(make.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))].filter(x => !given.some(g => g.startsWith(x+'/'))));
   // files inside subfolders (blog/index.html): the subfolders are made first
-  const subs = [...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))];
+  const subs = deep([...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))]);
   const d = p.dir, more = files.length > 1;
   // the page's own .html/.js files (not prose, not vite/tsconfig): a module script, fetch or a service worker means it needs http://
   const solTxt = String(p.sol || ''), code = [...solTxt.matchAll(/^~~~\w+[ \d]*?[\w.\/-]*\.(?:html|js|mjs)\s*$\n([\s\S]*?)^~~~/gm)].map(m => m[1]).join('\n');
@@ -335,7 +345,11 @@ function projStartHTML(p){
   // a project with its own node:http server (an API, cookies): npx serve can't run that part, the solution's own command does
   const ownServer = (solTxt.match(/node ([\w.\/-]*server[\w.-]*\.m?js)/) || [])[1];
   // cont: the project goes on inside a folder an earlier project (or the unit's lessons) already made
-  const first = p.cont
+  const first = zip
+    ? '**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [['+d+'.zip]]، وفكّه في المكان اللي بتحط فيه شغلك (كليك يمين، وبعدها Extract All على ويندوز، أو دبل كليك على الماك). لازم يطلعلك فولدر [['+d+']] واحد، وجواه الملفات اللي في شجرة المشروع. ادخله من الترمنال واعمل صفحاتك:\n\n'+
+      '~~~powershell\ncd '+d+'\nls\n'+(dirs.length ? 'mkdir '+dirs.join(', ')+'\n' : '')+(make.length ? 'ni '+make.join(', ')+'\n' : '')+'~~~\n\n~~~bash\ncd '+d+'\nls\n'+(dirs.length ? 'mkdir -p '+dirs.join(' ')+'\n' : '')+(make.length ? 'touch '+make.join(' ')+'\n' : '')+'~~~\n\n'+
+      'لو [[ls]] ورّاك فولدر تاني بنفس الاسم بدل الملفات، يبقى ويندوز فك الـ zip جوه فولدر باسمه: ادخل [[cd '+d+']] مرة كمان.\n\n'
+    : p.cont
     ? '**١. ادخل فولدر المشروع اللي عملته قبل كده.** المشروع ده بيكمّل على نفس الفولدر، فمتعملش فولدر جديد. افتح الترمنال في المكان اللي فيه [['+d+']] واكتب:\n\n'+
       '~~~powershell\ncd '+d+'\nls\n~~~\n\n'+
       '[[ls]] بيوريك الملفات اللي عندك من المرة اللي فاتت، وهي شغالة في PowerShell و bash. الملفات الجديدة اللي المطلوب بيسمّيها اعملها بـ [[ni اسم-الملف.html]] (في PowerShell) أو [[touch اسم-الملف.html]] (في bash والماك)، والملفات الموجودة سيبها زي ما هي.\n\n'
@@ -345,7 +359,7 @@ function projStartHTML(p){
   return '<details class="psol pstart"><summary>ابدأ إزاي: الفولدر، و VS Code، والمتصفح (٦ خطوات)</summary><div class="psol-b">'+mdHTML(first+
     '**٢. افتح الفولدر في VS Code.** وانت لسه جوه الفولدر:\n\n~~~powershell\ncode .\n~~~\n\n'+
     'النقطة معناها «الفولدر اللي أنا فيه». لو طلعلك إن [[code]] مش متعرّف: افتح VS Code بإيدك، ومن القايمة File اختار Open Folder واختار [['+d+']].\n\n'+
-    '**٣. اكتب الصفحة.** افتح [[index.html]] من العمود اللي على الشمال (أو الملف الجديد)، وفي الملف الفاضي اكتب علامة [[!]] ودوس Tab: VS Code هيكتبلك هيكل الصفحة. غيّر [[lang="en"]] لـ [[lang="ar" dir="rtl"]]، واكتب المطلوب جوه [[<body>]]، واحفظ بـ [[Ctrl+S]] (على الماك [[Cmd+S]]).\n\n'+
+    '**٣. اكتب الصفحة.** افتح [['+page+']] من العمود اللي على الشمال (أو الملف الجديد)، وفي الملف الفاضي اكتب علامة [[!]] ودوس Tab: VS Code هيكتبلك هيكل الصفحة. غيّر [[lang="en"]] لـ [[lang="ar" dir="rtl"]]، واكتب المطلوب جوه [[<body>]]، واحفظ بـ [[Ctrl+S]] (على الماك [[Cmd+S]]).\n\n'+
     (needsServer && ownServer
       ? '**٤. شغّل السيرفر بتاع المشروع وشوفه في Chrome.** المشروع ده ليه سيرفر Node بتاعه (فيه API أو كوكيز)، فالدبل كليك على [[index.html]] مش هيشغّله، ولا سيرفر ملفات عادي. من الترمنال اللي جوه VS Code، وانت جوه الفولدر:\n\n'+
         '~~~powershell\nnode '+ownServer+'\n~~~\n\n'+
@@ -356,8 +370,8 @@ function projStartHTML(p){
         '~~~powershell\nnpx --yes serve\n~~~\n\n'+
         'محتاج Node.js متسطّب ([[node -v]] يطبع رقم). أول مرة [[npx]] بينزّل الباكدج، وبعدها بيطبع [[Accepting connections at http://localhost:3000]]: افتح الرابط ده في Chrome. السيرفر بيفضل شغال طول ما الترمنال مفتوح، ولما تخلّص دوس [[Ctrl+C]]. لو البورت 3000 مشغول هو بيختار بورت تاني ويقولك عليه. **وبعد كل تعديل:** احفظ في VS Code، وارجع للمتصفح ودوس [[Ctrl+R]]، ولو التعديل مظهرش دوس [[Ctrl+Shift+R]] (بيتجاهل الكاش).\n\n'
       : '**٤. شوفها في Chrome.** من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal):\n\n'+
-        '~~~powershell\nstart index.html\n~~~\n\n~~~bash\nopen index.html       # الماك\nxdg-open index.html   # لينكس\n~~~\n\n'+
-        'الصفحة هتفتح في المتصفح الأساسي عندك. لو مش Chrome: اسحب [[index.html]] من VS Code وارميه على نافذة Chrome. **وبعد كل تعديل:** احفظ في VS Code، وارجع للمتصفح ودوس [[Ctrl+R]] عشان يقرا الملف من جديد.\n\n')+
+        '~~~powershell\nstart '+page+'\n~~~\n\n~~~bash\nopen '+page+'       # الماك\nxdg-open '+page+'   # لينكس\n~~~\n\n'+
+        'الصفحة هتفتح في المتصفح الأساسي عندك. لو مش Chrome: اسحب [['+page+']] من VS Code وارميه على نافذة Chrome. **وبعد كل تعديل:** احفظ في VS Code، وارجع للمتصفح ودوس [[Ctrl+R]] عشان يقرا الملف من جديد.\n\n')+
     '**٥. افحصها زي المحترف.** في Chrome دوس [[F12]]: تاب Elements بيوريك الشجرة اللي المتصفح فهمها من كودك، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل (اختار 360). قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.\n\n'+
     '**٦. قارن بالحل.** بعد ما تخلّص نسختك، افتح زرار «الكود الكامل والشرح» تحت المشروع: هتلاقي الكود كامل والصفحة مرسومة، وزرار «عدّل وجرّب» بيخليك تغيّر في الحل وتشوف الفرق.\n\n'+
     '> محتاج تراجع؟ [[code .]] و Emmet في كورس VS Code، و Elements و Device Toolbar في كورس «المتصفح و DevTools».'
@@ -366,7 +380,7 @@ function projStartHTML(p){
 function liveHTML(code, title, only){
   // "~~~live 90 120 title": 90px tall at full width, 120px on a phone (and when the «موبايل» width is chosen); one number serves both
   const m = title.match(/^(\d{2,4})(?:\s+(\d{2,4}))?\s*(.*)$/), h = m ? +m[1] : 240, hm = m && m[2] ? +m[2] : h, name = (m ? m[3] : title) || 'النتيجة في المتصفح';
-  const doc = liveFrame(code);
+  const doc = liveFrame(withFiles(code, name));
   return (only ? '' : mdHTML('~~~html\n'+code+'\n~~~'))+
     '<div class="live"><div class="live-bar"><span>'+fmt(name)+'</span><span class="live-w">'+
     [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']].map(([w, l]) => '<button type="button" data-lw="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join('')+
@@ -510,7 +524,7 @@ function articleHTML(it){
   const lang = isLang(shell), cat = lang && catOf(c), nth = cat ? cat.items.findIndex(x => x[0] === c) + 1 : 0;
   return '<article class="cmd'+(done?' is-done':'')+'" data-c="'+esc(c)+'">'+
     // a language lesson: «الدرس ٢ من ٦», the German sentence it is named after, the Arabic title, and what it trains
-    '<div class="cmd-h">'+(lang ? '<span class="lnum">الدرس '+AR(nth)+' من '+AR(cat.items.length)+'</span>' : '')+'<span class="name"'+(lang ? ' lang="'+langCode()+'"' : '')+'>'+esc(c)+'</span>'+(t?'<span class="title">'+esc(t)+'</span>':'')+(/\bdanger\b/.test(flag||'')?'<span class="tag-danger">خطر: اقرا الشرح قبل ما تنفّذ</span>':'')+osBadge(c)+'</div>'+
+    '<div class="cmd-h">'+(lang ? '<span class="lnum">الدرس '+AR(nth)+' من '+AR(cat.items.length)+'</span>' : '')+'<span class="name'+(!lang && /^[\u0600-\u06ff]/.test(c) ? ' ar' : '')+'"'+(lang ? ' lang="'+langCode()+'"' : '')+'>'+esc(c)+'</span>'+(t?'<span class="title">'+esc(t)+'</span>':'')+(/\bdanger\b/.test(flag||'')?'<span class="tag-danger">خطر: اقرا الشرح قبل ما تنفّذ</span>':'')+osBadge(c)+'</div>'+
     (lang && typeof skillsHTML === 'function' ? skillsHTML(TEACH[shell+'|'+c]) : '')+
     preHTML(typeof PRE !== 'undefined' && PRE[shell+'|'+c])+nameHTML(c)+(d?descHTML(d):'')+teachHTML(c)+deepHTML(c)+useHTML(c)+osNote(c)+
     (ex ? termBlock(ex, c, flag)+exShowHTML(ex) : '')+breakHTML(c, ex)+
@@ -624,14 +638,15 @@ function unitFoot(cat, id){
   const lab = cat.lab ? '<div><h4 class="uf-h">جهّز معملك</h4><p class="uf-p">متتعلمش الأوامر الخطيرة على ملفاتك الحقيقية.</p>'+termHTML(cat.lab, shell, false, '')+'</div>' : '';
   // lvl: صغير/متوسط/كبير/فكرة, shown as a badge and kept in that order; done: how you know it works;
   // ext: ways to make it your own; a كبير project also says how to put it in your portfolio
-  const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
+  // a language course calls them tasks and mock exams (test: 1), each with its own size word
+  const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, MS = {'صغير': 'قصيرة', 'متوسط': 'متوسطة', 'كبير': 'طويلة', 'فكرة': 'حرة'}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
-  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغيرة إلى الكبيرة. و«فكرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
-    projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
-      projShowHTML(p)+projReadyHTML(p)+projStartHTML(p)+
-      (p.done?'<span class="pdone"><b>'+(isLang(shell) ? 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
+  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">'+(lang ? 'مهام الوحدة'+(projs.some(p => p.test) ? ' واختباراتها' : '') : 'مشاريع القسم')+'</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من القصيرة إلى الطويلة. و«حرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.'+(projs.some(p => p.test) ? ' و«اختبار» محاكاة لجزء من الامتحان الرسمي بوقت محدد.' : '') : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
+    projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(lang ? p.test ? 'اختبار' : MS[p.lvl] || p.lvl : p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+projWhatHTML(p)+
+      projShowHTML(p)+projTreeHTML(p, cat)+projReadyHTML(p)+projStartHTML(p)+
+      (p.done?'<span class="pdone"><b>'+(isLang(shell) ? p.test ? 'أنجزت الاختبار عندما:' : 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+
-      solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول')+
+      solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول', p.dir && !lang ? dirFiles(cat, p) : null)+
       (lang ? '' : p.lvl==='كبير'||p.lvl==='فكرة'?'<span class="pfolio">ينفع يتحط في الـ portfolio: ارفعه repo على GitHub فيه README بيقول بيعمل إيه وإزاي يتشغّل، وصورة أو ناتج حقيقي.</span>':'')+
       '</li>').join('')+'</ol></div>' : '';
   return '<div class="unit-two uf" id="'+id+'-foot">'+lab+pr+'</div>';

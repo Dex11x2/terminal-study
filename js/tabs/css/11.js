@@ -6,1519 +6,2201 @@ MORE("css", [
         { to: "css/<!doctype html>", why: R`ملف الـ CSS بيتربط من الـ head بـ link` },
       ],
       projects: [
-        { lvl: 'صغير', dir: "menu-card", t: R`كارت منيو بملف CSS خارجي`, what: R`خد كارت المطعم من مشروع الوحدة الأولى وزوّدله [[style.css]] واحد: خط ومسافة سطور للفقرات، وعنوان ملوّن، وزرار [[.btn]] بخلفية وزوايا مدورة، و [[box-sizing: border-box]] على كل حاجة. من دروس «مقدمة CSS» و «selectors» و «box model».`, done: R`الـ HTML زي ما هو (اللي اتزوّد سطر الـ link و class على الكارت والزرار بس)، والكارت عرضه 320px بالظبط شامل الـ padding والحدود (Computed)، ومفيش ولا [[style=""]] ولا id في الـ CSS.`, sol: R`ده نفس ملف [[index.html]] بتاع مشروع المطعم في الوحدة الأولى، واتزوّد عليه ٣ حاجات بس: سطر [[<link>]] في الـ head، و [[class="card"]] على [[<main>]]، و [[class="btn"]] على الزرار. وحط [[logo.svg]] بتاع المشروع ده جنبه زي ما هو.
+        { lvl: "صغير",
+          dir: "menu-card",
+          t: R`كارت منيو بملف CSS خارجي`,
+          site: 1,
+          pic: "menu-card",
+          what: R`مطعم الزيتونة (متخيل) بيطبع منيو صغير بيتحط مع كل أوردر توصيل. السفرة والأطباق جاهزين، والمنيو نفسه لسه كلام من غير شكل. هتربط بيه ملف CSS خارجي وتلبّسه:
+• في [[index.html]]: سطر [[<link>]] لملف [[css/style.css]] بعد [[page.css]]، و [[class="card"]] على [[<main>]]، و [[class="btn"]] على الزرار. ومتغيّرش حاجة تانية.
+• [[box-sizing: border-box]] على كل العناصر.
+• الكارت عرضه 320px، وجواه 24px، وحده 2px زيتوني [[#3a4a1e]]، وأركانه 16px، وكلامه [[#2e2a1c]] في النص.
+• العنوان 28px أخضر [[#4a6018]]، والفقرات [[line-height: 1.7]].
+• الزرار كبسولة لونها شطة [[#a8391f]] وكلامه أبيض تقيل، ولونه بيغمق لـ [[#86290f]] مع الماوس، وحواليه إطار واضح مع الـ Tab.
+من دروس «مقدمة CSS» و «selectors» و «box model».`,
+          tree: R`menu-card/ | فولدر الموقع
+  index.html | المنيو كله. جاهز، وعليك فيه سطر و class مرتين
+  css/ | ملفات الشكل، في ملفين | السفرة حاجة والمنيو حاجة: تقدر تاخد style.css لوحده وتحطه على منيو تاني
+    page.css | السفرة والأطباق ومكان المنيو. جاهز ومتلمسهوش
+    style.css | شكل المنيو. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    cloth.svg | مربع واحد من مفرش الخيامية، وبيتكرر
+    foul.svg | طبق الفول والعيش
+    taameya.svg | الطعمية والسلطة والطحينة
+    logo.svg | غصن الزيتون: اللوجو`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مطعم الزيتونة: المنيو</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>منيو التوصيل | مطعم الزيتونة</title>
+  <link rel="stylesheet" href="css/page.css">
 </head>
 <body>
-<main class="card">
-  <h1>مطعم الزيتونة</h1>
-  <img src="logo.svg" alt="لوجو المطعم: زيتونة خضرا جوه دايرة" width="120" height="120">
-  <p>أكل بيتي كل يوم من ١٢ الضهر لـ ١٢ بالليل: فول وطعمية الصبح، ومحشي وملوخية على الغدا.</p>
-  <p>للطلب كلمنا على <a href="tel:+20225550147">0225550147</a></p>
-  <button type="button" class="btn">اطلب</button>
-</main>
+  <img src="images/foul.svg" alt="" width="420" height="520">
+
+  <main>
+    <img src="images/logo.svg" alt="لوجو المطعم: غصن زيتون في دايرة" width="120" height="120">
+    <h1>مطعم الزيتونة</h1>
+    <p>أكل بيتي كل يوم، من ٨ الصبح لـ ١٢ بالليل. والتوصيل ببلاش لحد باب البيت.</p>
+    <ul>
+      <li>فول بزيت الزيتون <span>٢٥</span></li>
+      <li>طعمية بالسمسم <span>٢٠</span></li>
+      <li>ملوخية بالفراخ <span>١٢٠</span></li>
+      <li>ورق عنب بالليمون <span>٩٠</span></li>
+      <li>سلطة بلدي <span>١٥</span></li>
+    </ul>
+    <p>الأسعار بالجنيه. كلّمنا على <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+    <button type="button">اطلب دلوقتي</button>
+  </main>
+
+  <img src="images/taameya.svg" alt="" width="420" height="520">
 </body>
 </html>
 ~~~
 
-~~~css style.css
-/* the width you write is the whole box: content + padding + border */
-*, *::before, *::after { box-sizing: border-box; }
+~~~css css/page.css
+/* جاهز، ومتلمسهوش: السفرة والأطباق ومكان المنيو عليها. مفيش هنا أي شكل للمنيو نفسه: ده شغلك في style.css */
 
-body {
-  margin: 0;
-  padding: 24px 16px;
-  background: #f5f1e8;
-  color: #1f2937;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+body { min-height: 100vh; margin: 0; background: #20395a url("../images/cloth.svg"); display: grid; grid-template-columns: 1fr 380px 1fr; align-items: center; }
+body > img { width: min(100%, 420px); height: auto; justify-self: center; }
+main { justify-self: center; background: #fffdf5; }
+
+/* الأصناف: الاسم في ناحية والسعر في التانية */
+main ul { margin: 0 0 16px; padding: 0; list-style: none; }
+main li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #b9ad85; }
+main li span { font-weight: 700; }
+main a { white-space: nowrap; }
+
+/* على الموبايل: طبق فوق وطبق تحت، والمنيو بينهم */
+@media (max-width: 860px) {
+  body { grid-template-columns: 100%; justify-items: center; }
+  body > img { width: 300px; margin-block: -130px -40px; }
+  body > img:last-child { margin-block: -40px -150px; }
+  main { position: relative; }
 }
-
-.card {
-  width: 320px;
-  max-width: 100%;
-  margin-inline: auto;
-  padding: 24px;
-  border: 2px solid #d6cfc0;
-  border-radius: 16px;
-  background: white;
-  text-align: center;
-}
-
-.card h1 { margin: 0 0 12px; font-size: 26px; color: #3f6212; }
-.card img { display: block; margin: 0 auto 12px; }
-.card p { margin: 0 0 12px; line-height: 1.7; }
-.card a { color: #3f6212; font-weight: 700; }
-
-.btn {
-  padding: 10px 28px;
-  border: 0;
-  border-radius: 999px;
-  background: #4d7c0f;
-  color: white;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.btn:hover { background: #3f6212; }
-.btn:focus-visible { outline: 3px solid #1f2937; outline-offset: 3px; }
 ~~~
 
-~~~view 520 560 الشكل النهائي
+~~~svg images/cloth.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <rect width="180" height="180" fill="#20395a"/>
+  <path d="M90 6 174 90 90 174 6 90Z" fill="none" stroke="#e9c46a" stroke-width="3"/>
+  <g transform="translate(90 90)"><g fill="#f4ead2"><rect x="-34" y="-34" width="68" height="68"/><rect x="-34" y="-34" width="68" height="68" transform="rotate(45)"/></g>
+    <g fill="#b5402a"><rect x="-23" y="-23" width="46" height="46"/><rect x="-23" y="-23" width="46" height="46" transform="rotate(45)"/></g><circle r="13" fill="#e9c46a"/><circle r="5" fill="#20395a"/></g>
+  <g transform="translate(0 0)"><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(0)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(45)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(90)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(135)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(180)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(225)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(270)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(315)"/><circle r="9" fill="#b5402a"/></g>
+  <g transform="translate(180 0)"><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(0)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(45)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(90)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(135)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(180)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(225)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(270)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(315)"/><circle r="9" fill="#b5402a"/></g>
+  <g transform="translate(0 180)"><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(0)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(45)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(90)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(135)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(180)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(225)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(270)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(315)"/><circle r="9" fill="#b5402a"/></g>
+  <g transform="translate(180 180)"><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(0)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(45)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(90)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(135)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(180)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(225)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#f4ead2" transform="rotate(270)"/><path d="M0 0C10-12 12-30 0-44C-12-30-10-12 0 0Z" fill="#5c7f95" transform="rotate(315)"/><circle r="9" fill="#b5402a"/></g>
+</svg>
+~~~
+
+~~~svg images/foul.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520" width="420" height="520">
+  <g transform="translate(120 110) rotate(20) scale(1.15)"><circle r="72" fill="#c98f4e"/><circle r="66" fill="#e3b271"/><path d="M-50-20C-30-50 20-56 44-34" fill="none" stroke="#f2cf98" stroke-width="7" stroke-linecap="round"/><g fill="#a86d33"><ellipse cx="-18" cy="6" rx="13" ry="8"/><ellipse cx="22" cy="-14" rx="9" ry="6"/><ellipse cx="14" cy="28" rx="15" ry="8"/><ellipse cx="-34" cy="32" rx="7" ry="5"/><ellipse cx="42" cy="12" rx="6" ry="8"/></g></g><g transform="translate(268 92) rotate(-30) scale(1.05)"><circle r="72" fill="#c98f4e"/><circle r="66" fill="#e3b271"/><path d="M-50-20C-30-50 20-56 44-34" fill="none" stroke="#f2cf98" stroke-width="7" stroke-linecap="round"/><g fill="#a86d33"><ellipse cx="-18" cy="6" rx="13" ry="8"/><ellipse cx="22" cy="-14" rx="9" ry="6"/><ellipse cx="14" cy="28" rx="15" ry="8"/><ellipse cx="-34" cy="32" rx="7" ry="5"/><ellipse cx="42" cy="12" rx="6" ry="8"/></g></g>
+  <ellipse cx="232" cy="330" rx="158" ry="158" fill="#101f33" opacity=".35"/>
+  <g transform="translate(220 318)"><circle r="156" fill="#b8713a"/><circle r="146" fill="#d99457"/><circle r="124" fill="#a9622f"/><circle r="104" fill="#6b3518"/><ellipse cx="74.8" cy="0" rx="13" ry="9" transform="rotate(52 74.8 0)" fill="#8a4b25"/><ellipse cx="-7.5" cy="-56.4" rx="13" ry="9" transform="rotate(59 -7.5 -56.4)" fill="#9c5a2e"/><ellipse cx="1.7" cy="-57.4" rx="13" ry="9" transform="rotate(123 1.7 -57.4)" fill="#7a3f1d"/><ellipse cx="15.5" cy="-35.1" rx="13" ry="9" transform="rotate(67 15.5 -35.1)" fill="#9c5a2e"/><ellipse cx="-5.8" cy="-17.1" rx="13" ry="9" transform="rotate(123 -5.8 -17.1)" fill="#7a3f1d"/><ellipse cx="61.8" cy="-33" rx="13" ry="9" transform="rotate(22 61.8 -33)" fill="#7a3f1d"/><ellipse cx="57.2" cy="-30.2" rx="13" ry="9" transform="rotate(116 57.2 -30.2)" fill="#7a3f1d"/><ellipse cx="63.1" cy="-39.2" rx="13" ry="9" transform="rotate(67 63.1 -39.2)" fill="#7a3f1d"/><ellipse cx="23.3" cy="-38.4" rx="13" ry="9" transform="rotate(27 23.3 -38.4)" fill="#8a4b25"/><ellipse cx="-38.1" cy="18.5" rx="13" ry="9" transform="rotate(169 -38.1 18.5)" fill="#7a3f1d"/><ellipse cx="-9.7" cy="-72.4" rx="13" ry="9" transform="rotate(11 -9.7 -72.4)" fill="#8a4b25"/><ellipse cx="-51.7" cy="-20.6" rx="13" ry="9" transform="rotate(76 -51.7 -20.6)" fill="#8a4b25"/><ellipse cx="15.3" cy="-9.9" rx="13" ry="9" transform="rotate(66 15.3 -9.9)" fill="#7a3f1d"/><ellipse cx="-38.5" cy="-64.3" rx="13" ry="9" transform="rotate(93 -38.5 -64.3)" fill="#8a4b25"/><ellipse cx="-34.4" cy="23.3" rx="13" ry="9" transform="rotate(66 -34.4 23.3)" fill="#7a3f1d"/><ellipse cx="-28.1" cy="49.4" rx="13" ry="9" transform="rotate(111 -28.1 49.4)" fill="#8a4b25"/><ellipse cx="43.8" cy="-29.4" rx="13" ry="9" transform="rotate(155 43.8 -29.4)" fill="#7a3f1d"/><ellipse cx="-37.3" cy="-41.8" rx="13" ry="9" transform="rotate(91 -37.3 -41.8)" fill="#9c5a2e"/><ellipse cx="45.6" cy="-18.3" rx="13" ry="9" transform="rotate(127 45.6 -18.3)" fill="#8a4b25"/><ellipse cx="-39.5" cy="-23.9" rx="13" ry="9" transform="rotate(60 -39.5 -23.9)" fill="#7a3f1d"/><ellipse cx="20.1" cy="-70.3" rx="13" ry="9" transform="rotate(20 20.1 -70.3)" fill="#9c5a2e"/><ellipse cx="43.9" cy="23.3" rx="13" ry="9" transform="rotate(28 43.9 23.3)" fill="#8a4b25"/><ellipse cx="36.6" cy="-1" rx="13" ry="9" transform="rotate(114 36.6 -1)" fill="#8a4b25"/><ellipse cx="-57.9" cy="16.1" rx="13" ry="9" transform="rotate(25 -57.9 16.1)" fill="#9c5a2e"/><ellipse cx="54.9" cy="-49" rx="13" ry="9" transform="rotate(159 54.9 -49)" fill="#9c5a2e"/><ellipse cx="2.8" cy="-40.8" rx="13" ry="9" transform="rotate(2 2.8 -40.8)" fill="#8a4b25"/><ellipse cx="2.8" cy="1.4" rx="13" ry="9" transform="rotate(111 2.8 1.4)" fill="#8a4b25"/><ellipse cx="-3.2" cy="-54.5" rx="13" ry="9" transform="rotate(124 -3.2 -54.5)" fill="#8a4b25"/><ellipse cx="27.8" cy="-25.6" rx="13" ry="9" transform="rotate(67 27.8 -25.6)" fill="#9c5a2e"/><ellipse cx="40.2" cy="36.9" rx="13" ry="9" transform="rotate(1 40.2 36.9)" fill="#9c5a2e"/><ellipse cx="-49" cy="-56.7" rx="13" ry="9" transform="rotate(4 -49 -56.7)" fill="#9c5a2e"/><ellipse cx="29.1" cy="71" rx="13" ry="9" transform="rotate(102 29.1 71)" fill="#9c5a2e"/><ellipse cx="-3.7" cy="36.6" rx="13" ry="9" transform="rotate(38 -3.7 36.6)" fill="#7a3f1d"/><ellipse cx="64.8" cy="22.1" rx="13" ry="9" transform="rotate(126 64.8 22.1)" fill="#9c5a2e"/>
+    <path d="M-62-10C-40-50 20-60 48-28S30 48-14 40-40-4-6-8 26 14 6 22" fill="none" stroke="#d7b43a" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+    <circle cx="135" cy="0" r="4" fill="#b8713a"/><circle cx="130.4" cy="34.9" r="4" fill="#b8713a"/><circle cx="116.9" cy="67.5" r="4" fill="#b8713a"/><circle cx="95.5" cy="95.5" r="4" fill="#b8713a"/><circle cx="67.5" cy="116.9" r="4" fill="#b8713a"/><circle cx="34.9" cy="130.4" r="4" fill="#b8713a"/><circle cx="0" cy="135" r="4" fill="#b8713a"/><circle cx="-34.9" cy="130.4" r="4" fill="#b8713a"/><circle cx="-67.5" cy="116.9" r="4" fill="#b8713a"/><circle cx="-95.5" cy="95.5" r="4" fill="#b8713a"/><circle cx="-116.9" cy="67.5" r="4" fill="#b8713a"/><circle cx="-130.4" cy="34.9" r="4" fill="#b8713a"/><circle cx="-135" cy="0" r="4" fill="#b8713a"/><circle cx="-130.4" cy="-34.9" r="4" fill="#b8713a"/><circle cx="-116.9" cy="-67.5" r="4" fill="#b8713a"/><circle cx="-95.5" cy="-95.5" r="4" fill="#b8713a"/><circle cx="-67.5" cy="-116.9" r="4" fill="#b8713a"/><circle cx="-34.9" cy="-130.4" r="4" fill="#b8713a"/><circle cx="0" cy="-135" r="4" fill="#b8713a"/><circle cx="34.9" cy="-130.4" r="4" fill="#b8713a"/><circle cx="67.5" cy="-116.9" r="4" fill="#b8713a"/><circle cx="95.5" cy="-95.5" r="4" fill="#b8713a"/><circle cx="116.9" cy="-67.5" r="4" fill="#b8713a"/><circle cx="130.4" cy="-34.9" r="4" fill="#b8713a"/>
+    <path transform="translate(-20 -70) rotate(-20)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#5d8a3a"/><path transform="translate(24 58) rotate(30)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#74a347"/><path transform="translate(-60 40) rotate(150)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#5d8a3a"/></g>
+  <g transform="translate(66 456) rotate(12)"><circle r="24" fill="#e2b213"/><circle r="20" fill="#fdf3c0"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(0)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(45)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(90)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(135)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(180)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(225)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(270)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(315)"/></g><g transform="translate(108 482) rotate(40)"><circle r="24" fill="#e2b213"/><circle r="20" fill="#fdf3c0"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(0)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(45)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(90)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(135)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(180)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(225)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(270)"/><path d="M0-2 6-16A17 17 0 0 0-6-16Z" fill="#f6d64a" transform="rotate(315)"/></g>
+</svg>
+~~~
+
+~~~svg images/taameya.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520" width="420" height="520">
+  <circle cx="218" cy="186" r="160" fill="#101f33" opacity=".35"/>
+  <g transform="translate(206 174)"><circle r="158" fill="#fbf6e8"/><circle r="158" fill="none" stroke="#2f6d8c" stroke-width="7"/><circle r="118" fill="#f1e8d0"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(138 0)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(134.5 30.7)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(124.3 59.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(107.9 86)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(86 107.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(59.9 124.3)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(30.7 134.5)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(0 138)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-30.7 134.5)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-59.9 124.3)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-86 107.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-107.9 86)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-124.3 59.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-134.5 30.7)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-138 0)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-134.5 -30.7)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-124.3 -59.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-107.9 -86)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-86 -107.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-59.9 -124.3)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(-30.7 -134.5)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(0 -138)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(30.7 -134.5)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(59.9 -124.3)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(86 -107.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(107.9 -86)" fill="#b5402a"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(124.3 -59.9)" fill="#2f6d8c"/><path d="M0-8 7 0 0 8-7 0Z" transform="translate(134.5 -30.7)" fill="#b5402a"/>
+    <path transform="translate(-104 30) rotate(200)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#74a347"/><path transform="translate(70 86) rotate(40)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#74a347"/><path transform="translate(60 -92) rotate(-40)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#5d8a3a"/>
+    <g transform="translate(0 0) rotate(0)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="14.7" cy="3.1" rx="3.6" ry="2.1" transform="rotate(20 14.7 3.1)"/><ellipse cx="15.4" cy="16.5" rx="3.6" ry="2.1" transform="rotate(124 15.4 16.5)"/><ellipse cx="21.5" cy="5.1" rx="3.6" ry="2.1" transform="rotate(159 21.5 5.1)"/><ellipse cx="21.5" cy="-1" rx="3.6" ry="2.1" transform="rotate(172 21.5 -1)"/><ellipse cx="-17.3" cy="9.6" rx="3.6" ry="2.1" transform="rotate(45 -17.3 9.6)"/><ellipse cx="14.1" cy="-12.9" rx="3.6" ry="2.1" transform="rotate(72 14.1 -12.9)"/><ellipse cx="-8.4" cy="5.8" rx="3.6" ry="2.1" transform="rotate(160 -8.4 5.8)"/><ellipse cx="-9.5" cy="12.9" rx="3.6" ry="2.1" transform="rotate(112 -9.5 12.9)"/><ellipse cx="-9.8" cy="16.6" rx="3.6" ry="2.1" transform="rotate(131 -9.8 16.6)"/></g></g><g transform="translate(66.9 20.7) rotate(0)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="4.3" cy="12.9" rx="3.6" ry="2.1" transform="rotate(56 4.3 12.9)"/><ellipse cx="23.7" cy="-0.9" rx="3.6" ry="2.1" transform="rotate(114 23.7 -0.9)"/><ellipse cx="18.9" cy="-10.7" rx="3.6" ry="2.1" transform="rotate(36 18.9 -10.7)"/><ellipse cx="11.6" cy="13.2" rx="3.6" ry="2.1" transform="rotate(90 11.6 13.2)"/><ellipse cx="2.1" cy="-15.9" rx="3.6" ry="2.1" transform="rotate(170 2.1 -15.9)"/><ellipse cx="5.7" cy="13.5" rx="3.6" ry="2.1" transform="rotate(80 5.7 13.5)"/><ellipse cx="-4.7" cy="-7.7" rx="3.6" ry="2.1" transform="rotate(94 -4.7 -7.7)"/><ellipse cx="-16.1" cy="-0.7" rx="3.6" ry="2.1" transform="rotate(136 -16.1 -0.7)"/><ellipse cx="0" cy="-12.5" rx="3.6" ry="2.1" transform="rotate(5 0 -12.5)"/></g></g><g transform="translate(15.5 68.3) rotate(50)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="-11" cy="-2.9" rx="3.6" ry="2.1" transform="rotate(36 -11 -2.9)"/><ellipse cx="-4.8" cy="18.4" rx="3.6" ry="2.1" transform="rotate(42 -4.8 18.4)"/><ellipse cx="-16.1" cy="7.7" rx="3.6" ry="2.1" transform="rotate(14 -16.1 7.7)"/><ellipse cx="8.8" cy="-17.9" rx="3.6" ry="2.1" transform="rotate(165 8.8 -17.9)"/><ellipse cx="-9.5" cy="-20.3" rx="3.6" ry="2.1" transform="rotate(173 -9.5 -20.3)"/><ellipse cx="0.5" cy="-6.4" rx="3.6" ry="2.1" transform="rotate(108 0.5 -6.4)"/><ellipse cx="15.2" cy="-11.4" rx="3.6" ry="2.1" transform="rotate(7 15.2 -11.4)"/><ellipse cx="7.4" cy="4.1" rx="3.6" ry="2.1" transform="rotate(19 7.4 4.1)"/><ellipse cx="7.5" cy="0.4" rx="3.6" ry="2.1" transform="rotate(109 7.5 0.4)"/></g></g><g transform="translate(-51.3 47.6) rotate(100)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="8.2" cy="21.5" rx="3.6" ry="2.1" transform="rotate(24 8.2 21.5)"/><ellipse cx="-4.4" cy="-8.6" rx="3.6" ry="2.1" transform="rotate(44 -4.4 -8.6)"/><ellipse cx="14.2" cy="-0.6" rx="3.6" ry="2.1" transform="rotate(76 14.2 -0.6)"/><ellipse cx="2.7" cy="-17.9" rx="3.6" ry="2.1" transform="rotate(71 2.7 -17.9)"/><ellipse cx="12.5" cy="5.1" rx="3.6" ry="2.1" transform="rotate(41 12.5 5.1)"/><ellipse cx="20.3" cy="-3.4" rx="3.6" ry="2.1" transform="rotate(27 20.3 -3.4)"/><ellipse cx="-22.6" cy="-1.2" rx="3.6" ry="2.1" transform="rotate(22 -22.6 -1.2)"/><ellipse cx="-7.8" cy="-5.9" rx="3.6" ry="2.1" transform="rotate(31 -7.8 -5.9)"/><ellipse cx="-1" cy="7.3" rx="3.6" ry="2.1" transform="rotate(116 -1 7.3)"/></g></g><g transform="translate(-66.9 -20.6) rotate(150)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="-15.9" cy="2" rx="3.6" ry="2.1" transform="rotate(179 -15.9 2)"/><ellipse cx="-6.3" cy="3.8" rx="3.6" ry="2.1" transform="rotate(57 -6.3 3.8)"/><ellipse cx="6.1" cy="0.2" rx="3.6" ry="2.1" transform="rotate(74 6.1 0.2)"/><ellipse cx="0.8" cy="7.6" rx="3.6" ry="2.1" transform="rotate(166 0.8 7.6)"/><ellipse cx="1.7" cy="-19.9" rx="3.6" ry="2.1" transform="rotate(79 1.7 -19.9)"/><ellipse cx="20.8" cy="-5.1" rx="3.6" ry="2.1" transform="rotate(144 20.8 -5.1)"/><ellipse cx="-16.1" cy="-7.8" rx="3.6" ry="2.1" transform="rotate(63 -16.1 -7.8)"/><ellipse cx="-13.3" cy="0.3" rx="3.6" ry="2.1" transform="rotate(89 -13.3 0.3)"/><ellipse cx="-2.9" cy="-16" rx="3.6" ry="2.1" transform="rotate(120 -2.9 -16)"/></g></g><g transform="translate(-15.6 -68.2) rotate(200)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="-2.3" cy="-17.2" rx="3.6" ry="2.1" transform="rotate(159 -2.3 -17.2)"/><ellipse cx="21.2" cy="-1.6" rx="3.6" ry="2.1" transform="rotate(79 21.2 -1.6)"/><ellipse cx="14.2" cy="-4" rx="3.6" ry="2.1" transform="rotate(176 14.2 -4)"/><ellipse cx="10.9" cy="5.9" rx="3.6" ry="2.1" transform="rotate(62 10.9 5.9)"/><ellipse cx="-5.7" cy="-21.1" rx="3.6" ry="2.1" transform="rotate(133 -5.7 -21.1)"/><ellipse cx="5.3" cy="-22.6" rx="3.6" ry="2.1" transform="rotate(37 5.3 -22.6)"/><ellipse cx="3.1" cy="-9.8" rx="3.6" ry="2.1" transform="rotate(19 3.1 -9.8)"/><ellipse cx="6.9" cy="-21.4" rx="3.6" ry="2.1" transform="rotate(114 6.9 -21.4)"/><ellipse cx="-18.3" cy="-4.2" rx="3.6" ry="2.1" transform="rotate(80 -18.3 -4.2)"/></g></g><g transform="translate(51.3 -47.6) rotate(250)"><circle r="34" fill="#6d4a1f"/><circle r="29" fill="#8d6430"/><g fill="#f3e3bd"><ellipse cx="-20" cy="-8.4" rx="3.6" ry="2.1" transform="rotate(157 -20 -8.4)"/><ellipse cx="-4.2" cy="-10" rx="3.6" ry="2.1" transform="rotate(78 -4.2 -10)"/><ellipse cx="5" cy="12.1" rx="3.6" ry="2.1" transform="rotate(106 5 12.1)"/><ellipse cx="8.2" cy="-6.1" rx="3.6" ry="2.1" transform="rotate(148 8.2 -6.1)"/><ellipse cx="-5" cy="-11" rx="3.6" ry="2.1" transform="rotate(158 -5 -11)"/><ellipse cx="-2.9" cy="7.6" rx="3.6" ry="2.1" transform="rotate(166 -2.9 7.6)"/><ellipse cx="4.1" cy="4.4" rx="3.6" ry="2.1" transform="rotate(72 4.1 4.4)"/><ellipse cx="-2.3" cy="-6" rx="3.6" ry="2.1" transform="rotate(162 -2.3 -6)"/><ellipse cx="2.2" cy="8.9" rx="3.6" ry="2.1" transform="rotate(171 2.2 8.9)"/></g></g></g>
+  <circle cx="296" cy="412" r="92" fill="#101f33" opacity=".35"/>
+  <g transform="translate(286 404)"><circle r="92" fill="#3d6b4f"/><circle r="80" fill="#fbf6e8"/><circle r="70" fill="#dfe8c4"/>
+    <g transform="translate(38 0) rotate(0)"><circle r="17" fill="#8fb25a"/><circle r="13" fill="#d6e6b0"/><path d="M-9 0H9M0-9V9" stroke="#8fb25a" stroke-width="2.5"/></g><g transform="translate(23.6 29.8) rotate(60)"><circle r="17" fill="#c93a2b"/><circle r="13" fill="#e2604c"/><path d="M-9 0H9M0-9V9" stroke="#f6b3a2" stroke-width="2.5"/></g><g transform="translate(-8.6 37) rotate(120)"><circle r="17" fill="#8fb25a"/><circle r="13" fill="#d6e6b0"/><path d="M-9 0H9M0-9V9" stroke="#8fb25a" stroke-width="2.5"/></g><g transform="translate(-34.4 16.2) rotate(180)"><circle r="17" fill="#c93a2b"/><circle r="13" fill="#e2604c"/><path d="M-9 0H9M0-9V9" stroke="#f6b3a2" stroke-width="2.5"/></g><g transform="translate(-34.1 -16.8) rotate(240)"><circle r="17" fill="#8fb25a"/><circle r="13" fill="#d6e6b0"/><path d="M-9 0H9M0-9V9" stroke="#8fb25a" stroke-width="2.5"/></g><g transform="translate(-8 -37.1) rotate(300)"><circle r="17" fill="#c93a2b"/><circle r="13" fill="#e2604c"/><path d="M-9 0H9M0-9V9" stroke="#f6b3a2" stroke-width="2.5"/></g><g transform="translate(24.1 -29.4) rotate(360)"><circle r="17" fill="#8fb25a"/><circle r="13" fill="#d6e6b0"/><path d="M-9 0H9M0-9V9" stroke="#8fb25a" stroke-width="2.5"/></g><path transform="translate(-18 4) rotate(10)" d="M0 0C8-10 26-12 40 0C26 10 8 10 0 0Z" fill="#5d8a3a"/></g>
+  <g transform="translate(84 420)"><ellipse rx="52" ry="52" fill="#101f33" opacity=".35" cx="6" cy="7"/><circle r="52" fill="#fbf6e8"/><circle r="42" fill="#efe0b9"/><path d="M-24-6C-10-28 22-22 24 0S-6 26-14 10 4-8 8 4" fill="none" stroke="#d7a52f" stroke-width="6" stroke-linecap="round"/><circle cx="-14" cy="20" r="4" fill="#b5402a"/><circle cx="20" cy="22" r="3" fill="#b5402a"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <circle cx="60" cy="60" r="58" fill="#3a4a1e"/><circle cx="60" cy="60" r="50" fill="none" stroke="#b7c777" stroke-width="2"/>
+  <path d="M96 30C74 34 46 52 28 88" fill="none" stroke="#b9a56a" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#b7c777"><path d="M80 36C76 24 82 16 92 14 94 26 90 34 80 36Z"/><path d="M62 46C54 36 56 26 64 20 70 30 70 40 62 46Z"/><path d="M46 62C36 54 34 44 42 36 50 44 52 54 46 62Z"/></g>
+  <g fill="#93a953"><path d="M84 38C94 38 100 46 100 56 88 54 82 48 84 38Z"/><path d="M38 78C50 74 60 80 62 90 50 92 40 88 38 78Z"/></g>
+  <ellipse cx="72" cy="66" rx="13" ry="17" fill="#a9bb4f"/><ellipse cx="68" cy="60" rx="3" ry="6" fill="#dde6a0"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[menu-card.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[menu-card]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd menu-card
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd menu-card
+touch css/style.css
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** هتلاقي السفرة والأطباق، والكلام في النص على ورقة بيضا بخط المتصفح. ده اللي هتشتغل عليه.
+
+**٤. ابدأ بالربط قبل الشكل.** ضيف سطر الـ [[<link>]] والـ class مرتين، واكتب في [[style.css]] قاعدة واحدة: [[.card { color: red; }]]. احفظ ودوس [[Ctrl+R]]. لو الكلام احمر يبقى الملف مربوط صح، وساعتها امسحها واكتب شغلك.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed: [[.card]] عرضه [[320px]] ومعاه [[box-sizing: border-box]]، و [[.card p]] سطرها [[27.2px]] (يعني 16 × 1.7)، والزرار [[rgb(168, 57, 31)]] ومع الماوس [[rgb(134, 41, 15)]]. ومفيش scroll أفقي على 320px. ومفيش في شغلك ولا [[style=""]] ولا id.`,
+          sol: R`~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مطعم الزيتونة: المنيو</title>
-<style id="style">
-/* the width you write is the whole box: content + padding + border */
-*, *::before, *::after { box-sizing: border-box; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>منيو التوصيل | مطعم الزيتونة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <img src="images/foul.svg" alt="" width="420" height="520">
 
-body {
-  margin: 0;
-  padding: 24px 16px;
-  background: #f5f1e8;
-  color: #1f2937;
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-}
+  <main class="card">
+    <img src="images/logo.svg" alt="لوجو المطعم: غصن زيتون في دايرة" width="120" height="120">
+    <h1>مطعم الزيتونة</h1>
+    <p>أكل بيتي كل يوم، من ٨ الصبح لـ ١٢ بالليل. والتوصيل ببلاش لحد باب البيت.</p>
+    <ul>
+      <li>فول بزيت الزيتون <span>٢٥</span></li>
+      <li>طعمية بالسمسم <span>٢٠</span></li>
+      <li>ملوخية بالفراخ <span>١٢٠</span></li>
+      <li>ورق عنب بالليمون <span>٩٠</span></li>
+      <li>سلطة بلدي <span>١٥</span></li>
+    </ul>
+    <p>الأسعار بالجنيه. كلّمنا على <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+    <button type="button" class="btn">اطلب دلوقتي</button>
+  </main>
+
+  <img src="images/taameya.svg" alt="" width="420" height="520">
+</body>
+</html>
+~~~
+
+~~~css css/style.css
+/* العرض اللي بتكتبه يبقى عرض الصندوق كله: المحتوى والـ padding والحد */
+*, *::before, *::after { box-sizing: border-box; }
 
 .card {
   width: 320px;
   max-width: 100%;
-  margin-inline: auto;
   padding: 24px;
-  border: 2px solid #d6cfc0;
+  border: 2px solid #3a4a1e;
   border-radius: 16px;
-  background: white;
+  color: #2e2a1c;
+  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
   text-align: center;
 }
 
-.card h1 { margin: 0 0 12px; font-size: 26px; color: #3f6212; }
-.card img { display: block; margin: 0 auto 12px; }
-.card p { margin: 0 0 12px; line-height: 1.7; }
-.card a { color: #3f6212; font-weight: 700; }
+.card h1 { margin: 12px 0 8px; font-size: 28px; color: #4a6018; }
+.card p { margin: 0 0 16px; line-height: 1.7; }
+.card a { color: #4a6018; font-weight: 700; }
 
 .btn {
-  padding: 10px 28px;
+  padding: 12px 32px;
   border: 0;
   border-radius: 999px;
-  background: #4d7c0f;
+  background: #a8391f;
   color: white;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
-.btn:hover { background: #3f6212; }
-.btn:focus-visible { outline: 3px solid #1f2937; outline-offset: 3px; }
-</style>
+.btn:hover { background: #86290f; }
+.btn:focus-visible { outline: 3px solid #20395a; outline-offset: 3px; }
+~~~
+
+~~~view 760 1080 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>منيو التوصيل | مطعم الزيتونة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="card">
-  <h1>مطعم الزيتونة</h1>
-  <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%23557a2b%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2260%22%20rx%3D%2222%22%20ry%3D%2234%22%20fill%3D%22%23a3c45a%22%2F%3E%3C%2Fsvg%3E" alt="لوجو المطعم: زيتونة خضرا جوه دايرة" width="120" height="120">
-  <p>أكل بيتي كل يوم من ١٢ الضهر لـ ١٢ بالليل: فول وطعمية الصبح، ومحشي وملوخية على الغدا.</p>
-  <p>للطلب كلمنا على <a href="tel:+20225550147">0225550147</a></p>
-  <button type="button" class="btn">اطلب</button>
-</main>
+  <img src="images/foul.svg" alt="" width="420" height="520">
+
+  <main class="card">
+    <img src="images/logo.svg" alt="لوجو المطعم: غصن زيتون في دايرة" width="120" height="120">
+    <h1>مطعم الزيتونة</h1>
+    <p>أكل بيتي كل يوم، من ٨ الصبح لـ ١٢ بالليل. والتوصيل ببلاش لحد باب البيت.</p>
+    <ul>
+      <li>فول بزيت الزيتون <span>٢٥</span></li>
+      <li>طعمية بالسمسم <span>٢٠</span></li>
+      <li>ملوخية بالفراخ <span>١٢٠</span></li>
+      <li>ورق عنب بالليمون <span>٩٠</span></li>
+      <li>سلطة بلدي <span>١٥</span></li>
+    </ul>
+    <p>الأسعار بالجنيه. كلّمنا على <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+    <button type="button" class="btn">اطلب دلوقتي</button>
+  </main>
+
+  <img src="images/taameya.svg" alt="" width="420" height="520">
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** كارت أبيض في نص صفحة بيج، حوافه مدورة وحواليه حد رفيع، وجواه العنوان أخضر زيتوني، واللوجو، والفقرتين بمسافة سطور مريحة، وزرار «اطلب» أخضر شكله كبسولة. والماوس على الزرار بيغمّق لونه.
+**هتشوف إيه:** ورقة منيو مدوّرة الأركان على مفرش خيامية كحلي، والفول على يمينها والطعمية على شمالها. وعلى الموبايل طبق فوق وطبق تحت. والماوس على الزرار بيغمّق لونه.
 
 **ليه كل سطر:**
-- **[[box-sizing: border-box]] على [[*]] و [[::before]] و [[::after]]:** من غيره [[width: 320px]] معناها عرض المحتوى بس، والـ padding (24 من كل ناحية) والحد (2 من كل ناحية) بيتزوّدوا عليه فالكارت يطلع 372. ومعاه الـ 320 هي الكارت كله، والمحتوى ياخد اللي فاضل (268).
-- **[[max-width: 100%]]:** على شاشة أضيق من 320 الكارت يصغر بدل ما يعمل scroll أفقي.
-- **[[margin-inline: auto]]:** بيقسم المسافة الفاضية على الجنبين فالكارت ييجي في النص. و [[inline]] معناها «ناحية السطر»، فبتشتغل صح في العربي والإنجليزي.
-- **[[.card h1]] و [[.card p]]:** selector من class وعنصر جواه، وزنه (0,1,1). كده الألوان دي للكارت بس، ولو حطيت [[<p>]] برّه الكارت مش هياخدها.
-- **[[font: inherit]] على الزرار:** الزراير مش بتورث خط الصفحة لوحدها (المتصفح بيدّيها خط النظام). السطر ده بيرجّعلها خط الصفحة.
+
+- **[[box-sizing: border-box]] على [[*]] و [[::before]] و [[::after]]:** من غيره [[width: 320px]] معناها عرض المحتوى بس. الـ padding (24 من كل ناحية) والحد (2 من كل ناحية) بيتزوّدوا عليه، فالكارت يطلع 372. ومعاه الـ 320 هي الكارت كله، والمحتوى ياخد اللي فاضل: 268.
+- **[[max-width: 100%]]:** على شاشة أضيق من 320 الكارت بيصغر بدل ما يعمل scroll أفقي.
+- **[[.card h1]] و [[.card p]]:** selector من class وعنصر جواه، ووزنه (0,1,1). الألوان دي للكارت بس، ولو حطيت [[<p>]] برّه الكارت مش هياخدها.
+- **[[font: inherit]] على الزرار:** الزراير مش بتورث خط الصفحة لوحدها، المتصفح بيدّيها خطه. السطر ده بيرجّعلها خط الكارت. و [[font-weight: 700]] لازم تيجي بعده، لأن [[font]] المختصرة بتصفّر الوزن.
 - **[[border-radius: 999px]]:** أي رقم أكبر من نص ارتفاع الزرار بيخلّي طرفيه نص دايرة.
-- **[[:focus-visible]]:** إطار واضح لما توصل للزرار بالـ Tab بس، مش لما تدوس عليه بالماوس.
+- **[[:focus-visible]]:** الإطار بيظهر لما توصل للزرار بالـ Tab، مش لما تدوس عليه بالماوس.
 
-**مفيش id ولا [[style=""]]:** id وزنه (1,0,0)، يعني يغلب أي عدد من الـ classes، ولو حبيت تغيّر حاجة بعد كده هتضطر تكتب selector أتقل منه. والـ [[style=""]] أتقل من الاتنين.
+**ليه [[style.css]] بعد [[page.css]]:** لو الملفين كتبوا نفس الخاصية بنفس الوزن، اللي مربوط **آخر واحد** بيكسب. الجاهز الأول، وشغلك بعده.
 
-~~~text الناتج (Chrome)
-عرض الكارت (getBoundingClientRect)         320
-نفس الكارت بـ box-sizing: content-box       371.2 (= 320 + 24×2 + 1.6×2)
-الحد                                         1.6px (شاشتي زومها 125%، فالمتصفح بيقرّب الـ 2px لـ 1.6)
-نفس القياس بـ chrome --headless --force-device-scale-factor=1:   الحد 2px، والكارت 320، وبـ content-box 372
-على 360                                      الكارت 320، scrollWidth = 360 من 360
-عناصر عليها style=""                         0
-axe                                          0 violations
+**الغلطة الشايعة:** تكتب [[href="style.css"]] والملف جوه فولدر [[css]]. الصفحة بتفتح عادي من غير أي رسالة فيها، بس من غير شكل. افتح [[F12]] وتاب Network، وهتلاقي [[style.css]] أحمر.
+
+**ومفيش id ولا [[style=""]]:** الـ id وزنه (1,0,0)، يعني بيغلب أي عدد من الـ classes، ولو حبيت تغيّر حاجة بعد كده هتضطر تكتب selector أتقل منه. والـ [[style=""]] أتقل من الاتنين.
+
+~~~text القياس من Chrome
+عرض الكارت                              320
+نفس الكارت بـ box-sizing: content-box    372   (= 320 + 24×2 + 2×2)
+على شاشة 390 و 320                      الكارت 320، ومفيش scroll أفقي
+.card p                                 line-height: 27.2px
+.btn                                    rgb(168, 57, 31)   ومع الماوس rgb(134, 41, 15)
 ~~~` },
-        { lvl: 'صغير', dir: "css-shapes", t: R`٦ أشكال بالـ CSS بس`, what: R`صفحة فيها ٦ أشكال من div فاضي من غير صور: دايرة، وكبسولة، ومثلث بالحدود، وفقاعة كلام (مستطيل مدور ومثلث صغير بـ [[::after]])، وتذكرة بخط متقطع ونص دايرتين على الجنبين، وشارة «جديد» مايلة على ركن كارت. من دروس «selectors» و «box model» و «display».`, done: R`كل شكل مقاسه زي ما قلت بالظبط ([[getBoundingClientRect]]: المثلث مثلًا 40×30 على شاشة زومها 100%، وعرضه وطوله صفر في الـ CSS)، والأشكال جنب بعض بتلف لسطر جديد على 360px من غير scroll أفقي، ومفيش ولا صورة في Network.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "css-shapes",
+          t: R`٦ أشكال بالـ CSS بس`,
+          site: 1,
+          pic: "css-shapes",
+          what: R`بوستر «مهرجان الآيس كريم»: الكلام وأماكنه جاهزين، وكل اللي بيترسم فيه **من غير ولا صورة**. عليك ست أشكال في [[css/shapes.css]]:
+• [[.circle]] دايرة 88px: دي بولة الآيس كريم.
+• [[.pill]] كبسولة بمبي [[#c7264e]] للتاريخ.
+• [[.triangle]] مثلث راسه لتحت، عرضه 80 وطوله 120، من الحدود بس: ده القمع.
+• [[.bubble]] فقاعة كلام [[#4a1f2b]] بسنّة صغيرة تحتها من [[::after]].
+• [[.ticket]] تذكرة عرضها 280 صفرا [[#ffd166]] بخط متقطع جوه الحافة، ونص دايرة مقصوصة من كل جنب.
+• [[.ribbon]] شريط مايل على ركن الكارت مكتوب عليه «جديد»، واللي طالع برّه الكارت مقصوص.
+من دروس «selectors» و «box model» و «pseudo-elements» و «position».`,
+          tree: R`css-shapes/ | فولدر البوستر
+  index.html | كلام البوستر، و div لكل بولة وقمع. جاهز ومتغيّرش فيه حاجة
+  css/ | ملفات الشكل، في ملفين | الأشكال ملهاش دعوة بمكانها: shapes.css تاخده على أي صفحة تانية
+    poster.css | الورقة والخطوط والأماكن وألوان الطعوم. جاهز ومتلمسهوش
+    shapes.css | الست أشكال. انت اللي بتعمله`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/shapes.css]]، ومفيهوش فولدر صور أصلًا. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>٦ أشكال بالـ CSS بس</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مهرجان الآيس كريم</title>
+  <link rel="stylesheet" href="css/poster.css">
+  <link rel="stylesheet" href="css/shapes.css">
 </head>
 <body>
-<main>
-  <h1>٦ أشكال من غير ولا صورة</h1>
-  <ul class="shapes">
-    <li><div class="circle"></div><p>دايرة</p></li>
-    <li><div class="pill">كبسولة</div><p>كبسولة</p></li>
-    <li><div class="triangle"></div><p>مثلث بالحدود</p></li>
-    <li><div class="bubble">أهلًا!</div><p>فقاعة كلام</p></li>
-    <li><div class="ticket">تذكرة دخول</div><p>تذكرة</p></li>
-    <li><div class="corner-card"><span class="ribbon">جديد</span></div><p>شارة على الركن</p></li>
-  </ul>
-</main>
+  <main>
+    <header>
+      <p class="pill">الجمعة ٩ يوليو، من ٤ العصر</p>
+      <h1>مهرجان الآيس&nbsp;كريم</h1>
+      <p>عشرين طعم في جنينة واحدة. البولة الأولى علينا، والباقي على مزاجك.</p>
+      <div class="ticket">
+        <b>تذكرة دخول</b>
+        <span>فرد واحد، ومعاها بولة</span>
+      </div>
+    </header>
+
+    <div class="cones">
+      <figure>
+        <p class="bubble">أنا مانجا!</p>
+        <div class="circle mango"></div>
+        <div class="circle milk"></div>
+        <div class="triangle"></div>
+      </figure>
+      <figure>
+        <p class="bubble">كلنا مع بعض</p>
+        <div class="circle berry"></div>
+        <div class="circle milk"></div>
+        <div class="circle mango"></div>
+        <div class="triangle"></div>
+      </figure>
+      <figure>
+        <p class="bubble">نعناع، أهلًا</p>
+        <div class="circle mint"></div>
+        <div class="triangle"></div>
+      </figure>
+      <figure>
+        <p class="bubble">فراولة</p>
+        <div class="circle milk"></div>
+        <div class="circle berry"></div>
+        <div class="triangle"></div>
+      </figure>
+    </div>
+
+    <section>
+      <h2>طعوم السنة دي</h2>
+      <ul>
+        <li class="card">
+          <span class="ribbon">جديد</span>
+          <h3>كركديه بالليمون</h3>
+          <p>لاذع ومن غير لبن.</p>
+        </li>
+        <li class="card">
+          <h3>قشطة بالعسل</h3>
+          <p>على طريقة البيت.</p>
+        </li>
+        <li class="card">
+          <span class="ribbon">جديد</span>
+          <h3>بلح ومكسرات</h3>
+          <p>سكره من البلح بس.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { font-size: 22px; margin: 0 0 16px; }
+~~~css css/poster.css
+/* جاهز، ومتلمسهوش: ورقة البوستر، وأماكن الحاجات، والخط، وألوان الطعوم.
+   مفيش هنا ولا شكل: الأشكال شغلك في shapes.css */
 
-/* the cells wrap to a new line instead of making the page scroll */
-.shapes { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.shapes li { width: 140px; min-height: 140px; padding: 12px; border-radius: 12px; background: white;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
-.shapes p { margin: 8px 0 0; font-size: 14px; color: #475569; }
+body { min-height: 100vh; margin: 0; padding: 24px 16px; box-sizing: border-box; background: #7fd1c0; color: #4a1f2b; font: 18px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
+main { max-width: 1080px; margin-inline: auto; background: #fff3dc; border: 10px solid #4a1f2b; display: grid; grid-template-columns: 5fr 6fr; }
 
-/* 1. circle: a square with radius 50% */
-.circle { width: 80px; height: 80px; border-radius: 50%; background: #0ea5e9; }
+header { padding: 40px 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+h1 { font-size: 60px; line-height: 1.15; font-weight: 800; color: #c7264e; }
+.ticket { margin-top: auto; }
+.ticket b, .ticket span { display: block; }
+.ticket b { font-size: 24px; }
 
-/* 2. pill: any radius bigger than half the height gives round ends */
-.pill { padding: 8px 20px; border-radius: 999px; background: #8b5cf6; color: white; font-weight: 700; }
+/* الأقماع: كل قمع واقف في عمود، البولة فوق المثلث */
+.cones { background: #ffb8c6; padding: 36px 16px 28px; display: flex; justify-content: space-evenly; align-items: flex-end; }
+figure { display: flex; flex-direction: column; align-items: center; }
+.bubble { margin-bottom: 26px; white-space: nowrap; }
+.circle { position: relative; margin-bottom: -26px; }
+.mango { background: #ffa51f; }
+.berry { background: #e8436a; }
+.milk { background: #fffaf0; }
+.mint { background: #35a58b; }
 
-/* 3. triangle: no size at all, only borders. The bottom border is the triangle,
-      the two side borders are transparent and give it its width (20 + 20 = 40) */
-.triangle { width: 0; height: 0;
-  border-inline: 20px solid transparent;
-  border-block-end: 30px solid #f97316; }
+section { grid-column: 1 / -1; padding: 28px 36px 36px; background: #4a1f2b; color: #fff3dc; display: grid; grid-template-columns: 200px 1fr; gap: 16px 36px; align-items: center; }
+h2 { font-size: 30px; line-height: 1.3; }
+ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; }
+.card { padding: 20px; min-height: 110px; background: #ffd166; color: #4a1f2b; }
+.card h3 { padding-inline-end: 44px; font-size: 21px; line-height: 1.4; }
 
-/* 4. speech bubble: a rounded box and a small triangle made by ::after under it */
-.bubble { position: relative; padding: 10px 16px; border-radius: 14px; background: #15803d; color: white; font-weight: 700; }
-.bubble::after { content: ""; position: absolute; top: 100%; inset-inline-start: 18px;
-  border-inline: 8px solid transparent; border-block-start: 10px solid #15803d; }
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); border-width: 6px; }
+  header { padding: 28px 20px; }
+  h1 { font-size: 44px; }
+  .ticket { margin-top: 8px; }
+  .cones { padding-inline: 4px; }
+  figure:last-child { display: none; }
+  .bubble { font-size: 14px; }
+  section { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
+  ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 319px) {
+  figure:nth-child(3) { display: none; }
+}
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[css-shapes.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[css-shapes]] جواه الملفات اللي في الشجرة.
 
-/* 5. ticket: a dashed border inside, and two half circles cut out with the page colour */
-.ticket { position: relative; width: 120px; padding: 14px 10px; border-radius: 8px; background: #fde68a;
-  outline: 2px dashed #b45309; outline-offset: -6px; text-align: center; font-weight: 700; color: #78350f; }
-.ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px;
-  border-radius: 50%; background: white; transform: translateY(-50%); }
-.ticket::before { inset-inline-start: -8px; }
-.ticket::after { inset-inline-end: -8px; }
+**٢. اعمل ملفك.** من الترمنال:
 
-/* 6. a ribbon across the corner: rotated, and the card hides what sticks out */
-.corner-card { position: relative; width: 110px; height: 80px; border-radius: 10px; background: #e2e8f0; overflow: hidden; }
-.ribbon { position: absolute; top: 18px; inset-inline-end: -28px; width: 110px; padding: 2px 0;
-  background: #dc2626; color: white; font-size: 13px; font-weight: 700; text-align: center;
-  transform: rotate(-45deg); }
+~~~powershell
+cd css-shapes
+ni css/shapes.css
+code .
 ~~~
 
-~~~view 560 1000 الشكل النهائي
+~~~bash
+cd css-shapes
+touch css/shapes.css
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** البوستر موجود، بس مكان الآيس كريم فاضي: الـ div فاضي، والعنصر الفاضي ملوش طول.
+
+**٤. اعمل الأشكال بالترتيب ده:** الدايرة، والكبسولة، والمثلث، وبعدهم الفقاعة (فيها مثلث تاني)، والتذكرة، والشريط. بعد كل شكل احفظ ودوس [[Ctrl+R]].
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`اختار الشكل في DevTools وشوف مقاسه: الدايرة [[88 × 88]]، والمثلث [[80 × 120]] مع إن [[width]] و [[height]] بتوعه صفر، والتذكرة عرضها 280. والشريط مبيطلعش برّه الكارت. وتاب Network مفيهوش ولا صورة. ومفيش scroll أفقي على 360px.`,
+          sol: R`~~~css css/shapes.css
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ١. دايرة: مربع، ونص قطر الركن 50% */
+.circle { width: 88px; height: 88px; border-radius: 50%; }
+
+/* ٢. كبسولة: أي رقم أكبر من نص الارتفاع بيدوّر الطرفين */
+.pill { padding: 8px 22px; border-radius: 999px; background: #c7264e; color: white; font-weight: 700; }
+
+/* ٣. مثلث: عنصر مقاسه صفر، وكله حدود. الحد اللي فوق هو المثلث،
+      والحدين اللي على الجنب شفافين وبيدّوله عرضه (40 + 40 = 80) */
+.triangle {
+  width: 0;
+  height: 0;
+  border-inline: 40px solid transparent;
+  border-block-start: 120px solid #c98436;
+}
+
+/* ٤. فقاعة كلام: مستطيل مدوّر، ومثلث صغير تحته بـ ::after */
+.bubble { position: relative; padding: 8px 14px; border-radius: 14px; background: #4a1f2b; color: white; font-weight: 700; }
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 50%;
+  border-inline: 9px solid transparent;
+  border-block-start: 12px solid #4a1f2b;
+}
+
+/* ٥. تذكرة: خط متقطع جوه الحافة، ونص دايرة على كل جنب بلون الورقة */
+.ticket {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+  padding: 20px 36px;
+  background: #ffd166;
+  outline: 2px dashed #8a4b0f;
+  outline-offset: -8px;
+}
+.ticket::before, .ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff3dc;
+  transform: translateY(-50%);
+}
+.ticket::before { inset-inline-start: -14px; }
+.ticket::after { inset-inline-end: -14px; }
+
+/* ٦. شريط على الركن: مايل، والكارت بيقص اللي طالع منه */
+.card { position: relative; overflow: hidden; }
+.ribbon {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: -36px;
+  width: 130px;
+  background: #c7264e;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  transform: rotate(-45deg);
+}
+~~~
+
+~~~view 760 1330 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>٦ أشكال بالـ CSS بس</title>
-<style id="style">
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { font-size: 22px; margin: 0 0 16px; }
-
-/* the cells wrap to a new line instead of making the page scroll */
-.shapes { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.shapes li { width: 140px; min-height: 140px; padding: 12px; border-radius: 12px; background: white;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
-.shapes p { margin: 8px 0 0; font-size: 14px; color: #475569; }
-
-/* 1. circle: a square with radius 50% */
-.circle { width: 80px; height: 80px; border-radius: 50%; background: #0ea5e9; }
-
-/* 2. pill: any radius bigger than half the height gives round ends */
-.pill { padding: 8px 20px; border-radius: 999px; background: #8b5cf6; color: white; font-weight: 700; }
-
-/* 3. triangle: no size at all, only borders. The bottom border is the triangle,
-      the two side borders are transparent and give it its width (20 + 20 = 40) */
-.triangle { width: 0; height: 0;
-  border-inline: 20px solid transparent;
-  border-block-end: 30px solid #f97316; }
-
-/* 4. speech bubble: a rounded box and a small triangle made by ::after under it */
-.bubble { position: relative; padding: 10px 16px; border-radius: 14px; background: #15803d; color: white; font-weight: 700; }
-.bubble::after { content: ""; position: absolute; top: 100%; inset-inline-start: 18px;
-  border-inline: 8px solid transparent; border-block-start: 10px solid #15803d; }
-
-/* 5. ticket: a dashed border inside, and two half circles cut out with the page colour */
-.ticket { position: relative; width: 120px; padding: 14px 10px; border-radius: 8px; background: #fde68a;
-  outline: 2px dashed #b45309; outline-offset: -6px; text-align: center; font-weight: 700; color: #78350f; }
-.ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px;
-  border-radius: 50%; background: white; transform: translateY(-50%); }
-.ticket::before { inset-inline-start: -8px; }
-.ticket::after { inset-inline-end: -8px; }
-
-/* 6. a ribbon across the corner: rotated, and the card hides what sticks out */
-.corner-card { position: relative; width: 110px; height: 80px; border-radius: 10px; background: #e2e8f0; overflow: hidden; }
-.ribbon { position: absolute; top: 18px; inset-inline-end: -28px; width: 110px; padding: 2px 0;
-  background: #dc2626; color: white; font-size: 13px; font-weight: 700; text-align: center;
-  transform: rotate(-45deg); }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مهرجان الآيس كريم</title>
+  <link rel="stylesheet" href="css/poster.css">
+  <link rel="stylesheet" href="css/shapes.css">
 </head>
 <body>
-<main>
-  <h1>٦ أشكال من غير ولا صورة</h1>
-  <ul class="shapes">
-    <li><div class="circle"></div><p>دايرة</p></li>
-    <li><div class="pill">كبسولة</div><p>كبسولة</p></li>
-    <li><div class="triangle"></div><p>مثلث بالحدود</p></li>
-    <li><div class="bubble">أهلًا!</div><p>فقاعة كلام</p></li>
-    <li><div class="ticket">تذكرة دخول</div><p>تذكرة</p></li>
-    <li><div class="corner-card"><span class="ribbon">جديد</span></div><p>شارة على الركن</p></li>
-  </ul>
-</main>
+  <main>
+    <header>
+      <p class="pill">الجمعة ٩ يوليو، من ٤ العصر</p>
+      <h1>مهرجان الآيس&nbsp;كريم</h1>
+      <p>عشرين طعم في جنينة واحدة. البولة الأولى علينا، والباقي على مزاجك.</p>
+      <div class="ticket">
+        <b>تذكرة دخول</b>
+        <span>فرد واحد، ومعاها بولة</span>
+      </div>
+    </header>
+
+    <div class="cones">
+      <figure>
+        <p class="bubble">أنا مانجا!</p>
+        <div class="circle mango"></div>
+        <div class="circle milk"></div>
+        <div class="triangle"></div>
+      </figure>
+      <figure>
+        <p class="bubble">كلنا مع بعض</p>
+        <div class="circle berry"></div>
+        <div class="circle milk"></div>
+        <div class="circle mango"></div>
+        <div class="triangle"></div>
+      </figure>
+      <figure>
+        <p class="bubble">نعناع، أهلًا</p>
+        <div class="circle mint"></div>
+        <div class="triangle"></div>
+      </figure>
+      <figure>
+        <p class="bubble">فراولة</p>
+        <div class="circle milk"></div>
+        <div class="circle berry"></div>
+        <div class="triangle"></div>
+      </figure>
+    </div>
+
+    <section>
+      <h2>طعوم السنة دي</h2>
+      <ul>
+        <li class="card">
+          <span class="ribbon">جديد</span>
+          <h3>كركديه بالليمون</h3>
+          <p>لاذع ومن غير لبن.</p>
+        </li>
+        <li class="card">
+          <h3>قشطة بالعسل</h3>
+          <p>على طريقة البيت.</p>
+        </li>
+        <li class="card">
+          <span class="ribbon">جديد</span>
+          <h3>بلح ومكسرات</h3>
+          <p>سكره من البلح بس.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٦ كروت بيضا جنب بعض، في كل واحد شكل واسمه تحته: دايرة زرقا، وكبسولة بنفسجي، ومثلث برتقاني، وفقاعة كلام خضرا بسنّة صغيرة تحتها، وتذكرة صفرا بخط متقطع وتجويفين على الجنبين، وكارت رمادي على ركنه شريط أحمر مايل مكتوب عليه «جديد». على موبايل كل كارتين في سطر.
+**هتشوف إيه:** أربع أقماع، وكل واحد عليه بولة أو أكتر وفوقه فقاعة كلام. والتاريخ جوه كبسولة، وتذكرة دخول صفرا مقصوصة من الجنبين، وتحت تلات طعوم اتنين منهم على ركنهم شريط «جديد».
 
 **إزاي كل شكل اتعمل:**
-- **الدايرة:** مربع (80×80) و [[border-radius: 50%]]. لو الطول غير العرض هتطلع بيضاوي.
+
+- **الدايرة:** مربع و [[border-radius: 50%]]. لو الطول غير العرض هتطلع بيضاوي.
 - **الكبسولة:** [[border-radius: 999px]]. أي رقم أكبر من نص الارتفاع بيدّي طرفين نص دايرة، أيًّا كان طول الكلام.
-- **المثلث:** عنصر [[width: 0]] و [[height: 0]]، وكل شكله من الحدود. الحدود الأربعة بتتقابل عند الأركان بخط مايل. فلو خلّيت الحد اللي تحت ملوّن (30px) والجنبين شفافين (20px كل واحد)، اللي بيبان مثلث عرضه 40 وطوله 30.
-- **الفقاعة:** مستطيل مدور، و [[::after]] مثلث صغير بنفس الطريقة. [[position: relative]] على الفقاعة عشان [[position: absolute]] بتاع المثلث يتحسب منها. و [[top: 100%]] يحطه تحتها على طول.
-- **التذكرة:** الخط المتقطع [[outline]] مش [[border]]، لأن [[outline-offset: -6px]] يدخّله لجوه. والتجويفين [[::before]] و [[::after]]: دايرتين بلون الكارت اللي ورا، نص كل واحدة برّه التذكرة ([[inset-inline-start: -8px]]). و [[top: 50%]] مع [[translateY(-50%)]] بيحطهم في النص بالظبط (تحت هتلاقي ليه).
-- **الشريط المايل:** [[rotate(-45deg)]]، والكارت عليه [[overflow: hidden]] فاللي طالع من الشريط برّه الكارت مبيبانش. [[inset-inline-end]] في صفحة عربي معناها الشمال.
+- **المثلث:** عنصر مقاسه صفر، وكل شكله من الحدود. الحدود بتتقابل عند الأركان بخط مايل. فلو لوّنت الحد اللي **فوق** (120px) وخليت الجنبين شفافين (40px كل واحد)، اللي بيبان مثلث عرضه 80 وراسه لتحت. ولو عايز الراس لفوق، لوّن الحد اللي تحت.
+- **الفقاعة:** مستطيل مدوّر، و [[::after]] مثلث صغير بنفس الطريقة. [[position: relative]] على الفقاعة عشان [[position: absolute]] بتاع المثلث يتحسب منها. و [[top: 100%]] بيحطه تحتها على طول.
+- **التذكرة:** الخط المتقطع [[outline]] مش [[border]]، لأن [[outline-offset: -8px]] بيدخّله لجوه. والقصّتين [[::before]] و [[::after]]: دايرتين **بلون الورقة اللي ورا**، ونص كل واحدة برّه التذكرة. يعني مفيش حاجة اتقصّت فعلًا.
+- **الشريط:** [[rotate(-45deg)]]، والكارت عليه [[overflow: hidden]]، فاللي طالع برّه مبيبانش. و [[inset-inline-end]] في صفحة عربي معناها الشمال.
 
-**[[top: 50%]] و [[translateY(-50%)]] مع بعض:** الـ 50% بتاعة [[top]] من طول الأب، فبتنزّل **أول** العنصر لنص الأب. والـ 50% بتاعة [[translate]] من طول العنصر **نفسه**، فبتطلّعه لفوق نص طوله. النتيجة: نص العنصر على نص الأب، أيًّا كانت المقاسات.
+**[[top: 50%]] و [[translateY(-50%)]] مع بعض:** الـ 50% بتاعة [[top]] من طول **الأب**، فبتنزّل أول العنصر لنص الأب. والـ 50% بتاعة [[translateY]] من طول العنصر **نفسه**، فبتطلّعه لفوق نص طوله. النتيجة: نص العنصر على نص الأب، أيًّا كانت المقاسات.
 
-**غلطتين مسكتهم وانا بحل:**
-- الفقاعة كانت خلفيتها [[#22c55e]]، و axe قال [[color-contrast]]: الكلام الأبيض عليها 2.27:1 بس، والمطلوب 4.5. غمّقتها لـ [[#15803d]].
-- الكروت كانت 150px، وعلى 360 بقى في كل سطر كارت واحد بس: 150 + 16 + 150 = 316، والمساحة 313. خليتهم 140.
+**ليه [[::before]] مش div زيادة:** سنّة الفقاعة والقصّتين رسمة ملهاش معنى، فمكانها الـ CSS. والـ HTML فضل فيه الكلام بس.
 
-~~~text الناتج (Chrome، شاشة 360)
-المثلث                 40 × 30 على شاشة زومها 100% (DPR 1)
-                        40 × 29.6 على شاشة زومها 125% (DPR 1.25): المتصفح بيقرّب سُمك الحدود لبكسلات الشاشة الحقيقية
-getComputedStyle المثلث  width = 40px (مع border-box، العرض اللي بيرجع بيشمل الحدود حتى لو كاتب 0)
-الدايرة                 80 × 80
-عدد السطور على 360      3 (كل كارتين في سطر)      scrollWidth = 360 من 360
-صور في Network          0
-axe                     0 violations (كانت color-contrast على الفقاعة)
+**الغلطة الشايعة:** تنسى [[content: ""]]. من غيرها [[::before]] و [[::after]] مش بيترسموا خالص، ومفيش أي رسالة.
+
+~~~text القياس من Chrome (العرض × الطول)
+.circle     88 × 88
+.triangle   80 × 120        في الـ CSS: width: 0 و height: 0
+.ticket     280 × 107.2
+.bubble::after              الحد اللي فوق 12px، وكل جنب 9px
+على زوم 125% و 150%          المثلث لسه 80 × 120
 ~~~` },
-        { lvl: 'متوسط', dir: "gym-bem", t: R`صفحة أسعار جيم بالـ BEM`, what: R`٣ كروت باقات لـ «جيم الأبطال» بـ [[.plan]] و [[.plan__price]] و [[.plan__features]] و [[.plan--featured]]: كل كارت فوقه شريط 4px بلون الباقة بـ [[::before]]، ولما الماوس ييجي عليه بيطلع لفوق 4px وظله بيكبر، والمميز حدوده ملونة وعليه شارة «الأشهر». الـ CSS مترتب في [[@layer reset, components, utilities]]. من دروس الوحدة كلها.`, done: R`مفيش ولا [[!important]] ولا id في الـ CSS، وكل selector في طبقة components فيه class واحدة بس، ممكن معاها [[:hover]] أو [[::before]] (أتقل وزن (0,2,0))، والـ hover مش بيحرّك الكروت اللي جنبه (الحركة بـ transform مش margin)، و utility زي [[.mt-0]] في طبقة utilities بتغلب margin الكارت، حتى قدام selector أتقل منها في طبقة components.`, sol: R`~~~html index.html
+        { lvl: "متوسط",
+          dir: "gym-bem",
+          t: R`صفحة أسعار جيم بالـ BEM`,
+          site: 1,
+          pic: "gym-bem",
+          what: R`«الحلبة» جيم ملاكمة (متخيل). الصفحة جاهزة ما عدا تلات باقات لسه عناصر من غير ولا class. الأسامي شغلك المرة دي قبل الشكل:
+• في [[index.html]]: ادّي الباقات أسامي BEM: [[.plan]] للكارت، و [[.plan__name]] و [[.plan__price]] و [[.plan__unit]] و [[.plan__features]] و [[.plan__feature]] و [[.plan__cta]] و [[.plan__badge]] للي جواه، و [[.plan--featured]] للباقة المميزة.
+• في [[css/plans.css]] أول سطر [[@layer reset, components, utilities;]]، وكل حاجة تكتبها جوه طبقة من التلاتة.
+• كل كارت فوقه شريط 4px بلون الباقة من [[::before]]، واللون من المتغيّر [[--plan-color]] اللي على كل كارت في الـ HTML.
+• الماوس على الكارت بيطلّعه 4px وظله بيكبر، **من غير ما أي حاجة حواليه تتحرك**.
+• الكروت عليها [[margin-block-start: 32px]]، والمميزة عليها كمان [[.mt-0]] من طبقة utilities، فبتقف أعلى من جيرانها.
+من دروس الوحدة كلها.`,
+          tree: R`gym-bem/ | فولدر الموقع
+  index.html | الصفحة كلها. جاهزة، وعليك أسامي الـ class بتاعة الباقات
+  css/ | ملفات الشكل، في ملفين | الباقات ملفها لوحدها، فتقدر تحطها في صفحة تانية من غير الهيدر والهيرو
+    page.css | الهيدر والهيرو والأرضية ومكان الكروت. جاهز ومتلمسهوش
+    plans.css | الباقات، في تلات طبقات. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    ring.svg | الحلبة والجوانتيين
+    logo.svg | اللوجو`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/plans.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>باقات جيم الأبطال</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الباقات | جيم الحلبة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/plans.css">
 </head>
 <body>
-<main class="page">
-  <h1 class="page__title">اختار باقتك</h1>
-  <div class="plans">
-    <article class="plan" style="--plan-color: #0ea5e9">
-      <h2 class="plan__name">شهري</h2>
-      <p class="plan__price">٥٠٠ <span class="plan__unit">ج / الشهر</span></p>
-      <ul class="plan__features">
-        <li class="plan__feature">الجيم كله من ٦ الصبح لـ ١٢ بالليل</li>
-        <li class="plan__feature">حصتين مع مدرب</li>
-      </ul>
-      <a class="plan__cta" href="#signup" aria-label="اشترك في الباقة الشهري">اشترك</a>
-    </article>
-    <article class="plan plan--featured" style="--plan-color: #f59e0b">
-      <p class="plan__badge">الأشهر</p>
-      <h2 class="plan__name">٣ شهور</h2>
-      <p class="plan__price">١٣٠٠ <span class="plan__unit">ج / ٣ شهور</span></p>
-      <ul class="plan__features">
-        <li class="plan__feature">كل اللي في الشهري</li>
-        <li class="plan__feature">٨ حصص مع مدرب</li>
-        <li class="plan__feature">الساونا</li>
-      </ul>
-      <a class="plan__cta" href="#signup" aria-label="اشترك في باقة ٣ شهور">اشترك</a>
-    </article>
-    <article class="plan mt-0" style="--plan-color: #22c55e">
-      <h2 class="plan__name">سنوي</h2>
-      <p class="plan__price">٤٥٠٠ <span class="plan__unit">ج / السنة</span></p>
-      <ul class="plan__features">
-        <li class="plan__feature">كل اللي في الـ ٣ شهور</li>
-        <li class="plan__feature">٤٠ حصة مع مدرب</li>
-        <li class="plan__feature">تجميد الاشتراك شهر</li>
-      </ul>
-      <a class="plan__cta" href="#signup" aria-label="اشترك في الباقة السنوي">اشترك</a>
-    </article>
-  </div>
-</main>
+  <header class="top">
+    <a class="brand" href="#start"><img src="images/logo.svg" alt="" width="56" height="56"> الحلبة</a>
+    <nav aria-label="أجزاء الصفحة">
+      <a href="#plans">الباقات</a>
+      <a href="#visit">أول حصة</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="start">
+      <div>
+        <h1>ادخل الحلبة</h1>
+        <p>جيم ملاكمة للمبتدئين والكبار. أول حصة هتتعلم تقف وتحمي وشك، قبل ما تضرب أي ضربة.</p>
+      </div>
+      <img src="images/ring.svg" alt="حلبة ملاكمة، ومعلّق على حبالها جوانتي أحمر وجوانتي أزرق" width="720" height="480">
+    </section>
+
+    <section class="floor" id="plans">
+      <h2>الباقات</h2>
+      <div class="ring">
+        <article style="--plan-color: #1f4e9e">
+          <h3>شهر</h3>
+          <p>٦٠٠ <span>جنيه</span></p>
+          <ul>
+            <li>٨ حصص جماعية</li>
+            <li>جوانتي سلف من الجيم</li>
+          </ul>
+          <a href="#visit" aria-label="اشترك في باقة شهر">اشترك</a>
+        </article>
+        <article style="--plan-color: #c8202f">
+          <p>الأشهر</p>
+          <h3>٣ شهور</h3>
+          <p>١٥٠٠ <span>جنيه</span></p>
+          <ul>
+            <li>٢٤ حصة جماعية</li>
+            <li>٤ حصص مع مدرب لوحدك</li>
+            <li>رباط إيد هدية</li>
+          </ul>
+          <a href="#visit" aria-label="اشترك في باقة ٣ شهور">اشترك</a>
+        </article>
+        <article style="--plan-color: #8a5a00">
+          <h3>سنة</h3>
+          <p>٤٨٠٠ <span>جنيه</span></p>
+          <ul>
+            <li>حصص من غير عدد</li>
+            <li>١٢ حصة مع مدرب لوحدك</li>
+            <li>تجميد الاشتراك شهر</li>
+          </ul>
+          <a href="#visit" aria-label="اشترك في باقة سنة">اشترك</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="visit" id="visit">
+      <h2>أول حصة عليك إيه؟</h2>
+      <p>هدوم رياضة، وإزازة مية، وتيجي بدري ربع ساعة. الجوانتي والرباط علينا.</p>
+      <p>كلّمنا نحجزلك: <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+    </section>
+  </main>
+
+  <footer class="end">© ٢٠٢٦ جيم الحلبة (اسم متخيل)</footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-/* the order of the layers decides who wins, before specificity is even looked at:
-   a later layer beats an earlier one whatever its selectors weigh */
+~~~css css/page.css
+/* جاهز، ومتلمسهوش: الهيدر والمقدمة والأرضية ومكان الكروت التلاتة جنب بعض.
+   الملف ده برّه أي @layer، فهو أقوى من كل طبقاتك. عشان كده مفيهوش ولا سطر عن الكروت نفسها: دي شغلك في plans.css */
+
+body { margin: 0; background: #f3e7cf; color: #1b1b1f; font: 18px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+.top, .hero, .floor, .visit, .end { padding-inline: max(20px, (100% - 1080px) / 2); }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-block: 12px; background: #1b1b1f; color: #f3e7cf; }
+.top a { color: inherit; }
+.top nav a { margin-inline-start: 20px; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; text-decoration: none; }
+.brand img { width: 40px; }
+
+/* التلات خطوط اللي تحت الهيرو هما حبال الحلبة */
+.hero { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 48px; align-items: center; padding-block: 32px 60px;
+  background: linear-gradient(#c8202f, #c8202f) 0 calc(100% - 30px) / 100% 6px no-repeat, linear-gradient(#fff8e6, #fff8e6) 0 calc(100% - 17px) / 100% 6px no-repeat, linear-gradient(#1f4e9e, #1f4e9e) 0 calc(100% - 4px) / 100% 6px no-repeat, #f2b632; }
+.hero h1 { margin: 0 0 12px; font-size: clamp(44px, 6.4vw, 76px); line-height: 1.1; font-weight: 900; }
+.hero p { margin: 0; max-width: 26em; font-size: 20px; }
+
+.floor { padding-block: 40px 56px; }
+.floor h2, .visit h2 { margin: 0 0 8px; font-size: 32px; line-height: 1.3; }
+.ring { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+
+.visit { padding-block: 36px; background: #1b1b1f; color: #f3e7cf; }
+.visit p { margin: 0 0 8px; }
+.visit a { color: #f2b632; }
+.end { padding-block: 16px; font-size: 16px; }
+.top :focus-visible, .visit :focus-visible { outline: 3px solid #f2b632; outline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .hero, .ring { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 24px; }
+}
+~~~
+
+~~~svg images/ring.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="720" height="480">
+  <path d="M360 0 180 300H540Z" fill="#fff" opacity=".5"/>
+  <path d="M170 236H550L700 400H20Z" fill="#fff8e6"/><path d="M20 400H700V448H20Z" fill="#1b1b1f"/>
+  <path d="M250 250H470L540 372H180Z" fill="none" stroke="#c8202f" stroke-width="5"/>
+  <path d="M100 412h36v24h-36zM240 412h36v24h-36zM380 412h36v24h-36zM520 412h36v24h-36zM620 412h36v24h-36z" fill="#f2b632"/>
+  <path d="M157 96h26v146h-26Z" fill="#1b1b1f"/><path d="M148 108h44v81.76h-44Z" fill="#fff8e6"/><circle cx="170" cy="90" r="15" fill="#1b1b1f"/><path d="M537 96h26v146h-26Z" fill="#1b1b1f"/><path d="M528 108h44v81.76h-44Z" fill="#fff8e6"/><circle cx="550" cy="90" r="15" fill="#1b1b1f"/>
+  <g stroke-width="7" fill="none"><path d="M170 124H550" stroke="#c8202f"/><path d="M170 160H550" stroke="#fff8e6"/><path d="M170 196H550" stroke="#1f4e9e"/></g>
+  <g stroke-width="9" fill="none"><path d="M170 124 42 196M550 124 678 196" stroke="#c8202f"/><path d="M170 160 42 246M550 160 678 246" stroke="#fff8e6"/><path d="M170 196 42 296M550 196 678 296" stroke="#1f4e9e"/></g>
+  <path d="M29 166h26v236h-26Z" fill="#1b1b1f"/><path d="M20 178h44v132.16000000000003h-44Z" fill="#1f4e9e"/><circle cx="42" cy="160" r="15" fill="#1b1b1f"/><path d="M665 166h26v236h-26Z" fill="#1b1b1f"/><path d="M656 178h44v132.16000000000003h-44Z" fill="#c8202f"/><circle cx="678" cy="160" r="15" fill="#1b1b1f"/>
+  <g stroke-width="12" fill="none"><path d="M42 206Q360 222 678 206" stroke="#c8202f"/><path d="M42 256Q360 274 678 256" stroke="#fff8e6"/><path d="M42 306Q360 326 678 306" stroke="#1f4e9e"/></g>
+  <path d="M330 214C322 240 306 258 296 282M392 214C402 240 416 256 426 280" stroke="#1b1b1f" stroke-width="4" fill="none"/>
+  <g transform="translate(292 334) rotate(14) scale(1 1)"><path d="M-30-62H26V-38H-30Z" fill="#f3e7cf"/><path d="M-30-54H26" stroke="#1b1b1f" stroke-width="3"/><path d="M-32-38H28C54-20 62 8 58 34 54 62 30 74 2 74-32 74-50 54-48 24-47 0-40-18-32-38Z" fill="#c8202f"/><path d="M-32-34C-62-36-74-14-66 8-60 24-44 26-34 14-28 6-28-6-32-18Z" fill="#96131f"/><path d="M-20 52C6 62 34 54 44 30" fill="none" stroke="#f3e7cf" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M-14-60V-40M2-60V-40M16-60V-40" stroke="#96131f" stroke-width="3"/></g><g transform="translate(430 334) rotate(-14) scale(-1 1)"><path d="M-30-62H26V-38H-30Z" fill="#f3e7cf"/><path d="M-30-54H26" stroke="#1b1b1f" stroke-width="3"/><path d="M-32-38H28C54-20 62 8 58 34 54 62 30 74 2 74-32 74-50 54-48 24-47 0-40-18-32-38Z" fill="#1f4e9e"/><path d="M-32-34C-62-36-74-14-66 8-60 24-44 26-34 14-28 6-28-6-32-18Z" fill="#143670"/><path d="M-20 52C6 62 34 54 44 30" fill="none" stroke="#f3e7cf" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M-14-60V-40M2-60V-40M16-60V-40" stroke="#143670" stroke-width="3"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <path d="M8 8H48V48H8Z" fill="#c8202f"/><g stroke="#f3e7cf" stroke-width="4"><path d="M8 20H48M8 29H48M8 38H48"/></g><path d="M8 6h7v44H8zM41 6h7v44h-7z" fill="#1b1b1f"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[gym-bem.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[gym-bem]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd gym-bem
+ni css/plans.css
+code .
+~~~
+
+~~~bash
+cd gym-bem
+touch css/plans.css
+code .
+~~~
+
+**٣. افتح [[index.html]] في VS Code وانزل لـ [[id="plans"]].** هتلاقي تلات [[<article>]]، وكل واحد عليه لون الباقة بس.
+
+**٤. سمّي الأول، وبعدين لوّن.** اكتب كل الـ classes في الـ HTML قبل أول سطر CSS. وبعدها ابدأ [[plans.css]] بسطر ترتيب الطبقات.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed: [[.plan]] عليه [[margin-top: 32px]] والمميزة [[0px]]، فهي أعلى من جيرانها بـ 32px. وكل selector في components فيه class واحدة، ممكن معاها [[:hover]] أو [[::before]]. ولو كتبت جوه طبقة components قاعدة أتقل زي [[.ring .plan { margin-block-start: 32px; }]]، المميزة لسه [[0px]]. ومفيش في شغلك [[!important]] ولا id.`,
+          sol: R`~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الباقات | جيم الحلبة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/plans.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#start"><img src="images/logo.svg" alt="" width="56" height="56"> الحلبة</a>
+    <nav aria-label="أجزاء الصفحة">
+      <a href="#plans">الباقات</a>
+      <a href="#visit">أول حصة</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="start">
+      <div>
+        <h1>ادخل الحلبة</h1>
+        <p>جيم ملاكمة للمبتدئين والكبار. أول حصة هتتعلم تقف وتحمي وشك، قبل ما تضرب أي ضربة.</p>
+      </div>
+      <img src="images/ring.svg" alt="حلبة ملاكمة، ومعلّق على حبالها جوانتي أحمر وجوانتي أزرق" width="720" height="480">
+    </section>
+
+    <section class="floor" id="plans">
+      <h2>الباقات</h2>
+      <div class="ring">
+        <article class="plan" style="--plan-color: #1f4e9e">
+          <h3 class="plan__name">شهر</h3>
+          <p class="plan__price">٦٠٠ <span class="plan__unit">جنيه</span></p>
+          <ul class="plan__features">
+            <li class="plan__feature">٨ حصص جماعية</li>
+            <li class="plan__feature">جوانتي سلف من الجيم</li>
+          </ul>
+          <a class="plan__cta" href="#visit" aria-label="اشترك في باقة شهر">اشترك</a>
+        </article>
+        <article class="plan plan--featured mt-0" style="--plan-color: #c8202f">
+          <p class="plan__badge">الأشهر</p>
+          <h3 class="plan__name">٣ شهور</h3>
+          <p class="plan__price">١٥٠٠ <span class="plan__unit">جنيه</span></p>
+          <ul class="plan__features">
+            <li class="plan__feature">٢٤ حصة جماعية</li>
+            <li class="plan__feature">٤ حصص مع مدرب لوحدك</li>
+            <li class="plan__feature">رباط إيد هدية</li>
+          </ul>
+          <a class="plan__cta" href="#visit" aria-label="اشترك في باقة ٣ شهور">اشترك</a>
+        </article>
+        <article class="plan" style="--plan-color: #8a5a00">
+          <h3 class="plan__name">سنة</h3>
+          <p class="plan__price">٤٨٠٠ <span class="plan__unit">جنيه</span></p>
+          <ul class="plan__features">
+            <li class="plan__feature">حصص من غير عدد</li>
+            <li class="plan__feature">١٢ حصة مع مدرب لوحدك</li>
+            <li class="plan__feature">تجميد الاشتراك شهر</li>
+          </ul>
+          <a class="plan__cta" href="#visit" aria-label="اشترك في باقة سنة">اشترك</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="visit" id="visit">
+      <h2>أول حصة عليك إيه؟</h2>
+      <p>هدوم رياضة، وإزازة مية، وتيجي بدري ربع ساعة. الجوانتي والرباط علينا.</p>
+      <p>كلّمنا نحجزلك: <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+    </section>
+  </main>
+
+  <footer class="end">© ٢٠٢٦ جيم الحلبة (اسم متخيل)</footer>
+</body>
+</html>
+~~~
+
+~~~css css/plans.css
+/* ترتيب الطبقات هو اللي بيقرر مين يكسب، قبل ما المتصفح يبص على وزن الـ selector:
+   اللي في طبقة متأخرة بيغلب أي حاجة في طبقة قبلها */
 @layer reset, components, utilities;
 
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; }
-  h1, h2, p, ul { margin: 0; }
+  h3, p, ul { margin: 0; }
   ul { padding: 0; list-style: none; }
 }
 
 @layer components {
-  .page { max-width: 960px; margin-inline: auto; padding: 24px 16px; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: #0f172a; }
-  .page__title { margin-block-end: 20px; font-size: 26px; }
-
-  .plans { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-
   .plan {
     position: relative;
-    flex: 1 1 240px;
-    margin-block-start: 16px;
-    padding: 28px 20px 20px;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
-    overflow: hidden;
+    margin-block-start: 32px;
+    padding: 28px 24px 24px;
+    border: 2px solid #1b1b1f;
+    background: #fffaf0;
+    box-shadow: 0 2px 0 #1b1b1f;
     transition: transform 0.2s, box-shadow 0.2s;
   }
-  /* the 4px strip on top, in the plan's own colour */
+  /* شريط بلون الباقة فوق الكارت */
   .plan::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--plan-color); }
-  /* transform moves the card without moving its neighbours (margin would push them) */
-  .plan:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgb(15 23 42 / 0.14); }
+  /* transform بيحرّك الكارت لوحده. margin كان هيزق اللي حواليه */
+  .plan:hover { transform: translateY(-4px); box-shadow: 0 14px 22px rgb(27 27 31 / 0.25); }
 
   .plan--featured { border-color: var(--plan-color); }
 
-  .plan__badge { position: absolute; top: 12px; inset-inline-end: 12px; padding: 2px 10px; border-radius: 999px;
-    background: #fef3c7; color: #78350f; font-size: 13px; font-weight: 700; }
-  .plan__name { font-size: 20px; }
-  .plan__price { margin-block: 8px 12px; font-size: 32px; font-weight: 800; }
-  .plan__unit { font-size: 14px; font-weight: 400; color: #475569; }
-  .plan__features { margin-block-end: 16px; line-height: 2; }
-  .plan__feature::before { content: "✓ "; color: #15803d; }
-  .plan__cta { display: block; padding: 10px; border-radius: 10px; background: #0f172a; color: white; text-align: center; text-decoration: none; font-weight: 700; }
+  .plan__badge { position: absolute; top: 24px; inset-inline-end: 24px; padding: 2px 14px; background: var(--plan-color); color: white; font-size: 16px; font-weight: 700; }
+  .plan__name { font-size: 24px; line-height: 1.4; }
+  .plan__price { margin-block: 4px 12px; font-size: 48px; line-height: 1.2; font-weight: 900; color: var(--plan-color); }
+  .plan__unit { font-size: 18px; font-weight: 400; color: #4a4640; }
+  .plan__features { margin-block-end: 20px; }
+  .plan__feature { padding-block: 6px; border-block-start: 1px dashed #b9a988; }
+  .plan__cta { display: block; padding: 12px; background: #1b1b1f; color: white; font-weight: 700; text-align: center; text-decoration: none; }
+  .plan__cta:hover { background: var(--plan-color); }
   .plan__cta:focus-visible { outline: 3px solid var(--plan-color); outline-offset: 3px; }
 }
 
 @layer utilities {
-  /* (0,1,0) beats .plan (also 0,1,0) and would even beat .page .plan (0,2,0): it is in a later layer */
+  /* وزنها (0,1,0) زي .plan، وبتكسب عشان طبقتها بعدها */
   .mt-0 { margin-block-start: 0; }
 }
 ~~~
 
-~~~view 560 1160 الشكل النهائي
+~~~view 760 1500 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>باقات جيم الأبطال</title>
-<style id="style">
-/* the order of the layers decides who wins, before specificity is even looked at:
-   a later layer beats an earlier one whatever its selectors weigh */
-@layer reset, components, utilities;
-
-@layer reset {
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; }
-  h1, h2, p, ul { margin: 0; }
-  ul { padding: 0; list-style: none; }
-}
-
-@layer components {
-  .page { max-width: 960px; margin-inline: auto; padding: 24px 16px; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: #0f172a; }
-  .page__title { margin-block-end: 20px; font-size: 26px; }
-
-  .plans { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-
-  .plan {
-    position: relative;
-    flex: 1 1 240px;
-    margin-block-start: 16px;
-    padding: 28px 20px 20px;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
-    overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  /* the 4px strip on top, in the plan's own colour */
-  .plan::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--plan-color); }
-  /* transform moves the card without moving its neighbours (margin would push them) */
-  .plan:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgb(15 23 42 / 0.14); }
-
-  .plan--featured { border-color: var(--plan-color); }
-
-  .plan__badge { position: absolute; top: 12px; inset-inline-end: 12px; padding: 2px 10px; border-radius: 999px;
-    background: #fef3c7; color: #78350f; font-size: 13px; font-weight: 700; }
-  .plan__name { font-size: 20px; }
-  .plan__price { margin-block: 8px 12px; font-size: 32px; font-weight: 800; }
-  .plan__unit { font-size: 14px; font-weight: 400; color: #475569; }
-  .plan__features { margin-block-end: 16px; line-height: 2; }
-  .plan__feature::before { content: "✓ "; color: #15803d; }
-  .plan__cta { display: block; padding: 10px; border-radius: 10px; background: #0f172a; color: white; text-align: center; text-decoration: none; font-weight: 700; }
-  .plan__cta:focus-visible { outline: 3px solid var(--plan-color); outline-offset: 3px; }
-}
-
-@layer utilities {
-  /* (0,1,0) beats .plan (also 0,1,0) and would even beat .page .plan (0,2,0): it is in a later layer */
-  .mt-0 { margin-block-start: 0; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الباقات | جيم الحلبة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/plans.css">
 </head>
 <body>
-<main class="page">
-  <h1 class="page__title">اختار باقتك</h1>
-  <div class="plans">
-    <article class="plan" style="--plan-color: #0ea5e9">
-      <h2 class="plan__name">شهري</h2>
-      <p class="plan__price">٥٠٠ <span class="plan__unit">ج / الشهر</span></p>
-      <ul class="plan__features">
-        <li class="plan__feature">الجيم كله من ٦ الصبح لـ ١٢ بالليل</li>
-        <li class="plan__feature">حصتين مع مدرب</li>
-      </ul>
-      <a class="plan__cta" href="#signup" aria-label="اشترك في الباقة الشهري">اشترك</a>
-    </article>
-    <article class="plan plan--featured" style="--plan-color: #f59e0b">
-      <p class="plan__badge">الأشهر</p>
-      <h2 class="plan__name">٣ شهور</h2>
-      <p class="plan__price">١٣٠٠ <span class="plan__unit">ج / ٣ شهور</span></p>
-      <ul class="plan__features">
-        <li class="plan__feature">كل اللي في الشهري</li>
-        <li class="plan__feature">٨ حصص مع مدرب</li>
-        <li class="plan__feature">الساونا</li>
-      </ul>
-      <a class="plan__cta" href="#signup" aria-label="اشترك في باقة ٣ شهور">اشترك</a>
-    </article>
-    <article class="plan mt-0" style="--plan-color: #22c55e">
-      <h2 class="plan__name">سنوي</h2>
-      <p class="plan__price">٤٥٠٠ <span class="plan__unit">ج / السنة</span></p>
-      <ul class="plan__features">
-        <li class="plan__feature">كل اللي في الـ ٣ شهور</li>
-        <li class="plan__feature">٤٠ حصة مع مدرب</li>
-        <li class="plan__feature">تجميد الاشتراك شهر</li>
-      </ul>
-      <a class="plan__cta" href="#signup" aria-label="اشترك في الباقة السنوي">اشترك</a>
-    </article>
-  </div>
-</main>
+  <header class="top">
+    <a class="brand" href="#start"><img src="images/logo.svg" alt="" width="56" height="56"> الحلبة</a>
+    <nav aria-label="أجزاء الصفحة">
+      <a href="#plans">الباقات</a>
+      <a href="#visit">أول حصة</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="start">
+      <div>
+        <h1>ادخل الحلبة</h1>
+        <p>جيم ملاكمة للمبتدئين والكبار. أول حصة هتتعلم تقف وتحمي وشك، قبل ما تضرب أي ضربة.</p>
+      </div>
+      <img src="images/ring.svg" alt="حلبة ملاكمة، ومعلّق على حبالها جوانتي أحمر وجوانتي أزرق" width="720" height="480">
+    </section>
+
+    <section class="floor" id="plans">
+      <h2>الباقات</h2>
+      <div class="ring">
+        <article class="plan" style="--plan-color: #1f4e9e">
+          <h3 class="plan__name">شهر</h3>
+          <p class="plan__price">٦٠٠ <span class="plan__unit">جنيه</span></p>
+          <ul class="plan__features">
+            <li class="plan__feature">٨ حصص جماعية</li>
+            <li class="plan__feature">جوانتي سلف من الجيم</li>
+          </ul>
+          <a class="plan__cta" href="#visit" aria-label="اشترك في باقة شهر">اشترك</a>
+        </article>
+        <article class="plan plan--featured mt-0" style="--plan-color: #c8202f">
+          <p class="plan__badge">الأشهر</p>
+          <h3 class="plan__name">٣ شهور</h3>
+          <p class="plan__price">١٥٠٠ <span class="plan__unit">جنيه</span></p>
+          <ul class="plan__features">
+            <li class="plan__feature">٢٤ حصة جماعية</li>
+            <li class="plan__feature">٤ حصص مع مدرب لوحدك</li>
+            <li class="plan__feature">رباط إيد هدية</li>
+          </ul>
+          <a class="plan__cta" href="#visit" aria-label="اشترك في باقة ٣ شهور">اشترك</a>
+        </article>
+        <article class="plan" style="--plan-color: #8a5a00">
+          <h3 class="plan__name">سنة</h3>
+          <p class="plan__price">٤٨٠٠ <span class="plan__unit">جنيه</span></p>
+          <ul class="plan__features">
+            <li class="plan__feature">حصص من غير عدد</li>
+            <li class="plan__feature">١٢ حصة مع مدرب لوحدك</li>
+            <li class="plan__feature">تجميد الاشتراك شهر</li>
+          </ul>
+          <a class="plan__cta" href="#visit" aria-label="اشترك في باقة سنة">اشترك</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="visit" id="visit">
+      <h2>أول حصة عليك إيه؟</h2>
+      <p>هدوم رياضة، وإزازة مية، وتيجي بدري ربع ساعة. الجوانتي والرباط علينا.</p>
+      <p>كلّمنا نحجزلك: <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+    </section>
+  </main>
+
+  <footer class="end">© ٢٠٢٦ جيم الحلبة (اسم متخيل)</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٣ كروت جنب بعض (وتحت بعض على الموبايل): «شهري» بشريط أزرق فوقه، و «٣ شهور» بشريط برتقاني وحدود برتقاني وشارة «الأشهر» في الركن، و «سنوي» بشريط أخضر. الكارت السنوي أعلى من التانيين بـ 16px (ده [[.mt-0]]). والماوس على أي كارت بيطلّعه لفوق شوية وظله يكبر.
+**هتشوف إيه:** تلات كروت على أرضية الحلبة: «شهر» بشريط أزرق، و «٣ شهور» بشريط وحدود حمر وشارة «الأشهر» وواقفة أعلى من جيرانها، و «سنة» بشريط دهبي. والماوس على أي كارت بيرفعه شوية.
 
-**الـ BEM في سطرين:** [[.plan]] هو الـ **Block** (الحاجة المستقلة). [[.plan__price]] **Element** جوه البلوك (اسم البلوك وشرطتين تحت). [[.plan--featured]] **Modifier** (اسم البلوك وشرطتين): نسخة مختلفة من نفس البلوك. الفايدة: كل selector class واحدة، فكلهم نفس الوزن تقريبًا، واللي بيكسب هو اللي مكتوب بعد. مفيش [[.plans .plan h2 span]].
+**الـ BEM في تلات سطور:**
 
-**الـ [[@layer]]:** السطر الأول [[@layer reset, components, utilities;]] بيحدد الترتيب. المتصفح بيبص على الطبقة **قبل** الـ specificity: أي قاعدة في طبقة متأخرة بتغلب أي قاعدة في طبقة قبلها، مهما كان وزن الـ selector.
+- [[.plan]] هو الـ **Block**: الحاجة المستقلة.
+- [[.plan__price]] هو الـ **Element**: حتة جوه البلوك (اسم البلوك وشرطتين تحت).
+- [[.plan--featured]] هو الـ **Modifier**: نسخة مختلفة من نفس البلوك (اسم البلوك وشرطتين)، وبيتكتب **مع** [[.plan]] مش بداله.
 
-**اللون من الـ HTML:** [[style="--plan-color: #0ea5e9"]] مش بيحط شكل، بيحط متغيّر بس. والـ CSS هو اللي بيقرر يستخدمه فين ([[background: var(--plan-color)]] للشريط، والحد في المميز، وإطار الـ focus). كده لو زوّدت باقة رابعة مش محتاج تكتب CSS جديد.
+الفايدة: كل selector فيه class واحدة، فالأوزان متساوية تقريبًا، ومفيش [[.floor .ring article h3 span]] محدش يعرف يغلبه بعد كده.
 
-**ليه [[transform]] مش [[margin]] للـ hover:** الـ margin بيغيّر الـ layout، يعني المتصفح بيعيد حساب أماكن العناصر اللي حوالين الكارت. الـ [[transform]] بيحرّك الرسمة بس بعد ما الأماكن اتحسبت، فمحدش حواليه بيتحرك. وكمان [[transition]] عليه أنعم.
+**الـ [[@layer]]:** السطر الأول بيحدد الترتيب. المتصفح بيبص على الطبقة **قبل** الـ specificity: أي قاعدة في طبقة متأخرة بتغلب أي قاعدة في طبقة قبلها، مهما كان وزن الـ selector. وده اللي بيخلّي [[.mt-0]] تكسب دايمًا.
 
-**[[aria-label]] على اللينكات:** ٣ لينكات اسمهم «اشترك». لو حد بيستخدم قارئ شاشة وفتح لستة اللينكات هيلاقي «اشترك في باقة ٣ شهور» بدل «اشترك» ٣ مرات.
+**اللون من الـ HTML:** [[style="--plan-color: #1f4e9e"]] مش بيحط شكل، بيحط متغيّر بس. والـ CSS هو اللي بيقرر يستخدمه فين: الشريط، والسعر، وحد المميزة، وإطار الـ focus. لو زوّدت باقة رابعة مش محتاج تكتب CSS جديد.
 
-~~~text الناتج (Chrome، 1280)
-selectors في الـ CSS: .page .page__title .plans .plan .plan::before .plan:hover .plan--featured .plan__badge
-  .plan__name .plan__price .plan__unit .plan__features .plan__feature::before .plan__cta .plan__cta:focus-visible .mt-0
-selectors فيها #        0           !important   0
-margin-block-start      شهري 16px   ٣ شهور 16px   سنوي 0px (.mt-0)
+**ليه [[transform]] مش [[margin]] للـ hover:** الـ margin بيغيّر الـ layout، فالمتصفح بيحسب أماكن اللي حوالين الكارت من الأول. جرّبنا الاتنين: لو كارت «سنة» اتحرك 4px بـ [[margin]]، القسم الأسود اللي تحت الكروت كله بيطلع 4px معاه. وبـ [[transform]] مبيتحركش.
 
-تجربة الطبقات: زوّدت في طبقة components القاعدة .page .plan { margin-block-start: 16px } (وزنها 0,2,0)
-  الكارت السنوي      0px   (.mt-0 وزنها 0,1,0 بس في طبقة بعدها، فكسبت)
-نفس القاعدة برّه كل الطبقات
-  الكارت السنوي      16px  (أي CSS مش في طبقة بيغلب كل الطبقات)
+**[[aria-label]] على اللينكات (جاهز):** التلات لينكات اسمهم «اشترك». اللي بيستخدم قارئ شاشة وفتح لستة اللينكات هيسمع «اشترك في باقة ٣ شهور» بدل «اشترك» تلات مرات.
 
-hover على «٣ شهور» (بالماوس فعلًا):
-  ٣ شهور   top 94 → 90   transform: matrix(1, 0, 0, 1, 0, -4)
-  شهري     left 805 top 94 زي ما هو       سنوي   left 176 top 78 زي ما هو
-axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
-~~~
+**خد بالك:** CSS مكتوب من غير [[@layer]] أقوى من **أي** طبقة. [[page.css]] هنا من غير طبقات، وعشان كده مفيهوش ولا سطر عن الكروت. لو ضفت ملف قديم بيلمسها هيغلب [[.mt-0]]. الحل: حطه هو كمان في طبقة: [[@import url("old.css") layer(legacy);]]
 
-**خد بالك من التجربة التانية:** CSS مكتوب من غير [[@layer]] أقوى من أي طبقة. فلو ضفت مكتبة أو ملف قديم من غير طبقات، هيغلب الـ utilities بتاعتك. الحل: حطه هو كمان في طبقة ([[@import url(old.css) layer(legacy);]]).` },
-        { lvl: 'صغير', dir: "featured-plan", t: R`كارت الباقة المميزة أكبر من جيرانه وفوقه شارة سطرين`, what: R`صفحة باقات لأكاديمية سباحة متخيلة: ٣ كروت في سطر، والباقة المميزة أطول من جيرانها بحدود أتقل وظل، وفوقها شارة سطرين («الأكتر طلبًا» و «وفّر ٢٥٪») نصها فوق الكارت ونصها على الحد. الشارة [[::before]] من غير ولا عنصر زيادة في الـ HTML، وبتفضل في نص الحد بالظبط لو كبّرت خطها. من دروس «pseudo-elements» و «position» و «box model».`, done: R`الشارة سطرين ([[\A]] و [[white-space: pre]])، ونصها على الحد العلوي للكارت بالظبط، ولو غيّرت [[font-size]] بتاعها لـ 20px لسه في النص (الـ [[translateY]] بيتغيّر لوحده)، والكارت المميز أطول من جيرانه من غير ما يغطّي عليهم، وعلى 360 الكروت تحت بعض والشارة مش راكبة على الكارت اللي فوقها، ومفيش scroll أفقي.`, sol: R`~~~html index.html
+**القياس من Chrome:** [[margin-top]] بتاع الباقة المميزة في خمس تجارب:
+
+- الحل زي ما هو: **0px**.
+- زوّدنا [[.ring .plan { margin-block-start: 32px; }]] جوه components: **لسه 0px**. الطبقة كسبت الوزن.
+- نفس الزيادة، بس شلنا كل الـ [[@layer]] من الملف: **32px**. الوزن (0,2,0) غلب (0,1,0).
+- كتبنا [[.plan { margin-block-start: 32px; }]] برّه أي طبقة: **32px**. اللي برّه الطبقات بيغلب.
+- قلبنا السطر الأول لـ [[@layer utilities, components, reset;]]: **32px**. السطر ده هو اللي بيقرر.` },
+        { lvl: "صغير",
+          dir: "featured-plan",
+          t: R`كارت الباقة المميزة أكبر من جيرانه وفوقه شارة سطرين`,
+          site: 1,
+          pic: "featured-plan",
+          what: R`«مركز مرجان» بيعلّم غوص (متخيل)، وعنده تلات كورسات. البحر والقاع والكلام جاهزين، والكروت عليك في [[css/plans.css]]:
+• [[.plan]]: عرضه 270 وأرضيته [[#fffaf0]] وحده 2px [[#5cc4c4]] وأركانه 14px. ورقم العمق [[.plan__depth]] كبير 46px، والسعر فوقه خط متقطع.
+• [[.plan--featured]]: أكبر من جيرانه: عرضه 310 وجواه مسافة أكبر فوق وتحت، وحده 4px مرجاني [[#e4572e]]، وتحته ظل.
+• فوقه شارة سطرين («الأكتر طلبًا» و «وفّر ٢٥٪») نصها فوق الكارت ونصها جواه، من [[::before]] ومن غير ولا عنصر زيادة في الـ HTML.
+من دروس «pseudo-elements» و «position» و «box model».`,
+          tree: R`featured-plan/ | فولدر الموقع
+  index.html | الصفحة كلها. جاهزة، والكروت عليها أسامي الـ class
+  css/ | ملفات الشكل، في ملفين | المكان في ملف والكارت في ملف: تغيّر شكل الباقة المميزة من غير ما تلمس الصفحة
+    page.css | الهيدر والبحر والقاع ومكان الكروت. جاهز ومتلمسهوش
+    plans.css | الكروت والشارة. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    sea.svg | المركب والغطاس والسمك
+    reef.svg | الشعاب المرجانية في آخر الصفحة
+    logo.svg | اللوجو`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/plans.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>باقات أكاديمية «موجة» للسباحة</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كورسات الغوص | مركز مرجان</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/plans.css">
 </head>
 <body>
-<main>
-  <h1>باقات أكاديمية «موجة» للسباحة</h1>
-  <ul class="plans">
-    <li class="plan">
-      <h2>تجربة</h2>
-      <p class="price">٣٥٠ ج</p>
-      <p>٤ حصص في شهر واحد</p>
-    </li>
-    <li class="plan plan--featured">
-      <h2>الترم</h2>
-      <p class="price">٩٠٠ ج</p>
-      <p>١٢ حصة في ٣ شهور، ومايوه هدية</p>
-    </li>
-    <li class="plan">
-      <h2>السنة</h2>
-      <p class="price">٣٠٠٠ ج</p>
-      <p>٥٠ حصة، وتقدر تجمّد شهر</p>
-    </li>
-  </ul>
-</main>
+  <header class="top">
+    <p class="brand"><img src="images/logo.svg" alt="" width="56" height="56"> مركز مرجان</p>
+    <p>كلّمنا: <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  </header>
+
+  <main>
+    <h1>اتعلّم الغوص من أول نفس</h1>
+    <img class="sea" src="images/sea.svg" alt="مركب غوص على وش المية، وغطاس نازل منها وسط السمك" width="1440" height="420">
+
+    <section class="deep">
+      <h2>تنزل لحد فين؟</h2>
+      <ul class="plans">
+        <li class="plan">
+          <h3>تجربة</h3>
+          <p class="plan__depth">٥ متر</p>
+          <p>غطسة واحدة مع مدرب ماسك إيدك.</p>
+          <p class="plan__price">٩٠٠ جنيه</p>
+        </li>
+        <li class="plan plan--featured">
+          <h3>غطّاس مبتدئ</h3>
+          <p class="plan__depth">١٨ متر</p>
+          <p>أربع أيام، وخمس غطسات، ورخصة باسمك في الآخر.</p>
+          <p class="plan__price">٦٥٠٠ جنيه</p>
+        </li>
+        <li class="plan">
+          <h3>متقدم</h3>
+          <p class="plan__depth">٣٠ متر</p>
+          <p>للي معاه رخصة: غطس ليلي وملاحة.</p>
+          <p class="plan__price">٥٢٠٠ جنيه</p>
+        </li>
+      </ul>
+      <p class="note">البدلة والأنبوبة والمركب جوه السعر. ولازم تكون بتعرف تعوم.</p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="images/reef.svg" alt="" width="1440" height="200">
+    <p>© ٢٠٢٦ مركز مرجان للغوص (اسم متخيل)</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/page.css
+/* جاهز، ومتلمسهوش: الهيدر والبحر والقاع، ومكان الكروت التلاتة.
+   مفيش هنا أي شكل للكروت: ده شغلك في plans.css */
+
+body { margin: 0; background: #0a2f4c; color: #0b2c47; font: 18px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul { margin: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 14px max(20px, (100% - 1080px) / 2) 0; background: #ffe3bd; }
+.top a { color: inherit; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 800; }
+.brand img { width: 36px; }
+h1 { padding: 28px 20px 8px; background: #ffe3bd; font-size: clamp(34px, 5vw, 58px); line-height: 1.2; font-weight: 900; text-align: center; }
+.sea { width: 100%; min-height: 240px; object-fit: cover; object-position: 40% 50%; }
+
+.deep { padding: 36px 20px 8px; background: linear-gradient(#107387, #0a2f4c); color: #fffaf0; text-align: center; }
+.deep h2 { margin-bottom: 64px; font-size: 32px; }
+.note { margin-top: 40px; }
+
+/* الكروت جنب بعض ومتوسّطين بالطول، وبيلفّوا تحت بعض على الموبايل. 48px بين السطور عشان الشارة تلاقي مكان */
+.plans { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 48px 24px; padding: 0; list-style: none; }
+
+footer { color: #fffaf0; text-align: center; }
+footer img { width: 100%; min-height: 110px; object-fit: cover; }
+footer p { padding: 12px 20px 20px; font-size: 16px; }
+:focus-visible { outline: 3px solid #e4572e; outline-offset: 3px; }
+~~~
+
+~~~svg images/sea.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" width="1440" height="420">
+  <rect width="1440" height="420" fill="#ffe3bd"/><circle cx="1010" cy="96" r="54" fill="#ff8f6b"/>
+  <path d="M0 176 160 96 280 150 420 70 600 176Z" fill="#e9b98f"/><path d="M300 176 470 118 640 176ZM1080 176 1240 104 1440 160V176Z" fill="#d99f78"/>
+  <path d="M0 176H1440V420H0Z" fill="#23a3ad"/><path d="M0 176q30-14 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0V196H0Z" fill="#5cc4c4"/>
+  <path d="M0 268Q360 236 720 268T1440 262V420H0Z" fill="#178a99"/><path d="M0 352Q360 322 720 350T1440 344V420H0Z" fill="#107387"/>
+  <g transform="translate(640 176)"><path d="M-130-26H150C142 14 116 26 84 26H-86C-112 26-126 4-130-26Z" fill="#fffaf0"/><path d="M-130-26H150L146-12H-128Z" fill="#e4572e"/><path d="M-50-76H70V-26H-50Z" fill="#fffaf0"/><path d="M-62-84H84V-74H-62Z" fill="#0b2c47"/><path d="M-38-66H-10V-44H-38ZM2-66H30V-44H2ZM42-66H62V-44H42Z" fill="#5cc4c4"/><path d="M112-26V-112" stroke="#0b2c47" stroke-width="5"/><path d="M114-112H166V-78H114Z" fill="#e4572e"/><path d="M114-104 166-84" stroke="#fffaf0" stroke-width="8"/></g>
+  <path d="M560 202C552 252 512 270 486 292" stroke="#fffaf0" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+  <g transform="translate(430 306) rotate(12)"><path d="M-70-6C-40-22 10-22 34-10 40 4 34 14 20 16H-60Z" fill="#0b2c47"/><path d="M-22-34H24C32-34 32-18 24-18H-22Z" fill="#ffb52e"/><circle cx="50" cy="-4" r="17" fill="#f1c8a0"/><path d="M34-10C36-26 60-28 66-14L64-6 40-2Z" fill="#0b2c47"/><path d="M48-10H70V4H50Z" fill="#5cc4c4" stroke="#e4572e" stroke-width="4"/><path d="M-66-4-112-18-116-4-68 8ZM-62 10-106 22-102 36-58 16Z" fill="#e4572e"/><path d="M10 10 44 30" stroke="#0b2c47" stroke-width="11" stroke-linecap="round"/></g>
+  <g fill="none" stroke="#d6f3f0" stroke-width="3"><circle cx="508" cy="276" r="7"/><circle cx="522" cy="252" r="5"/><circle cx="514" cy="232" r="4"/></g>
+  <g transform="translate(860 280) scale(0.9 0.9)"><path d="M-34 0C-16-22 18-22 34 0 18 22-16 22-34 0Z" fill="#ffb52e"/><path d="M-28 0-52-16V16Z" fill="#e4572e"/><path d="M4-17C10-8 10 8 4 17M-10-16C-5-7-5 7-10 16" stroke="#e4572e" stroke-width="5" fill="none"/><circle cx="20" cy="-4" r="4" fill="#0b2c47"/></g><g transform="translate(960 320) scale(0.7 0.7)"><path d="M-34 0C-16-22 18-22 34 0 18 22-16 22-34 0Z" fill="#ffb52e"/><path d="M-28 0-52-16V16Z" fill="#e4572e"/><path d="M4-17C10-8 10 8 4 17M-10-16C-5-7-5 7-10 16" stroke="#e4572e" stroke-width="5" fill="none"/><circle cx="20" cy="-4" r="4" fill="#0b2c47"/></g><g transform="translate(220 300) scale(-0.8 0.8)"><path d="M-34 0C-16-22 18-22 34 0 18 22-16 22-34 0Z" fill="#fffaf0"/><path d="M-28 0-52-16V16Z" fill="#ff8f6b"/><path d="M4-17C10-8 10 8 4 17M-10-16C-5-7-5 7-10 16" stroke="#ff8f6b" stroke-width="5" fill="none"/><circle cx="20" cy="-4" r="4" fill="#0b2c47"/></g><g transform="translate(1210 300) scale(-1.1 1.1)"><path d="M-34 0C-16-22 18-22 34 0 18 22-16 22-34 0Z" fill="#ff8f6b"/><path d="M-28 0-52-16V16Z" fill="#e4572e"/><path d="M4-17C10-8 10 8 4 17M-10-16C-5-7-5 7-10 16" stroke="#e4572e" stroke-width="5" fill="none"/><circle cx="20" cy="-4" r="4" fill="#0b2c47"/></g><g transform="translate(1100 360) scale(-0.6 0.6)"><path d="M-34 0C-16-22 18-22 34 0 18 22-16 22-34 0Z" fill="#fffaf0"/><path d="M-28 0-52-16V16Z" fill="#ffb52e"/><path d="M4-17C10-8 10 8 4 17M-10-16C-5-7-5 7-10 16" stroke="#ffb52e" stroke-width="5" fill="none"/><circle cx="20" cy="-4" r="4" fill="#0b2c47"/></g><g transform="translate(120 360) scale(-0.6 0.6)"><path d="M-34 0C-16-22 18-22 34 0 18 22-16 22-34 0Z" fill="#ffb52e"/><path d="M-28 0-52-16V16Z" fill="#e4572e"/><path d="M4-17C10-8 10 8 4 17M-10-16C-5-7-5 7-10 16" stroke="#e4572e" stroke-width="5" fill="none"/><circle cx="20" cy="-4" r="4" fill="#0b2c47"/></g>
+</svg>
+~~~
+
+~~~svg images/reef.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 200" width="1440" height="200">
+  <path d="M0 150Q180 96 360 142T760 138 1140 150 1440 120V200H0Z" fill="#06223a"/>
+  <g transform="translate(180 200) scale(1.1)" stroke="#e4572e" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-96M0-40C-34-46-40-70-38-92M0-56C30-60 40-82 38-108M-24-52C-40-50-58-58-60-76M26-66C42-62 60-66 64-84"/></g><g transform="translate(330 200) scale(0.7)" stroke="#ff8f6b" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-96M0-40C-34-46-40-70-38-92M0-56C30-60 40-82 38-108M-24-52C-40-50-58-58-60-76M26-66C42-62 60-66 64-84"/></g><path d="M90 200C72 161 108 122 90 70" stroke="#2f9e7e" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M120 200C102 173 138 146 120 110" stroke="#2f9e7e" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M560 200C542 167 578 134 560 90" stroke="#2f9e7e" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M590 200C572 177.2 608 154.4 590 124" stroke="#2f9e7e" stroke-width="12" stroke-linecap="round" fill="none"/><g transform="translate(720 200) scale(0.9)" stroke="#ffb52e" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-96M0-40C-34-46-40-70-38-92M0-56C30-60 40-82 38-108M-24-52C-40-50-58-58-60-76M26-66C42-62 60-66 64-84"/></g><g transform="translate(860 200) scale(0.6)" stroke="#e4572e" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-96M0-40C-34-46-40-70-38-92M0-56C30-60 40-82 38-108M-24-52C-40-50-58-58-60-76M26-66C42-62 60-66 64-84"/></g><g transform="translate(1120 200) scale(1.2)" stroke="#ff8f6b" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-96M0-40C-34-46-40-70-38-92M0-56C30-60 40-82 38-108M-24-52C-40-50-58-58-60-76M26-66C42-62 60-66 64-84"/></g><path d="M1010 200C992 164 1028 128 1010 80" stroke="#2f9e7e" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M1250 200C1232 171.2 1268 142.4 1250 104" stroke="#2f9e7e" stroke-width="12" stroke-linecap="round" fill="none"/><g transform="translate(1340 200) scale(0.8)" stroke="#e4572e" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 0V-96M0-40C-34-46-40-70-38-92M0-56C30-60 40-82 38-108M-24-52C-40-50-58-58-60-76M26-66C42-62 60-66 64-84"/></g>
+  <path d="M0 176Q240 146 480 172T980 168 1440 160V200H0Z" fill="#0a2f4c"/>
+  <g transform="translate(470 160)"><path d="M0-22 7-7 23-6 11 5 15 21 0 12-15 21-11 5-23-6-7-7Z" fill="#ffb52e"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56"><path d="M4 10H52V46H4Z" fill="#e4572e"/><path d="M4 10 52 46" stroke="#fffaf0" stroke-width="12"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[featured-plan.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[featured-plan]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd featured-plan
+ni css/plans.css
+code .
+~~~
+
+~~~bash
+cd featured-plan
+touch css/plans.css
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** البحر تمام، وتحته أسعار مكتوبة على المية من غير كروت.
+
+**٤. ابدأ بالكارت العادي، وبعده المميز، وآخر حاجة الشارة.** ولما توصل للشارة اكتب [[top: 0]] الأول من غير [[transform]]، وشوف هي فين، وبعدها ضيف [[translateY(-50%)]] وشوف الفرق.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`الشارة سطرين، ونصها فوق حد الكارت ونصها تحته. كبّر خطها من 18px لـ 26px من DevTools: لسه واقفة في النص. والكارت المميز 310 وأطول من جيرانه (270) من غير ما يغطّي عليهم. وعلى 390px الكروت تحت بعض، والشارة مش راكبة على الكارت اللي فوقها، ومفيش scroll أفقي.`,
+          sol: R`~~~css css/plans.css
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 24px 16px; background: #ecfeff; color: #083344; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 40px; font-size: 24px; text-align: center; }
 
-/* row gap 40px: when the cards wrap on a phone, the ribbon (half of it above the card) needs room */
-.plans { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px 24px; margin: 0; padding: 0; list-style: none; }
+.plan {
+  position: relative;
+  width: 270px;
+  padding: 28px 24px;
+  border: 2px solid #5cc4c4;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #0b2c47;
+}
+.plan h3 { font-size: 22px; }
+.plan__depth { font-size: 46px; line-height: 1.3; font-weight: 900; color: #0f6f82; }
+.plan__price { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #5cc4c4; font-size: 22px; font-weight: 700; }
 
-.plan { position: relative; width: 220px; padding: 24px 20px; border: 2px solid #a5f3fc; border-radius: 18px; background: white; text-align: center; }
-.plan h2 { margin: 0; font-size: 20px; }
-.plan p { margin: 8px 0 0; }
-.price { font-size: 30px; font-weight: 800; color: #0e7490; }
+/* أكبر من جيرانه بـ padding وحد حقيقيين: بياخد مكان فعلي، فمبيغطّيش على حد */
+.plan--featured {
+  width: 310px;
+  padding-block: 60px 44px;
+  border: 4px solid #e4572e;
+  box-shadow: 0 18px 36px rgb(3 20 36 / 0.5);
+}
 
-/* bigger than its neighbours: real padding and border (it takes real space, nothing overlaps),
-   plus a deeper shadow. scale() would also enlarge it, but without taking space, so it would cover the gap */
-.plan--featured { padding-block: 44px 36px; border: 3px solid #0e7490; box-shadow: 0 16px 32px rgb(14 116 144 / 0.25); }
-
-/* the two-line ribbon: its middle sits exactly on the top border.
-   top: 0 puts its top on the border, translateY(-50%) lifts it by half of its OWN height,
-   so it stays centred on the border whatever the text and the font size */
+/* الشارة: أولها على أول الكارت، وبعدين تطلع لفوق نص طولها هي */
 .plan--featured::before {
   content: "الأكتر طلبًا\A وفّر ٢٥٪";
   white-space: pre;
-  position: absolute; top: 0; inset-inline: 0; width: max-content; margin-inline: auto;
-  padding: 6px 18px; border-radius: 12px;
-  background: #0e7490; color: white; font-size: 14px; font-weight: 700; line-height: 1.4;
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
+  padding: 8px 24px;
+  border-radius: 10px;
+  background: #b83a16;
+  color: white;
+  font-weight: 700;
+  line-height: 1.4;
   transform: translateY(-50%);
 }
 ~~~
 
-~~~view 380 820 الشكل النهائي
+~~~view 1100 2000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>باقات أكاديمية «موجة» للسباحة</title>
-<style id="style">
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 24px 16px; background: #ecfeff; color: #083344; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-h1 { margin: 0 0 40px; font-size: 24px; text-align: center; }
-
-/* row gap 40px: when the cards wrap on a phone, the ribbon (half of it above the card) needs room */
-.plans { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px 24px; margin: 0; padding: 0; list-style: none; }
-
-.plan { position: relative; width: 220px; padding: 24px 20px; border: 2px solid #a5f3fc; border-radius: 18px; background: white; text-align: center; }
-.plan h2 { margin: 0; font-size: 20px; }
-.plan p { margin: 8px 0 0; }
-.price { font-size: 30px; font-weight: 800; color: #0e7490; }
-
-/* bigger than its neighbours: real padding and border (it takes real space, nothing overlaps),
-   plus a deeper shadow. scale() would also enlarge it, but without taking space, so it would cover the gap */
-.plan--featured { padding-block: 44px 36px; border: 3px solid #0e7490; box-shadow: 0 16px 32px rgb(14 116 144 / 0.25); }
-
-/* the two-line ribbon: its middle sits exactly on the top border.
-   top: 0 puts its top on the border, translateY(-50%) lifts it by half of its OWN height,
-   so it stays centred on the border whatever the text and the font size */
-.plan--featured::before {
-  content: "الأكتر طلبًا\A وفّر ٢٥٪";
-  white-space: pre;
-  position: absolute; top: 0; inset-inline: 0; width: max-content; margin-inline: auto;
-  padding: 6px 18px; border-radius: 12px;
-  background: #0e7490; color: white; font-size: 14px; font-weight: 700; line-height: 1.4;
-  transform: translateY(-50%);
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كورسات الغوص | مركز مرجان</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/plans.css">
 </head>
 <body>
-<main>
-  <h1>باقات أكاديمية «موجة» للسباحة</h1>
-  <ul class="plans">
-    <li class="plan">
-      <h2>تجربة</h2>
-      <p class="price">٣٥٠ ج</p>
-      <p>٤ حصص في شهر واحد</p>
-    </li>
-    <li class="plan plan--featured">
-      <h2>الترم</h2>
-      <p class="price">٩٠٠ ج</p>
-      <p>١٢ حصة في ٣ شهور، ومايوه هدية</p>
-    </li>
-    <li class="plan">
-      <h2>السنة</h2>
-      <p class="price">٣٠٠٠ ج</p>
-      <p>٥٠ حصة، وتقدر تجمّد شهر</p>
-    </li>
-  </ul>
-</main>
+  <header class="top">
+    <p class="brand"><img src="images/logo.svg" alt="" width="56" height="56"> مركز مرجان</p>
+    <p>كلّمنا: <a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  </header>
+
+  <main>
+    <h1>اتعلّم الغوص من أول نفس</h1>
+    <img class="sea" src="images/sea.svg" alt="مركب غوص على وش المية، وغطاس نازل منها وسط السمك" width="1440" height="420">
+
+    <section class="deep">
+      <h2>تنزل لحد فين؟</h2>
+      <ul class="plans">
+        <li class="plan">
+          <h3>تجربة</h3>
+          <p class="plan__depth">٥ متر</p>
+          <p>غطسة واحدة مع مدرب ماسك إيدك.</p>
+          <p class="plan__price">٩٠٠ جنيه</p>
+        </li>
+        <li class="plan plan--featured">
+          <h3>غطّاس مبتدئ</h3>
+          <p class="plan__depth">١٨ متر</p>
+          <p>أربع أيام، وخمس غطسات، ورخصة باسمك في الآخر.</p>
+          <p class="plan__price">٦٥٠٠ جنيه</p>
+        </li>
+        <li class="plan">
+          <h3>متقدم</h3>
+          <p class="plan__depth">٣٠ متر</p>
+          <p>للي معاه رخصة: غطس ليلي وملاحة.</p>
+          <p class="plan__price">٥٢٠٠ جنيه</p>
+        </li>
+      </ul>
+      <p class="note">البدلة والأنبوبة والمركب جوه السعر. ولازم تكون بتعرف تعوم.</p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="images/reef.svg" alt="" width="1440" height="200">
+    <p>© ٢٠٢٦ مركز مرجان للغوص (اسم متخيل)</p>
+  </footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٣ كروت بيضا على خلفية لبني فاتح. الكارت اللي في النص («الترم») أطول، وحدوده أغمق وأتقل، وتحته ظل. وفوقه بالظبط شارة بترولي فيها سطرين، نصها طالع فوق الكارت ونصها نازل على الحد.
+**هتشوف إيه:** تلات كروت نازلين في مية بتغمق. اللي في النص (غطّاس مبتدئ، ١٨ متر) أكبر وحده مرجاني وتحته ظل، وفوقه شارة حمرا فيها سطرين.
 
 **الشارة خطوة خطوة:**
+
 1. [[content: "الأكتر طلبًا\A وفّر ٢٥٪"]]: الكلام نفسه. [[\A]] هو كود سطر جديد في CSS، والمسافة اللي بعده بتقفل الكود ومش بتظهر.
 2. [[white-space: pre]]: من غيره المتصفح بيعامل السطر الجديد كأنه مسافة، والكلام يطلع سطر واحد.
-3. [[position: absolute]] و [[top: 0]]: أول الشارة على أول الكارت من جوه، يعني تحت الحد على طول (الكارت عليه [[position: relative]]).
-4. [[inset-inline: 0]] و [[width: max-content]] و [[margin-inline: auto]]: الشارة عرضها قد كلامها وفي نص الكارت.
-5. [[transform: translateY(-50%)]]: الـ 50% هنا من طول الشارة **نفسها**، مش طول الكارت. فبتطلع لفوق نص طولها، ونصها يبقى على الحد. ولو الخط كبر والشارة طولت، الإزاحة بتكبر معاها لوحدها.
+3. [[position: absolute]] و [[top: 0]]: أول الشارة عند أول الكارت من جوه، يعني تحت الحد على طول. والكارت عليه [[position: relative]] عشان الحساب يبقى منه.
+4. [[inset-inline: 0]] و [[width: max-content]] و [[margin-inline: auto]]: عرضها قد كلامها، وفي نص الكارت.
+5. [[transform: translateY(-50%)]]: الـ 50% هنا من طول الشارة **نفسها**. فبتطلع لفوق نص طولها، أيًّا كان طولها.
 
-**ليه مش [[top: -25px]]:** هيبقى صح للخط ده بس. كبّر الخط أو زوّد سطر والشارة هتتزق.
+**ليه مش [[top: -30px]]:** هيبقى صح للخط ده بس. كبّر الخط أو زوّد سطر، والشارة تتزق من مكانها. شوف القياس تحت.
 
-**ليه الكارت أكبر بالـ padding مش بـ [[scale()]]:** [[transform: scale(1.1)]] بيكبّر الرسمة بس، والمكان اللي الكارت حاجزه في الـ layout زي ما هو. يعني الكارت هيركب على الـ gap وممكن يغطّي على جيرانه. الـ padding الزيادة بيكبّر الكارت فعلًا، والكروت التانية بتتحرك عشانه. و [[align-items: center]] بيخلّي الكارتين الصغيرين في نص طوله.
+**ليه الكارت أكبر بالـ padding مش بـ [[scale()]]:** [[transform: scale(1.1)]] بيكبّر الرسمة بس، والمكان المحجوز للكارت زي ما هو، فممكن يركب على جيرانه. أما العرض والـ padding فبيكبّروا الكارت فعلًا، والتانيين بيوسّعوله.
 
-**مشكلة اتقاست وانا بحل:** على 360 الكروت بتنزل تحت بعض، والـ gap كان 24px، ونص الشارة طالع 25.6px فوق الكارت. فالشارة ركبت 1.6px على الكارت اللي فوقها. خليت الـ gap بين السطور 40px ([[gap: 40px 24px]]: الأول بين السطور والتاني بين الأعمدة).
+**على الموبايل:** الكروت بتنزل تحت بعض، والشارة طالعة 33px فوق كارتها. عشان كده المسافة بين السطور في [[page.css]] 48px، والمسافة بين الأعمدة 24px: [[gap: 48px 24px]].
 
-**الكلام في [[::before]]:** Chrome بيحطه في شجرة الـ accessibility فقارئ الشاشة بيقراه، بس مش بتعرف تعلّمه وتنسخه، وأدوات الترجمة ممكن متشوفوش. هنا الشارة زينة وتسويق. لو كانت معلومة مهمة (السعر مثلًا) لازم تبقى في الـ HTML.
+**الكلام في [[::before]]:** Chrome بيوصّله لقارئ الشاشة، بس مش هتعرف تعلّمه وتنسخه، وأدوات الترجمة ممكن متشوفوش. الشارة هنا تسويق. لو كانت معلومة مهمة، زي السعر، لازم تبقى في الـ HTML.
 
-~~~text الناتج (Chrome)
-على 800: الكروت (top / bottom)       السنة 124 / 278    الترم 96 / 306    تجربة 124 / 278
-طول الشارة 51.2px      transform: matrix(1, 0, 0, 1, 0, -25.6)      أولها عند 73.4 (فوق الكارت بـ 22.6 وفي نص الحد)
-خط الشارة 20px:        طولها 68px      transform: matrix(1, 0, 0, 1, 0, -34)     لسه في النص
-على 360 (gap 24px):    الكارت الأول بيخلص عند 250، والشارة بتبدأ عند 248.8 (راكبة 1.2px)
-على 360 (gap 40px):    الكارت الأول بيخلص عند 250، والشارة بتبدأ عند 267.8
-scrollWidth = clientWidth على 360 و 800 و 1280
-axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
+**الغلطة الشايعة:** [[overflow: hidden]] على الكارت المميز عشان الأركان المدوّرة. ده بيقص نص الشارة اللي فوق.
+
+~~~text القياس من Chrome (على شاشة 1200)
+الكروت (العرض × الطول)          270 × 273.8     310 × 325.8     270 × 273.8
+حد الكارت المميز                من 659.2 لـ 663.2
+نص الشارة بخط 18px              663.2     (طولها 66.4 وطلعت 33.2)
+نص الشارة بخط 26px              663.2     (طولها 88.8 وطلعت 44.4)
+نفس الـ 26px بـ top: -20px       687.6     اتزقت 24px لتحت
 ~~~` },
-        { lvl: 'متوسط', dir: "bg-library", t: R`مكتبة خلفيات من غير صور`, what: R`صفحة فيها ٨ مربعات، كل واحد خلفية مختلفة بالـ gradients بس: نقط ([[radial-gradient]] و [[background-size]])، وشبكة خطوط (اتنين [[linear-gradient]])، وخطوط مايلة ([[repeating-linear-gradient]])، ومربعات شطرنج ([[conic-gradient]])، وهالة ناعمة (٣ [[radial-gradient]] فوق بعض بألوان شفافة)، وتدرّج لونين، وأمواج، وواحدة من اختيارك. وجنب كل مربع زرار «انسخ الـ CSS».`, done: R`كل خلفية بتتكرر صح لما تكبّر المربع (مفيش قطع في الحواف)، والصفحة كلها من غير ولا request صورة في Network، و ٨ قواعد CSS كل واحدة ٣ سطور أو أقل، والزرار بينسخ القاعدة بالظبط.`, sol: R`الـ ٨ خلفيات في ملف لوحدهم ([[patterns.css]]) عشان الـ JavaScript يقرا كل قاعدة زي ما هي مكتوبة ويعرضها جنب المربع بتاعها.
+        { lvl: "متوسط",
+          dir: "bg-library",
+          t: R`مكتبة خلفيات من غير صور`,
+          site: 1,
+          pic: "bg-library",
+          what: R`«ورشة لفّة» بتبيع ورق حيطة (متخيلة)، وده الكتالوج: صالة فيها كنبة، وحيطتها بتلبس النقشة اللي تختارها. الصالة والزراير جاهزين، والنقشات التمنية عليك في [[css/patterns.css]]، **كل نقشة قاعدة واحدة في سطر واحد** وبالـ gradients بس:
+• [[.dots]] نقط، بـ [[radial-gradient]] و [[background-size]].
+• [[.grid]] مربعات كراسة، باتنين [[linear-gradient]].
+• [[.stripes]] خطوط مايلة، بـ [[repeating-linear-gradient]].
+• [[.checker]] شطرنج، بـ [[conic-gradient]].
+• [[.aurora]] هالة ناعمة: تلات [[radial-gradient]] شفافين فوق لون.
+• [[.duo]] تدرّج لونين.
+• [[.waves]] أمواج، من حلقات مقصوصة.
+• [[.plaid]] كاروهات، من خطوط شفافة في الاتجاهين.
+من درس الـ gradients والخلفيات.`,
+          tree: R`bg-library/ | فولدر الكتالوج
+  index.html | الصالة وتمن لفّات، وكل لفّة عليها class نقشتها. جاهز
+  css/ | ملفات الشكل، في ملفين | النقشات لوحدها عشان الملف ده هو اللي هتاخده معاك لأي مشروع
+    page.css | الصالة واللفّات والزراير. جاهز ومتلمسهوش
+    patterns.css | التمن نقشات. انت اللي بتعمله
+  js/ | السكريبتات
+    rolls.js | بيعلّق النقشة على الحيطة، وبيكتب كودها تحتها، وبينسخه. جاهز
+  images/ | الرسومات، جاهزة
+    room.svg | الكنبة والأباجورة والمكتبة. الحيطة فيها شفافة، فالنقشة بتبان من وراها
+    logo.svg | اللوجو`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/patterns.css]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مكتبة خلفيات من غير صور</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="patterns.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كتالوج ورق الحيطة | ورشة لفّة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/patterns.css">
 </head>
 <body>
-<main>
-  <h1>مكتبة خلفيات من غير صور</h1>
-  <p class="hint">كل مربع بيكبر ويصغر من ركنه التحتاني (اسحبه)، عشان تتأكد إن الخلفية بتتكرر من غير قطع.</p>
-  <div class="library">
-    <article class="item">
-      <div class="tile dots"></div>
-      <h2>نقط</h2>
-      <pre><code data-for=".dots"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile grid"></div>
-      <h2>شبكة خطوط</h2>
-      <pre><code data-for=".grid"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile stripes"></div>
-      <h2>خطوط مايلة</h2>
-      <pre><code data-for=".stripes"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile checker"></div>
-      <h2>شطرنج</h2>
-      <pre><code data-for=".checker"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile aurora"></div>
-      <h2>هالة ناعمة</h2>
-      <pre><code data-for=".aurora"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile duo"></div>
-      <h2>تدرّج لونين</h2>
-      <pre><code data-for=".duo"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile waves"></div>
-      <h2>أمواج</h2>
-      <pre><code data-for=".waves"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile plaid"></div>
-      <h2>قماش كاروهات</h2>
-      <pre><code data-for=".plaid"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-  </div>
-  <p class="status" role="status"></p>
-</main>
-<script src="app.js"></script>
+  <header>
+    <p class="brand"><img src="images/logo.svg" alt="" width="56" height="56"> ورشة لفّة</p>
+    <h1>ورق حيطة، من غير ولا صورة</h1>
+    <p>تمن نقشات مكتوبة CSS. دوس «علّقها» وشوفها على الحيطة، وخد الكود معاك.</p>
+  </header>
+
+  <main>
+    <div class="wall dots" id="wall">
+      <img src="images/room.svg" alt="صالة فيها كنبة خضرا وأباجورة ومكتبة صغيرة، والحيطة وراهم عليها النقشة" width="1080" height="460">
+    </div>
+    <p class="now" role="status">على الحيطة: نقط</p>
+
+    <ul class="rolls">
+      <li>
+        <div class="roll dots"></div>
+        <h2>نقط</h2>
+        <p>أوضة الأطفال</p>
+        <pre><code data-rule=".dots"></code></pre>
+        <button type="button" data-hang="dots" aria-label="علّق نقشة نقط">علّقها</button>
+        <button type="button" data-copy=".dots" aria-label="انسخ الـ CSS بتاع نقط">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll grid"></div>
+        <h2>مربعات كراسة</h2>
+        <p>المكتب</p>
+        <pre><code data-rule=".grid"></code></pre>
+        <button type="button" data-hang="grid" aria-label="علّق نقشة مربعات كراسة">علّقها</button>
+        <button type="button" data-copy=".grid" aria-label="انسخ الـ CSS بتاع مربعات كراسة">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll stripes"></div>
+        <h2>خطوط مايلة</h2>
+        <p>المدخل</p>
+        <pre><code data-rule=".stripes"></code></pre>
+        <button type="button" data-hang="stripes" aria-label="علّق نقشة خطوط مايلة">علّقها</button>
+        <button type="button" data-copy=".stripes" aria-label="انسخ الـ CSS بتاع خطوط مايلة">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll checker"></div>
+        <h2>شطرنج</h2>
+        <p>المطبخ</p>
+        <pre><code data-rule=".checker"></code></pre>
+        <button type="button" data-hang="checker" aria-label="علّق نقشة شطرنج">علّقها</button>
+        <button type="button" data-copy=".checker" aria-label="انسخ الـ CSS بتاع شطرنج">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll aurora"></div>
+        <h2>هالة ناعمة</h2>
+        <p>أوضة النوم</p>
+        <pre><code data-rule=".aurora"></code></pre>
+        <button type="button" data-hang="aurora" aria-label="علّق نقشة هالة ناعمة">علّقها</button>
+        <button type="button" data-copy=".aurora" aria-label="انسخ الـ CSS بتاع هالة ناعمة">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll duo"></div>
+        <h2>تدرّج لونين</h2>
+        <p>الصالة</p>
+        <pre><code data-rule=".duo"></code></pre>
+        <button type="button" data-hang="duo" aria-label="علّق نقشة تدرّج لونين">علّقها</button>
+        <button type="button" data-copy=".duo" aria-label="انسخ الـ CSS بتاع تدرّج لونين">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll waves"></div>
+        <h2>أمواج</h2>
+        <p>الحمام</p>
+        <pre><code data-rule=".waves"></code></pre>
+        <button type="button" data-hang="waves" aria-label="علّق نقشة أمواج">علّقها</button>
+        <button type="button" data-copy=".waves" aria-label="انسخ الـ CSS بتاع أمواج">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll plaid"></div>
+        <h2>كاروهات</h2>
+        <p>السفرة</p>
+        <pre><code data-rule=".plaid"></code></pre>
+        <button type="button" data-hang="plaid" aria-label="علّق نقشة كاروهات">علّقها</button>
+        <button type="button" data-copy=".plaid" aria-label="انسخ الـ CSS بتاع كاروهات">انسخ الـ CSS</button>
+      </li>
+    </ul>
+  </main>
+
+  <script src="js/rolls.js"></script>
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/page.css
+/* جاهز، ومتلمسهوش: الأوضة والكروت والزراير. النقشات نفسها شغلك في patterns.css */
+
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-main { max-width: 1000px; margin-inline: auto; }
-h1 { margin: 0 0 4px; font-size: 24px; }
-.hint { margin: 0 0 16px; color: #475569; }
-.library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px; }
-.item { margin: 0; padding: 12px; border-radius: 14px; background: white; }
-/* resize: the reader can drag the corner and watch the pattern repeat */
-.tile { height: 140px; border-radius: 10px; resize: both; overflow: auto; max-width: 100%; }
-.item h2 { margin-block: 8px 4px; font-size: 17px; }
-pre { margin: 0 0 8px; padding: 8px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 12px; white-space: pre-wrap; word-break: break-all; direction: ltr; text-align: left; }
-.copy { padding: 6px 12px; border: 0; border-radius: 8px; background: #2563eb; color: white; font: inherit; cursor: pointer; }
-.copy:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
-.status { min-height: 1.5em; font-weight: 700; color: #15803d; }
+body { margin: 0; background: #f4efe4; color: #26302d; font: 17px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, p, ul, pre { margin: 0; padding: 0; }
+header, main { max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
+header { padding-block: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
+.brand img { width: 36px; }
+h1 { margin-block: 12px 4px; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.25; }
+
+/* الحيطة: الرسمة شفافة من ورا، فالنقشة بتبان وراها. و resize بيخليك تكبّر الحيطة وتتأكد إن النقشة بتتكرر من غير قطع */
+.wall { height: 460px; padding-top: 0; border: 10px solid #26302d; overflow: hidden; resize: both; max-width: 100%; display: flex; align-items: flex-end; background-color: #e2d9c6; }
+.wall img { width: 100%; }
+.now { padding-block: 10px 28px; font-weight: 700; }
+
+.rolls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 36px 24px; padding-bottom: 48px; list-style: none; }
+.rolls li { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 8px; }
+.rolls li > :not(button) { flex: 0 0 100%; }
+
+/* الرول: ماسورة فوق، والورقة نازلة منها */
+.roll { position: relative; height: 190px; margin-top: 12px; background-color: #e2d9c6; }
+.roll::before { content: ""; position: absolute; inset: -12px -6px auto; height: 20px; border-radius: 10px; background: linear-gradient(#fdfaf3, #b9ac90); }
+.rolls h2 { margin-top: 10px; font-size: 21px; }
+.rolls pre { min-height: 92px; margin-block: 8px; padding: 10px; background: #26302d; color: #f4efe4; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; }
+button { min-height: 44px; padding: 6px 16px; border: 2px solid #26302d; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+button[data-hang] { background: #26302d; color: #f4efe4; }
+button:hover { background: #c8553d; border-color: #c8553d; color: #fff; }
+button[data-hang][aria-pressed="true"] { background: #2e6f4a; border-color: #2e6f4a; }
+:focus-visible { outline: 3px solid #c8553d; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .wall { height: 300px; }
+  .wall img { width: 180%; max-width: none; margin-inline-start: -45%; }
+}
 ~~~
 
-~~~css patterns.css
-.dots { background: radial-gradient(#334155 2px, transparent 2.5px) 0 0 / 20px 20px #f8fafc; }
-.grid { background: linear-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #cbd5e1 1px, transparent 1px) 0 0 / 24px 24px white; }
-.stripes { background: repeating-linear-gradient(45deg, #fde68a 0 10px, #fbbf24 10px 20px); }
-.checker { background: conic-gradient(#cbd5e1 25%, white 0 50%, #cbd5e1 0 75%, white 0) 0 0 / 40px 40px; }
-.aurora { background: radial-gradient(at 20% 30%, rgb(56 189 248 / 0.6), transparent 50%), radial-gradient(at 80% 20%, rgb(168 85 247 / 0.55), transparent 50%), radial-gradient(at 50% 90%, rgb(34 197 94 / 0.5), transparent 55%) #0f172a; }
-.duo { background: linear-gradient(135deg, #6366f1, #ec4899); }
-.waves { background: radial-gradient(circle at 50% 0, transparent 8px, #0284c7 9px 11px, transparent 12px) 0 0 / 40px 20px, radial-gradient(circle at 50% 100%, transparent 8px, #0284c7 9px 11px, transparent 12px) 20px -10px / 40px 20px #e0f2fe; }
-.plaid { background: repeating-linear-gradient(90deg, rgb(220 38 38 / 0.3) 0 10px, transparent 10px 30px), repeating-linear-gradient(rgb(220 38 38 / 0.3) 0 10px, transparent 10px 30px) #fff7ed; }
-~~~
-
-~~~js app.js
-// each box shows the rule exactly as it is written in patterns.css, and the button copies that text.
-// fetch reads the file itself. If fetch can't (the page opened as file:// from the folder),
-// the browser's own copy of the rule (cssText) is used: same rule, but rewritten (#fff becomes rgb(255, 255, 255))
+~~~js js/rolls.js
+// جاهز. بيعمل تلات حاجات: يكتب قاعدة كل نقشة تحتها، ويعلّقها على الحيطة، وينسخها.
+// من سيرفر (npx serve أو Live Server): القواعد بتيجي من patterns.css نفسه، حرف بحرف زي ما كتبتها.
+// بدبل كليك (file://): المتصفح بيمنع قراية الملفات، فبناخد القيمة اللي هو حسبها للعنصر.
+// نفس النقشة، بس مكتوبة بطريقته (#fff بتبقى rgb(255, 255, 255))
 async function readRules() {
   const rules = {};
-  try {
-    const res = await fetch('patterns.css');
-    if (!res.ok) throw new Error(res.status);
-    for (const line of (await res.text()).split('\n')) {
-      const m = line.match(/^(\.[\w-]+) \{/);
-      if (m) rules[m[1]] = line;
+  if (location.protocol.startsWith('http')) {
+    const res = await fetch('css/patterns.css').catch(() => null);
+    if (res?.ok) {
+      for (const line of (await res.text()).split('\n')) {
+        const m = line.match(/^(\.[\w-]+) \{/);
+        if (m) rules[m[1]] = line.trim();
+      }
+      return rules;
     }
-  } catch {
-    for (const sheet of document.styleSheets) {
-      if (!sheet.href || !sheet.href.endsWith('patterns.css')) continue;
-      for (const r of sheet.cssRules) rules[r.selectorText] = r.cssText;
-    }
+  }
+  for (const roll of document.querySelectorAll('.roll')) {
+    const name = '.' + roll.classList[1];
+    const css = getComputedStyle(roll);
+    // المتصفح بيزوّد القيم الافتراضية لكل طبقة (repeat scroll وغيرها). بنشيلها عشان القاعدة تتقري
+    const value = css.background.replace(/ repeat scroll| padding-box border-box| 0% 0% \/ auto|^rgba\(0, 0, 0, 0\) /g, '').replaceAll('rgba(0, 0, 0, 0)', 'transparent');
+    if (css.backgroundImage !== 'none') rules[name] = $__bt$__{name} { background: $__{value}; }$__bt;
   }
   return rules;
 }
 
-const status = document.querySelector('.status');
+const wall = document.querySelector('#wall');
+const now = document.querySelector('.now');
+const hangs = document.querySelectorAll('[data-hang]');
+
+function hang(btn) {
+  wall.className = 'wall ' + btn.dataset.hang;
+  for (const b of hangs) b.setAttribute('aria-pressed', b === btn);
+  now.textContent = 'على الحيطة: ' + btn.closest('li').querySelector('h2').textContent;
+}
+for (const b of hangs) b.addEventListener('click', () => { hang(b); wall.scrollIntoView({ block: 'center' }); });
+hang(hangs[0]);
+
 readRules().then(rules => {
-  for (const item of document.querySelectorAll('.item')) {
-    const code = item.querySelector('code');
-    code.textContent = rules[code.dataset.for] || '';
-    item.querySelector('.copy').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        status.textContent = 'اتنسخ: ' + item.querySelector('h2').textContent;
-      } catch {
-        status.textContent = 'المتصفح منع النسخ. علّم الكود واعمل Ctrl+C.';
-      }
-    });
-  }
+  for (const code of document.querySelectorAll('[data-rule]')) code.textContent = rules[code.dataset.rule] || 'لسه مكتبتهاش';
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(rules[b.dataset.copy] || '');
+      now.textContent = 'اتنسخ الـ CSS بتاع: ' + b.closest('li').querySelector('h2').textContent;
+    } catch {
+      now.textContent = 'المتصفح منع النسخ. علّم الكود واعمل Ctrl+C.';
+    }
+  });
 });
 ~~~
 
-~~~view 620 1700 الشكل النهائي
+~~~svg images/room.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 460" width="1080" height="460">
+  <path d="M0 382H1080V460H0Z" fill="#b98a5e"/><path d="M0 366H1080V386H0Z" fill="#fdfaf3"/><path d="M0 410H1080M0 436H1080M180 386V410M420 410V436M660 386V410M900 410V436M300 436V460M780 436V460" stroke="#a0744b" stroke-width="3"/>
+  <ellipse cx="520" cy="424" rx="330" ry="24" fill="#e8dcc4"/><ellipse cx="520" cy="424" rx="290" ry="18" fill="none" stroke="#2f4b45" stroke-width="4"/>
+  <path d="M330 262C330 236 352 224 376 224H664C688 224 710 236 710 262V330H330Z" fill="#2f4b45"/><path d="M344 300H696V372H344Z" fill="#3d6259"/><path d="M520 300V340M344 340H696" stroke="#2f4b45" stroke-width="4"/>
+  <path d="M296 286C296 262 340 262 344 290V376H296ZM696 290C700 262 744 262 744 286V376H696Z" fill="#26403a"/><path d="M316 376h14v28h-14ZM710 376h14v28h-14Z" fill="#7a5230"/>
+  <path d="M388 258 452 246 464 304 400 314Z" fill="#e9b44c"/><path d="M592 250 652 262 640 316 582 302Z" fill="#f4efe4"/><path d="M590 268 648 280M587 284 644 296" stroke="#c8553d" stroke-width="5"/>
+  <path d="M820 404V170" stroke="#2b2b2b" stroke-width="7"/><path d="M784 404H856" stroke="#2b2b2b" stroke-width="10" stroke-linecap="round"/><path d="M778 176 796 100H846L864 176Z" fill="#f4efe4"/><path d="M778 176H864" stroke="#c8553d" stroke-width="6"/>
+  <path d="M900 330H1020V346H900Z" fill="#7a5230"/><path d="M912 346V404M1008 346V404" stroke="#7a5230" stroke-width="9"/><path d="M930 286H990L982 330H938Z" fill="#c8553d"/>
+  <g fill="#3d7a4e"><path d="M960 290C930 250 902 246 890 252 898 280 930 294 960 290Z"/><path d="M960 290C952 236 966 200 984 190 1000 220 988 264 960 290Z"/><path d="M960 290C996 262 1024 262 1034 270 1020 294 988 300 960 290Z"/></g><path d="M960 290C942 242 936 212 944 196 962 214 968 250 960 290Z" fill="#5a9a68"/>
+  <path d="M96 404V236H232V404" fill="none" stroke="#7a5230" stroke-width="10"/><path d="M96 300H232M96 356H232" stroke="#7a5230" stroke-width="8"/><path d="M110 258h16v38h-16zM130 250h14v46h-14zM148 262h18v34h-18z" fill="#2f4b45"/><path d="M170 254h14v42h-14zM188 262h16v34h-16z" fill="#e9b44c"/><path d="M116 318h44v34h-44z" fill="#f4efe4"/><path d="M172 312h16v40h-16zM192 320h20v32h-20z" fill="#c8553d"/>
+  <ellipse cx="164" cy="212" rx="24" ry="24" fill="#f4efe4"/><circle cx="164" cy="212" r="17" fill="#fff"/><path d="M164 200V212L172 218" stroke="#2b2b2b" stroke-width="3" fill="none"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56"><path d="M10 8H46V40C46 50 32 50 32 42V16H10Z" fill="#c8553d"/><path d="M10 8C4 8 4 16 10 16H32V8Z" fill="#e9b44c"/><path d="M18 24H26M18 32H26" stroke="#f4efe4" stroke-width="4"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[bg-library.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[bg-library]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd bg-library
+ni css/patterns.css
+code .
+~~~
+
+~~~bash
+cd bg-library
+touch css/patterns.css
+code .
+~~~
+
+**٣. افتح [[index.html]].** الصالة موجودة وحيطتها سادة، وتحت كل لفّة مكتوب «لسه مكتبتهاش».
+
+**٤. اكتب النقشات من الأسهل للأصعب:** [[duo]] ثم [[stripes]] ثم [[dots]] ثم [[grid]] ثم [[checker]] ثم [[plaid]] ثم [[aurora]] ثم [[waves]]. وبعد كل واحدة دوس «علّقها»: العيب اللي مبيبانش في اللفّة الصغيرة بيبان على الحيطة.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`كل نقشة بتتكرر على الحيطة من غير قطع عند الوصلات. و [[.dots]] في Computed عليها [[background-size: 36px 36px]]. وزرار «انسخ الـ CSS» بينسخ القاعدة، و [[patterns.css]] تمن سطور. وفي Network مفيش صورة لأي نقشة: الصور هي الصالة واللوجو بس.`,
+          sol: R`~~~css css/patterns.css
+.dots { background: radial-gradient(#c8553d 5px, transparent 5.5px) 0 0 / 36px 36px #fbe9d0; }
+.grid { background: linear-gradient(#8fb0b5 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #8fb0b5 1px, transparent 1px) 0 0 / 28px 28px #f7fbfa; }
+.stripes { background: repeating-linear-gradient(45deg, #e9b44c 0 14px, #f3cf83 14px 28px); }
+.checker { background: conic-gradient(#2f4b45 25%, #f4efe4 0 50%, #2f4b45 0 75%, #f4efe4 0) 0 0 / 60px 60px; }
+.aurora { background: radial-gradient(at 20% 30%, rgb(244 162 120 / 0.75), transparent 55%), radial-gradient(at 80% 20%, rgb(120 180 190 / 0.7), transparent 55%), radial-gradient(at 50% 95%, rgb(233 180 76 / 0.6), transparent 60%) #fdf3e4; }
+.duo { background: linear-gradient(160deg, #f7d9c4, #8fb8a8); }
+.waves { background: radial-gradient(circle at 50% 0, transparent 13px, #2b7a8c 13.5px 16.5px, transparent 17px) 0 0 / 60px 30px, radial-gradient(circle at 50% 100%, transparent 13px, #2b7a8c 13.5px 16.5px, transparent 17px) 30px 0 / 60px 30px #d8ecec; }
+.plaid { background: repeating-linear-gradient(90deg, rgb(200 85 61 / 0.35) 0 16px, transparent 16px 48px), repeating-linear-gradient(rgb(200 85 61 / 0.35) 0 16px, transparent 16px 48px) #fff6e8; }
+~~~
+
+~~~view 1100 1500 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مكتبة خلفيات من غير صور</title>
-<style id="style">
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-main { max-width: 1000px; margin-inline: auto; }
-h1 { margin: 0 0 4px; font-size: 24px; }
-.hint { margin: 0 0 16px; color: #475569; }
-.library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px; }
-.item { margin: 0; padding: 12px; border-radius: 14px; background: white; }
-/* resize: the reader can drag the corner and watch the pattern repeat */
-.tile { height: 140px; border-radius: 10px; resize: both; overflow: auto; max-width: 100%; }
-.item h2 { margin-block: 8px 4px; font-size: 17px; }
-pre { margin: 0 0 8px; padding: 8px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 12px; white-space: pre-wrap; word-break: break-all; direction: ltr; text-align: left; }
-.copy { padding: 6px 12px; border: 0; border-radius: 8px; background: #2563eb; color: white; font: inherit; cursor: pointer; }
-.copy:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
-.status { min-height: 1.5em; font-weight: 700; color: #15803d; }
-</style>
-<style id="patterns">
-.dots { background: radial-gradient(#334155 2px, transparent 2.5px) 0 0 / 20px 20px #f8fafc; }
-.grid { background: linear-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #cbd5e1 1px, transparent 1px) 0 0 / 24px 24px white; }
-.stripes { background: repeating-linear-gradient(45deg, #fde68a 0 10px, #fbbf24 10px 20px); }
-.checker { background: conic-gradient(#cbd5e1 25%, white 0 50%, #cbd5e1 0 75%, white 0) 0 0 / 40px 40px; }
-.aurora { background: radial-gradient(at 20% 30%, rgb(56 189 248 / 0.6), transparent 50%), radial-gradient(at 80% 20%, rgb(168 85 247 / 0.55), transparent 50%), radial-gradient(at 50% 90%, rgb(34 197 94 / 0.5), transparent 55%) #0f172a; }
-.duo { background: linear-gradient(135deg, #6366f1, #ec4899); }
-.waves { background: radial-gradient(circle at 50% 0, transparent 8px, #0284c7 9px 11px, transparent 12px) 0 0 / 40px 20px, radial-gradient(circle at 50% 100%, transparent 8px, #0284c7 9px 11px, transparent 12px) 20px -10px / 40px 20px #e0f2fe; }
-.plaid { background: repeating-linear-gradient(90deg, rgb(220 38 38 / 0.3) 0 10px, transparent 10px 30px), repeating-linear-gradient(rgb(220 38 38 / 0.3) 0 10px, transparent 10px 30px) #fff7ed; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كتالوج ورق الحيطة | ورشة لفّة</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/patterns.css">
 </head>
 <body>
-<main>
-  <h1>مكتبة خلفيات من غير صور</h1>
-  <p class="hint">كل مربع بيكبر ويصغر من ركنه التحتاني (اسحبه)، عشان تتأكد إن الخلفية بتتكرر من غير قطع.</p>
-  <div class="library">
-    <article class="item">
-      <div class="tile dots"></div>
-      <h2>نقط</h2>
-      <pre><code data-for=".dots"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile grid"></div>
-      <h2>شبكة خطوط</h2>
-      <pre><code data-for=".grid"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile stripes"></div>
-      <h2>خطوط مايلة</h2>
-      <pre><code data-for=".stripes"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile checker"></div>
-      <h2>شطرنج</h2>
-      <pre><code data-for=".checker"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile aurora"></div>
-      <h2>هالة ناعمة</h2>
-      <pre><code data-for=".aurora"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile duo"></div>
-      <h2>تدرّج لونين</h2>
-      <pre><code data-for=".duo"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile waves"></div>
-      <h2>أمواج</h2>
-      <pre><code data-for=".waves"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-    <article class="item">
-      <div class="tile plaid"></div>
-      <h2>قماش كاروهات</h2>
-      <pre><code data-for=".plaid"></code></pre>
-      <button type="button" class="copy">انسخ الـ CSS</button>
-    </article>
-  </div>
-  <p class="status" role="status"></p>
-</main>
-<script>
-// each box shows the rule exactly as it is written in patterns.css, and the button copies that text.
-// fetch reads the file itself. If fetch can't (the page opened as file:// from the folder),
-// the browser's own copy of the rule (cssText) is used: same rule, but rewritten (#fff becomes rgb(255, 255, 255))
-async function readRules() {
-  const rules = {};
-  try {
-    for (const line of document.getElementById('patterns').textContent.split('\n')) {
-      const m = line.match(/^(\.[\w-]+) \{/);
-      if (m) rules[m[1]] = line;
-    }
-  } catch {
-    for (const sheet of document.styleSheets) {
-      if (!sheet.href || !sheet.href.endsWith('patterns.css')) continue;
-      for (const r of sheet.cssRules) rules[r.selectorText] = r.cssText;
-    }
-  }
-  return rules;
-}
+  <header>
+    <p class="brand"><img src="images/logo.svg" alt="" width="56" height="56"> ورشة لفّة</p>
+    <h1>ورق حيطة، من غير ولا صورة</h1>
+    <p>تمن نقشات مكتوبة CSS. دوس «علّقها» وشوفها على الحيطة، وخد الكود معاك.</p>
+  </header>
 
-const status = document.querySelector('.status');
-readRules().then(rules => {
-  for (const item of document.querySelectorAll('.item')) {
-    const code = item.querySelector('code');
-    code.textContent = rules[code.dataset.for] || '';
-    item.querySelector('.copy').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        status.textContent = 'اتنسخ: ' + item.querySelector('h2').textContent;
-      } catch {
-        status.textContent = 'المتصفح منع النسخ. علّم الكود واعمل Ctrl+C.';
-      }
-    });
-  }
-});
-</script>
+  <main>
+    <div class="wall dots" id="wall">
+      <img src="images/room.svg" alt="صالة فيها كنبة خضرا وأباجورة ومكتبة صغيرة، والحيطة وراهم عليها النقشة" width="1080" height="460">
+    </div>
+    <p class="now" role="status">على الحيطة: نقط</p>
+
+    <ul class="rolls">
+      <li>
+        <div class="roll dots"></div>
+        <h2>نقط</h2>
+        <p>أوضة الأطفال</p>
+        <pre><code data-rule=".dots"></code></pre>
+        <button type="button" data-hang="dots" aria-label="علّق نقشة نقط">علّقها</button>
+        <button type="button" data-copy=".dots" aria-label="انسخ الـ CSS بتاع نقط">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll grid"></div>
+        <h2>مربعات كراسة</h2>
+        <p>المكتب</p>
+        <pre><code data-rule=".grid"></code></pre>
+        <button type="button" data-hang="grid" aria-label="علّق نقشة مربعات كراسة">علّقها</button>
+        <button type="button" data-copy=".grid" aria-label="انسخ الـ CSS بتاع مربعات كراسة">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll stripes"></div>
+        <h2>خطوط مايلة</h2>
+        <p>المدخل</p>
+        <pre><code data-rule=".stripes"></code></pre>
+        <button type="button" data-hang="stripes" aria-label="علّق نقشة خطوط مايلة">علّقها</button>
+        <button type="button" data-copy=".stripes" aria-label="انسخ الـ CSS بتاع خطوط مايلة">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll checker"></div>
+        <h2>شطرنج</h2>
+        <p>المطبخ</p>
+        <pre><code data-rule=".checker"></code></pre>
+        <button type="button" data-hang="checker" aria-label="علّق نقشة شطرنج">علّقها</button>
+        <button type="button" data-copy=".checker" aria-label="انسخ الـ CSS بتاع شطرنج">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll aurora"></div>
+        <h2>هالة ناعمة</h2>
+        <p>أوضة النوم</p>
+        <pre><code data-rule=".aurora"></code></pre>
+        <button type="button" data-hang="aurora" aria-label="علّق نقشة هالة ناعمة">علّقها</button>
+        <button type="button" data-copy=".aurora" aria-label="انسخ الـ CSS بتاع هالة ناعمة">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll duo"></div>
+        <h2>تدرّج لونين</h2>
+        <p>الصالة</p>
+        <pre><code data-rule=".duo"></code></pre>
+        <button type="button" data-hang="duo" aria-label="علّق نقشة تدرّج لونين">علّقها</button>
+        <button type="button" data-copy=".duo" aria-label="انسخ الـ CSS بتاع تدرّج لونين">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll waves"></div>
+        <h2>أمواج</h2>
+        <p>الحمام</p>
+        <pre><code data-rule=".waves"></code></pre>
+        <button type="button" data-hang="waves" aria-label="علّق نقشة أمواج">علّقها</button>
+        <button type="button" data-copy=".waves" aria-label="انسخ الـ CSS بتاع أمواج">انسخ الـ CSS</button>
+      </li>
+      <li>
+        <div class="roll plaid"></div>
+        <h2>كاروهات</h2>
+        <p>السفرة</p>
+        <pre><code data-rule=".plaid"></code></pre>
+        <button type="button" data-hang="plaid" aria-label="علّق نقشة كاروهات">علّقها</button>
+        <button type="button" data-copy=".plaid" aria-label="انسخ الـ CSS بتاع كاروهات">انسخ الـ CSS</button>
+      </li>
+    </ul>
+  </main>
+
+  <script src="js/rolls.js"></script>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٨ كروت، في كل واحد مربع بخلفية، واسمها، والقاعدة بتاعتها في صندوق كود غامق، وزرار «انسخ الـ CSS». وكل مربع ليه علامة صغيرة في ركنه التحتاني: اسحبها والمربع يكبر ويصغر.
+**هتشوف إيه:** صالة بكنبة خضرا، وتحتها تمن لفّات ورق، وتحت كل لفّة الكود بتاعها. دوس «علّقها» على أي واحدة والحيطة كلها تلبسها.
 
-**إزاي كل خلفية اتعملت:**
-- **النقط:** [[radial-gradient(#334155 2px, transparent 2.5px)]] بيرسم دايرة 2px في نص البلاطة. و [[/ 20px 20px]] (الـ [[background-size]]) بيقول البلاطة 20×20، والخلفية بتتكرر لوحدها ([[repeat]] هو الافتراضي). النص بكسل بين 2 و 2.5 بيخلي حافة الدايرة ناعمة.
-- **الشبكة:** خلفيتين فوق بعض بفاصلة: خط أفقي 1px ([[linear-gradient]] من فوق لتحت) وخط رأسي ([[90deg]]).
-- **الخطوط المايلة:** [[repeating-linear-gradient]] بيكرر ([[0 10px]] لون و [[10px 20px]] لون تاني) لحد آخر المربع، فمش محتاج [[background-size]].
-- **الشطرنج:** [[conic-gradient]] بيلف حوالين النص: ربع رمادي وربع أبيض ([[0 50%]] معناها «ابدأ من مكان ما اللي قبله خلص»). بلاطة 40×40 فيها ٤ مربعات.
-- **الهالة:** ٣ [[radial-gradient]] شفافين ([[rgb(56 189 248 / 0.6)]]) في أماكن مختلفة على خلفية غامقة. الشفافية هي اللي بتخلّي الألوان تدخل في بعض.
-- **الأمواج:** طبقتين، في كل واحدة حلقة رفيعة ([[transparent 8px, #0284c7 9px 11px, transparent 12px]]) مقصوصة نصين بالبلاطة: الأولى مركزها فوق البلاطة فبيبان نصها اللي تحت (∪)، والتانية مركزها تحت وإزاحتها 20px فبيبان نصها اللي فوق (∩). ورا بعض بيعملوا موجة متصلة.
-- **الكاروهات:** نفس الخطوط المكررة في الاتجاهين بلون شفاف، فمكان ما بيتقاطعوا بيغمق.
+**إزاي كل نقشة اتعملت:**
 
-**القاعدة اللي بتتنسخ:** النسخة الأولى كانت بتاخد القاعدة من [[sheet.cssRules]] ([[cssText]])، وطلع إن المتصفح بيعيد كتابتها بطريقته: [[#334155]] بقت [[rgb(51, 65, 85)]]، و [[0 0]] بقت [[0px 0px]]، و [[white 0 50%]] اتفكت لـ [[white 0deg, white 50%]]. نفس القاعدة بالظبط، بس مش زي ما انت كاتبها. فالنسخة النهائية بتقرا الملف نفسه بـ [[fetch('patterns.css')]] وتاخد كل سطر بيبدأ بـ [[.اسم {]]. ولو فتحت الصفحة من الفولدر على طول ([[file://]]) الـ fetch بيفشل، فبترجع للـ [[cssText]].
+- **النقط:** [[radial-gradient(#c8553d 5px, transparent 5.5px)]] بيرسم دايرة في نص البلاطة. و [[/ 36px 36px]] بيقول البلاطة مقاسها كام، والخلفية بتتكرر لوحدها. النص بكسل بين 5 و 5.5 بينعّم حافة الدايرة.
+- **الكراسة:** خلفيتين فوق بعض بفاصلة: خط أفقي 1px، وخط رأسي ([[90deg]]).
+- **الخطوط المايلة:** [[repeating-linear-gradient]] بيكرر نفسه ([[0 14px]] لون، و [[14px 28px]] لون تاني)، فمش محتاج [[background-size]].
+- **الشطرنج:** [[conic-gradient]] بيلف حوالين النص، ربع لون وربع لون. و [[0 50%]] معناها «ابدأ من مكان ما اللي قبله خلص». البلاطة 60×60 فيها أربع مربعات.
+- **الهالة:** تلات بقع شفافة ([[rgb(244 162 120 / 0.75)]]) في أماكن مختلفة. الشفافية هي اللي بتخلّي الألوان تدخل في بعض.
+- **الأمواج:** طبقتين، في كل واحدة حلقة رفيعة مقصوصة نصين بالبلاطة. الأولى مركزها فوق فبيبان نصها اللي تحت (∪)، والتانية مركزها تحت ومتزحلقة 30px (نص البلاطة) فبيبان نصها اللي فوق (∩). جنب بعض بيعملوا موجة.
+- **الكاروهات:** نفس الخطوط المتكررة في الاتجاهين بلون شفاف، فمكان ما بيتقاطعوا بيغمق لوحده.
 
-**الغلطة اللي الـ validator مسكها:** أول نسخة كان كل كارت [[<figure>]] والاسم [[<figcaption>]] في النص، تحته الكود والزرار. الـ validator قال [[Element "pre" not allowed as child of element "figure" in this context]]. الـ [[<figcaption>]] لازم يبقى أول حاجة أو آخر حاجة جوه الـ [[<figure>]]. والكارت هنا مش صورة ليها تعليق أصلًا، فبقى [[<article>]] بعنوان [[<h2>]].
+**سر الأمواج:** الحلقة نصها عند 15px (من 13.5 لـ 16.5)، والبلاطة عرضها 60، يعني 4 × 15. كده آخر كل نص دايرة بيقع على أول اللي بعدها بالظبط. غيّر الـ 60 لـ 56 وشوف الوصلة وهي بتتكسر.
 
-**في المعاينة هنا:** النسخ ممكن ميشتغلش (المعاينة جوه iframe مقفول)، فهتظهر رسالة «علّم الكود واعمل Ctrl+C». على جهازك من [[npx serve]] أو Live Server بيشتغل.
+**اللون في الآخر:** اللون السادة بيتكتب مع **آخر** طبقة بس، زي [[#fbe9d0]] في النقط. لو كتبته في طبقة قبلها، المتصفح بيرمي السطر كله.
 
-~~~text الناتج (Chrome، من سيرفر محلي)
-الطلبات             style.css  patterns.css  app.js  patterns.css (الـ fetch)   صور: 0
-patterns.css        8 قواعد، كل قاعدة سطر واحد
-الكود جوه المربع    .dots { background: radial-gradient(#334155 2px, transparent 2.5px) 0 0 / 20px 20px #f8fafc; }
-cssText لنفس القاعدة .dots { background: radial-gradient(rgb(51, 65, 85) 2px, transparent 2.5px) 0px 0px / 20px 20px rgb(248, 250, 252); }
-دوست «انسخ» في الشطرنج، و Get-Clipboard في PowerShell طلّع:
-  .checker { background: conic-gradient(#cbd5e1 25%, white 0 50%, #cbd5e1 0 75%, white 0) 0 0 / 40px 40px; }
-مربع الأمواج وصل 300px طول: الموجة متصلة من غير قطع
-axe: 0 violations   الـ validator: مفيش رسايل (بعد ما figure بقت article)   CSS validator: No Error Found
+**الكود اللي تحت كل لفّة:** من سيرفر ([[npx serve]] أو Live Server) السكريبت بيقرا [[patterns.css]] نفسه، فبتشوف سطرك حرف بحرف. وبدبل كليك المتصفح بيمنع القراية، فالسكريبت بياخد القيمة اللي المتصفح حسبها. نفس النقشة، بس مكتوبة بطريقته: [[#c8553d]] بتبقى [[rgb(200, 85, 61)]].
+
+**في المعاينة هنا** النسخ ممكن ميشتغلش، لأنها جوه إطار مقفول، وساعتها بتظهرلك رسالة. على جهازك بيشتغل.
+
+~~~text القياس
+patterns.css                1222 بايت للتمن نقشات
+أقصر قاعدة وأطول قاعدة       duo  63 بايت      waves  254 بايت
+عدد الطبقات                  aurora 3    grid و waves و plaid 2    والباقي 1
 ~~~` },
-        { lvl: 'كبير', dir: "clinic-styled", t: R`صفحة العيادة بالتصميم الكامل`, what: R`خد صفحة هبوط العيادة المتخيلة من الوحدة الأولى (نفس الـ HTML) واكتبلها CSS كامل: ملف واحد مقسوم [[@layer reset, base, components, utilities]]، وأسامي BEM لكل جزء ([[.hero]] و [[.service-card]] و [[.doctor]] و [[.faq]])، وهيرو خلفيته هالة gradients، وكروت الخدمات بشريط لون وظل وحركة hover، وكارت «احجز ميعادك» شكله تذكرة بخط متقطع، والأجزاء ورا بعض بخلفيات فاتحة متبادلة، وشريط مايل بين جزئين من غير ما يعمل scroll أفقي. يجمع الوحدة دي مع وحدة HTML.`, done: R`على 360 و 800 و 1280 مفيش scroll أفقي ([[document.documentElement.scrollWidth]] = عرض الشاشة)، ومفيش [[!important]] ولا id ولا [[style=""]]، و axe (اللي جوه Lighthouse) صفر مشاكل (التباين سليم)، والـ HTML نفس عناصر وكلام الوحدة الأولى (اللي اتزوّد class بس، و div واحد من غير كلام حوالين كارت التواصل)، ولو شلت ملف الـ CSS الصفحة لسه مقروءة ومرتبة.`, ext: R`لما توصل لوحدة «الوحدات والمتغيرات» حوّل كل الألوان والمسافات لـ tokens، ولوحدة Flexbox و Grid رتّب الكروت جنب بعض.`, sol: R`ده نفس [[index.html]] بتاع العيادة من الوحدة الأولى، والصورتين [[img/hero.svg]] و [[img/doctor.svg]] زي ما هم. اللي اتغيّر في الـ HTML: سطر الـ [[<link>]]، و class على العناصر، و [[<div class="ticket">]] حوالين محتوى قسم التواصل (من غيره مفيش حاجة تتشكل تذكرة جوه القسم).
+        { lvl: "كبير",
+          dir: "clinic-styled",
+          t: R`صفحة العيادة بالتصميم الكامل`,
+          site: 1,
+          pic: "clinic-styled",
+          what: R`«عيادة ابتسامة» تاني، بس المرة دي **انت المصمم**. الـ HTML والرسومات وأماكن الحاجات جاهزين، والباقي كله عليك في ملف واحد، [[css/style.css]]:
+• أول سطر [[@layer reset, base, components, utilities;]]، وكل حاجة جوه طبقتها.
+• الهيرو خلفيته هالة من تلات [[radial-gradient]] شفافين فوق لون.
+• كروت الخدمات بشريط لون على الجنب، وظل، وبتطلع 4px مع الماوس. و [[.service-card--red]] شريطه أحمر.
+• الأقسام بخلفية متبادلة: أبيض و [[.section--alt]].
+• قبل الأسعار شريط معجون أسنان مايل بعرض الشاشة ([[.section--slanted::before]]) **من غير ما يعمل scroll أفقي**.
+• كارت الحجز [[.ticket]] شكله تذكرة: خط متقطع، ونص دايرة مقصوصة من كل جنب.
+• [[.visually-hidden]] في utilities: «خمس نجوم من خمسة» يتخفي عن العين ويفضل لقارئ الشاشة.
+يجمع الوحدة دي مع وحدات HTML.`,
+          tree: R`clinic-styled/ | فولدر الموقع
+  index.html | سبع أجزاء، وكل جزء بأسامي BEM. جاهز ومتغيّرش فيه حاجة
+  css/ | ملفات الشكل، في ملفين | مين جنب مين في ملف، والشكل في ملف: تغيّر ألوان العيادة كلها من غير ما حاجة تتحرك من مكانها
+    layout.css | مين جنب مين، والهامش اللي على الجنبين. جاهز ومتلمسهوش
+    style.css | الخط والألوان والكروت والتذكرة. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    hero.svg | السنة والمراية والفرشة
+    salma.svg | د. سلمى
+    karim.svg | د. كريم
+    map.svg | خريطة العنوان
+    logo.svg | اللوجو`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/style.css]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عيادة ابتسامة لطب الأسنان</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عيادة ابتسامة لطب الأسنان</title>
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="site-header">
-  <p class="site-header__logo"><a href="#top">عيادة ابتسامة</a></p>
-  <nav aria-label="أجزاء الصفحة">
-    <ul class="site-header__links">
-      <li><a href="#services">الخدمات</a></li>
-      <li><a href="#steps">الخطوات</a></li>
-      <li><a href="#doctors">الأطبا</a></li>
-      <li><a href="#prices">الأسعار</a></li>
-      <li><a href="#faq">الأسئلة</a></li>
-      <li><a href="#contact">التواصل</a></li>
-    </ul>
-  </nav>
-</header>
+  <header class="site-header">
+    <a class="site-header__logo" href="#top"><img src="images/logo.svg" alt="" width="56" height="56"> عيادة ابتسامة</a>
+    <nav class="site-header__links" aria-label="أجزاء الصفحة">
+      <a href="#services">الخدمات</a>
+      <a href="#steps">الخطوات</a>
+      <a href="#doctors">الأطبا</a>
+      <a href="#prices">الأسعار</a>
+      <a href="#faq">الأسئلة</a>
+    </nav>
+  </header>
 
-<main>
-  <section id="top" class="hero">
-    <h1>سنانك في إيد أمينة</h1>
-    <p>كشف وتنضيف وتقويم في مكان واحد، ومن غير ما تستنى بالساعات.</p>
-    <img src="img/hero.svg" alt="رسم لسنة بيضا مبتسمة" width="800" height="400">
-    <p><a class="btn" href="#contact">احجز كشف</a></p>
-  </section>
+  <main>
+    <section class="hero" id="top">
+      <div>
+        <h1>سنانك في إيد أمينة</h1>
+        <p class="hero__text">كشف وتنضيف وتقويم في مكان واحد، ومن غير ما تستنى بالساعات.</p>
+        <a class="btn" href="#contact">احجز كشف</a>
+      </div>
+      <img src="images/hero.svg" alt="سنة بيضا مبتسمة، على يمينها مراية كشف وعلى شمالها فرشة" width="640" height="560">
+    </section>
 
-  <section id="services" class="section">
-    <h2>الخدمات</h2>
-    <ul class="services">
-      <li class="service-card">كشف وأشعة بانوراما</li>
-      <li class="service-card">تنضيف وتلميع</li>
-      <li class="service-card">حشو وعلاج عصب</li>
-      <li class="service-card">تقويم شفاف</li>
-    </ul>
-  </section>
+    <section class="section" id="services">
+      <h2>الخدمات</h2>
+      <ul class="services">
+        <li class="service-card"><h3>كشف وأشعة</h3><p>أشعة بانوراما في نفس الزيارة، وبتشوفها مع الدكتور على الشاشة.</p></li>
+        <li class="service-card service-card--red"><h3>تنضيف وتلميع</h3><p>إزالة الجير، وتلميع، ونصايح للفرشة اللي تناسبك.</p></li>
+        <li class="service-card service-card--red"><h3>حشو وعلاج عصب</h3><p>حشو بلون السنة، وعلاج العصب في جلسة أو اتنين.</p></li>
+        <li class="service-card"><h3>تقويم شفاف</h3><p>بيتفك وقت الأكل، ومتابعة كل شهر.</p></li>
+      </ul>
+    </section>
 
-  <section id="steps" class="section section--alt">
-    <h2>الخطوات</h2>
-    <ol class="steps">
-      <li>احجز من الفورم أو بالتليفون.</li>
-      <li>الكشف والأشعة في نفس الزيارة.</li>
-      <li>خطة علاج مكتوبة بالسعر قبل ما نبدأ.</li>
-    </ol>
-  </section>
+    <section class="section section--alt" id="steps">
+      <h2>الخطوات</h2>
+      <ol class="steps">
+        <li><h3>كلّمنا</h3><p>بنحجزلك أقرب ميعاد، ومش هتستنى في العيادة أكتر من ربع ساعة.</p></li>
+        <li><h3>الكشف والأشعة</h3><p>في نفس الزيارة، وبنشرحلك اللي شايفينه.</p></li>
+        <li><h3>خطة بالسعر</h3><p>بتاخدها مكتوبة قبل ما نبدأ أي علاج.</p></li>
+      </ol>
+    </section>
 
-  <section id="doctors" class="section">
-    <h2>الأطبا</h2>
-    <article class="doctor">
-      <h3 class="doctor__name">د. سلمى فؤاد</h3>
-      <img src="img/doctor.svg" alt="صورة د. سلمى فؤاد" width="200" height="200" loading="lazy">
-      <p>تقويم الأسنان، ١٢ سنة خبرة.</p>
-    </article>
-    <article class="doctor">
-      <h3 class="doctor__name">د. كريم ناجي</h3>
-      <img src="img/doctor.svg" alt="صورة د. كريم ناجي" width="200" height="200" loading="lazy">
-      <p>علاج العصب والحشو التجميلي.</p>
-    </article>
-    <figure class="quote">
-      <blockquote>
-        <p>أول مرة أروح لدكتور سنان ومخافش. شرحولي كل خطوة قبل ما يعملوها.</p>
-      </blockquote>
-      <figcaption>منى، من المرضى</figcaption>
-    </figure>
-  </section>
+    <section class="section" id="doctors">
+      <h2>الأطبا</h2>
+      <div class="doctors">
+        <article class="doctor">
+          <img src="images/salma.svg" alt="د. سلمى فؤاد بحجاب أحمر وبالطو أبيض" width="320" height="360" loading="lazy">
+          <h3>د. سلمى فؤاد</h3>
+          <p>تقويم الأسنان، ١٢ سنة خبرة.</p>
+        </article>
+        <article class="doctor">
+          <img src="images/karim.svg" alt="د. كريم ناجي بنضارة وبالطو أبيض" width="320" height="360" loading="lazy">
+          <h3>د. كريم ناجي</h3>
+          <p>علاج العصب والحشو التجميلي.</p>
+        </article>
+        <figure class="quote">
+          <blockquote><p>أول مرة أروح لدكتور سنان ومخافش. شرحولي كل خطوة قبل ما يعملوها.</p></blockquote>
+          <p><span class="quote__stars" aria-hidden="true">★★★★★</span><span class="visually-hidden">خمس نجوم من خمسة</span></p>
+          <figcaption>منى، من المرضى</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="prices" class="section section--alt section--slanted">
-    <h2>الأسعار</h2>
-    <ul class="prices">
-      <li>الكشف والأشعة: ٣٠٠ جنيه</li>
-      <li>التنضيف: ٥٠٠ جنيه</li>
-      <li>الحشو: من ٦٠٠ جنيه</li>
-    </ul>
-  </section>
+    <section class="section section--alt section--slanted" id="prices">
+      <h2>الأسعار</h2>
+      <ul class="prices">
+        <li>الكشف والأشعة <b>٣٠٠ جنيه</b></li>
+        <li>التنضيف والتلميع <b>٥٠٠ جنيه</b></li>
+        <li>الحشو <b>من ٦٠٠ جنيه</b></li>
+        <li>علاج العصب <b>من ١٤٠٠ جنيه</b></li>
+      </ul>
+    </section>
 
-  <section id="faq" class="section">
-    <h2>الأسئلة</h2>
-    <details class="faq">
-      <summary class="faq__q">الكشف بياخد قد إيه؟</summary>
-      <p>حوالي نص ساعة، بالأشعة.</p>
-    </details>
-    <details class="faq">
-      <summary class="faq__q">بتقبلوا التأمين؟</summary>
-      <p>أيوه، مع أغلب شركات التأمين الطبي.</p>
-    </details>
-  </section>
+    <section class="section" id="faq">
+      <h2>الأسئلة</h2>
+      <div>
+        <details class="faq" open>
+          <summary class="faq__q">الكشف بياخد قد إيه؟</summary>
+          <p>حوالي نص ساعة، بالأشعة.</p>
+        </details>
+        <details class="faq">
+          <summary class="faq__q">بتقبلوا التأمين؟</summary>
+          <p>أيوه، مع أغلب شركات التأمين الطبي.</p>
+        </details>
+        <details class="faq">
+          <summary class="faq__q">بتعالجوا أطفال؟</summary>
+          <p>من سن ٤ سنين، ويوم السبت كله ليهم.</p>
+        </details>
+      </div>
+    </section>
 
-  <section id="contact" class="section section--alt">
-    <div class="ticket">
-      <h2>التواصل</h2>
-      <p>التليفون: <a href="tel:+20225550199">0225550199</a></p>
-      <address>١٤ شارع النخيل، الدور التاني</address>
-    </div>
-  </section>
-</main>
+    <section class="section section--alt contact" id="contact">
+      <div class="ticket">
+        <h2>احجز ميعادك</h2>
+        <p>كل يوم من ١٠ الصبح لـ ٩ بالليل، والجمعة إجازة.</p>
+        <p><a class="ticket__phone" href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+        <address>١٤ شارع النخيل، الدور التاني، قدام الجنينة</address>
+      </div>
+      <img src="images/map.svg" alt="خريطة: العيادة على ناصية شارع النخيل، قدام الجنينة" width="640" height="420" loading="lazy">
+    </section>
+  </main>
 
-<footer class="site-footer">
-  <p><small>© ٢٠٢٦ عيادة ابتسامة (اسم متخيل)</small></p>
-</footer>
+  <footer class="site-footer">© ٢٠٢٦ عيادة ابتسامة (اسم متخيل)</footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-/* the order of the layers is the order of who wins: utilities beat components, components beat base */
+~~~css css/layout.css
+/* جاهز، ومتلمسهوش: مين جنب مين بس (Grid و Flexbox، وحدتهم قدام). ومعاهم الهامش اللي على الجنبين. مفيش هنا أي لون ولا حد ولا حاجة جوه كارت.
+   الملف ده طبقة لوحده، ومربوط الأول، فأي طبقة عندك في style.css بتغلبه */
+@layer layout {
+  /* خلفية كل جزء بعرض الشاشة، والكلام جواه 1120px بالكتير وفي النص */
+  .site-header, .hero, .section, .site-footer { padding-inline: max(20px, (100% - 1120px) / 2); }
+  .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+  .site-header__logo { display: flex; align-items: center; gap: 10px; }
+  .site-header__links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .services, .prices { display: grid; gap: 20px 32px; }
+  .steps, .doctors { display: grid; gap: 32px; }
+  .prices li { display: flex; justify-content: space-between; }
+
+  @media (min-width: 861px) {
+    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+    .section { display: grid; grid-template-columns: 1fr 3fr; gap: 32px; align-items: start; }
+    .services, .prices { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .doctors { grid-template-columns: 1fr 1fr 1.4fr; align-items: start; }
+    .contact { grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
+  }
+}
+~~~
+
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" width="640" height="560">
+  <circle cx="330" cy="270" r="236" fill="#a8d8ee"/>
+  <path d="M108 350a236 236 0 0 0 444 0z" fill="#f0848b"/><path d="M108 350q222 60 444 0-40 26-222 34-182-8-222-34z" fill="#d92b3a"/>
+  <g transform="translate(330 300) scale(1.62)"><path d="M-92-60c0-50 34-76 70-66 14 4 30 4 44 0 36-10 70 16 70 66 0 60-22 80-30 138-5 36-34 36-40 0-5-28-8-44-22-44s-17 16-22 44c-6 36-35 36-40 0-8-58-30-78-30-138z" fill="#fff"/><path d="M66-98c18 12 26 34 24 62-4 44-20 66-27 110-3 22-14 32-24 28 10-40 34-90 38-140 2-24-2-46-11-60z" fill="#d3e6f4"/><path d="M-34-28q34 40 68 0" fill="#d92b3a"/><path d="M-24-24q24 10 48 0l-4 6q-20 8-40 0z" fill="#fff"/><circle cx="-32" cy="-52" r="7" fill="#12305a"/><circle cx="32" cy="-52" r="7" fill="#12305a"/><circle cx="-52" cy="-32" r="10" fill="#f6b8ad"/><circle cx="52" cy="-32" r="10" fill="#f6b8ad"/></g>
+  <g transform="rotate(24 540 200)"><rect x="530" y="180" width="20" height="260" rx="10" fill="#12305a"/><circle cx="540" cy="140" r="50" fill="#12305a"/><circle cx="540" cy="140" r="38" fill="#eaf5fc"/><path d="M516 152l38-38M534 162l28-28" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>
+  <g transform="rotate(-28 112 200)"><rect x="100" y="150" width="24" height="270" rx="12" fill="#ffc533"/><rect x="92" y="72" width="40" height="86" rx="8" fill="#fff"/><path d="M100 78v74M112 78v74M124 78v74" stroke="#a8d8ee" stroke-width="5"/></g>
+  <g fill="#ffc533"><path d="M452 60l7 17 18 7-18 7-7 17-7-17-18-7 18-7zM196 40l5 12 13 5-13 5-5 12-5-12-13-5 13-5z"/></g>
+</svg>
+~~~
+
+~~~svg images/salma.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" width="320" height="360">
+  <rect width="320" height="360" fill="#f7cfc4"/><path d="M84 262c-8-60-14-180 76-184 90 4 84 124 76 184z" fill="#a81f30"/><path d="M20 360c4-78 54-108 140-108s136 30 140 108z" fill="#fff"/><path d="M118 252l42 58 42-58-8-20h-68z" fill="#d92b3a"/><path d="M134 218h52v34q-26 26-52 0z" fill="#e0a57f"/><path d="M118 256l-14 62 40-14zM202 256l14 62-40-14z" fill="#eaf5fc"/><ellipse cx="160" cy="164" rx="52" ry="64" fill="#e0a57f"/><path d="M106 164c0-60 24-78 54-78s54 18 54 78c-10-36-30-48-54-48s-44 12-54 48z" fill="#86182a"/><circle cx="138" cy="160" r="5" fill="#12305a"/><circle cx="182" cy="160" r="5" fill="#12305a"/><path d="M142 188q18 16 36 0" stroke="#12305a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M108 210q52 60 104 0l6 38q-58 40-116 0z" fill="#a81f30"/>
+</svg>
+~~~
+
+~~~svg images/karim.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" width="320" height="360">
+  <rect width="320" height="360" fill="#bfe3f5"/><path d="M20 360c4-78 54-108 140-108s136 30 140 108z" fill="#fff"/><path d="M118 252l42 58 42-58-8-20h-68z" fill="#2f7f77"/><path d="M134 218h52v34q-26 26-52 0z" fill="#c98d63"/><path d="M118 256l-14 62 40-14zM202 256l14 62-40-14z" fill="#eaf5fc"/><ellipse cx="160" cy="160" rx="54" ry="66" fill="#c98d63"/><path d="M104 154c-6-60 20-82 56-82s64 20 56 82c-6-30-16-40-30-44-20 6-50 6-62-2-10 8-16 20-20 46z" fill="#2a2320"/><path d="M108 172c2 44 24 58 52 58s50-14 52-58c-8 20-18 24-30 22-14-6-30-6-44 0-12 2-22-2-30-22z" fill="#2a2320"/><circle cx="138" cy="160" r="5" fill="#12305a"/><circle cx="182" cy="160" r="5" fill="#12305a"/><path d="M144 200q16 12 32 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="none" stroke="#12305a" stroke-width="4"><rect x="120" y="146" width="34" height="28" rx="10"/><rect x="166" y="146" width="34" height="28" rx="10"/><path d="M154 158h12"/></g>
+</svg>
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#e3f1fb"/>
+  <path d="M0 270h640M230 0v420M470 0v420M0 90h230" stroke="#fff" stroke-width="44"/><path d="M0 270h640M230 0v420" stroke="#f3dfae" stroke-width="6" stroke-dasharray="26 20"/>
+  <g fill="#c3d9e8"><rect x="24" y="134" width="162" height="92" rx="8"/><rect x="24" y="312" width="162" height="84" rx="8"/><rect x="272" y="312" width="154" height="84" rx="8"/><rect x="512" y="24" width="104" height="202" rx="8"/><rect x="512" y="312" width="104" height="84" rx="8"/></g>
+  <rect x="24" y="16" width="162" height="50" rx="8" fill="#b9d9a8"/><g fill="#6d9c62"><circle cx="54" cy="41" r="14"/><circle cx="90" cy="45" r="16"/><circle cx="130" cy="38" r="15"/><circle cx="160" cy="46" r="12"/></g>
+  <rect x="272" y="24" width="154" height="202" rx="8" fill="#a8d8ee"/>
+  <path d="M350 212c-46-56-64-80-64-108a64 64 0 0 1 128 0c0 28-18 52-64 108z" fill="#d92b3a"/><circle cx="350" cy="102" r="42" fill="#fff"/><g transform="translate(350 108) scale(0.28)"><path d="M-92-60c0-50 34-76 70-66 14 4 30 4 44 0 36-10 70 16 70 66 0 60-22 80-30 138-5 36-34 36-40 0-5-28-8-44-22-44s-17 16-22 44c-6 36-35 36-40 0-8-58-30-78-30-138z" fill="#fff"/><path d="M66-98c18 12 26 34 24 62-4 44-20 66-27 110-3 22-14 32-24 28 10-40 34-90 38-140 2-24-2-46-11-60z" fill="#d3e6f4"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <path d="M4 18c0 22 10 34 24 34s24-12 24-34c-14 8-34 8-48 0z" fill="#d92b3a"/><path d="M10 22c10 5 26 5 36 0l-2 9c-9 5-23 5-32 0z" fill="#fff"/><path d="M19 25v8M28 26v9M37 25v8" stroke="#f0c9c4" stroke-width="2"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[clinic-styled.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[clinic-styled]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd clinic-styled
+ni css/style.css
+code .
+~~~
+
+~~~bash
+cd clinic-styled
+touch css/style.css
+code .
+~~~
+
+**٣. افتح [[index.html]] واقراه من فوق لتحت.** من غير شكلك الصفحة لسه مقروءة ومترتبة: ده شغل الـ HTML. واكتب على ورقة أسامي الـ classes، هي دي اللستة اللي هتلوّنها.
+
+**٤. امشي بترتيب الطبقات:** سطر الترتيب، ثم reset، ثم base (الخط والعناوين)، ثم الأجزاء جزء جزء من فوق لتحت، وآخر حاجة utilities. بعد كل جزء احفظ وشوف.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`على 390 و 860 و 1200 مفيش scroll أفقي، حتى والشريط المايل أعرض من الشاشة. وأول كارت خدمة بيطلع 4px مع الماوس. و [[.visually-hidden]] مقاسها 1px. و Lighthouse في Accessibility ميطلعش مشكلة تباين. ومفيش [[!important]] ولا id. ولو شلت سطر [[style.css]] الصفحة لسه مقروءة.`,
+          ext: R`لما توصل لوحدة «الوحدات والمتغيرات» حوّل الألوان والمسافات لـ tokens. ولما توصل لوحدات Flexbox و Grid امسح [[layout.css]] واكتبه انت.`,
+          sol: R`~~~css css/style.css
+/* ترتيب الطبقات = مين يكسب: utilities بتغلب components، و components بتغلب base */
 @layer reset, base, components, utilities;
 
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
   body, h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+  ul { padding: 0; list-style: none; }
   img { display: block; max-width: 100%; height: auto; }
 }
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { background: white; color: #0f172a; font: 16px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.3; }
-  h2 { font-size: 26px; margin-block-end: 16px; }
-  a { color: #0e7490; }
-  a:focus-visible, summary:focus-visible { outline: 3px solid #0e7490; outline-offset: 3px; }
+  body { background: white; color: #12305a; font: 18px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+  h1 { font-size: clamp(42px, 6vw, 74px); line-height: 1.2; }
+  h2 { margin-block-end: 12px; font-size: 34px; line-height: 1.4; }
+  h3 { font-size: 21px; }
+  a { color: inherit; }
+  address { font-style: normal; }
+  :focus-visible { outline: 3px solid #d92b3a; outline-offset: 3px; }
 }
 
 @layer components {
-  /* ---------- header ---------- */
-  .site-header { padding: 12px 16px; border-block-end: 1px solid #e2e8f0; }
-  .site-header__logo a { font-weight: 800; font-size: 20px; text-decoration: none; color: #0f172a; }
-  .site-header__links { padding: 0; list-style: none; }
-  .site-header__links li { display: inline-block; margin-inline-end: 12px; }
+  /* ---------- الهيدر ---------- */
+  .site-header { padding-block: 12px; border-block-end: 6px solid #d92b3a; }
+  .site-header__logo { font-size: 22px; font-weight: 800; text-decoration: none; }
+  .site-header__links a { padding-block: 8px; text-decoration: none; }
+  .site-header__links a:hover { color: #b51d2b; text-decoration: underline; }
 
-  /* ---------- hero: three soft halos on top of each other ---------- */
+  /* ---------- الهيرو: تلات هالات شفافة فوق لون ---------- */
   .hero {
-    padding: 48px 16px;
-    text-align: center;
+    padding-block: 40px;
     background:
-      radial-gradient(circle at 15% 20%, rgb(14 165 233 / 0.25), transparent 40%),
-      radial-gradient(circle at 85% 30%, rgb(45 212 191 / 0.25), transparent 40%),
-      radial-gradient(circle at 50% 100%, rgb(250 204 21 / 0.2), transparent 50%),
-      #f0f9ff;
+      radial-gradient(circle at 12% 20%, rgb(255 197 51 / 0.45), transparent 40%),
+      radial-gradient(circle at 88% 85%, rgb(240 132 139 / 0.45), transparent 45%),
+      radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.9), transparent 60%),
+      #ddf0fb;
   }
-  .hero p { max-width: 560px; margin: 12px auto; }
-  .hero img { margin: 16px auto; border-radius: 16px; }
+  .hero__text { max-width: 26em; margin-block: 12px 28px; font-size: 21px; }
+  .btn { display: inline-block; padding: 14px 36px; border-radius: 999px; background: #c42233; color: white; font-weight: 700; text-decoration: none; }
+  .btn:hover { background: #12305a; }
 
-  .btn { display: inline-block; padding: 12px 28px; border-radius: 999px; background: #0e7490; color: white; font-weight: 700; text-decoration: none; }
-  .btn:hover { background: #155e75; }
+  /* ---------- الأقسام بخلفية متبادلة ---------- */
+  .section { padding-block: 64px; }
+  .section--alt { background: #eaf5fc; }
 
-  /* ---------- sections, a light background every other one ---------- */
-  .section { padding: 40px 16px; }
-  .section > * { max-width: 760px; margin-inline: auto; }
-  .section--alt { background: #f8fafc; }
-
-  /* the slanted strip: a rotated bar wider than the screen. overflow: clip cuts what sticks out,
-     so it never makes the page scroll sideways (and unlike hidden, it does not make a scroll box) */
-  .section--slanted { position: relative; overflow: clip; padding-block-start: 72px; }
+  /* شريط معجون مايل بين جزئين: أعرض من الشاشة، و overflow: clip بيقص اللي طالع */
+  .section--slanted { position: relative; overflow: clip; padding-block-start: 150px; }
   .section--slanted::before {
-    content: ""; position: absolute; top: 16px; inset-inline: -10%;
-    height: 24px; background: #0e7490; transform: rotate(-2deg);
+    content: "";
+    position: absolute;
+    inset-inline: -5%;
+    top: 40px;
+    height: 54px;
+    background: linear-gradient(#d92b3a 0 33%, white 33% 66%, #2fa9c4 66%);
+    transform: rotate(-2deg);
   }
 
-  /* ---------- service cards ---------- */
-  .services { padding: 0; list-style: none; }
-  .service-card {
-    position: relative; margin-block-end: 12px; padding: 16px 20px; padding-inline-start: 28px;
-    border-radius: 12px; background: white; box-shadow: 0 2px 8px rgb(15 23 42 / 0.08);
-    font-weight: 600; transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .service-card::before { content: ""; position: absolute; inset-block: 12px; inset-inline-start: 0; width: 6px; border-start-end-radius: 6px; border-end-end-radius: 6px; background: #0ea5e9; }
-  .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgb(15 23 42 / 0.12); }
+  /* ---------- الخدمات ---------- */
+  .service-card { position: relative; padding: 24px 32px 24px 24px; border-radius: 12px; background: white; box-shadow: 0 4px 16px rgb(18 48 90 / 0.14); transition: transform 0.2s, box-shadow 0.2s; }
+  .service-card::before { content: ""; position: absolute; inset-block: 16px; inset-inline-start: 0; width: 8px; border-start-end-radius: 8px; border-end-end-radius: 8px; background: #2fa9c4; }
+  .service-card--red::before { background: #d92b3a; }
+  .service-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgb(18 48 90 / 0.2); }
 
-  .steps { padding-inline-start: 24px; }
-  .steps li { margin-block-end: 8px; }
+  /* ---------- الخطوات والأطبا ---------- */
+  .steps { padding-inline-start: 28px; list-style: arabic-indic; }
+  .steps li::marker { color: #b51d2b; font-size: 30px; font-weight: 800; }
+  .doctor img { width: 180px; margin-block-end: 12px; border-radius: 90px 90px 12px 12px; }
+  .quote { padding: 28px; border-radius: 12px 48px 12px 12px; background: #12305a; color: white; font-size: 21px; }
+  .quote__stars { color: #ffc533; letter-spacing: 4px; }
+  .quote figcaption { margin-block-start: 12px; font-size: 17px; color: #ffc533; }
 
-  /* ---------- doctors ---------- */
-  .doctor { margin-block-end: 16px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 16px; }
-  .doctor__name { margin-block-end: 8px; }
-  .doctor img { border-radius: 50%; width: 120px; margin-block-end: 8px; }
-  .quote { padding: 16px 20px; border-inline-start: 4px solid #0ea5e9; background: #f0f9ff; border-radius: 8px; }
-  .quote figcaption { margin-block-start: 8px; color: #475569; }
-
-  .prices { padding: 0; list-style: none; }
-  .prices li { padding-block: 8px; border-block-end: 1px dashed #cbd5e1; }
-
-  /* ---------- FAQ ---------- */
-  .faq { margin-block-end: 8px; padding: 12px 16px; border-radius: 10px; background: #f8fafc; }
+  /* ---------- الأسعار والأسئلة ---------- */
+  .prices li { padding-block: 12px; border-block-end: 2px dashed #86a9c4; }
+  .faq { margin-block-end: 12px; padding: 16px 20px; border: 2px solid #c3d9e8; border-radius: 12px; }
+  .faq[open] { border-color: #2fa9c4; background: #eaf5fc; }
   .faq__q { cursor: pointer; font-weight: 700; }
-  .faq[open] { background: #f0f9ff; }
 
-  /* ---------- contact card shaped like a ticket ---------- */
-  .ticket {
-    position: relative; max-width: 420px; padding: 24px 28px; border-radius: 16px;
-    background: #fef9c3; outline: 2px dashed #a16207; outline-offset: -10px;
-  }
-  .ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 50%; background: #f8fafc; transform: translateY(-50%); }
-  .ticket::before { inset-inline-start: -12px; }
-  .ticket::after { inset-inline-end: -12px; }
-  .ticket a { color: #713f12; }
+  /* ---------- كارت الحجز على شكل تذكرة ---------- */
+  .ticket { position: relative; padding: 36px 48px; border-radius: 12px; background: #ffc533; outline: 2px dashed #12305a; outline-offset: -12px; }
+  .ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 36px; height: 36px; border-radius: 50%; background: #eaf5fc; transform: translateY(-50%); }
+  .ticket::before { inset-inline-start: -18px; }
+  .ticket::after { inset-inline-end: -18px; }
+  .ticket__phone { font-size: 26px; font-weight: 800; }
+  .contact img { border-radius: 12px; }
 
-  .site-footer { padding: 16px; text-align: center; color: #475569; }
+  .site-footer { padding-block: 20px; background: #12305a; color: white; font-size: 16px; }
 }
 
 @layer utilities {
+  /* الكلام مخفي عن العين، وقارئ الشاشة بيقراه */
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 ~~~
 
-~~~view 700 2900 الشكل النهائي
+~~~view 1100 2600 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عيادة ابتسامة لطب الأسنان</title>
-<style id="style">
-/* the order of the layers is the order of who wins: utilities beat components, components beat base */
-@layer reset, base, components, utilities;
-
-@layer reset {
-  *, *::before, *::after { box-sizing: border-box; }
-  body, h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
-  img { display: block; max-width: 100%; height: auto; }
-}
-
-@layer base {
-  html { scroll-behavior: smooth; }
-  body { background: white; color: #0f172a; font: 16px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.3; }
-  h2 { font-size: 26px; margin-block-end: 16px; }
-  a { color: #0e7490; }
-  a:focus-visible, summary:focus-visible { outline: 3px solid #0e7490; outline-offset: 3px; }
-}
-
-@layer components {
-  /* ---------- header ---------- */
-  .site-header { padding: 12px 16px; border-block-end: 1px solid #e2e8f0; }
-  .site-header__logo a { font-weight: 800; font-size: 20px; text-decoration: none; color: #0f172a; }
-  .site-header__links { padding: 0; list-style: none; }
-  .site-header__links li { display: inline-block; margin-inline-end: 12px; }
-
-  /* ---------- hero: three soft halos on top of each other ---------- */
-  .hero {
-    padding: 48px 16px;
-    text-align: center;
-    background:
-      radial-gradient(circle at 15% 20%, rgb(14 165 233 / 0.25), transparent 40%),
-      radial-gradient(circle at 85% 30%, rgb(45 212 191 / 0.25), transparent 40%),
-      radial-gradient(circle at 50% 100%, rgb(250 204 21 / 0.2), transparent 50%),
-      #f0f9ff;
-  }
-  .hero p { max-width: 560px; margin: 12px auto; }
-  .hero img { margin: 16px auto; border-radius: 16px; }
-
-  .btn { display: inline-block; padding: 12px 28px; border-radius: 999px; background: #0e7490; color: white; font-weight: 700; text-decoration: none; }
-  .btn:hover { background: #155e75; }
-
-  /* ---------- sections, a light background every other one ---------- */
-  .section { padding: 40px 16px; }
-  .section > * { max-width: 760px; margin-inline: auto; }
-  .section--alt { background: #f8fafc; }
-
-  /* the slanted strip: a rotated bar wider than the screen. overflow: clip cuts what sticks out,
-     so it never makes the page scroll sideways (and unlike hidden, it does not make a scroll box) */
-  .section--slanted { position: relative; overflow: clip; padding-block-start: 72px; }
-  .section--slanted::before {
-    content: ""; position: absolute; top: 16px; inset-inline: -10%;
-    height: 24px; background: #0e7490; transform: rotate(-2deg);
-  }
-
-  /* ---------- service cards ---------- */
-  .services { padding: 0; list-style: none; }
-  .service-card {
-    position: relative; margin-block-end: 12px; padding: 16px 20px; padding-inline-start: 28px;
-    border-radius: 12px; background: white; box-shadow: 0 2px 8px rgb(15 23 42 / 0.08);
-    font-weight: 600; transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .service-card::before { content: ""; position: absolute; inset-block: 12px; inset-inline-start: 0; width: 6px; border-start-end-radius: 6px; border-end-end-radius: 6px; background: #0ea5e9; }
-  .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgb(15 23 42 / 0.12); }
-
-  .steps { padding-inline-start: 24px; }
-  .steps li { margin-block-end: 8px; }
-
-  /* ---------- doctors ---------- */
-  .doctor { margin-block-end: 16px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 16px; }
-  .doctor__name { margin-block-end: 8px; }
-  .doctor img { border-radius: 50%; width: 120px; margin-block-end: 8px; }
-  .quote { padding: 16px 20px; border-inline-start: 4px solid #0ea5e9; background: #f0f9ff; border-radius: 8px; }
-  .quote figcaption { margin-block-start: 8px; color: #475569; }
-
-  .prices { padding: 0; list-style: none; }
-  .prices li { padding-block: 8px; border-block-end: 1px dashed #cbd5e1; }
-
-  /* ---------- FAQ ---------- */
-  .faq { margin-block-end: 8px; padding: 12px 16px; border-radius: 10px; background: #f8fafc; }
-  .faq__q { cursor: pointer; font-weight: 700; }
-  .faq[open] { background: #f0f9ff; }
-
-  /* ---------- contact card shaped like a ticket ---------- */
-  .ticket {
-    position: relative; max-width: 420px; padding: 24px 28px; border-radius: 16px;
-    background: #fef9c3; outline: 2px dashed #a16207; outline-offset: -10px;
-  }
-  .ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 50%; background: #f8fafc; transform: translateY(-50%); }
-  .ticket::before { inset-inline-start: -12px; }
-  .ticket::after { inset-inline-end: -12px; }
-  .ticket a { color: #713f12; }
-
-  .site-footer { padding: 16px; text-align: center; color: #475569; }
-}
-
-@layer utilities {
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عيادة ابتسامة لطب الأسنان</title>
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="site-header">
-  <p class="site-header__logo"><a href="#top">عيادة ابتسامة</a></p>
-  <nav aria-label="أجزاء الصفحة">
-    <ul class="site-header__links">
-      <li><a href="#services">الخدمات</a></li>
-      <li><a href="#steps">الخطوات</a></li>
-      <li><a href="#doctors">الأطبا</a></li>
-      <li><a href="#prices">الأسعار</a></li>
-      <li><a href="#faq">الأسئلة</a></li>
-      <li><a href="#contact">التواصل</a></li>
-    </ul>
-  </nav>
-</header>
+  <header class="site-header">
+    <a class="site-header__logo" href="#top"><img src="images/logo.svg" alt="" width="56" height="56"> عيادة ابتسامة</a>
+    <nav class="site-header__links" aria-label="أجزاء الصفحة">
+      <a href="#services">الخدمات</a>
+      <a href="#steps">الخطوات</a>
+      <a href="#doctors">الأطبا</a>
+      <a href="#prices">الأسعار</a>
+      <a href="#faq">الأسئلة</a>
+    </nav>
+  </header>
 
-<main>
-  <section id="top" class="hero">
-    <h1>سنانك في إيد أمينة</h1>
-    <p>كشف وتنضيف وتقويم في مكان واحد، ومن غير ما تستنى بالساعات.</p>
-    <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22400%22%20viewBox%3D%220%200%20800%20400%22%3E%3Crect%20width%3D%22800%22%20height%3D%22400%22%20fill%3D%22%23e0f2fe%22%2F%3E%3Cpath%20d%3D%22M340%20120c-40%200-60%2030-60%2070%200%2060%2030%20130%2050%20130s20-60%2040-60%2020%2060%2040%2060%2050-70%2050-130c0-40-20-70-60-70-20%200-30%2010-30%2010s-10-10-30-10z%22%20fill%3D%22%23fff%22%20stroke%3D%22%230369a1%22%20stroke-width%3D%228%22%2F%3E%3C%2Fsvg%3E" alt="رسم لسنة بيضا مبتسمة" width="800" height="400">
-    <p><a class="btn" href="#contact">احجز كشف</a></p>
-  </section>
+  <main>
+    <section class="hero" id="top">
+      <div>
+        <h1>سنانك في إيد أمينة</h1>
+        <p class="hero__text">كشف وتنضيف وتقويم في مكان واحد، ومن غير ما تستنى بالساعات.</p>
+        <a class="btn" href="#contact">احجز كشف</a>
+      </div>
+      <img src="images/hero.svg" alt="سنة بيضا مبتسمة، على يمينها مراية كشف وعلى شمالها فرشة" width="640" height="560">
+    </section>
 
-  <section id="services" class="section">
-    <h2>الخدمات</h2>
-    <ul class="services">
-      <li class="service-card">كشف وأشعة بانوراما</li>
-      <li class="service-card">تنضيف وتلميع</li>
-      <li class="service-card">حشو وعلاج عصب</li>
-      <li class="service-card">تقويم شفاف</li>
-    </ul>
-  </section>
+    <section class="section" id="services">
+      <h2>الخدمات</h2>
+      <ul class="services">
+        <li class="service-card"><h3>كشف وأشعة</h3><p>أشعة بانوراما في نفس الزيارة، وبتشوفها مع الدكتور على الشاشة.</p></li>
+        <li class="service-card service-card--red"><h3>تنضيف وتلميع</h3><p>إزالة الجير، وتلميع، ونصايح للفرشة اللي تناسبك.</p></li>
+        <li class="service-card service-card--red"><h3>حشو وعلاج عصب</h3><p>حشو بلون السنة، وعلاج العصب في جلسة أو اتنين.</p></li>
+        <li class="service-card"><h3>تقويم شفاف</h3><p>بيتفك وقت الأكل، ومتابعة كل شهر.</p></li>
+      </ul>
+    </section>
 
-  <section id="steps" class="section section--alt">
-    <h2>الخطوات</h2>
-    <ol class="steps">
-      <li>احجز من الفورم أو بالتليفون.</li>
-      <li>الكشف والأشعة في نفس الزيارة.</li>
-      <li>خطة علاج مكتوبة بالسعر قبل ما نبدأ.</li>
-    </ol>
-  </section>
+    <section class="section section--alt" id="steps">
+      <h2>الخطوات</h2>
+      <ol class="steps">
+        <li><h3>كلّمنا</h3><p>بنحجزلك أقرب ميعاد، ومش هتستنى في العيادة أكتر من ربع ساعة.</p></li>
+        <li><h3>الكشف والأشعة</h3><p>في نفس الزيارة، وبنشرحلك اللي شايفينه.</p></li>
+        <li><h3>خطة بالسعر</h3><p>بتاخدها مكتوبة قبل ما نبدأ أي علاج.</p></li>
+      </ol>
+    </section>
 
-  <section id="doctors" class="section">
-    <h2>الأطبا</h2>
-    <article class="doctor">
-      <h3 class="doctor__name">د. سلمى فؤاد</h3>
-      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23f0fdfa%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2280%22%20r%3D%2240%22%20fill%3D%22%2399f6e4%22%2F%3E%3Cpath%20d%3D%22M30%20200c0-50%2030-75%2070-75s70%2025%2070%2075z%22%20fill%3D%22%2314b8a6%22%2F%3E%3C%2Fsvg%3E" alt="صورة د. سلمى فؤاد" width="200" height="200" loading="lazy">
-      <p>تقويم الأسنان، ١٢ سنة خبرة.</p>
-    </article>
-    <article class="doctor">
-      <h3 class="doctor__name">د. كريم ناجي</h3>
-      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23f0fdfa%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2280%22%20r%3D%2240%22%20fill%3D%22%2399f6e4%22%2F%3E%3Cpath%20d%3D%22M30%20200c0-50%2030-75%2070-75s70%2025%2070%2075z%22%20fill%3D%22%2314b8a6%22%2F%3E%3C%2Fsvg%3E" alt="صورة د. كريم ناجي" width="200" height="200" loading="lazy">
-      <p>علاج العصب والحشو التجميلي.</p>
-    </article>
-    <figure class="quote">
-      <blockquote>
-        <p>أول مرة أروح لدكتور سنان ومخافش. شرحولي كل خطوة قبل ما يعملوها.</p>
-      </blockquote>
-      <figcaption>منى، من المرضى</figcaption>
-    </figure>
-  </section>
+    <section class="section" id="doctors">
+      <h2>الأطبا</h2>
+      <div class="doctors">
+        <article class="doctor">
+          <img src="images/salma.svg" alt="د. سلمى فؤاد بحجاب أحمر وبالطو أبيض" width="320" height="360" loading="lazy">
+          <h3>د. سلمى فؤاد</h3>
+          <p>تقويم الأسنان، ١٢ سنة خبرة.</p>
+        </article>
+        <article class="doctor">
+          <img src="images/karim.svg" alt="د. كريم ناجي بنضارة وبالطو أبيض" width="320" height="360" loading="lazy">
+          <h3>د. كريم ناجي</h3>
+          <p>علاج العصب والحشو التجميلي.</p>
+        </article>
+        <figure class="quote">
+          <blockquote><p>أول مرة أروح لدكتور سنان ومخافش. شرحولي كل خطوة قبل ما يعملوها.</p></blockquote>
+          <p><span class="quote__stars" aria-hidden="true">★★★★★</span><span class="visually-hidden">خمس نجوم من خمسة</span></p>
+          <figcaption>منى، من المرضى</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="prices" class="section section--alt section--slanted">
-    <h2>الأسعار</h2>
-    <ul class="prices">
-      <li>الكشف والأشعة: ٣٠٠ جنيه</li>
-      <li>التنضيف: ٥٠٠ جنيه</li>
-      <li>الحشو: من ٦٠٠ جنيه</li>
-    </ul>
-  </section>
+    <section class="section section--alt section--slanted" id="prices">
+      <h2>الأسعار</h2>
+      <ul class="prices">
+        <li>الكشف والأشعة <b>٣٠٠ جنيه</b></li>
+        <li>التنضيف والتلميع <b>٥٠٠ جنيه</b></li>
+        <li>الحشو <b>من ٦٠٠ جنيه</b></li>
+        <li>علاج العصب <b>من ١٤٠٠ جنيه</b></li>
+      </ul>
+    </section>
 
-  <section id="faq" class="section">
-    <h2>الأسئلة</h2>
-    <details class="faq">
-      <summary class="faq__q">الكشف بياخد قد إيه؟</summary>
-      <p>حوالي نص ساعة، بالأشعة.</p>
-    </details>
-    <details class="faq">
-      <summary class="faq__q">بتقبلوا التأمين؟</summary>
-      <p>أيوه، مع أغلب شركات التأمين الطبي.</p>
-    </details>
-  </section>
+    <section class="section" id="faq">
+      <h2>الأسئلة</h2>
+      <div>
+        <details class="faq" open>
+          <summary class="faq__q">الكشف بياخد قد إيه؟</summary>
+          <p>حوالي نص ساعة، بالأشعة.</p>
+        </details>
+        <details class="faq">
+          <summary class="faq__q">بتقبلوا التأمين؟</summary>
+          <p>أيوه، مع أغلب شركات التأمين الطبي.</p>
+        </details>
+        <details class="faq">
+          <summary class="faq__q">بتعالجوا أطفال؟</summary>
+          <p>من سن ٤ سنين، ويوم السبت كله ليهم.</p>
+        </details>
+      </div>
+    </section>
 
-  <section id="contact" class="section section--alt">
-    <div class="ticket">
-      <h2>التواصل</h2>
-      <p>التليفون: <a href="tel:+20225550199">0225550199</a></p>
-      <address>١٤ شارع النخيل، الدور التاني</address>
-    </div>
-  </section>
-</main>
+    <section class="section section--alt contact" id="contact">
+      <div class="ticket">
+        <h2>احجز ميعادك</h2>
+        <p>كل يوم من ١٠ الصبح لـ ٩ بالليل، والجمعة إجازة.</p>
+        <p><a class="ticket__phone" href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+        <address>١٤ شارع النخيل، الدور التاني، قدام الجنينة</address>
+      </div>
+      <img src="images/map.svg" alt="خريطة: العيادة على ناصية شارع النخيل، قدام الجنينة" width="640" height="420" loading="lazy">
+    </section>
+  </main>
 
-<footer class="site-footer">
-  <p><small>© ٢٠٢٦ عيادة ابتسامة (اسم متخيل)</small></p>
-</footer>
+  <footer class="site-footer">© ٢٠٢٦ عيادة ابتسامة (اسم متخيل)</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** فوق اسم العيادة واللينكات. بعدها هيرو لبني فاتح فيه ٣ بقع ألوان ناعمة (أزرق وفيروزي وأصفر)، والعنوان كبير وزرار «احجز كشف» كبسولة. الخدمات كروت بيضا بظل وشريط أزرق على اليمين، وبتطلع لفوق مع الماوس. الأقسام بالتبادل أبيض ورمادي فاتح جدًا. قبل «الأسعار» شريط أزرق مايل بعرض الشاشة. والأسئلة مربعات بتفتح، وفي الآخر «التواصل» كارت أصفر شكله تذكرة بخط متقطع وتجويفين.
+**هتشوف إيه:** هيرو ألوانه دايبة في بعض وفيه سنة مبتسمة، والعنوان كبير وزرار أحمر. بعده كروت الخدمات بشريط أحمر أو تركواز، والأقسام مرة أبيض ومرة لبني. قبل الأسعار شريط معجون أحمر وأبيض وتركواز مايل بعرض الشاشة. وفي الآخر تذكرة صفرا وجنبها الخريطة.
 
-**الطبقات:** [[reset]] بيصفّر هوامش المتصفح. [[base]] للعناصر نفسها (الخط والعناوين واللينكات). [[components]] لكل جزء باسمه. [[utilities]] أدوات صغيرة. ولأن الترتيب محدد فوق، القاعدة اللي في [[components]] بتغلب اللي في [[base]] حتى لو [[base]] فيها selector أتقل.
+**الطبقات:** [[reset]] بيصفّر هوامش المتصفح. [[base]] للعناصر نفسها: الخط والعناوين واللينكات. [[components]] لكل جزء باسمه. [[utilities]] أدوات صغيرة. وعشان الترتيب محدد فوق، أي قاعدة في [[components]] بتغلب اللي في [[base]] حتى لو selector بتاعها أخف. و [[layout.css]] مربوط قبل ملفك، فطبقته هي الأضعف: لو كتبت أي حاجة عكسه، شغلك اللي بيكسب.
 
 **أهم الحتت:**
-- **[[.section > *]]:** كل اللي جوه القسم عرضه 760 بالكتير وفي النص، والخلفية نفسها بعرض الشاشة. كده الألوان المتبادلة بتوصل للحافتين والكلام مش بيبقى سطر طويل على الشاشات الكبيرة.
-- **هالة الهيرو:** ٣ [[radial-gradient]] شفافين وتحتهم لون. أول واحد مكتوب هو اللي فوق.
-- **شريط الخدمات:** [[::before]] لازق على [[inset-inline-start]] (اليمين في العربي)، وزواياه [[border-start-end-radius]] و [[border-end-end-radius]]: أسامي logical معناها «الركن اللي ناحية آخر السطر». أول نسخة كانت [[border-radius: 0 6px 6px 0]] (physical)، فاتدوّر الطرف اللي لازق في الحافة بدل اللي جوه.
-- **الشريط المايل:** [[::before]] أعرض من الشاشة ([[inset-inline: -10%]]) ومايل [[rotate(-2deg)]]. الحتة اللي طالعة برّه الشاشة بتعمل scroll أفقي، و [[overflow: clip]] على القسم بيقصها.
-- **[[overflow: clip]] مش [[hidden]]:** الاتنين بيقصوا. بس [[hidden]] بيخلي القسم «صندوق scroll» (ممكن يتحرك بالكود أو بالـ focus جواه)، و [[clip]] بيقص بس.
-- **التذكرة:** نفس فكرة مشروع الأشكال، والتجويفين لونهم لون القسم ([[#f8fafc]]).
 
-**من غير الـ CSS:** الصفحة لسه مترتبة: عناوين، ولستات، ولينكات. بس صورة الهيرو هتعمل scroll أفقي على 800، لأن [[width="800"]] في الـ HTML. وده اللي [[img { max-width: 100%; height: auto; }]] في الـ reset بيصلّحه.
+- **هالة الهيرو:** أول gradient مكتوب هو اللي **فوق**، واللون السادة آخر واحد وتحت الكل.
+- **شريط الخدمات:** [[::before]] لازق على [[inset-inline-start]] (اليمين في العربي). وركنيه المدوّرين [[border-start-end-radius]] و [[border-end-end-radius]]: أسامي logical معناها «الركن اللي ناحية آخر السطر»، فبيتقلبوا لوحدهم لو الصفحة بقت إنجليزي.
+- **[[.service-card--red]] سطر واحد:** الـ modifier مبيكتبش الكارت من الأول، بيغيّر لون الشريط بس.
+- **الشريط المايل:** أعرض من الشاشة ([[inset-inline: -5%]]) عشان أطرافه متبانش لما يميل، والقسم عليه [[overflow: clip]] بيقص اللي طالع.
+- **[[overflow: clip]] مش [[hidden]]:** الاتنين بيقصوا. بس [[hidden]] بيخلّي القسم صندوق ممكن يتحرك من جواه بالكود، و [[clip]] بيقص بس.
+- **التذكرة:** نفس فكرة مشروع «٦ أشكال»، والقصّتين بلون القسم [[#eaf5fc]].
+- **[[scroll-behavior: smooth]] على [[html]]:** لينكات الهيدر بتوصّلك للجزء بحركة بدل ما تنط.
+- **[[.visually-hidden]] مش [[display: none]]:** النجوم عليها [[aria-hidden]]، والكلام المخفي بيقول معناها. [[display: none]] كان هيخفيه عن قارئ الشاشة كمان.
 
-~~~text الناتج (Chrome)
-scrollWidth / clientWidth (من غير الـ scrollbar)
-  360      342 / 342       800      782 / 782       1280     1262 / 1262
-الشريط المايل من غير overflow: clip على 360   scrollWidth 379 والشاشة 345 (scroll أفقي)
-بـ overflow: hidden                            345 / 345، بس القسم بقى scroll container (scrollWidth > clientWidth جواه)
-بـ overflow: clip                              345 / 345
-زوايا شريط الخدمة                               top-left 6px، bottom-left 6px، top-right 0 (الطرف اللي جوه)
-عناصر عليها style=""   0       selectors فيها #   0       !important   0
-من غير style.css: h1 = 32px (حجم المتصفح)، و scrollWidth 808 على 800 (صورة الهيرو 800px)
-axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
+**الغلطة الشايعة:** تكتب [[p { margin: 0; }]] برّه الطبقات على إنه reset. اللي برّه الطبقات بيغلب الكل، فمسافة 28px اللي تحت كلام الهيرو بتختفي، وتفضل تدوّر مين اللي شالها. ونفس الحكاية لو حطيت [[reset]] آخر واحد في السطر الأول.
+
+~~~text القياس من Chrome
+الشريط المايل على شاشة 1200            عرضه 1320، وبيبدأ من -60px
+scrollWidth مع overflow: clip          1200
+scrollWidth من غيره                   1261
+scrollWidth على 860 و 390 و 320        زي عرض الشاشة بالظبط
+h1                                    72px على 1200     51.6px على 860     42px على 390
+.hero__text                           margin-bottom: 28px
+نفس المسافة و p { margin: 0 } برّه الطبقات      0px
+نفس المسافة و reset آخر الترتيب                 0px
 ~~~` },
-        { lvl: 'فكرة', dir: "zen-two", t: R`نفس الـ HTML بشكلين`, what: R`زي مسابقة CSS Zen Garden: صفحة HTML واحدة لمقال أو منيو، وملفين CSS مختلفين خالص (مثلًا «كلاسيك» و «مودرن»). انت اللي تختار الموضوع والشكلين.`, done: R`تبدّل بين الشكلين بتغيير سطر الـ link بس، والاتنين مقروءين ومفيش scroll أفقي، وواحد صاحبك قال الشكلين مختلفين فعلًا.`, ext: R`زوّد زرار بيبدّل بينهم من غير reload (يغيّر [[href]] بتاع الـ link) ويفتكر الاختيار.`, sol: R`الموضوع اللي اخترته: مقال قصير في مجلة متخيلة. ملف HTML واحد، وملفين CSS، وملف JavaScript صغير للمهمة الزيادة (زرار التبديل).
+        { lvl: "فكرة",
+          dir: "zen-two",
+          t: R`نفس الـ HTML بشكلين`,
+          site: 1,
+          pic: "zen-two",
+          what: R`زي مسابقة CSS Zen Garden: صفحة HTML واحدة، وملفين CSS مختلفين خالص، [[classic.css]] و [[modern.css]]. ممنوع تلمس الـ HTML عشان تعمل الشكل التاني.
+
+**اختار موضوعك:** مقال، أو وصفة، أو منيو، أو صفحة عنك. ولو معندكش فكرة نزّل مقال «مجلة فنجان» الجاهز واشتغل عليه. وقبل ما تكتب، حدد لكل شكل تلات قرارات: الخط، ولون الخلفية، والعنوان في النص ولا من أول السطر.`,
+          tree: R`zen-two/ | فولدر المجلة
+  index.html | المقال، وسطر link واحد. جاهز
+  css/ | الشكلين، وكل واحد ملف كامل لوحده | الصفحة بتحمّل واحد منهم بس، فمفيش سطر في ده معتمد على سطر في ده
+    classic.css | الشكل القديم. انت اللي بتعمله
+    modern.css | الشكل الجديد. انت اللي بتعمله
+  js/ | السكريبتات
+    swap.js | زرار «بدّل الشكل»، وبيفتكر اختيارك. جاهز
+  images/ | الرسومات، جاهزة
+    tea.svg | براد الشاي والكوباية. خلفيتها شفافة عشان تمشي مع الشكلين`,
+          ready: R`المقال والرسمة والزرار، من غير فولدر [[css]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إزاي تعمل كوباية شاي مظبوطة</title>
-<link rel="stylesheet" href="classic.css" id="theme">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إزاي تعمل كوباية شاي مظبوطة | مجلة فنجان</title>
+  <link rel="stylesheet" href="css/classic.css" id="theme">
 </head>
 <body>
-<header>
-  <p>مجلة «فنجان» (اسم متخيل)</p>
-  <button type="button" id="swap" hidden>بدّل الشكل</button>
-</header>
-<main>
-  <article>
-    <h1>إزاي تعمل كوباية شاي مظبوطة</h1>
-    <p>الشاي سهل، بس الفرق بين كوباية عادية وكوباية مظبوطة في تلات حاجات صغيرة: المية، والوقت، والكمية.</p>
-    <h2>١. المية</h2>
-    <p>المية تغلي وتسيبها نص دقيقة. المية اللي بتفور لسه بتحرق الورق وتطلّع طعم مر.</p>
-    <h2>٢. الوقت</h2>
-    <p>تلات لأربع دقايق للشاي الأسود. أكتر من كده بيطلع التانين والطعم بيقلب.</p>
-    <blockquote><p>الشاي الحلو مش محتاج سكر كتير، محتاج صبر شوية.</p></blockquote>
-    <h2>٣. الكمية</h2>
-    <ul>
-      <li>معلقة صغيرة لكل كوباية.</li>
-      <li>ولو هتحط لبن، زوّد نص معلقة.</li>
-    </ul>
-  </article>
-</main>
-<footer><p>© ٢٠٢٦ مجلة «فنجان»</p></footer>
-<script src="swap.js"></script>
+  <header>
+    <p>مجلة «فنجان»</p>
+    <button type="button" id="swap" hidden>بدّل الشكل</button>
+  </header>
+
+  <main>
+    <article>
+      <h1>كوباية شاي مظبوطة</h1>
+      <p class="lead">الشاي سهل. بس الفرق بين كوباية عادية وكوباية مظبوطة في تلات حاجات صغيرة: المية، والوقت، والكمية.</p>
+      <img src="images/tea.svg" alt="براد شاي برتقاني، وجنبه كوباية شاي بالنعناع وتلات مكعبات سكر" width="900" height="420">
+
+      <h2><b>١</b> المية</h2>
+      <p>سيبها تغلي، وبعدين استنى نص دقيقة. المية اللي لسه بتفور بتحرق الورق وتطلّع طعم مر.</p>
+
+      <h2><b>٢</b> الوقت</h2>
+      <p>تلات لأربع دقايق للشاي الأسود. أكتر من كده الطعم بيقلب.</p>
+      <blockquote><p>الشاي الحلو مش محتاج سكر كتير، محتاج صبر شوية.</p></blockquote>
+
+      <h2><b>٣</b> الكمية</h2>
+      <ul>
+        <li>معلقة صغيرة لكل كوباية.</li>
+        <li>لو هتحط لبن، زوّد نص معلقة.</li>
+        <li>النعناع في الآخر، بعد ما تطفي النار.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer><p>© ٢٠٢٦ مجلة «فنجان» (اسم متخيل)</p></footer>
+  <script src="js/swap.js"></script>
 </body>
 </html>
 ~~~
 
-~~~css classic.css
-/* «كلاسيك»: paper, a serif face, a narrow column, everything centred like a printed magazine */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #f5efe0; color: #3b2f22; font: 19px/1.9 "Amiri", "Traditional Arabic", "Times New Roman", serif; }
-header, footer { padding: 12px 16px; text-align: center; border-block: 3px double #8b6f47; }
-header p { margin: 0; font-size: 22px; letter-spacing: 0; font-weight: 700; }
-main { max-width: 620px; margin: 32px auto; padding-inline: 16px; }
-h1 { text-align: center; font-size: 34px; line-height: 1.4; border-block-end: 1px solid #8b6f47; padding-block-end: 12px; }
-h2 { font-size: 24px; color: #7c2d12; }
-blockquote { margin: 24px 0; padding: 8px 24px; border-inline: 1px solid #8b6f47; text-align: center; font-style: italic; }
-footer { font-size: 15px; }
-button { margin-block-start: 8px; padding: 4px 16px; border: 1px solid #3b2f22; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
-~~~
-
-~~~css modern.css
-/* «مودرن»: dark, a sans face, big bold headings with a coloured bar, cards with rounded corners */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #0b1120; color: #e2e8f0; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; background: #111827; }
-header p { margin: 0; font-weight: 800; color: #fbbf24; }
-main { max-width: 760px; margin: 24px auto; padding-inline: 16px; }
-article { padding: 24px; border-radius: 20px; background: #111827; }
-h1 { margin-block-start: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.2; background: linear-gradient(90deg, #fbbf24, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-h2 { font-size: 20px; padding-inline-start: 12px; border-inline-start: 4px solid #f472b6; }
-blockquote { margin: 20px 0; padding: 16px 20px; border-radius: 14px; background: #1f2937; font-size: 20px; font-weight: 700; color: #fbbf24; }
-blockquote p { margin: 0; }
-li::marker { color: #f472b6; }
-footer { padding: 16px; text-align: center; color: #94a3b8; }
-button { padding: 6px 14px; border: 0; border-radius: 999px; background: #fbbf24; color: #0b1120; font: inherit; font-weight: 700; cursor: pointer; }
-button:focus-visible { outline: 3px solid #f472b6; outline-offset: 2px; }
-~~~
-
-~~~js swap.js
-// the extra task: switch the stylesheet without a reload and remember the choice.
-// without JavaScript the button stays hidden and the page keeps the classic look.
+~~~js js/swap.js
+// جاهز. الزرار بيبدّل ملف الـ CSS من غير ما الصفحة تعمل Refresh، ويفتكر اختيارك.
+// لو الـ JavaScript مشتغلش، الزرار بيفضل مستخبي والصفحة بشكل classic
 const link = document.getElementById('theme');
 const btn = document.getElementById('swap');
 const KEY = 'fingan-theme';
 
 function use(name) {
-  link.href = name + '.css';
-  btn.textContent = name === 'classic' ? 'جرّب الشكل المودرن' : 'ارجع للشكل الكلاسيك';
+  link.href = 'css/' + name + '.css';
+  btn.textContent = name === 'classic' ? 'الشكل المودرن' : 'الشكل الكلاسيك';
 }
 let saved = null;
 try { saved = localStorage.getItem(KEY); } catch {}
@@ -1532,127 +2214,177 @@ btn.addEventListener('click', () => {
 });
 ~~~
 
-~~~view 560 1100 الشكل الكلاسيك
+~~~svg images/tea.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420">
+  <path d="M60 372H840" stroke="#3b2417" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(250 0)"><path d="M20 170C-60 168-74 268 8 288L14 262C-36 250-30 194 24 196Z" fill="#b8472a"/><path d="M178 190C236 178 236 118 282 104L292 118C258 146 262 236 182 262Z" fill="#b8472a"/>
+    <path d="M100 126C172 126 200 188 200 248 200 316 164 364 100 364S0 316 0 248C0 188 28 126 100 126Z" fill="#d95f3b"/><path d="M28 230C28 188 50 160 78 150" stroke="#f4a582" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M52 132C52 108 148 108 148 132Z" fill="#8f3218"/><circle cx="100" cy="102" r="13" fill="#3b2417"/><path d="M40 364H160V372H40Z" fill="#8f3218"/><g fill="#fbe3c4"><path d="M100 214 108 236 130 236 112 250 119 272 100 259 81 272 88 250 70 236 92 236Z"/></g></g>
+  <g transform="translate(590 0)"><path d="M0 206H104C104 244 86 262 86 292 86 326 96 340 96 356H8C8 340 18 326 18 292 18 262 0 244 0 206Z" fill="#f6fbfa" stroke="#3b2417" stroke-width="5"/><path d="M5 232H99C96 254 82 268 82 292 82 322 90 336 91 351H13C14 336 22 322 22 292 22 268 8 254 5 232Z" fill="#a8320f"/><path d="M5 232H99L97 244H7Z" fill="#d95f3b"/>
+    <path d="M-34 356H138C132 368 118 372 104 372H0C-14 372-28 368-34 356Z" fill="#f6fbfa" stroke="#3b2417" stroke-width="5"/><g fill="#3f8a4a"><path d="M60 236C40 196 58 162 88 150 100 186 88 218 60 236Z"/><path d="M58 236C22 226 12 196 18 176 48 182 62 206 58 236Z" fill="#5fa866"/></g></g>
+  <g fill="none" stroke="#b9a58f" stroke-width="7" stroke-linecap="round"><path d="M620 140C606 118 634 104 620 80"/><path d="M668 128C654 106 682 92 668 62"/></g>
+  <g transform="translate(120 318)"><path d="M0 14H44V54H0Z" fill="#fff" stroke="#3b2417" stroke-width="4"/><path d="M30-22H70V18H44V14H30Z" fill="#fff" stroke="#3b2417" stroke-width="4"/><path d="M50 18H92V54H50Z" fill="#fff" stroke="#3b2417" stroke-width="4"/></g>
+  <g transform="translate(760 330) rotate(-14)"><ellipse cx="0" cy="0" rx="22" ry="13" fill="#c9b8a3" stroke="#3b2417" stroke-width="4"/><path d="M20 4 96 30" stroke="#3b2417" stroke-width="7" stroke-linecap="round"/></g>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[zen-two.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[zen-two]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل فولدر [[css]] وملفينك.** من الترمنال:
+
+~~~powershell
+cd zen-two
+mkdir css
+ni css/classic.css, css/modern.css
+code .
+~~~
+
+~~~bash
+cd zen-two
+mkdir css
+touch css/classic.css css/modern.css
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** المقال مقروء من غير أي شكل: عنوان كبير، وصورة، وتلات أقسام.
+
+**٤. خلّص شكل واحد للآخر، وبعدين التاني.** ومتنسخش الأول وتعدّل فيه: ابدأ من ملف فاضي، وإلا الاتنين هيطلعوا شبه بعض.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`بتبدّل بين الشكلين بتغيير [[href]] في سطر الـ [[<link>]] بس (أو بالزرار). والاتنين مقروءين على 360px من غير scroll أفقي. ووري الشكلين لواحد صاحبك من غير ما تقوله حاجة: لو قال «ده نفس الموقع بألوان تانية» يبقى لسه.`,
+          ext: R`اعمل شكل تالت للطباعة: [[<link rel="stylesheet" href="css/print.css" media="print">]]، وافتحه بـ [[Ctrl+P]].`,
+          sol: R`الموضوع اللي اخترناه: مقال قصير عن الشاي في «مجلة فنجان».
+
+~~~css css/classic.css
+/* «كلاسيك»: ورقة مجلة قديمة. خط مشبّك، وعمود ضيق، وكل العناوين في النص، وخطوط مزدوجة */
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; padding: 24px 16px; background: #d9c7a3; color: #3b2417; font: 26px/1.6 "Traditional Arabic", "Times New Roman", serif; }
+
+header, main, footer { max-width: 760px; margin-inline: auto; padding-inline: 24px; background: #f8efdc; }
+
+header { padding-block: 20px 12px; border-top: 10px solid #7a1f12; text-align: center; }
+header p { margin: 0; font-size: 40px; line-height: 1.4; font-weight: 700; color: #7a1f12; }
+button { padding: 4px 18px; border: 1px solid #3b2417; background: transparent; color: inherit; font: inherit; font-size: 22px; cursor: pointer; }
+button:hover { background: #3b2417; color: #f8efdc; }
+
+main { padding-block: 8px 32px; }
+article { max-width: 600px; margin-inline: auto; }
+h1 { margin: 0; padding-block: 16px; border-block: 6px double #7a1f12; font-size: 54px; line-height: 1.4; text-align: center; }
+.lead { font-size: 30px; text-align: center; }
+img { display: block; width: 100%; height: auto; padding: 16px; border: 1px solid #3b2417; background: #efdfbd; }
+
+/* رقم القسم فوق عنوانه، وعلى جنبه خطين صغيرين */
+h2 { margin: 36px 0 0; font-size: 38px; line-height: 1.3; text-align: center; color: #7a1f12; }
+h2 b { display: block; }
+h2 b::before { content: "— "; }
+h2 b::after { content: " —"; }
+p { margin-block: 12px; }
+
+blockquote { margin: 24px 0; padding: 8px 32px; border-inline: 4px double #7a1f12; font-size: 32px; text-align: center; }
+footer { padding-block: 12px; border-top: 1px solid #3b2417; border-bottom: 10px solid #7a1f12; font-size: 22px; text-align: center; }
+:focus-visible { outline: 3px solid #7a1f12; outline-offset: 3px; }
+~~~
+
+~~~css css/modern.css
+/* «مودرن»: بوستر. لون واحد صارخ، وعنوان ضخم من أول السطر، وحدود سميكة، وأرقام كبيرة على الجنب */
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; background: #c9ec6b; color: #0f3d2e; font: 20px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
+
+header { position: relative; padding: 16px max(20px, (100% - 1080px) / 2); background: #0f3d2e; color: #c9ec6b; }
+header p { margin: 0; font-size: 24px; line-height: 44px; font-weight: 900; }
+button { position: absolute; top: 16px; inset-inline-end: max(20px, (100% - 1080px) / 2); min-height: 44px; padding: 4px 20px; border: 0; border-radius: 999px; background: #ff8fb4; color: #0f3d2e; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+button:hover { background: white; }
+
+main { max-width: 1080px; margin-inline: auto; padding: 32px 20px 64px; }
+h1 { margin: 0; font-size: clamp(56px, 11vw, 136px); line-height: 1.1; font-weight: 900; }
+article .lead { max-width: 24em; margin-block: 24px 32px; font-size: 26px; font-weight: 600; }
+img { display: block; width: 100%; height: auto; padding: 16px 16px 0; border: 6px solid #0f3d2e; border-radius: 40px; background: #ff8fb4; }
+
+/* رقم القسم ضخم وجنب عنوانه في نفس السطر، وحدّه أغمق منه */
+h2 { margin-block: 40px 0; font-size: 48px; line-height: 1.3; font-weight: 900; }
+h2 b { display: inline-block; margin-inline-end: 16px; font-size: 130px; line-height: 1.2; color: #ff8fb4; vertical-align: middle; -webkit-text-stroke: 4px #0f3d2e; }
+article p { max-width: 34em; margin-block: 8px; font-size: 22px; }
+
+blockquote { max-width: 800px; margin: 32px 0; padding: 28px 36px; border-radius: 36px 36px 0 36px; background: #0f3d2e; color: #c9ec6b; }
+article blockquote p { margin: 0; font-size: 30px; line-height: 1.5; font-weight: 800; }
+ul { max-width: 800px; padding: 0; list-style: none; }
+li { padding-block: 14px; border-top: 4px solid #0f3d2e; font-weight: 600; }
+footer { padding: 16px max(20px, (100% - 1080px) / 2); background: #0f3d2e; color: #c9ec6b; font-size: 16px; }
+:focus-visible { outline: 4px solid #0f3d2e; outline-offset: 4px; }
+header :focus-visible { outline-color: white; }
+~~~
+
+~~~view 900 1500 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إزاي تعمل كوباية شاي مظبوطة</title>
-<style id="classic">
-/* «كلاسيك»: paper, a serif face, a narrow column, everything centred like a printed magazine */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #f5efe0; color: #3b2f22; font: 19px/1.9 "Amiri", "Traditional Arabic", "Times New Roman", serif; }
-header, footer { padding: 12px 16px; text-align: center; border-block: 3px double #8b6f47; }
-header p { margin: 0; font-size: 22px; letter-spacing: 0; font-weight: 700; }
-main { max-width: 620px; margin: 32px auto; padding-inline: 16px; }
-h1 { text-align: center; font-size: 34px; line-height: 1.4; border-block-end: 1px solid #8b6f47; padding-block-end: 12px; }
-h2 { font-size: 24px; color: #7c2d12; }
-blockquote { margin: 24px 0; padding: 8px 24px; border-inline: 1px solid #8b6f47; text-align: center; font-style: italic; }
-footer { font-size: 15px; }
-button { margin-block-start: 8px; padding: 4px 16px; border: 1px solid #3b2f22; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إزاي تعمل كوباية شاي مظبوطة | مجلة فنجان</title>
+  <link rel="stylesheet" href="css/classic.css" id="theme">
 </head>
 <body>
-<header>
-  <p>مجلة «فنجان» (اسم متخيل)</p>
-  <button type="button" id="swap" hidden>بدّل الشكل</button>
-</header>
-<main>
-  <article>
-    <h1>إزاي تعمل كوباية شاي مظبوطة</h1>
-    <p>الشاي سهل، بس الفرق بين كوباية عادية وكوباية مظبوطة في تلات حاجات صغيرة: المية، والوقت، والكمية.</p>
-    <h2>١. المية</h2>
-    <p>المية تغلي وتسيبها نص دقيقة. المية اللي بتفور لسه بتحرق الورق وتطلّع طعم مر.</p>
-    <h2>٢. الوقت</h2>
-    <p>تلات لأربع دقايق للشاي الأسود. أكتر من كده بيطلع التانين والطعم بيقلب.</p>
-    <blockquote><p>الشاي الحلو مش محتاج سكر كتير، محتاج صبر شوية.</p></blockquote>
-    <h2>٣. الكمية</h2>
-    <ul>
-      <li>معلقة صغيرة لكل كوباية.</li>
-      <li>ولو هتحط لبن، زوّد نص معلقة.</li>
-    </ul>
-  </article>
-</main>
-<footer><p>© ٢٠٢٦ مجلة «فنجان»</p></footer>
+  <header>
+    <p>مجلة «فنجان»</p>
+    <button type="button" id="swap" hidden>بدّل الشكل</button>
+  </header>
 
+  <main>
+    <article>
+      <h1>كوباية شاي مظبوطة</h1>
+      <p class="lead">الشاي سهل. بس الفرق بين كوباية عادية وكوباية مظبوطة في تلات حاجات صغيرة: المية، والوقت، والكمية.</p>
+      <img src="images/tea.svg" alt="براد شاي برتقاني، وجنبه كوباية شاي بالنعناع وتلات مكعبات سكر" width="900" height="420">
+
+      <h2><b>١</b> المية</h2>
+      <p>سيبها تغلي، وبعدين استنى نص دقيقة. المية اللي لسه بتفور بتحرق الورق وتطلّع طعم مر.</p>
+
+      <h2><b>٢</b> الوقت</h2>
+      <p>تلات لأربع دقايق للشاي الأسود. أكتر من كده الطعم بيقلب.</p>
+      <blockquote><p>الشاي الحلو مش محتاج سكر كتير، محتاج صبر شوية.</p></blockquote>
+
+      <h2><b>٣</b> الكمية</h2>
+      <ul>
+        <li>معلقة صغيرة لكل كوباية.</li>
+        <li>لو هتحط لبن، زوّد نص معلقة.</li>
+        <li>النعناع في الآخر، بعد ما تطفي النار.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer><p>© ٢٠٢٦ مجلة «فنجان» (اسم متخيل)</p></footer>
+  <script src="js/swap.js"></script>
 </body>
 </html>
 ~~~
 
-~~~view 560 1100 نفس الـ HTML بالشكل المودرن
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إزاي تعمل كوباية شاي مظبوطة</title>
-<style id="classic">
-/* «مودرن»: dark, a sans face, big bold headings with a coloured bar, cards with rounded corners */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #0b1120; color: #e2e8f0; font: 17px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; background: #111827; }
-header p { margin: 0; font-weight: 800; color: #fbbf24; }
-main { max-width: 760px; margin: 24px auto; padding-inline: 16px; }
-article { padding: 24px; border-radius: 20px; background: #111827; }
-h1 { margin-block-start: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.2; background: linear-gradient(90deg, #fbbf24, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-h2 { font-size: 20px; padding-inline-start: 12px; border-inline-start: 4px solid #f472b6; }
-blockquote { margin: 20px 0; padding: 16px 20px; border-radius: 14px; background: #1f2937; font-size: 20px; font-weight: 700; color: #fbbf24; }
-blockquote p { margin: 0; }
-li::marker { color: #f472b6; }
-footer { padding: 16px; text-align: center; color: #94a3b8; }
-button { padding: 6px 14px; border: 0; border-radius: 999px; background: #fbbf24; color: #0b1120; font: inherit; font-weight: 700; cursor: pointer; }
-button:focus-visible { outline: 3px solid #f472b6; outline-offset: 2px; }
-</style>
-</head>
-<body>
-<header>
-  <p>مجلة «فنجان» (اسم متخيل)</p>
-  <button type="button" id="swap" hidden>بدّل الشكل</button>
-</header>
-<main>
-  <article>
-    <h1>إزاي تعمل كوباية شاي مظبوطة</h1>
-    <p>الشاي سهل، بس الفرق بين كوباية عادية وكوباية مظبوطة في تلات حاجات صغيرة: المية، والوقت، والكمية.</p>
-    <h2>١. المية</h2>
-    <p>المية تغلي وتسيبها نص دقيقة. المية اللي بتفور لسه بتحرق الورق وتطلّع طعم مر.</p>
-    <h2>٢. الوقت</h2>
-    <p>تلات لأربع دقايق للشاي الأسود. أكتر من كده بيطلع التانين والطعم بيقلب.</p>
-    <blockquote><p>الشاي الحلو مش محتاج سكر كتير، محتاج صبر شوية.</p></blockquote>
-    <h2>٣. الكمية</h2>
-    <ul>
-      <li>معلقة صغيرة لكل كوباية.</li>
-      <li>ولو هتحط لبن، زوّد نص معلقة.</li>
-    </ul>
-  </article>
-</main>
-<footer><p>© ٢٠٢٦ مجلة «فنجان»</p></footer>
+**هتشوف إيه:** نفس الكلام مرتين. دوس الزرار اللي في الهيدر وشوف:
 
-</body>
-</html>
-~~~
+- **كلاسيك:** ورقة مجلة قديمة. خط مشبّك، وعمود ضيق، وكل العناوين في النص بين خطوط مزدوجة، والأرقام صغيرة فوق العناوين.
+- **مودرن:** بوستر. لون ليموني صارخ، والعنوان 132px من أول السطر، وحدود سميكة، والأرقام أكبر من العناوين نفسها.
 
-**هتشوف إيه:** نفس الكلام بالظبط مرتين. «كلاسيك»: ورق بيج، وخط serif، وعمود ضيق في النص، والاقتباس بين خطين زي المجلات المطبوعة. «مودرن»: خلفية كحلي، وخط sans، والعنوان بتدرّج من الأصفر للبمبي، والمقال جوه كارت مدور، والاقتباس كارت لوحده.
+**الفكرة:** الـ HTML بيقول الكلام ده **إيه**: عنوان، وفقرة، واقتباس، ولستة. والـ CSS بيقول **شكله** إيه. لو الـ HTML مكتوب صح (من غير [[style=""]] ولا [[<br>]] للمسافات)، تقدر تغيّر شكله كله من غير ما تلمسه.
 
-**الفكرة:** الـ HTML بيقول **إيه** الكلام (عنوان، فقرة، اقتباس، لستة). والـ CSS بيقول **شكله** إيه. لو الـ HTML مكتوب صح (من غير [[<font>]] ولا [[style=""]] ولا [[<br>]] للمسافات)، تقدر تغيّر شكله كله من غير ما تلمسه. ده بالظبط اللي مسابقة CSS Zen Garden بتثبته.
+**إيه اللي خلّاهم مختلفين فعلًا:** مش الألوان. جرّب تبدّل لونين بس وهتلاقيه نفس الموقع. الفرق جه من تلات حاجات: عرض العمود (600 قدام 1040)، والمحاذاة (نص قدام أول السطر)، ونسبة العنوان للكلام (54 على 26 يعني الضعف، قدام 132 على 20 يعني ست مرات ونص).
 
-**التبديل يدوي:** غيّر [[href="classic.css"]] لـ [[href="modern.css"]] واعمل Refresh.
+**الرقم [[<b>]] جوه [[<h2>]]:** نفس العنصر عمل دورين. في الكلاسيك [[display: block]] فبقى سطر لوحده فوق العنوان، وفي المودرن [[inline-block]] جنبه وحجمه 130px.
 
-**الزرار (المهمة الزيادة):**
-- الزرار عليه [[hidden]] في الـ HTML، والـ JavaScript هو اللي بيظهّره. كده لو الـ JS ما اشتغلش مش هيبقى في زرار مبيعملش حاجة.
-- [[link.href = name + '.css']] بيغيّر الملف، والمتصفح بيحمّل الجديد ويرسم على طول من غير reload.
-- الاختيار بيتحفظ في [[localStorage]] جوه [[try]]، لأن بعض المتصفحات (والـ iframe المقفول) بترمي error لما تلمسه.
+**الزرار (جاهز، وفكرته سهلة):**
 
-**حاجة اتقاست:** لما الاختيار المحفوظ «مودرن»، الصفحة بتطلب [[classic.css]] الأول (هو اللي مكتوب في الـ HTML)، وبعدين الـ JS بيبدّله. على نت بطيء ممكن تشوف لمحة من الكلاسيك قبل ما يتغيّر. الحل: سكربت صغير جوه الـ [[<head>]] قبل الـ link، بيقرا الاختيار ويكتب الـ href الصح قبل ما المتصفح يرسم. ده في كورس JavaScript.
+- عليه [[hidden]] في الـ HTML، والـ JavaScript هو اللي بيظهّره. لو السكريبت مشتغلش، مش هيبقى في زرار مبيعملش حاجة.
+- [[link.href = 'css/modern.css']] بيغيّر الملف، والمتصفح بيرسم الجديد على طول من غير Refresh.
+- الاختيار بيتحفظ في [[localStorage]]، فلو قفلت الصفحة ورجعت هتلاقي آخر شكل اخترته.
 
-~~~text الناتج (Chrome)
-أول فتحة          href = classic.css   الخلفية rgb(245, 239, 224)   الخط Amiri       الزرار «جرّب الشكل المودرن»
-بعد الضغط         href = modern.css    الخلفية rgb(11, 17, 32)      الخط system-ui   الزرار «ارجع للشكل الكلاسيك»
-localStorage      fingan-theme = modern
-Refresh           href = modern.css، والطلبات بالترتيب: classic.css  swap.js  modern.css
-scrollWidth = clientWidth في الشكلين على 800
-axe: 0 violations في الشكلين   الـ validator: مفيش رسايل   CSS validator: No Error Found للملفين
-~~~` },
+**حاجة هتلاحظها:** لو الاختيار المحفوظ «مودرن»، الصفحة بتطلب [[classic.css]] الأول لأنه المكتوب في الـ HTML، وبعدها السكريبت بيبدّله. على نت بطيء ممكن تلمح الكلاسيك لحظة. الحل سكريبت صغير جوه [[<head>]]، وده في كورس JavaScript.
+
+~~~text القياس من Chrome على شاشة 1200
+                classic                 modern
+الخلفية          rgb(217, 199, 163)      rgb(201, 236, 107)
+خط الكلام        26px                    20px
+h1              54px في النص             132px من أول السطر
+عرض المقال       600                     1040
+طول الصفحة       1667                    2323
+~~~` }
       ],
       l: 1,
       n: "الـ selector بيختار، والـ cascade بيقرر مين يكسب، والـ box model بيحسب المساحة",

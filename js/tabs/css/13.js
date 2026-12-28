@@ -19,307 +19,704 @@ MORE("css", [
         R`تستخدم [[::first-letter]] و [[::first-line]] و [[::selection]] و [[writing-mode]]، وتشغّل خصائص الخط المتقدمة ([[font-variant-numeric: tabular-nums]]) لما الجدول يحتاجها.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "hebr-blog", t: R`صفحة مقال تتقري`, what: R`أول صفحة في «مدوّنة حبر» (مدوّنة متخيلة عن التعلّم)، للي هيقرا مقال من أوله لآخره على موبايل أو لابتوب. [[index.html]] فيها [[<main>]] جواه [[<article>]]: عنوان المقال [[<h1>]]، وسطر باسم الكاتبة، وتلات فقرات. و [[style.css]] فيه قاعدة واحدة على [[body]] (خطوط النظام وآخرها [[sans-serif]]، وحجم 18px، وسطور 1.8، ولون [[#1f2937]])، وعمود عرضه بحد أقصى 640px في نص الصفحة، وسطر للعنوان أضيق (1.3). من درس «font-family و font-size».`, done: R`في Computed: الفقرة 18px وسطرها 32.4px ولونها [[rgb(31, 41, 55)]]، والعنوان سطره 1.3 من حجمه. والعمود مبيزيدش عن 640px، وعلى عرض 360px مفيش سكرول بالعرض. ومفيش أي CSS جوه الـ HTML.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "hebr-blog",
+          t: R`صفحة مقال تتقري`,
+          site: 1,
+          pic: "hebr-blog-read",
+          what: R`«مدوّنة حبر» (متخيلة) عن التعلّم: صفحة عدد، وصفحة مقال الغلاف. الـ HTML والرسومات والألوان والأماكن جاهزين، بس **الكلام نفسه لسه زي ما المتصفح بيعرضه**: Times New Roman، صغير، وسطوره لازقة وممدودة على عرض الشاشة كله. الخط شغلك انت، على خمس مشاريع لنفس المدوّنة. النهارده تخلّي المقال يتقري من أوله لآخره.
+• اعمل ملف [[css/type.css]]. الصفحتين مربوطين بيه من دلوقتي.
+• قاعدة واحدة على [[body]]: خطوط النظام وآخرها [[sans-serif]]، وحجم 18px، وسطور 1.8، ولون [[#1f2937]].
+• [[.post]] (عمود المقال): عرضه بحد أقصى 640px وفي نص الصفحة.
+• [[h1]]: سطر أضيق، 1.3.
+من درس «font-family و font-size».`,
+          tree: R`hebr-blog/ | فولدر المدوّنة
+  index.html | صفحة العدد: الغلاف وباقي المقالات. جاهزة
+  post.html | مقال الغلاف. جاهزة، ودي اللي هتشتغل عليها أكتر
+  css/ | ملفات الشكل، وهنا بقوا اتنين | الورق والأماكن في ملف، والكلام في ملف. لما تغيّر خط المدوّنة كلها تفتح ملف واحد، ومتخافش تبوّظ مكان حاجة
+    theme.css | الورق والحبر والرسومات ومكان كل قسم. جاهز ومتلمسهوش
+    type.css | الخط والأحجام والسطور والقوايم واللينكات. انت اللي بتعمله | اسمه من typography، يعني تنسيق الكلام المكتوب
+  images/ | الرسومات، جاهزة
+    logo.svg | نقطة الحبر، في الهيدر
+    desk.svg | مكتب بالليل: رسمة الغلاف والمقال
+    map.svg | لمقال الخريطة
+    clock.svg | لمقال الربع ساعة
+    bubble.svg | لمقال الأسئلة`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/type.css]]. دي الملفات لو عايز تقراها:
+
+~~~html post.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html">العدد</a></li>
+      <li><a href="post.html" aria-current="page">مقال الغلاف</a></li>
+      <li><a href="index.html#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
-  <article>
+  <img class="art" src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  <article class="post">
+    <p class="kicker">تجارب</p>
     <h1>ليه بنكتب اللي اتعلمناه؟</h1>
-    <p>كتبت: سلمى فؤاد</p>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها أبدًا. وبعد شهرين قابلتها تاني، ومكنتش فاكرة غير إني «حلّيتها قبل كده».</p>
-    <p>من يومها بقيت أكتب. سطرين في ملف، وبعدين فقرة، وبعدين مقال. الكتابة مش للناس بس، هي لنفسك اللي هتيجي بعد شهرين.</p>
-    <p>والغريب إن أكتر حاجة بتتعلمها وإنت بتكتب هي إنك مكنتش فاهم قد ما إنت فاكر.</p>
+    <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
+    <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+
+    <h2>المشكلة</h2>
+    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني، وبقعد نفس الساعة أدوّر على نفس الحل. النسيان مش عيب فينا. العيب إننا بنعتمد على حاجة بتنسى.</p>
+    <p>الفكرة يجب أن تبدأ <strong>صغيرة</strong>. ملف واحد، وسطرين. و <a href="index.html">باقي مقالات العدد</a> كلها بدأت كده، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
+
+    <blockquote><p>اللي متكتبش، محصلش.</p></blockquote>
+
+    <h2>اللي هتحتاجه</h2>
+    <ul class="needs">
+      <li>ملف نص واحد، في مكان بتفتحه كل يوم.</li>
+      <li>خمس دقايق بعد كل مشكلة، قبل ما تقفل اللاب.</li>
+      <li>عنوان بنفس الكلام اللي هتدوّر بيه بعدين، مش بالكلام اللي شكله حلو.</li>
+    </ul>
+
+    <h2>الطريقة</h2>
+    <ol class="steps">
+      <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
+      <li>اكتب اللي جرّبته ومنفعش، عشان متجرّبوش تاني.</li>
+      <li>اكتب الحل، وليه اشتغل.</li>
+    </ol>
+
+    <h3>أول ملاحظة ممكن تبقى أمر واحد</h3>
+    <p>ده الأمر اللي بيوريني كتبت إيه في آخر أسبوعين:</p>
+<pre tabindex="0"><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
+
+    <h2>بعد تلات أسابيع</h2>
+    <table>
+      <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
+      <tr><th scope="col">الأسبوع</th><th scope="col" class="num">ملاحظات</th><th scope="col" class="num">دقايق اتوفّرت</th></tr>
+      <tr><th scope="row">الأول</th><td class="num">4</td><td class="num">35</td></tr>
+      <tr><th scope="row">التاني</th><td class="num">11</td><td class="num">110</td></tr>
+      <tr><th scope="row">التالت</th><td class="num">18</td><td class="num">1,015</td></tr>
+    </table>
   </article>
 </main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدوّنة حبر | العدد ١٢</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
+</head>
+<body>
+
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html" aria-current="page">العدد</a></li>
+      <li><a href="post.html">مقال الغلاف</a></li>
+      <li><a href="#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="cover">
+    <div>
+      <p class="kicker">العدد ١٢ · نوفمبر</p>
+      <h1>ليه بنكتب اللي اتعلمناه؟</h1>
+      <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+      <p class="meta">سلمى فؤاد · ٤ دقايق قراية</p>
+      <p><a class="go" href="post.html">اقرا مقال الغلاف</a></p>
+    </div>
+    <img src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  </section>
+
+  <section class="issue">
+    <h2>في العدد ده</h2>
+    <article>
+      <img src="images/map.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">طرق</p>
+        <h3>خريطة لحاجة مش عارف أولها فين</h3>
+        <p>ارسم اللي تعرفه الأول. الفراغات اللي هتفضل هي قايمة المذاكرة.</p>
+        <p class="meta">كريم عادل · ٦ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/clock.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">عادات</p>
+        <h3>ربع ساعة كل يوم أحسن من يوم الجمعة كله</h3>
+        <p>حسبتها على تلات شهور: المدة أقل، واللي فضل في دماغي أكتر.</p>
+        <p class="meta">منى سامي · ٣ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/bubble.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">أسئلة</p>
+        <h3>إزاي تسأل سؤال يتردّ عليه؟</h3>
+        <p>اللي جرّبته، واللي طلعلك، واللي كنت مستنيه. تلات سطور بيوفّروا عشر رسايل.</p>
+        <p class="meta">ياسين فؤاد · ٥ دقايق</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="letter" class="letter">
+    <div>
+      <h2>رسالة واحدة كل خميس</h2>
+      <p>مقال، وسؤال تفكّر فيه، ومفيش إعلانات.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <button>ابعتوهالي</button>
+    </form>
+  </section>
+</main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* جاهز: الورق والحبر والأماكن. متغيّرش فيه حاجة.
+   كل حاجة تخص الكلام نفسه (خطه وحجمه وسطوره وقوايمه ولينكاته) شغلك في type.css */
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #fbf8f1; }
+img { display: block; max-width: 100%; height: auto; }
+
+/* شريط فوق وشريط تحت */
+header.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px max(20px, (100% - 1120px) / 2);
+  border-bottom: 3px solid #0f1a30;
+}
+.brand { display: flex; gap: 10px; align-items: center; }
+header.site ul { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+footer.site { padding: 28px 20px; border-top: 3px solid #0f1a30; }
+
+/* الغلاف: كلام على حبر، والرسمة جنبه لحد حافة الشاشة */
+.cover { display: grid; grid-template-columns: 5fr 7fr; background: #0f1a30; color: #fbf8f1; }
+.cover > div { padding: 64px 48px 56px; padding-inline-start: max(20px, (100vw - 1120px) / 2); }
+.cover > img { width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
+.cover .kicker { color: #f3cf72; }
+.cover .meta { color: #c3c9d6; }
+.cover a.go { display: inline-block; margin-top: 8px; padding: 8px 24px; background: #f3cf72; color: #0f1a30; }
+
+/* باقي العدد: سطر لكل مقال */
+.issue { max-width: 1120px; margin: 0 auto; padding: 48px 20px 64px; box-sizing: content-box; }
+.issue article { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: center; padding-block: 24px; border-top: 1px solid #d9d2c0; }
+.issue p, .issue h3 { margin-block: 4px; }
+
+/* الرسالة */
+.letter { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; align-items: center; padding: 48px max(20px, (100% - 1120px) / 2); background: #f3cf72; }
+.letter label { display: block; }
+.letter input { width: 100%; padding: 10px 12px; border: 2px solid #0f1a30; background: #fffdf8; font: inherit; }
+.letter button { margin-top: 12px; padding: 10px 28px; border: 0; background: #0f1a30; color: #fbf8f1; font: inherit; cursor: pointer; }
+
+/* المقال */
+.art { width: 100%; height: clamp(180px, 34vw, 420px); object-fit: cover; }
+.post { padding: 40px 20px 72px; }
+
+@media (max-width: 760px) {
+  .cover, .letter { grid-template-columns: 1fr; }
+  .cover > div { padding: 36px 20px; }
+  .cover > img { min-height: 0; height: 200px; }
+  .issue { box-sizing: border-box; padding-block: 32px; }
+  .issue article { grid-template-columns: 96px 1fr; gap: 16px; align-items: start; }
+}
+
+/* سطر الكود الطويل بيتسحب جوه مكانه لحد ما تظبّطه انت */
+pre { overflow-x: auto; }
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+<circle cx="28" cy="28" r="28" fill="#f3cf72"/><path d="M28 9c10 14 15 21 15 28a15 15 0 0 1-30 0c0-7 5-14 15-28z" fill="#0f1a30"/><path d="M20 37a8 8 0 0 0 7 8" fill="none" stroke="#f3cf72" stroke-width="4" stroke-linecap="round"/>
+</svg>
+~~~
+
+~~~svg images/desk.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice">
+<path fill="#16233f" d="M0 0h1200v460H0z"/>
+<path fill="#1d2d4f" d="M120 40h250v230H120z"/><path fill="#0b1427" d="M130 50h110v100H130zM250 50h110v100H250zM130 160h110v100H130zM250 160h110v100H250z"/><circle cx="312" cy="96" r="26" fill="#f6e7bd"/><circle cx="301" cy="90" r="24" fill="#0b1427"/><g fill="#f6e7bd"><circle cx="160" cy="80" r="2"/><circle cx="210" cy="120" r="2"/><circle cx="180" cy="200" r="2"/><circle cx="280" cy="190" r="2"/><circle cx="335" cy="230" r="2"/><circle cx="150" cy="240" r="2"/></g>
+<path fill="#f3cf72" opacity=".13" d="M742 128L470 372h620z"/><path fill="#f3cf72" opacity=".14" d="M746 128L560 372h430z"/>
+<path fill="#253760" d="M930 60h230v12H930zM930 160h230v12H930z"/><g><path fill="#b45309" d="M944 0h26v60h-26z"/><path fill="#e8dcc0" d="M974 10h20v50h-20z"/><path fill="#4d6a8f" d="M998 0h30v60h-30z"/><path fill="#c9543b" d="M1034 16h18v44h-18z"/><path fill="#e8dcc0" d="M944 100h28v60h-28z"/><path fill="#c9543b" d="M976 112h18v48h-18z"/><path fill="#b45309" d="M998 96h24v64h-24z"/><path fill="#4d6a8f" d="M1040 146l54-22 6 14-54 22z"/><path fill="#8aa07a" d="M1110 130q-20-30 4-50 6 24 4 50zM1116 130q18-28 30-30-2 24-24 32z"/><path fill="#c9543b" d="M1098 130h36l-5 30h-26z"/></g>
+<path fill="#7a4a24" d="M0 372h1200v88H0z"/><path fill="#94602f" d="M0 372h1200v14H0z"/><path stroke="#6a3e1c" stroke-width="3" d="M80 420h300M520 436h260M880 414h240"/>
+<g fill="none" stroke="#e8dcc0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M880 366v-90l70-110-150-70"/></g><circle cx="880" cy="276" r="9" fill="#b45309"/><circle cx="950" cy="166" r="9" fill="#b45309"/><path fill="#c9543b" d="M694 118q10-56 70-46l50 14-22 62z"/><ellipse cx="744" cy="134" rx="51" ry="13" transform="rotate(16 744 134)" fill="#fff3cf"/><path fill="#e8dcc0" d="M832 362h96q0 14-14 14h-68q-14 0-14-14z"/>
+<path fill="#d9cba6" d="M480 380l60-70h240l70 70-185 8z"/><path fill="#fffaf0" d="M488 372l56-66q70-10 120 8 52-18 116-8l62 66q-90-10-178 8-86-18-176-8z"/><path stroke="#d9cba6" stroke-width="3" d="M664 314v66"/><g stroke="#4d6a8f" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M690 324h72M694 335h84M698 346h60M700 357h92M548 324h84M540 335h94M552 346h80"/></g><path stroke="#c9543b" stroke-width="4" stroke-linecap="round" d="M528 358h70"/>
+<path fill="#0b1427" d="M600 366l-8 12 14-4 118-116q12-22 8-34-14 0-26 14z"/><path fill="#f3cf72" d="M732 224q26-60 66-78-4 46-44 92-16 14-30 20z"/><path fill="none" stroke="#b45309" stroke-width="3" d="M728 252q30-50 60-92"/>
+<path fill="#0b1427" d="M388 318h64v14q16 6 16 24v14q0 12-12 12h-72q-12 0-12-12v-14q0-18 16-24z"/><path fill="#2b4170" d="M382 356q38-10 76 0v14q0 6-6 6h-64q-6 0-6-6z"/><path fill="#e8dcc0" d="M384 308h72v12h-72z"/><path fill="#fff" opacity=".25" d="M382 346q4-10 12-12v34h-12z"/>
+<path fill="#c9543b" d="M236 340h72v32q0 12-12 12h-48q-12 0-12-12z"/><path fill="none" stroke="#c9543b" stroke-width="7" d="M306 348q22 0 18 14t-20 10"/><path fill="none" stroke="#e8dcc0" stroke-width="4" stroke-linecap="round" opacity=".6" d="M258 328q-10-12 0-24t0-24M284 328q-10-12 0-24t0-24"/>
+<path fill="#f3cf72" d="M1010 352l64-10 6 38-64 10z"/><path stroke="#b45309" stroke-width="3" d="M1022 362l42-6M1024 372l34-5"/>
+</svg>
+~~~
+
+~~~svg images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<path fill="#c9543b" d="M0 0h240v180H0z"/><path fill="#fffaf0" d="M24 34l64-16 64 16 64-16v128l-64 16-64-16-64 16z"/><path fill="#e8dcc0" d="M88 18l64 16v128l-64-16z"/><path fill="none" stroke="#0f1a30" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10" d="M46 132q20-50 46-34t40-6 22-44"/><path fill="#b45309" d="M154 54q-16-18-16-29a16 16 0 0 1 32 0q0 11-16 29z"/><circle cx="154" cy="25" r="6" fill="#fffaf0"/><path stroke="#c9543b" stroke-width="5" stroke-linecap="round" d="M40 126l12 12M52 126l-12 12"/><path fill="none" stroke="#4d6a8f" stroke-width="4" d="M170 120q14-10 24 0t20-4M176 134q12-8 22 0t18-2"/><text x="118" y="140" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#4d6a8f">?</text>
+</svg>
+~~~
+
+~~~svg images/clock.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<path fill="#4d6a8f" d="M0 0h240v180H0z"/><path fill="#0f1a30" d="M0 142h240v38H0z"/><circle cx="120" cy="86" r="62" fill="#0f1a30"/><circle cx="120" cy="86" r="52" fill="#fffaf0"/><path fill="#f3cf72" d="M120 86V34a52 52 0 0 1 52 52z"/><g stroke="#0f1a30" stroke-width="4" stroke-linecap="round"><path d="M120 40v7M166 86h-7M120 132v-7M74 86h7"/><path stroke-width="6" d="M120 86V54M120 86l-18 12"/></g><circle cx="120" cy="86" r="6" fill="#c9543b"/><path fill="#0f1a30" d="M78 134l-10 18h12l10-12zM162 134l10 18h-12l-10-12zM66 44a20 20 0 0 1 26-22zM174 44a20 20 0 0 0-26-22z"/>
+</svg>
+~~~
+
+~~~svg images/bubble.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<path fill="#f3cf72" d="M0 0h240v180H0z"/><path fill="#0f1a30" d="M30 30h128q10 0 10 10v60q0 10-10 10H74l-26 24v-24H30q-10 0-10-10V40q0-10 10-10z"/><g stroke="#f3cf72" stroke-width="6" stroke-linecap="round"><path d="M142 52H60M142 70H44M142 88H84"/></g><path fill="#fffaf0" d="M112 92h98q10 0 10 10v38q0 10-10 10h-8v18l-20-18h-70q-10 0-10-10v-38q0-10 10-10z"/><path fill="none" stroke="#c9543b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M142 122l14 14 28-30"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[hebr-blog.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[hebr-blog]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd hebr-blog
+ni css/type.css
+code .
+~~~
+
+~~~bash
+cd hebr-blog
+touch css/type.css
+code .
+~~~
+
+**٣. افتح المقال قبل ما تكتب حاجة.** دبل كليك على [[post.html]]، واقرا أول فقرة. حس بالتعب: السطر من أول الشاشة لآخرها، والعين بتتوه وهي راجعة لأول السطر اللي بعده.
+
+**٤. اكتب في [[css/type.css]]،** واحفظ، وارجع للمتصفح ودوس [[Ctrl+R]]، واقرا نفس الفقرة تاني.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`في Computed: الفقرة 18px وسطرها 32.4px ولونها [[rgb(31, 41, 55)]]، والعنوان سطره 1.3 من حجمه. والعمود مبيزيدش عن 640px، وعلى عرض 360px مفيش سكرول بالعرض. ومفيش أي CSS جوه الـ HTML.`,
+          sol: R`~~~css css/type.css
+/* خط الموقع كله */
 body {
   font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
   font-size: 18px;
   line-height: 1.8;
   color: #1f2937;
-  margin: 0;
-  padding: 16px;
 }
 
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
+/* عمود القراية */
+.post { max-width: 640px; margin-inline: auto; }
 
-h1 {
-  line-height: 1.3;
-}
+h1 { line-height: 1.3; }
 ~~~
 
-~~~view 393 602 شكل الصفحة
+~~~view 900 900 post.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<style>
-body {
-  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
-  font-size: 18px;
-  line-height: 1.8;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-h1 {
-  line-height: 1.3;
-}
-</style>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html">العدد</a></li>
+      <li><a href="post.html" aria-current="page">مقال الغلاف</a></li>
+      <li><a href="index.html#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
-  <article>
+  <img class="art" src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  <article class="post">
+    <p class="kicker">تجارب</p>
     <h1>ليه بنكتب اللي اتعلمناه؟</h1>
-    <p>كتبت: سلمى فؤاد</p>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها أبدًا. وبعد شهرين قابلتها تاني، ومكنتش فاكرة غير إني «حلّيتها قبل كده».</p>
-    <p>من يومها بقيت أكتب. سطرين في ملف، وبعدين فقرة، وبعدين مقال. الكتابة مش للناس بس، هي لنفسك اللي هتيجي بعد شهرين.</p>
-    <p>والغريب إن أكتر حاجة بتتعلمها وإنت بتكتب هي إنك مكنتش فاهم قد ما إنت فاكر.</p>
+    <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
+    <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+
+    <h2>المشكلة</h2>
+    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني، وبقعد نفس الساعة أدوّر على نفس الحل. النسيان مش عيب فينا. العيب إننا بنعتمد على حاجة بتنسى.</p>
+    <p>الفكرة يجب أن تبدأ <strong>صغيرة</strong>. ملف واحد، وسطرين. و <a href="index.html">باقي مقالات العدد</a> كلها بدأت كده، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
+
+    <blockquote><p>اللي متكتبش، محصلش.</p></blockquote>
+
+    <h2>اللي هتحتاجه</h2>
+    <ul class="needs">
+      <li>ملف نص واحد، في مكان بتفتحه كل يوم.</li>
+      <li>خمس دقايق بعد كل مشكلة، قبل ما تقفل اللاب.</li>
+      <li>عنوان بنفس الكلام اللي هتدوّر بيه بعدين، مش بالكلام اللي شكله حلو.</li>
+    </ul>
+
+    <h2>الطريقة</h2>
+    <ol class="steps">
+      <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
+      <li>اكتب اللي جرّبته ومنفعش، عشان متجرّبوش تاني.</li>
+      <li>اكتب الحل، وليه اشتغل.</li>
+    </ol>
+
+    <h3>أول ملاحظة ممكن تبقى أمر واحد</h3>
+    <p>ده الأمر اللي بيوريني كتبت إيه في آخر أسبوعين:</p>
+<pre tabindex="0"><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
+
+    <h2>بعد تلات أسابيع</h2>
+    <table>
+      <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
+      <tr><th scope="col">الأسبوع</th><th scope="col" class="num">ملاحظات</th><th scope="col" class="num">دقايق اتوفّرت</th></tr>
+      <tr><th scope="row">الأول</th><td class="num">4</td><td class="num">35</td></tr>
+      <tr><th scope="row">التاني</th><td class="num">11</td><td class="num">110</td></tr>
+      <tr><th scope="row">التالت</th><td class="num">18</td><td class="num">1,015</td></tr>
+    </table>
   </article>
 </main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- عمود كلام في نص الصفحة، مش ممدود على عرض الشاشة كله.
+- عمود كلام في نص الصفحة تحت الرسمة، مش ممدود على عرض الشاشة كله.
 - الخط بقى خط واجهة النظام بدل Times New Roman، وأكبر شوية، والسطور واخدة راحتها.
 - الكلام رمادي غامق، والعنوان سطوره أضيق من سطور الفقرات.
+- صفحة العدد اتحسّنت كمان من غير ما تلمسها: نفس الملف متربوط بيها.
 
 **ليه كده:**
 
 - القاعدة كلها على [[body]] لأن الأربع خصائص بيتورّثوا (درس «font-family و font-size»).
 - [[line-height: 1.8]] من غير وحدة عشان العنوان يحسبها من حجمه، وبعدها [[h1]] خد [[1.3]] لوحده لأن 1.8 كتير على خط كبير.
-- [[max-width: 640px]] مع [[margin: 0 auto]]: السطر الطويل قوي متعب للعين زي السطور اللازقة. العمود ده بيطلع حوالي 12 لـ 15 كلمة عربي في السطر. (الاتنين من درس «box model».)
+- [[max-width: 640px]] مع [[margin-inline: auto]]: السطر الطويل قوي متعب للعين زي السطور اللازقة. العمود ده بيطلع حوالي 12 لـ 15 كلمة عربي في السطر. (الاتنين من درس «box model».)
 
-**الغلطة الشائعة:** تحط [[font-size]] و [[line-height]] على [[p]]. القوايم والجداول اللي هتيجي في المشاريع الجاية هيطلعوا بالخط الافتراضي.
+**الغلطة الشايعة:** تحط [[font-size]] و [[line-height]] على [[p]]. القوايم والجدول اللي تحت في نفس المقال هيفضلوا بالخط الافتراضي.
 
 ~~~text القياس من Chrome
-p      font-size: 18px     line-height: 32.4px     color: rgb(31, 41, 55)
-h1     font-size: 36px     line-height: 46.8px
-main   العرض 640px على شاشة واسعة، وعلى موبايل 360px: 328px (الشاشة ناقص 16px من كل ناحية)
+قبل    .first   font-size: 16px     line-height: normal     font-family: "Times New Roman"     عرض السطر 1160px
+بعد    .first   font-size: 18px     line-height: 32.4px     color: rgb(31, 41, 55)
+       h1       font-size: 36px     line-height: 46.8px
+       .post    العرض 640px على شاشة واسعة، والكلام 320px على موبايل 360px
 ~~~` },
-        { lvl: 'صغير', dir: "hebr-blog", cont: true, t: R`العناوين وسلّم الأحجام`, what: R`زي المشروع اللي فات (نفس الملفين)، وزوّد عليه ترتيب بصري. في الـ HTML: سطر تصنيف [[.kicker]] فوق العنوان، وسطر بيانات [[.meta]] تحته (الكاتبة والتاريخ ومدة القراية)، وفقرة مقدمة [[.lead]]، وعنوانين [[<h2>]] وعنوان [[<h3>]]، وكلمة جوه [[<em>]] وجملة جوه [[<strong>]]. في الـ CSS: [[font]] المختصرة على [[body]]، وسلّم أحجام بنسبة 1.25 بين كل درجة ([[h3]] 1.25em و [[h2]] 1.56em و [[h1]] 1.95em)، وارتفاع سطر بيقل كل ما الخط يكبر، وأوزان 300 للمقدمة و 600 لـ [[h3]] و [[.kicker]]، و [[.meta]] أصغر ورمادي. وامنع الميل المفبرك على العربي وادّي [[em]] لون. من درس «font-weight و font-style».`, done: R`المحسوب: [[h1]] 35.1px و [[h2]] 28.08px و [[h3]] 22.5px. و [[.lead]] سطرها 36px. و [[em]] عليه [[font-synthesis-style: none]] ولونه بني، والكلمة العربي اللي جواه معدولة. ولو غيّرت [[18px]] على [[body]] لـ [[20px]] كل الأحجام تكبر معاها.`, sol: R`~~~html index.html
+        { lvl: "صغير",
+          dir: "hebr-blog",
+          cont: true,
+          t: R`العناوين وسلّم الأحجام`,
+          site: 1,
+          pic: "hebr-blog-scale",
+          what: R`كل الكلام بقى مقروء، بس كله بنفس الصوت: التصنيف والعنوان والتاريخ والمقدمة. ادّي الصفحة ترتيب بصري:
+• [[font]] المختصرة على [[body]] بدل التلات سطور.
+• سلّم أحجام بنسبة 1.25 بين كل درجة: [[h3]] 1.25em، و [[h2]] 1.56em، و [[h1]] 2.44em، وعنوان الغلاف [[.cover h1]] 3.05em. وارتفاع السطر بيقل كل ما الخط يكبر.
+• [[.kicker]] (التصنيف فوق العنوان): صغير 0.8em ووزنه 600 وبني [[#b45309]]. و [[.meta]] (الكاتبة والتاريخ): 0.8em ورمادي [[#6b7280]]. على الغلاف الغامق سيب ألوانهم اللي جاية من [[theme.css]].
+• [[.lead]] (المقدمة): 1.25em ووزن 300. و [[h3]] وزنه 600.
+• امنع الميل المفبرك على العربي، وادّي [[em]] لون بدل الميل.
+من درس «font-weight و font-style».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hebr-blog]] في VS Code، وافتح [[css/type.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحتين: [[post.html]] و [[index.html]].
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`المحسوب في [[post.html]]: [[h1]] 43.92px و [[h2]] 28.08px و [[h3]] 22.5px. و [[.lead]] سطرها 36px. وعنوان الغلاف في [[index.html]] 54.9px. و [[em]] عليه [[font-synthesis-style: none]] ولونه بني، والكلمة العربي اللي جواه معدولة. ولو غيّرت [[18px]] على [[body]] لـ [[20px]] كل الأحجام تكبر معاها.`,
+          sol: R`~~~css css/type.css
+/* خط الموقع كله */
+body {
+  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
+  color: #1f2937;
+  font-synthesis-style: none;
+}
+
+/* عمود القراية */
+.post { max-width: 640px; margin-inline: auto; }
+
+/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
+h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; }
+h2 { font-size: 1.56em; line-height: 1.3; }
+h1 { font-size: 2.44em; line-height: 1.25; margin-block: 0 8px; }
+.cover h1 { font-size: 3.05em; line-height: 1.15; }
+.post h2 { margin-block: 40px 8px; }
+
+.kicker { font-size: 0.8em; font-weight: 600; margin: 0; }
+.post .kicker, .issue .kicker { color: #b45309; }
+.meta { font-size: 0.8em; }
+.post .meta, .issue .meta { color: #6b7280; }
+.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
+em { color: #b45309; }
+~~~
+
+~~~view 900 900 post.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html">العدد</a></li>
+      <li><a href="post.html" aria-current="page">مقال الغلاف</a></li>
+      <li><a href="index.html#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
-  <article>
+  <img class="art" src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  <article class="post">
     <p class="kicker">تجارب</p>
     <h1>ليه بنكتب اللي اتعلمناه؟</h1>
     <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
     <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+
     <h2>المشكلة</h2>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين قابلتها تاني، ومكنتش فاكرة غير إني «حلّيتها قبل كده».</p>
-    <h2>الحل</h2>
-    <p>من يومها بقيت أكتب. سطرين في ملف، وبعدين فقرة، وبعدين مقال. <strong>مش لازم تبقى حاجة كبيرة.</strong></p>
-    <h3>ملحوظة</h3>
-    <p>أكتر حاجة بتتعلمها وإنت بتكتب هي إنك مكنتش فاهم قد ما إنت فاكر.</p>
+    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني، وبقعد نفس الساعة أدوّر على نفس الحل. النسيان مش عيب فينا. العيب إننا بنعتمد على حاجة بتنسى.</p>
+    <p>الفكرة يجب أن تبدأ <strong>صغيرة</strong>. ملف واحد، وسطرين. و <a href="index.html">باقي مقالات العدد</a> كلها بدأت كده، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
+
+    <blockquote><p>اللي متكتبش، محصلش.</p></blockquote>
+
+    <h2>اللي هتحتاجه</h2>
+    <ul class="needs">
+      <li>ملف نص واحد، في مكان بتفتحه كل يوم.</li>
+      <li>خمس دقايق بعد كل مشكلة، قبل ما تقفل اللاب.</li>
+      <li>عنوان بنفس الكلام اللي هتدوّر بيه بعدين، مش بالكلام اللي شكله حلو.</li>
+    </ul>
+
+    <h2>الطريقة</h2>
+    <ol class="steps">
+      <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
+      <li>اكتب اللي جرّبته ومنفعش، عشان متجرّبوش تاني.</li>
+      <li>اكتب الحل، وليه اشتغل.</li>
+    </ol>
+
+    <h3>أول ملاحظة ممكن تبقى أمر واحد</h3>
+    <p>ده الأمر اللي بيوريني كتبت إيه في آخر أسبوعين:</p>
+<pre tabindex="0"><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
+
+    <h2>بعد تلات أسابيع</h2>
+    <table>
+      <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
+      <tr><th scope="col">الأسبوع</th><th scope="col" class="num">ملاحظات</th><th scope="col" class="num">دقايق اتوفّرت</th></tr>
+      <tr><th scope="row">الأول</th><td class="num">4</td><td class="num">35</td></tr>
+      <tr><th scope="row">التاني</th><td class="num">11</td><td class="num">110</td></tr>
+      <tr><th scope="row">التالت</th><td class="num">18</td><td class="num">1,015</td></tr>
+    </table>
   </article>
 </main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
-~~~css style.css
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis-style: none;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
-h1 { font-size: 1.95em; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; font-weight: 700; margin: 32px 0 8px; }
-h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; margin: 24px 0 4px; }
-
-.kicker { font-size: 0.8em; font-weight: 600; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
-
-em { color: #b45309; }
-~~~
-
-~~~view 658 868 شكل الصفحة
+~~~view 1000 1100 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<style>
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis-style: none;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
-h1 { font-size: 1.95em; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; font-weight: 700; margin: 32px 0 8px; }
-h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; margin: 24px 0 4px; }
-
-.kicker { font-size: 0.8em; font-weight: 600; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
-
-em { color: #b45309; }
-</style>
+<title>مدوّنة حبر | العدد ١٢</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html" aria-current="page">العدد</a></li>
+      <li><a href="post.html">مقال الغلاف</a></li>
+      <li><a href="#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
-  <article>
-    <p class="kicker">تجارب</p>
-    <h1>ليه بنكتب اللي اتعلمناه؟</h1>
-    <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
-    <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
-    <h2>المشكلة</h2>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين قابلتها تاني، ومكنتش فاكرة غير إني «حلّيتها قبل كده».</p>
-    <h2>الحل</h2>
-    <p>من يومها بقيت أكتب. سطرين في ملف، وبعدين فقرة، وبعدين مقال. <strong>مش لازم تبقى حاجة كبيرة.</strong></p>
-    <h3>ملحوظة</h3>
-    <p>أكتر حاجة بتتعلمها وإنت بتكتب هي إنك مكنتش فاهم قد ما إنت فاكر.</p>
-  </article>
+  <section class="cover">
+    <div>
+      <p class="kicker">العدد ١٢ · نوفمبر</p>
+      <h1>ليه بنكتب اللي اتعلمناه؟</h1>
+      <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+      <p class="meta">سلمى فؤاد · ٤ دقايق قراية</p>
+      <p><a class="go" href="post.html">اقرا مقال الغلاف</a></p>
+    </div>
+    <img src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  </section>
+
+  <section class="issue">
+    <h2>في العدد ده</h2>
+    <article>
+      <img src="images/map.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">طرق</p>
+        <h3>خريطة لحاجة مش عارف أولها فين</h3>
+        <p>ارسم اللي تعرفه الأول. الفراغات اللي هتفضل هي قايمة المذاكرة.</p>
+        <p class="meta">كريم عادل · ٦ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/clock.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">عادات</p>
+        <h3>ربع ساعة كل يوم أحسن من يوم الجمعة كله</h3>
+        <p>حسبتها على تلات شهور: المدة أقل، واللي فضل في دماغي أكتر.</p>
+        <p class="meta">منى سامي · ٣ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/bubble.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">أسئلة</p>
+        <h3>إزاي تسأل سؤال يتردّ عليه؟</h3>
+        <p>اللي جرّبته، واللي طلعلك، واللي كنت مستنيه. تلات سطور بيوفّروا عشر رسايل.</p>
+        <p class="meta">ياسين فؤاد · ٥ دقايق</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="letter" class="letter">
+    <div>
+      <h2>رسالة واحدة كل خميس</h2>
+      <p>مقال، وسؤال تفكّر فيه، ومفيش إعلانات.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <button>ابعتوهالي</button>
+    </form>
+  </section>
 </main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- «تجارب» صغيرة وبنية فوق العنوان، وتحت العنوان سطر رمادي صغير فيه الكاتب والتاريخ.
+- «تجارب» صغيرة وبنية فوق العنوان، وتحت العنوان سطر رمادي صغير فيه الكاتبة والتاريخ.
 - فقرة المقدمة أكبر وأرفع من باقي الفقرات.
-- تلات مستويات عناوين واضحين من حجمهم: [[h1]] ثم [[h2]] ثم [[h3]].
-- «أبدًا» بنية ومعدولة (مش مايلة)، و «مش لازم تبقى حاجة كبيرة» تقيلة.
+- في المقال تلات مستويات عناوين واضحين من حجمهم، وفي الغلاف عنوان أكبر من الكل.
+- «أبدًا» بنية ومعدولة (مش مايلة)، و «صغيرة» تقيلة.
 
 **ليه كده:**
 
-- **السلّم.** الأحجام مش أرقام عشوائية: كل درجة 1.25 مرة من اللي قبلها (1 ثم 1.25 ثم 1.56 ثم 1.95). النسبة الثابتة هي اللي بتخلّي العناوين تبان «عيلة واحدة». وكلها [[em]] عشان لو غيّرت [[18px]] على [[body]] السلّم كله يتحرك معاه.
-- **ارتفاع السطر بيقل لما الخط يكبر:** 1.8 للفقرة، و 1.6 للمقدمة، و 1.4 و 1.3 و 1.25 للعناوين.
+- **السلّم.** الأحجام مش أرقام عشوائية: كل درجة 1.25 مرة من اللي قبلها (1 ثم 1.25 ثم 1.56 ثم 1.95 ثم 2.44 ثم 3.05). النسبة الثابتة هي اللي بتخلّي العناوين تبان «عيلة واحدة». وعدّينا درجة 1.95 عن قصد: بين عنوان المقال وعناوينه الفرعية فرق درجتين، فمحدش يتلخبط بينهم.
+- **كلها [[em]]** عشان لو غيّرت [[18px]] على [[body]] السلّم كله يتحرك معاه.
+- **ارتفاع السطر بيقل لما الخط يكبر:** 1.8 للفقرة، و 1.6 للمقدمة، و 1.4 و 1.3 و 1.25 و 1.15 للعناوين.
 - **[[font]] المختصرة** على [[body]] شالت تلات سطور، و [[line-height]] جواها بعد الشرطة (درس «font-weight و font-style»).
 - **[[font-synthesis-style: none]]:** [[<em>]] مايل افتراضيًا، والميل على العربي مفبرك. منعناه وادّينا [[em]] لون.
-- **[[font-weight: 300]]** للمقدمة و [[600]] لـ [[h3]] بيبانوا لو خط النظام فيه الأوزان دي (Segoe UI فيه). على خط بوزنين هيتعرضوا عادي وتقيل، والصفحة تفضل سليمة.
+- **[[.post .kicker, .issue .kicker]] مش [[.kicker]] لوحدها:** الـ [[.kicker]] التالتة على حبر غامق، والبني عليه مبيتقريش.
+- **[[font-weight: 300]] و [[600]]** بيبانوا لو خط النظام فيه الأوزان دي (Segoe UI فيه). على خط بوزنين هيتعرضوا عادي وتقيل، والصفحة تفضل سليمة.
 
-**الغلطة الشائعة:** [[font-synthesis-style]] قبل سطر [[font]]. المختصرة مبتمسحهاش (مش من خصائصها)، بس [[line-height]] لو اتكتبت قبلها هتتمسح. خلّي [[font]] أول سطر دايمًا.
+**الغلطة الشايعة:** [[line-height]] مكتوبة قبل سطر [[font]]. المختصرة بترجّعها [[normal]]. خلّي [[font]] أول سطر دايمًا.
 
 ~~~text القياس من Chrome
-h1      35.1px  / سطر 43.875px   وزن 700
-h2      28.08px / سطر 36.504px
-h3      22.5px  / سطر 31.5px     وزن 600
-.lead   22.5px  / سطر 36px       وزن 300
-.meta   14.4px                   color: rgb(107, 114, 128)
-em      font-style: italic       font-synthesis-style: none       color: rgb(180, 83, 9)
+post.html    h1      43.92px / سطر 54.9px
+             h2      28.08px / سطر 36.504px
+             h3      22.5px  / سطر 31.5px     وزن 600
+             .lead   22.5px  / سطر 36px       وزن 300
+             .meta   14.4px                   color: rgb(107, 114, 128)
+             em      font-style: italic       font-synthesis-style: none       color: rgb(180, 83, 9)
+index.html   .cover h1   54.9px / سطر 63.135px
+body بـ 20px     h1 48.8px    h2 31.2px    h3 25px    .lead 25px
 ~~~` },
-        { lvl: 'متوسط', dir: "hebr-blog", cont: true, t: R`القوايم والخطوات المرقّمة`, what: R`كمّل على نفس المقال: بدّل جزء من الكلام بقايمتين. قايمة «اللي هتحتاجه» [[<ul class="needs">]] من تلات بنود، علامتها [["✓ "]] خضرا. وقايمة «الطريقة» [[<ol class="steps">]] من تلات خطوات بأرقام عربي ([[arabic-indic]]) بنية وتقيلة. وحط على [[<article>]] الـ class [[post]]، ورقّم عناوين [[<h2>]] بعدّاد CSS اسمه [[sec]] يطلّع «١. » قبل كل عنوان من غير ما تكتب الرقم. وظبّط المسافات: القوايم [[padding-inline-start: 1.5em]]، وبين كل بند والتاني نص حجم الخط. من درس «list-style و ::marker».`, done: R`العناوين مرقّمة ١ و ٢ و ٣، ولو نقلت عنوان مكان التاني في الـ HTML الأرقام بتتظبط لوحدها. والـ [[::marker]] في القايمتين ملوّن والكلام بلون الصفحة. والخطوات [[<ol>]] حقيقي (حدد الصفحة وانسخها: أرقام الخطوات بتتنسخ، وأرقام العناوين لأ).`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main>
-  <article class="post">
-    <p class="kicker">تجارب</p>
-    <h1>ليه بنكتب اللي اتعلمناه؟</h1>
-    <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
-    <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
-    <h2>المشكلة</h2>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين قابلتها تاني.</p>
-    <h2>اللي هتحتاجه</h2>
-    <ul class="needs">
-      <li>ملف نصي واحد، في مكان إنت عارفه</li>
-      <li>خمس دقايق بعد كل مشكلة تتحل</li>
-      <li>عنوان يتدوّر عليه بعدين</li>
-    </ul>
-    <h2>الطريقة</h2>
-    <ol class="steps">
-      <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
-      <li>اكتب اللي جرّبته ومنفعش. ده بيوفّر عليك تجربه تاني.</li>
-      <li>اكتب الحل، وليه اشتغل.</li>
-    </ol>
-  </article>
-</main>
-</body>
-</html>
-~~~
+        { lvl: "متوسط",
+          dir: "hebr-blog",
+          cont: true,
+          t: R`القوايم والخطوات المرقّمة`,
+          site: 1,
+          pic: "hebr-blog-lists",
+          what: R`المقال فيه قايمتين وأربع عناوين، وكلهم لسه بشكل المتصفح. ظبّطهم:
+• «اللي هتحتاجه» [[ul.needs]]: العلامة [["✓ "]] خضرا [[#047857]].
+• «الطريقة» [[ol.steps]]: أرقام عربي ([[arabic-indic]]) بنية وتقيلة.
+• عناوين المقال [[<h2>]] تترقّم «١. » و «٢. » لوحدها بعدّاد CSS اسمه [[sec]]، من غير ما تكتب الرقم في الـ HTML.
+• المسافات: القوايم [[padding-inline-start: 1.5em]]، وبين كل بند والتاني نص حجم الخط.
+اكتب القواعد على [[.post]] بس: في الهيدر فيه [[ul]] تانية بتاعة التنقل. من درس «list-style و ::marker».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hebr-blog]] في VS Code، وافتح [[css/type.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
 
-~~~css style.css
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحتين: [[post.html]] و [[index.html]].
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`العناوين مرقّمة ١ لحد ٤، ولو نقلت عنوان مكان التاني في الـ HTML الأرقام بتتظبط لوحدها. والـ [[::marker]] في القايمتين ملوّن والكلام بلون الصفحة. والخطوات [[<ol>]] حقيقي (حدد الصفحة وانسخها: أرقام الخطوات بتتنسخ، وأرقام العناوين لأ).`,
+          sol: R`~~~css css/type.css
+/* خط الموقع كله */
 body {
   font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
   color: #1f2937;
-  margin: 0;
-  padding: 16px;
   font-synthesis-style: none;
 }
 
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
+/* عمود القراية */
+.post { max-width: 640px; margin-inline: auto; }
 
 /* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
-h1 { font-size: 1.95em; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; font-weight: 700; margin: 32px 0 8px; }
-h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; margin: 24px 0 4px; }
+h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; }
+h2 { font-size: 1.56em; line-height: 1.3; }
+h1 { font-size: 2.44em; line-height: 1.25; margin-block: 0 8px; }
+.cover h1 { font-size: 3.05em; line-height: 1.15; }
+.post h2 { margin-block: 40px 8px; }
 
-.kicker { font-size: 0.8em; font-weight: 600; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
+.kicker { font-size: 0.8em; font-weight: 600; margin: 0; }
+.post .kicker, .issue .kicker { color: #b45309; }
+.meta { font-size: 0.8em; }
+.post .meta, .issue .meta { color: #6b7280; }
 .lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
-
 em { color: #b45309; }
 
 /* القوايم */
-ul, ol { padding-inline-start: 1.5em; margin: 8px 0 24px; }
-li + li { margin-block-start: 0.5em; }
+.post ul, .post ol { padding-inline-start: 1.5em; margin-block: 8px 24px; }
+.post li + li { margin-block-start: 0.5em; }
 
 .needs { list-style-type: "✓ "; }
-.needs li::marker { color: #059669; }
+.needs li::marker { color: #047857; font-weight: 700; }
 
 .steps { list-style-type: arabic-indic; }
 .steps li::marker { color: #b45309; font-weight: 700; }
@@ -330,84 +727,83 @@ li + li { margin-block-start: 0.5em; }
 .post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
 ~~~
 
-~~~view 790 967 شكل الصفحة
+~~~view 900 900 post.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<style>
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis-style: none;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
-h1 { font-size: 1.95em; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; font-weight: 700; margin: 32px 0 8px; }
-h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; margin: 24px 0 4px; }
-
-.kicker { font-size: 0.8em; font-weight: 600; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
-
-em { color: #b45309; }
-
-/* القوايم */
-ul, ol { padding-inline-start: 1.5em; margin: 8px 0 24px; }
-li + li { margin-block-start: 0.5em; }
-
-.needs { list-style-type: "✓ "; }
-.needs li::marker { color: #059669; }
-
-.steps { list-style-type: arabic-indic; }
-.steps li::marker { color: #b45309; font-weight: 700; }
-
-/* ترقيم عناوين المقال */
-.post { counter-reset: sec; }
-.post h2 { counter-increment: sec; }
-.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
-</style>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html">العدد</a></li>
+      <li><a href="post.html" aria-current="page">مقال الغلاف</a></li>
+      <li><a href="index.html#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
+  <img class="art" src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
   <article class="post">
     <p class="kicker">تجارب</p>
     <h1>ليه بنكتب اللي اتعلمناه؟</h1>
     <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
     <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+
     <h2>المشكلة</h2>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين قابلتها تاني.</p>
+    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني، وبقعد نفس الساعة أدوّر على نفس الحل. النسيان مش عيب فينا. العيب إننا بنعتمد على حاجة بتنسى.</p>
+    <p>الفكرة يجب أن تبدأ <strong>صغيرة</strong>. ملف واحد، وسطرين. و <a href="index.html">باقي مقالات العدد</a> كلها بدأت كده، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
+
+    <blockquote><p>اللي متكتبش، محصلش.</p></blockquote>
+
     <h2>اللي هتحتاجه</h2>
     <ul class="needs">
-      <li>ملف نصي واحد، في مكان إنت عارفه</li>
-      <li>خمس دقايق بعد كل مشكلة تتحل</li>
-      <li>عنوان يتدوّر عليه بعدين</li>
+      <li>ملف نص واحد، في مكان بتفتحه كل يوم.</li>
+      <li>خمس دقايق بعد كل مشكلة، قبل ما تقفل اللاب.</li>
+      <li>عنوان بنفس الكلام اللي هتدوّر بيه بعدين، مش بالكلام اللي شكله حلو.</li>
     </ul>
+
     <h2>الطريقة</h2>
     <ol class="steps">
       <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
-      <li>اكتب اللي جرّبته ومنفعش. ده بيوفّر عليك تجربه تاني.</li>
+      <li>اكتب اللي جرّبته ومنفعش، عشان متجرّبوش تاني.</li>
       <li>اكتب الحل، وليه اشتغل.</li>
     </ol>
+
+    <h3>أول ملاحظة ممكن تبقى أمر واحد</h3>
+    <p>ده الأمر اللي بيوريني كتبت إيه في آخر أسبوعين:</p>
+<pre tabindex="0"><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
+
+    <h2>بعد تلات أسابيع</h2>
+    <table>
+      <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
+      <tr><th scope="col">الأسبوع</th><th scope="col" class="num">ملاحظات</th><th scope="col" class="num">دقايق اتوفّرت</th></tr>
+      <tr><th scope="row">الأول</th><td class="num">4</td><td class="num">35</td></tr>
+      <tr><th scope="row">التاني</th><td class="num">11</td><td class="num">110</td></tr>
+      <tr><th scope="row">التالت</th><td class="num">18</td><td class="num">1,015</td></tr>
+    </table>
   </article>
 </main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- العناوين التلاتة قدامهم «١.» و «٢.» و «٣.» بلون بني، من غير ما الأرقام تتكتب في الـ HTML.
+- العناوين الأربعة قدامهم «١.» لحد «٤.» بلون بني، من غير ما الأرقام تتكتب في الـ HTML.
 - «اللي هتحتاجه»: تلات بنود قدام كل واحد علامة صح خضرا.
 - «الطريقة»: خطوات مرقّمة ١ و ٢ و ٣ بأرقام بنية تقيلة، والكلام نفسه بلون الصفحة.
 - بين كل بند والتاني فراغ أوضح من الفراغ بين سطور البند الواحد.
@@ -420,551 +816,601 @@ li + li { margin-block-start: 0.5em; }
 - **[[padding-inline-start: 1.5em]]** بدل الـ 40px الافتراضية، والعلامات لسه ليها مكان تترسم فيه.
 - **[[li + li]]** بتدّي المسافة للبنود اللي قبلها بند، فالقايمة متبعدش عن اللي فوقها.
 
-**الغلطة الشائعة:** [[counter-reset: sec]] على [[h2]] نفسه. كل عنوان هيصفّر العدّاد، والتلاتة هيطلعوا «١».
+**الغلطة الشايعة:** [[counter-reset: sec]] على [[h2]] نفسه. كل عنوان هيصفّر العدّاد، والأربعة هيطلعوا «١».
 
 ~~~text القياس من Chrome
-ul و ol              padding-inline-start: 27px     (1.5em من 18px)
-.needs               list-style-type: "✓ "         li::marker  color: rgb(5, 150, 105)
+.needs               padding-inline-start: 27px     (1.5em من 18px)
+.needs               list-style-type: "✓ "          li::marker  color: rgb(4, 120, 87)
 .steps               list-style-type: arabic-indic  li::marker  font-weight: 700
 .post                counter-reset: sec 0
 .post h2::before     content: counter(sec, arabic-indic) ". "
 ~~~` },
-        { lvl: 'متوسط', dir: "hebr-blog", cont: true, t: R`اللينكات والهيدر والفوتر`, what: R`كمّل على نفس الصفحة عشان تبقى صفحة في موقع. في الـ HTML: [[<header class="site">]] فيه اسم المدوّنة لينك [[.brand]] و [[<nav>]] جواه [[<ul role="list">]] بتلات لينكات، و [[<footer class="site">]] فيه سطر حقوق وإيميل [[mailto:]]، ولينكين جوه فقرة في المقال (واحد داخلي وواحد بيبدأ بـ [[https://]]). في الـ CSS: لينكات المقال بالحالات الأربعة بترتيب L-V-H-A وخط رفيع نازل [[0.3em]] بيتخن في الـ hover، وسهم بعد اللينك الخارجي، و [[:focus-visible]] بإطار لكل اللينكات. ولينكات التنقل من غير خط ولا علامات قايمة وجنب بعض، والخط بيرجع في الـ hover. والفوتر صغير ورمادي ومتوسّط. و [[overflow-wrap: break-word]] على [[body]]. من دروس «:link و :visited و :hover» و «text-decoration و text-shadow» و «white-space و overflow-wrap».`, done: R`بـ Tab بتعدّي على كل اللينكات بإطار واضح. ولينكات المقال زرقا بخط تحتها، ولينكات القايمة من غير خط لحد ما تقف عليها. وفي DevTools مع [[:visited]] و [[:hover]] مع بعض لون الـ hover هو اللي بيكسب. ولو حطيت عنوان طويل من غير مسافات كنص لينك، الصفحة على 360px مبتسكرولش بالعرض.`, sol: R`~~~html index.html
+        { lvl: "متوسط",
+          dir: "hebr-blog",
+          cont: true,
+          t: R`اللينكات والهيدر والفوتر`,
+          site: 1,
+          pic: "hebr-blog-links",
+          what: R`المدوّنة فيها تلات أنواع لينكات، وكلهم دلوقتي أزرق بخط. كل نوع محتاج شكل:
+• **لينكات المقال** ([[.post a]]): الحالات الأربعة بترتيب L-V-H-A، وخط رفيع نازل [[0.3em]] بيتخن في الـ hover، وسهم بعد اللينك الخارجي (اللي بيبدأ بـ [[https://]]).
+• **لينكات التنقل** في الهيدر: من غير خط ولا نقط قايمة، والخط بيرجع في الـ hover، وتحت الصفحة المفتوحة ([[aria-current]]). واسم المدوّنة [[.brand]] تقيل ومن غير خط.
+• **زرار الغلاف** [[.go]]: تقيل ومن غير خط. والفوتر صغير ورمادي ومتوسّط، ولينكه بلونه.
+• [[:focus-visible]] بإطار لكل اللينكات والزراير.
+• [[overflow-wrap: break-word]] على [[body]].
+من دروس «:link و :visited و :hover» و «text-decoration و text-shadow» و «white-space و overflow-wrap».`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hebr-blog]] في VS Code، وافتح [[css/type.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحتين: [[post.html]] و [[index.html]].
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`بـ Tab بتعدّي على كل اللينكات بإطار واضح، على الورق الفاتح وعلى الغلاف الغامق. ولينكات المقال زرقا بخط تحتها، ولينكات القايمة من غير خط لحد ما تقف عليها. وفي DevTools مع [[:visited]] و [[:hover]] مع بعض لون الـ hover هو اللي بيكسب. ولو حطيت عنوان طويل من غير مسافات كنص لينك، الصفحة على 360px مبتسكرولش بالعرض.`,
+          sol: R`~~~css css/type.css
+/* خط الموقع كله */
+body {
+  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
+  color: #1f2937;
+  font-synthesis-style: none;
+}
+
+/* عمود القراية */
+.post { max-width: 640px; margin-inline: auto; }
+
+/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
+h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; }
+h2 { font-size: 1.56em; line-height: 1.3; }
+h1 { font-size: 2.44em; line-height: 1.25; margin-block: 0 8px; }
+.cover h1 { font-size: 3.05em; line-height: 1.15; }
+.post h2 { margin-block: 40px 8px; }
+
+.kicker { font-size: 0.8em; font-weight: 600; margin: 0; }
+.post .kicker, .issue .kicker { color: #b45309; }
+.meta { font-size: 0.8em; }
+.post .meta, .issue .meta { color: #6b7280; }
+.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
+em { color: #b45309; }
+
+/* القوايم */
+.post ul, .post ol { padding-inline-start: 1.5em; margin-block: 8px 24px; }
+.post li + li { margin-block-start: 0.5em; }
+
+.needs { list-style-type: "✓ "; }
+.needs li::marker { color: #047857; font-weight: 700; }
+
+.steps { list-style-type: arabic-indic; }
+.steps li::marker { color: #b45309; font-weight: 700; }
+
+/* ترقيم عناوين المقال */
+.post { counter-reset: sec; }
+.post h2 { counter-increment: sec; }
+.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
+
+/* شبكة أمان: أي كلمة طويلة تتكسر بدل ما تطلع برّه */
+body { overflow-wrap: break-word; }
+
+/* لينكات المقال */
+.post a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.post a:link { color: #0b57d0; }
+.post a:visited { color: #6d28d9; }
+.post a:hover { color: #1e40af; text-decoration-thickness: 3px; }
+.post a:active { color: #b91c1c; }
+.post a[href^="https://"]::after { content: " ↗"; }
+
+/* الهيدر وقايمة التنقل */
+.brand { font-size: 1.25em; font-weight: 700; }
+.brand:any-link { color: #0f1a30; text-decoration: none; }
+header.site ul { list-style: none; margin: 0; padding: 0; }
+header.site nav a:any-link { color: #374151; text-decoration: none; }
+header.site nav a:hover,
+header.site nav [aria-current] { text-decoration: underline 3px #b45309; text-underline-offset: 0.5em; }
+
+/* زرار الغلاف والفوتر */
+.go { font-weight: 700; text-decoration: none; }
+footer.site { font-size: 0.8em; color: #6b7280; text-align: center; }
+footer.site a { color: inherit; }
+
+a:focus-visible, button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 3px; }
+.cover a:focus-visible { outline-color: #f3cf72; }
+~~~
+
+~~~view 900 900 post.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
 <header class="site">
-  <a class="brand" href="index.html">مدوّنة حبر</a>
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
   <nav aria-label="الرئيسية">
     <ul role="list">
-      <li><a href="index.html">المقالات</a></li>
-      <li><a href="about.html">عن المدوّنة</a></li>
-      <li><a href="contact.html">تواصل</a></li>
+      <li><a href="index.html">العدد</a></li>
+      <li><a href="post.html" aria-current="page">مقال الغلاف</a></li>
+      <li><a href="index.html#letter">الرسالة</a></li>
     </ul>
   </nav>
 </header>
+
 <main>
+  <img class="art" src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
   <article class="post">
     <p class="kicker">تجارب</p>
     <h1>ليه بنكتب اللي اتعلمناه؟</h1>
     <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
     <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+
     <h2>المشكلة</h2>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها <em>أبدًا</em>. الفكرة دي يجب أن تبدأ من <a href="notes.html">ملف ملاحظات بسيط</a>، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public_a_practical_guide">الدليل ده</a>.</p>
+    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني، وبقعد نفس الساعة أدوّر على نفس الحل. النسيان مش عيب فينا. العيب إننا بنعتمد على حاجة بتنسى.</p>
+    <p>الفكرة يجب أن تبدأ <strong>صغيرة</strong>. ملف واحد، وسطرين. و <a href="index.html">باقي مقالات العدد</a> كلها بدأت كده، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
+
+    <blockquote><p>اللي متكتبش، محصلش.</p></blockquote>
+
+    <h2>اللي هتحتاجه</h2>
+    <ul class="needs">
+      <li>ملف نص واحد، في مكان بتفتحه كل يوم.</li>
+      <li>خمس دقايق بعد كل مشكلة، قبل ما تقفل اللاب.</li>
+      <li>عنوان بنفس الكلام اللي هتدوّر بيه بعدين، مش بالكلام اللي شكله حلو.</li>
+    </ul>
+
     <h2>الطريقة</h2>
     <ol class="steps">
       <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
-      <li>اكتب اللي جرّبته ومنفعش.</li>
+      <li>اكتب اللي جرّبته ومنفعش، عشان متجرّبوش تاني.</li>
       <li>اكتب الحل، وليه اشتغل.</li>
     </ol>
+
+    <h3>أول ملاحظة ممكن تبقى أمر واحد</h3>
+    <p>ده الأمر اللي بيوريني كتبت إيه في آخر أسبوعين:</p>
+<pre tabindex="0"><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
+
+    <h2>بعد تلات أسابيع</h2>
+    <table>
+      <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
+      <tr><th scope="col">الأسبوع</th><th scope="col" class="num">ملاحظات</th><th scope="col" class="num">دقايق اتوفّرت</th></tr>
+      <tr><th scope="row">الأول</th><td class="num">4</td><td class="num">35</td></tr>
+      <tr><th scope="row">التاني</th><td class="num">11</td><td class="num">110</td></tr>
+      <tr><th scope="row">التالت</th><td class="num">18</td><td class="num">1,015</td></tr>
+    </table>
   </article>
 </main>
+
 <footer class="site">
-  <p>مدوّنة حبر · كل الحقوق محفوظة · <a href="mailto:hello@example.test">hello@example.test</a></p>
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
 </footer>
+
 </body>
 </html>
 ~~~
 
-~~~css style.css
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis-style: none;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
-h1 { font-size: 1.95em; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; font-weight: 700; margin: 32px 0 8px; }
-h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; margin: 24px 0 4px; }
-
-.kicker { font-size: 0.8em; font-weight: 600; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
-
-em { color: #b45309; }
-
-/* القوايم */
-ul, ol { padding-inline-start: 1.5em; margin: 8px 0 24px; }
-li + li { margin-block-start: 0.5em; }
-
-.needs { list-style-type: "✓ "; }
-.needs li::marker { color: #059669; }
-
-.steps { list-style-type: arabic-indic; }
-.steps li::marker { color: #b45309; font-weight: 700; }
-
-/* ترقيم عناوين المقال */
-.post { counter-reset: sec; }
-.post h2 { counter-increment: sec; }
-.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
-
-/* شبكة أمان: أي كلمة طويلة تتكسر بدل ما تطلع برّه */
-body { overflow-wrap: break-word; }
-
-/* لينكات المقال */
-.post a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-.post a:link { color: #0b57d0; }
-.post a:visited { color: #6d28d9; }
-.post a:hover { color: #1e40af; text-decoration-thickness: 3px; }
-.post a:active { color: #b91c1c; }
-.post a[href^="https://"]::after { content: " ↗"; }
-
-a:focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
-
-/* الهيدر وقايمة التنقل */
-header.site, footer.site { max-width: 640px; margin: 0 auto; }
-header.site { border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 24px; }
-.brand { font-size: 1.25em; font-weight: 700; color: #1f2937; text-decoration: none; }
-header.site ul { list-style: none; padding: 0; margin: 4px 0 0; }
-header.site li { display: inline-block; margin: 0; margin-inline-end: 16px; }
-header.site nav a:any-link { color: #374151; text-decoration: none; }
-header.site nav a:hover, header.site nav a:focus-visible { text-decoration: underline; text-underline-offset: 0.3em; }
-
-/* الفوتر */
-footer.site { border-top: 1px solid #e5e7eb; margin-top: 48px; padding-top: 8px; font-size: 0.8em; color: #6b7280; text-align: center; }
-footer.site a { color: inherit; }
-~~~
-
-~~~view 796 999 شكل الصفحة
+~~~view 1000 1100 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<style>
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis-style: none;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
-h1 { font-size: 1.95em; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; font-weight: 700; margin: 32px 0 8px; }
-h3 { font-size: 1.25em; line-height: 1.4; font-weight: 600; margin: 24px 0 4px; }
-
-.kicker { font-size: 0.8em; font-weight: 600; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; font-weight: 300; }
-
-em { color: #b45309; }
-
-/* القوايم */
-ul, ol { padding-inline-start: 1.5em; margin: 8px 0 24px; }
-li + li { margin-block-start: 0.5em; }
-
-.needs { list-style-type: "✓ "; }
-.needs li::marker { color: #059669; }
-
-.steps { list-style-type: arabic-indic; }
-.steps li::marker { color: #b45309; font-weight: 700; }
-
-/* ترقيم عناوين المقال */
-.post { counter-reset: sec; }
-.post h2 { counter-increment: sec; }
-.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
-
-/* شبكة أمان: أي كلمة طويلة تتكسر بدل ما تطلع برّه */
-body { overflow-wrap: break-word; }
-
-/* لينكات المقال */
-.post a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-.post a:link { color: #0b57d0; }
-.post a:visited { color: #6d28d9; }
-.post a:hover { color: #1e40af; text-decoration-thickness: 3px; }
-.post a:active { color: #b91c1c; }
-.post a[href^="https://"]::after { content: " ↗"; }
-
-a:focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
-
-/* الهيدر وقايمة التنقل */
-header.site, footer.site { max-width: 640px; margin: 0 auto; }
-header.site { border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 24px; }
-.brand { font-size: 1.25em; font-weight: 700; color: #1f2937; text-decoration: none; }
-header.site ul { list-style: none; padding: 0; margin: 4px 0 0; }
-header.site li { display: inline-block; margin: 0; margin-inline-end: 16px; }
-header.site nav a:any-link { color: #374151; text-decoration: none; }
-header.site nav a:hover, header.site nav a:focus-visible { text-decoration: underline; text-underline-offset: 0.3em; }
-
-/* الفوتر */
-footer.site { border-top: 1px solid #e5e7eb; margin-top: 48px; padding-top: 8px; font-size: 0.8em; color: #6b7280; text-align: center; }
-footer.site a { color: inherit; }
-</style>
+<title>مدوّنة حبر | العدد ١٢</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
 <header class="site">
-  <a class="brand" href="index.html">مدوّنة حبر</a>
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
   <nav aria-label="الرئيسية">
     <ul role="list">
-      <li><a href="index.html">المقالات</a></li>
-      <li><a href="about.html">عن المدوّنة</a></li>
-      <li><a href="contact.html">تواصل</a></li>
+      <li><a href="index.html" aria-current="page">العدد</a></li>
+      <li><a href="post.html">مقال الغلاف</a></li>
+      <li><a href="#letter">الرسالة</a></li>
     </ul>
   </nav>
 </header>
+
 <main>
-  <article class="post">
-    <p class="kicker">تجارب</p>
-    <h1>ليه بنكتب اللي اتعلمناه؟</h1>
-    <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
-    <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
-    <h2>المشكلة</h2>
-    <p>أول مرة حلّيت مشكلة قعدت فيها يوم كامل، قلت لنفسي: مش هنساها <em>أبدًا</em>. الفكرة دي يجب أن تبدأ من <a href="notes.html">ملف ملاحظات بسيط</a>، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public_a_practical_guide">الدليل ده</a>.</p>
-    <h2>الطريقة</h2>
-    <ol class="steps">
-      <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
-      <li>اكتب اللي جرّبته ومنفعش.</li>
-      <li>اكتب الحل، وليه اشتغل.</li>
-    </ol>
-  </article>
+  <section class="cover">
+    <div>
+      <p class="kicker">العدد ١٢ · نوفمبر</p>
+      <h1>ليه بنكتب اللي اتعلمناه؟</h1>
+      <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+      <p class="meta">سلمى فؤاد · ٤ دقايق قراية</p>
+      <p><a class="go" href="post.html">اقرا مقال الغلاف</a></p>
+    </div>
+    <img src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  </section>
+
+  <section class="issue">
+    <h2>في العدد ده</h2>
+    <article>
+      <img src="images/map.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">طرق</p>
+        <h3>خريطة لحاجة مش عارف أولها فين</h3>
+        <p>ارسم اللي تعرفه الأول. الفراغات اللي هتفضل هي قايمة المذاكرة.</p>
+        <p class="meta">كريم عادل · ٦ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/clock.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">عادات</p>
+        <h3>ربع ساعة كل يوم أحسن من يوم الجمعة كله</h3>
+        <p>حسبتها على تلات شهور: المدة أقل، واللي فضل في دماغي أكتر.</p>
+        <p class="meta">منى سامي · ٣ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/bubble.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">أسئلة</p>
+        <h3>إزاي تسأل سؤال يتردّ عليه؟</h3>
+        <p>اللي جرّبته، واللي طلعلك، واللي كنت مستنيه. تلات سطور بيوفّروا عشر رسايل.</p>
+        <p class="meta">ياسين فؤاد · ٥ دقايق</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="letter" class="letter">
+    <div>
+      <h2>رسالة واحدة كل خميس</h2>
+      <p>مقال، وسؤال تفكّر فيه، ومفيش إعلانات.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <button>ابعتوهالي</button>
+    </form>
+  </section>
 </main>
+
 <footer class="site">
-  <p>مدوّنة حبر · كل الحقوق محفوظة · <a href="mailto:hello@example.test">hello@example.test</a></p>
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
 </footer>
+
 </body>
 </html>
 ~~~
 
 **هتشوف إيه:**
 
-- فوق: اسم المدوّنة تقيل، وتحته تلات لينكات جنب بعض من غير نقط ومن غير خط. قف على واحد: بيظهر تحته خط.
-- في المقال: لينكين أزرق تحتهم خط رفيع نازل عن نقط الحروف (بص على «يجب» قبل اللينك وقارن). الخط بيتخن لما تقف. واللينك الخارجي بعده سهم.
-- العنوان الطويل بتاع «الدليل ده» مش ظاهر، بس جرّب تحطه كنص لينك: هيتكسر جوه العمود بدل ما يعمل سكرول.
+- فوق: اسم المدوّنة تقيل جنب نقطة الحبر، وقدامه تلات لينكات من غير نقط. اللي انت فيه تحته خط بني تخين، وقف على التانيين يظهرلهم نفس الخط.
+- في المقال: لينكين أزرق تحتهم خط رفيع نازل عن نقط الحروف. الخط بيتخن لما تقف. واللينك الخارجي بعده سهم.
 - تحت: سطر صغير رمادي في النص، والإيميل بنفس لون الكلام وتحته خط.
-- دوس Tab: إطار أزرق بيتنقل بين اللينكات كلها بالترتيب.
+- دوس Tab: إطار أزرق بيتنقل بالترتيب، وعلى الغلاف بيبقى أصفر.
 
 **ليه كده:**
 
-- **نوعين لينكات، بقاعدتين.** لينكات المقال ([[.post a]]) وسط كلام، فلازم خط ولون. لينكات التنقل مكانها بيقول إنها لينكات، فشيلنا الخط ورجّعناه في الـ hover والـ focus (درس «:link و :visited و :hover»).
+- **نوعين لينكات، بقاعدتين.** لينكات المقال ([[.post a]]) وسط كلام، فلازم خط ولون. لينكات التنقل مكانها بيقول إنها لينكات، فشيلنا الخط ورجّعناه في الـ hover والصفحة المفتوحة (درس «:link و :visited و :hover»).
 - **الترتيب L-V-H-A** في لينكات المقال، و [[:focus-visible]] قاعدة عامة لوحدها لأنها بتغيّر [[outline]] مش اللون.
 - **[[header.site nav a:any-link]]:** اللي اتزار واللي متزارش بنفس اللون في القايمة، وده مقصود هنا.
-- **قايمة التنقل [[<ul>]]** من غير علامات و padding، ومعاها [[role="list"]]. البنود [[inline-block]] فمبقاش ليهم marker أصلًا.
-- **[[overflow-wrap: break-word]] على [[body]]:** المدوّنة هيبقى فيها لينكات وأكواد، وسطر واحد بيحمي كل الصفحات (درس «white-space و overflow-wrap»).
-- **الفوتر [[text-align: center]]:** سطر قصير واحد. فقرات المقال فضلت [[start]].
+- **[[outline-color]] تاني على الغلاف:** الأزرق على الحبر الغامق مبيبانش. الإطار لازم يتشاف على كل خلفية هيقع عليها.
+- **قايمة التنقل [[<ul>]]** من غير علامات و padding، ومعاها [[role="list"]] عشان Safari بينسى إنها قايمة لما العلامات تتشال. (الـ validator بيكتب عليها info warning إنها زيادة، ودي معلومة مش غلطة.)
+- **[[overflow-wrap: break-word]] على [[body]]:** سطر واحد بيحمي كل الصفحات من أي لينك طويل (درس «white-space و overflow-wrap»).
 
-**الغلطة الشائعة:** [[a { text-decoration: none; }]] مرة واحدة للموقع كله «وبعدين نرجّعها». لينكات المقال بتتنسى، والقارئ مبيشوفهاش.
+**الغلطة الشايعة:** [[a { text-decoration: none; }]] مرة واحدة للموقع كله «وبعدين نرجّعها». لينكات المقال بتتنسى، والقارئ مبيشوفهاش.
 
 ~~~text القياس من Chrome
 .post a                 color: rgb(11, 87, 208)    underline    text-underline-offset: 5.4px
+.post a:hover           color: rgb(30, 64, 175)    text-decoration-thickness: 3px
 .post a[href^="https://"]::after     content: " ↗"
 header.site nav a       color: rgb(55, 65, 81)     text-decoration-line: none
 header.site ul          list-style-type: none      padding-inline-start: 0px
 footer.site             font-size: 14.4px          text-align: center
-صفحة 360px:             عرض الصفحة 360px (مفيش سكرول بالعرض)
+لينك من 90 حرف من غير مسافة على 360px:   عرض الصفحة 360px (مفيش سكرول بالعرض)
 ~~~` },
-        { lvl: 'كبير', dir: "hebr-blog", cont: true, t: R`قالب المقال الكامل وخطة خط من موقعك`, what: R`آخر محطة: القالب اللي كل مقالات «مدوّنة حبر» هتتكتب عليه. خد الهيدر والفوتر واللينكات من المشروع الرابع، والقوايم والعدّاد من التالت، وسلّم الأحجام من التاني، وزوّد: (١) خطة خط من موقعك: تعريفين [[@font-face]] لعيلة [["Hebr"]] (ملف 400 وملف 700 في فولدر [[fonts/]]، و [[font-display: swap]])، و [[<link rel="preload">]] للملف الأساسي في الـ [[<head>]]، و «Hebr» أول قايمة [[font-family]] وبعده خطوط النظام، و [[font-synthesis: none]]. (٢) اقتباس [[<blockquote>]] بخط أكبر وشريط على ناحية البداية. (٣) سطر كود طويل جوه [[<pre><code>]] بيلف وميطلعش برّه. (٤) جدول صغير بأرقام محاذية للنهاية وبعرض موحّد. (٥) أول سطر من المقدمة تقيل، وأول حرف من أول فقرة ملوّن من غير ما الكلمة العربي تتفك. (٦) لون [[::selection]] للموقع. ملفات الخط نفسها مش مطلوبة عشان تخلّص: من غيرها لازم الصفحة تفضل سليمة بالبدايل. من كل دروس الوحدة.`, done: R`الصفحة من غير فولدر [[fonts]] بتتعرض كاملة بخط النظام، و Console مفيهوش غير خطأ ملفين الخط. وعلى 360px مفيش سكرول بالعرض مع الأمر الطويل والجدول. وأرقام الجدول متراصة. وأول كلمة في الفقرة الأولى متصلة وأول حرف فيها ملوّن. وبالكيبورد كل لينك ليه إطار. وفي ملف الـ CSS مفيش [[letter-spacing]] ولا [[text-align: right]] ولا [[left]].`, ext: R`حط ملفين woff2 حقيقيين لخط رخصته OFL وجرّب: Network ثم Font لازم يوريك طلبين بس. وبعدين عرّف بديل متظبّط ([[@font-face]] بـ [[local()]] و [[size-adjust]]) لحد ما التبديل ميحرّكش السطور. واعمل صفحة تانية [[about.html]] بنفس [[style.css]] وتأكد إن مفيش قاعدة محتاجة تتعدّل.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
+        { lvl: "كبير",
+          dir: "hebr-blog",
+          cont: true,
+          t: R`قالب المقال الكامل وخطة خط من موقعك`,
+          site: 1,
+          pic: "hebr-blog",
+          what: R`آخر محطة: القالب اللي كل مقالات «مدوّنة حبر» هتتكتب عليه.
+• **خطة خط من موقعك:** تعريفين [[@font-face]] لعيلة [["Hebr"]] (ملف 400 وملف 700 في فولدر [[fonts/]]، و [[font-display: swap]])، و [[<link rel="preload">]] للملف الأساسي في [[<head>]] الصفحتين، و «Hebr» أول قايمة الخطوط وبعده خطوط النظام، و [[font-synthesis: none]]. الخطة على وزنين بس، فكل 300 و 600 لازم يتراجعوا.
+• **الاقتباس** [[<blockquote>]] بخط أكبر وشريط على ناحية البداية.
+• **سطر الكود** الطويل جوه [[<pre><code>]] يلف وميطلعش برّه.
+• **الجدول:** أرقامه محاذية للنهاية وبعرض موحّد.
+• أول سطر من المقدمة تقيل، وأول حرف من أول فقرة ملوّن من غير ما الكلمة العربي تتفك. ولون [[::selection]] للموقع.
+ملفات الخط نفسها مش مطلوبة عشان تخلّص: من غيرها لازم الصفحة تفضل سليمة بالبدايل. من كل دروس الوحدة.`,
+          tree: R`hebr-blog/ | فولدر المدوّنة
+  index.html | صفحة العدد. زوّد فيها سطر الـ preload
+  post.html | المقال. زوّد فيها نفس السطر
+  css/ | ملفات الشكل
+    theme.css | الورق والأماكن، جاهز
+    type.css | كل تنسيق الكلام، شغلك
+  fonts/ | فولدر جديد: ملفات الخط | مش جوه [[css]]: الخط ملف بيتحمّل لوحده، والـ [[head]] في الصفحتين بيشاور عليه كمان
+    hebr-regular.woff2 | الوزن 400
+    hebr-bold.woff2 | الوزن 700
+    OFL.txt | رخصة الخط | اللي بيسمحلك توزّعه بيطلب إن الرخصة تفضل جنبه
+  images/ | الرسومات`,
+          start: R`**١. كمّل على نفس الفولدر.** افتح [[hebr-blog]] في VS Code، وافتح [[css/type.css]] اللي وصلت بيه من المشروع اللي فات. لو ضاع منك: انسخه من حل المشروع اللي قبل ده.
+
+**٢. اكتب الجديد قسم قسم.** بعد كل قسم احفظ وشوف الصفحتين: [[post.html]] و [[index.html]]. وابدأ بالاقتباس والكود والجدول (بيبانوا على طول)، وسيب خطة الخط للآخر.
+
+**٣. قارن الأرقام** من تاب Computed باللي في «تعرف إنك خلصت»، وبعدها افتح الحل.`,
+          done: R`الصفحة من غير فولدر [[fonts]] بتتعرض كاملة بخط النظام، و Console مفيهوش غير خطأ ملفين الخط. وعلى 360px مفيش سكرول بالعرض مع الأمر الطويل والجدول. وأرقام الجدول متراصة. وأول كلمة في الفقرة الأولى متصلة وأول حرف فيها ملوّن. وبالكيبورد كل لينك ليه إطار. وفي [[type.css]] مفيش [[letter-spacing]] ولا [[text-align: right]]، و [[left]] مرة واحدة بس: على الكود.`,
+          ext: R`حط ملفين woff2 حقيقيين لخط رخصته OFL وجرّب: Network ثم Font لازم يوريك طلبين بس. وبعدين عرّف بديل متظبّط ([[@font-face]] بـ [[local()]] و [[size-adjust]]) لحد ما التبديل ميحرّكش السطور. واعمل صفحة تانية [[about.html]] بنفس الملفين وتأكد إن مفيش قاعدة محتاجة تتعدّل.`,
+          sol: R`~~~css css/type.css
+/* خط المدوّنة: ملفين woff2 في فولدر fonts */
+@font-face {
+  font-family: "Hebr";
+  src: url("../fonts/hebr-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hebr";
+  src: url("../fonts/hebr-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* خط الموقع كله */
+body {
+  font: 18px/1.8 "Hebr", system-ui, "Segoe UI", Tahoma, sans-serif;
+  color: #1f2937;
+  font-synthesis: none;
+}
+::selection { background: #f3cf72; color: #0f1a30; }
+
+/* عمود القراية */
+.post { max-width: 640px; margin-inline: auto; }
+
+/* سلّم الأحجام: كل درجة 1.25 من اللي تحتها */
+h3 { font-size: 1.25em; line-height: 1.4; font-weight: 700; }
+h2 { font-size: 1.56em; line-height: 1.3; }
+h1 { font-size: 2.44em; line-height: 1.25; margin-block: 0 8px; }
+.cover h1 { font-size: 3.05em; line-height: 1.15; }
+.post h2 { margin-block: 40px 8px; }
+
+.kicker { font-size: 0.8em; font-weight: 700; margin: 0; }
+.post .kicker, .issue .kicker { color: #b45309; }
+.meta { font-size: 0.8em; }
+.post .meta, .issue .meta { color: #6b7280; }
+.lead { font-size: 1.25em; line-height: 1.6; font-weight: 400; }
+em { color: #b45309; }
+
+/* أول سطر وأول حرف */
+.lead::first-line { font-weight: 700; }
+.first::first-letter { color: #b45309; font-weight: 700; }
+
+/* القوايم */
+.post ul, .post ol { padding-inline-start: 1.5em; margin-block: 8px 24px; }
+.post li + li { margin-block-start: 0.5em; }
+
+.needs { list-style-type: "✓ "; }
+.needs li::marker { color: #047857; font-weight: 700; }
+
+.steps { list-style-type: arabic-indic; }
+.steps li::marker { color: #b45309; font-weight: 700; }
+
+/* ترقيم عناوين المقال */
+.post { counter-reset: sec; }
+.post h2 { counter-increment: sec; }
+.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
+
+/* شبكة أمان: أي كلمة طويلة تتكسر بدل ما تطلع برّه */
+body { overflow-wrap: break-word; }
+
+/* لينكات المقال */
+.post a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.post a:link { color: #0b57d0; }
+.post a:visited { color: #6d28d9; }
+.post a:hover { color: #1e40af; text-decoration-thickness: 3px; }
+.post a:active { color: #b91c1c; }
+.post a[href^="https://"]::after { content: " ↗"; }
+
+/* الهيدر وقايمة التنقل */
+.brand { font-size: 1.25em; font-weight: 700; }
+.brand:any-link { color: #0f1a30; text-decoration: none; }
+header.site ul { list-style: none; margin: 0; padding: 0; }
+header.site nav a:any-link { color: #374151; text-decoration: none; }
+header.site nav a:hover,
+header.site nav [aria-current] { text-decoration: underline 3px #b45309; text-underline-offset: 0.5em; }
+
+/* زرار الغلاف والفوتر */
+.go { font-weight: 700; text-decoration: none; }
+footer.site { font-size: 0.8em; color: #6b7280; text-align: center; }
+footer.site a { color: inherit; }
+
+a:focus-visible, button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 3px; }
+.cover a:focus-visible { outline-color: #f3cf72; }
+
+/* الاقتباس والكود والجدول */
+blockquote { margin: 32px 0; padding-inline-start: 20px; border-inline-start: 5px solid #b45309; font-size: 1.56em; line-height: 1.5; font-weight: 700; color: #0f1a30; }
+blockquote p { margin: 0; }
+pre { padding: 16px; background: #0f1a30; color: #f6e7bd; direction: ltr; text-align: left; white-space: pre-wrap; tab-size: 2; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.85em; font-variant-ligatures: none; }
+table { width: 100%; border-collapse: collapse; }
+caption { padding-block-end: 6px; font-size: 0.8em; color: #6b7280; text-align: start; }
+th, td { padding: 8px; border-block-end: 1px solid #d9d2c0; text-align: start; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
+~~~
+
+والسطر ده في [[<head>]] الصفحتين، قبل [[theme.css]]:
+
+~~~html
 <link rel="preload" href="fonts/hebr-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="site">
-  <a class="brand" href="index.html">مدوّنة حبر</a>
-  <nav aria-label="الرئيسية">
-    <ul role="list">
-      <li><a href="index.html">المقالات</a></li>
-      <li><a href="about.html">عن المدوّنة</a></li>
-      <li><a href="contact.html">تواصل</a></li>
-    </ul>
-  </nav>
-</header>
-<main>
-  <article class="post">
-    <p class="kicker">تجارب</p>
-    <h1>ليه بنكتب اللي اتعلمناه؟</h1>
-    <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
-    <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
-    <h2>المشكلة</h2>
-    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني. الفكرة يجب أن تبدأ من <a href="notes.html">ملف ملاحظات بسيط</a>، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
-    <blockquote>
-      <p>اللي متكتبش، محصلش.</p>
-    </blockquote>
-    <h2>الطريقة</h2>
-    <ol class="steps">
-      <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
-      <li>اكتب اللي جرّبته ومنفعش.</li>
-      <li>اكتب الحل، وليه اشتغل.</li>
-    </ol>
-    <p>وأول ملاحظة ممكن تبقى أمر واحد:</p>
-<pre><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
-    <h2>بعد شهر</h2>
-    <table>
-      <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
-      <tr><th>الأسبوع</th><th>ملاحظات</th><th>دقايق اتوفّرت</th></tr>
-      <tr><td>الأول</td><td class="num">4</td><td class="num">35</td></tr>
-      <tr><td>التاني</td><td class="num">11</td><td class="num">110</td></tr>
-      <tr><td>التالت</td><td class="num">18</td><td class="num">1,015</td></tr>
-    </table>
-  </article>
-</main>
-<footer class="site">
-  <p>مدوّنة حبر · كل الحقوق محفوظة · <a href="mailto:hello@example.test">hello@example.test</a></p>
-</footer>
-</body>
-</html>
 ~~~
 
-~~~css style.css
-/* ١. خط المدوّنة: ملفين woff2 في فولدر fonts/ جنب الملف ده */
-@font-face {
-  font-family: "Hebr";
-  src: url("fonts/hebr-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Hebr";
-  src: url("fonts/hebr-bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-/* ٢. الأساس */
-body {
-  font: 18px/1.8 "Hebr", system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis: none;
-  overflow-wrap: break-word;
-}
-::selection { background: #fde68a; color: #111; }
-main, header.site, footer.site { max-width: 640px; margin: 0 auto; }
-
-/* ٣. سلّم الأحجام */
-h1 { font-size: 1.95em; line-height: 1.25; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; margin: 32px 0 8px; }
-.kicker { font-size: 0.8em; font-weight: 700; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; }
-.lead::first-line { font-weight: 700; }
-.first::first-letter { color: #b45309; font-weight: 700; }
-em { color: #b45309; }
-
-/* ٤. القوايم والعدّاد */
-ul, ol { padding-inline-start: 1.5em; margin: 8px 0 24px; }
-li + li { margin-block-start: 0.5em; }
-.steps { list-style-type: arabic-indic; }
-.steps li::marker { color: #b45309; font-weight: 700; }
-.post { counter-reset: sec; }
-.post h2 { counter-increment: sec; }
-.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
-
-/* ٥. اللينكات */
-.post a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-.post a:link { color: #0b57d0; }
-.post a:visited { color: #6d28d9; }
-.post a:hover { color: #1e40af; text-decoration-thickness: 3px; }
-.post a:active { color: #b91c1c; }
-.post a[href^="https://"]::after { content: " ↗"; }
-a:focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
-
-/* ٦. الاقتباس والكود والجدول */
-blockquote { margin: 24px 0; padding-inline-start: 16px; border-inline-start: 4px solid #b45309; font-size: 1.25em; line-height: 1.6; }
-blockquote p { margin: 0; }
-pre { background: #f3f4f6; padding: 12px; direction: ltr; text-align: left; white-space: pre-wrap; tab-size: 2; }
-code { font-family: Consolas, "Courier New", monospace; font-size: 0.85em; font-variant-ligatures: none; }
-table { border-collapse: collapse; width: 100%; }
-caption { text-align: start; font-size: 0.8em; color: #6b7280; padding-bottom: 4px; }
-th, td { border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: start; }
-td.num { text-align: end; font-variant-numeric: tabular-nums; }
-
-/* ٧. الهيدر والفوتر */
-header.site { border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 24px; }
-.brand { font-size: 1.25em; font-weight: 700; color: #1f2937; text-decoration: none; }
-header.site ul { list-style: none; padding: 0; margin: 4px 0 0; }
-header.site li { display: inline-block; margin: 0; margin-inline-end: 16px; }
-header.site nav a:any-link { color: #374151; text-decoration: none; }
-header.site nav a:hover, header.site nav a:focus-visible { text-decoration: underline; text-underline-offset: 0.3em; }
-footer.site { border-top: 1px solid #e5e7eb; margin-top: 48px; padding-top: 8px; font-size: 0.8em; color: #6b7280; text-align: center; }
-footer.site a { color: inherit; }
-~~~
-
-~~~view 1275 1510 شكل القالب (بخط النظام: المعاينة مفيهاش ملفات خطوط)
+~~~view 1500 1700 post.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ليه بنكتب اللي اتعلمناه؟ | مدوّنة حبر</title>
-<style>
-/* ١. خط المدوّنة: ملفين woff2 في فولدر fonts/ جنب الملف ده */
-@font-face {
-  font-family: "Hebr";
-  src: url("fonts/hebr-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Hebr";
-  src: url("fonts/hebr-bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-/* ٢. الأساس */
-body {
-  font: 18px/1.8 "Hebr", system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  margin: 0;
-  padding: 16px;
-  font-synthesis: none;
-  overflow-wrap: break-word;
-}
-::selection { background: #fde68a; color: #111; }
-main, header.site, footer.site { max-width: 640px; margin: 0 auto; }
-
-/* ٣. سلّم الأحجام */
-h1 { font-size: 1.95em; line-height: 1.25; margin: 0 0 8px; }
-h2 { font-size: 1.56em; line-height: 1.3; margin: 32px 0 8px; }
-.kicker { font-size: 0.8em; font-weight: 700; color: #b45309; margin: 0; }
-.meta { font-size: 0.8em; color: #6b7280; margin: 0 0 24px; }
-.lead { font-size: 1.25em; line-height: 1.6; }
-.lead::first-line { font-weight: 700; }
-.first::first-letter { color: #b45309; font-weight: 700; }
-em { color: #b45309; }
-
-/* ٤. القوايم والعدّاد */
-ul, ol { padding-inline-start: 1.5em; margin: 8px 0 24px; }
-li + li { margin-block-start: 0.5em; }
-.steps { list-style-type: arabic-indic; }
-.steps li::marker { color: #b45309; font-weight: 700; }
-.post { counter-reset: sec; }
-.post h2 { counter-increment: sec; }
-.post h2::before { content: counter(sec, arabic-indic) ". "; color: #b45309; }
-
-/* ٥. اللينكات */
-.post a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-.post a:link { color: #0b57d0; }
-.post a:visited { color: #6d28d9; }
-.post a:hover { color: #1e40af; text-decoration-thickness: 3px; }
-.post a:active { color: #b91c1c; }
-.post a[href^="https://"]::after { content: " ↗"; }
-a:focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
-
-/* ٦. الاقتباس والكود والجدول */
-blockquote { margin: 24px 0; padding-inline-start: 16px; border-inline-start: 4px solid #b45309; font-size: 1.25em; line-height: 1.6; }
-blockquote p { margin: 0; }
-pre { background: #f3f4f6; padding: 12px; direction: ltr; text-align: left; white-space: pre-wrap; tab-size: 2; }
-code { font-family: Consolas, "Courier New", monospace; font-size: 0.85em; font-variant-ligatures: none; }
-table { border-collapse: collapse; width: 100%; }
-caption { text-align: start; font-size: 0.8em; color: #6b7280; padding-bottom: 4px; }
-th, td { border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: start; }
-td.num { text-align: end; font-variant-numeric: tabular-nums; }
-
-/* ٧. الهيدر والفوتر */
-header.site { border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 24px; }
-.brand { font-size: 1.25em; font-weight: 700; color: #1f2937; text-decoration: none; }
-header.site ul { list-style: none; padding: 0; margin: 4px 0 0; }
-header.site li { display: inline-block; margin: 0; margin-inline-end: 16px; }
-header.site nav a:any-link { color: #374151; text-decoration: none; }
-header.site nav a:hover, header.site nav a:focus-visible { text-decoration: underline; text-underline-offset: 0.3em; }
-footer.site { border-top: 1px solid #e5e7eb; margin-top: 48px; padding-top: 8px; font-size: 0.8em; color: #6b7280; text-align: center; }
-footer.site a { color: inherit; }
-</style>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
+
 <header class="site">
-  <a class="brand" href="index.html">مدوّنة حبر</a>
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
   <nav aria-label="الرئيسية">
     <ul role="list">
-      <li><a href="index.html">المقالات</a></li>
-      <li><a href="about.html">عن المدوّنة</a></li>
-      <li><a href="contact.html">تواصل</a></li>
+      <li><a href="index.html">العدد</a></li>
+      <li><a href="post.html" aria-current="page">مقال الغلاف</a></li>
+      <li><a href="index.html#letter">الرسالة</a></li>
     </ul>
   </nav>
 </header>
+
 <main>
+  <img class="art" src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
   <article class="post">
     <p class="kicker">تجارب</p>
     <h1>ليه بنكتب اللي اتعلمناه؟</h1>
     <p class="meta">كتبت: سلمى فؤاد · ١٢ نوفمبر · ٤ دقايق قراية</p>
     <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+
     <h2>المشكلة</h2>
-    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني. الفكرة يجب أن تبدأ من <a href="notes.html">ملف ملاحظات بسيط</a>، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
-    <blockquote>
-      <p>اللي متكتبش، محصلش.</p>
-    </blockquote>
+    <p class="first">كل مرة بحل مشكلة بقول لنفسي: مش هنساها <em>أبدًا</em>. وبعد شهرين بقابلها تاني، وبقعد نفس الساعة أدوّر على نفس الحل. النسيان مش عيب فينا. العيب إننا بنعتمد على حاجة بتنسى.</p>
+    <p>الفكرة يجب أن تبدأ <strong>صغيرة</strong>. ملف واحد، وسطرين. و <a href="index.html">باقي مقالات العدد</a> كلها بدأت كده، وفيه شرح أطول في <a href="https://example.test/guides/learning_in_public">الدليل ده</a>.</p>
+
+    <blockquote><p>اللي متكتبش، محصلش.</p></blockquote>
+
+    <h2>اللي هتحتاجه</h2>
+    <ul class="needs">
+      <li>ملف نص واحد، في مكان بتفتحه كل يوم.</li>
+      <li>خمس دقايق بعد كل مشكلة، قبل ما تقفل اللاب.</li>
+      <li>عنوان بنفس الكلام اللي هتدوّر بيه بعدين، مش بالكلام اللي شكله حلو.</li>
+    </ul>
+
     <h2>الطريقة</h2>
     <ol class="steps">
       <li>اكتب المشكلة زي ما ظهرتلك، برسالة الخطأ بنصها.</li>
-      <li>اكتب اللي جرّبته ومنفعش.</li>
+      <li>اكتب اللي جرّبته ومنفعش، عشان متجرّبوش تاني.</li>
       <li>اكتب الحل، وليه اشتغل.</li>
     </ol>
-    <p>وأول ملاحظة ممكن تبقى أمر واحد:</p>
-<pre><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
-    <h2>بعد شهر</h2>
+
+    <h3>أول ملاحظة ممكن تبقى أمر واحد</h3>
+    <p>ده الأمر اللي بيوريني كتبت إيه في آخر أسبوعين:</p>
+<pre tabindex="0"><code>git log --oneline --since="2 weeks ago" --author="salma" -- notes/</code></pre>
+
+    <h2>بعد تلات أسابيع</h2>
     <table>
       <caption>عدد الملاحظات والوقت اللي اتوفّر</caption>
-      <tr><th>الأسبوع</th><th>ملاحظات</th><th>دقايق اتوفّرت</th></tr>
-      <tr><td>الأول</td><td class="num">4</td><td class="num">35</td></tr>
-      <tr><td>التاني</td><td class="num">11</td><td class="num">110</td></tr>
-      <tr><td>التالت</td><td class="num">18</td><td class="num">1,015</td></tr>
+      <tr><th scope="col">الأسبوع</th><th scope="col" class="num">ملاحظات</th><th scope="col" class="num">دقايق اتوفّرت</th></tr>
+      <tr><th scope="row">الأول</th><td class="num">4</td><td class="num">35</td></tr>
+      <tr><th scope="row">التاني</th><td class="num">11</td><td class="num">110</td></tr>
+      <tr><th scope="row">التالت</th><td class="num">18</td><td class="num">1,015</td></tr>
     </table>
   </article>
 </main>
+
 <footer class="site">
-  <p>مدوّنة حبر · كل الحقوق محفوظة · <a href="mailto:hello@example.test">hello@example.test</a></p>
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
 </footer>
+
 </body>
 </html>
 ~~~
 
-**شجرة الملفات:**
+~~~view 1000 1100 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدوّنة حبر | العدد ١٢</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/type.css">
+</head>
+<body>
 
-~~~text hebr-blog/
-hebr-blog/
-├── index.html
-├── style.css
-└── fonts/
-    ├── hebr-regular.woff2      (الوزن 400)
-    ├── hebr-bold.woff2         (الوزن 700)
-    └── OFL.txt                 (رخصة الخط)
+<header class="site">
+  <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="34" height="34"> مدوّنة حبر</a>
+  <nav aria-label="الرئيسية">
+    <ul role="list">
+      <li><a href="index.html" aria-current="page">العدد</a></li>
+      <li><a href="post.html">مقال الغلاف</a></li>
+      <li><a href="#letter">الرسالة</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="cover">
+    <div>
+      <p class="kicker">العدد ١٢ · نوفمبر</p>
+      <h1>ليه بنكتب اللي اتعلمناه؟</h1>
+      <p class="lead">الكتابة مش للناس بس. هي لنفسك اللي هتيجي بعد شهرين ومش فاكرة حاجة.</p>
+      <p class="meta">سلمى فؤاد · ٤ دقايق قراية</p>
+      <p><a class="go" href="post.html">اقرا مقال الغلاف</a></p>
+    </div>
+    <img src="images/desk.svg" alt="مكتب بالليل عليه لمبة وكشكول مفتوح ومحبرة" width="1200" height="460">
+  </section>
+
+  <section class="issue">
+    <h2>في العدد ده</h2>
+    <article>
+      <img src="images/map.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">طرق</p>
+        <h3>خريطة لحاجة مش عارف أولها فين</h3>
+        <p>ارسم اللي تعرفه الأول. الفراغات اللي هتفضل هي قايمة المذاكرة.</p>
+        <p class="meta">كريم عادل · ٦ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/clock.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">عادات</p>
+        <h3>ربع ساعة كل يوم أحسن من يوم الجمعة كله</h3>
+        <p>حسبتها على تلات شهور: المدة أقل، واللي فضل في دماغي أكتر.</p>
+        <p class="meta">منى سامي · ٣ دقايق</p>
+      </div>
+    </article>
+    <article>
+      <img src="images/bubble.svg" alt="" width="240" height="180">
+      <div>
+        <p class="kicker">أسئلة</p>
+        <h3>إزاي تسأل سؤال يتردّ عليه؟</h3>
+        <p>اللي جرّبته، واللي طلعلك، واللي كنت مستنيه. تلات سطور بيوفّروا عشر رسايل.</p>
+        <p class="meta">ياسين فؤاد · ٥ دقايق</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="letter" class="letter">
+    <div>
+      <h2>رسالة واحدة كل خميس</h2>
+      <p>مقال، وسؤال تفكّر فيه، ومفيش إعلانات.</p>
+    </div>
+    <form action="index.html">
+      <label for="email">إيميلك</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <button>ابعتوهالي</button>
+    </form>
+  </section>
+</main>
+
+<footer class="site">
+  <p>مدوّنة حبر · العدد ١٢ · <a href="mailto:hello@example.test">hello@example.test</a></p>
+</footer>
+
+</body>
+</html>
 ~~~
 
-**هتشوف إيه (في المعاينة هنا، ومن غير ملفات الخط):**
+**هتشوف إيه (هنا، ومن غير ملفات الخط):**
 
-- الصفحة كاملة: هيدر، ومقال، وفوتر، بخط النظام. «Hebr» مش موجود في المعاينة، فالبدايل اللي في القايمة هي اللي اتعرضت. ده بالظبط اللي الزائر هيشوفه في أول لحظة قبل ما الخط ينزل، أو لو الخط فشل.
+- الصفحة كاملة بخط النظام. «Hebr» مش موجود، فالبدايل اللي في القايمة هي اللي اتعرضت. ده بالظبط اللي الزائر هيشوفه في أول لحظة قبل ما الخط ينزل، أو لو الخط فشل.
 - أول سطر من المقدمة تقيل، وأول حرف في الفقرة الأولى (الكاف) بني والكلمة لسه متصلة.
-- اقتباس بخط أكبر وعلى يمينه شريط بني.
-- أمر [[git]] الطويل لف جوه الصندوق الرمادي ومخرجش برّه.
-- في الجدول الأرقام محاذية للشمال ومتراصة: آحاد تحت آحاد.
+- الاقتباس بخط أكبر وتقيل، وعلى يمينه شريط بني.
+- أمر [[git]] الطويل على خلفية حبر، بيلف جوه الصندوق ومبيخرجش برّه.
+- في الجدول الأرقام على ناحية النهاية ومتراصة: آحاد تحت آحاد.
 - حدد أي كلام: خلفية صفرا.
 
 **ترتيب البناء:**
 
-1. انسخ [[index.html]] و [[style.css]] من المشروع اللي فات.
-2. زوّد في الـ HTML: الاقتباس، والـ [[<pre>]]، والجدول، و class [[first]] على أول فقرة، وسطر الـ preload في الـ [[<head>]].
-3. في الـ CSS: القسم ١ (الخط) فوق كل حاجة، وغيّر أول اسم في [[font]] بتاعة [[body]].
-4. زوّد القسم ٦ (الاقتباس والكود والجدول) و [[::selection]] و [[::first-line]] و [[::first-letter]].
-5. اعمل فولدر [[fonts]] وحط فيه ملفين woff2 لخط رخصته بتسمح (وغيّر أساميهم لنفس الأسامي). من غيرهم الصفحة شغالة بخط النظام.
+1. القسم الأخير الأول (الاقتباس والكود والجدول): بيبان على طول.
+2. أول سطر وأول حرف، و [[::selection]].
+3. الخط: التعريفين فوق كل حاجة، و «Hebr» أول اسم في [[font]] بتاعة [[body]].
+4. راجع الأوزان: كل 600 بقى 700، والمقدمة من 300 لـ 400.
+5. سطر الـ preload في الصفحتين. وفولدر [[fonts]] حط فيه ملفين woff2 لخط رخصته بتسمح (وسمّيهم نفس الأسامي). من غيرهم الصفحة شغالة بخط النظام.
 
 **خطة الخط، وليه كل قرار:**
 
@@ -974,176 +1420,186 @@ hebr-blog/
 | [[font-weight]] على كل تعريف | من غيره الملفين يبقوا «400» والأخير يغلب | نفس الدرس |
 | [[font-display: swap]] | الكلام يتقري فورًا بخط النظام | نفس الدرس |
 | preload للـ regular ومعاه [[crossorigin]] | الخط الأساسي يبدأ ينزل بدري. من غير [[crossorigin]] ينزل مرتين | نفس الدرس |
+| [[../fonts/]] في الـ css و [[fonts/]] في الـ HTML | كل مسار بيتحسب من مكان الملف اللي مكتوب فيه | نفس الدرس |
 | البدايل بعد «Hebr» | أول ثانية، ولو الخط فشل | «font-family و font-size» |
-| [[font-synthesis: none]] | مفيش ملف مايل ولا 300 ولا 600، فمنعنا أي فبركة. عشان كده [[.kicker]] بقى 700 والمقدمة 400 | «font-weight و font-style» |
+| [[font-synthesis: none]] | مفيش ملف مايل ولا 300 ولا 600، فمنعنا أي فبركة | «font-weight و font-style» |
 | مفيش [[letter-spacing]] ولا drop cap بـ [[float]] | بيبوّظوا العربي | «text-align و text-transform» و «::first-letter و ::selection» |
 
 **الفرق عن المشروع اللي فات في الأوزان:** هناك استخدمنا 300 و 600 لأن خط النظام فيه الأوزان دي. هنا الخط ملفين بس، فالتصميم اتظبط على وزنين. ده قرار بيتاخد مع الخط، مش بعده.
 
-**الغلطة الشائعة:** تجرّب الصفحة على جهازك والخط متسطّب عندك، فتفتكر إن [[@font-face]] شغالة والمسار غلط. افتح Network، ثم Font: لازم تشوف الطلبين بحالة 200.
+**[[text-align: left]] على الكود بالذات:** الأوامر إنجليزي ومن الشمال لليمين في أي صفحة. دي الحتة الوحيدة اللي اتجاهها ثابت، فكتبناه بالاسم.
+
+**الغلطة الشايعة:** تجرّب الصفحة على جهازك والخط متسطّب عندك، فتفتكر إن [[@font-face]] شغالة والمسار غلط. افتح Network، ثم Font: لازم تشوف الطلبين بحالة 200.
 
 ~~~text القياس من Chrome (من غير ملفات الخط)
 body          font-family: Hebr, system-ui, "Segoe UI", Tahoma, sans-serif      font-synthesis: none
 .lead::first-line     font-weight: 700
 .first::first-letter  color: rgb(180, 83, 9)     float: none
+blockquote    font-size: 28.08px    border-right-width: 5px    border-left-width: 0px
 pre           white-space: pre-wrap      tab-size: 2
 td.num        text-align: end            font-variant-numeric: tabular-nums
 document.fonts:  "Hebr" 400 error ،  "Hebr" 700 error     ← متوقّع هنا: مفيش ملفات. والصفحة سليمة بالبدايل
-صفحة 360px:   عرض الصفحة 360px (مفيش سكرول بالعرض)
+360px         الصفحتين عرضهم 360px (مفيش سكرول بالعرض)
 ~~~
 
 ~~~text ترتيب الطلبات المتوقّع بملفين حقيقيين (من قياسات درس «@font-face و font-display» على السيرفر المحلي)
-GET /index.html
+GET /post.html
 GET /fonts/hebr-regular      ← بالـ preload، قبل أي حاجة تانية
 GET /fonts/hebr-bold         ← لما المتصفح لقى العناوين
 ~~~` },
-        { lvl: 'فكرة', dir: "poem-card", t: R`دعوة لأمسية شعرية`, what: R`صفحة واحدة بتتبعت لينك في رسالة: دعوة لأمسية شعرية في مكتبة (متخيلة). كارت في نص الصفحة فيه: كلمة «دعوة» صغيرة، وعنوان الأمسية، وأربع أبيات (مكتوبين في الـ HTML كل بيت في سطر **من غير** [[<br>]])، وتلات معلومات (اليوم والساعة والمكان) في قايمة، ولينك «أكّد حضورك» بيفتح إيميل. القرار قرارك في الشكل، بشرط: كل تنسيق نص من الوحدة دي، ومفيش حاجة بتبوّظ العربي ([[letter-spacing]]، drop cap بـ [[float]]، ميل مفبرك). الحل نسخة واحدة ممكنة وليه اتعملت كده.`, done: R`الأبيات على أربع سطور ومفيش [[<br>]] في الكود. والمعلومات التلاتة بادئين من نفس الحافة. واللينك باين إنه بيتداس من غير ما تقف عليه، وليه شكل في الـ hover والـ focus. وعلى 360px الكارت جوه الشاشة.`, ext: R`اعمل نسخة إنجليزي من نفس الدعوة بـ [[dir="ltr"]] و [[lang="en"]] على [[<html>]] ومن غير ما تغيّر ولا سطر في [[style.css]]: لو فيه حاجة راحت للناحية الغلط، يبقى فيه [[left]] أو [[right]] لازم تتبدّل بـ [[start]] أو [[end]]. وبعدين زوّد للنسخة الإنجليزي بس عنوان بحروف كبيرة ومسافة بين الحروف بـ [[:lang(en)]].`, sol: R`~~~html index.html
+        { lvl: "فكرة",
+          dir: "poem-card",
+          t: R`دعوة لأمسية شعرية`,
+          site: 1,
+          pic: "poem-card",
+          what: R`صفحة واحدة بتتبعت لينك في رسالة: دعوة لأمسية شعرية في مكتبة (متخيلة). الورقة والرسمة والكلام جاهزين، و**شكل الكلام كله قرارك انت** في [[css/type.css]]: كلمة «دعوة»، وعنوان الأمسية، وأربع أبيات، وتلات معلومات (اليوم والساعة والمكان)، ولينك «أكّد حضورك».
+• الأبيات مكتوبين في الـ HTML كل بيت في سطر **من غير** [[<br>]]: خلّيهم يبانوا أربع سطور من الـ CSS.
+• كل تنسيق نص من الوحدة دي، ومفيش حاجة بتبوّظ العربي ([[letter-spacing]]، drop cap بـ [[float]]، ميل مفبرك).
+عايز تغيّر الرسمة أو القصيدة أو المناسبة؟ دي دعوتك. الحل نسخة واحدة ممكنة، ومكتوب ليه اتعملت كده.`,
+          tree: R`poem-card/ | فولدر الدعوة
+  index.html | الدعوة. جاهزة، وغيّر كلامها براحتك
+  css/ | ملفات الشكل
+    card.css | الورقة ومكان الرسمة. جاهز
+    type.css | الكلام: انت اللي بتعمله
+  images/ | الرسومات
+    birds.svg | كتاب ورقه بيطير ويبقى طيور`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/type.css]]:
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دعوة: أمسية شعرية</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/card.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
 <main class="card">
-  <p class="kind">دعوة</p>
-  <h1>أمسية شعرية</h1>
-  <p class="poem">على قدّ الورق بنكتب
+  <img src="images/birds.svg" alt="كتاب مفتوح ورقه بيطير ويبقى طيور" width="460" height="680">
+  <div class="words">
+    <p class="kind">دعوة شخصية</p>
+    <h1>أمسية شعرية</h1>
+    <p class="poem">على قدّ الورق بنكتب
 وعلى قدّ الحلم بنطير
 والكلمة لو طلعت من القلب
 تعدّي البحر من غير جسور</p>
-  <ul class="info" role="list">
-    <li><span>اليوم</span> الخميس ٢٠ نوفمبر</li>
-    <li><span>الساعة</span> ٧ مساءً</li>
-    <li><span>المكان</span> مكتبة الورّاق، ٧ شارع المحطة</li>
-  </ul>
-  <p class="rsvp"><a href="mailto:evening@example.test">أكّد حضورك</a></p>
+    <ul class="info" role="list">
+      <li><span>اليوم</span> الخميس ١٥ يناير</li>
+      <li><span>الساعة</span> ٧ مساءً</li>
+      <li><span>المكان</span> مكتبة الورّاق، ٧ شارع المحطة</li>
+    </ul>
+    <p class="rsvp"><a href="mailto:evening@example.test">أكّد حضورك</a></p>
+  </div>
 </main>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  background: #fffbeb;
-  margin: 0;
-  padding: 16px;
-  overflow-wrap: break-word;
+~~~css css/card.css
+/* جاهز: الورقة ومكان الرسمة. الكلام كله شغلك في type.css */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: #0e3b36; }
+.card { display: grid; grid-template-columns: 460px 1fr; max-width: 960px; background: #fdf1ec; box-shadow: 0 24px 60px rgb(0 0 0 / 0.4); }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.words { align-self: center; padding: 40px 48px; }
+@media (max-width: 760px) {
+  .card { grid-template-columns: 1fr; max-width: 460px; }
+  .card img { height: 260px; }
+  .words { padding: 28px 24px; }
 }
-
-.card {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 24px;
-  border: 1px solid #b45309;
-  background: white;
-  text-align: center;
-}
-
-.kind { margin: 0; font-size: 0.8em; font-weight: 700; color: #b45309; word-spacing: 0.3em; }
-
-h1 { margin: 0 0 16px; font-size: 2em; line-height: 1.3; text-shadow: 0 2px 0 #fde68a; }
-
-.poem {
-  white-space: pre-line;
-  font-size: 1.1em;
-  line-height: 2.1;
-  margin: 0 0 16px;
-}
-.poem::first-line { font-weight: 700; }
-
-.info {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 16px;
-  text-align: start;
-  border-block: 1px solid #e5e7eb;
-  padding-block: 8px;
-}
-.info li + li { margin-block-start: 4px; }
-.info span { display: inline-block; min-width: 4em; font-size: 0.8em; color: #6b7280; }
-
-.rsvp { margin: 0; }
-.rsvp a:link, .rsvp a:visited { color: #b45309; }
-.rsvp a { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 0.35em; }
-.rsvp a:hover { text-decoration-thickness: 4px; }
-.rsvp a:focus-visible { outline: 2px solid #b45309; outline-offset: 4px; }
 ~~~
 
-~~~view 525 557 شكل الدعوة
+~~~svg images/birds.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 680" preserveAspectRatio="xMidYMid slice">
+<path fill="#c44a36" d="M0 0h460v680H0z"/><circle cx="300" cy="190" r="128" fill="#f4bfae"/><circle cx="300" cy="190" r="96" fill="#fbe0d6"/>
+<path fill="#a63a2b" d="M0 470q120-60 230-20t230-30v260H0z"/><path fill="#0e3b36" d="M0 566q150-40 460-10v124H0z"/>
+<g fill="none" stroke="#fbe0d6" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"><path d="M240 540q-60-120-10-210t70-180M250 540q90-90 70-190T390 90M220 540Q110 460 130 340T80 180"/></g>
+<g transform="translate(150 392) rotate(-18)"><path fill="#fdf1ec" d="M0 0q29-12 58 0v73q-29-12-58 0z"/><path stroke="#d9b3a6" stroke-width="3" stroke-linecap="round" d="M10 16h34M10 28h24M10 40h36"/></g><g transform="translate(286 372) rotate(14)"><path fill="#fdf1ec" d="M0 0q26-12 52 0v65q-26-12-52 0z"/><path stroke="#d9b3a6" stroke-width="3" stroke-linecap="round" d="M10 16h28M10 28h18M10 40h30"/></g><g transform="translate(214 300) rotate(-6)"><path fill="#fdf1ec" d="M0 0q22-12 44 0v55q-22-12-44 0z"/><path stroke="#d9b3a6" stroke-width="3" stroke-linecap="round" d="M10 16h20M10 28h10M10 40h22"/></g>
+<g transform="translate(118 330) rotate(-8) scale(0.95)"><path fill="#fdf1ec" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#fdf1ec" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(340 296) rotate(10) scale(0.85)"><path fill="#0e3b36" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#0e3b36" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(228 220) rotate(-4) scale(0.9)"><path fill="#0e3b36" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#0e3b36" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(94 206) rotate(6) scale(0.62)"><path fill="#fdf1ec" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#fdf1ec" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(330 150) rotate(-10) scale(0.62)"><path fill="#c44a36" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#c44a36" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(400 86) rotate(8) scale(0.5)"><path fill="#fdf1ec" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#fdf1ec" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(190 110) rotate(-6) scale(0.5)"><path fill="#fdf1ec" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#fdf1ec" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(70 96) rotate(4) scale(0.36)"><path fill="#fbe0d6" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#fbe0d6" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g><g transform="translate(276 48) rotate(0) scale(0.36)"><path fill="#fbe0d6" d="M0 0q-34-34-78-30 26 14 40 40zM0 0q14-44 58-58-10 30-34 62z"/><path fill="#fbe0d6" opacity=".75" d="M-38 10L0 0l24 4 26 14-28 2z"/></g>
+<path fill="#08231f" d="M60 612l170 26 170-26v16l-170 26-170-26z"/><path fill="#f4bfae" d="M66 604q90-34 164 14 74-48 164-14v10q-90-28-164 20-74-48-164-20z"/><path fill="#fdf1ec" d="M76 586q86-34 154 18 68-52 154-18l8 14q-90-28-162 18-72-46-162-18z"/><path stroke="#d9b3a6" stroke-width="3" fill="none" d="M110 588q56-12 98 14M352 588q-56-12-98 14"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[poem-card.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[poem-card]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفك.** من الترمنال:
+
+~~~powershell
+cd poem-card
+ni css/type.css
+code .
+~~~
+
+~~~bash
+cd poem-card
+touch css/type.css
+code .
+~~~
+
+**٣. افتح [[index.html]] وبصّ على القصيدة:** الأربع أبيات في سطر واحد، لأن المتصفح بيعتبر السطر الجديد مسافة. دي أول حاجة هتحلّها.
+
+**٤. قرّر قبل ما تكتب:** إيه أول حاجة العين تروحلها؟ وإيه اللي لازم يتقري من غير مجهود؟ وبعدها اكتب.
+
+**٥. قارن.** [[F12]]، واختار العنصر، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`الأبيات على أربع سطور ومفيش [[<br>]] في الكود. والمعلومات التلاتة بادئين من نفس الحافة. واللينك باين إنه بيتداس من غير ما تقف عليه، وليه شكل في الـ hover والـ focus. وعلى 360px الكارت جوه الشاشة.`,
+          ext: R`اعمل نسخة إنجليزي من نفس الدعوة بـ [[dir="ltr"]] و [[lang="en"]] على [[<html>]] ومن غير ما تغيّر ولا سطر في [[css/type.css]]: لو فيه حاجة راحت للناحية الغلط، يبقى فيه [[left]] أو [[right]] لازم تتبدّل بـ [[start]] أو [[end]]. وبعدين زوّد للنسخة الإنجليزي بس عنوان بحروف كبيرة ومسافة بين الحروف بـ [[:lang(en)]].`,
+          sol: R`~~~css css/type.css
+/* الأساس */
+body {
+  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
+  color: #1d2b29;
+  overflow-wrap: break-word;
+}
+.words { text-align: center; }
+
+/* الدعوة وعنوانها */
+.kind { margin: 0; font-size: 0.9em; font-weight: 700; color: #a63a2b; word-spacing: 0.3em; }
+h1 { margin: 0 0 20px; font-size: 3.05em; line-height: 1.25; color: #0e3b36; text-shadow: 3px 3px 0 #f4bfae; }
+
+/* القصيدة: كل بيت في سطره زي ما اتكتب */
+.poem { margin: 0 0 24px; font-size: 1.25em; line-height: 2; white-space: pre-line; }
+.poem::first-line { font-weight: 700; }
+
+/* المعلومات: حافة واحدة */
+.info { margin: 0 0 24px; padding: 12px 0; list-style: none; text-align: start; border-block: 1px solid #d9b3a6; }
+.info span { display: inline-block; min-width: 4.5em; font-size: 0.8em; color: #6b5a55; }
+
+/* اللينك الوحيد */
+.rsvp { margin: 0; }
+.rsvp a { font-size: 1.25em; font-weight: 700; text-decoration: underline 2px; text-underline-offset: 0.35em; }
+.rsvp a:any-link { color: #a63a2b; }
+.rsvp a:hover { text-decoration-thickness: 5px; }
+.rsvp a:focus-visible { outline: 3px solid #0e3b36; outline-offset: 6px; }
+~~~
+
+~~~view 760 800 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دعوة: أمسية شعرية</title>
-<style>
-body {
-  font: 18px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif;
-  color: #1f2937;
-  background: #fffbeb;
-  margin: 0;
-  padding: 16px;
-  overflow-wrap: break-word;
-}
-
-.card {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 24px;
-  border: 1px solid #b45309;
-  background: white;
-  text-align: center;
-}
-
-.kind { margin: 0; font-size: 0.8em; font-weight: 700; color: #b45309; word-spacing: 0.3em; }
-
-h1 { margin: 0 0 16px; font-size: 2em; line-height: 1.3; text-shadow: 0 2px 0 #fde68a; }
-
-.poem {
-  white-space: pre-line;
-  font-size: 1.1em;
-  line-height: 2.1;
-  margin: 0 0 16px;
-}
-.poem::first-line { font-weight: 700; }
-
-.info {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 16px;
-  text-align: start;
-  border-block: 1px solid #e5e7eb;
-  padding-block: 8px;
-}
-.info li + li { margin-block-start: 4px; }
-.info span { display: inline-block; min-width: 4em; font-size: 0.8em; color: #6b7280; }
-
-.rsvp { margin: 0; }
-.rsvp a:link, .rsvp a:visited { color: #b45309; }
-.rsvp a { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 0.35em; }
-.rsvp a:hover { text-decoration-thickness: 4px; }
-.rsvp a:focus-visible { outline: 2px solid #b45309; outline-offset: 4px; }
-</style>
+<link rel="stylesheet" href="css/card.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body>
 <main class="card">
-  <p class="kind">دعوة</p>
-  <h1>أمسية شعرية</h1>
-  <p class="poem">على قدّ الورق بنكتب
+  <img src="images/birds.svg" alt="كتاب مفتوح ورقه بيطير ويبقى طيور" width="460" height="680">
+  <div class="words">
+    <p class="kind">دعوة شخصية</p>
+    <h1>أمسية شعرية</h1>
+    <p class="poem">على قدّ الورق بنكتب
 وعلى قدّ الحلم بنطير
 والكلمة لو طلعت من القلب
 تعدّي البحر من غير جسور</p>
-  <ul class="info" role="list">
-    <li><span>اليوم</span> الخميس ٢٠ نوفمبر</li>
-    <li><span>الساعة</span> ٧ مساءً</li>
-    <li><span>المكان</span> مكتبة الورّاق، ٧ شارع المحطة</li>
-  </ul>
-  <p class="rsvp"><a href="mailto:evening@example.test">أكّد حضورك</a></p>
+    <ul class="info" role="list">
+      <li><span>اليوم</span> الخميس ١٥ يناير</li>
+      <li><span>الساعة</span> ٧ مساءً</li>
+      <li><span>المكان</span> مكتبة الورّاق، ٧ شارع المحطة</li>
+    </ul>
+    <p class="rsvp"><a href="mailto:evening@example.test">أكّد حضورك</a></p>
+  </div>
 </main>
 </body>
 </html>
@@ -1151,32 +1607,32 @@ h1 { margin: 0 0 16px; font-size: 2em; line-height: 1.3; text-shadow: 0 2px 0 #f
 
 **هتشوف إيه:**
 
-- كارت أبيض بإطار بني في نص الصفحة على خلفية كريمي، وكل اللي فيه متوسّط.
-- «دعوة» صغيرة وبنية، وتحتها العنوان كبير وتحته ضل أصفر حاد.
+- على اليمين كتاب مفتوح ورقه بيطير ويبقى طيور، وعلى الشمال الكلام متوسّط.
+- «دعوة شخصية» صغيرة وحمرا، وتحتها العنوان أكبر حاجة في الصفحة وتحته ضل وردي حاد.
 - القصيدة أربع سطور تحت بعض، والسطر الأول تقيل.
-- تلات سطور معلومات محاذية لليمين بين خطّين، وأول كلمة في كل سطر رمادي صغيرة والتلاتة بنفس العرض.
-- «أكّد حضورك» بني وتحته خط تخين نازل، وبيتخن أكتر لما تقف عليه.
+- تلات سطور معلومات بين خطّين، بادئين من نفس الحافة، وأول كلمة في كل سطر صغيرة والتلاتة بنفس العرض.
+- «أكّد حضورك» أحمر وتحته خط نازل، وبيتخن لما تقف عليه.
 
 **ليه التصميم ده (نسخة واحدة من نسخ كتير ممكنة):**
 
 - **[[white-space: pre-line]] للقصيدة:** السطور مكتوبة في الـ HTML كل واحد في سطر، من غير [[<br>]]. تغيير بيت أسهل، والـ HTML يتقري.
 - **[[::first-line]] بدل class على أول بيت:** أول سطر هيفضل هو التقيل حتى لو القصيدة اتغيّرت.
-- **التوسيط على الكارت، و [[text-align: start]] على المعلومات:** سطور قصيرة (عنوان، أبيات) بتتوسّط حلو. معلومات بتتقارن ببعض (يوم، ساعة، مكان) لازم ليها حافة مستقيمة.
-- **[[word-spacing]] مش [[letter-spacing]]** على «دعوة» ولو كانت كلمتين: الأولى آمنة على العربي والتانية لأ. ومفيش [[text-transform]] لأنها ملهاش أثر.
-- **ضل حاد بإزاحة صغيرة** (2px ومن غير تمويه): زينة للعنوان من غير ما النقط تتكرر وتلخبط.
-- **اللينك زرار من غير ما يبقى زرار:** لون ووزن وخط تخين. هو لينك [[mailto:]] فمعناه لينك، وشكله بيقول «دوس هنا».
-- **[[:link]] و [[:visited]] بنفس اللون:** ده لينك فعل (ابعت إيميل) مش لينك صفحة، فـ «اتزار» ملهاش معنى مفيد هنا.
-- **ارتفاع سطر 2.1 للقصيدة:** أوسع من المقال، لأن كل سطر بيت مستقل والعين محتاجة تقف بعده.
+- **التوسيط على الكلام، و [[text-align: start]] على المعلومات:** سطور قصيرة (عنوان، أبيات) بتتوسّط حلو. معلومات بتتقارن ببعض (يوم، ساعة، مكان) لازم ليها حافة مستقيمة.
+- **[[word-spacing]] مش [[letter-spacing]]** على «دعوة شخصية»: الأولى بتبعّد الكلمات وآمنة على العربي، والتانية بتفك الحروف المتصلة.
+- **ضل حاد بإزاحة 3px ومن غير تمويه:** زينة للعنوان، ومن نفس وردي الرسمة، فالكلام والرسمة يبانوا قطعة واحدة.
+- **ألوان الكلام متاخدة من الرسمة:** الأخضر للعنوان والأحمر للدعوة واللينك. لونين بس، والباقي لون القراية.
+- **[[:any-link]]:** ده لينك فعل (ابعت إيميل) مش لينك صفحة، فـ «اتزار» ملهاش معنى مفيد هنا، والحالتين بنفس اللون.
+- **ارتفاع سطر 2 للقصيدة:** أوسع من المقال، لأن كل سطر بيت مستقل والعين محتاجة تقف بعده.
 
-**الغلطة الشائعة:** توسيط سطور المعلومات مع باقي الكارت. «اليوم» و «الساعة» و «المكان» هيبدأوا من تلات أماكن مختلفة، والعين مش هتلاقيهم.
+**الغلطة الشايعة:** توسيط سطور المعلومات مع باقي الكارت. «اليوم» و «الساعة» و «المكان» هيبدأوا من تلات أماكن مختلفة، والعين مش هتلاقيهم.
 
 ~~~text القياس من Chrome
-.poem              white-space: pre-line     line-height: 41.58px    (19.8px × 2.1)
+.poem              white-space: pre-line     line-height: 45px    (22.5px × 2)     4 سطور
 .poem::first-line  font-weight: 700
-h1                 text-shadow: rgb(253, 230, 138) 0px 2px 0px
-.info              list-style-type: none     text-align: start
-.rsvp a            color: rgb(180, 83, 9)    text-decoration-thickness: 2px    text-underline-offset: 6.3px
-صفحة 360px:        عرض الصفحة 360px
+h1                 font-size: 54.9px         text-shadow: rgb(244, 191, 174) 3px 3px 0px
+.info              list-style-type: none     text-align: start     التلات عناوين: نفس الحافة ونفس العرض 65px
+.rsvp a            color: rgb(166, 58, 43)   text-decoration-thickness: 2px    text-underline-offset: 7.875px
+صفحة 360px         عرض الصفحة 360px
 ~~~` }
       ],
       items: [

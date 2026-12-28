@@ -28,6 +28,10 @@ const xW = (eg, ms) => xMsa() ? ms : eg;
 const xLes = n => xMsa() ? xPl(n, 'درس واحد', 'درسان', 'دروس', 'درسًا') : xPl(n, 'درس واحد', 'درسين', 'دروس', 'درس');
 const xUnits = n => xMsa() ? xPl(n, 'وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة') : xPl(n, 'وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة');
 const xProj = n => xMsa() ? xPl(n, 'مشروع واحد', 'مشروعان', 'مشاريع', 'مشروعًا') : xPl(n, 'مشروع واحد', 'مشروعين', 'مشاريع', 'مشروع');
+// what a language learner does at the end of a unit is a task (a letter, a dialogue, a recording) or a mock exam (test: 1 in the lessons), never a project
+const xTest = n => xMsa() ? xPl(n, 'اختبار واحد', 'اختباران', 'اختبارات', 'اختبارًا') : xPl(n, 'اختبار واحد', 'اختبارين', 'اختبارات', 'اختبار');
+const xTask = n => xMsa() ? xPl(n, 'مهمة واحدة', 'مهمتان', 'مهام', 'مهمة') : xPl(n, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة');
+const xDoes = (k, n, t) => isLang(k) ? [n > t ? xTask(n - t) : '', t ? xTest(t) : ''].filter(Boolean) : n ? [xProj(n)] : [];
 const xBare = s => String(s || '').replace(/\[\[|\]\]|\*\*/g, '');
 const xAr = s => /[؀-ۿ]/.test(s);
 const xBdi = s => '<bdi dir="'+(xAr(s) ? 'rtl' : 'ltr')+'">'+esc(xDig(s))+'</bdi>';
@@ -44,7 +48,7 @@ function xClause(t){
 /* ---------- a course: its name, numbers, sign and cover ---------- */
 const xPath = k => LOOK.paths.find(p => p[1].includes(k)) || LOOK.paths[LOOK.paths.length - 1];
 const xAbout = k => { const b = document.querySelector('.sw[data-s="'+k+'"] .bot'); return b ? b.textContent.replace(/^مرجع/, '').trim() : ''; };
-const xSum = (k, i) => TAB_META[k].u.reduce((n, u) => n + u[i], 0);
+const xSum = (k, i) => TAB_META[k].u.reduce((n, u) => n + (u[i] || 0), 0);
 // done marks, counted once per drawing from the saved keys, so no course has to be loaded for it
 function xDoneAll(){
   const n = {};
@@ -52,48 +56,50 @@ function xDoneAll(){
   Object.keys(n).forEach(k => { if (TAB_META[k]) n[k] = Math.min(n[k], TAB_META[k].n); else delete n[k]; });
   return n;
 }
-/* the reader's picture or first letter once they signed in */
-const xFace = () => { const u = sbS && sbS.user; return !u ? xIcon('user', 22) : u.pic ? '<img src="'+esc(u.pic)+'" alt="" referrerpolicy="no-referrer" width="44" height="44">' : '<b>'+esc((u.name || u.email || '؟').trim()[0].toUpperCase())+'</b>'; };
+/* the reader's picture or first letter once they signed in; before that the word «ادخل», so the way in is easy to see */
+const xFace = () => { const u = sbS && sbS.user; return !u ? (sbUsable() ? '<span class="x-in">ادخل</span>' : xIcon('user', 22)) : u.pic ? '<img src="'+esc(u.pic)+'" alt="" referrerpolicy="no-referrer" width="44" height="44">' : '<b>'+esc((u.name || u.email || '؟').trim()[0].toUpperCase())+'</b>'; };
+const xFaceL = () => (!sbS && sbUsable() ? 'ادخل: ' : '')+xW('مذاكرتك وتقدّمك', 'دراستك وتقدّمك');
 const xBar = (d, n) => '<span class="x-bar" role="img" aria-label="'+d+' من '+n+' درس"><i style="width:'+(d ? Math.max(1.5, d / n * 100) : 0)+'%"></i></span>';
 const xGl = (k, c = '') => '<svg class="x-gl '+c+'" viewBox="0 0 24 24" aria-hidden="true">'+LOOK.gl[k]+'</svg>';
 const xMark = (k, s = 44) => '<span class="x-mrk" data-c="'+k+'" style="--ms:'+s+'px" aria-hidden="true">'+xGl(k)+'</span>';
 // tools/build.js puts the pictures inside the single file as LOOK.img
 const xSrc = f => LOOK.img && LOOK.img[f] || 'img/look/'+f+'.jpg';
 const xImg = (f, dark, now) => '<img class="x-l" src="'+xSrc(f)+'" alt=""'+(now ? '' : ' loading="lazy"')+'>'+(dark ? '<img class="x-d" src="'+xSrc(f+'-d')+'" alt=""'+(now ? '' : ' loading="lazy"')+'>' : '');
-/* A cover is an object, not a window: every kind has its own outline (a speech bubble, a sheet with a tab, a terminal, plates, keys, a graph),
-   it stands on the course's colour, comes out of its top edge and runs off the others. Sizes are in cqw, so the same cover works on a card and in the course's header */
+/* A cover is one object, straight and whole on the course's colour (css/look.css «covers»). Sizes are in cqw, so the same cover works on a card and in the course's header */
 function xCover(k){
   const [t, a, b, c] = LOOK.cover[k], hi = s => esc(s).replace(/\{\{(.*?)\}\}/g, '<b>$1</b>');
   const ln = (L, pr = '') => L.map(l => '<p>'+(pr ? '<i class="q">'+esc(pr)+'</i>' : '')+hi(l)+'</p>').join('');
+  // the size at which the longest line fits: a mono letter is .6 of it, w is the room in cqw
+  const fit = (L, w, max) => ' style="--fs:'+Math.min(max, w / (Math.max(...L.map(l => l.replace(/\{\{|\}\}/g, '').length)) * .605)).toFixed(2)+'cqw"';
   const rows = f => '<span class="xo xo-rw">'+a.map(f).join('')+'</span>';
   switch (t){
     case 'p': return '<span class="xo xo-p">'+xImg(a, 1)+'</span>';
-    case 't': return '<span class="xo xo-t">'+ln(b, a)+'<u class="cur"></u></span>';
-    case 'f': return '<span class="xo xo-f"><i>'+esc(a)+'</i><span>'+ln(b)+'</span></span>';
+    case 't': return '<span class="xo xo-t"'+fit(b.map(l => a+l), 75, Math.min(4.8, 17 / b.length))+'>'+ln(b, a)+'<u class="cur"></u></span>';
+    case 'f': return '<span class="xo xo-f"'+fit(b, 70, Math.min(4.8, 15.4 / b.length))+'><i>'+esc(a)+'</i><span>'+ln(b)+'</span></span>';
     case 'b': return '<span class="xo xo-f nt"><span>'+a.map(x => '<p>'+(x[0] === ' ' ? '   ' : '')+hi(x.trim())+'</p>').join('')+'</span></span>';
     case 'g': return '<svg class="xo xo-g" viewBox="0 0 342 192" fill="none"><path d="M-10 132H352" class="l1"/><path d="M58 132C112 132 96 62 152 62H352" class="l2"/>'+
       a.map(([x, y, h, tag, d]) => '<circle cx="'+x+'" cy="'+y+'" r="11"'+(d ? ' class="o"' : '')+'/><text x="'+x+'" y="'+(y + 31)+'" text-anchor="middle">'+h+'</text>'+(tag ? '<g transform="translate('+x+' '+(y - 31)+')"><rect x="'+(-tag.length * 4.6 - 10)+'" y="-13" width="'+(tag.length * 9.2 + 20)+'" height="26" rx="13"/><text class="tg" y="5" text-anchor="middle">'+tag+'</text></g>' : '')).join('')+'</svg>';
     case 'l': return '<span class="xo xo-l">'+a.map(x => '<p>'+esc(x)+'</p>').join('')+'</span>';
-    case 'c': return '<span class="xo xo-c">'+a.map(x => '<span><u>'+xIcon('check', 13)+'</u>'+esc(x)+'</span>').join('')+'</span>';
-    case 'x': return '<span class="xo xo-c nu">'+a.map((x, i) => '<span><u>'+(i + 1)+'</u>'+esc(x)+'</span>').join('')+'</span>';
+    case 'c': return '<span class="xo xo-c"'+fit(a, 66, 4.8)+'>'+a.map(x => '<span><u>'+xIcon('check', 13)+'</u>'+esc(x)+'</span>').join('')+'</span>';
+    case 'x': return '<span class="xo xo-c nu"'+fit(a, 66, 4.8)+'>'+a.map((x, i) => '<span><u>'+(i + 1)+'</u>'+esc(x)+'</span>').join('')+'</span>';
     case 'm': return rows(x => '<span><b>'+x[0]+'</b>'+esc(x[1])+(x[2] ? '<em>'+x[2]+'</em>' : '')+'</span>');
     case 'r': return rows(x => '<span>'+esc(x[0])+'<b class="end">'+esc(x[1])+'</b></span>');
     case 'n': return '<span class="xo xo-n"><i>'+esc(a[0])+'</i><u><i>'+esc(a[1])+'</i></u>'+(b ? '<s>'+b+'</s>' : '')+'</span>';
     case 'd': return '<span class="xo xo-d">'+a.map(x => '<p><span>'+esc(x)+'</span></p>').join('')+'</span>';
-    case 'i': return '<span class="xo xo-d ms"><p dir="auto"><span>'+esc(a)+'</span></p><em>'+esc(b)+'</em></span>';
+    case 'i': return '<span class="xo xo-d ms"'+fit([a], 82, 6)+'><p dir="auto"><span>'+esc(a)+'</span></p><em>'+esc(b)+'</em></span>';
     case 'w': return '<span class="xo xo-w">'+a.map(x => '<p>'+hi(x)+'</p>').join('')+'</span>';
     case 'k': return '<span class="xo xo-k">'+a.map(([ks, w]) => '<span>'+ks.map(x => '<kbd>'+x+'</kbd>').join('')+(w ? '<em>'+esc(w)+'</em>' : '')+'</span>').join('')+'</span>';
-    case 'q': return '<span class="xo xo-q"><code>'+esc(a)+'</code><table>'+b.map((r, i) => '<tr>'+r.map(x => (i ? '<td>' : '<th>')+esc(x)+(i ? '</td>' : '</th>')).join('')+'</tr>').join('')+'</table></span>';
-    case 'a': return '<span class="xo xo-a"><code>'+esc(a)+'</code><span>'+b.map((x, i) => '<s'+(i === c ? ' class="on"' : '')+'>'+x+'<i>'+i+'</i></s>').join('')+'</span></span>';
-    case 'e': return '<span class="xo xo-e"><svg viewBox="0 0 342 192" fill="none"><path d="M92 62C150 62 120 104 172 104S196 146 250 146"/></svg>'+a.map(x => '<s>'+x+'</s>').join('')+'</span>';
+    case 'q': return '<span class="xo xo-q"'+fit([a], 76, 4.1)+'><code>'+esc(a)+'</code><table>'+b.map((r, i) => '<tr>'+r.map(x => (i ? '<td>' : '<th>')+esc(x)+(i ? '</td>' : '</th>')).join('')+'</tr>').join('')+'</table></span>';
+    case 'a': return '<span class="xo xo-a"'+fit([a], 76, 4.1)+'><code>'+esc(a)+'</code><span>'+b.map((x, i) => '<s'+(i === c ? ' class="on"' : '')+'>'+x+'<i>'+i+'</i></s>').join('')+'</span></span>';
+    case 'e': return '<span class="xo xo-e"><svg viewBox="0 0 342 192" fill="none"><path d="M70 48V96H171V144H270"/></svg>'+a.map(x => '<s>'+x+'</s>').join('')+'</span>';
     case 's': return '<span class="xo xo-s">'+a.map(x => '<s>'+esc(x)+'</s>').join('')+'</span>';
     case 'o': return '<span class="xo xo-o"><b>'+esc(a)+'</b><em>'+esc(b)+'</em></span>';
-    case 'h': return '<span class="xo xo-h"><code>'+esc(a)+'</code>'+b.map(x => '<s style="height:'+x+'%"></s>').join('')+'</span>';
+    case 'h': return '<span class="xo xo-h"'+fit([a], 76, 4.1)+'><code>'+esc(a)+'</code>'+b.map(x => '<s style="height:'+x+'%"></s>').join('')+'</span>';
   }
   return '';
 }
 const xPic = k => '<span class="x-pic" data-c="'+k+'" data-f="'+LOOK.paths.indexOf(xPath(k))+'" aria-hidden="true"><span class="x-win">'+xCover(k)+'</span></span>';
-const xCard = k => '<a class="x-card" href="#'+k+'">'+xPic(k)+'<span class="x-cbd">'+xMark(k)+'<span><h3>'+esc(tabName(k))+'</h3><small>'+xLes(TAB_META[k].n)+(xSum(k, 3) ? '، '+xProj(xSum(k, 3)) : '')+'</small></span></span></a>';
+const xCard = k => '<a class="x-card" href="#'+k+'">'+xPic(k)+'<span class="x-cbd">'+xMark(k)+'<span><h3>'+esc(tabName(k))+'</h3><small>'+xLes(TAB_META[k].n)+xDoes(k, xSum(k, 3), xSum(k, 4)).map(x => '، '+x).join('')+'</small></span></span></a>';
 const xShot = id => LOOK.shots.find(s => s[0] === id);
 const xTile = s => '<button type="button" class="x-tile" data-xview="'+s[0]+'"><span class="x-pg">'+xImg(s[0], s[5])+'</span><b>'+esc(s[4])+'</b></button>';
 const xTabsH = (id, list, on) => '<div class="x-tabs" role="tablist" data-xtabs="'+id+'">'+list.map((t, i) => '<button type="button" role="tab" aria-selected="'+(i === on)+'" tabindex="'+(i === on ? 0 : -1)+'" data-i="'+i+'">'+t+'</button>').join('')+'</div>';
@@ -113,10 +119,10 @@ function xTop(){
     '<form class="x-srch" role="search"><span class="x-si">'+xIcon('search')+'</span><input type="search" id="x-q" value="'+esc(q)+'" placeholder="'+xW('دوّر على كورس أو وحدة أو درس', 'ابحث عن دورة أو وحدة أو درس')+'" aria-label="'+xW('دوّر في الكورسات والدروس', 'ابحث في الدورات والدروس')+'" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="x-sug"><div id="x-sug" role="listbox" hidden></div></form>'+
     '<button class="x-tprog" type="button" aria-expanded="false" aria-controls="x-me">'+xRing(34)+'<span class="x-tt"><b>'+xToday()+' من '+LP_GOAL+'</b><small>'+xW('نقط النهارده', 'نقاط اليوم')+'</small></span></button>'+
     '<button class="x-ib x-th" type="button"></button>'+
-    '<button class="x-avatar" type="button" aria-label="'+xW('مذاكرتك وتقدّمك', 'دراستك وتقدّمك')+'" aria-expanded="false" aria-controls="x-me">'+xFace()+'</button></header>'+
+    '<button class="x-avatar" type="button" aria-label="'+xFaceL()+'" aria-expanded="false" aria-controls="x-me">'+xFace()+'</button></header>'+
     '<div id="x-mega" hidden></div><div id="x-me" hidden><div id="x-meb"></div></div><div class="x-scrim" hidden></div>';
   // js/sync.js fills this box when accounts are on; it lives in the panel instead of the old header
-  xById('x-me').append(xAcct);
+  xById('x-me')[sbS ? 'append' : 'prepend'](xAcct);   // signed out, the way in comes first
   xThemeIcon();
 }
 let xMp = 0, xMc = 'css', xSel = -1;
@@ -257,7 +263,7 @@ function xUnitBody(i, q){
   return (cat.n && !q ? '<p>'+fmt(cat.n)+'</p>' : '')+
     '<ul class="x-ul">'+items.map(it => { const d = xIsDone(it[0]), now = it[0] === nx; return '<li><a href="#'+encodeURIComponent(shell)+'/'+encodeURIComponent(it[0])+'" data-open="'+esc(it[0])+'"'+(now ? ' class="nx" aria-current="step"' : '')+'><i>'+(d ? xIcon('check', 18) : '')+'</i><span><b>'+xBdi(it[0])+'</b>'+(it[1] ? '<em>'+esc(xDig(it[1]))+'</em>' : '')+'</span></a></li>'; }).join('')+'</ul>'+
     (about ? '<details class="x-more"><summary>'+xW('هتقدر تعمل إيه بعد الوحدة', 'ماذا ستستطيع أن تفعل بعد الوحدة')+' '+xIcon('chev', 18)+'</summary><div class="x-old">'+about+'</div></details>' : '')+
-    (foot ? '<details class="x-more x-foot"><summary>'+(n ? (cat.lab ? xW('معمل الوحدة و ', 'تجهيز الوحدة و ') : '')+xProj(n)+xW(' بحلولها', ' مع حلولها') : xW('معمل الوحدة', 'تجهيز الوحدة'))+' '+xIcon('chev', 18)+'</summary><div class="x-old">'+foot+'</div></details>' : '');
+    (foot ? '<details class="x-more x-foot"><summary>'+(n ? (cat.lab ? xW('معمل الوحدة و ', 'تجهيز الوحدة و ') : '')+xDoes(shell, n, cat.projects.filter(p => p.test).length).join(xW(' و ', ' و'))+xW(' بحلولها', ' مع حلولها') : xW('معمل الوحدة', 'تجهيز الوحدة'))+' '+xIcon('chev', 18)+'</summary><div class="x-old">'+foot+'</div></details>' : '');
 }
 function xUnitRow(i, q){
   const c = DATA[shell][i], n = c.items.length, d = c.items.filter(it => xIsDone(it[0])).length, o = !!q || xC.open.has(i), hits = q ? c.items.filter(it => searchText(shell, it).includes(q)).length : 0;
@@ -289,8 +295,8 @@ function xReview(){
 function xProjs(all){
   const S = LOOK.shots.filter(s => s[1] === shell).slice(0, 4);
   if (S.length) return '<div class="x-grid g4">'+S.map(xTile).join('')+'</div>';
-  const big = DATA[shell].flatMap((c, i) => (c.projects || []).filter(p => p.lvl === 'كبير').map(p => ({t: xBare(p.t), i}))), V = all ? big : big.slice(0, 8);
-  return big.length ? '<ul class="x-pls">'+V.map(p => '<li><button type="button" data-xunit="'+shell+'/'+p.i+'" data-xproj="'+esc(p.t)+'"><i class="x-no" aria-hidden="true">'+(p.i + 1)+'</i><span><b>'+esc(xDig(p.t))+'</b><span>'+esc(xUnitName(DATA[shell][p.i].t))+'</span></span></button></li>').join('')+'</ul>'+(big.length > V.length ? '<button type="button" class="x-lk x-mw" data-xprojs>'+xW('باقي المشاريع', 'بقية المشاريع')+' ('+(big.length - V.length)+')</button>' : '') : '';
+  const big = DATA[shell].flatMap((c, i) => (c.projects || []).filter(p => p.lvl === 'كبير' || p.test).map(p => ({t: xBare(p.t), i, x: p.test}))), V = all ? big : big.slice(0, 8);
+  return big.length ? '<ul class="x-pls">'+V.map(p => '<li><button type="button" data-xunit="'+shell+'/'+p.i+'" data-xproj="'+esc(p.t)+'"><i class="x-no" aria-hidden="true">'+(p.i + 1)+'</i><span><b>'+esc(xDig(p.t))+'</b><span>'+(isLang(shell) ? (p.x ? 'اختبار' : 'مهمة')+'، ' : '')+esc(xUnitName(DATA[shell][p.i].t))+'</span></span></button></li>').join('')+'</ul>'+(big.length > V.length ? '<button type="button" class="x-lk x-mw" data-xprojs>'+xW('باقي المشاريع', 'بقية المهام والاختبارات')+' ('+(big.length - V.length)+')</button>' : '') : '';
 }
 /* the course's cover at its full size, standing on the band; where people talk, a tap plays what they say */
 function xScene(k){
@@ -313,8 +319,8 @@ function xCourse(){
   const why = typeof TAB_ABOUT !== 'undefined' && TAB_ABOUT[k] ? '<p class="x-abt"><b>'+esc(SHELLS[k].label)+(lang ? ': ' : ' يعني إيه؟ ')+'</b>'+fmt(TAB_ABOUT[k])+'</p>' : '';
   $('#list').innerHTML = '<div class="x x-cp" data-c="'+k+'"><div class="x-cwrap"><header class="x-chead">'+'<nav aria-label="مسار التنقل"><a href="#home">الرئيسية</a>'+xIcon('left', 16)+'<span>'+P[0]+'</span></nav>'+
       '<div class="x-cht1">'+xMark(k, 64)+'<h1>'+esc(tabName(k))+'</h1></div>'+(about ? '<p>'+esc(xDig(about))+'</p>' : '')+
-      '<ul class="x-cst"><li>'+xIcon('layers')+xUnits(D.length)+'</li><li>'+xIcon('book')+xLes(D.reduce((n, c) => n + c.items.length, 0))+'</li>'+(pr ? '<li>'+xIcon('tool')+xProj(pr)+'</li>' : '')+'</ul>'+xGo()+xScene(k)+'</header>'+
-    '<div class="x-cmain"><div class="x-cbar"><div class="x-tabs" role="navigation" aria-label="'+xW('أقسام الصفحة', 'أقسام الصفحة')+'"><button type="button" class="on" data-xto="x-can">'+xW('هتتعلّم إيه', 'ماذا ستتعلّم')+'</button><button type="button" data-xto="x-content">المحتوى</button><button type="button" data-xto="x-rev">'+xW('راجع واختبر نفسك', 'راجع واختبر نفسك')+'</button>'+(projs ? '<button type="button" data-xto="x-proj">المشاريع</button>' : '')+'</div></div>'+
+      '<ul class="x-cst"><li>'+xIcon('layers')+xUnits(D.length)+'</li><li>'+xIcon('book')+xLes(D.reduce((n, c) => n + c.items.length, 0))+'</li>'+xDoes(k, pr, xSum(k, 4)).map((x, i) => '<li>'+xIcon(lang ? i ? 'check' : 'list' : 'tool')+x+'</li>').join('')+'</ul>'+xGo()+xScene(k)+'</header>'+
+    '<div class="x-cmain"><div class="x-cbar"><div class="x-tabs" role="navigation" aria-label="'+xW('أقسام الصفحة', 'أقسام الصفحة')+'"><button type="button" class="on" data-xto="x-can">'+xW('هتتعلّم إيه', 'ماذا ستتعلّم')+'</button><button type="button" data-xto="x-content">المحتوى</button><button type="button" data-xto="x-rev">'+xW('راجع واختبر نفسك', 'راجع واختبر نفسك')+'</button>'+(projs ? '<button type="button" data-xto="x-proj">'+(lang ? 'المهام والاختبارات' : 'المشاريع')+'</button>' : '')+'</div></div>'+
       '<section id="x-can"><h2>'+xW('هتتعلّم إيه', 'ماذا ستتعلّم')+'</h2>'+why+'<ul class="x-can">'+xCanList()+'</ul></section>'+
       '<section id="x-content"><div class="x-cth"><h2>'+xW('محتوى الكورس', 'محتوى الدورة')+'</h2><label class="x-lbl"><input type="checkbox" id="x-left"'+(document.body.classList.contains('todo') ? ' checked' : '')+'><span>'+xW('اللي فاضل بس', 'ما لم أكمله فقط')+'</span></label>'+
         (lv.length > 1 ? '<div class="x-seg" role="group" aria-label="المستوى">'+[0, ...lv].map(v => '<button type="button" class="lv" data-l="'+v+'" aria-pressed="'+(v === level)+'">'+(v ? xLv[v] || v : 'الكل')+'</button>').join('')+'</div>' : '')+'</div>'+
@@ -322,7 +328,7 @@ function xCourse(){
         '<div id="x-ulist"></div></section>'+
       '<section id="x-rev"><h2>'+xW('راجع واختبر نفسك', 'راجع واختبر نفسك')+'</h2>'+xReview()+'</section></div>'+
     '<aside class="x-cside" aria-label="'+xW('مكانك في الكورس', 'موقعك في الدورة')+'">'+xSide()+'</aside></div>'+
-    (projs ? '<section class="x-sec" id="x-proj"><div class="x-shd"><h2>'+xW('مشاريع هتبنيها', 'مشاريع ستنفّذها')+'</h2></div><div id="x-pjs">'+projs+'</div></section>' : '')+'</div>';
+    (projs ? '<section class="x-sec" id="x-proj"><div class="x-shd"><h2>'+xW('مشاريع هتبنيها', 'مهام واختبارات')+'</h2></div><div id="x-pjs">'+projs+'</div></section>' : '')+'</div>';
   const oc = [...new Set([...P[1], 'css', 'bash', 'js', 'git', 'docker'])].filter(x => x !== k), at = P[1].indexOf(k);
   // the neighbours after this course in its path come first
   const four = [...P[1].slice(at + 1), ...oc].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
