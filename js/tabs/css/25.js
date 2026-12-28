@@ -9,16 +9,198 @@ MORE("css", [
       l: 3,
       n: "WCAG 2.2 AA هو المعيار، والأدوات الأوتوماتيك بتمسك جزء، والباقي بالكيبورد وقارئ الشاشة",
       projects: [
-        { lvl: 'صغير', dir: "axe-scan", t: R`سكربت فحص صفحة بـ axe`, what: R`سكربت Node بـ [[playwright-core]] و [[@axe-core/playwright]] بياخد URL من الـ arguments، ويفتح الصفحة، ويطبع جدول: الـ rule و الـ impact وعدد العناصر وأول selector، ويخرج بكود ١ لو فيه أي violation. من درس axe و Lighthouse.`, done: R`على صفحة فيها صورة من غير alt وحقل من غير label بيطبع [[image-alt]] و [[label]] ويخرج بـ ١، وعلى صفحة سليمة بيطبع «مفيش مشاكل» ويخرج بـ ٠، و URL غلط بيطبع رسالة مفهومة مش stack trace.`, sol: R`~~~bash الترمنال
-mkdir axe-scan && cd axe-scan
-npm init -y
-npm pkg set type=module
-npm i -D playwright-core@1.64.1 @axe-core/playwright@4.14.0
+        { lvl: "صغير",
+          dir: "axe-scan",
+          t: R`سكربت فحص صفحة بـ axe`,
+          site: 1,
+          pic: "axe-scan",
+          what: R`سكربت Node بـ [[playwright-core]] و [[@axe-core/playwright]] بياخد URL من الـ arguments، ويفتح الصفحة، ويطبع جدول: الـ rule و الـ impact وعدد العناصر وأول selector، ويخرج بكود ١ لو فيه أي violation. وعندك صفحة تجرّب عليها: «مسار»، نشرة مشي (متخيلة)، في نسختين: [[bad.html]] فيها غلطتين، و [[good.html]] سليمة. من درس axe و Lighthouse.`,
+          tree: R`axe-scan/ | فولدر الأداة
+  scan.mjs | السكربت. انت اللي بتكتبه
+  package.json | المكتبتين اللي السكربت محتاجهم. بيعمله npm | عشان أي حد ياخد الفولدر يشغّل npm install ويلاقي نفس النسخ
+  pages/ | صفحتين للتجربة. جاهزين | أداة بتلاقي مشاكل لازم تتجرّب على صفحة فيها مشاكل، وعلى واحدة سليمة كمان
+    bad.html | صورة من غير alt، وخانة من غير label
+    good.html | نفس الصفحة سليمة
+    css/ | الشكل
+      page.css | شكل النسختين
+    images/ | الرسومات
+      map.svg | الخريطة
+      lake.svg | ارتفاعات لفّة البحيرة
+      fort.svg | ارتفاعات طلعة القلعة
+      valley.svg | ارتفاعات وادي الصخر
+      logo.svg | اللوجو`,
+          ready: R`الصفحتين اللي هتجرّب عليهم. متصلّحش [[bad.html]]: الأداة محتاجة حاجة بايظة. دي الملفات لو عايز تقراها:
+
+~~~html pages/bad.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نشرة «مسار» (قبل التصليح)</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> مسار</a>
+  <p>العدد الجاي: الخميس ٦ الصبح</p>
+</header>
+<main>
+  <div class="hero">
+    <img class="map" src="images/map.svg" width="1200" height="520">
+    <div class="sheet">
+      <h1>اشترك في نشرة «مسار»</h1>
+      <p>كل خميس مشوار مشي جديد: الخريطة، والمسافة، وفين الشاي.</p>
+      <form>
+        <p>اسمك</p>
+        <input type="text">
+        <input type="email" placeholder="الإيميل">
+        <button>اشترك</button>
+      </form>
+    </div>
+  </div>
+  <section class="issues">
+    <h2>آخر تلات مشاوير</h2>
+    <ul>
+      <li><img src="images/lake.svg" alt="الطريق شبه مستوي" width="320" height="90"><h3>لفّة البحيرة</h3><p>٦ كم، ساعة ونص، سهل</p></li>
+      <li><img src="images/fort.svg" alt="طلعة واحدة قرب الآخر" width="320" height="90"><h3>طلعة القلعة القديمة</h3><p>٤ كم، ساعتين، متوسط</p></li>
+      <li><img src="images/valley.svg" alt="طلعتين ونزلتين" width="320" height="90"><h3>وادي الصخر الأبيض</h3><p>١١ كم، ٤ ساعات، صعب</p></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
 ~~~
 
-[[playwright-core]] من غير متصفح: السكربت بيستخدم Chrome اللي على جهازك ([[channel: "chrome"]])، فمفيش تنزيل ٢٠٠ ميجا.
+~~~html pages/good.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نشرة «مسار»</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> مسار</a>
+  <p>العدد الجاي: الخميس ٦ الصبح</p>
+</header>
+<main>
+  <div class="hero">
+    <img class="map" src="images/map.svg" width="1200" height="520" alt="خريطة فيها ٣ محطات على خط واحد">
+    <div class="sheet">
+      <h1>اشترك في نشرة «مسار»</h1>
+      <p>كل خميس مشوار مشي جديد: الخريطة، والمسافة، وفين الشاي.</p>
+      <form>
+        <label for="name">اسمك</label>
+        <input id="name" type="text" autocomplete="name">
+        <label for="email">الإيميل</label>
+        <input id="email" type="email" autocomplete="email">
+        <button>اشترك</button>
+      </form>
+    </div>
+  </div>
+  <section class="issues">
+    <h2>آخر تلات مشاوير</h2>
+    <ul>
+      <li><img src="images/lake.svg" alt="الطريق شبه مستوي" width="320" height="90"><h3>لفّة البحيرة</h3><p>٦ كم، ساعة ونص، سهل</p></li>
+      <li><img src="images/fort.svg" alt="طلعة واحدة قرب الآخر" width="320" height="90"><h3>طلعة القلعة القديمة</h3><p>٤ كم، ساعتين، متوسط</p></li>
+      <li><img src="images/valley.svg" alt="طلعتين ونزلتين" width="320" height="90"><h3>وادي الصخر الأبيض</h3><p>١١ كم، ٤ ساعات، صعب</p></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
+~~~
 
-~~~js scan.mjs
+~~~css pages/css/page.css
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; color: #23331f; background: #eef1de; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2 { line-height: 1.2; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.75rem max(1.25rem, (100% - 70rem) / 2); background: #23331f; color: #eef1de; }
+.logo { display: flex; align-items: center; gap: 0.625rem; color: inherit; font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+
+/* the map fills the first screen, and the form is a sheet of paper lying on it */
+.map { inline-size: 100%; block-size: 15rem; object-fit: cover; object-position: 88% 50%; }
+.sheet { position: relative; margin: -2.5rem 1.25rem 0; padding: 1.75rem; background: #fff; border-block-start: 10px solid #c2410c; rotate: -1.2deg; }
+@media (min-width: 52rem) {
+  .hero { display: grid; }
+  .hero > * { grid-area: 1 / 1; }
+  .map { block-size: 100%; min-block-size: 33rem; }
+  .sheet { place-self: center end; inline-size: 25rem; margin: 1.5rem max(1.25rem, (100% - 70rem) / 2); }
+}
+.sheet h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); font-weight: 800; }
+.sheet > p { margin-block: 0.5rem 1.25rem; }
+form { display: grid; }
+label, form p { font-weight: 700; }
+input { margin-block: 0.25rem 0.875rem; padding: 0.625rem 0.75rem; border: 2px solid #6b7a5e; border-radius: 0; font: inherit; }
+button { padding: 0.75rem; border: 0; background: #23331f; color: #fff; font: inherit; font-weight: 700; }
+
+.issues { max-width: 72.5rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+.issues h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
+.issues ul { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); margin-block-start: 1.25rem; padding: 0; list-style: none; }
+.issues img { inline-size: 100%; border-block-end: 3px solid #23331f; }
+.issues h3 { margin-block-start: 0.75rem; font-size: 1.25rem; }
+~~~
+
+~~~svg pages/images/map.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+<path fill="#eef1de" d="M0 0h1200v520H0z"/>
+<path fill="#e3ead0" d="M1224 89Q1202 120 1189 130Q1176 140 1164 146Q1152 152 1128 160Q1104 167 1096 180Q1087 192 1096 206Q1104 220 1116 242Q1127 264 1129 276Q1131 288 1130 302Q1128 316 1122 338Q1115 360 1109 372Q1103 384 1092 405Q1080 425 1069 441Q1057 456 1047 468Q1036 480 1022 492Q1008 503 996 510Q984 516 960 520Q936 523 912 521Q888 518 864 513Q840 508 828 505Q816 502 792 497Q768 492 744 487Q720 481 708 478Q696 475 672 470Q648 464 635 460Q621 456 599 444Q577 432 571 420Q565 408 566 384Q567 360 572 342Q576 324 581 306Q585 288 581 268Q576 247 552 253Q528 259 516 264Q504 269 480 279Q456 288 444 292Q432 296 408 302Q384 307 371 310Q358 312 335 316Q312 320 288 324Q264 327 242 332Q219 336 206 348Q193 360 201 384Q209 408 215 420Q220 432 226 456Q232 480 226 504Q220 528 211 540L201 552M1023 -24Q995 0 988 12Q981 24 979 48Q977 72 981 85Q984 98 984 112Q984 126 960 131Q936 136 912 137Q888 137 864 138Q840 138 817 129Q793 120 789 108Q784 96 776 83Q768 70 756 59Q744 47 723 36Q701 24 687 20Q672 15 648 12Q624 9 600 12Q576 14 560 19Q544 24 524 31Q504 38 480 42Q456 46 432 43Q408 40 384 35Q360 30 339 27Q317 24 303 22Q288 19 264 17Q240 15 216 16Q192 16 177 20Q162 24 143 36Q124 48 115 60Q106 72 100 84Q94 96 85 120Q76 144 73 156Q70 168 66 192Q61 216 61 240Q60 264 57 288Q53 312 44 324Q34 336 23 348Q11 360 2 372Q-8 384 -16 404L-24 424M0 552Q-14 528 -19 512L-24 495"/>
+<path fill="#d6e0be" d="M1186 72Q1168 96 1148 105Q1128 113 1104 109Q1080 105 1068 95Q1056 84 1051 66Q1045 48 1051 36Q1056 23 1076 12Q1095 0 1112 -1Q1128 -3 1140 1Q1152 4 1165 14Q1178 24 1182 48zM1061 360Q1048 384 1039 396Q1029 408 1016 420Q1003 432 982 444Q960 456 948 460Q936 463 912 466Q888 468 864 467Q840 465 816 461Q792 456 768 449Q744 442 732 437Q720 432 702 420Q683 408 674 396Q664 384 662 360Q659 336 666 320Q672 303 684 286Q696 268 708 257Q720 245 732 237Q744 229 757 223Q770 216 793 209Q816 201 840 198Q864 194 888 194Q912 193 936 197Q960 201 980 209Q1000 216 1016 226Q1032 236 1044 249Q1056 262 1062 275Q1068 288 1069 312Q1069 336 1065 348zM708 120Q680 144 664 149Q648 154 624 155Q600 155 576 151Q552 147 528 151Q504 155 494 174Q483 192 474 204Q464 216 450 228Q435 240 422 248Q408 255 396 260Q384 265 360 272Q336 278 312 281Q288 284 264 284Q240 284 216 280Q192 276 180 270Q167 264 154 252Q141 240 135 216Q128 192 134 168Q140 144 148 132Q155 120 168 108Q180 96 198 87Q216 77 228 74Q240 70 264 68Q288 65 312 67Q336 69 348 72Q360 74 384 81Q408 87 420 92Q432 96 456 105Q480 114 503 105Q526 96 539 84Q551 72 564 65Q576 58 600 52Q624 45 642 47Q659 48 678 57Q696 66 705 81Q714 96 711 108zM170 480Q160 504 146 516Q131 528 114 532Q96 536 81 532Q66 528 52 516Q37 504 31 480Q25 456 37 436Q48 415 60 408Q72 401 96 402Q120 402 132 410Q144 418 156 437Q168 456 169 468z"/>
+<path fill="#c8d5aa" d="M1014 360Q997 384 983 396Q969 408 953 416Q936 424 919 428Q901 432 883 433Q864 434 840 431Q816 428 792 420Q768 411 756 403Q744 395 732 380Q720 364 718 350Q716 336 720 324Q723 312 734 298Q744 283 756 273Q768 262 791 251Q814 240 827 237Q840 233 864 231Q888 228 912 231Q936 234 948 238Q960 241 979 253Q997 264 1007 276Q1016 288 1020 312Q1023 336 1019 348zM415 192Q395 216 378 226Q360 236 348 240Q336 244 312 247Q288 250 264 248Q240 245 228 240Q216 235 204 225Q192 214 189 191Q185 168 191 156Q196 144 210 132Q223 120 244 113Q264 105 288 104Q312 102 336 107Q360 112 372 117Q384 122 398 133Q411 144 413 168z"/>
+<path fill="#bac996" d="M964 360Q938 384 925 390Q912 395 888 398Q864 401 840 397Q816 392 804 386Q792 379 780 358Q768 336 780 315Q792 294 804 286Q816 278 837 271Q857 264 873 263Q888 262 900 263Q912 264 936 276Q960 288 967 300Q974 312 969 336zM342 192Q312 205 288 203Q264 200 258 184Q251 168 270 156Q288 144 300 144Q312 144 324 150Q336 155 339 174z"/>
+<path fill="none" stroke="#8a9c62" stroke-width="1.3" d="M1224 89Q1202 120 1189 130Q1176 140 1164 146Q1152 152 1128 160Q1104 167 1096 180Q1087 192 1096 206Q1104 220 1116 242Q1127 264 1129 276Q1131 288 1130 302Q1128 316 1122 338Q1115 360 1109 372Q1103 384 1092 405Q1080 425 1069 441Q1057 456 1047 468Q1036 480 1022 492Q1008 503 996 510Q984 516 960 520Q936 523 912 521Q888 518 864 513Q840 508 828 505Q816 502 792 497Q768 492 744 487Q720 481 708 478Q696 475 672 470Q648 464 635 460Q621 456 599 444Q577 432 571 420Q565 408 566 384Q567 360 572 342Q576 324 581 306Q585 288 581 268Q576 247 552 253Q528 259 516 264Q504 269 480 279Q456 288 444 292Q432 296 408 302Q384 307 371 310Q358 312 335 316Q312 320 288 324Q264 327 242 332Q219 336 206 348Q193 360 201 384Q209 408 215 420Q220 432 226 456Q232 480 226 504Q220 528 211 540L201 552M1023 -24Q995 0 988 12Q981 24 979 48Q977 72 981 85Q984 98 984 112Q984 126 960 131Q936 136 912 137Q888 137 864 138Q840 138 817 129Q793 120 789 108Q784 96 776 83Q768 70 756 59Q744 47 723 36Q701 24 687 20Q672 15 648 12Q624 9 600 12Q576 14 560 19Q544 24 524 31Q504 38 480 42Q456 46 432 43Q408 40 384 35Q360 30 339 27Q317 24 303 22Q288 19 264 17Q240 15 216 16Q192 16 177 20Q162 24 143 36Q124 48 115 60Q106 72 100 84Q94 96 85 120Q76 144 73 156Q70 168 66 192Q61 216 61 240Q60 264 57 288Q53 312 44 324Q34 336 23 348Q11 360 2 372Q-8 384 -16 404L-24 424M0 552Q-14 528 -19 512L-24 495M1208 72Q1195 96 1181 108Q1166 120 1147 127Q1128 134 1104 133Q1080 131 1056 115Q1032 98 1026 85Q1019 72 1021 48Q1023 24 1033 12Q1043 0 1062 -9Q1080 -18 1104 -20Q1128 -22 1152 -14Q1176 -6 1188 7Q1200 19 1205 34Q1210 48 1209 60zM1086 360Q1074 384 1065 398Q1056 411 1044 425Q1032 439 1020 449Q1008 458 986 469Q963 480 950 484Q936 487 912 488Q888 489 864 487Q840 484 828 482Q816 480 792 475Q768 470 745 463Q722 456 709 452Q696 447 680 440Q663 432 649 420Q634 408 628 396Q622 384 623 360Q623 336 627 324Q631 312 640 296Q648 280 660 264Q672 248 684 236Q696 223 708 213Q720 202 734 197Q747 192 770 186Q792 180 816 177Q840 173 864 172Q888 170 912 171Q936 172 960 177Q984 182 997 187Q1010 192 1030 204Q1049 216 1062 228Q1074 240 1082 252Q1090 264 1094 288Q1098 312 1092 336zM733 144Q706 168 689 174Q672 180 648 182Q624 183 600 184Q576 184 560 188Q544 192 527 204Q510 216 495 228Q480 240 468 248Q456 255 444 262Q432 268 408 277Q384 285 372 288Q360 291 336 296Q312 300 288 302Q264 304 240 305Q216 305 192 303Q168 301 153 295Q137 288 125 276Q113 264 106 240Q98 216 101 192Q103 168 112 146Q120 123 129 110Q138 96 152 84Q165 72 179 65Q192 58 214 53Q235 48 250 47Q264 45 288 46Q312 47 324 49Q336 50 360 55Q384 59 408 65Q432 71 444 73Q456 75 475 74Q494 72 511 65Q528 58 540 52Q552 45 576 38Q600 30 624 30Q648 29 672 36Q696 42 708 50Q720 58 732 77Q744 96 739 120zM48 552Q20 528 10 505Q0 482 -1 469Q-2 456 1 444Q3 432 14 415Q24 397 36 387Q48 377 72 370Q96 362 120 370Q144 377 156 389Q168 401 178 417Q188 432 193 444Q197 456 196 480Q195 504 188 516Q180 528 165 540L149 552M1186 72Q1168 96 1148 105Q1128 113 1104 109Q1080 105 1068 95Q1056 84 1051 66Q1045 48 1051 36Q1056 23 1076 12Q1095 0 1112 -1Q1128 -3 1140 1Q1152 4 1165 14Q1178 24 1182 48zM1061 360Q1048 384 1039 396Q1029 408 1016 420Q1003 432 982 444Q960 456 948 460Q936 463 912 466Q888 468 864 467Q840 465 816 461Q792 456 768 449Q744 442 732 437Q720 432 702 420Q683 408 674 396Q664 384 662 360Q659 336 666 320Q672 303 684 286Q696 268 708 257Q720 245 732 237Q744 229 757 223Q770 216 793 209Q816 201 840 198Q864 194 888 194Q912 193 936 197Q960 201 980 209Q1000 216 1016 226Q1032 236 1044 249Q1056 262 1062 275Q1068 288 1069 312Q1069 336 1065 348zM708 120Q680 144 664 149Q648 154 624 155Q600 155 576 151Q552 147 528 151Q504 155 494 174Q483 192 474 204Q464 216 450 228Q435 240 422 248Q408 255 396 260Q384 265 360 272Q336 278 312 281Q288 284 264 284Q240 284 216 280Q192 276 180 270Q167 264 154 252Q141 240 135 216Q128 192 134 168Q140 144 148 132Q155 120 168 108Q180 96 198 87Q216 77 228 74Q240 70 264 68Q288 65 312 67Q336 69 348 72Q360 74 384 81Q408 87 420 92Q432 96 456 105Q480 114 503 105Q526 96 539 84Q551 72 564 65Q576 58 600 52Q624 45 642 47Q659 48 678 57Q696 66 705 81Q714 96 711 108zM170 480Q160 504 146 516Q131 528 114 532Q96 536 81 532Q66 528 52 516Q37 504 31 480Q25 456 37 436Q48 415 60 408Q72 401 96 402Q120 402 132 410Q144 418 156 437Q168 456 169 468zM1160 72Q1128 92 1104 83Q1080 74 1077 61Q1074 48 1085 36Q1095 24 1112 22Q1128 19 1140 25Q1152 30 1156 51zM1037 360Q1023 384 1012 396Q1000 408 982 420Q964 432 950 438Q936 443 912 447Q888 450 864 449Q840 448 816 444Q792 439 780 435Q768 431 746 420Q723 408 711 396Q699 384 694 372Q689 360 693 337Q696 314 704 301Q711 288 722 276Q733 264 751 252Q768 240 780 235Q792 229 815 223Q838 216 851 214Q864 212 888 212Q912 212 925 214Q938 216 961 224Q984 231 996 239Q1008 246 1020 259Q1032 271 1040 292Q1047 312 1042 336zM683 96Q670 120 647 126Q624 132 603 126Q582 120 577 108Q572 96 584 84Q595 72 610 68Q624 64 646 68Q667 72 675 84zM447 192Q428 216 412 228Q395 240 378 248Q360 255 340 260Q320 264 304 266Q288 267 264 266Q240 265 228 262Q216 259 198 250Q180 240 171 228Q161 216 160 192Q158 168 163 156Q168 144 180 130Q192 116 209 106Q226 96 245 91Q264 86 288 85Q312 84 336 88Q360 92 372 96Q384 100 405 110Q425 120 437 132Q449 144 448 168zM132 480Q96 503 79 492Q62 480 67 460Q72 440 84 436Q96 431 108 437Q120 442 126 461zM1014 360Q997 384 983 396Q969 408 953 416Q936 424 919 428Q901 432 883 433Q864 434 840 431Q816 428 792 420Q768 411 756 403Q744 395 732 380Q720 364 718 350Q716 336 720 324Q723 312 734 298Q744 283 756 273Q768 262 791 251Q814 240 827 237Q840 233 864 231Q888 228 912 231Q936 234 948 238Q960 241 979 253Q997 264 1007 276Q1016 288 1020 312Q1023 336 1019 348zM415 192Q395 216 378 226Q360 236 348 240Q336 244 312 247Q288 250 264 248Q240 245 228 240Q216 235 204 225Q192 214 189 191Q185 168 191 156Q196 144 210 132Q223 120 244 113Q264 105 288 104Q312 102 336 107Q360 112 372 117Q384 122 398 133Q411 144 413 168zM990 360Q970 384 953 395Q936 405 924 409Q912 413 888 416Q864 418 840 415Q816 411 804 407Q792 402 778 393Q763 384 754 368Q744 351 744 340Q744 328 756 308Q767 288 780 279Q792 269 804 263Q816 257 840 252Q864 246 888 247Q912 247 936 255Q960 262 972 272Q984 282 992 297Q1000 312 995 336zM388 168Q383 192 370 204Q356 216 334 223Q312 230 288 230Q264 229 248 223Q231 216 222 204Q213 192 215 178Q216 163 228 150Q240 136 264 128Q288 120 300 120Q312 120 324 123Q336 125 355 135Q374 144 381 156zM964 360Q938 384 925 390Q912 395 888 398Q864 401 840 397Q816 392 804 386Q792 379 780 358Q768 336 780 315Q792 294 804 286Q816 278 837 271Q857 264 873 263Q888 262 900 263Q912 264 936 276Q960 288 967 300Q974 312 969 336zM342 192Q312 205 288 203Q264 200 258 184Q251 168 270 156Q288 144 300 144Q312 144 324 150Q336 155 339 174zM947 336Q932 360 910 370Q888 380 864 379Q840 377 824 369Q808 360 808 336Q807 312 824 301Q840 289 852 286Q864 283 888 285Q912 286 924 294Q936 302 942 319z"/>
+<path fill="none" stroke="#9cc7d4" stroke-width="16" stroke-linecap="round" d="M480 -10C440 90 520 180 500 270S560 420 520 530"/>
+<path fill="#5d7f45" d="M200 346l14 26h-28z"/><path fill="#47683a" d="M200 358l17 28h-34z"/><path fill="#5d7f45" d="M232 362l14 26h-28z"/><path fill="#47683a" d="M232 374l17 28h-34z"/><path fill="#5d7f45" d="M176 370l14 26h-28z"/><path fill="#47683a" d="M176 382l17 28h-34z"/><path fill="#5d7f45" d="M610 216l14 26h-28z"/><path fill="#47683a" d="M610 228l17 28h-34z"/><path fill="#5d7f45" d="M640 234l14 26h-28z"/><path fill="#47683a" d="M640 246l17 28h-34z"/><path fill="#5d7f45" d="M1050 116l14 26h-28z"/><path fill="#47683a" d="M1050 128l17 28h-34z"/><path fill="#5d7f45" d="M1084 100l14 26h-28z"/><path fill="#47683a" d="M1084 112l17 28h-34z"/><path fill="#5d7f45" d="M1072 138l14 26h-28z"/><path fill="#47683a" d="M1072 150l17 28h-34z"/><path fill="#5d7f45" d="M760 406l14 26h-28z"/><path fill="#47683a" d="M760 418l17 28h-34z"/><path fill="#5d7f45" d="M792 422l14 26h-28z"/><path fill="#47683a" d="M792 434l17 28h-34z"/>
+<path fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" d="M560 420C600 330 640 300 730 250S840 90 930 120 1040 260 1110 330"/>
+<path fill="none" stroke="#c2410c" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 15" d="M560 420C600 330 640 300 730 250S840 90 930 120 1040 260 1110 330"/>
+<path fill="#c2410c" d="M560 420c-26-34-30-42-30-56a30 30 0 0 1 60 0c0 14-4 22-30 56z"/><circle cx="560" cy="364" r="13" fill="#fff"/><path fill="#c2410c" d="M842 146c-26-34-30-42-30-56a30 30 0 0 1 60 0c0 14-4 22-30 56z"/><circle cx="842" cy="90" r="13" fill="#fff"/><path fill="#c2410c" d="M1110 330c-26-34-30-42-30-56a30 30 0 0 1 60 0c0 14-4 22-30 56z"/><circle cx="1110" cy="274" r="13" fill="#fff"/>
+<g transform="translate(1120 460)"><circle r="40" fill="#fff"/><path fill="#23331f" d="M0-32l10 32H-10z"/><path fill="#b9c3a4" d="M0 32l10-32H-10z"/></g>
+</svg>
+~~~
+
+~~~svg pages/images/lake.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90"><path fill="#c8d5aa" d="M0 90L0 66S35.3 60 53.3 60S88.7 64 106.7 64S142 58 160 58S195.3 62 213.3 62S248.7 60 266.7 60S302 66 320 66V90z"/><path fill="none" stroke="#c2410c" stroke-width="4" d="M0 66S35.3 60 53.3 60S88.7 64 106.7 64S142 58 160 58S195.3 62 213.3 62S248.7 60 266.7 60S302 66 320 66"/></svg>
+~~~
+
+~~~svg pages/images/fort.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90"><path fill="#c8d5aa" d="M0 90L0 72S35.3 68 53.3 68S88.7 64 106.7 64S142 56 160 56S195.3 40 213.3 40S248.7 18 266.7 18S302 24 320 24V90z"/><path fill="none" stroke="#c2410c" stroke-width="4" d="M0 72S35.3 68 53.3 68S88.7 64 106.7 64S142 56 160 56S195.3 40 213.3 40S248.7 18 266.7 18S302 24 320 24"/></svg>
+~~~
+
+~~~svg pages/images/valley.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90"><path fill="#c8d5aa" d="M0 90L0 62S27.7 30 45.7 30S73.4 22 91.4 22S119.1 58 137.1 58S164.9 66 182.9 66S210.6 28 228.6 28S256.3 14 274.3 14S302 50 320 50V90z"/><path fill="none" stroke="#c2410c" stroke-width="4" d="M0 62S27.7 30 45.7 30S73.4 22 91.4 22S119.1 58 137.1 58S164.9 66 182.9 66S210.6 28 228.6 28S256.3 14 274.3 14S302 50 320 50"/></svg>
+~~~
+
+~~~svg pages/images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#23331f" d="M0 0h40v40H0z"/><path fill="none" stroke="#c8d5aa" stroke-width="2.5" d="M6 27c4-14 11-19 17-17s11 8 11 15M12 28c3-9 7-12 11-11s6 5 6 10"/><circle cx="20" cy="27" r="4" fill="#ff8a4c"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[axe-scan.zip]]، وفكّه في المكان اللي بتحط فيه شغلك.
+
+**٢. جهّز فولدر Node.** نفس الأوامر في PowerShell و bash:
+
+~~~bash
+cd axe-scan
+npm init -y
+npm pkg set type=module
+npm i -D playwright-core@1.66.1 @axe-core/playwright@4.14.1
+code .
+~~~
+
+[[playwright-core]] من غير متصفح: السكربت بيستخدم Chrome اللي على جهازك ([[channel: "chrome"]])، فمفيش تنزيل متصفح تاني.
+
+**٣. اعمل [[scan.mjs]] على تلات مراحل.** افتح الصفحة واطبع الـ title بس. بعدها شغّل axe واطبع [[violations.length]]. وفي الآخر الجدول وأكواد الخروج. لو كتبتهم مرة واحدة ووقع، مش هتعرف مين اللي وقّعه.
+
+**٤. لينك الصفحة:** مش محتاج سيرفر. افتح [[bad.html]] في Chrome، وخد العنوان اللي بيبدأ بـ [[file:///]] من شريط العنوان.`,
+          done: R`على [[bad.html]] بيطبع [[image-alt]] و [[label]] ويخرج بـ ١، وعلى [[good.html]] بيطبع «مفيش مشاكل» ويخرج بـ ٠، و URL غلط بيطبع رسالة مفهومة مش stack trace ويخرج بـ ٢.`,
+          sol: R`~~~js scan.mjs
 // node scan.mjs <url>: opens the page in Chrome, runs axe (WCAG 2.2 A + AA), prints a table, exits 1 on any violation
 import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
@@ -63,96 +245,66 @@ try {
 }
 ~~~
 
-صفحتين للتجربة (والصورة [[map.svg]] جنبهم):
+دي الصفحة اللي بنفحصها:
 
-~~~html pages/bad.html
+~~~view 620 620 pages/bad.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نشرة «مسار»</title>
+<title>نشرة «مسار» (قبل التصليح)</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/page.css">
 </head>
 <body>
+<header class="top">
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> مسار</a>
+  <p>العدد الجاي: الخميس ٦ الصبح</p>
+</header>
 <main>
-  <h1>اشترك في نشرة «مسار»</h1>
-  <img src="map.svg" width="320" height="160">
-  <form>
-    <p>اسمك</p>
-    <input type="text">
-    <input type="email" placeholder="الإيميل">
-    <button>اشترك</button>
-  </form>
+  <div class="hero">
+    <img class="map" src="images/map.svg" width="1200" height="520">
+    <div class="sheet">
+      <h1>اشترك في نشرة «مسار»</h1>
+      <p>كل خميس مشوار مشي جديد: الخريطة، والمسافة، وفين الشاي.</p>
+      <form>
+        <p>اسمك</p>
+        <input type="text">
+        <input type="email" placeholder="الإيميل">
+        <button>اشترك</button>
+      </form>
+    </div>
+  </div>
+  <section class="issues">
+    <h2>آخر تلات مشاوير</h2>
+    <ul>
+      <li><img src="images/lake.svg" alt="الطريق شبه مستوي" width="320" height="90"><h3>لفّة البحيرة</h3><p>٦ كم، ساعة ونص، سهل</p></li>
+      <li><img src="images/fort.svg" alt="طلعة واحدة قرب الآخر" width="320" height="90"><h3>طلعة القلعة القديمة</h3><p>٤ كم، ساعتين، متوسط</p></li>
+      <li><img src="images/valley.svg" alt="طلعتين ونزلتين" width="320" height="90"><h3>وادي الصخر الأبيض</h3><p>١١ كم، ٤ ساعات، صعب</p></li>
+    </ul>
+  </section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~html pages/good.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نشرة «مسار»</title>
-</head>
-<body>
-<main>
-  <h1>اشترك في نشرة «مسار»</h1>
-  <img src="map.svg" width="320" height="160" alt="خريطة فيها ٣ محطات على خط واحد">
-  <form>
-    <label for="name">اسمك</label>
-    <input id="name" type="text" autocomplete="name">
-    <label for="email">الإيميل</label>
-    <input id="email" type="email" autocomplete="email">
-    <button>اشترك</button>
-  </form>
-</main>
-</body>
-</html>
-~~~
+**هتشوف إيه:** في الترمنال جدول فيه سطر لكل rule فيها مشكلة، وتحته لينك يشرح كل واحدة. والصفحة نفسها شكلها سليم: خريطة عليها مشوار بتلات محطات، وفورم اشتراك. الغلطتين مش باينين لعينك، وده سبب إننا عاملين الأداة.
 
-~~~view 400 420 الصفحة اللي بنفحصها (bad.html)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نشرة «مسار»</title>
-</head>
-<body>
-<main>
-  <h1>اشترك في نشرة «مسار»</h1>
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMTYwIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE2MCIgcng9IjEyIiBmaWxsPSIjZTBmMmZlIi8+PHBhdGggZD0iTTMwIDEyMCBDIDExMCAyMCwgMjEwIDE0MCwgMjkwIDQwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMzY5YTEiIHN0cm9rZS13aWR0aD0iNiIvPjxjaXJjbGUgY3g9IjMwIiBjeT0iMTIwIiByPSIxMCIgZmlsbD0iIzBjNGE2ZSIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjgyIiByPSIxMCIgZmlsbD0iIzBjNGE2ZSIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjQwIiByPSIxMCIgZmlsbD0iIzBjNGE2ZSIvPjwvc3ZnPgo=" width="320" height="160">
-  <form>
-    <p>اسمك</p>
-    <input type="text">
-    <input type="email" placeholder="الإيميل">
-    <button>اشترك</button>
-  </form>
-</main>
-</body>
-</html>
-~~~
+**أكواد الخروج:** ٠ سليمة، و ١ فيها مشاكل، و ٢ مقدرتش أفحص أصلًا. الـ CI بيقرا الرقم ده من غير ما يفهم الكلام. من غير الـ ٢، صفحة مبتفتحش كانت هتتحسب «فيها مشاكل» وتدوّر على غلطة مش موجودة.
 
-**هتشوف إيه:** في الترمنال جدول فيه سطر لكل rule فيها مشكلة (الاسم، والخطورة، وعدد العناصر، وأول عنصر)، وتحته لينك يشرح كل rule. والصفحة نفسها بسيطة: عنوان، وصورة خريطة، وخانتين، وزرار.
+**[[process.exitCode]] مش [[process.exit()]]:** [[exit]] بيقفل البرنامج فورًا، فـ [[finally]] مبتشتغلش والمتصفح ممكن يفضل شغال في الخلفية. [[exitCode]] بيحط الرقم ويسيب البرنامج يخلّص.
 
-**أكواد الخروج:** ٠ = سليمة، ١ = فيه مشاكل، ٢ = مقدرتش أفحص أصلًا. الـ CI بيقرا ده من غير ما يفهم الكلام، فـ [[if node scan.mjs …]] في bash أو [[$LASTEXITCODE]] في PowerShell بيعرفوا يكمّلوا ولا يقفوا.
+**[[browser.newContext()]] الأول:** لو كتبت [[browser.newPage()]] على طول، [[AxeBuilder]] بيرفض ويقول «Please use browser.newContext()». محتاج context انت عامله، عشان يقدر يفتح الـ iframes.
 
-**[[process.exitCode]] مش [[process.exit()]]:** [[exit]] بيقفل البرنامج فورًا، فالمتصفح يفضل مفتوح. [[exitCode]] بيسيب [[finally]] يقفل المتصفح الأول.
+**axe مش هيمسك الـ placeholder:** خانة الإيميل مالهاش [[<label>]]، ومع كده عدّت. axe بيقبل الـ [[placeholder]] كاسم. ودي لسه غلطة، لأن الكلام بيختفي أول ما تكتب. قاعدة [[label]] وقعت على خانة «اسمك» بس، لأن اسمها مكتوب في [[<p>]] مش مربوط بيها.
 
-**الـ URL الغلط:** الـ [[try/catch]] حوالين كل حاجة، وبيطبع أول سطر بس من الغلط. من غيره كنت هتشوف stack trace ٢٠ سطر.
-
-**غلطتين حصلوا وأنا ببنيه:**
-- **[[browser.newPage()]]:** أول تشغيل طلع «Please use browser.newContext()». الـ [[AxeBuilder]] محتاج page جوه context انت عامله بنفسك، عشان يقدر يفتح الـ iframes. التصليح سطر: [[browser.newContext()]] وبعدين [[context.newPage()]].
-- **axe مامسكش الـ placeholder:** الـ [[done]] بيقول «حقل من غير label». الحقل [[<input placeholder="الإيميل">]] **عدّى** قاعدة [[label]]: axe بيقبل الـ placeholder كاسم ([[non-empty-placeholder]])، و Chrome نفسه بيدي الخانة الاسم «الإيميل». بس ده لسه غلط يدوي: الكلام بيختفي أول ما تكتب. عشان قاعدة [[label]] تقع لازم حقل مالوش اسم خالص، زي «اسمك» المكتوب في [[<p>]] جنب الخانة.
-
-~~~text الناتج (Windows، Chrome 157)
-> node scan.mjs http://localhost:8813/axe-scan/pages/bad.html
+~~~text الناتج (Windows، Chrome 159، وعلى سيرفر محلي)
+> node scan.mjs http://localhost:8813/pages/bad.html
 ┌─────────┬─────────────┬────────────┬───────┬──────────────────────┐
 │ (index) │ rule        │ impact     │ count │ first                │
 ├─────────┼─────────────┼────────────┼───────┼──────────────────────┤
-│ 0       │ 'image-alt' │ 'critical' │ 1     │ 'img'                │
+│ 0       │ 'image-alt' │ 'critical' │ 1     │ '.map'               │
 │ 1       │ 'label'     │ 'critical' │ 1     │ 'input[type="text"]' │
 └─────────┴─────────────┴────────────┴───────┴──────────────────────┘
 - image-alt: Images must have alternative text
@@ -161,8 +313,8 @@ try {
   https://dequeuniversity.com/rules/axe/4.14/label?application=playwright
 exit=1
 
-> node scan.mjs http://localhost:8813/axe-scan/pages/good.html
-مفيش مشاكل (http://localhost:8813/axe-scan/pages/good.html)
+> node scan.mjs http://localhost:8813/pages/good.html
+مفيش مشاكل (http://localhost:8813/pages/good.html)
 exit=0
 
 > node scan.mjs http://localhost:9999/nothing.html
@@ -174,12 +326,189 @@ exit=2
 مقدرتش أفتح not-a-url
 السبب: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
 exit=2
-
-PowerShell: node scan.mjs <good>; $LASTEXITCODE → 0 | <bad> → 1 | URL غلط → 2
 ~~~
 
-**فخ في PowerShell:** [[node scan.mjs … | Select-Object -First 1]] طلّع [[$LASTEXITCODE]] = ١ بدل ٢، لأن [[-First]] بيوقف البرنامج بدري. لو عايز الكود، شغّله من غير pipe.` },
-        { lvl: 'صغير', dir: "tab-map", t: R`خريطة الـ Tab على الصفحة`, what: R`snippet في DevTools › Sources › Snippets بيسمع لـ [[focusin]] ويحط رقم صغير جنب كل عنصر بياخد focus بالترتيب، ويطبع في الكونسول لستة بالـ role والاسم. من درس الكيبورد وقارئ الشاشة.`, done: R`بعد ما تعدّي الصفحة بـ Tab، الأرقام ظاهرة على الصفحة بالترتيب، وأي رقم «بيتنط» لمكان غريب أو عنصر مخفي واخد focus بيبان على طول، واللستة فيها نفس عدد الأرقام.`, sol: R`~~~js tabmap.js
+**تشوف الكود إزاي:** في bash [[echo $?]]، وفي PowerShell [[$LASTEXITCODE]]، بعد الأمر على طول.
+
+**فخ في PowerShell:** متقراش [[$LASTEXITCODE]] بعد [[node scan.mjs … | Select-Object -First 1]]. الـ [[-First]] بيوقف البرنامج قبل ما يخلّص، فكود الخروج الحقيقي مبيوصلش:
+
+**نفس الفحص على [[bad.html]]، والكود الصح ١:**
+
+| الأمر | PowerShell 7 | PowerShell 5.1 |
+|---|---|---|
+| [[… | Out-Null]] | 1 | 1 |
+| [[$out = node …]] | 1 | 1 |
+| [[… | Select-Object -First 1]] | بيفضل على رقم الأمر اللي قبله | -1 |` },
+        { lvl: "صغير",
+          dir: "tab-map",
+          t: R`خريطة الـ Tab على الصفحة`,
+          site: 1,
+          pic: "tab-map",
+          what: R`snippet في DevTools › Sources › Snippets بيسمع لـ [[focusin]] ويحط رقم صغير جنب كل عنصر بياخد focus بالترتيب، ويطبع في الكونسول لستة بالـ role والاسم. ولو العنصر مخفي، رقمه أحمر. جرّبه على «سِكّة»: موقع تأجير عجل (متخيل) شكله تمام، وفيه غلطتين في ترتيب الـ Tab. من درس الكيبورد وقارئ الشاشة.`,
+          tree: R`tab-map/ | فولدر المشروع
+  index.html | صفحة سِكّة بالغلطتين. جاهزة، وبتشغّل الأداة لوحدها أول ما تكتبها
+  js/ | السكربت
+    tabmap.js | الأداة. انت اللي بتكتبه | في ملف لوحده عشان تلصقه في Snippets وتستخدمه على أي موقع
+  css/ | الشكل
+    style.css | شكل سِكّة. جاهز
+  images/ | الرسومات، جاهزة
+    road.svg | الشارع وحارة العجل
+    city.svg | عجلة المدينة
+    mountain.svg | العجلة الجبلي
+    logo.svg | اللوجو`,
+          ready: R`الصفحة اللي هتجرّب عليها. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سِكّة: عجل بالساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header">
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> سِكّة</a>
+  <nav aria-label="الأقسام"><a href="#bikes">العجل</a><a href="#stops">المحطات</a></nav>
+  <div class="drawer"><a href="#">حسابي</a><a href="#">خروج</a></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="sign">
+      <h1>أجّر عجلة بالساعة</h1>
+      <p>خدها من محطة، وسيبها في أي محطة تانية.</p>
+      <a class="go" href="#bikes">اختار عجلتك</a>
+    </div>
+  </section>
+  <section id="bikes" class="bikes">
+    <article class="lane">
+      <img src="images/city.svg" alt="عجلة برتقالي وقدامها سبت فيه ورد" width="460" height="290">
+      <div><h2>عجلة مدينة</h2><p>للمشاوير والكورنيش. كرسي عريض وسبت للشنطة.</p></div>
+      <p class="price"><strong>٢٥ ج</strong> الساعة</p>
+      <button>احجز</button>
+    </article>
+    <article class="lane">
+      <img src="images/mountain.svg" alt="عجلة صفرا بكاوتش تخين" width="460" height="290">
+      <div><h2>عجلة جبلي</h2><p>للطرق المكسّرة والطلعات. كاوتش تخين وفرامل قوية.</p></div>
+      <p class="price"><strong>٤٠ ج</strong> الساعة</p>
+      <button tabindex="1">احجز الجبلي</button>
+    </article>
+  </section>
+  <section id="stops" class="stops">
+    <h2>المحطات</h2>
+    <ol>
+      <li><strong>الميدان</strong> ١٢ عجلة</li>
+      <li><strong>الجنينة</strong> ٧ عجلات</li>
+      <li><strong>الكورنيش</strong> ١٥ عجلة</li>
+      <li><strong>المكتبة</strong> ٤ عجلات</li>
+    </ol>
+  </section>
+</main>
+<footer class="footer">محتاج مساعدة؟ <a href="tel:19000">19000</a></footer>
+<script src="js/tabmap.js"></script>
+</body>
+</html>
+~~~
+
+~~~css css/style.css
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; }
+body { margin: 0; font: 1.0625rem/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; color: #fff; background: #262b33; }
+h1, h2, p, ol { margin: 0; }
+h1, h2 { line-height: 1.2; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid #ff7a45; outline-offset: 3px; }
+
+.header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem max(1.25rem, (100% - 70rem) / 2); background: #262b33; }
+.header a { color: #fff; }
+.logo { display: flex; align-items: center; gap: 0.625rem; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.header nav { display: flex; gap: 1.5rem; margin-inline-start: auto; }
+
+/* fault 1: the menu is hidden with opacity only, so its links still take focus */
+.drawer { position: absolute; inset-inline-end: max(1.25rem, (100% - 70rem) / 2); top: 100%; display: grid; gap: 0.5rem; padding: 1rem 1.5rem; background: #11151b; opacity: 0; }
+
+.hero { display: grid; padding: 1.5rem 1.25rem 20rem; background: url("../images/road.svg") 32% bottom / auto 21rem no-repeat #bfe3ee; }
+@media (min-width: 52rem) { .hero { align-items: end; min-block-size: min(38rem, 78vh); padding: 2rem max(1.25rem, (100% - 70rem) / 2) 11rem; background-position: center bottom; background-size: cover; } }
+.sign { justify-self: start; inline-size: min(25rem, 100%); padding: 1.5rem 1.75rem; border: 5px solid #fff; border-radius: 14px; background: #0b7a53; box-shadow: 0 0 0 6px #0b7a53; }
+.sign h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); font-weight: 800; }
+.sign p { margin-block: 0.5rem 1.25rem; }
+.go { display: inline-block; padding: 0.625rem 1.5rem; border-radius: 8px; background: #fff; color: #07533a; font-weight: 700; text-decoration: none; }
+
+/* every bike rides in its own lane, with the dashed line between them */
+.lane { display: grid; gap: 1rem 2rem; align-items: center; padding: 1.75rem max(1.25rem, (100% - 70rem) / 2); }
+.lane:first-child { background: #0b7a53; border-block-end: 6px dashed #fff; }
+.lane h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
+.lane img { inline-size: min(17rem, 100%); }
+.price strong { font-size: 2rem; }
+.lane button { justify-self: start; padding: 0.75rem 1.75rem; border: 0; border-radius: 8px; background: #fff; color: #262b33; font-weight: 700; }
+@media (min-width: 52rem) { .lane { grid-template-columns: 17rem 1fr auto auto; } }
+
+.stops { padding: 3.5rem max(1.25rem, (100% - 70rem) / 2); background: #fff; color: #262b33; }
+.stops ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.5rem 0; margin-block-start: 1.75rem; padding: 0; list-style: none; }
+.stops li { position: relative; padding-block-start: 2.25rem; }
+.stops li::before { content: ""; position: absolute; inset: 0.6rem 0 auto; block-size: 8px; background: #0b7a53; }
+.stops li::after { content: ""; position: absolute; top: 0; inset-inline-start: 0; inline-size: 1.75rem; block-size: 1.75rem; border: 6px solid #0b7a53; border-radius: 50%; background: #fff; }
+.stops strong { display: block; font-size: 1.1875rem; }
+.footer { padding: 1.5rem 1.25rem; text-align: center; }
+.footer a { color: #fff; font-weight: 700; }
+~~~
+
+~~~svg images/road.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
+<path fill="#bfe3ee" d="M0 0h1200v300H0z"/>
+<path fill="#8fc7d8" d="M0 210h70v-60h60v40h50V90h80v90h50v-50h70v70h60v-100h30v-26h40v26h30v120h80v-70h60v-40h70v90h60V80h80v110h50v-60h80v50h60v-80h70v100h80v70H0z"/>
+<path fill="#e8f4f7" d="M208 110h14v18h-14zM234 110h14v18h-14zM208 146h14v18h-14zM234 146h14v18h-14zM742 170h14v18h-14zM768 170h14v18h-14zM812 100h14v18h-14zM838 100h14v18h-14zM812 136h14v18h-14zM1086 150h14v18h-14zM1112 150h14v18h-14z"/>
+<g transform="translate(60 252) scale(1)"><path fill="#5a3b24" d="M-6-20h12v50H-6z"/><circle cy="-52" r="44" fill="#2f8f5b"/><circle cx="-14" cy="-64" r="22" fill="#4fae73"/></g><g transform="translate(330 250) scale(1.1)"><path fill="#5a3b24" d="M-6-20h12v50H-6z"/><circle cy="-52" r="44" fill="#2f8f5b"/><circle cx="-14" cy="-64" r="22" fill="#4fae73"/></g><g transform="translate(690 254) scale(0.95)"><path fill="#5a3b24" d="M-6-20h12v50H-6z"/><circle cy="-52" r="44" fill="#2f8f5b"/><circle cx="-14" cy="-64" r="22" fill="#4fae73"/></g><g transform="translate(1010 250) scale(1.1)"><path fill="#5a3b24" d="M-6-20h12v50H-6z"/><circle cy="-52" r="44" fill="#2f8f5b"/><circle cx="-14" cy="-64" r="22" fill="#4fae73"/></g><g transform="translate(1170 254) scale(0.9)"><path fill="#5a3b24" d="M-6-20h12v50H-6z"/><circle cy="-52" r="44" fill="#2f8f5b"/><circle cx="-14" cy="-64" r="22" fill="#4fae73"/></g>
+<path fill="#d7dde2" d="M0 276h1200v22H0z"/><path fill="#aab4bd" d="M0 298h1200v8H0z"/>
+<path fill="#0b7a53" d="M0 306h1200v74H0z"/><path fill="#fff" d="M0 306h1200v6H0zM0 374h1200v6H0z"/>
+<path fill="#262b33" d="M0 380h1200v40H0z"/>
+<g fill="none" stroke="#fff" stroke-width="5"><g transform="translate(160 346)"><circle cx="-22" r="13"/><circle cx="22" r="13"/><path d="M-22 0L-8-18H14L0 0L-12-22M14-22L22 0"/></g><g transform="translate(1060 346)"><circle cx="-22" r="13"/><circle cx="22" r="13"/><path d="M-22 0L-8-18H14L0 0L-12-22M14-22L22 0"/></g></g>
+<g transform="translate(250 92) scale(.96)"><circle cx="100" cy="200" r="74" fill="none" stroke="#10151c" stroke-width="12"/><circle cx="100" cy="200" r="66" fill="none" stroke="#dfe5ea" stroke-width="3"/><path stroke="#aeb8c2" stroke-width="1.6" d="M105.3 204.6L164.5 207.8M102.2 206.6L152 239M98.6 206.9L125.5 259.8M95.4 205.3L92.2 264.5M93.4 202.2L61 252M93.1 198.6L40.2 225.5M94.7 195.4L35.5 192.2M97.8 193.4L48 161M101.4 193.1L74.5 140.2M104.6 194.7L107.8 135.5M106.6 197.8L139 148M106.9 201.4L159.8 174.5"/><circle cx="100" cy="200" r="7" fill="#dfe5ea"/><circle cx="364" cy="200" r="74" fill="none" stroke="#10151c" stroke-width="12"/><circle cx="364" cy="200" r="66" fill="none" stroke="#dfe5ea" stroke-width="3"/><path stroke="#aeb8c2" stroke-width="1.6" d="M369.3 204.6L428.5 207.8M366.2 206.6L416 239M362.6 206.9L389.5 259.8M359.4 205.3L356.2 264.5M357.4 202.2L325 252M357.1 198.6L304.2 225.5M358.7 195.4L299.5 192.2M361.8 193.4L312 161M365.4 193.1L338.5 140.2M368.6 194.7L371.8 135.5M370.6 197.8L403 148M370.9 201.4L423.8 174.5"/><circle cx="364" cy="200" r="7" fill="#dfe5ea"/><path fill="none" stroke="#ff7a45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M22 172a82 82 0 0 1 118-44M284 176a82 82 0 0 1 104-54"/><path fill="none" stroke="#dfe5ea" stroke-width="3" d="M100 187L206 172M100 213L206 232"/><circle cx="206" cy="202" r="30" fill="none" stroke="#dfe5ea" stroke-width="6"/><circle cx="206" cy="202" r="9" fill="#dfe5ea"/><path fill="none" stroke="#dfe5ea" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M206 202l22 42"/><path fill="none" stroke="#10151c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M214 246h30"/><path fill="none" stroke="#ff7a45" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M100 200L180 92M206 202L100 200M206 202L172 74"/><path fill="none" stroke="#ff7a45" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M206 202C262 190 320 150 330 84"/><path fill="none" stroke="#ff7a45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M364 200L322 60"/><path fill="none" stroke="#dfe5ea" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M322 60l-6-22c-2-12-34-10-46 6"/><path fill="none" stroke="#10151c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M268 46l-12 8"/><path fill="#10151c" d="M136 72c4-16 34-18 60-12 10 2 10 10 0 11l-32 7c-14 3-30 3-28-6z"/><path fill="#d9a441" d="M334 46h74l-10 56h-56z"/><path stroke="#a97718" stroke-width="3" d="M338 64h68M341 82h62M352 46l4 56M371 46v56M390 46l-4 56"/><path fill="#5fb878" d="M344 46c-4-22 10-32 18-20 2-18 24-18 24 0 12-8 22 4 16 20z"/><path fill="#ff7a45" d="M356 34a8 8 0 1 1 1 0M384 28a8 8 0 1 1 1 0"/></g></svg>
+~~~
+
+~~~svg images/city.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290"><circle cx="100" cy="200" r="74" fill="none" stroke="#10151c" stroke-width="12"/><circle cx="100" cy="200" r="66" fill="none" stroke="#dfe5ea" stroke-width="3"/><path stroke="#aeb8c2" stroke-width="1.6" d="M105.3 204.6L164.5 207.8M102.2 206.6L152 239M98.6 206.9L125.5 259.8M95.4 205.3L92.2 264.5M93.4 202.2L61 252M93.1 198.6L40.2 225.5M94.7 195.4L35.5 192.2M97.8 193.4L48 161M101.4 193.1L74.5 140.2M104.6 194.7L107.8 135.5M106.6 197.8L139 148M106.9 201.4L159.8 174.5"/><circle cx="100" cy="200" r="7" fill="#dfe5ea"/><circle cx="364" cy="200" r="74" fill="none" stroke="#10151c" stroke-width="12"/><circle cx="364" cy="200" r="66" fill="none" stroke="#dfe5ea" stroke-width="3"/><path stroke="#aeb8c2" stroke-width="1.6" d="M369.3 204.6L428.5 207.8M366.2 206.6L416 239M362.6 206.9L389.5 259.8M359.4 205.3L356.2 264.5M357.4 202.2L325 252M357.1 198.6L304.2 225.5M358.7 195.4L299.5 192.2M361.8 193.4L312 161M365.4 193.1L338.5 140.2M368.6 194.7L371.8 135.5M370.6 197.8L403 148M370.9 201.4L423.8 174.5"/><circle cx="364" cy="200" r="7" fill="#dfe5ea"/><path fill="none" stroke="#ff7a45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M22 172a82 82 0 0 1 118-44M284 176a82 82 0 0 1 104-54"/><path fill="none" stroke="#dfe5ea" stroke-width="3" d="M100 187L206 172M100 213L206 232"/><circle cx="206" cy="202" r="30" fill="none" stroke="#dfe5ea" stroke-width="6"/><circle cx="206" cy="202" r="9" fill="#dfe5ea"/><path fill="none" stroke="#dfe5ea" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M206 202l22 42"/><path fill="none" stroke="#10151c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M214 246h30"/><path fill="none" stroke="#ff7a45" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M100 200L180 92M206 202L100 200M206 202L172 74"/><path fill="none" stroke="#ff7a45" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M206 202C262 190 320 150 330 84"/><path fill="none" stroke="#ff7a45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M364 200L322 60"/><path fill="none" stroke="#dfe5ea" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M322 60l-6-22c-2-12-34-10-46 6"/><path fill="none" stroke="#10151c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M268 46l-12 8"/><path fill="#10151c" d="M136 72c4-16 34-18 60-12 10 2 10 10 0 11l-32 7c-14 3-30 3-28-6z"/><path fill="#d9a441" d="M334 46h74l-10 56h-56z"/><path stroke="#a97718" stroke-width="3" d="M338 64h68M341 82h62M352 46l4 56M371 46v56M390 46l-4 56"/><path fill="#5fb878" d="M344 46c-4-22 10-32 18-20 2-18 24-18 24 0 12-8 22 4 16 20z"/><path fill="#ff7a45" d="M356 34a8 8 0 1 1 1 0M384 28a8 8 0 1 1 1 0"/></svg>
+~~~
+
+~~~svg images/mountain.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 290"><circle cx="100" cy="200" r="74" fill="none" stroke="#10151c" stroke-width="20"/><circle cx="100" cy="200" r="62" fill="none" stroke="#dfe5ea" stroke-width="3"/><path stroke="#aeb8c2" stroke-width="1.6" d="M105.3 204.6L160.6 207.3M102.2 206.6L148.8 236.6M98.6 206.9L124 256.1M95.4 205.3L92.7 260.6M93.4 202.2L63.4 248.8M93.1 198.6L43.9 224M94.7 195.4L39.4 192.7M97.8 193.4L51.2 163.4M101.4 193.1L76 143.9M104.6 194.7L107.3 139.4M106.6 197.8L136.6 151.2M106.9 201.4L156.1 176"/><circle cx="100" cy="200" r="7" fill="#dfe5ea"/><circle cx="364" cy="200" r="74" fill="none" stroke="#10151c" stroke-width="20"/><circle cx="364" cy="200" r="62" fill="none" stroke="#dfe5ea" stroke-width="3"/><path stroke="#aeb8c2" stroke-width="1.6" d="M369.3 204.6L424.6 207.3M366.2 206.6L412.8 236.6M362.6 206.9L388 256.1M359.4 205.3L356.7 260.6M357.4 202.2L327.4 248.8M357.1 198.6L307.9 224M358.7 195.4L303.4 192.7M361.8 193.4L315.2 163.4M365.4 193.1L340 143.9M368.6 194.7L371.3 139.4M370.6 197.8L400.6 151.2M370.9 201.4L420.1 176"/><circle cx="364" cy="200" r="7" fill="#dfe5ea"/><path fill="none" stroke="#dfe5ea" stroke-width="3" d="M100 187L206 172M100 213L206 232"/><circle cx="206" cy="202" r="30" fill="none" stroke="#dfe5ea" stroke-width="6"/><circle cx="206" cy="202" r="9" fill="#dfe5ea"/><path fill="none" stroke="#dfe5ea" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M206 202l22 42"/><path fill="none" stroke="#10151c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M214 246h30"/><path fill="none" stroke="#ffd24a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M100 200L178 110L316 96M206 202L316 108M206 202L170 84M206 202L100 200"/><path fill="none" stroke="#dfe5ea" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M364 200L346 142"/><path fill="none" stroke="#ffd24a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M346 142L312 66"/><path fill="none" stroke="#10151c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M312 66l-8-20M276 40l52 8"/><path fill="#10151c" d="M126 82c6-14 34-16 62-10 8 2 8 9 0 10l-34 6c-14 3-30 3-28-6z"/></svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#0b7a53"/><path stroke="#fff" stroke-width="4" stroke-dasharray="7 5" d="M20 3v36"/><path fill="#ff7a45" d="M6 0h5v40H6z"/><path fill="#fff" d="M29 0h5v40h-5z"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tab-map.zip]]، وفكّه في المكان اللي بتحط فيه شغلك.
+
+**٢. اعمل ملف الأداة.** من الترمنال:
+
+~~~powershell
+cd tab-map
+mkdir js
+ni js/tabmap.js
+code .
+~~~
+
+~~~bash
+cd tab-map
+mkdir js
+touch js/tabmap.js
+code .
+~~~
+
+**٣. ابدأ بسطر واحد، والكونسول مفتوحة:**
+
+~~~js js/tabmap.js (البداية)
+document.addEventListener("focusin", e => console.log(e.target));
+~~~
+
+اضغط Tab وشوف العناصر بتتطبع بالترتيب. بعدها زوّد الاسم والدور، وبعدها الرقم اللي على الصفحة، وفي الآخر المخفي.
+
+**٤. اعمل Tab بعينك الأول، قبل ما تكتب باقي الأداة.** لاحظت الغلطتين؟ واحدة منهم صعب جدًا تتشاف من غير أداة.`,
+          done: R`بعد ما تعدّي الصفحة بـ Tab، الأرقام ظاهرة على الصفحة بالترتيب وبتفضل على عناصرها وانت بتعمل scroll، وأي رقم «بيتنط» لمكان غريب أو عنصر مخفي واخد focus بيبان على طول، واللستة فيها نفس عدد الأرقام. وعلى سِكّة: ٩ أرقام، منهم ٢ أحمر.`,
+          sol: R`~~~js js/tabmap.js
 // Tab map: paste in DevTools › Sources › Snippets, run it (Ctrl+Enter), then press Tab through the page.
 // Every element that takes focus gets a number at its corner, in order; hidden ones get a red number.
 // Run it again to start over. tabmap.list() prints the table again.
@@ -187,9 +516,9 @@ PowerShell: node scan.mjs <good>; $LASTEXITCODE → 0 | <bad> → 1 | URL غلط
   window.tabmap?.stop();                                   // a second run cleans up the first one
 
   const layer = document.createElement("div");
-  layer.style.cssText = "position:absolute;inset:0 auto auto 0;z-index:2147483647;pointer-events:none";
+  layer.style.cssText = "position:fixed;inset:0;overflow:hidden;z-index:2147483647;pointer-events:none";
   document.body.append(layer);
-  const rows = [];
+  const rows = [], pins = [];
 
   const ROLES = { A: "link", BUTTON: "button", SELECT: "combobox", TEXTAREA: "textbox", SUMMARY: "button", H1: "heading", H2: "heading", MAIN: "main" };
   function role(el) {
@@ -219,10 +548,17 @@ PowerShell: node scan.mjs <good>; $LASTEXITCODE → 0 | <bad> → 1 | URL غلط
     return "";
   }
 
+  // every number sits on its element's corner, wherever the element is now: scrolling and sticky headers included
+  function place() {
+    for (const { el, tag } of pins) {
+      const r = el.getBoundingClientRect();
+      tag.style.translate = Math.max(0, r.left - 8) + "px " + Math.round(r.top - 8) + "px";
+    }
+  }
+
   function onFocus(e) {
     const el = e.target;
     if (el === document.body) return;
-    const r = el.getBoundingClientRect();
     const why = hiddenWhy(el);
     const n = rows.length + 1;
     rows.push({ n, role: role(el), name: name(el) || "(من غير اسم!)", tabindex: el.getAttribute("tabindex") ?? "", hidden: why });
@@ -230,218 +566,146 @@ PowerShell: node scan.mjs <good>; $LASTEXITCODE → 0 | <bad> → 1 | URL غلط
     const tag = document.createElement("span");
     tag.textContent = n;
     tag.style.cssText =
-      "position:absolute;min-width:20px;height:20px;padding:0 4px;border-radius:10px;font:700 12px/20px system-ui;text-align:center;color:#fff;" +
+      "position:absolute;left:0;top:0;min-width:20px;height:20px;padding:0 4px;border-radius:10px;font:700 12px/20px system-ui;text-align:center;color:#fff;" +
       "background:" + (why ? "#b91c1c" : "#1d4ed8") + ";box-shadow:0 0 0 2px #fff";
-    // pinned to the element's top-left corner in page coordinates, so it stays put when you scroll
-    tag.style.left = Math.max(0, r.left + scrollX - 8) + "px";
-    tag.style.top = Math.max(0, r.top + scrollY - 8) + "px";
     layer.append(tag);
+    pins.push({ el, tag });
+    place();
     console.log(n + ". " + rows[n - 1].role + ' "' + rows[n - 1].name + '"' + (why ? "   ⚠ مخفي: " + why : ""));
   }
 
   document.addEventListener("focusin", onFocus);
+  addEventListener("scroll", place, true);
+  addEventListener("resize", place);
   window.tabmap = {
     list: () => console.table(rows),
-    stop: () => { document.removeEventListener("focusin", onFocus); layer.remove(); },
+    stop: () => {
+      document.removeEventListener("focusin", onFocus);
+      removeEventListener("scroll", place, true);
+      removeEventListener("resize", place);
+      layer.remove();
+    },
   };
   console.log("خريطة الـ Tab شغالة: اضغط Tab. اكتب tabmap.list() للجدول، و tabmap.stop() للقفل.");
 })();
 ~~~
 
-**تحطه إزاي:** DevTools › Sources › Snippets › New snippet، والصق الكود، و Ctrl+Enter. الـ snippet بيفضل محفوظ في DevTools لأي موقع. ولو عايز تجربه هنا، الصفحة دي فيها غلطتين مقصودين:
+**تحطه في أي موقع إزاي:** DevTools › Sources › Snippets › New snippet، والصق الكود، و Ctrl+Enter. الـ snippet بيفضل محفوظ في DevTools.
 
-~~~html demo.html
+دوس جوه الصفحة واضغط Tab:
+
+~~~view 700 700 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تجربة خريطة الـ Tab: «سِكّة» لتأجير العجل</title>
-<style>
-  body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #1f2937; background: #f9fafb; }
-  header { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-block-end: 1px solid #d1d5db; }
-  header nav { display: flex; gap: 1rem; margin-inline-start: auto; }
-  a { color: #1d4ed8; }
-  .logo { font-weight: 800; color: #1f2937; text-decoration: none; }
-  /* bug 1: the phone menu is "hidden" with opacity only, so its links still take focus */
-  .drawer { position: absolute; inset-inline-end: 1rem; top: 3.5rem; display: grid; padding: 0.75rem; background: #fff; box-shadow: 0 8px 20px #0002; opacity: 0; }
-  main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-  .card { display: grid; gap: 0.5rem; padding: 1rem; margin-block-end: 1rem; background: #fff; border: 1px solid #d1d5db; border-radius: 0.75rem; }
-  button { justify-self: start; padding: 0.5rem 1rem; border: 0; border-radius: 0.5rem; background: #1d4ed8; color: #fff; font: inherit; }
-  :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
-</style>
+<title>سِكّة: عجل بالساعة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-  <a class="logo" href="#">سِكّة</a>
-  <nav aria-label="الأقسام"><a href="#bikes">العجل</a><a href="#prices">الأسعار</a></nav>
+<header class="header">
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> سِكّة</a>
+  <nav aria-label="الأقسام"><a href="#bikes">العجل</a><a href="#stops">المحطات</a></nav>
   <div class="drawer"><a href="#">حسابي</a><a href="#">خروج</a></div>
 </header>
 <main>
-  <h1>أجّر عجلة بالساعة</h1>
-  <div class="card" id="bikes">
-    <h2>عجلة مدينة</h2>
-    <p>٢٥ ج الساعة.</p>
-    <button>احجز</button>
-  </div>
-  <div class="card" id="prices">
-    <h2>عجلة جبلي</h2>
-    <p>٤٠ ج الساعة.</p>
-    <!-- bug 2: a positive tabindex jumps the queue -->
-    <button tabindex="1">احجز الجبلي</button>
-  </div>
+  <section class="hero">
+    <div class="sign">
+      <h1>أجّر عجلة بالساعة</h1>
+      <p>خدها من محطة، وسيبها في أي محطة تانية.</p>
+      <a class="go" href="#bikes">اختار عجلتك</a>
+    </div>
+  </section>
+  <section id="bikes" class="bikes">
+    <article class="lane">
+      <img src="images/city.svg" alt="عجلة برتقالي وقدامها سبت فيه ورد" width="460" height="290">
+      <div><h2>عجلة مدينة</h2><p>للمشاوير والكورنيش. كرسي عريض وسبت للشنطة.</p></div>
+      <p class="price"><strong>٢٥ ج</strong> الساعة</p>
+      <button>احجز</button>
+    </article>
+    <article class="lane">
+      <img src="images/mountain.svg" alt="عجلة صفرا بكاوتش تخين" width="460" height="290">
+      <div><h2>عجلة جبلي</h2><p>للطرق المكسّرة والطلعات. كاوتش تخين وفرامل قوية.</p></div>
+      <p class="price"><strong>٤٠ ج</strong> الساعة</p>
+      <button tabindex="1">احجز الجبلي</button>
+    </article>
+  </section>
+  <section id="stops" class="stops">
+    <h2>المحطات</h2>
+    <ol>
+      <li><strong>الميدان</strong> ١٢ عجلة</li>
+      <li><strong>الجنينة</strong> ٧ عجلات</li>
+      <li><strong>الكورنيش</strong> ١٥ عجلة</li>
+      <li><strong>المكتبة</strong> ٤ عجلات</li>
+    </ol>
+  </section>
 </main>
-<script src="tabmap.js"></script>
+<footer class="footer">محتاج مساعدة؟ <a href="tel:19000">19000</a></footer>
+<script src="js/tabmap.js"></script>
 </body>
 </html>
 ~~~
 
-~~~view 680 680 دوس جوه الصفحة واضغط Tab
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تجربة خريطة الـ Tab: «سِكّة» لتأجير العجل</title>
-<style>
-  body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #1f2937; background: #f9fafb; }
-  header { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-block-end: 1px solid #d1d5db; }
-  header nav { display: flex; gap: 1rem; margin-inline-start: auto; }
-  a { color: #1d4ed8; }
-  .logo { font-weight: 800; color: #1f2937; text-decoration: none; }
-  /* bug 1: the phone menu is "hidden" with opacity only, so its links still take focus */
-  .drawer { position: absolute; inset-inline-end: 1rem; top: 3.5rem; display: grid; padding: 0.75rem; background: #fff; box-shadow: 0 8px 20px #0002; opacity: 0; }
-  main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-  .card { display: grid; gap: 0.5rem; padding: 1rem; margin-block-end: 1rem; background: #fff; border: 1px solid #d1d5db; border-radius: 0.75rem; }
-  button { justify-self: start; padding: 0.5rem 1rem; border: 0; border-radius: 0.5rem; background: #1d4ed8; color: #fff; font: inherit; }
-  :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
-</style>
-</head>
-<body>
-<header>
-  <a class="logo" href="#">سِكّة</a>
-  <nav aria-label="الأقسام"><a href="#bikes">العجل</a><a href="#prices">الأسعار</a></nav>
-  <div class="drawer"><a href="#">حسابي</a><a href="#">خروج</a></div>
-</header>
-<main>
-  <h1>أجّر عجلة بالساعة</h1>
-  <div class="card" id="bikes">
-    <h2>عجلة مدينة</h2>
-    <p>٢٥ ج الساعة.</p>
-    <button>احجز</button>
-  </div>
-  <div class="card" id="prices">
-    <h2>عجلة جبلي</h2>
-    <p>٤٠ ج الساعة.</p>
-    <!-- bug 2: a positive tabindex jumps the queue -->
-    <button tabindex="1">احجز الجبلي</button>
-  </div>
-</main>
-<script>
-// Tab map: paste in DevTools › Sources › Snippets, run it (Ctrl+Enter), then press Tab through the page.
-// Every element that takes focus gets a number at its corner, in order; hidden ones get a red number.
-// Run it again to start over. tabmap.list() prints the table again.
-(() => {
-  window.tabmap?.stop();                                   // a second run cleans up the first one
+**هتشوف إيه:** كل Tab بيحط رقم أزرق على ركن العنصر اللي خد الـ focus. أول رقم مش هتلاقيه فوق: انزل لحد «احجز الجبلي».
 
-  const layer = document.createElement("div");
-  layer.style.cssText = "position:absolute;inset:0 auto auto 0;z-index:2147483647;pointer-events:none";
-  document.body.append(layer);
-  const rows = [];
+**الأداة كشفت الغلطتين:**
 
-  const ROLES = { A: "link", BUTTON: "button", SELECT: "combobox", TEXTAREA: "textbox", SUMMARY: "button", H1: "heading", H2: "heading", MAIN: "main" };
-  function role(el) {
-    if (el.getAttribute("role")) return el.getAttribute("role");
-    if (el.tagName === "INPUT") return { checkbox: "checkbox", radio: "radio", range: "slider", submit: "button", button: "button" }[el.type] || "textbox";
-    return ROLES[el.tagName] || el.tagName.toLowerCase();
-  }
-  function name(el) {
-    const by = el.getAttribute("aria-labelledby");
-    const text =
-      el.getAttribute("aria-label") ||
-      (by && by.split(" ").map(id => document.getElementById(id)?.textContent).join(" ")) ||
-      (el.labels && el.labels[0]?.textContent) ||
-      el.textContent ||
-      el.querySelector("img")?.alt ||
-      el.getAttribute("title") ||
-      el.getAttribute("placeholder") || "";
-    return text.replace(/\s+/g, " ").trim().slice(0, 40);
-  }
-  // "hidden" = it took focus but you can't see it: no size, transparent, invisible, or outside the page
-  function hiddenWhy(el) {
-    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    if (r.width < 1 || r.height < 1) return "مقاسه صفر";
-    if (cs.visibility === "hidden") return "visibility hidden";
-    for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return "opacity 0";
-    if (r.right < 0 || r.bottom < 0 || r.left > innerWidth + scrollX + 1000) return "برّه الشاشة";
-    return "";
-  }
+- **رقم ١ على «احجز الجبلي»:** عليه [[tabindex="1"]]، فبيسبق اللوجو والمنيو وكل حاجة. أول Tab بينط لآخر الصفحة.
+- **٥ و ٦ أحمر:** «حسابي» و «خروج» في منيو متخبّية بـ [[opacity: 0]] بس. الـ opacity بتخفي الشكل، والعنصر لسه موجود وبياخد focus.
 
-  function onFocus(e) {
-    const el = e.target;
-    if (el === document.body) return;
-    const r = el.getBoundingClientRect();
-    const why = hiddenWhy(el);
-    const n = rows.length + 1;
-    rows.push({ n, role: role(el), name: name(el) || "(من غير اسم!)", tabindex: el.getAttribute("tabindex") ?? "", hidden: why });
+التصليح سطرين: شيل [[tabindex="1"]] من [[index.html]]، وفي [[.drawer]] اكتب [[visibility: hidden]] مكان [[opacity: 0]].
 
-    const tag = document.createElement("span");
-    tag.textContent = n;
-    tag.style.cssText =
-      "position:absolute;min-width:20px;height:20px;padding:0 4px;border-radius:10px;font:700 12px/20px system-ui;text-align:center;color:#fff;" +
-      "background:" + (why ? "#b91c1c" : "#1d4ed8") + ";box-shadow:0 0 0 2px #fff";
-    // pinned to the element's top-left corner in page coordinates, so it stays put when you scroll
-    tag.style.left = Math.max(0, r.left + scrollX - 8) + "px";
-    tag.style.top = Math.max(0, r.top + scrollY - 8) + "px";
-    layer.append(tag);
-    console.log(n + ". " + rows[n - 1].role + ' "' + rows[n - 1].name + '"' + (why ? "   ⚠ مخفي: " + why : ""));
-  }
+**ترتيب الـ Tab (Chrome 159):**
 
-  document.addEventListener("focusin", onFocus);
-  window.tabmap = {
-    list: () => console.table(rows),
-    stop: () => { document.removeEventListener("focusin", onFocus); layer.remove(); },
-  };
-  console.log("خريطة الـ Tab شغالة: اضغط Tab. اكتب tabmap.list() للجدول، و tabmap.stop() للقفل.");
-})();
-</script>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** كل ما تضغط Tab يظهر رقم أزرق صغير على ركن العنصر اللي خد الـ focus، وفي الكونسول سطر «3. link "العجل"». والرقم الأحمر معناه إن العنصر خد focus وانت مش شايفه.
-
-**على الصفحة دي الخريطة كشفت الغلطتين:**
-- **رقم ١ على «احجز الجبلي» تحت خالص:** عليه [[tabindex="1"]]، فبيسبق كل حاجة. والـ Tab الأول بينط لآخر الصفحة.
-- **٥ و ٦ أحمر:** «حسابي» و «خروج» في منيو مستخبية بـ [[opacity: 0]] بس. الـ opacity بتخفي الشكل، بس العنصر لسه موجود وبياخد focus. [[visibility: hidden]] أو [[display: none]] بيشيلوه من الـ Tab كمان.
-
-بعد التصليح (شيل [[tabindex]]، و [[visibility: hidden]] على المنيو) الترتيب بقى طبيعي ومفيش أحمر.
+|  | قبل | بعد |
+|---|---|---|
+| ١ | احجز الجبلي | سِكّة |
+| ٢ | سِكّة | العجل |
+| ٣ | العجل | المحطات |
+| ٤ | المحطات | اختار عجلتك |
+| ٥ | حسابي (مخفي: opacity 0) | احجز |
+| ٦ | خروج (مخفي: opacity 0) | احجز الجبلي |
+| ٧ | اختار عجلتك | 19000 |
+| ٨ | احجز |  |
+| ٩ | 19000 |  |
 
 **إزاي الكود شغال:**
-- **[[focusin]] مش [[focus]]:** [[focus]] مبيطلعش لفوق (bubble)، فلازم تحط listener على كل عنصر. [[focusin]] بيطلع لـ [[document]]، فـ listener واحد بيكفي للصفحة كلها.
-- **الرقم في مكانه وانت بتعمل scroll:** [[getBoundingClientRect()]] بيدي المكان بالنسبة للشاشة، فبنزوّد [[scrollX]] و [[scrollY]] ونحط الرقم [[position: absolute]] في طبقة فوق الصفحة. ولو استخدمنا [[fixed]] الأرقام كانت هتمشي مع الـ scroll.
+
+- **[[focusin]] مش [[focus]]:** [[focus]] مبيطلعش من العنصر للي فوقه (bubble). [[focusin]] بيطلع لحد [[document]]، فـ listener واحد بيكفي للصفحة كلها.
+- **[[place()]]:** بيحط كل رقم على مكان عنصره **دلوقتي**، وبيتنادى مع كل scroll. أول نسخة كانت بتحسب المكان مرة واحدة، فرقم «سِكّة» طلع في نص الهيرو: الهيدر [[sticky]]، ومكانه في الصفحة بيتغيّر مع الـ scroll.
 - **[[pointer-events: none]] على الطبقة:** عشان الأرقام متاخدش الضغطات من الصفحة.
-- **الاسم:** [[aria-label]]، وبعده [[aria-labelledby]]، وبعده الـ [[<label>]]، وبعده الكلام. ده تقريب لحساب الاسم الحقيقي مش كله. للاسم الدقيق: DevTools › Accessibility.
+- **الاسم:** [[aria-label]]، وبعده [[aria-labelledby]]، وبعده الـ [[<label>]]، وبعده الكلام. ده تقريب مش الحساب الكامل. للاسم الدقيق: DevTools › Accessibility.
 - **تشغيله تاني:** أول سطر بيقفل التشغيل اللي قبله ([[window.tabmap?.stop()]])، فمفيش أرقام مكررة.
 
-~~~text الناتج (Playwright بـ Chrome 157، ٨ ضغطات Tab)
-demo.html:
-1. button "احجز الجبلي"
-2. link "سِكّة"
-3. link "العجل"
-4. link "الأسعار"
-5. link "حسابي"   ⚠ مخفي: opacity 0
-6. link "خروج"   ⚠ مخفي: opacity 0
-7. button "احجز"
-الأرقام على الصفحة: 1 2 3 4 5(أحمر) 6(أحمر) 7، نفس عدد سطور الكونسول
-
-بعد التصليح:
-1. link "سِكّة"   2. link "العجل"   3. link "الأسعار"   4. button "احجز"   5. button "احجز الجبلي"
-ومفيش ولا رقم أحمر
-~~~
-
-**ملحوظة عن آخر الصفحة:** بعد آخر عنصر، الـ Tab في المتصفح بيروح لشريط العنوان. في Playwright headless بيلف لأول الصفحة على طول، فهتلاقي «سِكّة» بيتكرر. لو شفت الأرقام بتعيد نفسها، يبقى انت لفّيت.` },
-        { lvl: 'متوسط', dir: "landing-audit", t: R`مراجعة landing فيها ٨ مشاكل`, what: R`ابني (أو خد) صفحة landing فيها المشاكل اللي بتتكرر في المشاريع الحقيقية: aria-labels إنجليزي في صفحة عربي، و marquee شغال على طول من غير زرار وقوف، و [[cursor: none]] بمؤشر مخصص، وكلام 10px باهت، و accordion من غير [[aria-controls]]، ومنيو موبايل مبيحبسش الـ focus، ومفيش [[prefers-reduced-motion]]، وأيقونات emoji من غير اسم. افحصها بـ axe وبإيدك، وصلّح، واكتب تقرير.`, done: R`التقرير فيه لكل مشكلة: اتمسكت إزاي (axe ولا يدوي)، وبند WCAG، ولقطة قبل وبعد. axe بعد التصليح صفر، والمشاكل اللي axe مشافهاش (الـ marquee، والـ cursor، والـ reduced motion، والـ focus في المنيو) متعلّم عليها «يدوي».`, sol: R`المثال: landing لورشة خط عربي متخيلة «بيت الخط». [[before.html]] بالـ ٨ مشاكل، و [[index.html]] بعد التصليح، و [[check.mjs]] بيقيس الـ ٨ على النسختين، و [[REPORT.md]] التقرير.
+**ملحوظة عن آخر الصفحة:** بعد آخر عنصر، الـ Tab بيروح لشريط المتصفح وبعدها يرجع لأول الصفحة. لو الأرقام بدأت تتكرر، يبقى انت لفّيت.` },
+        { lvl: "متوسط",
+          dir: "landing-audit",
+          t: R`مراجعة landing فيها ٨ مشاكل`,
+          site: 1,
+          pic: "landing-audit",
+          what: R`«بيت الخط» ورشة خط عربي (متخيلة)، وصفحتها شكلها محترف، و axe بيقول عليها صفر مشاكل. فيها ٨ مشاكل بتتكرر في المشاريع الحقيقية: [[aria-label]] إنجليزي في صفحة عربي، و marquee شغال على طول من غير زرار وقوف، و [[cursor: none]] بمؤشر مخصص، وكلام 10px باهت، و accordion من غير [[aria-controls]]، ومنيو موبايل مبيحبسش الـ focus، ومفيش [[prefers-reduced-motion]]، وأيقونات emoji من غير اسم. افحصها بـ axe وبإيدك، وصلّحها، واكتب تقرير.`,
+          tree: R`landing-audit/ | فولدر المراجعة
+  before.html | الصفحة بالـ ٨ مشاكل. جاهزة، وسيبها زي ما هي | النسخة القديمة هي اللي بتقيس عليها الفرق
+  index.html | نسختك المتصلّحة. بتبدأ نسخة من before.html
+  check.mjs | بيقيس الـ ٨ مشاكل على النسختين. انت اللي بتكتبه | عشان «اتصلّحت» تبقى رقم، ولو حد رجّع الغلطة بعد شهر تعرف
+  REPORT.md | التقرير. انت اللي بتكتبه
+  package.json | المكتبتين اللي check.mjs محتاجهم. بيعمله npm
+  css/ | ملفات الشكل
+    before.css | شكل القديمة. جاهز
+    style.css | شكل نسختك
+  js/ | السكربتات
+    before.js | سكربت القديمة. جاهز
+    main.js | سكربت نسختك
+  images/ | الرسومات، جاهزة
+    nun.svg | حرف النون الكبير
+    ba.svg | الباء
+    waw.svg | الواو
+    alif.svg | الألف وطولها ٧ نقط
+    tools.svg | الورق والحبر والأقلام
+    logo.svg | اللوجو`,
+          ready: R`الصفحة بمشاكلها ورسوماتها. دي الملفات لو عايز تقراها:
 
 ~~~html before.html
 <!doctype html>
@@ -450,13 +714,14 @@ demo.html:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بيت الخط: ورشة خط عربي</title>
-<link rel="stylesheet" href="before.css">
-<script src="before.js" defer></script>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/before.css">
+<script src="js/before.js" defer></script>
 </head>
 <body>
 <div class="cursor" aria-hidden="true"></div>
 <header class="header">
-  <a class="logo" href="#">بيت الخط</a>
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> بيت الخط</a>
   <nav class="links" aria-label="Main menu">
     <a href="#courses">الكورسات</a>
     <a href="#faq">أسئلة</a>
@@ -473,9 +738,12 @@ demo.html:
 
 <main>
   <section class="hero">
-    <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
-    <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
-    <a class="btn" href="#join">احجز مكانك</a>
+    <div class="hero-text">
+      <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
+      <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
+      <a class="btn" href="#join">احجز مكانك</a>
+    </div>
+    <img class="hero-art" src="images/nun.svg" alt="حرف النون بالقلم البوص، ونقط حمرا بتقيس عرضه" width="520" height="440">
   </section>
 
   <section class="partners" aria-label="Partners">
@@ -490,13 +758,21 @@ demo.html:
   <section id="courses" class="section">
     <h2>الكورسات</h2>
     <ul class="cards">
-      <li class="card"><h3>رقعة للمبتدئين</h3><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
-      <li class="card"><h3>نسخ</h3><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
-      <li class="card"><h3>ثلث متقدم</h3><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
+      <li class="card"><img src="images/ba.svg" alt="" width="350" height="230"><h3>رقعة للمبتدئين</h3><p>خط الكتابة اليومية. بنبدأ بالباء والنقطة.</p><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
+      <li class="card"><img src="images/waw.svg" alt="" width="350" height="230"><h3>نسخ</h3><p>خط الكتب والمصاحف. بنظبط الدواير والمسافات.</p><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
+      <li class="card"><img src="images/alif.svg" alt="" width="350" height="310"><h3>ثلث متقدم</h3><p>خط اللوحات. الألف لوحدها طولها ٧ نقط.</p><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
     </ul>
   </section>
 
-  <section id="faq" class="section">
+  <section class="tools">
+    <div>
+      <h2>تعالى وإيدك فاضية</h2>
+      <p>أول شهر علينا: تلات أقلام بوص مبريين، ودواية حبر، ورزمة ورق مصقول. وبعدها هتعرف تبري قلمك بنفسك.</p>
+    </div>
+    <img src="images/tools.svg" alt="ورق عليه سطور، ودواية حبر، وتلات أقلام بوص في علبة" width="560" height="260">
+  </section>
+
+  <section id="faq" class="section faq">
     <h2>أسئلة</h2>
     <div class="acc">
       <div class="acc-q">لازم أكون بعرف أرسم؟</div>
@@ -508,7 +784,7 @@ demo.html:
     </div>
   </section>
 
-  <section id="join" class="section">
+  <section id="join" class="join">
     <h2>احجز</h2>
     <p>كلّمنا وهنرد في نفس اليوم.</p>
     <div class="social">
@@ -523,52 +799,74 @@ demo.html:
 </html>
 ~~~
 
-~~~css before.css
+~~~css css/before.css
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #292524; background: #fffbf5; cursor: none; }
+body { margin: 0; font: 1.0625rem/1.75 system-ui, "Segoe UI", Tahoma, sans-serif; color: #1d1a17; background: #fffbf5; cursor: none; }
 a, button { cursor: none; }
-a { color: #9a3412; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2 { line-height: 1.2; }
+h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+a { color: #b3261e; }
 
-.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #9a3412; border-radius: 50%; pointer-events: none; transition: translate 0.15s ease-out; }
+/* the rhombus that follows the mouse */
+.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #b3261e; rotate: 45deg; pointer-events: none; transition: translate 0.15s ease-out; }
 
-.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fffbf5; border-block-end: 1px solid #e7e5e4; }
-.logo { font-weight: 800; color: #292524; text-decoration: none; }
-.links { display: flex; gap: 1rem; margin-inline-start: auto; }
-.menu-btn { display: none; margin-inline-start: auto; border: 0; background: none; font-size: 1.4rem; }
+.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem max(1.25rem, (100% - 70rem) / 2); background: #fffbf5; border-block-end: 2px solid #1d1a17; }
+.logo { display: flex; align-items: center; gap: 0.625rem; font-weight: 800; font-size: 1.25rem; color: #1d1a17; text-decoration: none; }
+.links { display: flex; gap: 1.5rem; margin-inline-start: auto; }
+.links a { color: #1d1a17; font-weight: 600; text-decoration-color: #b3261e; text-underline-offset: 0.35em; }
+.menu-btn { display: none; margin-inline-start: auto; border: 0; background: none; font-size: 1.5rem; color: #1d1a17; }
 .drawer { display: none; position: fixed; inset: 0 0 0 30%; padding: 4rem 1.5rem; background: #fff; box-shadow: 0 0 30px #0003; flex-direction: column; gap: 1rem; }
 .drawer.open { display: flex; }
-.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; border: 0; background: none; font-size: 1.2rem; }
+.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; border: 0; background: none; font-size: 1.25rem; }
 @media (max-width: 40rem) {
   .links { display: none; }
   .menu-btn { display: block; }
 }
 
-.hero { padding: 4rem 1rem; text-align: center; background: linear-gradient(#fde7d1, #fffbf5); }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 3vw, 3rem); }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: #9a3412; color: #fff; text-decoration: none; font-weight: 700; }
+.hero { display: grid; gap: 2rem 3rem; align-items: center; padding: 2.5rem max(1.25rem, (100% - 70rem) / 2) 3rem; background: linear-gradient(#f6e9d3, #fffbf5); }
+.hero h1 { font-size: clamp(2.25rem, 1.2rem + 4.2vw, 4.25rem); font-weight: 800; text-wrap: balance; }
+.hero p { margin-block: 1.25rem 1.75rem; font-size: 1.1875rem; }
+.hero-art { inline-size: 100%; border: 2px solid #1d1a17; box-shadow: -14px 14px 0 #b3261e; }
+.btn { display: inline-block; padding: 0.75rem 1.75rem; background: #b3261e; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.125rem; }
+@media (min-width: 52rem) { .hero { grid-template-columns: 1.05fr 1fr; } }
 
-.partners { overflow: hidden; padding-block: 1rem; background: #292524; color: #fafaf9; }
-.track { display: flex; gap: 3rem; width: max-content; margin: 0; padding: 0; list-style: none; animation: slide 18s linear infinite; }
+.partners { overflow: hidden; padding-block: 1.125rem; background: #1d1a17; color: #fffbf5; }
+.track { display: flex; gap: 3rem; width: max-content; padding: 0; list-style: none; font-size: 1.25rem; font-weight: 700; animation: slide 18s linear infinite; }
+.track li::before { content: ""; display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 1.4rem; background: #e2574c; rotate: 45deg; }
 @keyframes slide { to { translate: 50% 0; } }
 
-.section { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1.25rem; background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; }
-.card h3 { margin: 0 0 0.25rem; }
-.small { margin: 0; font-size: 10px; color: #b8b0a8; }
+.section { max-width: 72.5rem; margin: 0 auto; padding: 4rem 1.25rem; }
+.cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); margin-block-start: 1.75rem; padding: 0; list-style: none; }
+.card { padding-block-end: 1.25rem; background: #fff; border: 2px solid #1d1a17; }
+.card img { inline-size: 100%; aspect-ratio: 5 / 3; object-fit: contain; padding: 0.75rem; border-block-end: 2px solid #1d1a17; background: repeating-linear-gradient(#0000 0 27px, #f0c9c3 27px 28px) #fffbf5; }
+.card h3 { margin: 1rem 1.25rem 0.25rem; font-size: 1.375rem; }
+.card p { margin-inline: 1.25rem; }
+.small { font-size: 10px; color: #b8b0a8; }
+.card .small { margin-block-start: 0.75rem; }
 
-.acc { border-block-end: 1px solid #e7e5e4; }
-.acc-q { padding: 0.75rem 0; font-weight: 700; }
-.acc-a { display: none; padding-block-end: 0.75rem; }
+.tools { display: grid; gap: 1.5rem 3rem; align-items: end; padding: 3.5rem max(1.25rem, (100% - 70rem) / 2) 0; background: #b3261e; color: #fff; }
+.tools > div { padding-block-end: 2.5rem; }
+.tools p { margin-block-start: 0.75rem; font-size: 1.125rem; }
+.tools img { inline-size: 100%; }
+@media (min-width: 52rem) { .tools { grid-template-columns: 1fr 1.2fr; } }
+
+.faq { max-width: 50rem; }
+.acc { border-block-end: 2px solid #1d1a17; }
+.acc-q { display: flex; justify-content: space-between; padding: 1rem 0; font-weight: 700; font-size: 1.1875rem; }
+.acc-q::after { content: "+"; color: #b3261e; font-size: 1.5rem; line-height: 1; }
+.acc-a { display: none; padding-block-end: 1rem; }
 .acc.open .acc-a { display: block; }
 
-.social { display: flex; gap: 1rem; font-size: 1.6rem; }
+.join { padding: 3.5rem 1.25rem; text-align: center; border-block-start: 2px solid #1d1a17; background: #f6e9d3; }
+.social { display: flex; justify-content: center; gap: 1rem; margin-block-start: 1.25rem; font-size: 1.75rem; }
 .social a { text-decoration: none; }
-.footer { padding: 1.5rem 1rem; text-align: center; border-block-start: 1px solid #e7e5e4; }
+.footer { padding: 1.5rem 1.25rem; text-align: center; border-block-start: 2px solid #1d1a17; }
 ~~~
 
-~~~js before.js
+~~~js js/before.js
 // custom cursor follows the mouse
 const cursor = document.querySelector(".cursor");
 addEventListener("mousemove", e => { cursor.style.translate = (e.clientX - 14) + "px " + (e.clientY - 14) + "px"; });
@@ -582,20 +880,85 @@ document.querySelector(".drawer-close").addEventListener("click", () => drawer.c
 document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () => q.parentElement.classList.toggle("open")));
 ~~~
 
-~~~html index.html
+~~~svg images/nun.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440">
+<path fill="#fff" d="M0 0h520v440H0z"/><path stroke="#b3261e" stroke-opacity=".28" stroke-width="1.5" d="M0 64h520M0 110h520M0 156h520M0 202h520M0 248h520M0 294h520M0 340h520M0 386h520"/>
+<circle cx="232" cy="220" r="132" fill="none" stroke="#b3261e" stroke-width="2" stroke-dasharray="7 6"/>
+<g transform="translate(52 22)"><path fill="#1d1a17" d="M287.4 110.5L296.6 121.5L305.4 138.3L288.9 118.7zM288.9 118.7L305.4 138.3L312.9 155.1L289.8 127.5zM289.8 127.5L312.9 155.1L316.1 168L293 140.4zM293 140.4L316.1 168L318.4 180.9L295.2 153.3zM295.2 153.3L318.4 180.9L319.6 193.8L296.5 166.2zM296.5 166.2L319.6 193.8L319.8 206.6L296.7 179zM296.7 179L319.8 206.6L319 219.1L295.8 191.5zM295.8 191.5L319 219.1L317.1 231.3L293.9 203.7zM293.9 203.7L317.1 231.3L314.1 243.1L291 215.5zM291 215.5L314.1 243.1L310 254.3L286.9 226.7zM286.9 226.7L310 254.3L304.8 265L281.7 237.4zM281.7 237.4L304.8 265L298.5 274.9L275.4 247.3zM275.4 247.3L298.5 274.9L291 284.1L267.9 256.5zM267.9 256.5L291 284.1L282.4 292.3L259.3 264.7zM259.3 264.7L282.4 292.3L272.6 299.6L249.4 272zM249.4 272L272.6 299.6L261.6 305.8L238.4 278.2zM238.4 278.2L261.6 305.8L248.3 311.5L225.2 283.9zM225.2 283.9L248.3 311.5L234.9 315.7L211.8 288.1zM211.8 288.1L234.9 315.7L221.4 318.5L198.2 290.9zM198.2 290.9L221.4 318.5L207.9 319.8L184.7 292.2zM184.7 292.2L207.9 319.8L194.5 319.5L171.4 292zM171.4 292L194.5 319.5L181.3 317.8L158.2 290.2zM158.2 290.2L181.3 317.8L168.5 314.5L145.4 286.9zM145.4 286.9L168.5 314.5L156.1 309.5L132.9 282zM132.9 282L156.1 309.5L144.2 303L121 275.4zM121 275.4L144.2 303L132.9 294.8L109.7 267.3zM109.7 267.3L132.9 294.8L122.1 284.8L99.3 257.6zM99.3 257.6L122.1 284.8L111.2 271.9L90.7 247.4zM83 235.5L101.2 257.3L111.2 271.9L90.7 247.4zM76.3 221.9L92.2 240.9L101.2 257.3L83 235.5zM70.7 206.5L84.3 222.7L92.2 240.9L76.3 221.9zM66.4 189.3L77.6 202.7L84.3 222.7L70.7 206.5zM188.2 124.6L211.4 152.2L183.8 175.4L160.6 147.8z"/><path fill="#b3261e" d="M113.8 196.9L133.1 219.8L110.2 239.1L90.9 216.2zM152.3 196.9L171.6 219.8L148.7 239.1L129.4 216.2zM190.8 196.9L210.1 219.8L187.2 239.1L167.9 216.2zM229.3 196.9L248.6 219.8L225.7 239.1L206.4 216.2zM267.8 196.9L287.1 219.8L264.2 239.1L244.9 216.2z"/></g>
+<g transform="translate(452 398) rotate(32) scale(1.12)"><path fill="#c98f4e" d="M-13-46h26v-250q0-8-13-8t-13 8z"/><path fill="#a96f34" d="M3-46h10v-250q0-6-10-8z"/><path fill="#8a5626" d="M-13-150h26v7h-26zM-13-252h26v5h-26z"/><path fill="#e3b67c" d="M-13-46Q-13-20-6 0H9Q13-20 13-46z"/><path fill="#1d1a17" d="M-9-16Q-8-6-6 0H9q2-8 3-20Q2-12-9-16z"/><path stroke="#1d1a17" stroke-width="1.6" d="M1-40V0"/></g>
+</svg>
+~~~
+
+~~~svg images/ba.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 90 350 230">
+<path fill="#1d1a17" d="M325.4 124.5L334.6 135.5L342.6 147L326.9 128.3zM326.9 128.3L342.6 147L349.2 158.5L327.1 132.2zM327.1 132.2L349.2 158.5L351.6 166.9L328.5 139.3zM328.5 139.3L351.6 166.9L352.1 174.5L328.9 147zM328.9 147L352.1 174.5L351.1 182L327.9 154.4zM327.9 154.4L351.1 182L348.6 189L325.4 161.5zM325.4 161.5L348.6 189L344.6 195.7L321.4 168.1zM321.4 168.1L344.6 195.7L339.1 201.7L315.9 174.1zM315.9 174.1L339.1 201.7L332 207.1L308.9 179.5zM308.9 179.5L332 207.1L323.4 211.6L300.3 184zM300.3 184L323.4 211.6L313.3 215.2L290.1 187.6zM290.1 187.6L313.3 215.2L301.6 217.8L278.4 190.2zM278.4 190.2L301.6 217.8L281.6 220.5L258.5 192.9zM258.5 192.9L281.6 220.5L261.8 222.6L238.6 195.1zM238.6 195.1L261.8 222.6L242.3 224.2L219.1 196.6zM219.1 196.6L242.3 224.2L223.3 225.2L200.1 197.6zM200.1 197.6L223.3 225.2L204.9 225.6L181.8 198.1zM181.8 198.1L204.9 225.6L187.3 225.5L164.2 198zM164.2 198L187.3 225.5L170.7 224.9L147.6 197.3zM147.6 197.3L170.7 224.9L155.2 223.7L132.1 196.1zM132.1 196.1L155.2 223.7L141 222L117.8 194.4zM117.8 194.4L141 222L128.2 219.8L105.1 192.2zM105.1 192.2L128.2 219.8L117 217L93.9 189.5zM93.9 189.5L117 217L107.6 213.8L84.4 186.2zM84.4 186.2L107.6 213.8L101.4 211L78.3 183.4zM78.3 183.4L101.4 211L96.1 207.5L72.9 179.9zM72.9 179.9L96.1 207.5L91.4 203.4L68.3 175.9zM64.4 171.2L87.6 198.8L91.4 203.4L68.3 175.9zM61.3 166.1L84.4 193.7L87.6 198.8L64.4 171.2zM58.9 160.5L82.1 188L84.4 193.7L61.3 166.1zM57.8 155L79.9 181.3L82.1 188L58.9 160.5zM58.2 150L77.8 173.3L79.9 181.3L57.8 155zM59.4 144.6L76.4 164.8L77.8 173.3L58.2 150zM61.3 138.9L75.7 156L76.4 164.8L59.4 144.6zM64 132.8L75.8 146.9L75.7 156L61.3 138.9zM67.4 126.5L76.6 137.5L75.8 146.9L64 132.8z"/><path fill="#b3261e" d="M210.2 250.6L233.4 278.2L205.8 301.4L182.6 273.8z"/>
+</svg>
+~~~
+
+~~~svg images/waw.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 80 350 230">
+<path fill="#1d1a17" d="M225.1 127L246.9 153L237.7 143.6L215.8 117.6zM215.8 117.6L237.7 143.6L228.2 137.2L206.3 111.1zM206.3 111.1L228.2 137.2L218.7 133.5L196.9 107.5zM196.9 107.5L218.7 133.5L209.6 132.4L187.7 106.3zM187.7 106.3L209.6 132.4L201.1 133.4L179.3 107.4zM179.3 107.4L201.1 133.4L193.7 136.5L171.8 110.5zM171.8 110.5L193.7 136.5L187.5 141.4L165.6 115.3zM165.6 115.3L187.5 141.4L182.9 147.7L161.1 121.6zM161.1 121.6L182.9 147.7L180.3 155.3L158.4 129.2zM158.4 129.2L180.3 155.3L179.8 163.9L158 137.8zM158 137.8L179.8 163.9L182 173.2L160.1 147.1zM160.1 147.1L182 173.2L186.9 183L165.1 157zM171.8 162.5L193.7 188.6L186.9 183L165.1 157zM179.7 166.3L201.6 192.3L193.7 188.6L171.8 162.5zM188.4 168.3L210.2 194.3L201.6 192.3L179.7 166.3zM197.4 168.6L219.3 194.7L210.2 194.3L188.4 168.3zM206.5 167.4L228.3 193.4L219.3 194.7L197.4 168.6zM215.1 164.7L236.9 190.8L228.3 193.4L206.5 167.4zM222.8 160.7L244.7 186.7L236.9 190.8L215.1 164.7zM229.4 155.3L251.2 181.4L244.7 186.7L222.8 160.7zM234.3 148.8L256.1 174.9L251.2 181.4L229.4 155.3zM237.1 141.2L259 167.2L256.1 174.9L234.3 148.8zM237.5 132.5L259.4 158.6L259 167.2L237.1 141.2zM235.1 123L256.9 149L259.4 158.6L237.5 132.5zM235.1 123L256.9 149L264.4 169.9L242.5 143.8zM242.5 143.8L264.4 169.9L266.9 190.3L245 164.2zM245 164.2L266.9 190.3L264.8 209.9L242.9 183.8zM242.9 183.8L264.8 209.9L258.5 228.4L236.6 202.3zM236.6 202.3L258.5 228.4L248 245.1L226.6 219.7zM226.6 219.7L248 245.1L233 259L214 236.5zM214 236.5L233 259L214.7 270.9L198.2 251.2zM198.2 251.2L214.7 270.9L193.5 280.4L179.4 263.6zM179.4 263.6L193.5 280.4L169.7 287.2L158 273.3zM158 273.3L169.7 287.2L143.7 291.1L134.4 280.1zM134.4 280.1L143.7 291.1L115.7 291.6L108.9 283.5zM108.9 283.5L115.7 291.6L86.2 288.6L81.8 283.4z"/><path fill="#b3261e" d="M119.5 221.1L134.9 239.5L116.5 254.9L101.1 236.5z"/>
+</svg>
+~~~
+
+~~~svg images/alif.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 40 350 310">
+<path fill="#1d1a17" d="M174.1 85.8L180.1 92.9L174.2 100.7L169.8 95.3zM179.1 77.7L186.6 86.6L180.1 92.9L174.1 85.8zM184.5 71.1L193.5 81.8L186.6 86.6L179.1 77.7zM190.1 66.1L200.6 78.6L193.5 81.8L184.5 71.1zM195.6 62.9L207.6 77.2L200.6 78.6L190.1 66.1zM201 61.5L214.5 77.6L207.6 77.2L195.6 62.9zM205.8 62L220.8 79.9L214.5 77.6L201 61.5zM209.9 64.6L226.4 84.3L220.8 79.9L205.8 62zM209.9 64.6L226.4 84.3L231 90.7L213 69.3zM202.4 52.2L225.6 79.8L224.1 97.9L200.9 70.3zM200.9 70.3L224.1 97.9L222.9 116.2L199.8 88.6zM199.8 88.6L222.9 116.2L222 134.6L198.9 107zM198.9 107L222 134.6L221.3 153.2L198.2 125.6zM198.2 125.6L221.3 153.2L220.7 172L197.6 144.4zM197.6 144.4L220.7 172L220.2 190.9L197 163.4zM197 163.4L220.2 190.9L219.6 210L196.4 182.5zM196.4 182.5L219.6 210L218.9 229.3L195.7 201.7zM195.7 201.7L218.9 229.3L217.9 248.7L194.8 221.1zM194.8 221.1L217.9 248.7L216.7 268.2L193.6 240.7zM193.6 240.7L216.7 268.2L213.9 286.5L193.3 261.8zM193.3 261.8L213.9 286.5L209.5 303.3L193.8 284.6zM193.8 284.6L209.5 303.3L204.5 320.3L193.7 307.5zM193.7 307.5L204.5 320.3L198.9 337.4L193.1 330.6z"/><path fill="#b3261e" d="M277.8 60.9L297.1 83.8L274.2 103.1L254.9 80.2zM277.8 100.9L297.1 123.8L274.2 143.1L254.9 120.2zM277.8 140.9L297.1 163.8L274.2 183.1L254.9 160.2zM277.8 180.9L297.1 203.8L274.2 223.1L254.9 200.2zM277.8 220.9L297.1 243.8L274.2 263.1L254.9 240.2zM277.8 260.9L297.1 283.8L274.2 303.1L254.9 280.2zM277.8 300.9L297.1 323.8L274.2 343.1L254.9 320.2z"/>
+</svg>
+~~~
+
+~~~svg images/tools.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260">
+<path fill="#8f1d16" d="M0 214h560v46H0z"/>
+<g><path fill="#fffbf5" d="M40 70l150-16 14 150-150 14z"/><path fill="#f0e4cf" d="M54 86l150-6-2 134-150 4z"/><path stroke="#b3261e" stroke-width="2" d="M70 118l118-5M69 144l118-5M69 170l118-5M68 196l118-5"/><g transform="translate(72 74) scale(.34) rotate(-2)"><path fill="#1d1a17" d="M325.4 124.5L334.6 135.5L342.6 147L326.9 128.3zM326.9 128.3L342.6 147L349.2 158.5L327.1 132.2zM327.1 132.2L349.2 158.5L351.6 166.9L328.5 139.3zM328.5 139.3L351.6 166.9L352.1 174.5L328.9 147zM328.9 147L352.1 174.5L351.1 182L327.9 154.4zM327.9 154.4L351.1 182L348.6 189L325.4 161.5zM325.4 161.5L348.6 189L344.6 195.7L321.4 168.1zM321.4 168.1L344.6 195.7L339.1 201.7L315.9 174.1zM315.9 174.1L339.1 201.7L332 207.1L308.9 179.5zM308.9 179.5L332 207.1L323.4 211.6L300.3 184zM300.3 184L323.4 211.6L313.3 215.2L290.1 187.6zM290.1 187.6L313.3 215.2L301.6 217.8L278.4 190.2zM278.4 190.2L301.6 217.8L281.6 220.5L258.5 192.9zM258.5 192.9L281.6 220.5L261.8 222.6L238.6 195.1zM238.6 195.1L261.8 222.6L242.3 224.2L219.1 196.6zM219.1 196.6L242.3 224.2L223.3 225.2L200.1 197.6zM200.1 197.6L223.3 225.2L204.9 225.6L181.8 198.1zM181.8 198.1L204.9 225.6L187.3 225.5L164.2 198zM164.2 198L187.3 225.5L170.7 224.9L147.6 197.3zM147.6 197.3L170.7 224.9L155.2 223.7L132.1 196.1zM132.1 196.1L155.2 223.7L141 222L117.8 194.4zM117.8 194.4L141 222L128.2 219.8L105.1 192.2zM105.1 192.2L128.2 219.8L117 217L93.9 189.5zM93.9 189.5L117 217L107.6 213.8L84.4 186.2zM84.4 186.2L107.6 213.8L101.4 211L78.3 183.4zM78.3 183.4L101.4 211L96.1 207.5L72.9 179.9zM72.9 179.9L96.1 207.5L91.4 203.4L68.3 175.9zM64.4 171.2L87.6 198.8L91.4 203.4L68.3 175.9zM61.3 166.1L84.4 193.7L87.6 198.8L64.4 171.2zM58.9 160.5L82.1 188L84.4 193.7L61.3 166.1zM57.8 155L79.9 181.3L82.1 188L58.9 160.5zM58.2 150L77.8 173.3L79.9 181.3L57.8 155zM59.4 144.6L76.4 164.8L77.8 173.3L58.2 150zM61.3 138.9L75.7 156L76.4 164.8L59.4 144.6zM64 132.8L75.8 146.9L75.7 156L61.3 138.9zM67.4 126.5L76.6 137.5L75.8 146.9L64 132.8zM210.2 250.6L233.4 278.2L205.8 301.4L182.6 273.8z"/></g></g>
+<g><path fill="#241f1b" d="M262 120h92l18 34v60H244v-60z"/><path fill="#3a332c" d="M244 154h128v18H244z"/><path fill="#fffbf5" d="M276 100h64v22h-64z"/><path fill="#c98f4e" d="M270 90h76v14h-76z"/><path fill="#fffbf5" d="M276 182h64v22h-64z"/><path fill="#1d1a17" d="M290 189h36v8h-36z"/></g>
+<g><path fill="#d9c3a0" d="M414 150h96v64h-96z"/><path fill="#c4aa82" d="M414 150h96v14h-96z"/></g><g transform="translate(436 158) rotate(-14) scale(0.62)"><path fill="#c98f4e" d="M-13-46h26v-250q0-8-13-8t-13 8z"/><path fill="#a96f34" d="M3-46h10v-250q0-6-10-8z"/><path fill="#8a5626" d="M-13-150h26v7h-26zM-13-252h26v5h-26z"/><path fill="#e3b67c" d="M-13-46Q-13-20-6 0H9Q13-20 13-46z"/><path fill="#1d1a17" d="M-9-16Q-8-6-6 0H9q2-8 3-20Q2-12-9-16z"/><path stroke="#1d1a17" stroke-width="1.6" d="M1-40V0"/></g><g transform="translate(462 158) rotate(3) scale(0.7)"><path fill="#c98f4e" d="M-13-46h26v-250q0-8-13-8t-13 8z"/><path fill="#a96f34" d="M3-46h10v-250q0-6-10-8z"/><path fill="#8a5626" d="M-13-150h26v7h-26zM-13-252h26v5h-26z"/><path fill="#e3b67c" d="M-13-46Q-13-20-6 0H9Q13-20 13-46z"/><path fill="#1d1a17" d="M-9-16Q-8-6-6 0H9q2-8 3-20Q2-12-9-16z"/><path stroke="#1d1a17" stroke-width="1.6" d="M1-40V0"/></g><g transform="translate(488 158) rotate(16) scale(0.6)"><path fill="#c98f4e" d="M-13-46h26v-250q0-8-13-8t-13 8z"/><path fill="#a96f34" d="M3-46h10v-250q0-6-10-8z"/><path fill="#8a5626" d="M-13-150h26v7h-26zM-13-252h26v5h-26z"/><path fill="#e3b67c" d="M-13-46Q-13-20-6 0H9Q13-20 13-46z"/><path fill="#1d1a17" d="M-9-16Q-8-6-6 0H9q2-8 3-20Q2-12-9-16z"/><path stroke="#1d1a17" stroke-width="1.6" d="M1-40V0"/></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<path fill="#1d1a17" d="M0 0h40v40H0z"/><path fill="#fffbf5" d="M29.4 10.3L30.6 11.7L32.2 15.7L29.4 12.3zM29.4 12.3L32.2 15.7L32.7 18.7L29.8 15.2zM29.8 15.2L32.7 18.7L32.8 21.5L29.9 18zM29.9 18L32.8 21.5L32.5 24.2L29.6 20.7zM29.6 20.7L32.5 24.2L31.8 26.7L28.9 23.2zM28.9 23.2L31.8 26.7L30.8 29L27.9 25.5zM27.9 25.5L30.8 29L29.4 30.9L26.4 27.4zM26.4 27.4L29.4 30.9L27.6 32.5L24.7 29zM24.7 29L27.6 32.5L25.5 33.8L22.5 30.2zM22.5 30.2L25.5 33.8L22.3 34.5L19.3 30.9zM19.3 30.9L22.3 34.5L19.4 34.6L16.5 31.1zM16.5 31.1L19.4 34.6L16.9 34.2L13.9 30.7zM13.9 30.7L16.9 34.2L14.7 33.3L11.7 29.8zM11.7 29.8L14.7 33.3L12.9 31.9L9.9 28.3zM8.4 26.5L11.4 30L12.9 31.9L9.9 28.3zM7.6 24.4L10.1 27.4L11.4 30L8.4 26.5zM7.2 21.9L9.2 24.4L10.1 27.4L7.6 24.4zM7.2 19.1L8.8 20.9L9.2 24.4L7.2 21.9z"/><path fill="#b3261e" d="M19.4 11.8L23.2 16.4L18.6 20.2L14.8 15.6z"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[landing-audit.zip]]، وفكّه في المكان اللي بتحط فيه شغلك.
+
+**٢. اعمل نسختك، وجهّز Node للفحص.** نفس الأوامر في PowerShell و bash:
+
+~~~bash
+cd landing-audit
+cp before.html index.html
+cp css/before.css css/style.css
+cp js/before.js js/main.js
+npm init -y
+npm pkg set type=module
+npm i -D playwright-core@1.66.1 @axe-core/playwright@4.14.1
+code .
+~~~
+
+وفي [[index.html]] خلّي اللينك على [[css/style.css]] والسكربت على [[js/main.js]].
+
+**٣. شغّل axe الأول** (الـ extension في DevTools، أو أداة «سكربت فحص صفحة»). هيقولك صفر. متصدّقوش.
+
+**٤. افحص بإيدك، ولكل مشكلة من الـ ٨ اسأل: هقيسها إزاي؟** مثلًا المنيو على 375: افتحها بـ Enter واضغط Tab ٦ مرات، وشوف الـ focus راح فين. اكتب الطريقة في التقرير قبل ما تصلّح.
+
+**٥. حوّل كل طريقة لسطر في [[check.mjs]]،** وبعدها ابدأ التصليح. كل ما تصلّح واحدة، شغّله وشوف سطرها اتغيّر.`,
+          done: R`التقرير فيه لكل مشكلة: اتمسكت إزاي (axe ولا يدوي)، وبند WCAG، ورقم قبل وبعد. و [[check.mjs]] بيطبع الـ ٨ على النسختين وبيحفظ لقطة لكل واحدة. axe بعد التصليح صفر، والمشاكل اللي axe مشافهاش (الـ marquee، والـ cursor، والـ reduced motion، والـ focus في المنيو) متعلّم عليها «يدوي».`,
+          sol: R`~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بيت الخط: ورشة خط عربي</title>
-<link rel="stylesheet" href="style.css">
-<script src="main.js" defer></script>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/main.js" defer></script>
 </head>
 <body>
 <div class="cursor" aria-hidden="true"></div>
 <header class="header">
-  <a class="logo" href="#">بيت الخط</a>
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> بيت الخط</a>
   <nav class="links" aria-label="القايمة الرئيسية">
     <a href="#courses">الكورسات</a>
     <a href="#faq">أسئلة</a>
@@ -614,9 +977,12 @@ document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () 
 
 <main>
   <section class="hero">
-    <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
-    <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
-    <a class="btn" href="#join">احجز مكانك</a>
+    <div class="hero-text">
+      <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
+      <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
+      <a class="btn" href="#join">احجز مكانك</a>
+    </div>
+    <img class="hero-art" src="images/nun.svg" alt="حرف النون بالقلم البوص، ونقط حمرا بتقيس عرضه" width="520" height="440">
   </section>
 
   <section class="partners" aria-labelledby="partners-t">
@@ -633,13 +999,21 @@ document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () 
   <section id="courses" class="section">
     <h2>الكورسات</h2>
     <ul class="cards">
-      <li class="card"><h3>رقعة للمبتدئين</h3><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
-      <li class="card"><h3>نسخ</h3><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
-      <li class="card"><h3>ثلث متقدم</h3><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
+      <li class="card"><img src="images/ba.svg" alt="" width="350" height="230"><h3>رقعة للمبتدئين</h3><p>خط الكتابة اليومية. بنبدأ بالباء والنقطة.</p><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
+      <li class="card"><img src="images/waw.svg" alt="" width="350" height="230"><h3>نسخ</h3><p>خط الكتب والمصاحف. بنظبط الدواير والمسافات.</p><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
+      <li class="card"><img src="images/alif.svg" alt="" width="350" height="310"><h3>ثلث متقدم</h3><p>خط اللوحات. الألف لوحدها طولها ٧ نقط.</p><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
     </ul>
   </section>
 
-  <section id="faq" class="section">
+  <section class="tools">
+    <div>
+      <h2>تعالى وإيدك فاضية</h2>
+      <p>أول شهر علينا: تلات أقلام بوص مبريين، ودواية حبر، ورزمة ورق مصقول. وبعدها هتعرف تبري قلمك بنفسك.</p>
+    </div>
+    <img src="images/tools.svg" alt="ورق عليه سطور، ودواية حبر، وتلات أقلام بوص في علبة" width="560" height="260">
+  </section>
+
+  <section id="faq" class="section faq">
     <h2>أسئلة</h2>
     <div class="acc">
       <h3><button type="button" class="acc-q" aria-expanded="false" aria-controls="a1">لازم أكون بعرف أرسم؟</button></h3>
@@ -651,7 +1025,7 @@ document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () 
     </div>
   </section>
 
-  <section id="join" class="section">
+  <section id="join" class="join">
     <h2>احجز</h2>
     <p>كلّمنا وهنرد في نفس اليوم.</p>
     <ul class="social">
@@ -666,72 +1040,95 @@ document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () 
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/style.css
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #292524; background: #fffbf5; }
-a { color: #9a3412; }
-:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+body { margin: 0; font: 1.0625rem/1.75 system-ui, "Segoe UI", Tahoma, sans-serif; color: #1d1a17; background: #fffbf5; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2 { line-height: 1.2; }
+h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+a { color: #b3261e; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid #b3261e; outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* 3. the ring follows the mouse, but the real cursor stays (no cursor: none) */
-.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #9a3412; border-radius: 50%; pointer-events: none; transition: translate 0.15s ease-out; }
-@media (pointer: coarse) { .cursor { display: none; } }
+/* the rhombus that follows the mouse */
+.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #b3261e; rotate: 45deg; pointer-events: none; transition: translate 0.15s ease-out; }
+@media (hover: none) { .cursor { display: none; } }          /* 3. the real cursor stays, and touch screens get no ring */
 
-.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fffbf5; border-block-end: 1px solid #e7e5e4; }
-.logo { font-weight: 800; color: #292524; text-decoration: none; }
-.links { display: flex; gap: 1rem; margin-inline-start: auto; }
-.menu-btn { display: none; margin-inline-start: auto; min-width: 44px; min-height: 44px; border: 0; background: none; color: inherit; font-size: 1.4rem; }
-/* 6. the phone menu is a modal <dialog>: Tab stays inside, Escape closes, focus goes back to ☰ */
-.drawer { margin: 0 0 0 auto; width: min(20rem, 85vw); height: 100dvh; max-height: none; padding: 4rem 1.5rem; border: 0; background: #fff; box-shadow: 0 0 30px #0003; }
+.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem max(1.25rem, (100% - 70rem) / 2); background: #fffbf5; border-block-end: 2px solid #1d1a17; }
+.logo { display: flex; align-items: center; gap: 0.625rem; font-weight: 800; font-size: 1.25rem; color: #1d1a17; text-decoration: none; }
+.links { display: flex; gap: 1.5rem; margin-inline-start: auto; }
+.links a { color: #1d1a17; font-weight: 600; text-decoration-color: #b3261e; text-underline-offset: 0.35em; }
+.menu-btn { display: none; margin-inline-start: auto; min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.5rem; color: #1d1a17; }
+/* 6. a modal <dialog>: the browser keeps Tab inside, Escape closes it, focus goes back to ☰ */
+.drawer { position: fixed; inset: 0 0 0 30%; width: auto; height: 100%; max-width: none; max-height: none; margin: 0; padding: 4rem 1.5rem; border: 0; background: #fff; }
+.drawer::backdrop { background: rgb(29 26 23 / 0.6); }
 .drawer nav { display: grid; gap: 1rem; }
-.drawer::backdrop { background: rgb(0 0 0 / 0.4); }
-.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; min-width: 44px; min-height: 44px; border: 0; background: none; color: inherit; font-size: 1.2rem; }
+.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.25rem; }
 @media (max-width: 40rem) {
   .links { display: none; }
   .menu-btn { display: block; }
 }
 
-.hero { padding: 4rem 1rem; text-align: center; background: linear-gradient(#fde7d1, #fffbf5); }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 3vw, 3rem); }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: #9a3412; color: #fff; text-decoration: none; font-weight: 700; }
+.hero { display: grid; gap: 2rem 3rem; align-items: center; padding: 2.5rem max(1.25rem, (100% - 70rem) / 2) 3rem; background: linear-gradient(#f6e9d3, #fffbf5); }
+.hero h1 { font-size: clamp(2.25rem, 1.2rem + 4.2vw, 4.25rem); font-weight: 800; text-wrap: balance; }
+.hero p { margin-block: 1.25rem 1.75rem; font-size: 1.1875rem; }
+.hero-art { inline-size: 100%; border: 2px solid #1d1a17; box-shadow: -14px 14px 0 #b3261e; }
+.btn { display: inline-block; padding: 0.75rem 1.75rem; background: #b3261e; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.125rem; }
+@media (min-width: 52rem) { .hero { grid-template-columns: 1.05fr 1fr; } }
 
-/* 2. the marquee: a pause button, and it also stops on hover and while focus is inside */
-.partners { position: relative; overflow: hidden; padding-block: 1rem; background: #292524; color: #fafaf9; }
-.pause { position: absolute; inset-inline-end: 0.5rem; top: 50%; translate: 0 -50%; z-index: 1; padding: 0.3rem 0.8rem; border: 1px solid #fafaf9; border-radius: 999px; background: #292524; color: #fafaf9; font: inherit; font-size: 0.875rem; }
-.track { display: flex; gap: 3rem; width: max-content; margin: 0; padding: 0; list-style: none; animation: slide 18s linear infinite; }
-.partners:hover .track, .partners:focus-within .track, .partners.paused .track { animation-play-state: paused; }
+.partners { display: flex; align-items: center; padding-block: 1.125rem; background: #1d1a17; color: #fffbf5; }
+.track { display: flex; gap: 3rem; width: max-content; padding: 0; list-style: none; font-size: 1.25rem; font-weight: 700; animation: slide 18s linear infinite; }
+.track li::before { content: ""; display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 1.4rem; background: #e2574c; rotate: 45deg; }
 @keyframes slide { to { translate: 50% 0; } }
-
-.section { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1.25rem; background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; }
-.card h3 { margin: 0 0 0.25rem; }
-/* 4. 10px #b8b0a8 (2.1:1) -> 0.875rem #57534e */
-.small { margin: 0; font-size: 0.875rem; color: #57534e; }
-
-/* 5. the accordion question is a real button inside a heading */
-.acc { border-block-end: 1px solid #e7e5e4; }
-.acc h3 { margin: 0; }
-.acc-q { display: flex; justify-content: space-between; width: 100%; padding: 0.75rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; }
-.acc-q::after { content: "+"; }
-.acc-q[aria-expanded="true"]::after { content: "−"; }
-.acc-a { padding-block-end: 0.75rem; }
-
-/* 8. every link has words; the emoji is decoration */
-.social { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.social a { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.4rem 0.9rem; border: 1px solid #d6d3d1; border-radius: 999px; text-decoration: none; }
-.footer { padding: 1.5rem 1rem; text-align: center; border-block-start: 1px solid #e7e5e4; }
-
-/* 7. reduced motion: no marquee (a plain row), no smooth scroll, no cursor ring */
+.marquee { overflow: hidden; min-width: 0; }
+/* 2. a real way to stop it: the button, the mouse over it, or focus inside */
+.pause { flex: none; min-height: 44px; margin-block: -0.375rem; margin-inline: 1rem; padding: 0 1rem; border: 2px solid #fffbf5; background: #1d1a17; color: #fffbf5; font-weight: 700; }
+.pause:focus-visible { outline-color: #fffbf5; }
+.partners.paused .track, .marquee:hover .track, .partners:focus-within .track { animation-play-state: paused; }
+/* 7. people who asked their system for less motion get a still row and no smooth scroll */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .track { animation: none; flex-wrap: wrap; width: auto; gap: 0.5rem 2rem; padding-inline: 1rem; }
-  .track [aria-hidden="true"], .pause, .cursor { display: none; }
+  .cursor { display: none; }
+  .track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; padding-inline: 1rem; }
+  .track [aria-hidden="true"], .pause { display: none; }
 }
+
+.section { max-width: 72.5rem; margin: 0 auto; padding: 4rem 1.25rem; }
+.cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); margin-block-start: 1.75rem; padding: 0; list-style: none; }
+.card { padding-block-end: 1.25rem; background: #fff; border: 2px solid #1d1a17; }
+.card img { inline-size: 100%; aspect-ratio: 5 / 3; object-fit: contain; padding: 0.75rem; border-block-end: 2px solid #1d1a17; background: repeating-linear-gradient(#0000 0 27px, #f0c9c3 27px 28px) #fffbf5; }
+.card h3 { margin: 1rem 1.25rem 0.25rem; font-size: 1.375rem; }
+.card p { margin-inline: 1.25rem; }
+/* 4. big enough and dark enough to read */
+.small { font-size: 0.875rem; color: #57534e; }
+.card .small { margin-block-start: 0.75rem; font-weight: 600; }
+
+.tools { display: grid; gap: 1.5rem 3rem; align-items: end; padding: 3.5rem max(1.25rem, (100% - 70rem) / 2) 0; background: #b3261e; color: #fff; }
+.tools > div { padding-block-end: 2.5rem; }
+.tools p { margin-block-start: 0.75rem; font-size: 1.125rem; }
+.tools img { inline-size: 100%; }
+@media (min-width: 52rem) { .tools { grid-template-columns: 1fr 1.2fr; } }
+
+.faq { max-width: 50rem; }
+.acc { border-block-end: 2px solid #1d1a17; }
+/* 5. the question is a button inside a heading, and the answer is really hidden */
+.acc h3 { margin: 0; font-size: 1.1875rem; }
+.acc-q { display: flex; justify-content: space-between; inline-size: 100%; padding: 1rem 0; border: 0; background: none; color: inherit; font-weight: 700; text-align: start; }
+.acc-q::after { content: "+"; color: #b3261e; font-size: 1.5rem; line-height: 1; }
+.acc-q[aria-expanded="true"]::after { content: "−"; }
+.acc-a { padding-block-end: 1rem; }
+
+.join { padding: 3.5rem 1.25rem; text-align: center; border-block-start: 2px solid #1d1a17; background: #f6e9d3; }
+/* 8. every link says where it goes, the emoji is only decoration */
+.social { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-block-start: 1.25rem; padding: 0; list-style: none; }
+.social a { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem; border: 2px solid #1d1a17; background: #fff; color: #1d1a17; font-weight: 700; text-decoration: none; }
+.footer { padding: 1.5rem 1.25rem; text-align: center; border-block-start: 2px solid #1d1a17; }
 ~~~
 
-~~~js main.js
+~~~js js/main.js
 // 3. the ring follows the mouse (decoration only: the system cursor is still there)
 const cursor = document.querySelector(".cursor");
 addEventListener("mousemove", e => { cursor.style.translate = (e.clientX - 14) + "px " + (e.clientY - 14) + "px"; });
@@ -760,14 +1157,15 @@ document.querySelectorAll(".acc-q").forEach(btn => btn.addEventListener("click",
 ~~~
 
 ~~~js check.mjs
-// node check.mjs <base-url>: measures the 8 problems on before.html and index.html
+// node check.mjs: measures the 8 problems on before.html and index.html, and saves a picture of each in shots/
 import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
-const base = process.argv[2] || "http://localhost:8813/landing-audit/";
+
+const here = new URL("./", import.meta.url).href;      // this folder, opened from the disk: no server needed
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // WCAG contrast from two "rgb(r, g, b)" strings
-const lum = c => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const lum = c => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(2); };
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -775,7 +1173,7 @@ for (const file of ["before.html", "index.html"]) {
   console.log("\n=== " + file);
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
-  await page.goto(base + file);
+  await page.goto(here + file);
 
   const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const axeMain = await new AxeBuilder({ page }).include("main").withTags(TAGS).analyze();
@@ -818,7 +1216,7 @@ for (const file of ["before.html", "index.html"]) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
 
   // 8. emoji links: the accessibility tree
-  console.log("8. اللينكات:\n" + (await page.locator("#join").ariaSnapshot()).split("\n").filter(l => l.includes("link")).join("\n"));
+  console.log("8. اللينكات: " + (await page.locator("#join").ariaSnapshot()).match(/link ".*?"/g).join("، "));
 
   await page.screenshot({ path: "shots/" + file.replace(".html", "") + ".png", fullPage: true });
   await ctx.close();
@@ -829,18 +1227,18 @@ await browser.close();
 ~~~text REPORT.md
 # بيت الخط: مراجعة الـ accessibility
 
-$__btbefore.html$__bt قبل، و $__btindex.html$__bt بعد. القياس كله من $__btnode check.mjs$__bt (Chrome 157، axe-core 4.14.0)، واللقطات في $__btshots/$__bt.
+$__btbefore.html$__bt قبل، و $__btindex.html$__bt بعد. القياس كله من $__btnode check.mjs$__bt (Chrome 159، axe-core 4.14.1)، واللقطات في $__btshots/$__bt.
 
 ## الملخص
 
-axe على الصفحة كلها قال **0** قبل وبعد. يعني axe لوحده كان هيقول إن الصفحة البايظة سليمة. ٧ من الـ ٨ مشاكل اتمسكوا يدوي، والتامنة (التباين) axe مسكها بس لما اتشغّل على $__btmain$__bt لوحده (السبب تحت).
+axe على الصفحة كلها قال **0** قبل وبعد. يعني axe لوحده كان هيقول إن الصفحة البايظة سليمة. ٧ من الـ ٨ مشاكل اتمسكوا يدوي، والتامنة (التباين) axe مسك جزء منها بس لما اتشغّل على $__btmain$__bt لوحده (السبب تحت).
 
 | # | المشكلة | اتمسكت إزاي | بند WCAG | قبل | بعد |
 |---|---|---|---|---|---|
 | ١ | $__btaria-label$__bt إنجليزي في صفحة عربي | يدوي: لستة كل $__bt[aria-label]$__bt | 3.1.2 Language of Parts | Main menu، Open menu، Close، Partners | القايمة الرئيسية، افتح القايمة، اقفل القايمة… |
 | ٢ | marquee شغال على طول من غير وقوف | يدوي | 2.2.2 Pause, Stop, Hide | مفيش زرار، والحركة $__btrunning$__bt | زرار «وقّف الحركة» ($__btaria-pressed$__bt)، والحركة $__btpaused$__bt |
-| ٣ | $__btcursor: none$__bt بمؤشر مخصص | يدوي: $__btgetComputedStyle().cursor$__bt | مفيش بند مباشر: اللي مكبّر مؤشر الويندوز أو لونه بيخسره | $__btnone$__bt | $__btauto$__bt و $__btpointer$__bt، والدايرة زينة بس |
-| ٤ | كلام 10px باهت | axe على $__btmain$__bt بس، والحساب بإيدك | 1.4.3 Contrast | 10px، تباين 2.14 | 14px، تباين 7.63 |
+| ٣ | $__btcursor: none$__bt بمؤشر مخصص | يدوي: $__btgetComputedStyle().cursor$__bt | مفيش بند مباشر: اللي مكبّر مؤشر الويندوز أو لونه بيخسره | $__btnone$__bt | $__btauto$__bt و $__btpointer$__bt، والمعيّن زينة بس |
+| ٤ | كلام 10px باهت | الحساب بإيدك. و axe على $__btmain$__bt مسك كارتين من ٣ | 1.4.3 Contrast | 10px، تباين 2.14 | 14px، تباين 7.63 |
 | ٥ | accordion $__btdiv$__bt بيتفتح بالماوس بس، من غير $__btaria-expanded$__bt ولا $__btaria-controls$__bt | يدوي: Tab مبيوصلش | 2.1.1 Keyboard، 4.1.2 Name, Role, Value | مش بيتوصل بـ Tab | $__bt<button aria-expanded aria-controls>$__bt جوه $__bt<h3>$__bt، و Enter بيفتح |
 | ٦ | منيو الموبايل مبيحبسش الـ focus | يدوي: Tab ٦ مرات بعد الفتح | 2.4.3 Focus Order | جوه ×٤ ← «احجز مكانك» ← 📞 (ورا المنيو) | $__bt<dialog>$__bt بـ $__btshowModal()$__bt: جوه ← المتصفح ← جوه، و Escape بيرجّع للزرار |
 | ٧ | مفيش $__btprefers-reduced-motion$__bt | يدوي: $__btemulateMedia({ reducedMotion: "reduce" })$__bt | 2.3.3 Animation from Interactions (AAA)، و 2.2.2 | $__btslide$__bt و $__btsmooth$__bt | $__btnone$__bt و $__btauto$__bt |
@@ -848,89 +1246,28 @@ axe على الصفحة كلها قال **0** قبل وبعد. يعني axe لو
 
 ## ليه axe قال 0 على صفحة فيها تباين 2.14
 
-axe بيحاول يعرف الخطوط بتاعة الأيقونات (زي Material Icons) عشان مايقيسش تباينها: بيرسم الكلمة على canvas ويقارن. الحروف العربي المتوصلة بتطلع زي «ligature»، فـ axe بيعلّم «بيت الخط» و «الكورسات» و «أسئلة» إنهم أيقونات. وبعد ٣ مرات في نفس الخط، بيعتبر الخط كله ($__btsystem-ui…$__bt) خط أيقونات ويتخطى **كل** الكلام اللي بيه. فـ $__btcolor-contrast$__bt بتطلع $__btinapplicable$__bt للصفحة كلها.
-
-اتأكدت من ده بـ $__btaxe.commons.text.isIconLigature()$__bt على كل نص في الصفحة: أول ٣ نصوص عربي $__btICON$__bt. والتشغيل على $__btmain$__bt بس بيبدأ العد من جديد، فمسك الكارت الأول والتالت (2.13) وفاته التاني، والفوتر برّه $__btmain$__bt أصلًا.
+axe مبيقيسش تباين خطوط الأيقونات (زي Material Icons)، وبيعرفها بإنه يرسم الكلمة على canvas ويقارن. الحروف العربي المتوصلة بتطلع زي الأيقونات دي، فـ axe بيعلّم «بيت الخط» و «الكورسات» و «أسئلة» إنهم أيقونات. وبعد ٣ مرات في نفس الخط، بيعتبر الخط كله خط أيقونات ويتخطى **كل** الكلام اللي بيه. فـ $__btcolor-contrast$__bt بتطلع $__btinapplicable$__bt للصفحة كلها.
 
 **الدرس:** على صفحة عربي، صفر في $__btcolor-contrast$__bt مش معناه إن التباين كويس. احسبه بنفسك (زي $__btcheck.mjs$__bt).
 ~~~
 
-~~~view 760 900 بعد التصليح
+بعد التصليح:
+
+~~~view 760 700 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بيت الخط: ورشة خط عربي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #292524; background: #fffbf5; }
-a { color: #9a3412; }
-:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* 3. the ring follows the mouse, but the real cursor stays (no cursor: none) */
-.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #9a3412; border-radius: 50%; pointer-events: none; transition: translate 0.15s ease-out; }
-@media (pointer: coarse) { .cursor { display: none; } }
-
-.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fffbf5; border-block-end: 1px solid #e7e5e4; }
-.logo { font-weight: 800; color: #292524; text-decoration: none; }
-.links { display: flex; gap: 1rem; margin-inline-start: auto; }
-.menu-btn { display: none; margin-inline-start: auto; min-width: 44px; min-height: 44px; border: 0; background: none; color: inherit; font-size: 1.4rem; }
-/* 6. the phone menu is a modal <dialog>: Tab stays inside, Escape closes, focus goes back to ☰ */
-.drawer { margin: 0 0 0 auto; width: min(20rem, 85vw); height: 100dvh; max-height: none; padding: 4rem 1.5rem; border: 0; background: #fff; box-shadow: 0 0 30px #0003; }
-.drawer nav { display: grid; gap: 1rem; }
-.drawer::backdrop { background: rgb(0 0 0 / 0.4); }
-.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; min-width: 44px; min-height: 44px; border: 0; background: none; color: inherit; font-size: 1.2rem; }
-@media (max-width: 40rem) {
-  .links { display: none; }
-  .menu-btn { display: block; }
-}
-
-.hero { padding: 4rem 1rem; text-align: center; background: linear-gradient(#fde7d1, #fffbf5); }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 3vw, 3rem); }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: #9a3412; color: #fff; text-decoration: none; font-weight: 700; }
-
-/* 2. the marquee: a pause button, and it also stops on hover and while focus is inside */
-.partners { position: relative; overflow: hidden; padding-block: 1rem; background: #292524; color: #fafaf9; }
-.pause { position: absolute; inset-inline-end: 0.5rem; top: 50%; translate: 0 -50%; z-index: 1; padding: 0.3rem 0.8rem; border: 1px solid #fafaf9; border-radius: 999px; background: #292524; color: #fafaf9; font: inherit; font-size: 0.875rem; }
-.track { display: flex; gap: 3rem; width: max-content; margin: 0; padding: 0; list-style: none; animation: slide 18s linear infinite; }
-.partners:hover .track, .partners:focus-within .track, .partners.paused .track { animation-play-state: paused; }
-@keyframes slide { to { translate: 50% 0; } }
-
-.section { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1.25rem; background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; }
-.card h3 { margin: 0 0 0.25rem; }
-/* 4. 10px #b8b0a8 (2.1:1) -> 0.875rem #57534e */
-.small { margin: 0; font-size: 0.875rem; color: #57534e; }
-
-/* 5. the accordion question is a real button inside a heading */
-.acc { border-block-end: 1px solid #e7e5e4; }
-.acc h3 { margin: 0; }
-.acc-q { display: flex; justify-content: space-between; width: 100%; padding: 0.75rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; }
-.acc-q::after { content: "+"; }
-.acc-q[aria-expanded="true"]::after { content: "−"; }
-.acc-a { padding-block-end: 0.75rem; }
-
-/* 8. every link has words; the emoji is decoration */
-.social { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.social a { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.4rem 0.9rem; border: 1px solid #d6d3d1; border-radius: 999px; text-decoration: none; }
-.footer { padding: 1.5rem 1rem; text-align: center; border-block-start: 1px solid #e7e5e4; }
-
-/* 7. reduced motion: no marquee (a plain row), no smooth scroll, no cursor ring */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .track { animation: none; flex-wrap: wrap; width: auto; gap: 0.5rem 2rem; padding-inline: 1rem; }
-  .track [aria-hidden="true"], .pause, .cursor { display: none; }
-}
-</style>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/main.js" defer></script>
 </head>
 <body>
 <div class="cursor" aria-hidden="true"></div>
 <header class="header">
-  <a class="logo" href="#">بيت الخط</a>
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> بيت الخط</a>
   <nav class="links" aria-label="القايمة الرئيسية">
     <a href="#courses">الكورسات</a>
     <a href="#faq">أسئلة</a>
@@ -949,9 +1286,12 @@ a { color: #9a3412; }
 
 <main>
   <section class="hero">
-    <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
-    <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
-    <a class="btn" href="#join">احجز مكانك</a>
+    <div class="hero-text">
+      <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
+      <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
+      <a class="btn" href="#join">احجز مكانك</a>
+    </div>
+    <img class="hero-art" src="images/nun.svg" alt="حرف النون بالقلم البوص، ونقط حمرا بتقيس عرضه" width="520" height="440">
   </section>
 
   <section class="partners" aria-labelledby="partners-t">
@@ -968,13 +1308,21 @@ a { color: #9a3412; }
   <section id="courses" class="section">
     <h2>الكورسات</h2>
     <ul class="cards">
-      <li class="card"><h3>رقعة للمبتدئين</h3><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
-      <li class="card"><h3>نسخ</h3><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
-      <li class="card"><h3>ثلث متقدم</h3><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
+      <li class="card"><img src="images/ba.svg" alt="" width="350" height="230"><h3>رقعة للمبتدئين</h3><p>خط الكتابة اليومية. بنبدأ بالباء والنقطة.</p><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
+      <li class="card"><img src="images/waw.svg" alt="" width="350" height="230"><h3>نسخ</h3><p>خط الكتب والمصاحف. بنظبط الدواير والمسافات.</p><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
+      <li class="card"><img src="images/alif.svg" alt="" width="350" height="310"><h3>ثلث متقدم</h3><p>خط اللوحات. الألف لوحدها طولها ٧ نقط.</p><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
     </ul>
   </section>
 
-  <section id="faq" class="section">
+  <section class="tools">
+    <div>
+      <h2>تعالى وإيدك فاضية</h2>
+      <p>أول شهر علينا: تلات أقلام بوص مبريين، ودواية حبر، ورزمة ورق مصقول. وبعدها هتعرف تبري قلمك بنفسك.</p>
+    </div>
+    <img src="images/tools.svg" alt="ورق عليه سطور، ودواية حبر، وتلات أقلام بوص في علبة" width="560" height="260">
+  </section>
+
+  <section id="faq" class="section faq">
     <h2>أسئلة</h2>
     <div class="acc">
       <h3><button type="button" class="acc-q" aria-expanded="false" aria-controls="a1">لازم أكون بعرف أرسم؟</button></h3>
@@ -986,7 +1334,7 @@ a { color: #9a3412; }
     </div>
   </section>
 
-  <section id="join" class="section">
+  <section id="join" class="join">
     <h2>احجز</h2>
     <p>كلّمنا وهنرد في نفس اليوم.</p>
     <ul class="social">
@@ -997,93 +1345,27 @@ a { color: #9a3412; }
   </section>
 </main>
 <footer class="footer"><p class="small">بيت الخط، ورشة متخيلة للتجربة.</p></footer>
-<script>
-// 3. the ring follows the mouse (decoration only: the system cursor is still there)
-const cursor = document.querySelector(".cursor");
-addEventListener("mousemove", e => { cursor.style.translate = (e.clientX - 14) + "px " + (e.clientY - 14) + "px"; });
-
-// 6. phone menu: a modal dialog, so the browser keeps focus inside and Escape closes it
-const drawer = document.getElementById("drawer");
-document.querySelector(".menu-btn").addEventListener("click", () => drawer.showModal());
-drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => drawer.close()));
-
-// 2. pause the marquee (WCAG 2.2.2): the button says its state with aria-pressed
-const partners = document.querySelector(".partners");
-const pause = document.querySelector(".pause");
-pause.addEventListener("click", () => {
-  const paused = pause.getAttribute("aria-pressed") !== "true";
-  pause.setAttribute("aria-pressed", String(paused));
-  pause.textContent = paused ? "شغّل الحركة" : "وقّف الحركة";
-  partners.classList.toggle("paused", paused);
-});
-
-// 5. accordion: aria-expanded on the button, hidden on the answer it controls
-document.querySelectorAll(".acc-q").forEach(btn => btn.addEventListener("click", () => {
-  const open = btn.getAttribute("aria-expanded") !== "true";
-  btn.setAttribute("aria-expanded", String(open));
-  document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
-}));
-</script>
 </body>
 </html>
 ~~~
 
-~~~view 760 900 قبل
+وقبل:
+
+~~~view 760 700 before.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بيت الخط: ورشة خط عربي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #292524; background: #fffbf5; cursor: none; }
-a, button { cursor: none; }
-a { color: #9a3412; }
-
-.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #9a3412; border-radius: 50%; pointer-events: none; transition: translate 0.15s ease-out; }
-
-.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fffbf5; border-block-end: 1px solid #e7e5e4; }
-.logo { font-weight: 800; color: #292524; text-decoration: none; }
-.links { display: flex; gap: 1rem; margin-inline-start: auto; }
-.menu-btn { display: none; margin-inline-start: auto; border: 0; background: none; font-size: 1.4rem; }
-.drawer { display: none; position: fixed; inset: 0 0 0 30%; padding: 4rem 1.5rem; background: #fff; box-shadow: 0 0 30px #0003; flex-direction: column; gap: 1rem; }
-.drawer.open { display: flex; }
-.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; border: 0; background: none; font-size: 1.2rem; }
-@media (max-width: 40rem) {
-  .links { display: none; }
-  .menu-btn { display: block; }
-}
-
-.hero { padding: 4rem 1rem; text-align: center; background: linear-gradient(#fde7d1, #fffbf5); }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 3vw, 3rem); }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: #9a3412; color: #fff; text-decoration: none; font-weight: 700; }
-
-.partners { overflow: hidden; padding-block: 1rem; background: #292524; color: #fafaf9; }
-.track { display: flex; gap: 3rem; width: max-content; margin: 0; padding: 0; list-style: none; animation: slide 18s linear infinite; }
-@keyframes slide { to { translate: 50% 0; } }
-
-.section { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1.25rem; background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; }
-.card h3 { margin: 0 0 0.25rem; }
-.small { margin: 0; font-size: 10px; color: #b8b0a8; }
-
-.acc { border-block-end: 1px solid #e7e5e4; }
-.acc-q { padding: 0.75rem 0; font-weight: 700; }
-.acc-a { display: none; padding-block-end: 0.75rem; }
-.acc.open .acc-a { display: block; }
-
-.social { display: flex; gap: 1rem; font-size: 1.6rem; }
-.social a { text-decoration: none; }
-.footer { padding: 1.5rem 1rem; text-align: center; border-block-start: 1px solid #e7e5e4; }
-</style>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/before.css">
+<script src="js/before.js" defer></script>
 </head>
 <body>
 <div class="cursor" aria-hidden="true"></div>
 <header class="header">
-  <a class="logo" href="#">بيت الخط</a>
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> بيت الخط</a>
   <nav class="links" aria-label="Main menu">
     <a href="#courses">الكورسات</a>
     <a href="#faq">أسئلة</a>
@@ -1100,9 +1382,12 @@ a { color: #9a3412; }
 
 <main>
   <section class="hero">
-    <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
-    <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
-    <a class="btn" href="#join">احجز مكانك</a>
+    <div class="hero-text">
+      <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
+      <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
+      <a class="btn" href="#join">احجز مكانك</a>
+    </div>
+    <img class="hero-art" src="images/nun.svg" alt="حرف النون بالقلم البوص، ونقط حمرا بتقيس عرضه" width="520" height="440">
   </section>
 
   <section class="partners" aria-label="Partners">
@@ -1117,13 +1402,21 @@ a { color: #9a3412; }
   <section id="courses" class="section">
     <h2>الكورسات</h2>
     <ul class="cards">
-      <li class="card"><h3>رقعة للمبتدئين</h3><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
-      <li class="card"><h3>نسخ</h3><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
-      <li class="card"><h3>ثلث متقدم</h3><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
+      <li class="card"><img src="images/ba.svg" alt="" width="350" height="230"><h3>رقعة للمبتدئين</h3><p>خط الكتابة اليومية. بنبدأ بالباء والنقطة.</p><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
+      <li class="card"><img src="images/waw.svg" alt="" width="350" height="230"><h3>نسخ</h3><p>خط الكتب والمصاحف. بنظبط الدواير والمسافات.</p><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
+      <li class="card"><img src="images/alif.svg" alt="" width="350" height="310"><h3>ثلث متقدم</h3><p>خط اللوحات. الألف لوحدها طولها ٧ نقط.</p><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
     </ul>
   </section>
 
-  <section id="faq" class="section">
+  <section class="tools">
+    <div>
+      <h2>تعالى وإيدك فاضية</h2>
+      <p>أول شهر علينا: تلات أقلام بوص مبريين، ودواية حبر، ورزمة ورق مصقول. وبعدها هتعرف تبري قلمك بنفسك.</p>
+    </div>
+    <img src="images/tools.svg" alt="ورق عليه سطور، ودواية حبر، وتلات أقلام بوص في علبة" width="560" height="260">
+  </section>
+
+  <section id="faq" class="section faq">
     <h2>أسئلة</h2>
     <div class="acc">
       <div class="acc-q">لازم أكون بعرف أرسم؟</div>
@@ -1135,7 +1428,7 @@ a { color: #9a3412; }
     </div>
   </section>
 
-  <section id="join" class="section">
+  <section id="join" class="join">
     <h2>احجز</h2>
     <p>كلّمنا وهنرد في نفس اليوم.</p>
     <div class="social">
@@ -1146,44 +1439,33 @@ a { color: #9a3412; }
   </section>
 </main>
 <footer class="footer"><p class="small">بيت الخط، ورشة متخيلة للتجربة.</p></footer>
-<script>
-// custom cursor follows the mouse
-const cursor = document.querySelector(".cursor");
-addEventListener("mousemove", e => { cursor.style.translate = (e.clientX - 14) + "px " + (e.clientY - 14) + "px"; });
-
-// phone menu: opens and closes, nothing else
-const drawer = document.getElementById("drawer");
-document.querySelector(".menu-btn").addEventListener("click", () => drawer.classList.add("open"));
-document.querySelector(".drawer-close").addEventListener("click", () => drawer.classList.remove("open"));
-
-// accordion: click on the question
-document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () => q.parentElement.classList.toggle("open")));
-</script>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** النسختين قريبين جدًا في الشكل: هيدر، وهيرو «اتعلّم الرقعة والنسخ»، وشريط أسود بأسامي الشركا بيتحرك، و ٣ كروت، وأسئلة، ولينكات تواصل. الفرق: في «بعد» الكلام الصغير غامق ومقري، وفيه زرار «وقّف الحركة»، والأسئلة بتتفتح بالكيبورد، ولينكات التواصل فيها كلام جنب الـ emoji، والماوس العادي باين.
+**هتشوف إيه:** النسختين نفس الموقع: نون كبيرة متقاسة بخمس نقط حمرا، وشريط أسود بيتحرك فيه أسامي الشركا، وتلات كورسات. الفرق في الجديدة: الكلام الصغير بيتقري، وزرار «وقّف الحركة»، والأسئلة بتتفتح بالكيبورد، ولينكات التواصل فيها كلام، والمؤشر العادي باين.
 
-**أهم حاجة في المشروع: axe قال ٠ على الصفحة البايظة.** قبل وبعد، [[color-contrast]] طلعت [[inapplicable]] للصفحة كلها، مع إن الكلام الصغير تباينه 2.14. دوّرت ولقيت السبب بالترتيب ده:
-1. صفحة صغيرة فيها [[<p style="color:#aaa">]] عربي: axe مسكها. يبقى المشكلة في حاجة في صفحتي.
-2. شيلت أجزاء من الصفحة واحد واحد: لما الهيدر اتشال، axe رجع يقيس. وجوه الهيدر: لو اللوجو أو الـ nav اتشال، أو كلامهم بقى إنجليزي، axe بيقيس.
-3. القاعدة اتشغّلت ومطلعتش غلط: [[matches]] رجّعت [[false]] للـ 69 عنصر. والسطر اللي بيرجّع [[false]] هو [[hasRealTextChildren]].
-4. جواها [[isIconLigature]]: axe بيرسم الكلمة على canvas عشان يعرف خطوط الأيقونات. الحروف العربي المتوصلة بتتحسب ligature. وبعد ٣ مرات في نفس الخط، كل الكلام بالخط ده بيتعتبر أيقونات ويتساب.
+**أهم حاجة في المشروع: axe قال ٠ على الصفحة البايظة.** قبل وبعد، [[color-contrast]] طلعت [[inapplicable]] للصفحة كلها، مع إن فيها كلام تباينه 2.14. السبب اتلقى بالترتيب ده، وهو نفس ترتيب أي عطل مش مفهوم:
 
-الحل العملي: احسب التباين بنفسك ([[check.mjs]] بيعمله، ومشروع «أداة فحص بتاعتك» تحت أداة لده). وتشغيل axe على [[main]] لوحده مسك كارتين من ٣، فده مش حل كفاية.
+1. صفحة صغيرة فيها [[<p style="color:#aaa">]] عربي: axe مسكها. يبقى المشكلة في حاجة في الصفحة دي.
+2. شيل جزء جزء وشغّل axe كل مرة. شيل الهيرو أو الشريط الأسود: لسه [[inapplicable]]. شيل اللوجو أو اللينكات اللي في الهيدر: axe رجع يقيس، ومسك كارتين من ٣.
+3. سيب الهيدر واكتب لينكاته بالإنجليزي: axe مسك الأربعة كلهم. يبقى المشكلة في الكلام العربي نفسه.
+4. جوه القاعدة فيه دالة [[isIconLigature]]: بترسم الكلمة على canvas عشان تعرف خطوط الأيقونات. الحروف العربي المتوصلة بتتحسب أيقونة. وبعد ٣ مرات في نفس الخط، كل الكلام بالخط ده بيتساب.
 
-**التصليحات بالترتيب اللي في الكود ([[style.css]] متعلّم عليه بالأرقام):**
-- **١:** كل [[aria-label]] بالعربي، زي كلام الصفحة. قارئ الشاشة بينطق الكلام بلغة الصفحة، فـ «Open menu» بالنطق العربي بتطلع حاجة غريبة.
-- **٢:** زرار [[aria-pressed]] بيوقّف الحركة، وكمان [[:hover]] و [[:focus-within]]. والنسخة التانية من الأسامي (عشان اللفة متقطعش) [[aria-hidden]]، فالقارئ مبيقراش كل اسم مرتين.
-- **٣:** شيلت [[cursor: none]]. الدايرة فضلت زينة بس، والمؤشر الحقيقي باين، ومع اللمس الدايرة مش موجودة.
-- **٤:** الكلام الصغير بقى 0.875rem و [[#57534e]].
-- **٥:** السؤال بقى [[<button aria-expanded aria-controls>]] جوه [[<h3>]]. ده نمط accordion في APG: العنوان بيفضل عنوان، والزرار بيقول مفتوح ولا مقفول.
-- **٦:** المنيو بقت [[<dialog>]] بـ [[showModal()]]. المتصفح بيحبس الـ Tab جواها، و Escape بيقفلها، والـ focus بيرجع لزرار ☰.
-- **٧:** [[@media (prefers-reduced-motion: reduce)]]: مفيش حركة، والأسامي بقت صف عادي، والـ scroll مبقاش smooth.
-- **٨:** كل لينك فيه كلام، والـ emoji [[aria-hidden]] للزينة.
+الحل العملي: احسب التباين بنفسك. [[check.mjs]] بيعمله هنا، ومشروع «أداة فحص بتاعتك» تحت أداة كاملة ليه.
 
-~~~text node check.mjs (Chrome 157، axe-core 4.14.0)
+**التصليحات (الأرقام متعلّم عليها في [[style.css]]):**
+
+- **١. الأسامي:** كل [[aria-label]] بالعربي. قارئ الشاشة بينطق الكلام بلغة الصفحة، فـ «Open menu» بالنطق العربي بتطلع حاجة غريبة.
+- **٢. الحركة:** زرار [[aria-pressed]] بيوقّفها، وكمان [[:hover]] و [[:focus-within]]. والنسخة التانية من الأسامي (اللي بتخلي اللفة متقطعش) عليها [[aria-hidden]]، فالقارئ مبيقراش كل اسم مرتين.
+- **٣. المؤشر:** [[cursor: none]] اتشالت. المعيّن الأحمر فضل زينة، ومع اللمس مش موجود.
+- **٤. الكلام الصغير:** بقى 0.875rem ولونه [[#57534e]].
+- **٥. الأسئلة:** [[<button aria-expanded aria-controls>]] جوه [[<h3>]]. العنوان فضل عنوان، والزرار بيقول مفتوح ولا مقفول.
+- **٦. المنيو:** [[<dialog>]] بـ [[showModal()]]. المتصفح بيحبس الـ Tab، و Escape بيقفلها، والـ focus بيرجع لزرار ☰.
+- **٧. الحركة لمين مش عايزها:** جوه [[prefers-reduced-motion: reduce]] الأسامي بقت صف ثابت، والـ scroll مبقاش smooth.
+- **٨. التواصل:** كل لينك فيه كلام، والـ emoji عليها [[aria-hidden]].
+
+~~~text node check.mjs (Chrome 159، axe-core 4.14.1)
 === before.html
 axe الصفحة كلها: 0 violations (color-contrast 0) | axe على main بس: color-contrast:2
 1. aria-labels: Main menu | Open menu | Close | Partners
@@ -1193,13 +1475,10 @@ axe الصفحة كلها: 0 violations (color-contrast 0) | axe على main ب�
 5. accordion: مش بيتوصل بـ Tab
 6. المنيو: جوه ← جوه ← جوه ← جوه ← برّه:احجز مكانك ← برّه:📞 | بعد Escape الـ focus على: A
 7. reduce: animation-name=slide | scroll-behavior=smooth
-8. اللينكات:
-- link "📞"
-- link "💬"
-- link "📍"
+8. اللينكات: link "📞"، link "💬"، link "📍"
 
 === index.html
-axe الصفحة كلها: 0 violations (color-contrast 0) | axe على main بس:
+axe الصفحة كلها: 0 violations (color-contrast 0) | axe على main بس: 
 1. aria-labels: القايمة الرئيسية | افتح القايمة | القايمة | القايمة على الموبايل | اقفل القايمة
 2. marquee: زرار وقوف موجود | الحركة بعد الضغط: paused
 3. cursor على body و .btn: auto و pointer
@@ -1207,54 +1486,87 @@ axe الصفحة كلها: 0 violations (color-contrast 0) | axe على main ب�
 5. accordion: Enter: aria-expanded=true والإجابة hidden=false | aria-controls=a1
 6. المنيو: جوه ← جوه ← جوه ← المتصفح ← جوه ← جوه | بعد Escape الـ focus على: menu-btn
 7. reduce: animation-name=none | scroll-behavior=auto
-8. اللينكات:
-- link "اتصل بينا"
-- link "واتساب"
-- link "العنوان على الخريطة"
-
-السبب في axe (axe.commons.text.isIconLigature على كل نص بالترتيب):
-ICON بيت الخط: ورشة خط عربي   ICON بيت الخط   ICON الكورسات   ICON أسئلة   ICON احجز …
-الـ validator: مفيش رسايل على الصفحتين   CSS validator: No Error Found (الملفين)
+8. اللينكات: link "اتصل بينا"، link "واتساب"، link "العنوان على الخريطة"
 ~~~
 
-**«المتصفح» في السطر ٦ مش غلط:** في المنيو المصلّحة، الـ Tab بعد آخر عنصر راح لشريط المتصفح ([[document.activeElement === document.body]]) ورجع جوه. الـ modal بيمنع الصفحة اللي وراه بس، مش المتصفح نفسه. في القديمة الـ Tab الخامس راح لـ «احجز مكانك»، يعني لينك ورا المنيو والمستخدم مش شايفه.
+**«المتصفح» في السطر ٦ مش غلط:** في المنيو المتصلّحة، بعد آخر عنصر الـ Tab راح لشريط المتصفح ورجع جوه. الـ modal بيقفل الصفحة اللي وراه بس. أما في القديمة، الـ Tab الخامس راح لـ «احجز مكانك»: لينك ورا المنيو ومحدش شايفه.
 
-**اللقطات:** [[check.mjs]] بيحفظ لقطة كاملة لكل نسخة في [[shots/]]، وهي اللي في التقرير. قارئ الشاشة نفسه ماتجرّبش: الأسامي من شجرة الـ accessibility.` },
-        { lvl: 'متوسط', dir: "a11y-tests", t: R`اختبارات a11y لأربع مكوّنات`, what: R`Vitest و Testing Library و axe-core لأربع مكوّنات: زرار أيقونة، و Dialog، و Tabs، وفورم تسجيل. كل اختبار بيجيب العناصر بـ [[getByRole]] بالاسم، ويتأكد من الـ focus بعد الفتح والقفل، و [[aria-expanded]] أو [[aria-selected]]، ومفيش violations. ومعاهم jsx-a11y في الـ lint. بيجمع درس jsx-a11y و getByRole مع aria من الوحدة اللي فاتت.`, done: R`كل الاختبارات خضرا، ولو شلت label أو [[aria-expanded]] أو رجّعت الـ focus غلط بيقع اختبار واحد على الأقل برسالة مفهومة، و [[npx eslint .]] صفر errors.`, sol: R`~~~json package.json
+الـ HTML validator والـ CSS validator على النسختين: مفيش رسايل. ودي كمان معناها إن الـ ٨ مشاكل كلهم HTML سليم.
+
+**اللي متجربش هنا:** قارئ شاشة حقيقي. الأسامي من شجرة الـ accessibility.` },
+        { lvl: "متوسط",
+          dir: "a11y-tests",
+          t: R`اختبارات a11y لأربع مكوّنات`,
+          pic: "a11y-tests",
+          what: R`«طين» ورشة فخار (متخيلة)، وتطبيقها React جاهز بشكله، بس الأربع مكوّنات اللي فيه ناقصين. اكتبهم في [[src/components/]]، ولكل واحد اختبار جنبه بـ Vitest و Testing Library و axe-core:
+• [[IconButton]] ‏([[label]]، [[icon]]، [[expanded]]، [[controls]]، [[pressed]]، [[onClick]]): زرار القايمة وزرار المفضّلة.
+• [[Dialog]] ‏([[open]]، [[onClose]]، [[title]]، [[children]]): الاسم اللي هيتكتب على الكوباية.
+• [[Tabs]] ‏([[label]]، [[tabs]] فيها [[title]] و [[body]]): المواعيد والأسعار والمكان.
+• [[SignupForm]] ‏([[onSubmit]]): اسم وإيميل وباسورد.
+كل اختبار بيجيب العناصر بـ [[getByRole]] بالاسم، ويتأكد من الـ focus بعد الفتح والقفل، و [[aria-expanded]] أو [[aria-selected]]، ومفيش violations. ومعاهم jsx-a11y في الـ lint. بيجمع درس jsx-a11y و getByRole مع aria من الوحدة اللي فاتت.`,
+          tree: R`a11y-tests/ | فولدر المشروع
+  package.json | المكتبات والأوامر: dev و test و lint. جاهز
+  vite.config.js | إعدادات Vite والاختبارات في ملف واحد. جاهز
+  eslint.config.js | قواعد jsx-a11y. انت اللي بتكتبه
+  index.html | صفحة فاضية بيتحط فيها التطبيق. جاهزة
+  public/ | ملفات بتتنسخ زي ما هي | المتصفح بيطلبها باسمها، فمش بتعدّي على أداة البناء
+    images/ | الرسومات، جاهزة
+      wheel.svg | دولاب الفخار
+      mug.svg | الكوباية
+      logo.svg | اللوجو
+  src/ | الكود
+    main.jsx | بيشغّل التطبيق. جاهز
+    App.jsx | الصفحة اللي بتستخدم المكوّنات الأربعة. جاهز
+    app.css | شكل كل حاجة، بما فيها المكوّنات اللي هتكتبها. جاهز
+    setup.js | بيتشغّل قبل الاختبارات: matcher بتاع axe. انت اللي بتكتبه
+    components/ | المكوّنات، وكل اختبار جنب المكوّن بتاعه | لما تفتح المكوّن تلاقي اختباره في وشك، ولو نقلته بيتنقلوا سوا
+      IconButton.jsx | زرار بأيقونة
+      IconButton.test.jsx | اختباره
+      Dialog.jsx | نافذة
+      Dialog.test.jsx | اختباره
+      Tabs.jsx | تابات
+      Tabs.test.jsx | اختباره
+      SignupForm.jsx | الفورم
+      SignupForm.test.jsx | اختباره`,
+          ready: R`التطبيق وشكله. [[App.jsx]] بيستورد المكوّنات الأربعة، فمش هيفتح غير لما يبقوا موجودين. دي الملفات لو عايز تقراها:
+
+~~~json package.json
 {
   "name": "a11y-tests",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "test": "vitest run",
     "lint": "eslint ."
   },
   "dependencies": {
-    "react": "19.1.10",
-    "react-dom": "19.1.10"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.8",
-    "@vitejs/plugin-react": "6.2.1",
-    "axe-core": "4.14.0",
+    "@testing-library/user-event": "14.6.15",
+    "@vitejs/plugin-react": "6.4.0",
+    "axe-core": "4.14.1",
     "eslint": "9.39.5",
     "eslint-plugin-jsx-a11y": "6.10.2",
-    "globals": "17.14.0",
-    "jsdom": "30.1.3",
-    "vite": "8.3.6",
-    "vitest": "5.1.0"
+    "globals": "17.15.1",
+    "jsdom": "31.3.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }
 ~~~
 
-**ليه eslint 9 مش 10:** [[eslint-plugin-jsx-a11y@6.10.2]] (آخر نسخة) بيقبل لحد [[eslint ^9]] بس. [[npm]] بيطلّع تحذير إن 9 بقت «no longer supported»، وده مقبول لحد ما الـ plugin يدعم 10.
-
-~~~js vitest.config.js
+~~~js vite.config.js
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
+// one file for both: vite reads the plugins, vitest reads $__bttest$__bt too
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -1264,7 +1576,193 @@ export default defineConfig({
 });
 ~~~
 
-~~~js eslint.config.js
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طين: أول كوباية بإيدك</title>
+<link rel="icon" href="/images/logo.svg">
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
+~~~
+
+~~~jsx src/main.jsx
+import { createRoot } from "react-dom/client";
+import { App } from "./App.jsx";
+import "./app.css";
+
+createRoot(document.getElementById("root")).render(<App />);
+~~~
+
+~~~jsx src/App.jsx
+import { useState } from "react";
+import { IconButton } from "./components/IconButton.jsx";
+import { Dialog } from "./components/Dialog.jsx";
+import { Tabs } from "./components/Tabs.jsx";
+import { SignupForm } from "./components/SignupForm.jsx";
+
+const details = [
+  { title: "المواعيد", body: "كل سبت من ٦ لـ ٨ بالليل، ٦ أسابيع. لو فاتك يوم، عوّضه الحد." },
+  { title: "الأسعار", body: "١٢٠٠ ج للكورس: الطين والألوان والفرن علينا." },
+  { title: "المكان", body: "وسط البلد، الدور الأرضي. فيه ركنة للعجل." },
+];
+
+const Menu = () => <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" /></svg>;
+const Heart = ({ full }) => <svg viewBox="0 0 24 24" width="24" height="24"><path fill={full ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" d="M12 20.500L4 12.600a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" /></svg>;
+
+export function App() {
+  const [menu, setMenu] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [naming, setNaming] = useState(false);
+  const [mug, setMug] = useState("نور");
+  const [member, setMember] = useState("");
+
+  return (
+    <>
+      <header className="top">
+        <a className="logo" href="#top"><img src="/images/logo.svg" alt="" width="36" height="36" /> طين</a>
+        <IconButton label="المفضّلة" icon={<Heart full={liked} />} pressed={liked} onClick={() => setLiked(!liked)} />
+        <IconButton label="القايمة" icon={<Menu />} expanded={menu} controls="nav" onClick={() => setMenu(!menu)} />
+        <nav id="nav" aria-label="الأقسام" hidden={!menu}><a href="#course">الكورس</a><a href="#mug">كوبايتك</a><a href="#join">احجز</a></nav>
+      </header>
+      <main id="top">
+        <section className="hero" id="course">
+          <img src="/images/wheel.svg" alt="إيدين بتشكّل فازة على دولاب الفخار" width="720" height="560" />
+          <div className="about">
+            <h1>أول كوباية بإيدك</h1>
+            <p>٦ أسابيع على الدولاب. هتطلع بكوباية وطبق وفازة، وحاجة واحدة منهم أكيد معووجة.</p>
+            <Tabs label="تفاصيل الكورس" tabs={details} />
+          </div>
+        </section>
+        <section className="mug" id="mug">
+          <div>
+            <h2>الكوباية هيتكتب عليها إيه؟</h2>
+            <p>بنكتبه بالكوبالت الأزرق قبل الفرن، فمش هيتمسح.</p>
+            <button type="button" className="main" onClick={() => setNaming(true)}>غيّر الاسم</button>
+            <Dialog open={naming} onClose={() => setNaming(false)} title="الاسم الجديد">
+              <label htmlFor="new-name">الاسم</label>
+              <input id="new-name" value={mug} maxLength={10} autoComplete="off" onChange={e => setMug(e.target.value)} />
+            </Dialog>
+          </div>
+          <p className="cup"><span>{mug}</span></p>
+        </section>
+        <section className="join" id="join">
+          <SignupForm onSubmit={data => setMember(data.name)} />
+          <p role="status">{member && $__btأهلًا يا $__{member}. حجزنالك دولاب السبت الجاي.$__bt}</p>
+        </section>
+      </main>
+    </>
+  );
+}
+~~~
+
+~~~css src/app.css
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; }
+body { margin: 0; font: 1.0625rem/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; color: #33211c; background: #f7efe1; }
+h1, h2, p { margin: 0; }
+h1, h2 { line-height: 1.2; }
+img { display: block; max-width: 100%; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid #1d4b8f; outline-offset: 3px; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.625rem max(1.25rem, (100% - 70rem) / 2); background: #f7efe1; border-block-end: 2px solid #33211c; }
+.logo { display: flex; align-items: center; gap: 0.625rem; margin-inline-end: auto; color: inherit; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.top nav { display: flex; flex-basis: 100%; gap: 1.5rem; padding-block: 0.375rem; }
+.top nav[hidden] { display: none; }
+.top nav a { color: #1d4b8f; font-weight: 700; }
+
+/* IconButton */
+.icon-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+.icon-btn > span { display: grid; }
+.icon-btn:hover { background: #ead9bd; }
+.icon-btn[aria-pressed="true"] { color: #b3401a; }
+.icon-btn[aria-expanded="true"] { background: #33211c; color: #f7efe1; }
+
+.hero { display: grid; background: #9cc4b2; }
+.hero img { inline-size: 100%; block-size: 100%; max-block-size: 40rem; object-fit: cover; }
+.about { padding: 2.5rem 1.25rem; }
+.about h1 { font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4rem); font-weight: 800; }
+.about > p { margin-block: 1rem 1.75rem; }
+@media (min-width: 56rem) { .hero { grid-template-columns: 1fr 1.1fr; } .hero img { order: 1; } .about { align-self: center; padding-inline: max(1.25rem, (100vw - 70rem) / 2) 3rem; } }
+
+/* Tabs */
+[role="tablist"] { display: flex; }
+[role="tab"] { flex: 1; padding: 0.625rem 0.75rem; border: 0; background: #7fae9a; color: #33211c; font-weight: 600; }
+[role="tab"][aria-selected="true"] { background: #f7efe1; font-weight: 800; box-shadow: inset 0 4px #1d4b8f; }
+[role="tabpanel"] { min-block-size: 6.5rem; padding: 1.125rem 1.25rem; background: #f7efe1; }
+
+.mug { display: grid; gap: 2rem 4rem; align-items: center; max-width: 72.5rem; margin: 0 auto; padding: 3.5rem 1.25rem; }
+.mug h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+.main, form > button { margin-block-start: 1.25rem; padding: 0.75rem 1.75rem; border: 0; background: #1d4b8f; color: #fff; font-weight: 700; }
+.cup { justify-self: center; display: grid; place-items: center; inline-size: min(22rem, 100%); aspect-ratio: 5 / 4; padding-inline-start: 8%; background: url("/images/mug.svg") center / contain no-repeat; }
+.cup span { max-inline-size: 11.500rem; margin-block-start: -3%; translate: -12% 0; overflow: hidden; color: #1d4b8f; font-size: 2rem; font-weight: 800; white-space: nowrap; }
+@media (min-width: 52rem) { .mug { grid-template-columns: 1.2fr 1fr; } }
+
+/* Dialog */
+dialog { inline-size: min(24rem, 100% - 2rem); padding: 1.5rem; border: 0; border-block-start: 10px solid #1d4b8f; background: #fff; color: inherit; }
+dialog::backdrop { background: rgb(51 33 28 / 0.65); }
+dialog h2 { margin-block-end: 1rem; }
+dialog > button { min-block-size: 44px; padding-inline: 1.5rem; border: 2px solid #33211c; background: none; font-weight: 700; }
+
+/* SignupForm */
+.join { padding: 3.5rem 1.25rem; background: #33211c; }
+.join form { max-width: 30rem; margin: 0 auto; padding: 2rem 1.75rem; background: #f7efe1; }
+.join h2 { margin-block-end: 1.25rem; font-size: 1.875rem; }
+.join [role="status"] { max-width: 30rem; margin: 1.25rem auto 0; color: #f7efe1; font-weight: 700; text-align: center; }
+.field { margin-block-end: 1rem; }
+label { display: block; font-weight: 700; }
+input { display: block; inline-size: 100%; margin-block: 0.25rem 0.5rem; padding: 0.625rem 0.75rem; border: 2px solid #7a5f52; border-radius: 0; background: #fff; color: inherit; font: inherit; }
+dialog input { margin-block-end: 1.25rem; }
+input[dir="ltr"] { text-align: right; }
+[aria-invalid="true"] { border-color: #a32020; box-shadow: inset 0 0 0 1px #a32020; }
+.hint, .err { font-size: 0.9375rem; }
+.hint { color: #6b5146; }
+.err { color: #a32020; font-weight: 700; }
+~~~
+
+~~~svg public/images/wheel.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" preserveAspectRatio="xMidYMax slice"><path fill="#9cc4b2" d="M0 0h720v560H0z"/><path fill="#86b39f" d="M0 0h720v250H0z"/>
+<path fill="#6e9c88" d="M40 112h640v12H40zM40 236h640v14H40z"/><g transform="translate(110 112) scale(0.5)"><path fill="#1d4b8f" d="M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z"/></g><g transform="translate(200 112) scale(0.62)"><path fill="#f7efe1" d="M-74-62h148q-6 46-46 56v6h-56v-6q-40-10-46-56z"/></g><g transform="translate(300 112) scale(0.62)"><path fill="none" stroke="#c8693f" stroke-width="13" d="M40-74q40-4 36 28-4 26-40 26"/><path fill="#c8693f" d="M-44-96h88v78q0 18-18 18h-52q-18 0-18-18z"/></g><g transform="translate(400 112) scale(0.52)"><path fill="#f7efe1" d="M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z"/></g><g transform="translate(500 112) scale(0.62)"><path fill="none" stroke="#f0b23e" stroke-width="13" d="M40-74q40-4 36 28-4 26-40 26"/><path fill="#f0b23e" d="M-44-96h88v78q0 18-18 18h-52q-18 0-18-18z"/></g><g transform="translate(612 112) scale(0.62)"><path fill="#1d4b8f" d="M-74-62h148q-6 46-46 56v6h-56v-6q-40-10-46-56z"/></g>
+<g transform="translate(112 236) scale(0.62)"><path fill="none" stroke="#f7efe1" stroke-width="13" d="M40-74q40-4 36 28-4 26-40 26"/><path fill="#f7efe1" d="M-44-96h88v78q0 18-18 18h-52q-18 0-18-18z"/></g><g transform="translate(608 236) scale(0.52)"><path fill="#f0b23e" d="M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z"/></g>
+<path fill="#6b4232" d="M120 470h480v90H120z"/><path fill="#7f5140" d="M96 446h528v30H96z"/>
+<ellipse cx="360" cy="440" rx="176" ry="30" fill="#4a2f26"/><ellipse cx="360" cy="430" rx="176" ry="30" fill="#8b99a3"/><ellipse cx="360" cy="426" rx="150" ry="23" fill="#a9b5bd"/>
+<path fill="#c8693f" d="M296 196q64-22 128 0-18 40 4 84 44 40 40 92-6 46-54 56H306q-48-10-54-56-4-52 40-92 22-44 4-84z"/><path fill="#a8522d" d="M424 196q-18 40 4 84 44 40 40 92-6 46-54 56h-44q56-20 58-74 2-44-34-86-20-36 0-80z"/>
+<ellipse cx="360" cy="196" rx="64" ry="14" fill="#8f4526"/><path fill="none" stroke="#e08a5e" stroke-width="5" stroke-linecap="round" d="M276 330q60 22 150 6M264 366q70 24 180 6M300 286q40 12 100 4"/>
+<path fill="#33211c" d="M0 330q90-30 150 6l40 24-24 44-60-18Q40 400 0 420zM720 330q-90-30-150 6l-40 24 24 44 60-18q66 14 106 34z"/><path fill="#d79b74" d="M172 344l56-18q26-6 36 10l6 34q-2 18-20 18l-40 2-44 8zM548 344l-56-18q-26-6-36 10l-6 34q2 18 20 18l40 2 44 8z"/><path fill="none" stroke="#b97a54" stroke-width="4" stroke-linecap="round" d="M226 346l34 2M226 362l36 2M494 346l-34 2M494 362l-36 2"/></svg>
+~~~
+
+~~~svg public/images/mug.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 240"><ellipse cx="140" cy="224" rx="104" ry="12" fill="#33211c" opacity=".18"/><path fill="none" stroke="#1d4b8f" stroke-width="24" d="M218 76q58-6 54 46-4 46-60 46"/><path fill="#1d4b8f" d="M46 24h184v164q0 36-36 36H82q-36 0-36-36z"/><path fill="#f7efe1" d="M46 72h184v88H46z"/><ellipse cx="138" cy="24" rx="92" ry="14" fill="#163a70"/></svg>
+~~~
+
+~~~svg public/images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#33211c" d="M0 0h40v40H0z"/><g transform="translate(20 34) scale(0.17)"><path fill="#9cc4b2" d="M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z"/></g></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[a11y-tests.zip]]، وفكّه في المكان اللي بتحط فيه شغلك.
+
+**٢. نزّل المكتبات، واعمل فولدر المكوّنات.** نفس الأوامر في PowerShell و bash:
+
+~~~bash
+cd a11y-tests
+npm install
+mkdir src/components
+code .
+~~~
+
+**٣. خلّي التطبيق يفتح الأول.** اعمل المكوّنات الأربعة فاضيين (كل واحد بيرجّع [[null]])، وشغّل [[npm run dev]]. هتشوف الصفحة ومكان كل واحد فاضي.
+
+**٤. ابدأ بـ [[IconButton]]: الاختبار الأول، وبعده المكوّن.** اكتب [[getByRole("button", { name: "المفضّلة" })]]، وشغّل [[npm test]] وشوفه بيقع، وبعدها اكتب الزرار لحد ما يعدّي. كده اتأكدت إن الاختبار بيمسك.
+
+**٥. أسامي الكلاسات** اللي [[app.css]] مستنيها: [[icon-btn]] و [[field]] و [[hint]] و [[err]]. الـ Dialog والـ Tabs شكلهم ماشي على العنصر والـ role نفسهم.`,
+          done: R`كل الاختبارات خضرا، ولو شلت label أو [[aria-expanded]] أو رجّعت الـ focus غلط بيقع اختبار واحد على الأقل برسالة مفهومة، و [[npx eslint .]] صفر errors. وفي المتصفح: الاسم اللي بتكتبه في النافذة بيظهر على الكوباية.`,
+          sol: R`~~~js eslint.config.js
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import globals from "globals";
 
@@ -1282,6 +1780,8 @@ export default [
   jsxA11y.flatConfigs.recommended,
 ];
 ~~~
+
+**ليه eslint 9 مش 10:** [[eslint-plugin-jsx-a11y@6.10.2]] (آخر نسخة) بيقبل لحد [[eslint ^9]] بس. [[npm]] هيطلّع تحذير إن 9 «no longer supported». مقبول هنا لحد ما الـ plugin يدعم 10.
 
 ~~~js src/setup.js
 import "@testing-library/jest-dom/vitest";
@@ -1319,7 +1819,7 @@ expect.extend({
 });
 ~~~
 
-~~~jsx src/IconButton.jsx
+~~~jsx src/components/IconButton.jsx
 // a button that shows only an icon: the name comes from label, the icon is hidden from screen readers
 export function IconButton({ label, icon, expanded, controls, pressed, onClick }) {
   return (
@@ -1338,7 +1838,7 @@ export function IconButton({ label, icon, expanded, controls, pressed, onClick }
 }
 ~~~
 
-~~~jsx src/IconButton.test.jsx
+~~~jsx src/components/IconButton.test.jsx
 import { useState } from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -1381,7 +1881,7 @@ describe("IconButton", () => {
 });
 ~~~
 
-~~~jsx src/Dialog.jsx
+~~~jsx src/components/Dialog.jsx
 import { useEffect, useRef } from "react";
 
 // a modal on top of the native <dialog>: the browser traps Tab and closes on Escape;
@@ -1416,7 +1916,7 @@ export function Dialog({ open, onClose, title, children }) {
 }
 ~~~
 
-~~~jsx src/Dialog.test.jsx
+~~~jsx src/components/Dialog.test.jsx
 import { useState } from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -1464,7 +1964,7 @@ describe("Dialog", () => {
 });
 ~~~
 
-~~~jsx src/Tabs.jsx
+~~~jsx src/components/Tabs.jsx
 import { useId, useRef, useState } from "react";
 
 // the APG Tabs pattern: one tab stop (roving tabindex), arrows move between tabs.
@@ -1517,7 +2017,7 @@ export function Tabs({ label, tabs }) {
 }
 ~~~
 
-~~~jsx src/Tabs.test.jsx
+~~~jsx src/components/Tabs.test.jsx
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -1564,7 +2064,7 @@ describe("Tabs", () => {
 });
 ~~~
 
-~~~jsx src/SignupForm.jsx
+~~~jsx src/components/SignupForm.jsx
 import { useRef, useState } from "react";
 
 const rules = {
@@ -1616,7 +2116,7 @@ export function SignupForm({ onSubmit }) {
 }
 ~~~
 
-~~~jsx src/SignupForm.test.jsx
+~~~jsx src/components/SignupForm.test.jsx
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -1663,143 +2163,99 @@ describe("SignupForm", () => {
 });
 ~~~
 
-الشكل تحت اتعمل من نفس المكوّنات بـ [[renderToStaticMarkup]] ([[render-demo.jsx]] و [[src/demo.css]])، في الحالة اللي بتستاهل تتشاف: المنيو مفتوحة، والـ dialog ظاهر، والفورم بعد إرسال غلط.
+ده شكل التطبيق والقايمة مفتوحة، وبعد ما الفورم اتبعت غلط. الصورة ثابتة، والزراير بتشتغل عندك بـ [[npm run dev]]:
 
-~~~css src/demo.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.6; color: #1e293b; background: #f8fafc; }
-h1 { margin: 0 0 1rem; font-size: 1.4rem; }
-h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
-.box { padding: 1rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 0.75rem; }
-.box > h2 { color: #475569; font-size: 0.9rem; }
-button { font: inherit; }
-:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-
-.icon-btn { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid #94a3b8; border-radius: 0.5rem; background: #fff; color: inherit; font-size: 1.2rem; }
-.icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: #1e293b; color: #fff; }
-.menu-nav a { display: inline-block; margin-block-start: 0.5rem; color: #1d4ed8; }
-
-dialog { position: static; display: block; margin: 0; padding: 1rem; border: 1px solid #94a3b8; border-radius: 0.75rem; background: #fff; color: inherit; }
-dialog h2 { margin-top: 0; }
-dialog input, .field input { display: block; width: 100%; margin-block: 0.25rem 0.75rem; padding: 0.5rem 0.6rem; border: 1px solid #64748b; border-radius: 0.4rem; font: inherit; }
-dialog button { padding: 0.4rem 1rem; border: 1px solid #64748b; border-radius: 0.4rem; background: #fff; }
-
-[role="tablist"] { display: flex; gap: 0.25rem; border-block-end: 2px solid #cbd5e1; }
-[role="tab"] { padding: 0.5rem 0.9rem; border: 0; border-block-end: 3px solid transparent; margin-block-end: -2px; background: none; color: #475569; }
-[role="tab"][aria-selected="true"] { border-color: #1d4ed8; color: #1e293b; font-weight: 700; }
-[role="tabpanel"] { padding: 0.75rem 0.25rem; }
-
-.field label { font-weight: 700; }
-.field [aria-invalid="true"] { border: 2px solid #b91c1c; }
-.hint { margin: -0.5rem 0 0.75rem; color: #475569; font-size: 0.875rem; }
-.err { margin: -0.5rem 0 0.75rem; color: #b91c1c; font-weight: 700; font-size: 0.875rem; }
-form > button { padding: 0.5rem 1.4rem; border: 0; border-radius: 999px; background: #1d4ed8; color: #fff; font-weight: 700; }
-~~~
-
-~~~view 860 1180 الشكل النهائي
+~~~view 900 760 التطبيق
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مكوّنات ليها اختبارات a11y</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.6; color: #1e293b; background: #f8fafc; }
-h1 { margin: 0 0 1rem; font-size: 1.4rem; }
-h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
-.box { padding: 1rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 0.75rem; }
-.box > h2 { color: #475569; font-size: 0.9rem; }
-button { font: inherit; }
-:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-
-.icon-btn { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid #94a3b8; border-radius: 0.5rem; background: #fff; color: inherit; font-size: 1.2rem; }
-.icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: #1e293b; color: #fff; }
-.menu-nav a { display: inline-block; margin-block-start: 0.5rem; color: #1d4ed8; }
-
-dialog { position: static; display: block; margin: 0; padding: 1rem; border: 1px solid #94a3b8; border-radius: 0.75rem; background: #fff; color: inherit; }
-dialog h2 { margin-top: 0; }
-dialog input, .field input { display: block; width: 100%; margin-block: 0.25rem 0.75rem; padding: 0.5rem 0.6rem; border: 1px solid #64748b; border-radius: 0.4rem; font: inherit; }
-dialog button { padding: 0.4rem 1rem; border: 1px solid #64748b; border-radius: 0.4rem; background: #fff; }
-
-[role="tablist"] { display: flex; gap: 0.25rem; border-block-end: 2px solid #cbd5e1; }
-[role="tab"] { padding: 0.5rem 0.9rem; border: 0; border-block-end: 3px solid transparent; margin-block-end: -2px; background: none; color: #475569; }
-[role="tab"][aria-selected="true"] { border-color: #1d4ed8; color: #1e293b; font-weight: 700; }
-[role="tabpanel"] { padding: 0.75rem 0.25rem; }
-
-.field label { font-weight: 700; }
-.field [aria-invalid="true"] { border: 2px solid #b91c1c; }
-.hint { margin: -0.5rem 0 0.75rem; color: #475569; font-size: 0.875rem; }
-.err { margin: -0.5rem 0 0.75rem; color: #b91c1c; font-weight: 700; font-size: 0.875rem; }
-form > button { padding: 0.5rem 1.4rem; border: 0; border-radius: 999px; background: #1d4ed8; color: #fff; font-weight: 700; }
-</style>
+<title>طين: أول كوباية بإيدك</title>
+<style>*,:before,:after{box-sizing:border-box}html{scroll-padding-top:5rem}body{color:#33211c;background:#f7efe1;margin:0;font:1.0625rem/1.7 system-ui,Segoe UI,Tahoma,sans-serif}h1,h2,p{margin:0}h1,h2{line-height:1.2}img{max-width:100%;display:block}button{font:inherit}:focus-visible{outline-offset:3px;outline:3px solid #1d4b8f}.top{z-index:5;background:#f7efe1;border-block-end:2px solid #33211c;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.625rem max(1.25rem,50% - 35rem);display:flex;position:sticky;top:0}.logo{color:inherit;align-items:center;gap:.625rem;margin-inline-end:auto;font-size:1.25rem;font-weight:800;text-decoration:none;display:flex}.top nav{flex-basis:100%;gap:1.5rem;padding-block:.375rem;display:flex}.top nav[hidden]{display:none}.top nav a{color:#1d4b8f;font-weight:700}.icon-btn{block-size:44px;inline-size:44px;color:inherit;background:0 0;border:0;border-radius:50%;place-items:center;padding:0;display:grid}.icon-btn>span{display:grid}.icon-btn:hover{background:#ead9bd}.icon-btn[aria-pressed=true]{color:#b3401a}.icon-btn[aria-expanded=true]{color:#f7efe1;background:#33211c}.hero{background:#9cc4b2;display:grid}.hero img{object-fit:cover;block-size:100%;max-block-size:40rem;inline-size:100%}.about{padding:2.5rem 1.25rem}.about h1{font-size:clamp(2.25rem,1.3rem + 3.6vw,4rem);font-weight:800}.about>p{margin-block:1rem 1.75rem}@media (width>=56rem){.hero{grid-template-columns:1fr 1.1fr}.hero img{order:1}.about{align-self:center;padding-inline:max(1.25rem,50vw - 35rem) 3rem}}[role=tablist]{display:flex}[role=tab]{color:#33211c;background:#7fae9a;border:0;flex:1;padding:.625rem .75rem;font-weight:600}[role=tab][aria-selected=true]{background:#f7efe1;font-weight:800;box-shadow:inset 0 4px #1d4b8f}[role=tabpanel]{background:#f7efe1;min-block-size:6.5rem;padding:1.125rem 1.25rem}.mug{align-items:center;gap:2rem 4rem;max-width:72.5rem;margin:0 auto;padding:3.5rem 1.25rem;display:grid}.mug h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}.main,form>button{color:#fff;background:#1d4b8f;border:0;margin-block-start:1.25rem;padding:.75rem 1.75rem;font-weight:700}.cup{aspect-ratio:5/4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240'%3E%3Cellipse cx='140' cy='224' rx='104' ry='12' fill='%2333211c' opacity='.18'/%3E%3Cpath fill='none' stroke='%231d4b8f' stroke-width='24' d='M218 76q58-6 54 46-4 46-60 46'/%3E%3Cpath fill='%231d4b8f' d='M46 24h184v164q0 36-36 36H82q-36 0-36-36z'/%3E%3Cpath fill='%23f7efe1' d='M46 72h184v88H46z'/%3E%3Cellipse cx='138' cy='24' rx='92' ry='14' fill='%23163a70'/%3E%3C/svg%3E") 50%/contain no-repeat;justify-self:center;place-items:center;inline-size:min(22rem,100%);padding-inline-start:8%;display:grid}.cup span{color:#1d4b8f;white-space:nowrap;max-inline-size:11.5rem;margin-block-start:-3%;font-size:2rem;font-weight:800;overflow:hidden;translate:-12%}@media (width>=52rem){.mug{grid-template-columns:1.2fr 1fr}}dialog{inline-size:min(24rem,100% - 2rem);color:inherit;background:#fff;border:0;border-block-start:10px solid #1d4b8f;padding:1.5rem}dialog::backdrop{background:#33211ca6}dialog h2{margin-block-end:1rem}dialog>button{background:0 0;border:2px solid #33211c;min-block-size:44px;padding-inline:1.5rem;font-weight:700}.join{background:#33211c;padding:3.5rem 1.25rem}.join form{background:#f7efe1;max-width:30rem;margin:0 auto;padding:2rem 1.75rem}.join h2{margin-block-end:1.25rem;font-size:1.875rem}.join [role=status]{color:#f7efe1;text-align:center;max-width:30rem;margin:1.25rem auto 0;font-weight:700}.field{margin-block-end:1rem}label{font-weight:700;display:block}input{inline-size:100%;color:inherit;font:inherit;background:#fff;border:2px solid #7a5f52;border-radius:0;margin-block:.25rem .5rem;padding:.625rem .75rem;display:block}dialog input{margin-block-end:1.25rem}input[dir=ltr]{text-align:right}[aria-invalid=true]{border-color:#a32020;box-shadow:inset 0 0 0 1px #a32020}.hint,.err{font-size:.9375rem}.hint{color:#6b5146}.err{color:#a32020;font-weight:700}</style>
 </head>
 <body>
-<main><h1>٤ مكوّنات ليها اختبارات a11y</h1><div class="grid"><section class="box" aria-labelledby="t1"><h2 id="t1">IconButton (القايمة مفتوحة)</h2><button type="button" class="icon-btn" aria-label="القايمة" aria-expanded="true" aria-controls="nav"><span aria-hidden="true">☰</span></button> <button type="button" class="icon-btn" aria-label="المفضّلة" aria-pressed="true"><span aria-hidden="true">♥</span></button><nav id="nav" class="menu-nav" aria-label="الأقسام"><a href="#a">الكورسات</a></nav></section><section class="box" aria-labelledby="t2"><h2 id="t2">Dialog (مفتوح)</h2><dialog open="" aria-labelledby="dialog-title"><h2 id="dialog-title">الاسم الجديد</h2><label for="new-name">الاسم</label><input id="new-name" value="سارة"/><button type="button">اقفل</button></dialog></section><section class="box" aria-labelledby="t3"><h2 id="t3">Tabs</h2><div class="tabs"><div role="tablist" aria-label="تفاصيل الكورس"><button type="button" role="tab" id="«R2e»-tab-0" aria-selected="true" aria-controls="«R2e»-panel-0" tabindex="0">المواعيد</button><button type="button" role="tab" id="«R2e»-tab-1" aria-selected="false" aria-controls="«R2e»-panel-1" tabindex="-1">الأسعار</button><button type="button" role="tab" id="«R2e»-tab-2" aria-selected="false" aria-controls="«R2e»-panel-2" tabindex="-1">المكان</button></div><div role="tabpanel" id="«R2e»-panel-0" aria-labelledby="«R2e»-tab-0" tabindex="0">كل سبت من ٦ لـ ٨.</div><div role="tabpanel" id="«R2e»-panel-1" aria-labelledby="«R2e»-tab-1" hidden="" tabindex="0">١٢٠٠ ج للكورس.</div><div role="tabpanel" id="«R2e»-panel-2" aria-labelledby="«R2e»-tab-2" hidden="" tabindex="0">وسط البلد.</div></div></section><section class="box" aria-labelledby="t4"><h2 id="t4">SignupForm (بعد إرسال غلط)</h2><form noValidate="" aria-labelledby="signup-t"><h2 id="signup-t">حساب جديد</h2><div class="field"><label for="name">الاسم</label><input id="name" autoComplete="name" value="سارة"/></div><div class="field"><label for="email">الإيميل</label><input id="email" type="email" dir="ltr" aria-invalid="true" aria-describedby="email-err" autoComplete="email" value="sara@"/><p id="email-err" class="err">الإيميل شكله غلط، مثلًا sara@example.com.</p></div><div class="field"><label for="password">الباسورد</label><input id="password" type="password" dir="ltr" aria-invalid="true" aria-describedby="password-hint password-err" autoComplete="new-password"/><p id="password-hint" class="hint">٨ حروف على الأقل.</p><p id="password-err" class="err">الباسورد ٨ حروف على الأقل.</p></div><button type="submit">سجّل</button></form></section></div></main>
+<div id="root"><header class="top"><a class="logo" href="#top"><img alt="" width="36" height="36" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%2333211c' d='M0 0h40v40H0z'/%3E%3Cg transform='translate(20 34) scale(0.17)'%3E%3Cpath fill='%239cc4b2' d='M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z'/%3E%3C/g%3E%3C/svg%3E"> طين</a><button type="button" class="icon-btn" aria-label="المفضّلة" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 20.500L4 12.600a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"></path></svg></span></button><button type="button" class="icon-btn" aria-label="القايمة" aria-expanded="true" aria-controls="nav"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path></svg></span></button><nav id="nav" aria-label="الأقسام"><a href="#course">الكورس</a><a href="#mug">كوبايتك</a><a href="#join">احجز</a></nav></header><main id="top"><section class="hero" id="course"><img alt="إيدين بتشكّل فازة على دولاب الفخار" width="720" height="560" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 560' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%239cc4b2' d='M0 0h720v560H0z'/%3E%3Cpath fill='%2386b39f' d='M0 0h720v250H0z'/%3E%0A%3Cpath fill='%236e9c88' d='M40 112h640v12H40zM40 236h640v14H40z'/%3E%3Cg transform='translate(110 112) scale(0.5)'%3E%3Cpath fill='%231d4b8f' d='M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z'/%3E%3C/g%3E%3Cg transform='translate(200 112) scale(0.62)'%3E%3Cpath fill='%23f7efe1' d='M-74-62h148q-6 46-46 56v6h-56v-6q-40-10-46-56z'/%3E%3C/g%3E%3Cg transform='translate(300 112) scale(0.62)'%3E%3Cpath fill='none' stroke='%23c8693f' stroke-width='13' d='M40-74q40-4 36 28-4 26-40 26'/%3E%3Cpath fill='%23c8693f' d='M-44-96h88v78q0 18-18 18h-52q-18 0-18-18z'/%3E%3C/g%3E%3Cg transform='translate(400 112) scale(0.52)'%3E%3Cpath fill='%23f7efe1' d='M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z'/%3E%3C/g%3E%3Cg transform='translate(500 112) scale(0.62)'%3E%3Cpath fill='none' stroke='%23f0b23e' stroke-width='13' d='M40-74q40-4 36 28-4 26-40 26'/%3E%3Cpath fill='%23f0b23e' d='M-44-96h88v78q0 18-18 18h-52q-18 0-18-18z'/%3E%3C/g%3E%3Cg transform='translate(612 112) scale(0.62)'%3E%3Cpath fill='%231d4b8f' d='M-74-62h148q-6 46-46 56v6h-56v-6q-40-10-46-56z'/%3E%3C/g%3E%0A%3Cg transform='translate(112 236) scale(0.62)'%3E%3Cpath fill='none' stroke='%23f7efe1' stroke-width='13' d='M40-74q40-4 36 28-4 26-40 26'/%3E%3Cpath fill='%23f7efe1' d='M-44-96h88v78q0 18-18 18h-52q-18 0-18-18z'/%3E%3C/g%3E%3Cg transform='translate(608 236) scale(0.52)'%3E%3Cpath fill='%23f0b23e' d='M-26-150h52q-8 24 10 46 38 28 38 62 0 30-26 42h-96q-26-12-26-42 0-34 38-62 18-22 10-46z'/%3E%3C/g%3E%0A%3Cpath fill='%236b4232' d='M120 470h480v90H120z'/%3E%3Cpath fill='%237f5140' d='M96 446h528v30H96z'/%3E%0A%3Cellipse cx='360' cy='440' rx='176' ry='30' fill='%234a2f26'/%3E%3Cellipse cx='360' cy='430' rx='176' ry='30' fill='%238b99a3'/%3E%3Cellipse cx='360' cy='426' rx='150' ry='23' fill='%23a9b5bd'/%3E%0A%3Cpath fill='%23c8693f' d='M296 196q64-22 128 0-18 40 4 84 44 40 40 92-6 46-54 56H306q-48-10-54-56-4-52 40-92 22-44 4-84z'/%3E%3Cpath fill='%23a8522d' d='M424 196q-18 40 4 84 44 40 40 92-6 46-54 56h-44q56-20 58-74 2-44-34-86-20-36 0-80z'/%3E%0A%3Cellipse cx='360' cy='196' rx='64' ry='14' fill='%238f4526'/%3E%3Cpath fill='none' stroke='%23e08a5e' stroke-width='5' stroke-linecap='round' d='M276 330q60 22 150 6M264 366q70 24 180 6M300 286q40 12 100 4'/%3E%0A%3Cpath fill='%2333211c' d='M0 330q90-30 150 6l40 24-24 44-60-18Q40 400 0 420zM720 330q-90-30-150 6l-40 24 24 44 60-18q66 14 106 34z'/%3E%3Cpath fill='%23d79b74' d='M172 344l56-18q26-6 36 10l6 34q-2 18-20 18l-40 2-44 8zM548 344l-56-18q-26-6-36 10l-6 34q2 18 20 18l40 2 44 8z'/%3E%3Cpath fill='none' stroke='%23b97a54' stroke-width='4' stroke-linecap='round' d='M226 346l34 2M226 362l36 2M494 346l-34 2M494 362l-36 2'/%3E%3C/svg%3E"><div class="about"><h1>أول كوباية بإيدك</h1><p>٦ أسابيع على الدولاب. هتطلع بكوباية وطبق وفازة، وحاجة واحدة منهم أكيد معووجة.</p><div class="tabs"><div role="tablist" aria-label="تفاصيل الكورس"><button type="button" role="tab" id="_r_0_-tab-0" aria-selected="false" aria-controls="_r_0_-panel-0" tabindex="-1">المواعيد</button><button type="button" role="tab" id="_r_0_-tab-1" aria-selected="false" aria-controls="_r_0_-panel-1" tabindex="-1">الأسعار</button><button type="button" role="tab" id="_r_0_-tab-2" aria-selected="true" aria-controls="_r_0_-panel-2" tabindex="0">المكان</button></div><div role="tabpanel" id="_r_0_-panel-0" aria-labelledby="_r_0_-tab-0" tabindex="0" hidden="">كل سبت من ٦ لـ ٨ بالليل، ٦ أسابيع. لو فاتك يوم، عوّضه الحد.</div><div role="tabpanel" id="_r_0_-panel-1" aria-labelledby="_r_0_-tab-1" tabindex="0" hidden="">١٢٠٠ ج للكورس: الطين والألوان والفرن علينا.</div><div role="tabpanel" id="_r_0_-panel-2" aria-labelledby="_r_0_-tab-2" tabindex="0">وسط البلد، الدور الأرضي. فيه ركنة للعجل.</div></div></div></section><section class="mug" id="mug"><div><h2>الكوباية هيتكتب عليها إيه؟</h2><p>بنكتبه بالكوبالت الأزرق قبل الفرن، فمش هيتمسح.</p><button type="button" class="main">غيّر الاسم</button><dialog aria-labelledby="dialog-title"><h2 id="dialog-title">الاسم الجديد</h2><label for="new-name">الاسم</label><input id="new-name" maxlength="10" autocomplete="off" value="ليلى" style=""><button type="button">اقفل</button></dialog></div><p class="cup"><span>ليلى</span></p></section><section class="join" id="join"><form novalidate="" aria-labelledby="signup-t"><h2 id="signup-t">حساب جديد</h2><div class="field"><label for="name">الاسم</label><input id="name" autocomplete="name" name="name" style="" value="سارة"></div><div class="field"><label for="email">الإيميل</label><input id="email" autocomplete="email" dir="ltr" type="email" name="email" style="" aria-invalid="true" aria-describedby="email-err" value="sara@"><p id="email-err" class="err">الإيميل شكله غلط، مثلًا sara@example.com.</p></div><div class="field"><label for="password">الباسورد</label><input id="password" aria-describedby="password-hint password-err" autocomplete="new-password" dir="ltr" type="password" name="password" style="" aria-invalid="true"><p id="password-hint" class="hint">٨ حروف على الأقل.</p><p id="password-err" class="err">الباسورد ٨ حروف على الأقل.</p></div><button type="submit">سجّل</button></form><p role="status"></p></section></main></div>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٤ كروت: زرارين أيقونة (☰ و ♥) غامقين لأنهم شغالين وتحتهم لينك المنيو، و dialog «الاسم الجديد»، و tabs «المواعيد / الأسعار / المكان»، وفورم «حساب جديد» فيه الإيميل والباسورد بحد أحمر ورسالة تحت كل واحد.
+**كل اختبار بيجيب العناصر زي ما المستخدم بيلاقيها:** [[getByRole("button", { name: "القايمة" })]] مش [[querySelector(".icon-btn")]]. لو الاسم اتشال، الاختبار مش هيلاقي الزرار. يعني البحث نفسه هو الاختبار.
 
-**كل اختبار بيجيب العناصر زي ما المستخدم بيشوفها:** [[getByRole("button", { name: "القايمة" })]] مش [[querySelector(".icon-btn")]]. لو الاسم اتشال، الاختبار مش هيلاقي الزرار. يعني الاختبار نفسه بيتأكد من الـ accessibility.
+**[[toHaveNoA11yViolations]]:** matcher عملناه في [[setup.js]]. لو وقع بيطبع كل rule وأول عناصرها بدل «expected [] to equal [...]». وفيه قاعدتين مقفولين: [[color-contrast]] لأن jsdom مبيرسمش فمفيش ألوان يقيسها، و [[region]] لأن مكوّن لوحده مش صفحة.
 
-**[[toHaveNoA11yViolations]]:** matcher عملناه في [[setup.js]]. بيشغّل axe على المكوّن، ولو وقع بيطبع كل rule وأول عناصرها بدل «expected [] to equal [...]». قاعدتين مقفولين: [[color-contrast]] (jsdom مبيرسمش، فمفيش ألوان يقيسها) و [[region]] (مكوّن لوحده مش صفحة).
+**[[toHaveAccessibleDescription]]:** بيتأكد إن رسالة الغلط **مربوطة** بالخانة بـ [[aria-describedby]]، مش بس ظاهرة جنبها.
 
-**[[toHaveAccessibleDescription]]:** بيتأكد إن رسالة الغلط **مربوطة** بالخانة ([[aria-describedby]])، مش بس ظاهرة جنبها. ده اللي قارئ الشاشة بيقراه مع الخانة.
+**تلات فخاخ:**
 
-**٣ مشاكل ظهرت وأنا ببنيه:**
-- **jsdom مفيهوش [[showModal()]]:** «dl.showModal is not a function». الـ Dialog بيستخدم [[<dialog>]] الحقيقي، وفي [[setup.js]] fallback صغير بيقلب [[open]] بس. حبس الـ Tab الحقيقي جوه الـ modal **مبيتختبرش في jsdom**: ده محتاج متصفح (Playwright، زي بوابة الـ CI). ولذلك الـ Dialog بيحط الـ focus ويرجّعه بنفسه، والاختبار بيتأكد من ده.
-- **jsx-a11y مسك Tabs:** «Elements with the 'tablist' interactive role must be focusable». كنت حاطط [[onKeyDown]] على الـ [[tablist]]. نقلته لكل [[tab]]، اللي هو العنصر اللي عليه الـ focus فعلًا.
-- **الإيميل اتقلب في RTL:** اللقطة الأولى طلّعت «@sara» بدل «sara@». خانات الإيميل والباسورد محتاجة [[dir="ltr"]]. اللقطة كشفت حاجة الاختبارات مكانتش هتشوفها.
+- **jsdom مفيهوش [[showModal()]]:** بتقع بـ «showModal is not a function». [[setup.js]] فيه بديل صغير بيقلب [[open]] بس. حبس الـ Tab جوه النافذة **مبيتختبرش في jsdom**: ده محتاج متصفح حقيقي (مشروع «بوابة a11y» تحت).
+- **[[onKeyDown]] على الـ [[tablist]]:** jsx-a11y بيرفضها: «Elements with the 'tablist' interactive role must be focusable». مكانها كل [[tab]]، لأنه اللي عليه الـ focus فعلًا.
+- **الإيميل بيتقلب في RTL:** «sara@» بتبان «@sara». خانات الإيميل والباسورد محتاجة [[dir="ltr"]]. مفيش ولا اختبار كان هيقولك: دي اتشافت بالعين.
 
 ~~~text npx vitest run && npx eslint .
-✓ src/IconButton.test.jsx (2 tests)
-✓ src/Dialog.test.jsx (2 tests)
-✓ src/Tabs.test.jsx (2 tests)
-✓ src/SignupForm.test.jsx (3 tests)
  Test Files  4 passed (4)
       Tests  9 passed (9)
 npx eslint .  →  (مفيش ولا سطر) exit 0
 ~~~
 
-~~~text جرّبت أكسّر ٣ حاجات، كل واحدة لوحدها
-١. <label> بقت <span> في SignupForm:
-   × 3 اختبارات: Unable to find an accessible element with the role "textbox" and name "الاسم"
-٢. شلت aria-expanded من IconButton:
-   × opens and closes the menu…: expect(element).toHaveAttribute("aria-expanded", "false")
-٣. شلت opener.current?.focus() من Dialog:
-   × 2 اختبارات: expect(element).toHaveFocus() عند السطر 35 و 43
-ورجعت كل حاجة: Tests 9 passed (9)
+**اتكسرت ٦ حاجات، كل واحدة لوحدها:**
 
-ولو axe لقى حاجة (اختبار تجربة فيه <img> من غير alt وزرار فيه svg بس):
-Error: axe لقى مشاكل:
-- button-name: Buttons must have discernible text
-    button
-- image-alt: Images must have alternative text
-    img
+| اللي اتكسر | وقع كام | الرسالة |
+|---|---|---|
+| [[<label>]] بقت [[<span>]] | 3 | Unable to find an accessible element with the role "textbox" and name "الاسم" |
+| [[aria-expanded]] اتشالت | 1 | expect(element).toHaveAttribute("aria-expanded", "false") |
+| الـ focus مبيرجعش بعد القفل | 2 | expect(element).toHaveFocus() |
+| رسالة الغلط مش مربوطة | 1 | expect(element).toHaveAccessibleDescription() |
+| السهم الشمال بيرجع لورا في RTL | 1 | expect(element).toHaveFocus() |
+| كل الـ panels ظاهرين | 1 | expected [ …(3) ] to have a length of 1 but got 3 |
 
-و jsx-a11y على ملف فيه الأخطاء المشهورة:
-  4:7   jsx-a11y/alt-text                       <img src="a.png" />
-  5:7   jsx-a11y/click-events-have-key-events   <div onClick={save}>
-  5:7   jsx-a11y/no-static-element-interactions
-  6:7   jsx-a11y/anchor-is-valid                <a href="#" onClick={save}>
-  7:14  jsx-a11y/no-autofocus                   <input autoFocus />
-✖ 5 problems (5 errors, 0 warnings)
+**والتطبيق نفسه بالكيبورد في Chrome 159:**
 
-صفحة الشكل: axe على Chrome 0، الـ validator مفيش رسايل، CSS validator: No Error Found
-~~~` },
-        { lvl: 'كبير', dir: "a11y-gate", t: R`بوابة a11y في الـ CI`, what: R`workflow في GitHub Actions بيبني الموقع ويشغّل Playwright على كل الصفحات (من [[sitemap.xml]] أو لستة)، وفي كل صفحة: axe بقواعد WCAG 2.2 AA، واختبار كيبورد بيمشي بـ Tab ويحفظ ترتيب العناصر ويقارنه بـ snapshot، واختبار تغيير الصفحة (الـ title اتغير والـ focus على [[h1]]). النتايج بتطلع تقرير HTML كـ artifact، وفيه ملف استثناءات لكل واحد سبب وتاريخ انتهاء. بيجمع الوحدة كلها مع وحدة Accessibility.`, done: R`PR بيشيل [[alt]] من صورة بيقع والتقرير بيقول الصفحة والعنصر، وPR بيغيّر ترتيب الـ Tab بيقع على الـ snapshot، والاستثناء اللي تاريخه عدّى بيوقّع الـ CI لوحده، والـ workflow بيتشغّل تاني على نفس الـ commit بنفس النتيجة.`, ext: R`زوّد فحص بالثيم الغامق و [[prefers-reduced-motion]]، واطبع ملخص في تعليق على الـ PR (عدد المشاكل قبل وبعد)، وخلّيه يفحص الصفحات اللي اتغيرت بس عشان يبقى أسرع.`, sol: R`المثال: موقع صغير لاستوديو يوجا متخيل «نَفَس»: ٣ صفحات بـ hash router (‏[[#/classes]])، فاختبار تغيير الصفحة ليه معنى.
+| الحركة | النتيجة |
+|---|---|
+| Enter على القايمة | [[aria-expanded="true"]]، واللينكات ظهرت |
+| ← على «المواعيد»، وبعدها End | «الأسعار»، وبعدها «المكان» |
+| Enter على «غيّر الاسم» | الـ focus في خانة الاسم |
+| Tab ٥ مرات جوه النافذة | «اقفل»، والمتصفح، والخانة، و «اقفل»، والمتصفح. مفيش عنصر من الصفحة اللي ورا |
+| Escape | الـ focus رجع على «غيّر الاسم»، والكوباية مكتوب عليها «ليلى» |
+| Enter في الفورم والإيميل «sara@» | الـ focus على الإيميل، ورسالتين |
 
-~~~text a11y-gate/
-package.json  package-lock.json  playwright.config.js  serve.mjs
-pages.json  a11y-exceptions.json
-tests/a11y.spec.js  tests/__snapshots__/tab-home.txt  tab-classes.txt  tab-contact.txt
-site/index.html  site/app.js  site/style.css  site/img/garden.svg
-.github/workflows/a11y.yml
-~~~
+axe في المتصفح على الصفحة، والقايمة مفتوحة، والنافذة، والفورم بالغلطات: صفر.
+
+**اللي متجربش هنا:** قارئ شاشة حقيقي.` },
+        { lvl: "كبير",
+          dir: "a11y-gate",
+          t: R`بوابة a11y في الـ CI`,
+          pic: "a11y-gate",
+          what: R`«نَفَس» يوجا في الجنينة (متخيل): ٣ صفحات بـ hash router. الموقع جاهز وسليم، والمطلوب إنه يفضل سليم. اعمل بوابة: workflow في GitHub Actions بيشغّل Playwright على كل الصفحات اللي في [[pages.json]]، ولكل صفحة:
+• axe بقواعد WCAG 2.2 AA، وفحص تباين بتحسبه انت.
+• اختبار كيبورد بيمشي بـ Tab ويحفظ ترتيب العناصر ويقارنه بـ snapshot.
+واختبار لتغيير الصفحة: الـ title اتغير والـ focus على [[h1]]. النتايج بتطلع تقرير HTML كـ artifact، وفيه ملف استثناءات لكل واحد سبب وتاريخ انتهاء. ولو موقعك فيه خطوة build، بتتحط قبل الاختبارات. بيجمع الوحدة كلها مع وحدة Accessibility.`,
+          tree: R`a11y-gate/ | فولدر المشروع
+  package.json | الأوامر والمكتبتين. جاهز
+  serve.mjs | سيرفر ملفات صغير. جاهز | الاختبارات محتاجة عنوان تفتحه، وده بيشتغل من غير مكتبات
+  playwright.config.js | إعدادات الاختبارات. انت اللي بتكتبه
+  pages.json | لستة الصفحات. انت اللي بتكتبه | لوحده عشان تزوّد صفحة بسطر من غير ما تلمس كود
+  a11y-exceptions.json | المشاكل المعروفة، بسبب وتاريخ. انت اللي بتكتبه
+  site/ | الموقع نفسه. جاهز | معزول عن أدوات الفحص، فاللي بيترفع للناس هو الفولدر ده بس
+    index.html | الهيدر والتلات صفحات كـ template
+    css/ | الشكل
+      style.css | شكل الموقع
+    js/ | السكربت
+      app.js | الـ router: بيبدّل الصفحة والـ title والـ focus
+    images/ | الرسومات
+      garden.svg | الجنينة وقت الشروق
+      sit.svg | وضعية القعدة
+      tree.svg | وضعية الشجرة
+      warrior.svg | وضعية المحارب
+      logo.svg | اللوجو
+  tests/ | الاختبارات
+    a11y.spec.js | الـ ١١ اختبار. انت اللي بتكتبه
+    __snapshots__/ | ترتيب الـ Tab لكل صفحة. بيكتبه Playwright | بيتعمله commit: هو ده «الصح» اللي كل PR بيتقارن بيه
+  .github/ | إعدادات GitHub
+    workflows/ | اللي بيتشغّل لوحده | GitHub بيدوّر هنا بالاسم ده بالظبط
+      a11y.yml | البوابة. انت اللي بتكتبه`,
+          ready: R`الموقع كامل، والسيرفر، و [[package.json]]. دي الملفات لو عايز تقراها:
 
 ~~~json package.json
 {
@@ -1812,33 +2268,10 @@ site/index.html  site/app.js  site/style.css  site/img/garden.svg
     "serve": "node serve.mjs site 4173"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.64.1"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
   }
 }
-~~~
-
-~~~js playwright.config.js
-import { defineConfig } from "@playwright/test";
-
-export default defineConfig({
-  testDir: "tests",
-  // one snapshot for every OS: a Tab order is the same on Windows and on the Linux in CI (the default name ends in -win32 / -linux)
-  snapshotPathTemplate: "{testDir}/__snapshots__/{arg}{ext}",
-  fullyParallel: true,
-  retries: 0,                       // an a11y failure is not "flaky": no retries hiding it
-  reporter: [["list"], ["html", { open: "never" }]],
-  use: {
-    baseURL: "http://localhost:4173",
-    // in CI: the Chromium that $__btnpx playwright install$__bt downloads; on your machine: the Chrome you already have
-    channel: process.env.CI ? undefined : "chrome",
-  },
-  webServer: {
-    command: "node serve.mjs site 4173",
-    url: "http://localhost:4173",
-    reuseExistingServer: !process.env.CI,
-  },
-});
 ~~~
 
 ~~~js serve.mjs
@@ -1865,6 +2298,231 @@ http.createServer(async (req, res) => {
 }).listen(port, () => console.log("http://localhost:" + port));
 ~~~
 
+~~~html site/index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نَفَس: يوجا في الجنينة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">اتخطى للمحتوى</a>
+<header class="header">
+  <a class="logo" href="#/"><img src="images/logo.svg" alt="" width="36" height="36"> نَفَس</a>
+  <nav aria-label="الأقسام">
+    <ul>
+      <li><a href="#/">الرئيسية</a></li>
+      <li><a href="#/classes">الحصص</a></li>
+      <li><a href="#/contact">تواصل</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"></main>
+<footer class="footer"><p>نَفَس، موقع متخيل. الجنينة بتفتح ٦ ونص الصبح.</p></footer>
+
+<template id="page-home" data-title="نَفَس: يوجا في الجنينة">
+  <div class="intro">
+    <h1 tabindex="-1">يوجا الصبح في الجنينة</h1>
+    <div>
+      <p class="lead">حصص صغيرة، ٨ أشخاص بالكتير، والمات علينا.</p>
+      <p><a class="btn" href="#/classes">شوف المواعيد</a></p>
+    </div>
+  </div>
+  <img class="wide" src="images/garden.svg" alt="تلات أشخاص قاعدين على مات جنب شجرة وقت الشروق" width="1200" height="520">
+  <section class="facts" aria-labelledby="facts-t">
+    <h2 id="facts-t">أول مرة؟</h2>
+    <ol>
+      <li><strong>قبلها بساعة</strong> فطار خفيف ومية كفاية.</li>
+      <li><strong>البس مريح</strong> مش محتاج لبس مخصوص ولا جزمة.</li>
+      <li><strong>تعالى ٧ إلا عشرة</strong> نختار مكانك في الضل.</li>
+    </ol>
+  </section>
+</template>
+
+<template id="page-classes" data-title="الحصص: نَفَس">
+  <div class="intro"><h1 tabindex="-1">الحصص</h1><p class="lead">تلات مواعيد في الأسبوع، وأول حصة ببلاش.</p></div>
+  <ul class="cards">
+    <li class="card"><img src="images/sit.svg" alt="" width="260" height="220"><div><h2>مبتدئين</h2><p>القعدة، والنفس، وأول ٦ حركات.</p><p class="muted">السبت ٧ الصبح، ١٥٠ ج</p></div></li>
+    <li class="card"><img src="images/tree.svg" alt="" width="260" height="220"><div><h2>تنفّس وتأمل</h2><p>حركة قليلة، وتركيز، وتوازن.</p><p class="muted">التلات ٧ الصبح، ١٢٠ ج</p></div></li>
+    <li class="card"><img src="images/warrior.svg" alt="" width="260" height="220"><div><h2>متوسط</h2><p>حركات واقفة ورا بعض من غير راحة.</p><p class="muted">الخميس ٨ الصبح، ١٨٠ ج</p></div></li>
+  </ul>
+</template>
+
+<template id="page-contact" data-title="تواصل: نَفَس">
+  <div class="intro"><h1 tabindex="-1">تواصل</h1><p class="lead">سيب رقمك، وهنكلّمك قبل الحصة بيوم.</p></div>
+  <div class="talk">
+    <form class="form" novalidate>
+      <label for="name">الاسم</label>
+      <input id="name" name="name" autocomplete="name">
+      <label for="phone">الموبايل</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr">
+      <button type="submit">ابعت</button>
+    </form>
+    <div class="where"><h2>المكان</h2><p>الجنينة الكبيرة، الباب الشرقي، تحت شجرة الكافور.</p><p>ركنة العجل جنب الباب.</p></div>
+  </div>
+</template>
+</body>
+</html>
+~~~
+
+~~~css site/css/style.css
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; color: #12372a; background: #fff6ec; }
+h1, h2, p, ul, ol { margin: 0; }
+h1, h2 { line-height: 1.2; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid #b3401a; outline-offset: 3px; }
+h1:focus { outline: none; }                    /* the heading gets focus from the router, not from the reader */
+h1:focus-visible { outline: 3px solid #b3401a; }
+.skip { position: absolute; inset-inline-start: 1rem; top: -10rem; z-index: 2; padding: 0.5rem 1rem; background: #fff; color: #12372a; }
+.skip:focus { top: 1rem; }
+
+.header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.75rem max(1.25rem, (100% - 70rem) / 2); background: #12372a; color: #fff; }
+.header a { color: #fff; }
+.header :focus-visible { outline-color: #ff9b54; }
+.logo { display: flex; align-items: center; gap: 0.625rem; font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+nav { margin-inline-start: auto; }
+nav ul { display: flex; gap: 1.5rem; padding: 0; list-style: none; }
+nav a { text-decoration: none; }
+nav [aria-current="page"] { font-weight: 700; text-decoration: underline #ff9b54 3px; text-underline-offset: 0.4em; }
+
+.intro { display: grid; gap: 1rem 3rem; align-items: end; padding: 2.5rem max(1.25rem, (100% - 70rem) / 2) 2rem; }
+.intro h1 { font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4rem); font-weight: 800; }
+.lead { font-size: 1.1875rem; }
+.btn { display: inline-block; margin-block-start: 1rem; padding: 0.7rem 1.75rem; border-radius: 999px; background: #12372a; color: #fff; text-decoration: none; font-weight: 700; }
+@media (min-width: 52rem) { .intro { grid-template-columns: 1.3fr 1fr; } }
+.wide { inline-size: 100%; min-block-size: 18rem; max-block-size: 32.5rem; object-fit: cover; object-position: 22% 100%; }
+
+.facts { padding: 3rem max(1.25rem, (100% - 70rem) / 2); }
+.facts h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
+.facts ol { display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-block-start: 1.25rem; padding: 0; list-style: none; counter-reset: n; }
+.facts li { padding-block-start: 0.75rem; border-block-start: 4px solid #ff9b54; }
+.facts strong { display: block; font-size: 1.1875rem; }
+
+.cards { display: grid; gap: 1rem; max-width: 72.5rem; margin: 0 auto; padding: 0 1.25rem 4rem; list-style: none; }
+.card { display: grid; background: #fff; }
+.card img { inline-size: 100%; object-fit: cover; }
+.card > div { padding: 1.25rem 1.5rem; }
+.card h2 { font-size: 1.5rem; }
+.muted { margin-block-start: 0.5rem; color: #57534e; font-weight: 600; }
+@media (min-width: 40rem) { .card { grid-template-columns: 16rem 1fr; align-items: center; } .card img { block-size: 100%; } }
+
+.talk { display: grid; gap: 2.5rem; max-width: 72.5rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+.form { display: grid; gap: 0.3rem; padding: 1.75rem; background: #fff; }
+.form label { font-weight: 700; }
+.form input { margin-block-end: 0.875rem; padding: 0.625rem 0.75rem; border: 2px solid #78716c; border-radius: 0.5rem; font: inherit; text-align: right; }
+.form button { justify-self: start; padding: 0.7rem 2rem; border: 0; border-radius: 999px; background: #12372a; color: #fff; font: inherit; font-weight: 700; }
+.where { align-self: stretch; padding: 1.75rem; background: #ffd0a3; }
+.where h2 { margin-block-end: 0.5rem; }
+@media (min-width: 52rem) { .talk { grid-template-columns: 1.3fr 1fr; } }
+.footer { padding: 1.25rem; background: #12372a; color: #fff; text-align: center; }
+~~~
+
+~~~js site/js/app.js
+// a tiny hash router: #/classes shows <template id="page-classes">.
+// After every change: a new <title>, and focus on the new <h1> so a screen reader reads where you are.
+const main = document.getElementById("main");
+let first = true;
+
+function show() {
+  const name = location.hash.replace(/^#\/?/, "") || "home";
+  const tpl = document.getElementById("page-" + name) || document.getElementById("page-home");
+  main.replaceChildren(tpl.content.cloneNode(true));
+  document.title = tpl.dataset.title;
+  document.querySelectorAll("nav a").forEach(a => {
+    if (a.getAttribute("href") === "#/" + (name === "home" ? "" : name)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  if (!first) main.querySelector("h1").focus();   // not on the first load: the page starts at the top as usual
+  first = false;
+}
+
+addEventListener("hashchange", show);
+show();
+~~~
+
+~~~svg site/images/garden.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice"><path fill="#ffe3c7" d="M0 0h1200v520H0z"/><path fill="#ffd0a3" d="M0 190h1200v330H0z"/><circle cx="470" cy="270" r="118" fill="#ff9b54"/><circle cx="470" cy="270" r="160" fill="#ff9b54" opacity=".22"/>
+<path fill="#8db596" d="M0 330Q160 230 330 310T700 300T1000 290T1200 320V520H0z"/><path fill="#4f8a68" d="M0 390Q220 320 460 372T880 360T1200 380V520H0z"/><path fill="#2f6b4c" d="M0 430Q300 390 600 420T1200 416V520H0z"/>
+<path fill="#5b3a26" d="M912 440c26-80 18-150-10-232l26-6 24 80 34-60 20 12-42 92c-4 50 6 84 26 114z"/>
+<circle cx="850" cy="150" r="82" fill="#1f5a3e"/><circle cx="950" cy="96" r="100" fill="#2a7350"/><circle cx="1060" cy="150" r="90" fill="#1f5a3e"/><circle cx="900" cy="210" r="60" fill="#2a7350"/><circle cx="1010" cy="210" r="64" fill="#3a8a62"/><circle cx="960" cy="150" r="60" fill="#3a8a62"/><circle cx="1090" cy="100" r="46" fill="#3a8a62"/>
+<g transform="translate(170 462) scale(1.02)"><path fill="#f3c14b" d="M-92 -10h184l16 16H-108z"/><path fill="none" stroke="#e4572e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M-44-22Q-10-34 40-14M44-22Q10-34-40-14"/><path fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#e4572e" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#a9663f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M-14-96Q-50-74-48-36M14-96Q50-74 48-36"/><path fill="#a9663f" d="M-8-124h16v22H-8z"/><circle cy="-136" r="21" fill="#a9663f"/><path fill="#2a1a14" d="M-22-136a22 22 0 0 1 44 0q-10-12-22-12t-22 12z"/><circle cy="-164" r="10" fill="#2a1a14"/></g><g transform="translate(400 476) scale(1.12)"><path fill="#e98aa0" d="M-92 -10h184l16 16H-108z"/><path fill="none" stroke="#2b59a6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M-44-22Q-10-34 40-14M44-22Q10-34-40-14"/><path fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#2b59a6" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#e0ac84" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M-14-96Q-50-74-48-36M14-96Q50-74 48-36"/><path fill="#e0ac84" d="M-8-124h16v22H-8z"/><circle cy="-136" r="21" fill="#e0ac84"/><path fill="#5a2f1c" d="M-22-136a22 22 0 0 1 44 0q-10-12-22-12t-22 12z"/><circle cy="-164" r="10" fill="#5a2f1c"/></g><g transform="translate(632 464) scale(1.02)"><path fill="#7fc3c9" d="M-92 -10h184l16 16H-108z"/><path fill="none" stroke="#f3c14b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M-44-22Q-10-34 40-14M44-22Q10-34-40-14"/><path fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#f3c14b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#7c4a2d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M-14-96Q-50-74-48-36M14-96Q50-74 48-36"/><path fill="#7c4a2d" d="M-8-124h16v22H-8z"/><circle cy="-136" r="21" fill="#7c4a2d"/><path fill="#1b1311" d="M-22-136a22 22 0 0 1 44 0q-10-12-22-12t-22 12z"/><circle cy="-164" r="10" fill="#1b1311"/></g>
+<path fill="#1f5a3e" d="M40 520q8-44-10-60 24 10 22 40 8-30 26-34-14 22-12 54zM760 520q8-44-10-60 24 10 22 40 8-30 26-34-14 22-12 54zM1130 520q8-44-10-60 24 10 22 40 8-30 26-34-14 22-12 54z"/></svg>
+~~~
+
+~~~svg site/images/sit.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220"><path fill="#ffe3c7" d="M0 0h260v220H0z"/><circle cx="130" cy="96" r="74" fill="#ff9b54"/><path fill="#2f6b4c" d="M0 176h260v44H0z"/><g transform="translate(130 200) scale(1)"><path fill="#e98aa0" d="M-92 -10h184l16 16H-108z"/><path fill="none" stroke="#2b59a6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M-44-22Q-10-34 40-14M44-22Q10-34-40-14"/><path fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#2b59a6" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M0-34V-84"/><path fill="none" stroke="#e0ac84" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M-14-96Q-50-74-48-36M14-96Q50-74 48-36"/><path fill="#e0ac84" d="M-8-124h16v22H-8z"/><circle cy="-136" r="21" fill="#e0ac84"/><path fill="#5a2f1c" d="M-22-136a22 22 0 0 1 44 0q-10-12-22-12t-22 12z"/><circle cy="-164" r="10" fill="#5a2f1c"/></g></svg>
+~~~
+
+~~~svg site/images/tree.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220"><path fill="#cfe5d3" d="M0 0h260v220H0z"/><path fill="#8db596" d="M0 130q70-50 140-10t120 0v100H0z"/><path fill="#2f6b4c" d="M0 176h260v44H0z"/><g transform="translate(130 202) scale(0.76)"><path fill="#f3c14b" d="M-92 -10h184l16 16H-108z"/><path fill="none" stroke="#12372a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" d="M0-96V-10"/><path fill="none" stroke="#12372a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" d="M2-94Q46-84 48-62Q38-48 10-46"/><path fill="none" stroke="#e4572e" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" d="M0-110V-158"/><path fill="none" stroke="#a9663f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M-14-170Q-46-206-6-246M14-170Q46-206 6-246"/><path fill="#a9663f" d="M-8-196h16v24H-8z"/><circle cy="-204" r="20" fill="#a9663f"/><path fill="#2a1a14" d="M-21-204a21 21 0 0 1 42 0q-10-12-21-12t-21 12z"/></g></svg>
+~~~
+
+~~~svg site/images/warrior.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220"><path fill="#ffd0a3" d="M0 0h260v220H0z"/><circle cx="208" cy="58" r="32" fill="#ff9b54"/><path fill="#2f6b4c" d="M0 176h260v44H0z"/><g transform="translate(130 202) scale(0.86)"><path fill="#7fc3c9" d="M-92 -10h184l16 16H-108z"/><path fill="none" stroke="#12372a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" d="M0-78L-62-66L-64-10M0-78L84-10"/><path fill="none" stroke="#f3c14b" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" d="M0-86V-140"/><path fill="none" stroke="#7c4a2d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M-104-146H104"/><path fill="#7c4a2d" d="M-8-176h16v22H-8z"/><circle cy="-188" r="20" fill="#7c4a2d"/><path fill="#1b1311" d="M-21-186a21 21 0 1 1 42 0q4 24 8 34h-14q-4-30-15-32t-21-2z"/></g></svg>
+~~~
+
+~~~svg site/images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#ffe3c7" d="M0 0h40v40H0z"/><circle cx="20" cy="20" r="11" fill="#ff9b54"/><path fill="none" stroke="#12372a" stroke-width="3.4" stroke-linecap="round" d="M4 27q5-6 10.500 0t10.700 0t10.800 0"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[a11y-gate.zip]]، وفكّه في المكان اللي بتحط فيه شغلك.
+
+**٢. نزّل المكتبات وافتح الموقع.** نفس الأوامر في PowerShell و bash:
+
+~~~bash
+cd a11y-gate
+npm install
+npm run serve
+~~~
+
+افتح [[http://localhost:4173]] واتفرّج على التلات صفحات، وبعدها اقفله بـ [[Ctrl+C]]: Playwright بيشغّل السيرفر لوحده.
+
+**٣. اعمل الفولدرات:**
+
+~~~powershell
+mkdir tests
+mkdir .github/workflows
+code .
+~~~
+
+~~~bash
+mkdir tests
+mkdir -p .github/workflows
+code .
+~~~
+
+**٤. ابدأ باختبار واحد على صفحة واحدة:** axe على الرئيسية. لما يعدّي، شيل [[alt]] من الصورة وشوفه بيقع. بعدها لفّ على [[pages.json]]، وزوّد باقي الاختبارات واحد واحد، وكل واحد اكسر حاجة قدامه.
+
+**٥. الـ workflow في الآخر.** مش هينفع تصلّح اختبارات من خلال الـ CI: كل محاولة دقايق.`,
+          done: R`PR بيشيل [[alt]] من صورة بيقع والتقرير بيقول الصفحة والعنصر، و PR بيغيّر ترتيب الـ Tab بيقع على الـ snapshot، والاستثناء اللي تاريخه عدّى بيوقّع الـ CI لوحده، والـ workflow بيتشغّل تاني على نفس الـ commit بنفس النتيجة.`,
+          ext: R`زوّد فحص بالثيم الغامق و [[prefers-reduced-motion]]، واطبع ملخص في تعليق على الـ PR (عدد المشاكل قبل وبعد)، وخلّيه يفحص الصفحات اللي اتغيرت بس عشان يبقى أسرع.`,
+          sol: R`~~~js playwright.config.js
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "tests",
+  // one snapshot for every OS: a Tab order is the same on Windows and on the Linux in CI (the default name ends in -win32 / -linux)
+  snapshotPathTemplate: "{testDir}/__snapshots__/{arg}{ext}",
+  fullyParallel: true,
+  retries: 0,                       // an a11y failure is not "flaky": no retries hiding it
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL: "http://localhost:4173",
+    // in CI: the Chromium that $__btnpx playwright install$__bt downloads; on your machine: the Chrome you already have
+    channel: process.env.CI ? undefined : "chrome",
+  },
+  webServer: {
+    command: "node serve.mjs site 4173",
+    url: "http://localhost:4173",
+    reuseExistingServer: !process.env.CI,
+  },
+});
+~~~
+
 ~~~json pages.json
 [
   { "name": "home", "path": "/#/" },
@@ -1879,7 +2537,7 @@ http.createServer(async (req, res) => {
     "rule": "landmark-unique",
     "page": "contact",
     "reason": "مثال: مشكلة معروفة متسجلة في تذكرة A11Y-12، والتصليح في الـ sprint الجاي",
-    "until": "2026-12-31"
+    "until": "2027-06-30"
   }
 ]
 ~~~
@@ -1906,7 +2564,7 @@ test("كل استثناء ليه سبب وتاريخه لسه ماعدّاش", (
 async function lowContrast(page) {
   return page.evaluate(() => {
     const rgb = s => s.match(/[\d.]+/g).map(Number);
-    const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
     const bg = el => { for (; el; el = el.parentElement) { const c = rgb(getComputedStyle(el).backgroundColor); if (c.length < 4 || c[3] === 1) return c.slice(0, 3); } return [255, 255, 255]; };
     const bad = [];
     for (const el of document.querySelectorAll("body *")) {
@@ -2006,20 +2664,23 @@ jobs:
           retention-days: 14
 ~~~
 
-~~~html site/index.html
+والموقع اللي البوابة بتفحصه:
+
+~~~view 760 700 site/index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نَفَس: يوجا في الجنينة</title>
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">اتخطى للمحتوى</a>
 <header class="header">
-  <a class="logo" href="#/">نَفَس</a>
+  <a class="logo" href="#/"><img src="images/logo.svg" alt="" width="36" height="36"> نَفَس</a>
   <nav aria-label="الأقسام">
     <ul>
       <li><a href="#/">الرئيسية</a></li>
@@ -2029,264 +2690,256 @@ jobs:
   </nav>
 </header>
 <main id="main"></main>
+<footer class="footer"><p>نَفَس، موقع متخيل. الجنينة بتفتح ٦ ونص الصبح.</p></footer>
 
 <template id="page-home" data-title="نَفَس: يوجا في الجنينة">
-  <h1 tabindex="-1">يوجا الصبح في الجنينة</h1>
-  <p class="lead">حصص صغيرة، ٨ أشخاص بالكتير، والمات علينا.</p>
-  <img src="img/garden.svg" alt="ناس قاعدين على مات تحت شجرة" width="480" height="240">
-  <p><a class="btn" href="#/classes">شوف المواعيد</a></p>
+  <div class="intro">
+    <h1 tabindex="-1">يوجا الصبح في الجنينة</h1>
+    <div>
+      <p class="lead">حصص صغيرة، ٨ أشخاص بالكتير، والمات علينا.</p>
+      <p><a class="btn" href="#/classes">شوف المواعيد</a></p>
+    </div>
+  </div>
+  <img class="wide" src="images/garden.svg" alt="تلات أشخاص قاعدين على مات جنب شجرة وقت الشروق" width="1200" height="520">
+  <section class="facts" aria-labelledby="facts-t">
+    <h2 id="facts-t">أول مرة؟</h2>
+    <ol>
+      <li><strong>قبلها بساعة</strong> فطار خفيف ومية كفاية.</li>
+      <li><strong>البس مريح</strong> مش محتاج لبس مخصوص ولا جزمة.</li>
+      <li><strong>تعالى ٧ إلا عشرة</strong> نختار مكانك في الضل.</li>
+    </ol>
+  </section>
 </template>
 
 <template id="page-classes" data-title="الحصص: نَفَس">
-  <h1 tabindex="-1">الحصص</h1>
+  <div class="intro"><h1 tabindex="-1">الحصص</h1><p class="lead">تلات مواعيد في الأسبوع، وأول حصة ببلاش.</p></div>
   <ul class="cards">
-    <li class="card"><h2>مبتدئين</h2><p class="muted">السبت ٧ الصبح، ١٥٠ ج</p></li>
-    <li class="card"><h2>تنفّس وتأمل</h2><p class="muted">التلات ٧ الصبح، ١٢٠ ج</p></li>
-    <li class="card"><h2>متوسط</h2><p class="muted">الخميس ٨ الصبح، ١٨٠ ج</p></li>
+    <li class="card"><img src="images/sit.svg" alt="" width="260" height="220"><div><h2>مبتدئين</h2><p>القعدة، والنفس، وأول ٦ حركات.</p><p class="muted">السبت ٧ الصبح، ١٥٠ ج</p></div></li>
+    <li class="card"><img src="images/tree.svg" alt="" width="260" height="220"><div><h2>تنفّس وتأمل</h2><p>حركة قليلة، وتركيز، وتوازن.</p><p class="muted">التلات ٧ الصبح، ١٢٠ ج</p></div></li>
+    <li class="card"><img src="images/warrior.svg" alt="" width="260" height="220"><div><h2>متوسط</h2><p>حركات واقفة ورا بعض من غير راحة.</p><p class="muted">الخميس ٨ الصبح، ١٨٠ ج</p></div></li>
   </ul>
 </template>
 
 <template id="page-contact" data-title="تواصل: نَفَس">
-  <h1 tabindex="-1">تواصل</h1>
-  <form class="form" novalidate>
-    <label for="name">الاسم</label>
-    <input id="name" name="name" autocomplete="name">
-    <label for="phone">الموبايل</label>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr">
-    <button type="submit">ابعت</button>
-  </form>
+  <div class="intro"><h1 tabindex="-1">تواصل</h1><p class="lead">سيب رقمك، وهنكلّمك قبل الحصة بيوم.</p></div>
+  <div class="talk">
+    <form class="form" novalidate>
+      <label for="name">الاسم</label>
+      <input id="name" name="name" autocomplete="name">
+      <label for="phone">الموبايل</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr">
+      <button type="submit">ابعت</button>
+    </form>
+    <div class="where"><h2>المكان</h2><p>الجنينة الكبيرة، الباب الشرقي، تحت شجرة الكافور.</p><p>ركنة العجل جنب الباب.</p></div>
+  </div>
 </template>
 </body>
 </html>
 ~~~
 
-~~~js site/app.js
-// a tiny hash router: #/classes shows <template id="page-classes">.
-// After every change: a new <title>, and focus on the new <h1> so a screen reader reads where you are.
-const main = document.getElementById("main");
-let first = true;
+**هتشوف إيه:** تلات أشخاص قاعدين جنب شجرة والشمس طالعة. «الحصص» بيعرض تلات وضعيات بمواعيدها، و «تواصل» فورم. بس اللي انت عملته مش باين هنا: [[npx playwright test]] بيشغّل ١١ اختبار، وبيكتب تقرير في [[playwright-report/]] بتفتحه بـ [[npx playwright show-report]].
 
-function show() {
-  const name = location.hash.replace(/^#\/?/, "") || "home";
-  const tpl = document.getElementById("page-" + name) || document.getElementById("page-home");
-  main.replaceChildren(tpl.content.cloneNode(true));
-  document.title = tpl.dataset.title;
-  document.querySelectorAll("nav a").forEach(a => {
-    if (a.getAttribute("href") === "#/" + (name === "home" ? "" : name)) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
-  if (!first) main.querySelector("h1").focus();   // not on the first load: the page starts at the top as usual
-  first = false;
-}
+**الـ ١١ اختبار:** لكل صفحة من التلاتة: axe، والتباين، وترتيب الـ Tab. وكمان الاستثناءات، وتغيير الصفحة.
 
-addEventListener("hashchange", show);
-show();
-~~~
+**ليه فيه اختبار تباين غير axe:** على الصفحات العربي axe ممكن ميقيسش كل الكلام (مشروع «مراجعة landing» فيه السبب). واتجرّب هنا: كلام المواعيد بقى [[#a8a29e]]، تباينه 2.52، و axe **عدّاه**. اختبارنا اللي وقع.
 
-~~~css site/style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #1c1917; background: #f7fee7; }
-a { color: #3f6212; }
-:focus-visible { outline: 3px solid #7c2d12; outline-offset: 2px; }
-h1:focus { outline: none; }                    /* the heading gets focus from the router, not from the reader */
-h1:focus-visible { outline: 3px solid #7c2d12; }
-.skip { position: absolute; inset-inline-start: 1rem; top: -10rem; padding: 0.5rem 1rem; background: #1c1917; color: #fff; }
-.skip:focus { top: 1rem; }
-.header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.75rem 1rem; background: #fff; border-block-end: 1px solid #a3a3a3; }
-.logo { font-weight: 800; font-size: 1.2rem; color: #1c1917; text-decoration: none; }
-nav ul { display: flex; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-nav [aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
-main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
-img { max-width: 100%; height: auto; border-radius: 1rem; }
-.lead { font-size: 1.15rem; }
-.btn { display: inline-block; padding: 0.6rem 1.3rem; border-radius: 999px; background: #3f6212; color: #fff; text-decoration: none; font-weight: 700; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1rem; background: #fff; border: 1px solid #a3a3a3; border-radius: 0.75rem; }
-.card h2 { margin: 0; font-size: 1.1rem; }
-.muted { margin: 0; color: #57534e; }
-.form { display: grid; gap: 0.3rem; max-width: 22rem; }
-.form input { margin-block-end: 0.7rem; padding: 0.5rem 0.6rem; border: 1px solid #78716c; border-radius: 0.4rem; font: inherit; }
-.form button { justify-self: start; padding: 0.5rem 1.4rem; border: 0; border-radius: 999px; background: #3f6212; color: #fff; font: inherit; font-weight: 700; }
-~~~
+**ترتيب الـ Tab كـ snapshot:** أول تشغيل بيكتب الملف ويقع، وده طبيعي: مفيش حاجة يقارن بيها. اقرا الملف بعينك، ولو الترتيب صح اعمله commit. بعد كده أي تغيير بيوقّع الـ PR. ولو التغيير مقصود: [[npm run test:update]] و commit للملف الجديد، فاللي بيراجع الـ PR بيشوف الترتيب الجديد قدامه.
 
-~~~view 600 560 الموقع اللي البوابة بتفحصه
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نَفَس: يوجا في الجنينة</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #1c1917; background: #f7fee7; }
-a { color: #3f6212; }
-:focus-visible { outline: 3px solid #7c2d12; outline-offset: 2px; }
-h1:focus { outline: none; }                    /* the heading gets focus from the router, not from the reader */
-h1:focus-visible { outline: 3px solid #7c2d12; }
-.skip { position: absolute; inset-inline-start: 1rem; top: -10rem; padding: 0.5rem 1rem; background: #1c1917; color: #fff; }
-.skip:focus { top: 1rem; }
-.header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.75rem 1rem; background: #fff; border-block-end: 1px solid #a3a3a3; }
-.logo { font-weight: 800; font-size: 1.2rem; color: #1c1917; text-decoration: none; }
-nav ul { display: flex; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-nav [aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
-main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
-img { max-width: 100%; height: auto; border-radius: 1rem; }
-.lead { font-size: 1.15rem; }
-.btn { display: inline-block; padding: 0.6rem 1.3rem; border-radius: 999px; background: #3f6212; color: #fff; text-decoration: none; font-weight: 700; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1rem; background: #fff; border: 1px solid #a3a3a3; border-radius: 0.75rem; }
-.card h2 { margin: 0; font-size: 1.1rem; }
-.muted { margin: 0; color: #57534e; }
-.form { display: grid; gap: 0.3rem; max-width: 22rem; }
-.form input { margin-block-end: 0.7rem; padding: 0.5rem 0.6rem; border: 1px solid #78716c; border-radius: 0.4rem; font: inherit; }
-.form button { justify-self: start; padding: 0.5rem 1.4rem; border: 0; border-radius: 999px; background: #3f6212; color: #fff; font: inherit; font-weight: 700; }
-</style>
-</head>
-<body>
-<a class="skip" href="#main">اتخطى للمحتوى</a>
-<header class="header">
-  <a class="logo" href="#/">نَفَس</a>
-  <nav aria-label="الأقسام">
-    <ul>
-      <li><a href="#/">الرئيسية</a></li>
-      <li><a href="#/classes">الحصص</a></li>
-      <li><a href="#/contact">تواصل</a></li>
-    </ul>
-  </nav>
-</header>
-<main id="main"></main>
+**الاستثناءات بتاريخ:** كل استثناء بيقفل rule على صفحة، ولازم ليه [[reason]] و [[until]]. أول ما التاريخ يعدّي، الاختبار الأول بيقع وبيطبع السبب. فالاستثناء ميبقاش دايم ومحدش فاكر اتعمل ليه.
 
-<template id="page-home" data-title="نَفَس: يوجا في الجنينة">
-  <h1 tabindex="-1">يوجا الصبح في الجنينة</h1>
-  <p class="lead">حصص صغيرة، ٨ أشخاص بالكتير، والمات علينا.</p>
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgMjQwIj48cmVjdCB3aWR0aD0iNDgwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iI2Q5Zjk5ZCIvPjxyZWN0IHk9IjE3MCIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI3MCIgZmlsbD0iIzY1YTMwZCIvPjxyZWN0IHg9IjMzMCIgeT0iNzAiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxMTAiIGZpbGw9IiM3ODM1MGYiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSI3MCIgcj0iNjAiIGZpbGw9IiM0ZDdjMGYiLz48cmVjdCB4PSI2MCIgeT0iMTc1IiB3aWR0aD0iOTAiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjZmRlNjhhIi8+PHJlY3QgeD0iMTgwIiB5PSIxNzgiIHdpZHRoPSI5MCIgaGVpZ2h0PSIxMiIgcng9IjYiIGZpbGw9IiNmZWNhY2EiLz48Y2lyY2xlIGN4PSIxMDUiIGN5PSIxNDAiIHI9IjEyIiBmaWxsPSIjMWMxOTE3Ii8+PHBhdGggZD0iTTg1IDE3NSBsMjAgLTI1IGwyMCAyNSIgZmlsbD0iIzFjMTkxNyIvPjxjaXJjbGUgY3g9IjIyNSIgY3k9IjE0MyIgcj0iMTIiIGZpbGw9IiMxYzE5MTciLz48cGF0aCBkPSJNMjA1IDE3OCBsMjAgLTI1IGwyMCAyNSIgZmlsbD0iIzFjMTkxNyIvPjwvc3ZnPgo=" alt="ناس قاعدين على مات تحت شجرة" width="480" height="240">
-  <p><a class="btn" href="#/classes">شوف المواعيد</a></p>
-</template>
+**فخين:**
 
-<template id="page-classes" data-title="الحصص: نَفَس">
-  <h1 tabindex="-1">الحصص</h1>
-  <ul class="cards">
-    <li class="card"><h2>مبتدئين</h2><p class="muted">السبت ٧ الصبح، ١٥٠ ج</p></li>
-    <li class="card"><h2>تنفّس وتأمل</h2><p class="muted">التلات ٧ الصبح، ١٢٠ ج</p></li>
-    <li class="card"><h2>متوسط</h2><p class="muted">الخميس ٨ الصبح، ١٨٠ ج</p></li>
-  </ul>
-</template>
+- **اسم الـ snapshot فيه نظام التشغيل:** Playwright بيكتب [[tab-home-win32.txt]] على ويندوز، والـ CI على Linux بيدوّر على [[tab-home-linux.txt]] ومش بيلاقيه. [[snapshotPathTemplate]] من غير [[{platform}]] بيخلي ملف واحد للكل. ده صح للنص. لقطات الشاشة **بتفرق** بين الأنظمة، فسيبهم بالاسم الكامل.
+- **[[retries: 0]]:** لو الـ CI بيعيد الاختبار اللي وقع، مشكلة بتظهر مرة وتختفي مرة هتعدّي. والمستخدم مبيعملش retry.
 
-<template id="page-contact" data-title="تواصل: نَفَس">
-  <h1 tabindex="-1">تواصل</h1>
-  <form class="form" novalidate>
-    <label for="name">الاسم</label>
-    <input id="name" name="name" autocomplete="name">
-    <label for="phone">الموبايل</label>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr">
-    <button type="submit">ابعت</button>
-  </form>
-</template>
-<script>
-// a tiny hash router: #/classes shows <template id="page-classes">.
-// After every change: a new <title>, and focus on the new <h1> so a screen reader reads where you are.
-const main = document.getElementById("main");
-let first = true;
+**[[channel]]:** على جهازك Chrome اللي عندك. وفي GitHub Actions فيه متغيّر [[CI]] موجود لوحده، فبيستخدم Chromium اللي [[npx playwright install]] نزّله.
 
-function show() {
-  const name = location.hash.replace(/^#\/?/, "") || "home";
-  const tpl = document.getElementById("page-" + name) || document.getElementById("page-home");
-  main.replaceChildren(tpl.content.cloneNode(true));
-  document.title = tpl.dataset.title;
-  document.querySelectorAll("nav a").forEach(a => {
-    if (a.getAttribute("href") === "#/" + (name === "home" ? "" : name)) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
-  if (!first) main.querySelector("h1").focus();   // not on the first load: the page starts at the top as usual
-  first = false;
-}
+~~~text npx playwright test (Windows، Chrome 159)
+أول مرة:  3 failed (A snapshot doesn't exist … writing actual.)   8 passed
+تاني مرة: 11 passed (9.8s)
 
-addEventListener("hashchange", show);
-show();
-</script>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** موقع أخضر فاتح: هيدر «نَفَس» و ٣ لينكات، وعنوان «يوجا الصبح في الجنينة» ورسمة جنينة وزرار «شوف المواعيد». «الحصص» بيعرض ٣ كروت، و «تواصل» فورم. الأهم مش الموقع: [[npx playwright test]] بيطلع ١١ اختبار، وتقرير HTML في [[playwright-report/]].
-
-**الـ ١١ اختبار:** لكل صفحة من الـ ٣: axe، والتباين محسوب بإيدينا، وترتيب الـ Tab. وكمان اختبار الاستثناءات، واختبار تغيير الصفحة.
-
-**ليه فيه اختبار تباين غير axe:** على الصفحات العربي axe ممكن ميقيسش التباين خالص (مشروع «مراجعة landing» فوق شرح السبب). واتجرّب هنا: لما الكلام الهادي بقى [[#a8a29e]]، axe **عدّاه**، واختبارنا وقّع.
-
-**ترتيب الـ Tab كـ snapshot:** أول تشغيل بيكتب [[tests/__snapshots__/tab-home.txt]] ويقع. ده الطبيعي: راجع الملف بعينك، واعمله commit. بعد كده أي تغيير في الترتيب يوقّع الـ PR. ولو التغيير مقصود: [[npm run test:update]] وتعمل commit للملف الجديد، فالـ review بيشوف الترتيب الجديد.
-
-**الاستثناءات بتاريخ:** كل استثناء بيقفل rule على صفحة، ولازم يبقى ليه [[reason]] و [[until]]. أول ما التاريخ يعدّي، الاختبار الأول بيوقع برسالة فيها السبب. فالاستثناء ميبقاش دايم ومحدش فاكر ليه اتعمل.
-
-**غلطتين حصلوا وأنا ببنيه:**
-- **الـ snapshot اسمه فيه الـ OS:** Playwright كتب [[tab-home-win32.txt]]. على GitHub (Linux) كان هيدوّر على [[tab-home-linux.txt]] ومش هيلاقيه، فالـ CI يقع على طول. [[snapshotPathTemplate]] من غير [[{platform}]] بيخلّي ملف واحد للكل، وده صح هنا لأن ترتيب الـ Tab مش بيفرق بين نظام ونظام. (لقطات الشاشة **بتفرق**، فسيبهم بالـ OS.)
-- **[[retries: 0]]:** لو الـ CI بيعيد الاختبار اللي وقع، مشكلة a11y ممكن تعدّي في المحاولة التانية لو فيها توقيت. ومشكلة a11y مش «flaky».
-
-**[[channel]]:** على جهازك Chrome اللي عندك، وفي الـ CI ([[process.env.CI]] بيبقى موجود لوحده في GitHub Actions) الـ Chromium اللي [[npx playwright install]] بينزّله.
-
-~~~text npx playwright test (Windows، Chrome 157، ٣ مرات ورا بعض)
-أول مرة: 3 failed (A snapshot doesn't exist … writing actual.)  8 passed
-التانية: 11 passed (5.0s)
-التالتة: 11 passed (13.6s)
-
-tests/__snapshots__/tab-home.txt:
+tests/__snapshots__/tab-contact.txt:
 link اتخطى للمحتوى
 link نَفَس
 link الرئيسية
 link الحصص
 link تواصل
-link شوف المواعيد
+textbox الاسم
+textbox الموبايل
+button ابعت
 ~~~
 
-~~~text الـ ٤ حالات من الـ done، كل واحدة لوحدها
-١. شلت alt من صورة الرئيسية:
-  x  home › axe: WCAG 2.2 AA
-    Error: صفحة home
-    + Array [
-    +   "image-alt (critical): img",
-    + ]
+**اتكسرت ٥ حاجات، كل واحدة لوحدها:**
 
-٢. tabindex="1" على «تواصل»:
-  x  home › ترتيب الـ Tab  (و classes و contact كمان)
-    Error: expect(string).toMatchSnapshot(expected) failed
-      +link تواصل
-       link اتخطى للمحتوى
-       link نَفَس
-       link الرئيسية
-       link الحصص
-      -link تواصل
-       link شوف المواعيد
+| اللي اتكسر | وقع كام | اللي الرسالة قالته |
+|---|---|---|
+| [[alt]] صورة الرئيسية | 1 | صفحة home، image-alt (critical): .wide |
+| [[tabindex="1"]] على «تواصل» | 3 | ترتيب الـ Tab في التلات صفحات |
+| [[until]] بقى 2026-11-01 | 1 | الاستثناء landmark-unique على contact انتهى في 2026-11-01، والسبب |
+| كلام المواعيد بقى [[#a8a29e]] | 1 | صفحة classes، تلات نصوص 2.52. و axe عدّاهم |
+| الـ router مبينقلش الـ focus | 1 | toBeFocused() failed على h1 «الحصص» |
 
-٣. until بقى "2026-11-01":
-  x  كل استثناء ليه سبب وتاريخه لسه ماعدّاش
-    Error: الاستثناء landmark-unique على contact انتهى في 2026-11-01 (مثال: مشكلة معروفة متسجلة في تذكرة A11Y-12، والتصليح في الـ sprint الجاي)
+وبعد ما كل حاجة رجعت: ١١ passed. والـ validator على الموقع: مفيش رسايل.
 
-٤. .muted بقى #a8a29e:
-  ok classes › axe: WCAG 2.2 AA           ← axe عدّاه
-  x  classes › التباين محسوب بإيدينا
-    + Array [
-    +   "p \"السبت ٧ الصبح، ١٥٠ ج\" 2.52",
-    +   "p \"التلات ٧ الصبح، ١٢٠ \" 2.52",
-    +   "p \"الخميس ٨ الصبح، ١٨٠ \" 2.52",
-    + ]
+**اللي متجربش هنا:** الـ workflow نفسه على GitHub. نفس أوامر الاختبارات اتشغّلت على ويندوز بس. و [[npm ci]] محتاج [[package-lock.json]]: [[npm install]] بيعمله، فاعمله commit. والـ ext متعملش.` },
+        { lvl: "فكرة",
+          dir: "contrast-tool",
+          t: R`أداة فحص بتاعتك`,
+          site: 1,
+          pic: "contrast-tool",
+          what: R`فكّر في حاجة بتفحصها بإيدك كل مرة ومحدش بيعملها أوتوماتيك: أهداف أصغر من 24×24، أو عناصر بتستخبى تحت الهيدر الـ sticky، أو عناوين بتتنط مستوى، أو صور alt بتاعها اسم ملف. اعملها bookmarklet أو extension صغيرة أو rule زيادة لـ axe. ولو عايز صفحة تجرّب عليها، الملفات الجاهزة فيها «ندى»: محل عطور (متخيل) ألوانه باهتة زيادة.`,
+          tree: R`contrast-tool/ | فولدر الأداة
+  contrast-check.js | الأداة نفسها. انت اللي بتكتبه
+  make-bookmarklet.mjs | بيحوّل الأداة لسطر واحد يتحط في bookmark. انت اللي بتكتبه | عشان تعدّل كود مفهوم، والسطر الطويل يتولّد لوحده
+  bookmarklet.txt | السطر ده. بيكتبه make-bookmarklet.mjs
+  index.html | محل «ندى» للتجربة. جاهز، وبيشغّل contrast-check.js أول ما يبقى موجود
+  css/ | الشكل
+    style.css | شكل ندى بألوانه الباهتة. جاهز، ومتصلّحوش
+  images/ | الرسومات، جاهزة
+    hero.svg | الإزازتين والورد
+    dawn.svg | أول الفجر
+    rain.svg | بعد المطر
+    fig.svg | ضل التينة
+    logo.svg | اللوجو`,
+          ready: R`صفحة تجرّب عليها أداتك. دي الملفات لو عايز تقراها:
 
-بعد ما رجّعت كل حاجة: 11 passed
-الـ validator: مفيش رسايل   CSS validator: No Error Found
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ندى: عطور هادية</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header">
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> ندى</a>
+  <nav aria-label="الأقسام"><a href="#shop">العطور</a><a href="#notes">النوتات</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>عطر بيتشم من قريب بس</h1>
+      <p>تركيبات هادية للشغل والبيت، من غير ما الأوضة كلها تعرف.</p>
+      <a class="button" href="#shop">اختار عطرك</a>
+    </div>
+  </section>
+
+  <section id="shop" class="shop">
+    <h2>العطور</h2>
+    <ul>
+      <li><img src="images/dawn.svg" alt="إزازة بنفسجي فاتح" width="240" height="240"><h3>أول الفجر</h3><p class="soft">ياسمين ومسك أبيض</p><p class="price">٤٢٠ ج <del>٥٠٠ ج</del></p></li>
+      <li><img src="images/rain.svg" alt="إزازة لبني" width="240" height="240"><h3>بعد المطر</h3><p class="soft">نعناع وطين مبلول</p><p class="price">٣٨٠ ج</p></li>
+      <li><img src="images/fig.svg" alt="إزازة وردي" width="240" height="240"><h3>ضل التينة</h3><p class="soft">تين أخضر وخشب</p><p class="price">٤٥٠ ج</p></li>
+    </ul>
+  </section>
+
+  <section id="notes" class="notes">
+    <h2>العطر بيحكي على تلات مراحل</h2>
+    <dl>
+      <div><dt>أول ربع ساعة</dt><dd>الريحة الخفيفة: ليمون ونعناع. بتطير بسرعة.</dd></div>
+      <div><dt>لحد ٤ ساعات</dt><dd>القلب: الورد والياسمين. دي الريحة اللي هتفتكرها.</dd></div>
+      <div><dt>آخر اليوم</dt><dd>القاعدة: المسك والخشب، وبتفضل على الهدوم.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="footer"><p>ندى، محل متخيل للتجربة.</p></footer>
+<script src="contrast-check.js"></script>
+</body>
+</html>
 ~~~
 
-**اللي ماتجرّبش:** الـ workflow نفسه ماتشغّلش على GitHub. اللي اتعمل: نفس الأوامر اتشغّلت على Windows، والـ YAML اتقرا بـ [[js-yaml]] صح (الخطوات بالترتيب)، والـ actions بآخر نسخ ([[checkout@v7]] و [[setup-node@v7]] و [[upload-artifact@v7]]). [[npm ci]] محتاج [[package-lock.json]]: اعمله مرة بـ [[npm install]] واعمله commit. والـ ext (الثيم الغامق، وتعليق على الـ PR، والصفحات اللي اتغيرت بس) ماتعملش هنا.` },
-        { lvl: 'فكرة', dir: "contrast-tool", t: R`أداة فحص بتاعتك`, what: R`فكّر في حاجة بتفحصها بإيدك كل مرة ومحدش بيعملها أوتوماتيك: أهداف أصغر من 24×24، أو عناصر بتستخبى تحت الهيدر الـ sticky، أو عناوين بتتنط مستوى، أو صور alt بتاعها اسم ملف. اعملها bookmarklet أو extension صغيرة أو rule زيادة لـ axe.`, done: R`الأداة بتلاقي المشكلة دي على ٣ مواقع حقيقية مختلفة، ومبتطلّعش إنذار غلط على صفحة سليمة اختبرتها بإيدك.`, ext: R`انشرها على GitHub بـ README فيه مثال، أو ابعتها كـ custom rule لـ axe في مشروعك.`, sol: R`**الفكرة اللي اخترتها:** حاجة لقيت نفسي بعملها بإيدي في كل مشروع عربي في الوحدة دي: **حساب التباين**. axe بيعتبر الحروف العربي المتوصلة أيقونات، وبعد ٣ مرات بيسيب الخط كله (مشروع «مراجعة landing» شرح ده). فعملت bookmarklet اسمه «تباين بجد» بيقيس كل كلام في الصفحة.
+~~~css css/style.css
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; color: #33284f; background: #fbfaff; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1, h2 { line-height: 1.2; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid #4b3b78; outline-offset: 3px; }
+
+.header { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem max(1.25rem, (100% - 70rem) / 2); }
+.logo { display: flex; align-items: center; gap: 0.625rem; color: #33284f; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.header nav { display: flex; gap: 1.5rem; margin-inline-start: auto; }
+.header nav a { color: #a79bcb; font-weight: 600; text-decoration: none; }
+
+/* the text lies on the picture */
+.hero { display: grid; align-items: center; min-block-size: min(33rem, 74vh); padding: 2rem max(1.25rem, (100% - 70rem) / 2); background: url("../images/hero.svg") left center / auto 100% no-repeat, linear-gradient(#0000 80.9%, #b7abdc 0) #d9d2ee; }
+.hero > div { max-inline-size: 26rem; }
+.hero h1 { font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4rem); font-weight: 800; }
+.hero p { margin-block: 1rem 1.5rem; }
+.button { display: inline-block; padding: 0.75rem 1.75rem; background: #b3a6d9; color: #fff; font-weight: 700; text-decoration: none; }
+
+.shop { max-width: 72.5rem; margin: 0 auto; padding: 3.5rem 1.25rem; }
+.shop h2, .notes h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+.shop ul { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-block-start: 1.5rem; padding: 0; list-style: none; }
+.shop img { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.shop h3 { margin-block-start: 0.875rem; font-size: 1.3125rem; }
+.soft { color: #b6add0; }
+.price { font-weight: 700; }
+.price del { margin-inline-start: 0.5rem; color: rgb(51 40 79 / 0.45); font-weight: 400; }
+
+.notes { padding: 3.5rem max(1.25rem, (100% - 70rem) / 2); background: #33284f; color: #fff; }
+.notes dl { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-block-start: 1.75rem; }
+.notes div { padding-block-start: 1rem; border-block-start: 3px solid #b3a6d9; }
+.notes dt { font-size: 1.5rem; font-weight: 700; color: #8a7cb8; }
+.notes dd { color: rgb(255 255 255 / 0.85); }
+.footer { padding: 1.5rem 1.25rem; text-align: center; }
+.footer p { font-size: 0.875rem; color: #6a5f8a; }
+@media (max-width: 52rem) { .hero { align-items: start; min-block-size: 0; padding-block: 2rem 19rem; background-image: url("../images/hero.svg"), linear-gradient(to top, #b7abdc 3.45rem, #0000 0); background-position: 30% bottom; background-size: auto 18rem, auto; } }
+~~~
+
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 460"><path fill="#d9d2ee" d="M0 0h780v460H0z"/><circle cx="380" cy="230" r="190" fill="#ece8f8"/><path fill="#b7abdc" d="M0 372h780v88H0z"/><path fill="#fff" d="M70 76c4.2 7 7 9.799999999999999 7 14a7 7 0 0 1-14 0c0-4.2 2.8000000000000003-7 7-14z"/><path fill="#fff" d="M130 180c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z"/><path fill="#fff" d="M60 282c5.3999999999999995 9 9 12.6 9 18a9 9 0 0 1-18 0c0-5.3999999999999995 3.6-9 9-18z"/><path fill="#fff" d="M640 299.8c0.06 0.1 0.1 0.13999999999999999 0.1 0.2a0.1 0.1 0 0 1-0.2 0c0-0.06 0.04000000000000001-0.1 0.1-0.2z"/><path fill="#fff" d="M360 38c3.5999999999999996 6 6 8.399999999999999 6 12a6 6 0 0 1-12 0c0-3.5999999999999996 2.4000000000000004-6 6-12z"/><path fill="#fff" d="M470 80c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z"/><path fill="#fff" d="M200 48c3.5999999999999996 6 6 8.399999999999999 6 12a6 6 0 0 1-12 0c0-3.5999999999999996 2.4000000000000004-6 6-12z"/><path fill="#fff" d="M500 48c3.5999999999999996 6 6 8.399999999999999 6 12a6 6 0 0 1-12 0c0-3.5999999999999996 2.4000000000000004-6 6-12z"/>
+<path stroke="#5f8f7c" stroke-width="7" fill="none" d="M214 376C210 290 170 250 178 170M238 376c6-60 30-100 22-150"/><path fill="#7fb09b" d="M206 316c-40-6-56-34-58-54 34 2 54 24 58 54zM244 320c30-10 40-32 40-50-26 6-40 24-40 50z"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(0 178 150)"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(51.4 178 150)"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(102.9 178 150)"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(154.3 178 150)"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(205.7 178 150)"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(257.1 178 150)"/><ellipse cx="178" cy="104.12" rx="22.2" ry="38.5" fill="#fff" transform="rotate(308.6 178 150)"/><circle cx="178" cy="150" r="19.2" fill="#f2c14e"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(0 262 214)"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(51.4 262 214)"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(102.9 262 214)"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(154.3 262 214)"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(205.7 262 214)"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(257.1 262 214)"/><ellipse cx="262" cy="185.48" rx="13.8" ry="23.9" fill="#f7e9f2" transform="rotate(308.6 262 214)"/><circle cx="262" cy="214" r="12" fill="#f2c14e"/>
+<g transform="translate(400 376) scale(1.45)"><path fill="#4b3b78" d="M-26-190h52v46h-52z"/><path fill="#fff" fill-opacity=".35" d="M-20-184h10v34h-10z"/><path fill="#d9d5e6" d="M-18-144h36v14h-36z"/><path fill="#f4f1fb" d="M-70-118q0-12 12-12H58q12 0 12 12V-12Q70 0 58 0H-58Q-70 0-70-12z"/><path fill="#c9b8ee" d="M-58-78H58v62q0 6-6 6H-52q-6 0-6-6z"/><path fill="#fff" fill-opacity=".55" d="M-58-118h12v100h-12z"/><path fill="#fff" d="M-30-74h60v38h-60z"/><path fill="#4b3b78" d="M-18-62h36v4h-36zM-10-52h20v4h-20z"/></g><g transform="translate(556 376) scale(0.86)"><path fill="#2b5f6d" d="M-26-190h52v46h-52z"/><path fill="#fff" fill-opacity=".35" d="M-20-184h10v34h-10z"/><path fill="#d9d5e6" d="M-18-144h36v14h-36z"/><path fill="#f1f8fb" d="M-70-118q0-12 12-12H58q12 0 12 12V-12Q70 0 58 0H-58Q-70 0-70-12z"/><path fill="#a9d3dd" d="M-58-78H58v62q0 6-6 6H-52q-6 0-6-6z"/><path fill="#fff" fill-opacity=".55" d="M-58-118h12v100h-12z"/><path fill="#fff" d="M-30-74h60v38h-60z"/><path fill="#2b5f6d" d="M-18-62h36v4h-36zM-10-52h20v4h-20z"/></g></svg>
+~~~
+
+~~~svg images/dawn.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><path fill="#ece8f8" d="M0 0h240v240H0z"/><g transform="translate(120 214) scale(0.95)"><path fill="#4b3b78" d="M-26-190h52v46h-52z"/><path fill="#fff" fill-opacity=".35" d="M-20-184h10v34h-10z"/><path fill="#d9d5e6" d="M-18-144h36v14h-36z"/><path fill="#fbfaff" d="M-70-118q0-12 12-12H58q12 0 12 12V-12Q70 0 58 0H-58Q-70 0-70-12z"/><path fill="#c9b8ee" d="M-58-78H58v62q0 6-6 6H-52q-6 0-6-6z"/><path fill="#fff" fill-opacity=".55" d="M-58-118h12v100h-12z"/><path fill="#fff" d="M-30-74h60v38h-60z"/><path fill="#4b3b78" d="M-18-62h36v4h-36zM-10-52h20v4h-20z"/></g></svg>
+~~~
+
+~~~svg images/rain.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><path fill="#e0f0f4" d="M0 0h240v240H0z"/><g transform="translate(120 214) scale(0.95)"><path fill="#2b5f6d" d="M-26-190h52v46h-52z"/><path fill="#fff" fill-opacity=".35" d="M-20-184h10v34h-10z"/><path fill="#d9d5e6" d="M-18-144h36v14h-36z"/><path fill="#f9fdfe" d="M-70-118q0-12 12-12H58q12 0 12 12V-12Q70 0 58 0H-58Q-70 0-70-12z"/><path fill="#a9d3dd" d="M-58-78H58v62q0 6-6 6H-52q-6 0-6-6z"/><path fill="#fff" fill-opacity=".55" d="M-58-118h12v100h-12z"/><path fill="#fff" d="M-30-74h60v38h-60z"/><path fill="#2b5f6d" d="M-18-62h36v4h-36zM-10-52h20v4h-20z"/></g></svg>
+~~~
+
+~~~svg images/fig.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><path fill="#f6e4ec" d="M0 0h240v240H0z"/><g transform="translate(120 214) scale(0.95)"><path fill="#7a2e4d" d="M-26-190h52v46h-52z"/><path fill="#fff" fill-opacity=".35" d="M-20-184h10v34h-10z"/><path fill="#d9d5e6" d="M-18-144h36v14h-36z"/><path fill="#fffafc" d="M-70-118q0-12 12-12H58q12 0 12 12V-12Q70 0 58 0H-58Q-70 0-70-12z"/><path fill="#e3a9c0" d="M-58-78H58v62q0 6-6 6H-52q-6 0-6-6z"/><path fill="#fff" fill-opacity=".55" d="M-58-118h12v100h-12z"/><path fill="#fff" d="M-30-74h60v38h-60z"/><path fill="#7a2e4d" d="M-18-62h36v4h-36zM-10-52h20v4h-20z"/></g></svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#4b3b78" d="M0 0h40v40H0z"/><path fill="#d9d2ee" d="M20 6c7 9 10 13 10 18a10 10 0 0 1-20 0c0-5 3-9 10-18z"/></svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[contrast-tool.zip]]، وفكّه في المكان اللي بتحط فيه شغلك.
+
+**٢. اختار فكرتك واكتبها في جملة:** «بتلاقي كل ___ وبتعلّم عليه». لو الجملة طويلة، الأداة كبيرة: اختار جزء منها.
+
+**٣. اكتبها في الكونسول الأول.** سطرين بيطبعوا العناصر الغلط على «ندى» أو على صفحة عندك:
+
+~~~js مثال: أهداف أصغر من 24×24
+[...document.querySelectorAll("a, button, input")].filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; })
+~~~
+
+**٤. جرّبها على صفحة سليمة قبل ما تعملها شكل.** أداة بتزعّق على حاجات سليمة محدش هيستخدمها.
+
+**٥. بعدها الشكل، وبعده الـ bookmarklet.**`,
+          done: R`الأداة بتلاقي المشكلة دي على ٣ مواقع حقيقية مختلفة، ومبتطلّعش إنذار غلط على صفحة سليمة اختبرتها بإيدك.`,
+          ext: R`انشرها على GitHub بـ README فيه مثال، أو ابعتها كـ custom rule لـ axe في مشروعك.`,
+          sol: R`**الفكرة اللي اتختارت:** **حساب التباين**. axe بيعتبر الحروف العربي المتوصلة أيقونات وبيسيبها (مشروع «مراجعة landing» شرح ده). فدي أداة اسمها «تباين بجد» بتقيس كل كلام في الصفحة، وبتفتح لوحة فيها كل كلمة ساقطة بألوانها ورقمها، والضغطة على أي سطر بتوديك ليها.
 
 ~~~js contrast-check.js
 // «تباين بجد»: measures WCAG contrast for every piece of text on the page, Arabic included.
 // Why: axe takes joined Arabic letters for icon-font ligatures and then skips the whole font,
 // so color-contrast can say 0 on a page full of pale Arabic text.
 // Red tag = fails, yellow "؟" = text over an image or gradient (check it by eye), nothing = passes.
+// The panel lists them; a click on a row takes you to that text.
 (() => {
-  document.getElementById("cc-layer")?.remove();               // a second click starts over
+  document.querySelectorAll("#cc-layer, #cc-panel").forEach(e => e.remove());        // a second click starts over
+  document.querySelectorAll("[data-cc]").forEach(e => { e.style.outline = ""; e.removeAttribute("data-cc"); });
 
   const parse = s => (s.match(/[\d.]+/g) || []).map(Number);    // "rgb(1, 2, 3)" or "rgba(1, 2, 3, 0.5)"
-  const lin = v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   const mix = (top, a, under) => top.map((c, i) => c * a + under[i] * (1 - a));   // a see-through color over another
 
@@ -2307,7 +2960,7 @@ link شوف المواعيد
 
   const rows = [];
   for (const el of document.body.querySelectorAll("*")) {
-    if (el.closest("#cc-layer, script, style, noscript, template")) continue;
+    if (el.closest("#cc-layer, #cc-panel, script, style, noscript, template")) continue;
     const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
     if (!text) continue;
     const cs = getComputedStyle(el), r = el.getBoundingClientRect();
@@ -2326,7 +2979,7 @@ link شوف المواعيد
       ratio = Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
     }
     const status = ratio === null ? "؟" : ratio < need ? "✗" : "✓";
-    rows.push({ status, ratio, need, size: Math.round(size) + "px", text: text.slice(0, 30), el });
+    rows.push({ status, ratio, need, size: Math.round(size) + "px", text: text.replace(/\s+/g, " ").slice(0, 30), el, fg: cs.color, bg: bg.image ? "" : "rgb(" + bg.color.map(Math.round) + ")" });
   }
 
   // tags on the page
@@ -2342,12 +2995,43 @@ link شوف المواعيد
     tag.style.left = r.left + scrollX + "px";
     tag.style.top = Math.max(0, r.top + scrollY - 16) + "px";
     layer.append(tag);
-    if (row.status === "✗") row.el.style.outline = "2px dashed #b91c1c";
+    if (row.status === "✗") { row.el.style.outline = "2px dashed #b91c1c"; row.el.dataset.cc = "x"; }
   }
   document.body.append(layer);
 
   const fail = rows.filter(r => r.status === "✗"), check = rows.filter(r => r.status === "؟");
-  console.table(rows.filter(r => r.status !== "✓").map(({ el, ...r }) => r));
+
+  // the panel lives in a shadow root: the page's css can't reach it, and its css can't reach the page
+  const host = document.createElement("div");
+  host.id = "cc-panel";
+  const root = host.attachShadow({ mode: "open" }), sheet = new CSSStyleSheet();     // not a <style>: a strict site (CSP) blocks those
+  sheet.replaceSync($__bt
+    section { position: fixed; left: 16px; bottom: 16px; z-index: 2147483647; display: flex; flex-direction: column; width: min(340px, 100vw - 32px); max-height: min(420px, 70vh); background: #14171c; color: #f3f4f6; font: 14px/1.5 system-ui; box-shadow: 0 0 0 1px #4b5563, 0 12px 32px #0006; }
+    header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #374151; }
+    h2 { margin: 0; font-size: 15px; } p { margin: 0 auto 0 0; color: #d1d5db; } b { color: #fca5a5; }
+    header button { width: 32px; height: 32px; border: 0; background: none; color: inherit; font-size: 16px; }
+    ol { margin: 0; padding: 0; overflow: auto; list-style: none; }
+    li button { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 8px 14px; border: 0; border-bottom: 1px solid #262b33; background: none; color: inherit; font: inherit; text-align: start; }
+    li button:hover { background: #262b33; } button:focus-visible { outline: 2px solid #fde047; outline-offset: -2px; }
+    i { display: grid; place-items: center; height: 30px; font: 700 16px system-ui; outline: 1px solid #4b5563; }
+    bdi { direction: ltr; font-variant-numeric: tabular-nums; } small { color: #9ca3af; }
+  $__bt);
+  root.adoptedStyleSheets = [sheet];
+  root.innerHTML = $__bt<section dir="rtl" aria-label="تباين بجد"><header><h2>تباين بجد</h2><p></p><button type="button" aria-label="اقفل">✕</button></header><ol></ol></section>$__bt;
+  root.querySelector("p").innerHTML = "<b>" + fail.length + " ساقط</b>، " + check.length + " ؟، من " + rows.length;
+  root.querySelector("header button").onclick = () => host.remove();
+  for (const row of [...fail, ...check]) {
+    const li = document.createElement("li");
+    li.innerHTML = '<button type="button"><i>أب</i><span></span><bdi></bdi></button>';
+    li.querySelector("i").style.cssText = row.bg ? "color:" + row.fg + ";background:" + row.bg : "color:#14171c;background:#fde047";
+    li.querySelector("span").textContent = row.text;                       // textContent: the page's words are never run as html
+    li.querySelector("bdi").innerHTML = row.ratio === null ? "؟" : row.ratio + " <small>/ " + row.need + "</small>";
+    li.querySelector("button").onclick = () => row.el.scrollIntoView({ block: "center" });
+    root.querySelector("ol").append(li);
+  }
+  document.body.append(host);
+
+  console.table(rows.filter(r => r.status !== "✓").map(({ el, fg, bg, ...r }) => r));
   console.log("تباين بجد: " + rows.length + " نص، " + fail.length + " ساقط، " + check.length + " محتاج عينك (فوق صورة أو gradient).");
   window.__contrast = { total: rows.length, fail: fail.map(r => r.text + " " + r.ratio), check: check.map(r => r.text) };
 })();
@@ -2370,254 +3054,88 @@ console.log("bookmarklet.txt: " + url.length + " حرف");
 node make-bookmarklet.mjs
 ~~~
 
-**تركّبه إزاي:** اعمل bookmark جديد في المتصفح (Ctrl+Shift+O في Chrome › Add new bookmark)، والاسم «تباين بجد»، والـ URL محتوى [[bookmarklet.txt]] كله. افتح أي صفحة ودوس عليه.
+**تركّبها إزاي:** اعمل bookmark جديد في المتصفح (Ctrl+Shift+O في Chrome › Add new bookmark)، والاسم «تباين بجد»، والـ URL محتوى [[bookmarklet.txt]] كله. افتح أي صفحة ودوس عليه.
 
-~~~view 760 900 الأداة شغالة على landing «قبل»
+~~~view 820 760 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بيت الخط: ورشة خط عربي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: #292524; background: #fffbf5; cursor: none; }
-a, button { cursor: none; }
-a { color: #9a3412; }
-
-.cursor { position: fixed; top: 0; left: 0; z-index: 50; width: 28px; height: 28px; border: 2px solid #9a3412; border-radius: 50%; pointer-events: none; transition: translate 0.15s ease-out; }
-
-.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fffbf5; border-block-end: 1px solid #e7e5e4; }
-.logo { font-weight: 800; color: #292524; text-decoration: none; }
-.links { display: flex; gap: 1rem; margin-inline-start: auto; }
-.menu-btn { display: none; margin-inline-start: auto; border: 0; background: none; font-size: 1.4rem; }
-.drawer { display: none; position: fixed; inset: 0 0 0 30%; padding: 4rem 1.5rem; background: #fff; box-shadow: 0 0 30px #0003; flex-direction: column; gap: 1rem; }
-.drawer.open { display: flex; }
-.drawer-close { position: absolute; top: 1rem; inset-inline-start: 1rem; border: 0; background: none; font-size: 1.2rem; }
-@media (max-width: 40rem) {
-  .links { display: none; }
-  .menu-btn { display: block; }
-}
-
-.hero { padding: 4rem 1rem; text-align: center; background: linear-gradient(#fde7d1, #fffbf5); }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 3vw, 3rem); }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: #9a3412; color: #fff; text-decoration: none; font-weight: 700; }
-
-.partners { overflow: hidden; padding-block: 1rem; background: #292524; color: #fafaf9; }
-.track { display: flex; gap: 3rem; width: max-content; margin: 0; padding: 0; list-style: none; animation: slide 18s linear infinite; }
-@keyframes slide { to { translate: 50% 0; } }
-
-.section { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0; padding: 0; list-style: none; }
-.card { padding: 1.25rem; background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; }
-.card h3 { margin: 0 0 0.25rem; }
-.small { margin: 0; font-size: 10px; color: #b8b0a8; }
-
-.acc { border-block-end: 1px solid #e7e5e4; }
-.acc-q { padding: 0.75rem 0; font-weight: 700; }
-.acc-a { display: none; padding-block-end: 0.75rem; }
-.acc.open .acc-a { display: block; }
-
-.social { display: flex; gap: 1rem; font-size: 1.6rem; }
-.social a { text-decoration: none; }
-.footer { padding: 1.5rem 1rem; text-align: center; border-block-start: 1px solid #e7e5e4; }
-</style>
+<title>ندى: عطور هادية</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="cursor" aria-hidden="true"></div>
 <header class="header">
-  <a class="logo" href="#">بيت الخط</a>
-  <nav class="links" aria-label="Main menu">
-    <a href="#courses">الكورسات</a>
-    <a href="#faq">أسئلة</a>
-    <a href="#join">احجز</a>
-  </nav>
-  <button class="menu-btn" aria-label="Open menu">☰</button>
-  <div class="drawer" id="drawer">
-    <a href="#courses">الكورسات</a>
-    <a href="#faq">أسئلة</a>
-    <a href="#join">احجز</a>
-    <button class="drawer-close" aria-label="Close">✕</button>
-  </div>
+  <a class="logo" href="#"><img src="images/logo.svg" alt="" width="36" height="36"> ندى</a>
+  <nav aria-label="الأقسام"><a href="#shop">العطور</a><a href="#notes">النوتات</a></nav>
 </header>
-
 <main>
   <section class="hero">
-    <h1>اتعلّم الرقعة والنسخ في ٨ أسابيع</h1>
-    <p>مجموعات صغيرة، وأدوات علينا، وكراسة بتاخدها معاك.</p>
-    <a class="btn" href="#join">احجز مكانك</a>
-  </section>
-
-  <section class="partners" aria-label="Partners">
-    <div class="marquee">
-      <ul class="track">
-        <li>مكتبة الورّاق</li><li>دار الحبر</li><li>جمعية الفنون</li><li>مرسم النيل</li><li>ورق وقلم</li>
-        <li>مكتبة الورّاق</li><li>دار الحبر</li><li>جمعية الفنون</li><li>مرسم النيل</li><li>ورق وقلم</li>
-      </ul>
+    <div>
+      <h1>عطر بيتشم من قريب بس</h1>
+      <p>تركيبات هادية للشغل والبيت، من غير ما الأوضة كلها تعرف.</p>
+      <a class="button" href="#shop">اختار عطرك</a>
     </div>
   </section>
 
-  <section id="courses" class="section">
-    <h2>الكورسات</h2>
-    <ul class="cards">
-      <li class="card"><h3>رقعة للمبتدئين</h3><p class="small">٨ حصص، كل سبت، ١٢٠٠ ج</p></li>
-      <li class="card"><h3>نسخ</h3><p class="small">١٠ حصص، كل اتنين، ١٥٠٠ ج</p></li>
-      <li class="card"><h3>ثلث متقدم</h3><p class="small">١٢ حصة، كل أربع، ٢٠٠٠ ج</p></li>
+  <section id="shop" class="shop">
+    <h2>العطور</h2>
+    <ul>
+      <li><img src="images/dawn.svg" alt="إزازة بنفسجي فاتح" width="240" height="240"><h3>أول الفجر</h3><p class="soft">ياسمين ومسك أبيض</p><p class="price">٤٢٠ ج <del>٥٠٠ ج</del></p></li>
+      <li><img src="images/rain.svg" alt="إزازة لبني" width="240" height="240"><h3>بعد المطر</h3><p class="soft">نعناع وطين مبلول</p><p class="price">٣٨٠ ج</p></li>
+      <li><img src="images/fig.svg" alt="إزازة وردي" width="240" height="240"><h3>ضل التينة</h3><p class="soft">تين أخضر وخشب</p><p class="price">٤٥٠ ج</p></li>
     </ul>
   </section>
 
-  <section id="faq" class="section">
-    <h2>أسئلة</h2>
-    <div class="acc">
-      <div class="acc-q">لازم أكون بعرف أرسم؟</div>
-      <div class="acc-a">لأ، بنبدأ من مسكة القلم.</div>
-    </div>
-    <div class="acc">
-      <div class="acc-q">الأدوات عليا؟</div>
-      <div class="acc-a">لأ، القلم والحبر والورق علينا في أول شهر.</div>
-    </div>
-  </section>
-
-  <section id="join" class="section">
-    <h2>احجز</h2>
-    <p>كلّمنا وهنرد في نفس اليوم.</p>
-    <div class="social">
-      <a href="#">📞</a>
-      <a href="#">💬</a>
-      <a href="#">📍</a>
-    </div>
+  <section id="notes" class="notes">
+    <h2>العطر بيحكي على تلات مراحل</h2>
+    <dl>
+      <div><dt>أول ربع ساعة</dt><dd>الريحة الخفيفة: ليمون ونعناع. بتطير بسرعة.</dd></div>
+      <div><dt>لحد ٤ ساعات</dt><dd>القلب: الورد والياسمين. دي الريحة اللي هتفتكرها.</dd></div>
+      <div><dt>آخر اليوم</dt><dd>القاعدة: المسك والخشب، وبتفضل على الهدوم.</dd></div>
+    </dl>
   </section>
 </main>
-<footer class="footer"><p class="small">بيت الخط، ورشة متخيلة للتجربة.</p></footer>
-<script>
-// custom cursor follows the mouse
-const cursor = document.querySelector(".cursor");
-addEventListener("mousemove", e => { cursor.style.translate = (e.clientX - 14) + "px " + (e.clientY - 14) + "px"; });
-
-// phone menu: opens and closes, nothing else
-const drawer = document.getElementById("drawer");
-document.querySelector(".menu-btn").addEventListener("click", () => drawer.classList.add("open"));
-document.querySelector(".drawer-close").addEventListener("click", () => drawer.classList.remove("open"));
-
-// accordion: click on the question
-document.querySelectorAll(".acc-q").forEach(q => q.addEventListener("click", () => q.parentElement.classList.toggle("open")));
-</script>
-<script>
-// «تباين بجد»: measures WCAG contrast for every piece of text on the page, Arabic included.
-// Why: axe takes joined Arabic letters for icon-font ligatures and then skips the whole font,
-// so color-contrast can say 0 on a page full of pale Arabic text.
-// Red tag = fails, yellow "؟" = text over an image or gradient (check it by eye), nothing = passes.
-(() => {
-  document.getElementById("cc-layer")?.remove();               // a second click starts over
-
-  const parse = s => (s.match(/[\d.]+/g) || []).map(Number);    // "rgb(1, 2, 3)" or "rgba(1, 2, 3, 0.5)"
-  const lin = v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  const mix = (top, a, under) => top.map((c, i) => c * a + under[i] * (1 - a));   // a see-through color over another
-
-  // the color behind an element: walk up, blending semi-transparent backgrounds, until something solid
-  function behind(el) {
-    const layers = [];
-    for (let e = el; e; e = e.parentElement) {
-      const cs = getComputedStyle(e);
-      if (cs.backgroundImage !== "none") return { image: true };
-      const c = parse(cs.backgroundColor), a = c.length === 4 ? c[3] : 1;
-      if (a > 0) layers.push([c.slice(0, 3), a]);
-      if (a === 1) break;
-    }
-    let color = [255, 255, 255];                                 // the canvas is white when nothing is solid
-    for (const [c, a] of layers.reverse()) color = mix(c, a, color);
-    return { color };
-  }
-
-  const rows = [];
-  for (const el of document.body.querySelectorAll("*")) {
-    if (el.closest("#cc-layer, script, style, noscript, template")) continue;
-    const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
-    if (!text) continue;
-    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1 || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
-    if (el.closest('[aria-hidden="true"]') && /^\W*$/.test(text)) continue;     // decorative symbols
-
-    const size = parseFloat(cs.fontSize), bold = Number(cs.fontWeight) >= 700;
-    const large = size >= 24 || (size >= 18.66 && bold);             // WCAG "large": 18pt, or 14pt bold
-    const need = large ? 3 : 4.5;
-    const bg = behind(el);
-    const fgRaw = parse(cs.color), fgA = fgRaw.length === 4 ? fgRaw[3] : 1;
-    let ratio = null;
-    if (!bg.image) {
-      const fg = mix(fgRaw.slice(0, 3), fgA, bg.color);
-      const [hi, lo] = [lum(fg), lum(bg.color)].sort((a, b) => b - a);
-      ratio = Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
-    }
-    const status = ratio === null ? "؟" : ratio < need ? "✗" : "✓";
-    rows.push({ status, ratio, need, size: Math.round(size) + "px", text: text.slice(0, 30), el });
-  }
-
-  // tags on the page
-  const layer = document.createElement("div");
-  layer.id = "cc-layer";
-  layer.style.cssText = "position:absolute;inset:0 auto auto 0;z-index:2147483647;pointer-events:none";
-  for (const row of rows.filter(r => r.status !== "✓")) {
-    const r = row.el.getBoundingClientRect();
-    const tag = document.createElement("span");
-    tag.textContent = row.status === "؟" ? "؟" : row.ratio;
-    tag.style.cssText = "position:absolute;padding:0 4px;border-radius:4px;font:700 11px/16px system-ui;direction:ltr;" +
-      (row.status === "؟" ? "background:#fde047;color:#000" : "background:#b91c1c;color:#fff");
-    tag.style.left = r.left + scrollX + "px";
-    tag.style.top = Math.max(0, r.top + scrollY - 16) + "px";
-    layer.append(tag);
-    if (row.status === "✗") row.el.style.outline = "2px dashed #b91c1c";
-  }
-  document.body.append(layer);
-
-  const fail = rows.filter(r => r.status === "✗"), check = rows.filter(r => r.status === "؟");
-  console.table(rows.filter(r => r.status !== "✓").map(({ el, ...r }) => r));
-  console.log("تباين بجد: " + rows.length + " نص، " + fail.length + " ساقط، " + check.length + " محتاج عينك (فوق صورة أو gradient).");
-  window.__contrast = { total: rows.length, fail: fail.map(r => r.text + " " + r.ratio), check: check.map(r => r.text) };
-})();
-</script>
+<footer class="footer"><p>ندى، محل متخيل للتجربة.</p></footer>
+<script src="contrast-check.js"></script>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** نفس صفحة «بيت الخط» البايظة، بس كل كلام ساقط عليه إطار أحمر متقطع ورقم التباين فوقه (2.14 على الكروت، و 2.08 في الفوتر). والعنوان والكلام اللي على الـ gradient عليهم «؟» أصفر. ولو فتحت الكونسول هتلاقي جدول.
+**هتشوف إيه:** محل عطور بنفسجي فاتح، وعلى كل كلام ساقط إطار أحمر ورقم. وتحت على الشمال لوحة غامقة: ٧ ساقطين، و ٢ عليهم «؟»، من ٢٥. دوس على «تين أخضر وخشب» والصفحة هتنزل لحد عنده.
 
-**بيحسب إزاي:**
-- **لون الكلام:** [[getComputedStyle(el).color]]، ولو شفاف شوية بيتخلط مع الخلفية ([[mix]]).
-- **لون الخلفية:** بيطلع من العنصر لفوق لحد أول خلفية مش شفافة، ويخلط كل الطبقات النص شفافة في السكة. ولو مفيش، الخلفية أبيض.
-- **صورة أو gradient:** مفيش لون واحد يتحسب، فبيقول «؟» بدل ما يخمّن. ده أحسن من رقم غلط، سواء بيقول «ساقط» على حاجة سليمة أو العكس.
-- **الكلام الكبير:** 24px، أو 18.66px و bold، محتاج 3:1 بس (WCAG 1.4.3).
-- **العناصر:** أي عنصر جواه كلام مباشر ([[nodeType === 3]])، فالكلمة اللي في [[<strong>]] جوه فقرة بتتقاس لوحدها بلونها.
+**بتحسب إزاي:**
 
-**اللي مبيعملهوش:** حدود الخانات والأيقونات (1.4.11، 3:1)، والكلام اللي جاي من [[::before]]، و [[text-shadow]]. ودول لسه بالعين أو بالـ DevTools color picker.
+- **لون الكلام:** [[getComputedStyle(el).color]]. ولو شفاف شوية بيتخلط مع الخلفية ([[mix]])، زي السعر القديم «٥٠٠ ج».
+- **لون الخلفية:** من العنصر لفوق لحد أول خلفية مش شفافة، وبتخلط الطبقات النص شفافة في السكة. ولو مفيش، أبيض.
+- **صورة أو gradient:** مفيش لون واحد يتحسب، فبتقول «؟» بدل ما تخمّن. رقم غلط أوحش من علامة استفهام.
+- **الكلام الكبير:** 24px، أو 18.66px عريض، محتاج 3:1 بس.
+- **العناصر:** أي عنصر جواه كلام مباشر ([[nodeType === 3]])، فكلمة جوه [[<del>]] بتتقاس لوحدها بلونها.
 
-~~~text على ٦ صفحات («ونس» و«ابتسامة» بـ Chrome 159 و axe 4.14.1، والباقي بـ Chrome 157 و axe 4.14.0)
-== landing before | axe color-contrast: inapplicable 0 | الأداة: 33 نص، ساقط 4، ؟ 2
-  ✗ ٨ حصص، كل سبت، ١٢٠٠ ج 2.14
-  ✗ ١٠ حصص، كل اتنين، ١٥٠٠ ج 2.14
-  ✗ ١٢ حصة، كل أربع، ٢٠٠٠ ج 2.14
-  ✗ بيت الخط، ورشة متخيلة للتجربة. 2.08
-  ؟ اتعلّم الرقعة والنسخ في ٨ أساب
-  ؟ مجموعات صغيرة، وأدوات علينا، و
-== «ونس» broken.html (مشروع «صلّح موقع») | axe color-contrast: violations 1 | الأداة: 23 نص، ساقط 6، ؟ 2
-  ✗ شوف مين مستني 2.38
-  ✗ كلب، سنتين 2.18
-  ✗ قطة، ٨ شهور 2.18
-  ✗ كلب، ٥ سنين 2.18
-  ✗ مرة في الشهر بس، ومفيش إعلانات 1.85
-  ✗ اشترك 2.38
-  ؟ خدني معاك البيت
-  ؟ بنجمع الحيوانات من الشارع، ونع
-== «ونس» index.html بعد التصليح | الأداة: 27 نص، ساقط 0، ؟ 2 (نفس الاتنين، فوق رسمة)
-== landing بعد  | الأداة: 30 نص، ساقط 0، ؟ 2 (الهيرو على gradient)
-== «ابتسامة» (صفحة الحجز) | الأداة: 43 نص، ساقط 0
-== نَفَس (gate) | الأداة: 12 نص، ساقط 0
-bookmarklet.txt: 6425 حرف، و new Function(decodeURIComponent(...)) بيقراه من غير غلط، وتشغيله على «ونس» طلّع نفس الـ ٦
-~~~
+**ليه اللوحة في shadow root:** الأداة بتشتغل جوه مواقع ناس تانية. لو حطيت اللوحة عادي، الـ css بتاع الموقع هيلخبطها، والـ css بتاعك هيلخبط الموقع. الـ shadow root حيطة بين الاتنين.
 
-**الأرقام دي اتراجعت:** 2.18 و 1.85 و 2.38 هم نفس اللي في [[FIXES.md]] بتاع مشروع «صلّح موقع»، واللي هناك اتقاسوا من بكسلات الصفحة مش من الـ CSS. والكلمة السابعة الساقطة هناك («بنجمع الحيوانات…»، 2.18) وراها رسمة، فالأداة حطت عليها «؟»: دي اللي عينك لازم تكمّلها. وعلى الـ ٤ صفحات السليمة مفيش ولا «ساقط» غلط. الـ «؟» بس على الكلام اللي فوق gradient، وده مقصود. واتجرّب على ٦ صفحات من الكورس، مش على مواقع حقيقية: جرّبه على مواقع حقيقية من عندك وقارن بالعين.` },
+**ليه [[new CSSStyleSheet()]] مش [[<style>]]:** المواقع اللي عليها CSP صارم بتمنع أي [[<style>]] بيتحط من سكربت، فاللوحة كانت هتطلع من غير شكل. اتجرّبت على صفحة عليها [[default-src 'self']]: الشكل ظهر ومفيش رسايل في الكونسول.
+
+**اللي مبتعملهوش:** حدود الخانات والأيقونات (3:1)، والكلام اللي جاي من [[::before]]، و [[text-shadow]]. دول لسه بالعين أو بالـ color picker.
+
+**على ٨ صفحات من الكورس (Chrome 159، و axe 4.14.1):**
+
+| الصفحة | كلام | ساقط | ؟ | axe مسك كام |
+|---|---|---|---|---|
+| ندى | 25 | 7 | 2 | 4 |
+| «بيت الخط» قبل | 38 | 4 | 2 | 0 |
+| «بيت الخط» بعد | 35 | 0 | 2 | 0 |
+| «ونس» البايظة (مشروع «صلّح موقع») | 23 | 6 | 2 | 1 |
+| «ونس» المتصلّحة | 27 | 0 | 2 | 0 |
+| «ابتسامة» (صفحة الحجز) | 43 | 0 | 0 | 0 |
+| «سِكّة» | 29 | 0 | 0 | 0 |
+| «مسار» السليمة | 14 | 0 | 0 | 0 |
+
+**الأرقام دي اتراجعت بطريقة تانية:** صفحة «ندى» و «بيت الخط» و «ونس» اتقاسوا كمان من بكسلات الصفحة المرسومة، وطلع نفس الكلام الساقط، والفرق في الأرقام 0.01 بالكتير. وفي «ونس» كلمة سابعة ساقطة (2.18) وراها رسمة: الأداة حطت عليها «؟»، ودي اللي عينك لازم تكمّلها. وعلى الصفحات السليمة مفيش ولا «ساقط» غلط.
+
+**اللي متجربش هنا:** مواقع حقيقية من برّه الكورس. جرّبها على ٣ من عندك وقارن بالعين.` }
       ],
       items: [
         {
