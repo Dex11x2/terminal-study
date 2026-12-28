@@ -18,43 +18,204 @@ MORE("css", [
         R`تربط كل خانة بعناوينها بـ [[scope]] أو [[headers]]، وتعرف ليه الجدول مش للـ layout، وإمتى [[<aside>]] هو العنصر الصح، وليه [[<font>]] و [[<center>]] و [[<big>]] اتلغوا.`
       ],
       projects: [
-        { lvl: 'صغير', dir: "nagham-site", t: R`الصفحة الرئيسية بـ head كامل`, what: R`أول صفحة في موقع «مركز نغم» (مركز متخيل لتعليم الموسيقى في المعادي)، للي بيدوّر على كورس. الفولدر ده هتكمّل عليه في كل مشاريع الوحدة. [[index.html]] فيها: **في الـ head** بالترتيب: [[charset]]، و [[viewport]]، و [[<title>]] فيه اسم المركز والمنطقة، و [[description]] في جملة، و [[theme-color]] بلون [[#b45309]]، و [[color-scheme]] بيدعم الفاتح والغامق، و [[canonical]] للعنوان [[https://nagham.example.test/]]. **في الـ body**: [[<header>]] فيه اسم المركز و [[<nav>]] بتلات لينكات (الرئيسية [[index.html]]، والمواعيد [[schedule.html]]، والأسعار [[prices.html]]: الصفحتين التانيين هيتعملوا في المشاريع الجاية)، و [[<main>]] فيه [[<h1>]] وفقرة وقايمة بالآلات الأربعة، و [[<aside>]] اسمه «عروض» فيه عرض الشهر، و [[<footer>]] فيه الحقوق. من دروس «meta http-equiv و theme-color» و «link rel: icon و manifest و canonical» و «scope و headers و aside».`, done: R`View Source بيوري السبع سطور في الـ head و [[charset]] أولهم. التاب مكتوب فيه العنوان بالعربي سليم. ولو قلبت وضع جهازك لغامق، الصفحة بتقلب معاه من غير CSS. وتاب Accessibility فيه [[banner]] و [[navigation]] و [[main]] و [[complementary]] باسم «عروض» و [[contentinfo]].`, sol: R`~~~live 383 401 index.html
+        { lvl: 'صغير', dir: "nagham-site", site: 1, pic: "nagham-home", t: R`الصفحة الرئيسية بـ head كامل`, what: R`أول صفحة في موقع «مركز نغم» (مركز متخيل لتعليم الموسيقى)، للي بيدوّر على كورس. الفولدر ده هتكمّل عليه في كل مشاريع الوحدة. المصمم بعت الشكل والرسومات، وعليك [[index.html]] كلها:
+• **الـ head** بالترتيب: [[charset]]، و [[viewport]]، و [[<title>]] فيه اسم المركز والمنطقة، و [[description]] في جملة، و [[theme-color]] بلون [[#b45309]]، و [[color-scheme]] بيدعم الفاتح والغامق، و [[canonical]] للعنوان [[https://nagham.example.test/]]، وفي الآخر لينك [[css/site.css]].
+• **الـ body**: [[<header>]] فيه اسم المركز و [[<nav>]] بلينكين (الرئيسية، والآلات [[#instruments]])، و [[<main>]] فيه [[<section>]] للعنوان الكبير والفقرة، و [[<section id="instruments">]] فيه قايمة بالآلات الأربعة ولكل آلة صورة و [[<h3>]] وسطر، و [[<aside>]] اسمه «عروض» فيه عرض الشهر، و [[<footer>]] فيه الحقوق.
+من دروس «meta http-equiv و theme-color» و «link rel: icon و manifest و canonical» و «scope و headers و aside».`, tree: R`nagham-site/ | فولدر الموقع كله
+  index.html | الصفحة الرئيسية | السيرفر بيدوّر على الاسم ده لما حد يكتب عنوان الموقع بس
+  schedule.html | المواعيد، في المشروع الرابع
+  prices.html | الأسعار، في الخامس
+  audit.html | فحص الموقع، لصاحبه بس، في الخامس
+  icon.svg | أيقونة التاب، في التاني | برّه images لأنها هوية الموقع مش صورة في صفحة
+  site.webmanifest | اسم الموقع ولونه لما يتسطّب على الموبايل، في التاني
+  css/ | ملفات الشكل
+    site.css | الشاشة، من المصمم
+    print.css | الورق، في التالت | ملف لوحده عشان الشاشة متستناهوش
+  js/ | السكربتات
+    app.js | سنة الحقوق، في التالت
+  images/ | الرسومات
+    hero.svg | البيانو فوق | مكتوبة جوه site.css بس، ومش هتلاقيها في أي HTML. دي اللي هنسرّعها في التالت
+    oud.svg | العود
+    guitar.svg | الجيتار
+    piano.svg | البيانو
+    choir.svg | الكورال`, done: R`View Source بيوري التمن سطور في الـ head و [[charset]] أولهم. التاب مكتوب فيه العنوان بالعربي سليم. ولو قلبت وضع جهازك لغامق، الموقع كله بيقلب معاه. وتاب Accessibility فيه [[banner]] و [[navigation]] و [[main]] و [[complementary]] باسم «عروض» و [[contentinfo]].`, ready: R`فك فولدر [[nagham-site]]، واعمل جواه [[index.html]]. الملفات اللي مكتوب جنبها رقم مشروع لسه هتتعمل، متدوّرش عليها دلوقتي.
+
+~~~css css/site.css
+/* تصميم مركز نغم: بيانو أسود، ومفاتيح بيضا، وبرتقالي واحد. كل لون مكتوب مرتين: light-dark(للفاتح, للغامق) */
+:root {
+  --page: light-dark(#ffffff, #17100b);
+  --ink: light-dark(#21160e, #f3e8d9);
+  --soft: light-dark(#5f4c3d, #c9b7a3);
+  --line: light-dark(#d9ccbc, #4b3a2c);
+  --head: light-dark(#fbf0e0, #2a1d13);
+  --amber: light-dark(#a34a07, #f0a24a);
+  --offer: light-dark(#7d2130, #5c1622);
+}
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--page); color: var(--ink); font: 18px/1.65 "Segoe UI", Tahoma, sans-serif }
+h1, h2, h3, p, ul { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--amber) }
+:focus-visible { outline: 3px solid #5aa9ff; outline-offset: 2px }
+
+/* الهيدر: غطا البيانو */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 30px; padding: 12px max(16px, calc(50% - 560px)); background: #120c08; color: #fbf6ec }
+header strong { font-size: 27px; font-weight: 900 }
+nav { display: flex; flex-wrap: wrap; gap: 2px 26px }
+nav a { padding: 8px 2px; border-bottom: 3px solid transparent; color: #fbf6ec; font-weight: 600; text-decoration: none }
+nav a:hover { border-color: #8a6a48 }
+nav a[aria-current="page"] { border-color: #e8963a; color: #f3b469 }
+
+/* أول الصفحة: الرسمة خلفية، فاسمها مكتوب هنا مش في الـ HTML */
+main { flex: 1 }
+main > section:first-child, main > h1 { background: #1b130d url("../images/hero.svg") left bottom / cover no-repeat; color: #fffaf0 }
+main > section:first-child { display: grid; align-content: start; gap: 14px; min-height: max(480px, 41.25vw); padding: clamp(40px, 6vw, 84px) max(16px, calc(50% - 560px)) 0 }
+h1 { font-size: clamp(38px, 6vw, 72px); font-weight: 900; line-height: 1.15; max-width: 9em }
+main > section:first-child p { max-width: 25em; font-size: 20px }
+main > h1 { max-width: none; padding: 58px max(16px, calc(50% - 560px)) 52px; background-size: 1100px; background-position: left 0 top -44px; border-bottom: 8px solid #e8963a; font-size: clamp(36px, 5vw, 58px) }
+
+/* الآلات: أربع مفاتيح بيانو */
+#instruments { max-width: 1152px; margin: 0 auto; padding: 60px 16px 70px }
+h2 { font-size: clamp(27px, 3.4vw, 38px); font-weight: 900; line-height: 1.3 }
+#instruments ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 24px; padding: 14px 14px 0; list-style: none; background: #120c08; border-radius: 12px 12px 26px 26px }
+#instruments li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 96px 16px 30px; background: linear-gradient(#fff, #fbf6ec); border-radius: 0 0 16px 16px; border-bottom: 14px solid #dccfb9; color: #21160e; text-align: center }
+#instruments li:hover { border-bottom-color: #e8963a }
+#instruments li + li::before { content: ""; position: absolute; inset: 0 auto auto; inset-inline-start: -2.5px; width: 76px; height: 82px; background: linear-gradient(#3a2f26 78%, #120c08 78%); border: 7px solid #120c08; border-top: 0; border-radius: 0 0 9px 9px; translate: 50% }
+#instruments img { width: min(168px, 80%) }
+h3 { margin-top: 14px; font-size: 27px; font-weight: 900 }
+#instruments li p { color: #5f4c3d }
+
+/* الجداول: سطور المدرج الموسيقي */
+main > table, [role="region"] { width: min(1000px, 100% - 32px); margin: 40px auto 56px }
+[role="region"] { overflow-x: auto; scrollbar-width: thin }
+table { border-collapse: collapse; text-align: center }
+[role="region"] table { width: 100%; min-width: 560px }
+caption { padding-bottom: 14px; color: var(--soft); text-align: start }
+th, td { padding: 14px 10px; border: 1.5px solid var(--line) }
+thead th { background: var(--head); color: var(--amber); font-weight: 800 }
+tbody th { font-weight: 800 }
+tbody + tbody { border-top: 4px solid var(--amber) }
+td { font-variant-numeric: tabular-nums }
+tfoot { border-top: 4px solid var(--amber); font-weight: 700 }
+
+/* العرض والملاحظات */
+aside { padding: 38px max(16px, calc(50% - 560px)) 44px; background: var(--offer); color: #fff3e4 }
+aside p { margin-top: 6px; font-size: 21px }
+aside ul { margin-top: 8px; padding-inline-start: 1.2em }
+footer { padding: 24px max(16px, calc(50% - 560px)) 28px; background: #120c08; color: #d9c8b3 }
+footer small { font-size: 16px }
+footer a { color: #f3b469 }
+
+@media (max-width: 760px) {
+  body { font-size: 17px }
+  main > section:first-child { min-height: 520px; background-size: auto 330px }
+  main > section:first-child p { font-size: 18px }
+  main > h1 { padding-block: 118px 20px; background-size: 820px; background-position: left 0 top -40px }
+  #instruments { padding-block: 44px 50px }
+  #instruments ul { grid-template-columns: 1fr 1fr; gap: 5px }
+  #instruments li { padding: 70px 10px 22px }
+  #instruments li + li::before { width: 52px; height: 58px }
+  #instruments li:nth-child(3)::before { content: none }
+  h3 { font-size: 23px }
+  main > table { margin-block: 26px 40px }
+  th, td { padding: 11px 5px; font-size: 15px }
+}
+~~~
+
+~~~svg images/choir.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="200" height="250">
+  <g transform="translate(34 58) scale(0.75)" fill="#b45309"><ellipse rx="15" ry="11" transform="rotate(-22)"/><path d="M10-4h5v-68h-5z"/><path d="M15-72c4 20 26 22 22 46-4-14-14-16-22-18z"/></g><g transform="translate(122 62) scale(0.62)" fill="#7d2130"><ellipse rx="15" ry="11" transform="rotate(-22)"/><ellipse cx="66" cy="-12" rx="15" ry="11" transform="rotate(-22 66 -12)"/><path d="M10-4h5v-60l61-12v60h5v-78L10-80z"/></g><g transform="translate(58 112) scale(0.92)"><path d="M-40 120V74c0-20 18-34 40-34s40 14 40 34v46z" fill="#7d2130"/><path d="M-9 22h18v26H-9z" fill="#d99a6c"/><circle r="29" fill="#d99a6c"/><path d="M-31 2c-4-30 16-40 31-40s35 10 31 40c-8-4-10-14-14-18-10 8-30 6-40-2-2 8-4 16-8 20z" fill="#2a1408"/><path d="M-14-1q4-5 8 0M6-1q4-5 8 0" fill="none" stroke="#2a1408" stroke-width="3" stroke-linecap="round"/><ellipse cy="13" rx="6.5" ry="8" fill="#6d1a22"/></g><g transform="translate(144 112) scale(0.92)"><path d="M-40 120V74c0-20 18-34 40-34s40 14 40 34v46z" fill="#1f5f63"/><path d="M-9 22h18v26H-9z" fill="#8d5a3b"/><circle r="29" fill="#8d5a3b"/><path d="M-31 2c-4-30 16-40 31-40s35 10 31 40c-8-4-10-14-14-18-10 8-30 6-40-2-2 8-4 16-8 20z" fill="#17100a"/><path d="M-14-1q4-5 8 0M6-1q4-5 8 0" fill="none" stroke="#2a1408" stroke-width="3" stroke-linecap="round"/><ellipse cy="13" rx="6.5" ry="8" fill="#6d1a22"/></g><g transform="translate(101 142) scale(1.02)"><path d="M-40 120V74c0-20 18-34 40-34s40 14 40 34v46z" fill="#e8963a"/><path d="M-9 22h18v26H-9z" fill="#f0bd92"/><circle r="29" fill="#f0bd92"/><path d="M-31 2c-4-30 16-40 31-40s35 10 31 40c-8-4-10-14-14-18-10 8-30 6-40-2-2 8-4 16-8 20z" fill="#7a3b12"/><path d="M-14-1q4-5 8 0M6-1q4-5 8 0" fill="none" stroke="#2a1408" stroke-width="3" stroke-linecap="round"/><ellipse cy="13" rx="6.5" ry="8" fill="#6d1a22"/><path d="M-34 74l34 8 34-8v32l-34 8-34-8z" fill="#fff8ea"/><path d="M0 82v32" stroke="#2a1408" stroke-width="2.5"/></g>
+</svg>
+~~~
+
+~~~svg images/guitar.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="200" height="250">
+  <g transform="translate(20 44) scale(.83) rotate(-20 100 125)"><path d="M100 104c22 0 38 12 38 30 0 14-8 16-8 26s24 18 24 42c0 28-24 40-54 40s-54-12-54-40c0-24 24-32 24-42s-8-12-8-26c0-18 16-30 38-30z" fill="#a34718"/><path d="M100 111c18 0 31 9 31 23 0 12-8 14-8 26s24 20 24 42c0 23-20 33-47 33s-47-10-47-33c0-22 24-30 24-42s-8-14-8-26c0-14 13-23 31-23z" fill="#d9762b"/><circle cx="100" cy="164" r="18" fill="#2a1408"/><circle cx="100" cy="164" r="22" fill="none" stroke="#fbe3c0" stroke-width="2.5"/><path d="M76 206h48v8H76z" fill="#2a1408"/><path d="M92 0h16v148H92z" fill="#4c2410"/><path d="M92 18h16M92 36h16M92 53h16M92 69h16M92 84h16M92 98h16" stroke="#e9cfa6" stroke-width="2"/><path d="M86-34h28l-4 36H90z" fill="#2a1408"/><path d="M80-28h8M80-16h8M112-28h8M112-16h8" stroke="#b9a58a" stroke-width="6" stroke-linecap="round"/><path d="M96-26v234M100-26v234M104-26v234" stroke="#fff4dc" stroke-width="1.5"/></g>
+</svg>
+~~~
+
+~~~svg images/hero.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 660" width="1600" height="660">
+  <path d="M0 0h1600v660H0z" fill="#1b130d"/>
+  <circle cx="330" cy="210" r="300" fill="#2b1d12"/><circle cx="330" cy="210" r="205" fill="#3d2815"/>
+  <linearGradient id="f" gradientUnits="userSpaceOnUse" x1="560" x2="1050"><stop stop-color="#e8963a" stop-opacity=".8"/><stop offset="1" stop-color="#e8963a" stop-opacity=".12"/></linearGradient>
+  <g fill="none" stroke="url(#f)" stroke-width="3"><path d="M-20 250C260 90 420 330 700 200S1180 40 1640 150"/><path d="M-20 276C260 116 420 356 700 226S1180 66 1640 176"/><path d="M-20 302C260 142 420 382 700 252S1180 92 1640 202"/><path d="M-20 328C260 168 420 408 700 278S1180 118 1640 228"/><path d="M-20 354C260 194 420 434 700 304S1180 144 1640 254"/></g>
+  <g transform="translate(214 206) scale(1.25)" fill="#fbf6ec"><ellipse rx="15" ry="11" transform="rotate(-22)"/><ellipse cx="66" cy="-12" rx="15" ry="11" transform="rotate(-22 66 -12)"/><path d="M10-4h5v-60l61-12v60h5v-78L10-80z"/></g><g transform="translate(462 288) scale(1.35)" fill="#e8963a"><ellipse rx="15" ry="11" transform="rotate(-22)"/><path d="M10-4h5v-68h-5z"/><path d="M15-72c4 20 26 22 22 46-4-14-14-16-22-18z"/></g><g transform="translate(640 262) scale(1.1)" fill="#fbf6ec"><ellipse rx="15" ry="11" transform="rotate(-22)"/><path d="M10-4h5v-68h-5z"/></g><g transform="translate(120 292) scale(1)" fill="#e8963a"><ellipse rx="15" ry="11" transform="rotate(-22)"/><path d="M10-4h5v-68h-5z"/></g>
+  <path d="M0 444h1600v26H0z" fill="#7d2130"/><path d="M0 440h1600v8H0z" fill="#e8963a"/>
+  <path d="M2 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M2 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M102 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M102 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M202 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M202 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M302 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M302 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M402 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#e8963a"/><path d="M402 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#b45309"/><path d="M502 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M502 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M602 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M602 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M702 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M702 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M802 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M802 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M902 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M902 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M1002 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M1002 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M1102 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M1102 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M1202 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M1202 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M1302 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M1302 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M1402 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M1402 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/><path d="M1502 470h96v176a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#fbf6ec"/><path d="M1502 640h96v6a10 10 0 0 1-10 10h-76a10 10 0 0 1-10-10z" fill="#d8cbb4"/>
+  <path d="M70 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M78 470h44v92h-44z" fill="#3a2f26"/><path d="M170 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M178 470h44v92h-44z" fill="#3a2f26"/><path d="M370 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M378 470h44v92h-44z" fill="#3a2f26"/><path d="M470 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M478 470h44v92h-44z" fill="#3a2f26"/><path d="M570 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M578 470h44v92h-44z" fill="#3a2f26"/><path d="M770 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M778 470h44v92h-44z" fill="#3a2f26"/><path d="M870 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M878 470h44v92h-44z" fill="#3a2f26"/><path d="M1070 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M1078 470h44v92h-44z" fill="#3a2f26"/><path d="M1170 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M1178 470h44v92h-44z" fill="#3a2f26"/><path d="M1270 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M1278 470h44v92h-44z" fill="#3a2f26"/><path d="M1470 470h60v104a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8z" fill="#120d09"/><path d="M1478 470h44v92h-44z" fill="#3a2f26"/>
+</svg>
+~~~
+
+~~~svg images/oud.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="200" height="250">
+  <g transform="translate(14 44) scale(.83) rotate(24 100 125)"><path d="M100 60c10 18 58 44 58 96 0 44-28 74-58 74s-58-30-58-74c0-52 48-78 58-96z" fill="#7a3b12"/><path d="M100 66c8 18 50 44 50 92 0 38-24 64-50 64s-50-26-50-64c0-48 42-74 50-92z" fill="#e2a35a"/><circle cx="100" cy="146" r="19" fill="#3a1c0a"/><circle cx="100" cy="146" r="12" fill="none" stroke="#e2a35a" stroke-width="3" stroke-dasharray="4 3"/><circle cx="76" cy="112" r="6" fill="#3a1c0a"/><circle cx="124" cy="112" r="6" fill="#3a1c0a"/><path d="M92-6h16v112H92z" fill="#3a1c0a"/><path d="M92-6l-34-26 8-10 42 28z" fill="#7a3b12"/><path d="M62-26l-8 10M72-20l-8 10M82-13l-8 10M76-38l7-10M87-30l7-10" stroke="#3a1c0a" stroke-width="5" stroke-linecap="round"/><path d="M78 188h44v9H78z" fill="#3a1c0a"/><path d="M95-4v192M100-4v192M105-4v192" stroke="#fff4dc" stroke-width="1.6"/></g>
+</svg>
+~~~
+
+~~~svg images/piano.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="200" height="250">
+  <path d="M24 34h152v196H24z" fill="#2a1a10"/><path d="M16 26h168v14H16z" fill="#4a2f1d"/><path d="M36 52h128v58H36z" fill="#3b2617"/><path d="M62 58h34v44H62zM102 58h34v44h-34z" fill="#fff8ea"/><path d="M68 68h22M68 76h22M68 84h16M108 68h22M108 76h16M108 84h22" stroke="#b45309" stroke-width="3"/><path d="M12 122h176v46H12z" fill="#5b3820"/><path d="M20 130h160v32H20z" fill="#17100a"/><path d="M23 134h16v28h-16z" fill="#fffdf7"/><path d="M40.2 134h16v28h-16z" fill="#fffdf7"/><path d="M57.4 134h16v28h-16z" fill="#fffdf7"/><path d="M74.6 134h16v28h-16z" fill="#fffdf7"/><path d="M91.8 134h16v28h-16z" fill="#fffdf7"/><path d="M109 134h16v28h-16z" fill="#fffdf7"/><path d="M126.19999999999999 134h16v28h-16z" fill="#fffdf7"/><path d="M143.39999999999998 134h16v28h-16z" fill="#fffdf7"/><path d="M160.6 134h16v28h-16z" fill="#fffdf7"/><path d="M34 134h10v16H34z" fill="#17100a"/><path d="M51.2 134h10v16H51.2z" fill="#17100a"/><path d="M85.6 134h10v16H85.6z" fill="#17100a"/><path d="M102.8 134h10v16H102.8z" fill="#17100a"/><path d="M120 134h10v16H120z" fill="#17100a"/><path d="M154.39999999999998 134h10v16H154.39999999999998z" fill="#17100a"/>
+  <path d="M14 168h14v64H14zM172 168h14v64h-14z" fill="#4a2f1d"/><path d="M84 216h10v14H84zM106 216h10v14h-10z" fill="#e0a545"/><path d="M36 26c0-12 12-16 12-16s12 4 12 16z" fill="#e8963a"/>
+</svg>
+~~~`, sol: R`~~~live 900 1000 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مركز نغم لتعليم الموسيقى | المعادي</title>
-<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في المعادي. أول حصة تجريبية مجانًا.">
+<title>مركز نغم لتعليم الموسيقى | حي النخيل</title>
+<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في حي النخيل. أول حصة تجريبية مجانًا.">
 <meta name="theme-color" content="#b45309">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://nagham.example.test/">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
   <p><strong>مركز نغم</strong></p>
   <nav aria-label="الرئيسية">
-    <a href="index.html">الرئيسية</a>
-    <a href="schedule.html">المواعيد</a>
-    <a href="prices.html">الأسعار</a>
+    <a href="index.html" aria-current="page">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
   </nav>
 </header>
 <main>
-  <h1>اتعلّم آلتك المفضلة</h1>
-  <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة 2015، في مجموعات صغيرة أو حصص فردية.</p>
-  <ul>
-    <li>عود</li>
-    <li>جيتار</li>
-    <li>بيانو</li>
-    <li>كورال</li>
-  </ul>
+  <section>
+    <h1>اتعلّم آلتك المفضلة</h1>
+    <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة ٢٠١٥، في مجموعات صغيرة أو حصص فردية.</p>
+  </section>
+  <section id="instruments">
+    <h2>بنعلّم إيه؟</h2>
+    <ul>
+      <li>
+        <img src="images/oud.svg" alt="" width="200" height="250">
+        <h3>عود</h3>
+        <p>من أول مسكة الريشة لحد أول تقسيمة.</p>
+      </li>
+      <li>
+        <img src="images/guitar.svg" alt="" width="200" height="250">
+        <h3>جيتار</h3>
+        <p>أغنية كاملة بعد أول شهر.</p>
+      </li>
+      <li>
+        <img src="images/piano.svg" alt="" width="200" height="250">
+        <h3>بيانو</h3>
+        <p>قراية نوتة من تاني حصة.</p>
+      </li>
+      <li>
+        <img src="images/choir.svg" alt="" width="200" height="250">
+        <h3>كورال</h3>
+        <p>للكبار يوم، وللأطفال يوم.</p>
+      </li>
+    </ul>
+  </section>
 </main>
 <aside aria-label="عروض">
   <h2>عرض الشهر</h2>
   <p>أول حصة تجريبية مجانًا لأي آلة.</p>
 </aside>
 <footer>
-  <p><small>© مركز نغم، المعادي</small></p>
+  <p><small>© مركز نغم، حي النخيل.</small></p>
 </footer>
 </body>
 </html>
@@ -62,41 +223,50 @@ MORE("css", [
 
 **هتشوف إيه:**
 
-- اسم المركز وتحته تلات لينكات، وعنوان كبير وفقرة وقايمة من أربع آلات، وعنوان «عرض الشهر» وسطر، وسطر الحقوق صغير.
-- لو جهازك على الوضع الغامق: الخلفية غامقة والكلام أبيض. ده من [[color-scheme]]، ومفيش ولا سطر CSS.
-- لينكات «المواعيد» و «الأسعار» لسه بتودّي لصفحات مش موجودة. هتتعمل في المشروع الرابع والخامس.
+- هيدر أسود، وتحته بيانو ومدرج موسيقي، والآلات الأربعة كل واحدة على مفتاح أبيض، وعرض الشهر على شريط نبيتي.
+- لو جهازك على الوضع الغامق: الأبيض بيبقى بني غامق والكلام فاتح.
 
 **ليه كده:**
 
 - **ترتيب الـ head:** [[charset]] أول واحد (المتصفح بيدوّر عليه في أول الملف)، وبعده [[viewport]]، وبعدهم العنوان والوصف، وبعدهم الباقي.
 - **[[<title>]]** فيه الاسم والمنطقة: ده اللي بيبان في التاب وفي نتيجة البحث.
+- **[[color-scheme]] سطر شغّال فعلًا:** كل لون في [[site.css]] مكتوب مرتين، [[light-dark(فاتح، غامق)]]، والسطر ده في الـ HTML هو اللي بيسمح بالغامق. جرّبت أمسحه والجهاز على الغامق: الصفحة فضلت بيضا.
 - **[[canonical]]** بالعنوان الكامل، وبيشاور على الصفحة نفسها.
 - **[[<aside>]]** للعرض: لو اتشال، الصفحة لسه بتقول المركز بيعلّم إيه. وهو برّه [[<main>]] فبقى landmark.
+- **صور الآلات [[alt=""]]:** اسم الآلة مكتوب تحتها بالظبط، فقارئ الشاشة مش محتاج يسمعه مرتين.
+- **القايمة فيها لينكين بس:** لينك المواعيد هيتزوّد يوم ما صفحة المواعيد تتعمل. لينك لصفحة مش موجودة بيودّي الزائر لـ 404.
 
-~~~text القياس من Chrome 157
+~~~text القياس (Chrome 159)
 document.characterSet:   UTF-8
-document.title:          مركز نغم لتعليم الموسيقى | المعادي
-الوضع الفاتح:   خلفية rgb(255, 255, 255)    نص rgb(0, 0, 0)
-الوضع الغامق:   خلفية rgb(18, 18, 18)       نص rgb(255, 255, 255)
+document.title:          مركز نغم لتعليم الموسيقى | حي النخيل
+                         خلفية                  نص
+الوضع الفاتح             rgb(255, 255, 255)     rgb(33, 22, 14)
+الوضع الغامق             rgb(23, 16, 11)        rgb(243, 232, 217)
+الغامق من غير سطر color-scheme
+                         rgb(255, 255, 255)     rgb(33, 22, 14)
 
 شجرة الـ accessibility:
 banner
-  navigation "الرئيسية"   (3 لينكات)
+  navigation "الرئيسية"   (لينكين)
 main
   heading "اتعلّم آلتك المفضلة" level=1
-  list   (4 عناصر)
+  heading "بنعلّم إيه؟" level=2
+  list   (4 عناصر، كل واحد فيه heading level=3)
 complementary "عروض"
   heading "عرض الشهر" level=2
 contentinfo
+axe: 0 violations في الوضعين   الـ validator: مفيش رسايل   عرض 360: scrollWidth = 360
 ~~~
 
 **الغلطة الشائعة:** تنسخ الـ head ده لصفحة تانية وتسيب [[canonical]] و [[<title>]] زي ما هم. كل صفحة ليها عنوانها والـ canonical بتاعها.` },
-        { lvl: 'صغير', dir: "nagham-site", cont: true, t: R`أيقونة للتاب و manifest`, what: R`زي المشروع اللي فات، وزوّد عليه هوية الموقع. في نفس الفولدر اعمل ملفين جداد (بـ [[ni icon.svg, site.webmanifest]] أو [[touch]]): [[icon.svg]] أيقونة بسيطة (دايرة بلون المركز [[#b45309]] وجواها علامة موسيقى)، و [[site.webmanifest]] فيه الاسم «مركز نغم لتعليم الموسيقى» والاسم القصير «نغم» وصفحة البداية وطريقة العرض واللونين والأيقونة. وفي head بتاع [[index.html]] زوّد سطرين: [[<link rel="icon">]] بالنوع، و [[<link rel="manifest">]]. من درس «link rel: icon و manifest و canonical».`, done: R`التاب بقى فيه الأيقونة بدل الأيقونة الفاضية. ملف الـ manifest بيعدّي من [[JSON.parse]] من غير خطأ. و [[theme_color]] في الـ manifest هو نفس [[theme-color]] اللي في الصفحة.`, sol: R`الملفين الجداد، والسطرين اللي اتزوّدوا في الـ head. باقي [[index.html]] زي المشروع اللي فات.
+        { lvl: 'صغير', dir: "nagham-site", cont: true, site: 1, pic: "nagham-icon", t: R`أيقونة للتاب و manifest`, what: R`زي المشروع اللي فات، وزوّد عليه هوية الموقع. جنب [[index.html]] اعمل ملفين جداد: [[icon.svg]] أيقونة بسيطة (دايرة بلون المركز [[#b45309]] وجواها علامة موسيقى بيضا من بيضاوي ومستطيل وعَلَم)، و [[site.webmanifest]] فيه الاسم «مركز نغم لتعليم الموسيقى» والاسم القصير «نغم» وصفحة البداية وطريقة العرض واللونين والأيقونة. وفي head بتاع [[index.html]] زوّد سطرين: [[<link rel="icon">]] بالنوع، و [[<link rel="manifest">]]. من درس «link rel: icon و manifest و canonical».`, done: R`التاب بقى فيه الأيقونة بدل الأيقونة الفاضية. ملف الـ manifest بيعدّي من [[JSON.parse]] من غير خطأ. و [[theme_color]] في الـ manifest هو نفس [[theme-color]] اللي في الصفحة.`, sol: R`الملفين الجداد:
 
-~~~html icon.svg
+~~~svg icon.svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <circle cx="16" cy="16" r="16" fill="#b45309"/>
-  <text x="16" y="23" font-size="20" text-anchor="middle" fill="#fff">♪</text>
+  <ellipse cx="13" cy="22" rx="4.5" ry="3.5" fill="#fff"/>
+  <rect x="15.5" y="7" width="2" height="15" fill="#fff"/>
+  <path d="M17 7 L23 11 V15 L17 12 Z" fill="#fff"/>
 </svg>
 ~~~
 
@@ -106,7 +276,7 @@ contentinfo
   "short_name": "نغم",
   "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#fffbeb",
+  "background_color": "#ffffff",
   "theme_color": "#b45309",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
@@ -114,48 +284,49 @@ contentinfo
 }
 ~~~
 
-الـ head بتاع [[index.html]] بعد الزيادة (باقي الملف زي ما هو):
+والسطرين اللي اتزوّدوا في الـ head، بعد الـ canonical:
 
-~~~html index.html
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مركز نغم لتعليم الموسيقى | المعادي</title>
-<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في المعادي. أول حصة تجريبية مجانًا.">
-<meta name="theme-color" content="#b45309">
-<meta name="color-scheme" content="light dark">
+~~~html الـ head بعد الزيادة
 <link rel="canonical" href="https://nagham.example.test/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
-</head>
 ~~~
 
-~~~view 86 شكل icon.svg مكبّر
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64" role="img" aria-label="أيقونة مركز نغم">
+~~~view 110 الأيقونة مكبّرة، وبعدها مقاسها في التاب
+<style>body { margin: 16px; display: flex; gap: 28px; align-items: center }</style>
+<body>
+<svg width="72" height="72" role="img" aria-label="أيقونة مركز نغم" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <circle cx="16" cy="16" r="16" fill="#b45309"/>
-  <text x="16" y="23" font-size="20" text-anchor="middle" fill="#fff">♪</text>
+  <ellipse cx="13" cy="22" rx="4.5" ry="3.5" fill="#fff"/>
+  <rect x="15.5" y="7" width="2" height="15" fill="#fff"/>
+  <path d="M17 7 L23 11 V15 L17 12 Z" fill="#fff"/>
 </svg>
+<svg width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="16" fill="#b45309"/>
+  <ellipse cx="13" cy="22" rx="4.5" ry="3.5" fill="#fff"/>
+  <rect x="15.5" y="7" width="2" height="15" fill="#fff"/>
+  <path d="M17 7 L23 11 V15 L17 12 Z" fill="#fff"/>
+</svg>
+</body>
 ~~~
 
-**هتشوف إيه:**
-
-- في التاب: دايرة برتقالي غامق جواها علامة موسيقى بيضا، جنب عنوان الصفحة.
-- الصفحة نفسها متغيّرتش.
+**هتشوف إيه:** في التاب دايرة برتقالي غامق جواها علامة موسيقى بيضا، جنب عنوان الصفحة. الصفحة نفسها متغيّرتش.
 
 **ليه كده:**
 
-- **[[icon.svg]]:** [[viewBox="0 0 32 32"]] مساحة الرسم، و [[<circle>]] الدايرة، و [[<text>]] العلامة في النص. ملف واحد بيبان حاد على أي مقاس (تفاصيل الـ SVG في درس «SVG»).
-- **[[sizes: "any"]]** في الـ manifest: الأيقونة SVG فملهاش مقاس ثابت. Chrome عشان يعرض زرار التسطيب بيطلب كمان أيقونات PNG مقاس 192 و 512 (وثائق web.dev): دي في «لو عايز تكمّل» في المشروع الكبير.
+- **[[icon.svg]]:** [[viewBox="0 0 32 32"]] مساحة الرسم. الدايرة الأول، وفوقها راس العلامة ([[<ellipse>]]) وعودها ([[<rect>]]) والعَلَم ([[<path>]]). ملف واحد بيبان حاد على أي مقاس (تفاصيل الـ SVG في درس «SVG»).
+- **بنرسم العلامة ومبنكتبهاش حرف:** «♪» جوه [[<text>]] شكلها بيتغيّر من خط لخط ومن جهاز لجهاز. الأشكال ثابتة في كل حتة.
+- **[["sizes": "any"]]** في الـ manifest: الأيقونة SVG فملهاش مقاس ثابت. Chrome عشان يعرض زرار التسطيب بيطلب كمان أيقونات PNG مقاس 192 و 512 (وثائق web.dev): دي في «لو عايز تكمّل» في المشروع الكبير.
 - **المسارات من غير [[/]] في الأول** ([[icon.svg]] مش [[/icon.svg]]): الموقع لسه بيتفتح من فولدر على جهازك، و [[/]] هناك معناها أول الديسك. لما الموقع يترفع على دومين، [[/icon.svg]] أحسن عشان تشتغل من أي صفحة.
 
-~~~text القياس من Chrome 157
+~~~text القياس (Chrome 159)
 الصفحة مفتوحة من ملف (دبل كليك):
   icon.svg            اتحمّل
   site.webmanifest    اتمنع: Access to manifest at 'file:///.../site.webmanifest' from origin 'null' has been blocked by CORS policy
 
 الصفحة على سيرفر محلي:
-  GET /icon.svg
-  GET /site.webmanifest       النوع Manifest
+  icon.svg            اتحمّل
+  site.webmanifest    اتحمّل، و 0 أخطاء في DevTools › Application › Manifest
 
 node -e "JSON.parse(require('fs').readFileSync('site.webmanifest','utf8')); console.log('ok')"
 ok
@@ -163,191 +334,241 @@ ok
 
 رسالة الـ CORS مش غلطة عندك: الـ manifest مبيتقراش من [[file://]] (درس «link rel: icon و manifest و canonical»، القسم ٣). الأيقونة شغالة في الحالتين.
 
-**الغلطة الشائعة:** فاصلة بعد آخر عنصر في الـ JSON ([["theme_color": "#b45309",]] وبعدها [[}]]). الملف كله بيتجاهل من غير ما الصفحة تبوظ، فمش هتاخد بالك غير لما تفحصه.` },
-        { lvl: 'متوسط', dir: "nagham-site", cont: true, t: R`تحميل سريع: defer و preload وملف طباعة`, what: R`زي المشروع اللي فات، وزوّد عليه الملفات اللي الصفحة بتحمّلها، وكل ملف بطريقة تحميله الصح. أربع ملفات جداد: [[style.css]] (تنسيق بسيط: خط وعرض للصفحة، وشريط ملوّن للـ header فيه صورة خلفية [[hero.svg]]، وحدود للجداول)، و [[hero.svg]] (رسمة بسيطة)، و [[print.css]] (بيخفي الـ nav والـ aside في الطباعة)، و [[app.js]] (سطر واحد بيكتب السنة الحالية في الـ footer). وفي الـ head زوّد بالترتيب: [[preload]] لـ [[hero.svg]] (لأنها مكتوبة جوه الـ CSS)، و [[stylesheet]] لـ [[style.css]]، و [[stylesheet]] لـ [[print.css]] بـ [[media="print"]]، و [[<script defer>]] لـ [[app.js]]. وفي الـ footer حط السنة في [[<span id="year">]] ومكتوبة بإيدك بالأرقام العربي «٢٠٢٦» (احتياطي لو السكربت متحمّلش). من دروس «script async و defer» و «preload و preconnect و prefetch» و «link rel: icon و manifest و canonical».`, done: R`الصفحة متنسّقة، والسنة في الـ footer بقت بالأرقام الإنجليزي (يعني السكربت هو اللي كتبها). في تاب Network: الـ Initiator بتاع [[hero.svg]] هو [[index.html]] مش [[style.css]]، و [[print.css]] أولويته Lowest. وفي معاينة الطباعة (Ctrl+P) اللينكات والعرض مش ظاهرين. ومفيش تحذير preload في Console.`, sol: R`~~~html index.html
+**الغلطة الشائعة:** فاصلة بعد آخر عنصر في الـ JSON ([["theme_color": "#b45309",]] وبعدها [[}]]). الملف كله بيتجاهل من غير ما الصفحة تبوظ، فمش هتاخد بالك غير لما تفحصه.
+
+## للرجوع: الصفحة كلها
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مركز نغم لتعليم الموسيقى | المعادي</title>
-<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في المعادي. أول حصة تجريبية مجانًا.">
+<title>مركز نغم لتعليم الموسيقى | حي النخيل</title>
+<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في حي النخيل. أول حصة تجريبية مجانًا.">
 <meta name="theme-color" content="#b45309">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://nagham.example.test/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="hero.svg" as="image">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="print.css" media="print">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
   <p><strong>مركز نغم</strong></p>
   <nav aria-label="الرئيسية">
-    <a href="index.html">الرئيسية</a>
-    <a href="schedule.html">المواعيد</a>
-    <a href="prices.html">الأسعار</a>
+    <a href="index.html" aria-current="page">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
   </nav>
 </header>
 <main>
-  <h1>اتعلّم آلتك المفضلة</h1>
-  <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة 2015، في مجموعات صغيرة أو حصص فردية.</p>
-  <ul>
-    <li>عود</li>
-    <li>جيتار</li>
-    <li>بيانو</li>
-    <li>كورال</li>
-  </ul>
+  <section>
+    <h1>اتعلّم آلتك المفضلة</h1>
+    <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة ٢٠١٥، في مجموعات صغيرة أو حصص فردية.</p>
+  </section>
+  <section id="instruments">
+    <h2>بنعلّم إيه؟</h2>
+    <ul>
+      <li>
+        <img src="images/oud.svg" alt="" width="200" height="250">
+        <h3>عود</h3>
+        <p>من أول مسكة الريشة لحد أول تقسيمة.</p>
+      </li>
+      <li>
+        <img src="images/guitar.svg" alt="" width="200" height="250">
+        <h3>جيتار</h3>
+        <p>أغنية كاملة بعد أول شهر.</p>
+      </li>
+      <li>
+        <img src="images/piano.svg" alt="" width="200" height="250">
+        <h3>بيانو</h3>
+        <p>قراية نوتة من تاني حصة.</p>
+      </li>
+      <li>
+        <img src="images/choir.svg" alt="" width="200" height="250">
+        <h3>كورال</h3>
+        <p>للكبار يوم، وللأطفال يوم.</p>
+      </li>
+    </ul>
+  </section>
 </main>
 <aside aria-label="عروض">
   <h2>عرض الشهر</h2>
   <p>أول حصة تجريبية مجانًا لأي آلة.</p>
 </aside>
 <footer>
-  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، المعادي</small></p>
+  <p><small>© مركز نغم، حي النخيل.</small></p>
 </footer>
 </body>
 </html>
+~~~` },
+        { lvl: 'متوسط', dir: "nagham-site", cont: true, site: 1, pic: "nagham-load", t: R`تحميل سريع: defer و preload وملف طباعة`, what: R`زي المشروع اللي فات، بس المرة دي كل ملف يتحمّل بالطريقة الصح ليه. رسمة البيانو [[images/hero.svg]] مكتوبة جوه [[site.css]]، فالمتصفح بيكتشفها متأخر. اعمل ملفين جداد:
+• [[css/print.css]]: الورق. بيخفي الـ nav والـ aside، وبيخلي كلام الهيدر أسود، لأنه أبيض على أسود والورق مبيطبعش الخلفية.
+• [[js/app.js]]: سطر واحد بيكتب السنة الحالية في الـ footer.
+وفي الـ head، حوالين لينك [[site.css]] اللي موجود، زوّد بالترتيب: [[preload]] لـ [[images/hero.svg]] قبله، وبعده [[stylesheet]] لـ [[print.css]] بـ [[media="print"]]، و [[<script defer>]] لـ [[app.js]]. وفي الـ footer حط السنة في [[<span id="year">]] ومكتوبة بإيدك بالأرقام العربي «٢٠٢٦» (احتياطي لو السكربت متحمّلش).
+من دروس «script async و defer» و «preload و preconnect و prefetch» و «link rel: icon و manifest و canonical».`, done: R`السنة في الـ footer بقت بالأرقام الإنجليزي (يعني السكربت هو اللي كتبها). في تاب Network: الـ Initiator بتاع [[hero.svg]] هو [[index.html]] مش [[site.css]]، و [[print.css]] أولويته Lowest. وفي معاينة الطباعة (Ctrl+P) اللينكات والعرض مش ظاهرين، والعنوان الكبير أسود ومقري. ومفيش تحذير preload في Console.`, sol: R`السطور الأربعة اللي بيحمّلوا، بالترتيب ده:
+
+~~~html آخر الـ head
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
 ~~~
 
-~~~css style.css
-body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 16px; }
-header { background: #fef3c7 url(hero.svg) no-repeat left 12px center / 48px; color: #1c1917; padding: 8px 16px; }
-header a { color: #7c2d12; }
-table { border-collapse: collapse; }
-th, td { border: 1px solid; padding: 6px 12px; }
+~~~html الـ footer
+<footer>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل.</small></p>
+</footer>
 ~~~
 
-~~~css print.css
+~~~css css/print.css
+@page { margin: 14mm; }
 nav, aside { display: none; }
+/* كلام الهيدر أبيض على أسود، والورق مبيطبعش الخلفية */
+header, main > h1, main > section:first-child { min-height: 0; padding: 0; border: 0; background: none; color: black; }
 ~~~
 
-~~~js app.js
+~~~js js/app.js
 document.getElementById("year").textContent = new Date().getFullYear();
-~~~
-
-~~~html hero.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect x="6" y="20" width="6" height="22" fill="#b45309"/>
-  <rect x="16" y="10" width="6" height="32" fill="#b45309"/>
-  <rect x="26" y="26" width="6" height="16" fill="#b45309"/>
-  <rect x="36" y="16" width="6" height="26" fill="#b45309"/>
-</svg>
-~~~
-
-~~~view 477 498 شكل الصفحة (نفس الملفات، مجمّعة في صفحة واحدة عشان المعاينة ملهاش ملفات)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>مركز نغم لتعليم الموسيقى | المعادي</title>
-<style>
-body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 16px; }
-header { background: #fef3c7 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='20' width='6' height='22' fill='%23b45309'/><rect x='16' y='10' width='6' height='32' fill='%23b45309'/><rect x='26' y='26' width='6' height='16' fill='%23b45309'/><rect x='36' y='16' width='6' height='26' fill='%23b45309'/></svg>") no-repeat left 12px center / 48px; color: #1c1917; padding: 8px 16px; }
-header a { color: #7c2d12; }
-</style>
-</head>
-<body>
-<header>
-  <p><strong>مركز نغم</strong></p>
-  <nav aria-label="الرئيسية">
-    <a href="#">الرئيسية</a>
-    <a href="#">المواعيد</a>
-    <a href="#">الأسعار</a>
-  </nav>
-</header>
-<main>
-  <h1>اتعلّم آلتك المفضلة</h1>
-  <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة 2015، في مجموعات صغيرة أو حصص فردية.</p>
-  <ul>
-    <li>عود</li>
-    <li>جيتار</li>
-    <li>بيانو</li>
-    <li>كورال</li>
-  </ul>
-</main>
-<aside aria-label="عروض">
-  <h2>عرض الشهر</h2>
-  <p>أول حصة تجريبية مجانًا لأي آلة.</p>
-</aside>
-<footer>
-  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، المعادي</small></p>
-</footer>
-<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
-</body>
-</html>
 ~~~
 
 **هتشوف إيه:**
 
-- الصفحة بقت في عمود في النص بخط النظام، والـ header شريط أصفر فاتح وعلى شماله أربع أعمدة برتقالي (الرسمة).
-- في الـ footer السنة الحالية بالأرقام الإنجليزي (السكربت بدّل «٢٠٢٦» المكتوبة).
-- في معاينة الطباعة: اللينكات وعرض الشهر مختفيين.
+- الصفحة زي ما هي، وفي الـ footer السنة الحالية بالأرقام الإنجليزي (السكربت بدّل «٢٠٢٦» المكتوبة).
+- في معاينة الطباعة: اللينكات وعرض الشهر مختفيين، والعنوان أسود على أبيض.
 
-**الـ CSS في سطر لكل قاعدة** (التفاصيل في وحدات الـ CSS):
-
-- [[body]]: خط النظام، وأقصى عرض 40rem، وفي النص، ومسافة من الحواف.
-- [[header]]: خلفية صفرا وفوقها الصورة مرة واحدة على الشمال بعرض 48px. و [[color: #1c1917]] **مهم**: الصفحة معلنة [[light dark]]، ففي الوضع الغامق النص الافتراضي أبيض، وأبيض على أصفر فاتح مبيتقريش. أي عنصر ادّيته خلفية بإيدك لازم تدّيه لون نص بإيدك.
-- [[table]] و [[th, td]]: حدود الجداول اللي هتيجي في المشروعين الجايين.
-
-**سطر الـ JavaScript:** [[document.getElementById("year")]] بيجيب العنصر اللي الـ id بتاعه [[year]]، و [[.textContent = ...]] بيغيّر الكلام اللي جواه، و [[new Date().getFullYear()]] السنة الحالية. والـ [[<span>]] فيه «٢٠٢٦» مكتوبة بإيدك بالأرقام العربي: لو السكربت متحمّلش، فيه سنة ظاهرة برضه. ولما السكربت يشتغل بيكتب السنة بالأرقام الإنجليزي (2026)، فمن شكل الرقم تعرف هو اشتغل ولا لأ.
+**سطر الـ JavaScript:** [[document.getElementById("year")]] بيجيب العنصر اللي الـ id بتاعه [[year]]، و [[.textContent = ...]] بيغيّر الكلام اللي جواه، و [[new Date().getFullYear()]] السنة الحالية. لو السكربت متحمّلش، فيه سنة ظاهرة برضه. ومن شكل الرقم تعرف هو اشتغل ولا لأ.
 
 **كل ملف واتحمّل إزاي وليه:**
 
 | الملف | السطر | ليه |
 |---|---|---|
-| [[hero.svg]] | [[preload]] مع [[as="image"]] | مكتوبة جوه [[style.css]]، فالمتصفح كان هيكتشفها متأخر |
-| [[style.css]] | [[stylesheet]] عادي | لازم يوصل قبل الرسم |
+| [[hero.svg]] | [[preload]] مع [[as="image"]] | مكتوبة جوه [[site.css]]، فالمتصفح كان هيكتشفها متأخر |
+| [[site.css]] | [[stylesheet]] عادي | لازم يوصل قبل الرسم |
 | [[print.css]] | [[stylesheet]] مع [[media="print"]] | ميوقّفش رسم الشاشة |
 | [[app.js]] | [[defer]] | محتاج الـ [[<span>]] اللي في آخر الصفحة يبقى موجود، وميوقّفش القراية |
 
-~~~text القياس من Chrome 157 (الموقع على سيرفر محلي، و style.css متأخر 300ms عشان الفرق يبان)
+~~~text القياس (Chrome 159، على سيرفر محلي، و site.css متأخر 300ms عشان الفرق يبان)
                    بدأ       خلص      الأولوية     Initiator
-index.html           0         5      VeryHigh
-hero.svg            10        19      Low          index.html      ← من سطر الـ preload
-style.css           11       318      VeryHigh     index.html
-app.js              11        22      Low          index.html
-print.css           13        24      VeryLow      index.html
-site.webmanifest    20        25      Medium       index.html
-icon.svg           349       365      High
+index.html           0         4      VeryHigh
+hero.svg            15        29      Low          index.html      ← من سطر الـ preload
+site.css            15       350      VeryHigh     index.html
+app.js              15        50      Low          index.html
+صور الآلات          15        56      Medium       index.html
+print.css           23        59      VeryLow      index.html      (اسمها Lowest في DevTools)
+icon.svg           447       451      High
 
 من غير سطر الـ preload:
-hero.svg           332       346      Low ثم High   style.css      ← استنت الـ CSS
+hero.svg           341       344      Low ثم High   site.css       ← استنت الـ CSS
 
 السنة في الـ footer بعد التحميل:   2026      (قبل السكربت: ٢٠٢٦)
 ومفيش أي رسالة في Console
+
+print.css من غير color: black، والخلفيات مقفولة في الطباعة:
+العنوان واسم المركز طلعوا رمادي فاتح على أبيض
 ~~~
 
-**الغلطة الشائعة:** [[<script src="app.js">]] في الـ head من غير [[defer]]. السكربت هيتنفّذ قبل ما الـ footer يتقري، و [[getElementById("year")]] هيرجّع [[null]]، والخطأ في Console (اتقاس): [[Uncaught TypeError: Cannot set properties of null (setting 'textContent')]]، والسنة تفضل «٢٠٢٦» المكتوبة بإيدك.` },
-        { lvl: 'متوسط', dir: "nagham-site", cont: true, t: R`صفحة المواعيد: جدول فيه خانات مدموجة`, what: R`زي المشروع اللي فات، وزوّد عليه تاني صفحة: [[schedule.html]]، للي عايز يعرف الحصص إمتى. الـ head نفس بتاع الرئيسية مع تغيير [[<title>]] و [[description]] و [[canonical]] ([[https://nagham.example.test/schedule.html]])، ونفس الـ header والـ footer. وفي [[<main>]]: [[<h1>]] وجدول بـ [[<caption>]]، أعمدته «الوقت» وأربع أيام (السبت، الأحد، التلات، الجمعة)، وصفوفه ٤ م و ٥ م و ٦ م. الحصص: السبت بيانو ساعتين (٤ و ٥) ثم عود. الأحد عود ثم جيتار ثم كورال. التلات جيتار ثم بيانو ثم كورال. الجمعة «كورال الأطفال» التلات ساعات كلها. يعني: [[rowspan]] للحصص الطويلة، و [[colspan]] لكورال الأحد والتلات الساعة ٦ (حصة واحدة مشتركة لليومين). و [[<colgroup>]] بيلوّن عمود الجمعة. وكل [[<th>]] عليه [[scope]]. وتحت الجدول [[<aside>]] فيه ملاحظة عن الحجز. من دروس «colspan و rowspan و colgroup» و «scope و headers و aside».`, done: R`الجدول 5 أعمدة و 4 صفوف من غير عمود زيادة ولا مربع فاضي: الحسبة لكل صف بتطلع 5. الخانات المكتوبة في الصفوف: 5 ثم 5 ثم 3 ثم 3. وتاب Accessibility فيه 5 [[columnheader]] و 3 [[rowheader]].`, sol: R`~~~live 334 schedule.html
+**الغلطة الشائعة:** [[<script src="js/app.js">]] في الـ head من غير [[defer]]. السكربت هيتنفّذ قبل ما الـ footer يتقري، و [[getElementById("year")]] هيرجّع [[null]]، والخطأ في Console (اتقاس): [[Uncaught TypeError: Cannot set properties of null (setting 'textContent')]]، والسنة تفضل «٢٠٢٦» المكتوبة بإيدك.
+
+## للرجوع: الصفحة كلها
+
+~~~live 900 1000 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز نغم لتعليم الموسيقى | حي النخيل</title>
+<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في حي النخيل. أول حصة تجريبية مجانًا.">
+<meta name="theme-color" content="#b45309">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://nagham.example.test/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>مركز نغم</strong></p>
+  <nav aria-label="الرئيسية">
+    <a href="index.html" aria-current="page">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h1>اتعلّم آلتك المفضلة</h1>
+    <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة ٢٠١٥، في مجموعات صغيرة أو حصص فردية.</p>
+  </section>
+  <section id="instruments">
+    <h2>بنعلّم إيه؟</h2>
+    <ul>
+      <li>
+        <img src="images/oud.svg" alt="" width="200" height="250">
+        <h3>عود</h3>
+        <p>من أول مسكة الريشة لحد أول تقسيمة.</p>
+      </li>
+      <li>
+        <img src="images/guitar.svg" alt="" width="200" height="250">
+        <h3>جيتار</h3>
+        <p>أغنية كاملة بعد أول شهر.</p>
+      </li>
+      <li>
+        <img src="images/piano.svg" alt="" width="200" height="250">
+        <h3>بيانو</h3>
+        <p>قراية نوتة من تاني حصة.</p>
+      </li>
+      <li>
+        <img src="images/choir.svg" alt="" width="200" height="250">
+        <h3>كورال</h3>
+        <p>للكبار يوم، وللأطفال يوم.</p>
+      </li>
+    </ul>
+  </section>
+</main>
+<aside aria-label="عروض">
+  <h2>عرض الشهر</h2>
+  <p>أول حصة تجريبية مجانًا لأي آلة.</p>
+</aside>
+<footer>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل.</small></p>
+</footer>
+</body>
+</html>
+~~~` },
+        { lvl: 'متوسط', dir: "nagham-site", cont: true, site: 1, pic: "nagham-schedule", t: R`صفحة المواعيد: جدول فيه خانات مدموجة`, what: R`زي المشروع اللي فات، وزوّد عليه تاني صفحة: [[schedule.html]]، للي عايز يعرف الحصص إمتى. الـ head نفس بتاع الرئيسية مع تغيير [[<title>]] و [[description]] و [[canonical]] ([[https://nagham.example.test/schedule.html]])، ونفس الـ header والـ footer. وفي [[<main>]]: [[<h1>]] وجدول بـ [[<caption>]]، أعمدته «الوقت» وأربع أيام (السبت، الأحد، التلات، الجمعة)، وصفوفه ٤ م و ٥ م و ٦ م.
+• السبت: بيانو ساعتين (٤ و ٥) ثم عود. الأحد: عود ثم جيتار ثم كورال. التلات: جيتار ثم بيانو ثم كورال. الجمعة: «كورال الأطفال» التلات ساعات كلها.
+• يعني [[rowspan]] للحصص الطويلة، و [[colspan]] لكورال الأحد والتلات الساعة ٦ (حصة واحدة مشتركة لليومين).
+• [[<colgroup>]] بيلوّن عمود الجمعة، وكل [[<th>]] عليه [[scope]]، وتحت الجدول [[<aside>]] فيه ملاحظة عن الحجز.
+• وزوّد لينك «المواعيد» في الـ nav في **الصفحتين**، واللي بتشاور على الصفحة المفتوحة عليها [[aria-current="page"]].
+من دروس «colspan و rowspan و colgroup» و «scope و headers و aside».`, done: R`الجدول 5 أعمدة و 4 صفوف من غير عمود زيادة ولا مربع فاضي: الحسبة لكل صف بتطلع 5. الخانات المكتوبة في الصفوف: 5 ثم 5 ثم 3 ثم 3. وتاب Accessibility فيه 5 [[columnheader]] و 3 [[rowheader]]. والصفحتين بتفتحوا من بعض. والجدول داخل عرض 360 من غير سكرول.`, sol: R`~~~live 860 900 schedule.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مواعيد الحصص | مركز نغم</title>
-<meta name="description" content="جدول مواعيد حصص العود والجيتار والبيانو والكورال في مركز نغم بالمعادي.">
+<meta name="description" content="جدول مواعيد حصص العود والجيتار والبيانو والكورال في مركز نغم.">
 <meta name="theme-color" content="#b45309">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://nagham.example.test/schedule.html">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="hero.svg" as="image">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="print.css" media="print">
-<script src="app.js" defer></script>
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
   <p><strong>مركز نغم</strong></p>
   <nav aria-label="الرئيسية">
     <a href="index.html">الرئيسية</a>
-    <a href="schedule.html">المواعيد</a>
-    <a href="prices.html">الأسعار</a>
+    <a href="index.html#instruments">الآلات</a>
+    <a href="schedule.html" aria-current="page">المواعيد</a>
   </nav>
 </header>
 <main>
@@ -357,58 +578,63 @@ hero.svg           332       346      Low ثم High   style.css      ← است�
     <colgroup>
       <col>
       <col span="3">
-      <col style="background: rgba(59, 130, 246, 0.2)">
+      <col style="background: rgba(217, 119, 6, 0.2)">
     </colgroup>
     <thead>
-      <tr><th scope="col">الوقت</th><th scope="col">السبت</th><th scope="col">الأحد</th><th scope="col">التلات</th><th scope="col">الجمعة</th></tr>
+      <tr>
+        <th scope="col">الوقت</th>
+        <th scope="col">السبت</th>
+        <th scope="col">الأحد</th>
+        <th scope="col">التلات</th>
+        <th scope="col">الجمعة</th>
+      </tr>
     </thead>
     <tbody>
-      <tr><th scope="row">٤ م</th><td rowspan="2">بيانو</td><td>عود</td><td>جيتار</td><td rowspan="3">كورال الأطفال</td></tr>
-      <tr><th scope="row">٥ م</th><td>جيتار</td><td>بيانو</td></tr>
-      <tr><th scope="row">٦ م</th><td>عود</td><td colspan="2">كورال (اليومين مع بعض)</td></tr>
+      <tr>
+        <th scope="row">٤ م</th>
+        <td rowspan="2">بيانو</td>
+        <td>عود</td>
+        <td>جيتار</td>
+        <td rowspan="3">كورال الأطفال</td>
+      </tr>
+      <tr>
+        <th scope="row">٥ م</th>
+        <td>جيتار</td>
+        <td>بيانو</td>
+      </tr>
+      <tr>
+        <th scope="row">٦ م</th>
+        <td>عود</td>
+        <td colspan="2">كورال (اليومين مع بعض)</td>
+      </tr>
     </tbody>
   </table>
 </main>
 <aside aria-label="ملاحظات المواعيد">
+  <h2>قبل ما تيجي</h2>
   <p>الحجز قبل الحصة بيوم على الأقل. الحصة الفردية بتتحدد بالاتفاق.</p>
 </aside>
 <footer>
-  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، المعادي</small></p>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل.</small></p>
 </footer>
 </body>
 </html>
 ~~~
 
-المعاينة اللي فوق من غير [[style.css]] (ملهاش ملفات)، فالجدول من غير حدود. ده شكله بالملف:
+والسطر اللي اتزوّد في nav الرئيسية:
 
-~~~view 176 197 الجدول بتنسيق style.css
-<style>
-body { font-family: system-ui, sans-serif; }
-table { border-collapse: collapse; }
-th, td { border: 1px solid; padding: 6px 12px; }
-</style>
-<table>
-  <caption>حصص الأسبوع، من ٤ لـ ٧ مساءً</caption>
-  <colgroup>
-    <col>
-    <col span="3">
-    <col style="background: rgba(59, 130, 246, 0.2)">
-  </colgroup>
-  <thead>
-    <tr><th scope="col">الوقت</th><th scope="col">السبت</th><th scope="col">الأحد</th><th scope="col">التلات</th><th scope="col">الجمعة</th></tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">٤ م</th><td rowspan="2">بيانو</td><td>عود</td><td>جيتار</td><td rowspan="3">كورال الأطفال</td></tr>
-    <tr><th scope="row">٥ م</th><td>جيتار</td><td>بيانو</td></tr>
-    <tr><th scope="row">٦ م</th><td>عود</td><td colspan="2">كورال (اليومين مع بعض)</td></tr>
-  </tbody>
-</table>
+~~~html nav الرئيسية
+<nav aria-label="الرئيسية">
+  <a href="index.html" aria-current="page">الرئيسية</a>
+  <a href="index.html#instruments">الآلات</a>
+  <a href="schedule.html">المواعيد</a>
+</nav>
 ~~~
 
 **هتشوف إيه:**
 
 - «بيانو» طويلة في عمود السبت قصاد ٤ م و ٥ م.
-- «كورال الأطفال» طويلة في عمود الجمعة قصاد التلات ساعات، والعمود كله أزرق خفيف.
+- «كورال الأطفال» طويلة في عمود الجمعة قصاد التلات ساعات، والعمود كله برتقالي خفيف.
 - «كورال (اليومين مع بعض)» عريضة تحت الأحد والتلات في صف ٦ م.
 
 **الحسبة (كل صف لازم 5):**
@@ -424,9 +650,10 @@ th, td { border: 1px solid; padding: 6px 12px; }
 
 - صف ٥ م أصعب صف: نازل عليه خانتين، واحدة في أوله (السبت) وواحدة في آخره (الجمعة). الخانتين المكتوبين فيه بيروحوا للأحد والتلات لوحدهم، لأن المتصفح بيتخطّى المحجوز.
 - [[<col span="3">]] لتلات أيام من غير تنسيق: لازم يتكتب عشان الـ [[<col>]] اللي بعده يبقى الخامس.
-- **لون عمود الجمعة [[rgba(59, 130, 246, 0.2)]]:** أزرق شفاف (آخر رقم 0.2 يعني 20٪ بس من اللون). الصفحة [[light dark]]، ولون فاتح ثابت كان هيخلّي النص الأبيض بتاع الوضع الغامق ميتقريش. اللون الشفاف بيتلوّن فوق خلفية الصفحة أيًا كانت، فالنص بيفضل مقري في الوضعين.
+- **لون عمود الجمعة [[rgba(217, 119, 6, 0.2)]]:** برتقالي شفاف (آخر رقم 0.2 يعني 20٪ بس من اللون). الموقع فاتح وغامق، ولون فاتح ثابت كان هيخلّي الكلام الفاتح بتاع الوضع الغامق ميتقريش. الشفاف بيتلوّن فوق خلفية الصفحة أيًا كانت.
+- **القايمة مكتوبة في كل صفحة:** زوّدت لينك واحد فعدّلت ملفين. في موقع من ٣٠ صفحة هتحتاج أداة بتكتب الهيدر مرة واحدة، ودي من أول الأسباب اللي هتخليك تتعلم React أو أي مولّد مواقع.
 
-~~~text القياس من Chrome 157
+~~~text القياس (Chrome 159)
 عدد الخانات المكتوبة في الصفوف:   5 ، 5 ، 3 ، 3
 بيانو:   rowSpan = 2        كورال الأطفال:   rowSpan = 3        كورال (اليومين مع بعض):   colSpan = 2
 
@@ -435,28 +662,97 @@ table "حصص الأسبوع، من ٤ لـ ٧ مساءً"
   columnheader ×5
   rowheader ×3
 complementary "ملاحظات المواعيد"
+عرض 360: scrollWidth = 360   axe: 0 violations في الوضعين   الـ validator: مفيش رسايل
 ~~~
 
-**الغلطة الشائعة:** تكتب «كورال الأطفال» في صف ٦ م كمان «عشان الصف يكمل». هتطلع في عمود سادس. الخانة اللي عليها [[rowspan="3"]] مكتوبة مرة واحدة، في أول صف بتبدأ فيه.` },
-        { lvl: 'كبير', dir: "nagham-site", cont: true, t: R`صفحة الأسعار وصفحة فحص الموقع`, what: R`آخر مشروع في الموقع، وبيجمع الوحدة كلها. بيكمّل على الفولدر وبيستخدم اللي اتبنى: الـ head من المشروع الأول والتاني، وملفات التحميل من التالت، وطريقة الجدول من الرابع. صفحتين جداد. **[[prices.html]]** للي عايز يعرف التكلفة: جدول الأسعار اللي فيه عنوانين فوق بعض («فردي» و «مجموعة»، وتحت كل واحد «شهر» و «ترم») ونوعين على الجنب («وتريات»: عود وجيتار، و «مفاتيح»: بيانو وأورج)، بـ [[<colgroup>]] و [[<tbody>]] لكل مجموعة و [[scope]] بقيمه الأربعة، و [[<aside>]] فيه ملاحظات الأسعار. **[[audit.html]]** لصاحب الموقع (مش للزوار، فعليها [[noindex]]): جدول بيراجع كل صفحة من الأربعة: صف لكل صفحة، وأعمدة في مجموعتين: «الـ head» (العنوان، الوصف، canonical، الأيقونة) و «التحميل» (CSS، سكربت defer)، وفي آخره [[<tfoot>]] فيه النتيجة في خانة مدموجة، و [[<aside>]] بيقول الفحص اتعمل إزاي. وفي footer كل الصفحات لينك لـ [[audit.html]]. من دروس الوحدة السبعة.`, done: R`الأربع صفحات بتفتح من بعض باللينكات. جدول الأسعار 6 أعمدة وكل صف حسبته 6، وجدول الفحص 7 أعمدة وكل صف حسبته 7. تاب Accessibility في [[prices.html]] فيه [[rowheader]] لـ «وتريات» و «مفاتيح». [[audit.html]] فيها [[<meta name="robots" content="noindex">]]. وكل خانة في جدول الفحص انت اتأكدت منها بنفسك من View Source أو Network قبل ما تكتب «أيوه».`, ext: R`الجدولين أعرض من شاشة 360 (اتقاس: جدول الفحص بيعمل سكرول بالعرض للصفحة كلها): لفّ كل جدول في wrapper بيتحرك لوحده زي درس «جدول responsive». اعمل أيقونتين PNG مقاس 192 و 512 وزوّدهم في الـ manifest، و [[apple-touch-icon]] مقاس 180. ارفع الموقع على استضافة ثابتة وغيّر المسارات لتبدأ بـ [[/]]، وافتح DevTools ثم Application ثم Manifest. زوّد [[prefetch]] من الرئيسية لصفحة الأسعار وقيس الفرق. زوّد عمود «color-scheme» في جدول الفحص، وجرّب كل صفحة في الوضع الغامق. اعمل نسخة إنجليزي من الرئيسية واربطهم بـ [[hreflang]].`, sol: R`**شجرة الملفات:**
+**الغلطة الشائعة:** تكتب «كورال الأطفال» في صف ٦ م كمان «عشان الصف يكمل». جرّبتها: الخانة طلعت برّه، في عمود سادس ملوش عنوان. الخانة اللي عليها [[rowspan="3"]] مكتوبة مرة واحدة، في أول صف بتبدأ فيه.
 
-~~~text nagham-site
-nagham-site/
-├── index.html           الرئيسية (من المشروع ١ و ٢ و ٣، واتزوّد لينك في الـ footer)
-├── schedule.html        المواعيد (من المشروع ٤، ونفس اللينك)
-├── prices.html          جديد
-├── audit.html           جديد
-├── style.css            من المشروع ٣
-├── print.css            من المشروع ٣
-├── app.js               من المشروع ٣
-├── hero.svg             من المشروع ٣
-├── icon.svg             من المشروع ٢
-└── site.webmanifest     من المشروع ٢
-~~~
+## للرجوع: الرئيسية كلها
 
-**ترتيب البناء:** (١) انسخ [[schedule.html]] باسم [[prices.html]] وغيّر الـ title والـ description والـ canonical والـ main. (٢) ابني جدول الأسعار: الشبكة على ورقة الأول، ثم الصفوف، ثم [[scope]]. (٣) نفس الكلام لـ [[audit.html]]، وزوّد [[noindex]]. (٤) افحص الأربع صفحات واحدة واحدة واملا جدول الفحص من اللي شفته. (٥) زوّد لينك الفحص في footer الصفحات القديمة.
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز نغم لتعليم الموسيقى | حي النخيل</title>
+<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في حي النخيل. أول حصة تجريبية مجانًا.">
+<meta name="theme-color" content="#b45309">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://nagham.example.test/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>مركز نغم</strong></p>
+  <nav aria-label="الرئيسية">
+    <a href="index.html" aria-current="page">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
+    <a href="schedule.html">المواعيد</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h1>اتعلّم آلتك المفضلة</h1>
+    <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة ٢٠١٥، في مجموعات صغيرة أو حصص فردية.</p>
+  </section>
+  <section id="instruments">
+    <h2>بنعلّم إيه؟</h2>
+    <ul>
+      <li>
+        <img src="images/oud.svg" alt="" width="200" height="250">
+        <h3>عود</h3>
+        <p>من أول مسكة الريشة لحد أول تقسيمة.</p>
+      </li>
+      <li>
+        <img src="images/guitar.svg" alt="" width="200" height="250">
+        <h3>جيتار</h3>
+        <p>أغنية كاملة بعد أول شهر.</p>
+      </li>
+      <li>
+        <img src="images/piano.svg" alt="" width="200" height="250">
+        <h3>بيانو</h3>
+        <p>قراية نوتة من تاني حصة.</p>
+      </li>
+      <li>
+        <img src="images/choir.svg" alt="" width="200" height="250">
+        <h3>كورال</h3>
+        <p>للكبار يوم، وللأطفال يوم.</p>
+      </li>
+    </ul>
+  </section>
+</main>
+<aside aria-label="عروض">
+  <h2>عرض الشهر</h2>
+  <p>أول حصة تجريبية مجانًا لأي آلة.</p>
+</aside>
+<footer>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل.</small></p>
+</footer>
+</body>
+</html>
+~~~` },
+        { lvl: 'كبير', dir: "nagham-site", cont: true, site: 1, pic: "nagham-prices", t: R`صفحة الأسعار وصفحة فحص الموقع`, what: R`آخر مشروع في الموقع، وبيجمع الوحدة كلها. بيكمّل على الفولدر وبيستخدم اللي اتبنى: الـ head من المشروع الأول والتاني، وملفات التحميل من التالت، وطريقة الجدول من الرابع. صفحتين جداد:
+• **[[prices.html]]** للي عايز يعرف التكلفة: جدول الأسعار اللي فيه عنوانين فوق بعض («فردي» و «مجموعة»، وتحت كل واحد «شهر» و «ترم») ونوعين على الجنب («وتريات»: عود وجيتار، و «مفاتيح»: بيانو وأورج)، بـ [[<colgroup>]] و [[<tbody>]] لكل مجموعة و [[scope]] بقيمه الأربعة، و [[<aside>]] فيه ملاحظات الأسعار.
+• **[[audit.html]]** لصاحب الموقع (مش للزوار، فعليها [[noindex]]): جدول بيراجع كل صفحة من الأربعة: صف لكل صفحة، وأعمدة في مجموعتين: «الـ head» (العنوان، الوصف، canonical، الأيقونة) و «التحميل» (CSS، سكربت defer)، وفي آخره [[<tfoot>]] فيه النتيجة في خانة مدموجة، و [[<aside>]] بيقول الفحص اتعمل إزاي.
+• الجدولين أعرض من الموبايل، فكل واحد جوه [[<div role="region" tabindex="0">]] ليه [[aria-label]]: الجدول بيتحرك لوحده والصفحة ثابتة.
+• لينك «الأسعار» في nav كل الصفحات، ولينك [[audit.html]] في footer كل الصفحات.
+من دروس الوحدة السبعة.`, done: R`الأربع صفحات بتفتح من بعض باللينكات. جدول الأسعار 6 أعمدة وكل صف حسبته 6، وجدول الفحص 7 أعمدة وكل صف حسبته 7. تاب Accessibility في [[prices.html]] فيه [[rowheader]] لـ «وتريات» و «مفاتيح». على عرض 360 الصفحة نفسها مبتتحركش بالعرض. [[audit.html]] فيها [[<meta name="robots" content="noindex">]]. وكل خانة في جدول الفحص انت اتأكدت منها بنفسك من View Source أو Network قبل ما تكتب «أيوه».`, ext: R`اعمل أيقونتين PNG مقاس 192 و 512 وزوّدهم في الـ manifest، و [[apple-touch-icon]] مقاس 180. ارفع الموقع على استضافة ثابتة وغيّر المسارات لتبدأ بـ [[/]]، وافتح DevTools ثم Application ثم Manifest. زوّد [[prefetch]] من الرئيسية لصفحة الأسعار وقيس الفرق. زوّد عمود «color-scheme» في جدول الفحص، وجرّب كل صفحة في الوضع الغامق. اعمل نسخة إنجليزي من الرئيسية واربطهم بـ [[hreflang]].`, sol: R`**ترتيب البناء:**
 
-~~~live 465 prices.html
+1. انسخ [[schedule.html]] باسم [[prices.html]] وغيّر الـ title والـ description والـ canonical والـ main.
+2. ابني جدول الأسعار: الشبكة على ورقة الأول، ثم الصفوف، ثم [[scope]].
+3. نفس الكلام لـ [[audit.html]]، وزوّد [[noindex]].
+4. زوّد لينك «الأسعار» في الـ nav ولينك الفحص في الـ footer، في الأربع صفحات.
+5. افحص الأربع صفحات واحدة واحدة واملا جدول الفحص من اللي شفته.
+
+## الأسعار
+
+~~~live 900 900 prices.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -469,57 +765,62 @@ nagham-site/
 <link rel="canonical" href="https://nagham.example.test/prices.html">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="hero.svg" as="image">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="print.css" media="print">
-<script src="app.js" defer></script>
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
   <p><strong>مركز نغم</strong></p>
   <nav aria-label="الرئيسية">
     <a href="index.html">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
     <a href="schedule.html">المواعيد</a>
-    <a href="prices.html">الأسعار</a>
+    <a href="prices.html" aria-current="page">الأسعار</a>
   </nav>
 </header>
 <main>
   <h1>أسعار الكورسات</h1>
-  <table>
-    <caption>أسعار كورسات مركز نغم (بالجنيه)</caption>
-    <colgroup span="2"></colgroup>
-    <colgroup span="2"></colgroup>
-    <colgroup span="2"></colgroup>
-    <thead>
-      <tr><th rowspan="2" scope="col">النوع</th><th rowspan="2" scope="col">الآلة</th><th colspan="2" scope="colgroup">فردي</th><th colspan="2" scope="colgroup">مجموعة</th></tr>
-      <tr><th scope="col">شهر</th><th scope="col">ترم</th><th scope="col">شهر</th><th scope="col">ترم</th></tr>
-    </thead>
-    <tbody>
-      <tr><th rowspan="2" scope="rowgroup">وتريات</th><th scope="row">عود</th><td>٦٠٠</td><td>١٥٠٠</td><td>٣٥٠</td><td>٩٠٠</td></tr>
-      <tr><th scope="row">جيتار</th><td>٥٥٠</td><td>١٤٠٠</td><td>٣٠٠</td><td>٨٠٠</td></tr>
-    </tbody>
-    <tbody>
-      <tr><th rowspan="2" scope="rowgroup">مفاتيح</th><th scope="row">بيانو</th><td>٧٠٠</td><td>١٨٠٠</td><td>٤٠٠</td><td>١٠٠٠</td></tr>
-      <tr><th scope="row">أورج</th><td>٥٠٠</td><td>١٣٠٠</td><td>٣٠٠</td><td>٧٥٠</td></tr>
-    </tbody>
-  </table>
+  <div role="region" aria-label="جدول الأسعار" tabindex="0">
+    <table>
+      <caption>أسعار كورسات مركز نغم (بالجنيه)</caption>
+      <colgroup span="2"></colgroup>
+      <colgroup span="2"></colgroup>
+      <colgroup span="2"></colgroup>
+      <thead>
+        <tr><th rowspan="2" scope="col">النوع</th><th rowspan="2" scope="col">الآلة</th><th colspan="2" scope="colgroup">فردي</th><th colspan="2" scope="colgroup">مجموعة</th></tr>
+        <tr><th scope="col">شهر</th><th scope="col">ترم</th><th scope="col">شهر</th><th scope="col">ترم</th></tr>
+      </thead>
+      <tbody>
+        <tr><th rowspan="2" scope="rowgroup">وتريات</th><th scope="row">عود</th><td>٦٠٠</td><td>١٥٠٠</td><td>٣٥٠</td><td>٩٠٠</td></tr>
+        <tr><th scope="row">جيتار</th><td>٥٥٠</td><td>١٤٠٠</td><td>٣٠٠</td><td>٨٠٠</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th rowspan="2" scope="rowgroup">مفاتيح</th><th scope="row">بيانو</th><td>٧٠٠</td><td>١٨٠٠</td><td>٤٠٠</td><td>١٠٠٠</td></tr>
+        <tr><th scope="row">أورج</th><td>٥٠٠</td><td>١٣٠٠</td><td>٣٠٠</td><td>٧٥٠</td></tr>
+      </tbody>
+    </table>
+  </div>
 </main>
 <aside aria-label="ملاحظات الأسعار">
   <h2>ملاحظات</h2>
   <ul>
-    <li>الترم 3 شهور.</li>
+    <li>الترم ٣ شهور.</li>
     <li>السعر شامل كتاب النوتة.</li>
-    <li>خصم 10٪ للأخ التاني.</li>
+    <li>خصم ١٠٪ للأخ التاني.</li>
   </ul>
 </aside>
 <footer>
-  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، المعادي. <a href="audit.html">فحص الموقع</a></small></p>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل. <a href="audit.html">فحص الموقع</a></small></p>
 </footer>
 </body>
 </html>
 ~~~
 
-~~~live 487 559 audit.html
+## الفحص
+
+~~~live 860 980 audit.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -531,41 +832,44 @@ nagham-site/
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="hero.svg" as="image">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="print.css" media="print">
-<script src="app.js" defer></script>
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header>
   <p><strong>مركز نغم</strong></p>
   <nav aria-label="الرئيسية">
     <a href="index.html">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
     <a href="schedule.html">المواعيد</a>
     <a href="prices.html">الأسعار</a>
   </nav>
 </header>
 <main>
   <h1>فحص الموقع</h1>
-  <table>
-    <caption>مراجعة الـ head والتحميل في كل صفحة</caption>
-    <colgroup><col></colgroup>
-    <colgroup span="4"></colgroup>
-    <colgroup span="2"></colgroup>
-    <thead>
-      <tr><th rowspan="2" scope="col">الصفحة</th><th colspan="4" scope="colgroup">الـ head</th><th colspan="2" scope="colgroup">التحميل</th></tr>
-      <tr><th scope="col">العنوان</th><th scope="col">الوصف</th><th scope="col">canonical</th><th scope="col">الأيقونة</th><th scope="col">CSS</th><th scope="col">سكربت defer</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">index.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-      <tr><th scope="row">schedule.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-      <tr><th scope="row">prices.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-      <tr><th scope="row">audit.html</th><td>أيوه</td><td colspan="2">مش مطلوب (الصفحة noindex)</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-    </tbody>
-    <tfoot>
-      <tr><th scope="row">النتيجة</th><td colspan="6">4 صفحات، وكل البنود المطلوبة موجودة</td></tr>
-    </tfoot>
-  </table>
+  <div role="region" aria-label="جدول الفحص" tabindex="0">
+    <table>
+      <caption>مراجعة الـ head والتحميل في كل صفحة</caption>
+      <colgroup><col></colgroup>
+      <colgroup span="4"></colgroup>
+      <colgroup span="2"></colgroup>
+      <thead>
+        <tr><th rowspan="2" scope="col">الصفحة</th><th colspan="4" scope="colgroup">الـ head</th><th colspan="2" scope="colgroup">التحميل</th></tr>
+        <tr><th scope="col">العنوان</th><th scope="col">الوصف</th><th scope="col">canonical</th><th scope="col">الأيقونة</th><th scope="col">CSS</th><th scope="col">سكربت defer</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">index.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">schedule.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">prices.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
+        <tr><th scope="row">audit.html</th><td>أيوه</td><td colspan="2">مش مطلوب (الصفحة noindex)</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">النتيجة</th><td colspan="6">٤ صفحات، وكل البنود المطلوبة موجودة</td></tr>
+      </tfoot>
+    </table>
+  </div>
 </main>
 <aside aria-label="طريقة الفحص">
   <h2>الفحص اتعمل إزاي</h2>
@@ -576,63 +880,10 @@ nagham-site/
   </ul>
 </aside>
 <footer>
-  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، المعادي. <a href="audit.html">فحص الموقع</a></small></p>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل. <a href="audit.html">فحص الموقع</a></small></p>
 </footer>
 </body>
 </html>
-~~~
-
-~~~html السطر اللي اتغيّر في footer الرئيسية والمواعيد
-<footer>
-  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، المعادي. <a href="audit.html">فحص الموقع</a></small></p>
-</footer>
-~~~
-
-المعاينتين اللي فوق من غير [[style.css]]. ده شكل الجدولين بالتنسيق:
-
-~~~view 524 566 الجدولين بتنسيق style.css
-<style>
-body { font-family: system-ui, sans-serif; }
-table { border-collapse: collapse; margin-bottom: 20px; }
-th, td { border: 1px solid; padding: 6px 12px; }
-</style>
-<table>
-  <caption>أسعار كورسات مركز نغم (بالجنيه)</caption>
-  <colgroup span="2"></colgroup>
-  <colgroup span="2"></colgroup>
-  <colgroup span="2"></colgroup>
-  <thead>
-    <tr><th rowspan="2" scope="col">النوع</th><th rowspan="2" scope="col">الآلة</th><th colspan="2" scope="colgroup">فردي</th><th colspan="2" scope="colgroup">مجموعة</th></tr>
-    <tr><th scope="col">شهر</th><th scope="col">ترم</th><th scope="col">شهر</th><th scope="col">ترم</th></tr>
-  </thead>
-  <tbody>
-    <tr><th rowspan="2" scope="rowgroup">وتريات</th><th scope="row">عود</th><td>٦٠٠</td><td>١٥٠٠</td><td>٣٥٠</td><td>٩٠٠</td></tr>
-    <tr><th scope="row">جيتار</th><td>٥٥٠</td><td>١٤٠٠</td><td>٣٠٠</td><td>٨٠٠</td></tr>
-  </tbody>
-  <tbody>
-    <tr><th rowspan="2" scope="rowgroup">مفاتيح</th><th scope="row">بيانو</th><td>٧٠٠</td><td>١٨٠٠</td><td>٤٠٠</td><td>١٠٠٠</td></tr>
-    <tr><th scope="row">أورج</th><td>٥٠٠</td><td>١٣٠٠</td><td>٣٠٠</td><td>٧٥٠</td></tr>
-  </tbody>
-</table>
-<table>
-  <caption>مراجعة الـ head والتحميل في كل صفحة</caption>
-  <colgroup><col></colgroup>
-  <colgroup span="4"></colgroup>
-  <colgroup span="2"></colgroup>
-  <thead>
-    <tr><th rowspan="2" scope="col">الصفحة</th><th colspan="4" scope="colgroup">الـ head</th><th colspan="2" scope="colgroup">التحميل</th></tr>
-    <tr><th scope="col">العنوان</th><th scope="col">الوصف</th><th scope="col">canonical</th><th scope="col">الأيقونة</th><th scope="col">CSS</th><th scope="col">سكربت defer</th></tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">index.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th scope="row">schedule.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th scope="row">prices.html</th><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-    <tr><th scope="row">audit.html</th><td>أيوه</td><td colspan="2">مش مطلوب (الصفحة noindex)</td><td>أيوه</td><td>أيوه</td><td>أيوه</td></tr>
-  </tbody>
-  <tfoot>
-    <tr><th scope="row">النتيجة</th><td colspan="6">4 صفحات، وكل البنود المطلوبة موجودة</td></tr>
-  </tfoot>
-</table>
 ~~~
 
 **هتشوف إيه:**
@@ -657,6 +908,7 @@ th, td { border: 1px solid; padding: 6px 12px; }
 - **[[noindex]] مش حماية:** صفحة الفحص مفيهاش سر. لو كان فيها، مكانها ورا كلمة سر.
 - **«أيوه» مش ✓:** الكلمة بتتقري في أي قارئ شاشة وفي الطباعة. العلامة ممكن تتنطق باسم غريب أو متتنطقش.
 - **[[<colgroup><col></colgroup>]] لعمود الصفحة:** عشان المجموعتين اللي بعده ([[span="4"]] و [[span="2"]]) يبدأوا من العمود التاني.
+- **[[tabindex="0"]] على صندوق الجدول:** من غيره اللي بيستخدم الكيبورد ميقدرش يحرّك الجدول بالأسهم. و [[role="region"]] مع الاسم بيقولوله هو واقف فين.
 
 **الحسبة لجدول الفحص (كل صف لازم 7):**
 
@@ -668,42 +920,290 @@ th, td { border: 1px solid; padding: 6px 12px; }
 | audit | 1 + 1 + 2 + 3 | 0 | 7 |
 | النتيجة | 1 + 6 | 0 | 7 |
 
-~~~text القياس من Chrome 157 (الموقع على سيرفر محلي)
+~~~text القياس (Chrome 159، الموقع على سيرفر محلي)
 prices.html، شجرة الـ accessibility:
-table "أسعار كورسات مركز نغم (بالجنيه)"
-  columnheader "النوع" "الآلة" "فردي" "مجموعة"
-  columnheader "شهر" "ترم" "شهر" "ترم"
-  rowheader "وتريات"   rowheader "عود"   cell ×4
-  rowheader "جيتار"   cell ×4
-  rowheader "مفاتيح"   rowheader "بيانو"   cell ×4
-  rowheader "أورج"   cell ×4
+region "جدول الأسعار"
+  table "أسعار كورسات مركز نغم (بالجنيه)"
+    columnheader "النوع" "الآلة" "فردي" "مجموعة"
+    columnheader "شهر" "ترم" "شهر" "ترم"
+    rowheader "وتريات"   rowheader "عود"   cell ×4
+    rowheader "جيتار"   cell ×4
+    rowheader "مفاتيح"   rowheader "بيانو"   cell ×4
+    rowheader "أورج"   cell ×4
 complementary "ملاحظات الأسعار"
 
 audit.html:
 عدد الخانات المكتوبة في الصفوف:   3 ، 6 ، 7 ، 7 ، 7 ، 6 ، 2
 document.querySelector('meta[name="robots"]').content:   noindex
 
-طلبات كل صفحة من الأربعة (نفس الستة):
-hero.svg (Initiator: الصفحة)   style.css (VeryHigh)   app.js (Low)   print.css (VeryLow)   site.webmanifest   icon.svg
-ومفيش أي خطأ في Console
+على عرض 360، في الأربع صفحات:
+scrollWidth = 360
+صندوق الجدول 328، والجدول جواه 560 وبيتحرك لوحده
+
+طلبات كل صفحة من الأربعة (نفس الستة، والرئيسية عليهم صور الآلات):
+hero.svg           Low         من الصفحة نفسها (preload)
+site.css           VeryHigh
+app.js             Low
+print.css          VeryLow
+icon.svg           High
+site.webmanifest   Medium
+
+Console: مفيش أخطاء
+axe: 0 violations في الوضعين
+vnu: مفيش رسايل
 ~~~
 
-**الغلطة الشائعة:** تملا جدول الفحص «أيوه» في كل الخانات من غير ما تفتح الصفحات. الجدول ده قيمته إنه **نتيجة فحص**. افتح View Source لكل صفحة ودوّر على كل سطر، وهتلاقي على الأقل غلطة نسخ واحدة (canonical لسه بيشاور على الرئيسية هي الأشهر).` },
-        { lvl: 'فكرة', dir: "my-business-site", t: R`صفحة لمشروع من اختيارك`, what: R`اختار مشروع صغير تعرفه (عيادة، ورشة، مكتبة، جيم، مطبخ بيتي) واعمله صفحة واحدة [[index.html]] بنفس طريقة «مركز نغم». لازم يبقى فيها: head كامل (الترميز، والـ viewport، وعنوان فيه الاسم والمنطقة، ووصف، و [[theme-color]] بلون المشروع، و [[color-scheme]]، و [[canonical]] على [[example.test]]، وأيقونة إيموجي من غير ملف)، وجدول واحد حقيقي فيه دمج واحد على الأقل (مواعيد أو أسعار) بـ [[<caption>]] و [[scope]] على كل عنوان، و [[<aside>]] فيه معلومة لو اتشالت الصفحة تفضل كاملة. من غير أي عنصر ملغي ومن غير جدول للترتيب.`, done: R`الـ validator مبيطلّعش أخطاء. الحسبة لكل صف في الجدول بتطلع نفس الرقم. تاب Accessibility فيه [[table]] باسم، و [[columnheader]] و [[rowheader]]، و [[complementary]] باسم. والتاب فيه الإيموجي.`, ext: R`قسّم الصفحة لصفحتين وزوّد [[<nav>]]. انقل الأيقونة لملف SVG وزوّد manifest. زوّد ملف CSS وسكربت بـ [[defer]]. واعمل للموقع صفحة فحص زي [[audit.html]].`, sol: R`نسخة نموذجية واحدة: عيادة بيطرية متخيلة اسمها «رِفق».
+**الغلطة الشائعة:** تملا جدول الفحص «أيوه» في كل الخانات من غير ما تفتح الصفحات. الجدول ده قيمته إنه **نتيجة فحص**. افتح View Source لكل صفحة ودوّر على كل سطر، وهتلاقي على الأقل غلطة نسخ واحدة (canonical لسه بيشاور على الرئيسية هي الأشهر).
 
-~~~live 451 index.html
+## للرجوع: الرئيسية والمواعيد بعد اللينكات الجديدة
+
+~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عيادة رفق البيطرية | مدينة نصر</title>
-<meta name="description" content="عيادة رفق البيطرية في مدينة نصر: كشف وتطعيمات وجراحات للقطط والكلاب. مواعيد صباحية ومسائية.">
-<meta name="theme-color" content="#0f766e">
+<title>مركز نغم لتعليم الموسيقى | حي النخيل</title>
+<meta name="description" content="كورسات عود وبيانو وجيتار وكورال للكبار والأطفال في حي النخيل. أول حصة تجريبية مجانًا.">
+<meta name="theme-color" content="#b45309">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://nagham.example.test/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>مركز نغم</strong></p>
+  <nav aria-label="الرئيسية">
+    <a href="index.html" aria-current="page">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
+    <a href="schedule.html">المواعيد</a>
+    <a href="prices.html">الأسعار</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h1>اتعلّم آلتك المفضلة</h1>
+    <p>مركز نغم بيعلّم الموسيقى للكبار والأطفال من سنة ٢٠١٥، في مجموعات صغيرة أو حصص فردية.</p>
+  </section>
+  <section id="instruments">
+    <h2>بنعلّم إيه؟</h2>
+    <ul>
+      <li>
+        <img src="images/oud.svg" alt="" width="200" height="250">
+        <h3>عود</h3>
+        <p>من أول مسكة الريشة لحد أول تقسيمة.</p>
+      </li>
+      <li>
+        <img src="images/guitar.svg" alt="" width="200" height="250">
+        <h3>جيتار</h3>
+        <p>أغنية كاملة بعد أول شهر.</p>
+      </li>
+      <li>
+        <img src="images/piano.svg" alt="" width="200" height="250">
+        <h3>بيانو</h3>
+        <p>قراية نوتة من تاني حصة.</p>
+      </li>
+      <li>
+        <img src="images/choir.svg" alt="" width="200" height="250">
+        <h3>كورال</h3>
+        <p>للكبار يوم، وللأطفال يوم.</p>
+      </li>
+    </ul>
+  </section>
+</main>
+<aside aria-label="عروض">
+  <h2>عرض الشهر</h2>
+  <p>أول حصة تجريبية مجانًا لأي آلة.</p>
+</aside>
+<footer>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل. <a href="audit.html">فحص الموقع</a></small></p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~html schedule.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مواعيد الحصص | مركز نغم</title>
+<meta name="description" content="جدول مواعيد حصص العود والجيتار والبيانو والكورال في مركز نغم.">
+<meta name="theme-color" content="#b45309">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://nagham.example.test/schedule.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="images/hero.svg" as="image">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>مركز نغم</strong></p>
+  <nav aria-label="الرئيسية">
+    <a href="index.html">الرئيسية</a>
+    <a href="index.html#instruments">الآلات</a>
+    <a href="schedule.html" aria-current="page">المواعيد</a>
+    <a href="prices.html">الأسعار</a>
+  </nav>
+</header>
+<main>
+  <h1>مواعيد الحصص</h1>
+  <table>
+    <caption>حصص الأسبوع، من ٤ لـ ٧ مساءً</caption>
+    <colgroup>
+      <col>
+      <col span="3">
+      <col style="background: rgba(217, 119, 6, 0.2)">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">الوقت</th>
+        <th scope="col">السبت</th>
+        <th scope="col">الأحد</th>
+        <th scope="col">التلات</th>
+        <th scope="col">الجمعة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">٤ م</th>
+        <td rowspan="2">بيانو</td>
+        <td>عود</td>
+        <td>جيتار</td>
+        <td rowspan="3">كورال الأطفال</td>
+      </tr>
+      <tr>
+        <th scope="row">٥ م</th>
+        <td>جيتار</td>
+        <td>بيانو</td>
+      </tr>
+      <tr>
+        <th scope="row">٦ م</th>
+        <td>عود</td>
+        <td colspan="2">كورال (اليومين مع بعض)</td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+<aside aria-label="ملاحظات المواعيد">
+  <h2>قبل ما تيجي</h2>
+  <p>الحجز قبل الحصة بيوم على الأقل. الحصة الفردية بتتحدد بالاتفاق.</p>
+</aside>
+<footer>
+  <p><small>© <span id="year">٢٠٢٦</span> مركز نغم، حي النخيل. <a href="audit.html">فحص الموقع</a></small></p>
+</footer>
+</body>
+</html>
+~~~` },
+        { lvl: 'فكرة', dir: "my-business-site", site: 1, pic: "my-business-site", t: R`صفحة لمشروع من اختيارك`, what: R`اختار مشروع صغير تعرفه (عيادة، ورشة، مكتبة، جيم، مطبخ بيتي) واعمله صفحة واحدة [[index.html]] بنفس طريقة «مركز نغم». النموذج هنا عيادة بيطرية، والشكل جاهز في [[css/site.css]]: لون المشروع سطر واحد في أول الملف. لازم يبقى فيها:
+• head كامل: الترميز، والـ viewport، وعنوان فيه الاسم والمنطقة، ووصف، و [[theme-color]] بلون المشروع، و [[color-scheme]]، و [[canonical]] على [[example.test]]، وأيقونة إيموجي من غير ملف.
+• جدول واحد حقيقي فيه دمج واحد على الأقل (مواعيد أو أسعار) بـ [[<caption>]] و [[scope]] على كل عنوان.
+• [[<aside>]] فيه معلومة لو اتشالت الصفحة تفضل كاملة.
+من غير أي عنصر ملغي ومن غير جدول للترتيب.`, tree: R`my-business-site/ | فولدر المشروع
+  index.html | الصفحة كلها، انت اللي بتكتبها | صفحة واحدة تكفي مشروع صغير: متعملش صفحة فاضية عشان الموقع يكبر
+  css/ | ملفات الشكل
+    site.css | الشكل، وألوان المشروع أول سطور فيه
+  images/ | الرسومات
+    pets.svg | الحيوانات اللي فوق الجدول | بدّلها برسمة من مشروعك وسيب اسم الملف يقول هي إيه
+    paws.svg | خلفية النصيحة، مكتوبة جوه site.css`, done: R`الـ validator مبيطلّعش أخطاء. الحسبة لكل صف في الجدول بتطلع نفس الرقم. تاب Accessibility فيه [[table]] باسم، و [[columnheader]] و [[rowheader]]، و [[complementary]] باسم. والتاب فيه الإيموجي. والصفحة بتقلب غامق مع الجهاز.`, ext: R`قسّم الصفحة لصفحتين وزوّد [[<nav>]]. انقل الأيقونة لملف SVG وزوّد manifest. زوّد سكربت بـ [[defer]] بيكتب «مفتوحين دلوقتي» من يوم وساعة الجهاز. واعمل للموقع صفحة فحص زي [[audit.html]].`, ready: R`فك فولدر [[my-business-site]] واعمل جواه [[index.html]].
+
+~~~css css/site.css
+/* تصميم عيادة رفق. غيّر الألوان دي بألوان مشروعك: الأول للفاتح، والتاني للغامق */
+:root {
+  --brand: #b33a24;
+  --page: light-dark(#d9e8f4, #14202c);
+  --card: light-dark(#ffffff, #203040);
+  --day: light-dark(#eef5fa, #293c4f);
+  --ink: light-dark(#1c2b3b, #eaf1f7);
+  --line: light-dark(#bcd1e2, #3c5268);
+}
+* { box-sizing: border-box }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--page); color: var(--ink); font: 19px/1.65 "Segoe UI", Tahoma, sans-serif }
+h1, h2, p { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+a { color: inherit }
+:focus-visible { outline: 3px solid #0b57a4; outline-offset: 3px }
+
+header { padding: 16px max(16px, calc(50% - 480px)); background: var(--brand); color: #fff }
+header strong { font-size: 25px; font-weight: 900 }
+
+main { width: min(960px, 100% - 28px); margin: 0 auto; padding: 46px 0 56px }
+h1 { font-size: clamp(38px, 7vw, 70px); font-weight: 900; line-height: 1.15 }
+main > p { margin-top: 10px; font-size: 21px; max-width: 32em }
+
+/* الحيوانات واقفة على حرف الجدول: الصورة نازلة ٤٠ من ٢٩٠ فوقه */
+main > img { position: relative; z-index: 1; width: min(560px, 88%); margin: 26px auto 0; margin-bottom: calc(min(560px, 88%) * -0.0556) }
+table { width: 100%; border-spacing: 0; background: var(--card); border-radius: 26px; overflow: hidden; text-align: center }
+caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+th, td { padding: 17px 10px; border-bottom: 2px solid var(--line) }
+td + td, th + td { border-inline-start: 2px solid var(--line) }
+thead th { padding-block: 40px 14px; background: var(--brand); border: 0; color: #fff; font-size: 20px; font-weight: 800 }
+tbody th { background: var(--day); font-weight: 800 }
+tbody tr:last-child > * { border-bottom: 0 }
+tbody td[rowspan] { border-bottom: 2px solid var(--line) }
+
+aside { padding: 40px max(16px, calc(50% - 480px)) 46px; background: var(--brand) url("../images/paws.svg"); color: #fff }
+h2 { font-size: 32px; font-weight: 900 }
+aside p { margin-top: 4px; font-size: 21px }
+footer { flex: 1; padding: 24px max(16px, calc(50% - 480px)); background: #14202c; color: #cfdeea }
+footer small { font-size: 16px }
+
+@media (max-width: 600px) {
+  body { font-size: 17px }
+  main { padding: 30px 0 40px }
+  th, td { padding: 13px 6px }
+  thead th { padding-block: 30px 12px; font-size: 17px }
+}
+~~~
+
+~~~svg images/paws.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <g transform="translate(52 70) rotate(-18)" fill="#fff" opacity=".13"><ellipse cy="10" rx="15" ry="12"/><circle cx="-17" cy="-6" r="6.5"/><circle cx="-6" cy="-15" r="6.5"/><circle cx="7" cy="-15" r="6.5"/><circle cx="18" cy="-6" r="6.5"/></g>
+  <g transform="translate(150 40) rotate(8)" fill="#fff" opacity=".13"><ellipse cy="10" rx="15" ry="12"/><circle cx="-17" cy="-6" r="6.5"/><circle cx="-6" cy="-15" r="6.5"/><circle cx="7" cy="-15" r="6.5"/><circle cx="18" cy="-6" r="6.5"/></g>
+  <g transform="translate(92 168) rotate(20)" fill="#fff" opacity=".13"><ellipse cy="10" rx="15" ry="12"/><circle cx="-17" cy="-6" r="6.5"/><circle cx="-6" cy="-15" r="6.5"/><circle cx="7" cy="-15" r="6.5"/><circle cx="18" cy="-6" r="6.5"/></g>
+  <g transform="translate(196 150) rotate(-10)" fill="#fff" opacity=".13"><ellipse cy="10" rx="15" ry="12"/><circle cx="-17" cy="-6" r="6.5"/><circle cx="-6" cy="-15" r="6.5"/><circle cx="7" cy="-15" r="6.5"/><circle cx="18" cy="-6" r="6.5"/></g>
+</svg>
+~~~
+
+~~~svg images/pets.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" width="720" height="290">
+  <g><path d="M96 250c-10-70 14-120 84-120s94 50 84 120z" fill="#b9733c"/><path d="M148 250c-4-34 8-62 32-62s36 28 32 62z" fill="#f6e3c8"/>
+  <path d="M104 92c0-46 34-74 76-74s76 28 76 74c0 44-34 78-76 78s-76-34-76-78z" fill="#c98448"/><path d="M180 18c-14 0-22 30-20 62 0 16-18 26-22 44-4 26 16 46 42 46s46-20 42-46c-4-18-22-28-22-44 2-32-6-62-20-62z" fill="#f6e3c8"/>
+  <path d="M112 46c-34-10-56 14-54 52 2 34 20 56 36 48 18-8 22-66 18-100zM248 46c34-10 56 14 54 52-2 34-20 56-36 48-18-8-22-66-18-100z" fill="#7e4a22"/>
+  <circle cx="146" cy="88" r="9" fill="#1c2b3b"/><circle cx="214" cy="88" r="9" fill="#1c2b3b"/><circle cx="149" cy="85" r="3" fill="#fff"/><circle cx="217" cy="85" r="3" fill="#fff"/>
+  <path d="M162 112c0-10 36-10 36 0 0 9-10 16-18 16s-18-7-18-16z" fill="#1c2b3b"/><path d="M180 126v10M156 134c6 10 20 10 24 2 4 8 18 8 24-2" fill="none" stroke="#1c2b3b" stroke-width="4" stroke-linecap="round"/><path d="M170 142h20v14c0 14-20 14-20 0z" fill="#e2685a"/>
+  <path d="M116 158c30 22 98 22 128 0v14c-34 20-94 20-128 0z" fill="#b33a24"/><circle cx="180" cy="188" r="12" fill="#f0c24b"/><circle cx="180" cy="188" r="4" fill="#9a7413"/></g>
+  <g transform="translate(134 248)"><path d="M-24 0c0-14 10-22 24-22s24 8 24 22v16c0 12-10 18-24 18s-24-6-24-18z" fill="#c98448"/><path d="M-8 16v14M8 16v14" stroke="#7e4a22" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(226 248)"><path d="M-24 0c0-14 10-22 24-22s24 8 24 22v16c0 12-10 18-24 18s-24-6-24-18z" fill="#c98448"/><path d="M-8 16v14M8 16v14" stroke="#7e4a22" stroke-width="3" stroke-linecap="round"/></g>
+  <g><path d="M636 236c44 6 54 26 40 50" fill="none" stroke="#5c6b7a" stroke-width="20" stroke-linecap="round"/><path d="M462 250c-4-66 24-104 82-104s98 38 98 104z" fill="#6d7d8c"/><path d="M508 250c-2-32 12-54 34-54s36 22 34 54z" fill="#eef3f7"/>
+  <path d="M476 58l6-54 44 30zM608 58l-6-54-44 30z" fill="#6d7d8c"/><path d="M486 40l4-22 20 14zM598 40l-4-22-20 14z" fill="#e9a99f"/><path d="M470 96c0-40 30-66 72-66s72 26 72 66-32 64-72 64-72-24-72-64z" fill="#7d8d9c"/><path d="M542 30v26M522 34l4 20M562 34l-4 20" stroke="#55636f" stroke-width="6" stroke-linecap="round"/><path d="M506 124c0-16 16-24 36-24s36 8 36 24-16 32-36 32-36-16-36-32z" fill="#eef3f7"/>
+  <ellipse cx="512" cy="88" rx="13" ry="14" fill="#f0c24b"/><ellipse cx="572" cy="88" rx="13" ry="14" fill="#f0c24b"/><ellipse cx="512" cy="88" rx="4.5" ry="12" fill="#1c2b3b"/><ellipse cx="572" cy="88" rx="4.5" ry="12" fill="#1c2b3b"/><path d="M534 110h16l-8 9z" fill="#e2685a"/><path d="M542 119v7M528 128c4 8 12 6 14-2 2 8 10 10 14 2" fill="none" stroke="#1c2b3b" stroke-width="3.5" stroke-linecap="round"/><path d="M500 118l-44-8M500 128l-44 6M584 118l44-8M584 128l44 6" stroke="#eef3f7" stroke-width="3" stroke-linecap="round"/></g>
+  <g transform="translate(504 248)"><path d="M-24 0c0-14 10-22 24-22s24 8 24 22v16c0 12-10 18-24 18s-24-6-24-18z" fill="#7d8d9c"/><path d="M-8 16v14M8 16v14" stroke="#55636f" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(580 248)"><path d="M-24 0c0-14 10-22 24-22s24 8 24 22v16c0 12-10 18-24 18s-24-6-24-18z" fill="#7d8d9c"/><path d="M-8 16v14M8 16v14" stroke="#55636f" stroke-width="3" stroke-linecap="round"/></g>
+  <g><path d="M340 206l-30 42 24 2 26-26z" fill="#1f5f8f"/><path d="M336 190c0-30 20-46 42-46s40 16 40 42-18 56-48 56-34-26-34-52z" fill="#2f86c4"/><path d="M344 196c14-14 34-10 40 4-6 22-26 34-40 30-4-12-6-24 0-34z" fill="#1f5f8f"/><path d="M410 164l22 8-20 12c-6-6-6-14-2-20z" fill="#f0a33b"/><circle cx="394" cy="168" r="6" fill="#fff"/><circle cx="395" cy="168" r="3.2" fill="#1c2b3b"/><path d="M370 146c-4-12 4-20 12-22-2 8 2 12 4 20z" fill="#1f5f8f"/><path d="M366 240v12M382 240v12" stroke="#f0a33b" stroke-width="6" stroke-linecap="round"/></g>
+</svg>
+~~~`, sol: R`نسخة نموذجية واحدة: عيادة بيطرية متخيلة اسمها «رِفق».
+
+~~~live 860 900 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عيادة رفق البيطرية | حي الزهور</title>
+<meta name="description" content="عيادة رفق البيطرية في حي الزهور: كشف وتطعيمات وجراحات للقطط والكلاب. مواعيد صباحية ومسائية.">
+<meta name="theme-color" content="#b33a24">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://rifq.example.test/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
-<style>table { border-collapse: collapse; } th, td { border: 1px solid; padding: 6px 12px; }</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🐾%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header>
@@ -711,32 +1211,50 @@ hero.svg (Initiator: الصفحة)   style.css (VeryHigh)   app.js (Low)   print
 </header>
 <main>
   <h1>مواعيد العيادة</h1>
-  <p>كشف وتطعيمات وجراحات للقطط والكلاب في مدينة نصر.</p>
+  <p>كشف وتطعيمات وجراحات للقطط والكلاب. تعالى في أي ميعاد من دول من غير حجز.</p>
+  <img src="images/pets.svg" alt="" width="720" height="290">
   <table>
     <caption>مواعيد الأطباء في الأسبوع</caption>
     <thead>
-      <tr><th scope="col">اليوم</th><th scope="col">صباحًا (١٠ لـ ٢)</th><th scope="col">مساءً (٥ لـ ٩)</th></tr>
+      <tr>
+        <th scope="col">اليوم</th>
+        <th scope="col">صباحًا (١٠ لـ ٢)</th>
+        <th scope="col">مساءً (٥ لـ ٩)</th>
+      </tr>
     </thead>
     <tbody>
-      <tr><th scope="row">السبت</th><td colspan="2">د. هدى (اليوم كله)</td></tr>
-      <tr><th scope="row">الأحد</th><td>د. منى</td><td rowspan="2">د. سامي</td></tr>
-      <tr><th scope="row">الاتنين</th><td>د. منى</td></tr>
-      <tr><th scope="row">الجمعة</th><td colspan="2">مغلق</td></tr>
+      <tr>
+        <th scope="row">السبت</th>
+        <td colspan="2">د. هدى (اليوم كله)</td>
+      </tr>
+      <tr>
+        <th scope="row">الأحد</th>
+        <td>د. منى</td>
+        <td rowspan="2">د. سامي</td>
+      </tr>
+      <tr>
+        <th scope="row">الاتنين</th>
+        <td>د. منى</td>
+      </tr>
+      <tr>
+        <th scope="row">الجمعة</th>
+        <td colspan="2">مغلق</td>
+      </tr>
     </tbody>
   </table>
 </main>
 <aside aria-label="نصيحة">
   <h2>قبل ما تيجي</h2>
-  <p>هات معاك كارت التطعيمات لو موجود.</p>
+  <p>هات معاك كارت التطعيمات لو موجود، والقطة في شنطتها.</p>
 </aside>
 <footer>
-  <p><small>© عيادة رفق، مدينة نصر</small></p>
+  <p><small>© عيادة رفق، حي الزهور. للحالات المستعجلة: <a href="tel:+200000000000" dir="ltr">+200000000000</a></small></p>
 </footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** اسم العيادة، وعنوان وفقرة، وجدول من 3 أعمدة: «د. هدى» عريضة قصاد السبت، و «د. سامي» طويلة في عمود المساء قصاد الأحد والاتنين، و «مغلق» عريضة قصاد الجمعة. وتحته «قبل ما تيجي» وسطر، ثم الحقوق.
+**هتشوف إيه:** كلب وعصفورة وقطة قاعدين على حرف الجدول. «د. هدى» عريضة قصاد السبت، و «د. سامي» طويلة في عمود المساء قصاد الأحد والاتنين، و «مغلق» عريضة قصاد الجمعة. وتحته «قبل ما تيجي» وسطر، ثم الحقوق ورقم الحالات المستعجلة.
 
 **ليه التصميم ده:**
 
@@ -744,12 +1262,12 @@ hero.svg (Initiator: الصفحة)   style.css (VeryHigh)   app.js (Low)   print
 - **جدول بجد:** كل خانة معناها من يومها (الصف) وفترتها (العمود). ده اختبار «الجدول لإيه».
 - **الدمج من المعنى:** «د. هدى» موجودة الفترتين فعلًا، و «مغلق» بتخص اليوم كله. مفيش دمج عشان الشكل.
 - **[[<aside>]]:** نصيحة كارت التطعيمات مفيدة، بس المواعيد كاملة من غيرها.
-- **[[<style>]] في الـ head:** سطر واحد للحدود. في موقع من كذا صفحة يبقى في ملف (المشروع التالت).
-- **[[theme-color]] أخضر مزرق:** لون يناسب عيادة، ولون CSS صالح.
+- **[[theme-color]] هو نفس [[--brand]]** اللي في [[site.css]]: شريط المتصفح على الموبايل بيكمّل لون الهيدر. غيّرت واحد؟ غيّر التاني.
+- **أيقونة من غير ملف:** الـ SVG كله مكتوب جوه الـ [[href]]. ولأنه جوه URL، علامة [[<]] بتتكتب [[%3C]] و [[>]] بتتكتب [[%3E]] والمسافة [[%20]]. المتصفح بيعدّي النسخة اللي من غير تحويل، بس الـ validator بيرفضها.
 
 **الحسبة (كل صف 3):** العناوين 3. السبت 1 + 2. الأحد 3. الاتنين 2 + 1 نازل (د. سامي). الجمعة 1 + 2.
 
-~~~text القياس من Chrome 157
+~~~text القياس (Chrome 159)
 عدد الخانات المكتوبة في الصفوف:   3 ، 2 ، 3 ، 2 ، 2
 
 شجرة الـ accessibility:
@@ -760,10 +1278,16 @@ main
     columnheader ×3
     rowheader ×4
 complementary "نصيحة"
+  heading "قبل ما تيجي" level=2
 contentinfo
+
+الـ validator على الأيقونة من غير تحويل:
+error: Bad value "data:image/svg+xml,<svg ..." for attribute "href" on element "link": Illegal character. "<" is not allowed.
+وبعد التحويل:   مفيش رسايل
+axe: 0 violations في الوضعين   عرض 360: scrollWidth = 360
 ~~~
 
-**الغلطة الشائعة:** تبدأ بالشكل: «عايز عمودين وصورة كبيرة». ابدأ بالسؤال: الزائر جاي يعرف إيه؟ واكتب المحتوى بالعناصر اللي بتقول معناه. الشكل ييجي بعدين بالـ CSS، ومن غير ما الـ HTML يتغيّر.` }
+**الغلطة الشائعة:** تبدأ بالشكل: «عايز عمودين وصورة كبيرة». ابدأ بالسؤال: الزائر جاي يعرف إيه؟ واكتب المحتوى بالعناصر اللي بتقول معناه. الشكل ييجي بعدين بالـ CSS، ومن غير ما الـ HTML يتغيّر.` },
       ],
       items: [
         {
