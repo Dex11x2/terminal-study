@@ -9,7 +9,30 @@ MORE("css", [
       l: 1,
       n: "صورة بتملا مكانها من غير ما تتمط، وصيغ حديثة بـ fallback، وفيديو و YouTube و SVG بيتصرفوا صح",
       projects: [
-        { lvl: 'صغير', dir: "city-gallery", t: R`معرض صور مدينة متخيلة`, what: R`١٢ صورة بنسب مختلفة في شبكة auto-fit، كل واحدة [[aspect-ratio]] و [[object-fit: cover]] و [[width]] و [[height]] في الـ HTML و [[loading="lazy"]] (ما عدا أول صفين). من درس [[object-fit]].`, done: R`الشبكة مفيهاش قفزة وهي بتحمّل (Performance › Layout shifts فاضي أو قريب من صفر)، وكل الصور في الصف نفس الارتفاع، وعلى 360 مفيش scroll أفقي.`, sol: R`الصور الـ ١٢ مرسومة بسكربت (عمارات وسما ومية) بمقاسات مختلفة: ٤ عريضة (1200×800 و 1400×700…)، و ٣ طويلة (800×1200…)، و ٢ مربعة، والباقي بين ده وده. حط أي ١٢ صورة عندك بنفس الأسامي.
+        { lvl: "صغير",
+          dir: "city-gallery",
+          t: R`معرض صور مدينة متخيلة`,
+          site: 1,
+          pic: "city-gallery",
+          what: R`«أرشيف النخيل» بيعرض أفلامه زي ورقة المصوّر: شرايط سودا وعليها اللقطات (متخيل). الصفحة جاهزة، بس كل صورة طالعة بمقاسها ونسبتها. عليك [[css/gallery.css]] وتلات حاجات في [[index.html]]:
+• الشرايط: شبكة [[auto-fit]]، أربع لقطات في الصف على الكمبيوتر ولقطة على الموبايل، من غير media query.
+• كل اللقطات نسبة 4:3 بالظبط، من غير ما صورة تتمط.
+• [[width]] و [[height]] الحقيقيين على كل صورة. هتلاقيهم في أول سطر في ملف الـ svg.
+• آخر ٤ صور [[loading="lazy"]].
+• المنارة صورة بالطول ونورها فوق: خلّيه يفضل باين بعد القص.
+من درس [[object-fit]].`,
+          tree: R`city-gallery/ | فولدر الموقع
+  index.html | الصفحة. جاهزة، وانت بتزوّد attributes الصور بس
+  css/ | ملفات الشكل
+    theme.css | الورقة والحروف وشكل الشريط الأسود. جاهز ومتلمسهوش
+    gallery.css | شبكة اللقطات ومقاس الصورة. انت اللي بتعمله | لوحده عشان تاخده على أي معرض تاني
+  images/ | الاتناشر لقطة واللوجو | أساميهم بأرقام: الترتيب في الفولدر هو ترتيب الفيلم
+    01-corniche.svg | عريضة 1200×800
+    02-clock.svg | طويلة 800×1200
+    … | والباقي بنفس الطريقة لحد 12-park.svg
+    logo.svg | لوجو الأرشيف
+    pick.svg | الدايرة الحمرا اللي على اللقطة المختارة`,
+          ready: R`الفولدر فيه الصفحة والاتناشر رسمة، وناقصه [[css/gallery.css]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
@@ -17,186 +40,1061 @@ MORE("css", [
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>معرض مدينة النخيل</title>
-<link rel="stylesheet" href="style.css">
+<title>أرشيف النخيل: المدينة في ١٢ لقطة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/gallery.css">
 </head>
 <body>
-<main class="page">
-  <h1>مدينة النخيل في ١٢ صورة</h1>
-  <p>صور بمقاسات مختلفة (عريضة وطويلة ومربعة)، وكلها بتاخد نفس المكان في الشبكة.</p>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="40" height="40">أرشيف النخيل</p>
+  <p class="roll">فيلم ٠٧ <span>أسبوع المشي في المدينة</span></p>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>المدينة في ١٢ لقطة</h1>
+    <p>فيلم كامل اتصوّر في أسبوع واحد: ٣ لقطات بالطول، وتنين مربعين، والباقي بالعرض. الدايرة الحمرا على اللقطة اللي هتتطبع كبيرة.</p>
+  </div>
+
   <ul class="gallery">
-    <li><figure class="shot"><img src="img/city-01.jpg" alt="عمارات بالليل قدامها مية" width="1200" height="800"><figcaption>الكورنيش</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-02.jpg" alt="عمارات بالنهار قدامها مية" width="800" height="1200"><figcaption>برج الساعة</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-03.jpg" alt="عمارات بالنهار قدامها مية" width="1200" height="675"><figcaption>الكوبري الجديد</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-04.jpg" alt="عمارات الصبح بدري قدامها مية" width="1000" height="1000"><figcaption>ميدان المحطة</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-05.jpg" alt="عمارات وقت المغرب قدامها مية" width="1200" height="800"><figcaption>سوق السمك</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-06.jpg" alt="عمارات بالليل قدامها مية" width="900" height="1200"><figcaption>عمارات الشط</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-07.jpg" alt="عمارات بالنهار قدامها مية" width="1400" height="700" loading="lazy"><figcaption>الميناء</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-08.jpg" alt="عمارات بالنهار قدامها مية" width="1000" height="1000" loading="lazy"><figcaption>الجامع الكبير</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-09.jpg" alt="عمارات الصبح بدري قدامها مية" width="1200" height="900" loading="lazy"><figcaption>شارع الفن</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-10.jpg" alt="عمارات وقت المغرب قدامها مية" width="800" height="1100" loading="lazy"><figcaption>المنارة</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-11.jpg" alt="عمارات بالليل قدامها مية" width="1200" height="675" loading="lazy"><figcaption>النهر</figcaption></figure></li>
-    <li><figure class="shot"><img src="img/city-12.jpg" alt="عمارات بالنهار قدامها مية" width="1000" height="800" loading="lazy"><figcaption>حديقة الحي</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/01-corniche.svg" alt="عمارات منوّرة بالليل، واتنين ماشيين على الرصيف"><figcaption>الكورنيش</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/02-clock.svg" alt="برج حجر طويل سقفه أحمر، والساعة أربعة"><figcaption>برج الساعة</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/03-bridge.svg" alt="كوبري معلّق بعمودين حمر، وتحته مركبين شراع"><figcaption>الكوبري الجديد</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/04-station.svg" alt="مبنى محطة أحمر، وقدامه ترام أخضر"><figcaption>ميدان المحطة</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/05-fish.svg" alt="تلات فرشات سمك تحت تندات مخططة"><figcaption>سوق السمك</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/06-flats.svg" alt="تلات عمارات ملونة على الرملة، وقدامهم شمسية"><figcaption>عمارات الشط</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/07-harbour.svg" alt="مركب بضاعة محمّلة حاويات، وجنبها ونش"><figcaption>الميناء</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/08-mosque.svg" alt="قبة خضرا بين مدنتين وقت المغرب"><figcaption>الجامع الكبير</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/09-art.svg" alt="شمس كبيرة بتضحك مرسومة على حيطة طوب"><figcaption>شارع الفن</figcaption></figure></li>
+    <li class="pick"><figure class="shot shot--top"><img src="images/10-lighthouse.svg" alt="منارة بيضا في أحمر، ونورها على الناحيتين"><figcaption>المنارة</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/11-river.svg" alt="فلوكة في النهر، والقمر طالع ورا النخل"><figcaption>النهر</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/12-park.svg" alt="سكة ماشية بين الشجر، وطيارة ورق حمرا"><figcaption>حديقة الحي</figcaption></figure></li>
   </ul>
+
+  <section class="print" aria-labelledby="print">
+    <h2 id="print">اطلبها مطبوعة</h2>
+    <p>ورق مطفي ٢٦٠ جرام، وعليه رقم اللقطة وتوقيع المصوّر.</p>
+    <dl>
+      <div><dt>كارت</dt><dd>١٠ × ١٥ سم</dd><dd>٤٥ ج</dd></div>
+      <div><dt>برواز مكتب</dt><dd>٢٠ × ٣٠ سم</dd><dd>١٨٠ ج</dd></div>
+      <div><dt>حيطة</dt><dd>٥٠ × ٧٥ سم</dd><dd>٦٥٠ ج</dd></div>
+    </dl>
+  </section>
 </main>
+
+<footer class="end">
+  <p>تصوير ورسم: أرشيف النخيل. المدينة متخيلة، والمشي حقيقي.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/theme.css
+/* أرشيف النخيل: الفيلم على ترابيزة منوّرة. جاهز، متلمسهوش */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #111827; color: #f9fafb; }
-.page { max-width: 80rem; margin-inline: auto; padding: 1rem; }
+:root { --light: #eef1f0; --film: #17130f; --amber: #f5a524; --ink: #1b1d1e; --red: #b3200f; }
+body {
+  margin: 0; color: var(--ink);
+  background: var(--light) linear-gradient(#d3d9d7 1px, transparent 1px) 0 0 / 100% 32px;
+  font: 1.0625rem/1.75 "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+h1, h2, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; }
+img { max-width: 100%; }
+main, .top, .end { width: min(80rem, 100% - 2rem); margin-inline: auto; }
 
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; padding-block: 1.25rem; }
+.logo { display: flex; align-items: center; gap: 0.7rem; font-size: 1.35rem; font-weight: 800; }
+.roll { padding: 0.2rem 0.9rem; background: var(--amber); font-weight: 800; }
+.roll span { font-weight: 400; }
+
+.intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 0.5rem 3rem; align-items: end; padding-block: 1.5rem 2rem; }
+h1 { font-size: clamp(2.3rem, 1.4rem + 3.6vw, 3.9rem); font-weight: 900; line-height: 1.15; }
+h2 { font-size: 1.7rem; font-weight: 900; }
+
+/* اللقطة: شريط أسود فيه خروم فوق وتحت، ورقمها بالبرتقالي */
+.gallery { counter-reset: shot; list-style: none; }
+.gallery li { position: relative; counter-increment: shot; background: var(--film); }
+.shot::before, .shot::after {
+  content: ""; display: block; height: 1.6rem;
+  background: radial-gradient(circle, transparent 0, transparent 100%), repeating-linear-gradient(90deg, transparent 0 0.6rem, var(--light) 0.6rem 1.4rem, transparent 1.4rem 2rem) center / 100% 0.7rem no-repeat;
+}
+.shot figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0.8rem 0; color: var(--amber); font-size: 0.95rem; font-weight: 700; }
+.shot figcaption::after { content: counter(shot) "A"; font-family: Consolas, monospace; direction: ltr; }
+.pick::after { content: ""; position: absolute; inset: 0; background: url("../images/pick.svg") center / 96% 100% no-repeat; pointer-events: none; }
+
+.print { display: grid; gap: 0.5rem; margin-block: 3.5rem; padding: 1.75rem clamp(1rem, 4vw, 2.5rem); background: #fff; border-block-start: 10px solid var(--red); }
+.print dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 2rem; }
+.print dl div { display: flex; gap: 1rem; padding-block: 0.8rem; border-block-start: 2px dashed #b9c1be; }
+.print dt { font-weight: 800; }
+.print dd:last-child { margin-inline-start: auto; color: var(--red); font-weight: 800; }
+.end { padding-block: 1.5rem; border-block-start: 2px solid var(--ink); }
+~~~
+
+~~~svg images/01-corniche.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#10163a"/><stop offset="0.5" stop-color="#2b2f6b"/><stop offset="1" stop-color="#70508a"/></linearGradient><rect x="0" y="0" width="1200" height="800" fill="url(#s)"/>
+<path d="M649.9 65.1h.1M960.8 243.7h.1M442 77.2h.1M500.8 205.8h.1M600.6 80.4h.1M673.8 287h.1M859.5 72.8h.1M514.8 60.6h.1M479.3 207.1h.1M716.1 178.1h.1M273.6 243.4h.1M154.9 271.7h.1M1081.6 4.3h.1M1191.7 265.3h.1M419.4 183.8h.1M562.5 198.8h.1M12.2 179.5h.1M330.6 118.6h.1M167.9 94.8h.1M729.1 125.1h.1M362.8 280.9h.1M882.1 78.3h.1M634.6 23.2h.1M829 28.8h.1M909.3 104.2h.1M1080.3 28.7h.1M328.3 130.9h.1M176.9 89.1h.1M809 35.9h.1M1006 121.8h.1M75.1 235.9h.1M462.1 59.8h.1M142.5 108.9h.1M886.9 249.4h.1M406.4 260.9h.1M875.7 191.5h.1M1008.4 136.6h.1M445.9 224.7h.1M1135.8 129.3h.1M1182 81.9h.1" stroke="#fff" stroke-width="4.6" stroke-linecap="round" opacity=".8"/>
+<circle cx="960" cy="150" r="56" fill="#ffeec2"/>
+<rect x="40" y="220" width="130" height="300" fill="#1a1d45"/>
+<path d="M59.5 245.4h13v19.6h-13zM85.5 245.4h13v19.6h-13zM111.5 245.4h13v19.6h-13zM137.5 245.4h13v19.6h-13zM59.5 284.5h13v19.6h-13zM111.5 284.5h13v19.6h-13zM59.5 323.7h13v19.6h-13zM85.5 323.7h13v19.6h-13zM111.5 323.7h13v19.6h-13zM59.5 362.8h13v19.6h-13zM85.5 362.8h13v19.6h-13zM137.5 362.8h13v19.6h-13zM59.5 402h13v19.6h-13zM85.5 402h13v19.6h-13zM137.5 402h13v19.6h-13zM59.5 441.1h13v19.6h-13zM85.5 441.1h13v19.6h-13zM111.5 441.1h13v19.6h-13zM59.5 480.2h13v19.6h-13zM111.5 480.2h13v19.6h-13zM137.5 480.2h13v19.6h-13z" fill="#ffd46b"/>
+<rect x="190" y="300" width="110" height="220" fill="#24285a"/>
+<path d="M190 300l55-44 55 44z" fill="#24285a"/>
+<path d="M206.5 323.1h11v19.8h-11zM228.5 323.1h11v19.8h-11zM250.5 323.1h11v19.8h-11zM206.5 362.7h11v19.8h-11zM228.5 362.7h11v19.8h-11zM272.5 362.7h11v19.8h-11zM206.5 402.3h11v19.8h-11zM250.5 402.3h11v19.8h-11zM272.5 402.3h11v19.8h-11zM206.5 441.9h11v19.8h-11zM272.5 441.9h11v19.8h-11zM206.5 481.5h11v19.8h-11zM228.5 481.5h11v19.8h-11zM250.5 481.5h11v19.8h-11z" fill="#ffd46b"/>
+<rect x="320" y="130" width="150" height="390" fill="#161940"/>
+<rect x="365" y="77.5" width="60" height="54" fill="#161940"/><path d="M395 77.5v-52.5" fill="none" stroke="#161940" stroke-width="7.5" stroke-linecap="round" />
+<path d="M341 158h12v20h-12zM365 158h12v20h-12zM437 158h12v20h-12zM341 198h12v20h-12zM365 198h12v20h-12zM389 198h12v20h-12zM413 198h12v20h-12zM437 198h12v20h-12zM341 238h12v20h-12zM413 238h12v20h-12zM437 238h12v20h-12zM341 278h12v20h-12zM365 278h12v20h-12zM389 278h12v20h-12zM413 278h12v20h-12zM437 278h12v20h-12zM341 318h12v20h-12zM389 318h12v20h-12zM341 358h12v20h-12zM413 358h12v20h-12zM437 358h12v20h-12zM341 398h12v20h-12zM365 398h12v20h-12zM389 398h12v20h-12zM413 398h12v20h-12zM437 398h12v20h-12zM341 438h12v20h-12zM365 438h12v20h-12zM389 438h12v20h-12zM413 438h12v20h-12zM437 438h12v20h-12zM341 478h12v20h-12zM413 478h12v20h-12zM437 478h12v20h-12z" fill="#ffd46b"/>
+<rect x="490" y="260" width="120" height="260" fill="#262a5e"/>
+<path d="M490 261a60 50 0 0 1 120 0z" fill="#262a5e"/>
+<path d="M508 284.2h12v19.7h-12zM556 284.2h12v19.7h-12zM580 284.2h12v19.7h-12zM508 323.6h12v19.7h-12zM532 323.6h12v19.7h-12zM556 323.6h12v19.7h-12zM508 362.9h12v19.7h-12zM532 362.9h12v19.7h-12zM580 362.9h12v19.7h-12zM508 402.2h12v19.7h-12zM532 402.2h12v19.7h-12zM580 402.2h12v19.7h-12zM508 441.6h12v19.7h-12zM556 441.6h12v19.7h-12zM580 441.6h12v19.7h-12zM532 480.9h12v19.7h-12z" fill="#ffd46b"/>
+<rect x="630" y="190" width="140" height="330" fill="#1a1d45"/>
+<path d="M649.6 216.2h11.2v18.9h-11.2zM672 216.2h11.2v18.9h-11.2zM716.8 216.2h11.2v18.9h-11.2zM649.6 254h11.2v18.9h-11.2zM672 254h11.2v18.9h-11.2zM694.4 254h11.2v18.9h-11.2zM716.8 254h11.2v18.9h-11.2zM739.2 254h11.2v18.9h-11.2zM649.6 291.7h11.2v18.9h-11.2zM672 291.7h11.2v18.9h-11.2zM694.4 291.7h11.2v18.9h-11.2zM716.8 291.7h11.2v18.9h-11.2zM739.2 291.7h11.2v18.9h-11.2zM672 329.5h11.2v18.9h-11.2zM694.4 329.5h11.2v18.9h-11.2zM716.8 329.5h11.2v18.9h-11.2zM739.2 329.5h11.2v18.9h-11.2zM649.6 367.2h11.2v18.9h-11.2zM672 367.2h11.2v18.9h-11.2zM694.4 367.2h11.2v18.9h-11.2zM739.2 367.2h11.2v18.9h-11.2zM672 405h11.2v18.9h-11.2zM694.4 405h11.2v18.9h-11.2zM649.6 442.7h11.2v18.9h-11.2zM672 442.7h11.2v18.9h-11.2zM739.2 442.7h11.2v18.9h-11.2zM694.4 480.5h11.2v18.9h-11.2zM716.8 480.5h11.2v18.9h-11.2zM739.2 480.5h11.2v18.9h-11.2z" fill="#ffd46b"/>
+<rect x="790" y="320" width="110" height="200" fill="#24285a"/>
+<path d="M790 320l55-44 55 44z" fill="#24285a"/>
+<path d="M806.5 342.1h11v17.8h-11zM850.5 342.1h11v17.8h-11zM806.5 377.7h11v17.8h-11zM828.5 377.7h11v17.8h-11zM850.5 377.7h11v17.8h-11zM872.5 377.7h11v17.8h-11zM806.5 413.3h11v17.8h-11zM828.5 413.3h11v17.8h-11zM850.5 413.3h11v17.8h-11zM872.5 413.3h11v17.8h-11zM806.5 448.9h11v17.8h-11zM828.5 448.9h11v17.8h-11zM872.5 448.9h11v17.8h-11zM806.5 484.5h11v17.8h-11zM828.5 484.5h11v17.8h-11zM850.5 484.5h11v17.8h-11zM872.5 484.5h11v17.8h-11z" fill="#ffd46b"/>
+<rect x="920" y="240" width="150" height="280" fill="#161940"/>
+<rect x="965" y="187.5" width="60" height="54" fill="#161940"/><path d="M995 187.5v-52.5" fill="none" stroke="#161940" stroke-width="7.5" stroke-linecap="round" />
+<path d="M941 266.9h12v17.9h-12zM965 266.9h12v17.9h-12zM989 266.9h12v17.9h-12zM1037 266.9h12v17.9h-12zM941 302.6h12v17.9h-12zM1013 302.6h12v17.9h-12zM941 338.4h12v17.9h-12zM965 338.4h12v17.9h-12zM1013 338.4h12v17.9h-12zM1037 338.4h12v17.9h-12zM941 374.1h12v17.9h-12zM965 374.1h12v17.9h-12zM989 374.1h12v17.9h-12zM965 409.8h12v17.9h-12zM989 409.8h12v17.9h-12zM1013 409.8h12v17.9h-12zM1037 409.8h12v17.9h-12zM965 445.5h12v17.9h-12zM1013 445.5h12v17.9h-12zM1037 445.5h12v17.9h-12z" fill="#ffd46b"/>
+<rect x="1090" y="300" width="110" height="220" fill="#262a5e"/>
+<path d="M1106.5 323.1h11v19.8h-11zM1150.5 323.1h11v19.8h-11zM1172.5 323.1h11v19.8h-11zM1106.5 362.7h11v19.8h-11zM1128.5 362.7h11v19.8h-11zM1150.5 362.7h11v19.8h-11zM1172.5 362.7h11v19.8h-11zM1150.5 402.3h11v19.8h-11zM1106.5 441.9h11v19.8h-11zM1128.5 441.9h11v19.8h-11zM1150.5 441.9h11v19.8h-11zM1106.5 481.5h11v19.8h-11zM1128.5 481.5h11v19.8h-11zM1150.5 481.5h11v19.8h-11zM1172.5 481.5h11v19.8h-11z" fill="#ffd46b"/>
+<rect x="0" y="520" width="1200" height="280" fill="#1b2456"/>
+<path d="M379.2 582.5h86.2M464.2 591.3h88.8M95.1 662.4h86.9M999.4 560h46M945.5 583.9h55.4M546.6 655.7h99.5M563 620.9h76.5M103 616.7h38.5M180.9 572.2h114.2M846.6 614h82.2M293.1 601.6h43.7M246.9 598.5h113.8M700.7 677.9h84.8M1050.5 589.7h70.1M901 584h81.1M806.5 608.4h59.8M94.4 587.7h78.2M236.4 651.3h110M909.5 571.5h88M482.8 625.3h38.6M942.7 677h92.5M1070.7 625.9h84" stroke="#ffd46b" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+<rect x="0" y="690" width="1200" height="110" fill="#3a3350"/>
+<rect x="0" y="690" width="1200" height="12" fill="#5d5375"/>
+<g transform="translate(120 740) scale(1.1)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#2a2f45"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#2a2f45"/></g>
+<g transform="translate(420 740) scale(1.1)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#2a2f45"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#2a2f45"/></g>
+<g transform="translate(720 740) scale(1.1)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#2a2f45"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#2a2f45"/></g>
+<g transform="translate(1020 740) scale(1.1)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#2a2f45"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#2a2f45"/></g>
+<g transform="translate(560 790) scale(1.1)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d1603d"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(606 790) scale(1.02)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#3f8f8a"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(260 760) scale(1.2)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3b2738"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#1b3049"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#23405a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(900 765) scale(1)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3b2738"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#1b3049"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#23405a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+</svg>
+~~~
+
+~~~svg images/02-clock.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#7fc4d8"/><stop offset="1" stop-color="#d9eef0"/></linearGradient><rect x="0" y="0" width="800" height="1200" fill="url(#s)"/>
+<path d="M80 260q60-50 120 0 60-30 100 20H40q0-20 40-20zM560 170q50-44 110 0 50-20 80 20H520q0-20 40-20z" fill="#fff" opacity="0.85"/>
+<rect x="0" y="930" width="240" height="270" fill="#d9a86c"/>
+<path d="M32.5 965h25v30h-25zM82.5 965h25v30h-25zM132.5 965h25v30h-25zM182.5 965h25v30h-25zM32.5 1025h25v30h-25zM82.5 1025h25v30h-25zM132.5 1025h25v30h-25zM182.5 1025h25v30h-25zM32.5 1085h25v30h-25zM82.5 1085h25v30h-25zM132.5 1085h25v30h-25zM182.5 1085h25v30h-25z" fill="#8a5a34"/>
+<rect x="560" y="890" width="240" height="310" fill="#cf8f63"/>
+<path d="M592.5 923.8h25v27.5h-25zM642.5 923.8h25v27.5h-25zM692.5 923.8h25v27.5h-25zM742.5 923.8h25v27.5h-25zM592.5 978.8h25v27.5h-25zM642.5 978.8h25v27.5h-25zM692.5 978.8h25v27.5h-25zM742.5 978.8h25v27.5h-25zM592.5 1033.8h25v27.5h-25zM642.5 1033.8h25v27.5h-25zM692.5 1033.8h25v27.5h-25zM742.5 1033.8h25v27.5h-25zM592.5 1088.8h25v27.5h-25zM642.5 1088.8h25v27.5h-25zM692.5 1088.8h25v27.5h-25zM742.5 1088.8h25v27.5h-25z" fill="#7d4326"/>
+<rect x="290" y="330" width="220" height="870" fill="#e8c793"/>
+<rect x="290" y="330" width="34" height="870" fill="#d6ae74"/>
+<path d="M270 330h260v26H270zM270 640h260v22H270zM270 1000h260v24H270z" fill="#b9824a"/>
+<path d="M290 330l110-170 110 170z" fill="#b5472f"/>
+<path d="M400 160V96" fill="none" stroke="#7a2e1d" stroke-width="10" stroke-linecap="round" />
+<circle cx="400" cy="92" r="14" fill="#f2c14e"/>
+<circle cx="400" cy="490" r="92" fill="#b9824a"/>
+<circle cx="400" cy="490" r="78" fill="#fffaf0"/>
+<path d="M400 490V432M400 490l40 24" fill="none" stroke="#3a2417" stroke-width="10" stroke-linecap="round" />
+<path d="M396 418h8v14h-8zM396 548h8v14h-8zM328 486h14v8h-14zM458 486h14v8h-14z" fill="#3a2417"/>
+<path d="M351 960v-168a49 49 0 0 1 98 0v168z" fill="#7d4326"/>
+<path d="M361.5 1200v-114a38.5 38.5 0 0 1 77 0v114z" fill="#5b2f1a"/>
+<path d="M0 1150h800v50H0z" fill="#9aa07e"/>
+<g transform="translate(130 1170) scale(1.2)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(690 1180) scale(1.05)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(560 1185) scale(0.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#e4572e"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg images/03-bridge.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#4fa3c7"/><stop offset="1" stop-color="#cfe9ea"/></linearGradient><rect x="0" y="0" width="1200" height="675" fill="url(#s)"/>
+<circle cx="180" cy="130" r="48" fill="#fff6d6"/>
+<rect x="20" y="230" width="90" height="170" fill="#8fb3bd"/>
+<path d="M35 250.3h12v19h-12zM59 250.3h12v19h-12zM59 288.3h12v19h-12zM83 288.3h12v19h-12zM35 326.3h12v19h-12zM59 326.3h12v19h-12zM83 326.3h12v19h-12zM35 364.3h12v19h-12zM59 364.3h12v19h-12z" fill="#d9ebec"/>
+<rect x="120" y="290" width="70" height="110" fill="#a5c3c9"/>
+<path d="M134 306.4h14v16h-14zM134 338.4h14v16h-14zM162 338.4h14v16h-14zM134 370.4h14v16h-14zM162 370.4h14v16h-14z" fill="#d9ebec"/>
+<rect x="980" y="200" width="90" height="200" fill="#8fb3bd"/>
+<path d="M995 219.9h12v18.2h-12zM1019 219.9h12v18.2h-12zM995 256.3h12v18.2h-12zM1043 256.3h12v18.2h-12zM995 292.7h12v18.2h-12zM1019 292.7h12v18.2h-12zM1043 292.7h12v18.2h-12zM995 329.1h12v18.2h-12zM1019 329.1h12v18.2h-12zM1043 329.1h12v18.2h-12zM995 365.5h12v18.2h-12zM1019 365.5h12v18.2h-12zM1043 365.5h12v18.2h-12z" fill="#d9ebec"/>
+<rect x="1080" y="270" width="110" height="130" fill="#a5c3c9"/>
+<path d="M1096.5 292.2h11v18h-11zM1140.5 292.2h11v18h-11zM1096.5 328.2h11v18h-11zM1118.5 328.2h11v18h-11zM1140.5 328.2h11v18h-11zM1162.5 328.2h11v18h-11zM1096.5 364.2h11v18h-11zM1118.5 364.2h11v18h-11zM1140.5 364.2h11v18h-11zM1162.5 364.2h11v18h-11z" fill="#d9ebec"/>
+<rect x="0" y="400" width="1200" height="275" fill="#1f7a94"/>
+<path d="M859.2 577.1h35M284.9 583.9h80.3M1096.2 502.3h89.5M837 523.7h38.1M92.4 610.3h84.5M787.3 613.8h59.5M796.7 611.3h36.3M913.8 637.7h74.7M521.8 612h38.6M184.6 545.7h43.4M567.6 528.1h92.2M29.8 549.5h55.2M139 531.4h60.9M853.8 574.3h98.6M609.3 584h99.5M409.7 638.9h51.4M914.3 637.6h37.7M497.9 503.4h75.2M196.2 532.5h74.8M623.1 563.7h37.1M619 613.4h83.4M1080 524.3h114.8M686 603.7h58.9M1031.8 549h84M1023.9 530.2h79.2M789.5 558.8h56.1" stroke="#8ed0dc" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<path d="M340 110L340 392M340 110L340 392M860 110L860 392M860 110L860 392M340 110L304 392M340 110L370 392M860 110L830 392M860 110L896 392M340 110L268 392M340 110L400 392M860 110L800 392M860 110L932 392M340 110L232 392M340 110L430 392M860 110L770 392M860 110L968 392M340 110L196 392M340 110L460 392M860 110L740 392M860 110L1004 392M340 110L160 392M340 110L490 392M860 110L710 392M860 110L1040 392M340 110L124 392M340 110L520 392M860 110L680 392M860 110L1076 392M340 110L88 392M340 110L550 392M860 110L650 392M860 110L1112 392M340 110L52 392M340 110L580 392M860 110L620 392M860 110L1148 392" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<path d="M326 100h28v480h-28zM846 100h28v480h-28zM312 560h56v40h-56zM832 560h56v40h-56z" fill="#d9543a"/>
+<rect x="0" y="392" width="1200" height="26" fill="#33404e"/>
+<rect x="0" y="386" width="1200" height="7" fill="#ffd46b"/>
+<g transform="translate(520 372)"><rect x="0" y="-34" width="110" height="40" fill="#f2b134" rx="8"/><rect x="8" y="-28" width="24" height="16" fill="#cfe9ea"/><rect x="38" y="-28" width="24" height="16" fill="#cfe9ea"/><rect x="68" y="-28" width="24" height="16" fill="#cfe9ea"/><circle cx="22" cy="8" r="9" fill="#222"/><circle cx="88" cy="8" r="9" fill="#222"/></g>
+<g transform="translate(700 374)"><path d="M0 0c2-20 14-24 24-24h26c12 0 14 12 24 14l4 12H0z" fill="#fff"/><circle cx="16" cy="4" r="8" fill="#222"/><circle cx="60" cy="4" r="8" fill="#222"/></g>
+<g transform="translate(600 560) scale(1.1)"><path d="M-60 0h124l-22 30h-78z" fill="#b8432f"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff6e0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff6e0" opacity="0.8"/></g>
+<g transform="translate(1010 600) scale(0.7)"><path d="M-60 0h124l-22 30h-78z" fill="#2d4a6b"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff6e0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff6e0" opacity="0.8"/></g>
+</svg>
+~~~
+
+~~~svg images/04-station.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ffeed3"/></linearGradient><rect x="0" y="0" width="1000" height="1000" fill="url(#s)"/>
+<circle cx="790" cy="200" r="70" fill="#fff"/>
+<rect x="90" y="430" width="820" height="330" fill="#c9654a"/>
+<rect x="90" y="430" width="820" height="22" fill="#8c3a27"/>
+<path d="M330 430a170 170 0 0 1 340 0z" fill="#a94c33"/>
+<path d="M352 430a148 148 0 0 1 296 0z" fill="#ffe9c4"/>
+<path d="M500 282v148M396 326l104 104 104-104" fill="none" stroke="#a94c33" stroke-width="8" stroke-linecap="round" />
+<rect x="300" y="452" width="400" height="308" fill="#d77a5c"/>
+<path d="M319.9 760v-144a46.5 46.5 0 0 1 93.1 0v144zM452.9 760v-144a46.5 46.5 0 0 1 93.1 0v144zM586 760v-144a46.5 46.5 0 0 1 93.1 0v144z" fill="#6b2a1c"/>
+<path d="M124.2 500.8h28.3v41.7h-28.3zM180.8 500.8h28.3v41.7h-28.3zM237.5 500.8h28.3v41.7h-28.3zM124.2 584.2h28.3v41.7h-28.3zM180.8 584.2h28.3v41.7h-28.3zM237.5 584.2h28.3v41.7h-28.3zM124.2 667.5h28.3v41.7h-28.3zM180.8 667.5h28.3v41.7h-28.3zM237.5 667.5h28.3v41.7h-28.3z" fill="#ffe9c4"/>
+<path d="M734.2 500.8h28.3v41.7h-28.3zM790.8 500.8h28.3v41.7h-28.3zM847.5 500.8h28.3v41.7h-28.3zM734.2 584.2h28.3v41.7h-28.3zM790.8 584.2h28.3v41.7h-28.3zM847.5 584.2h28.3v41.7h-28.3zM734.2 667.5h28.3v41.7h-28.3zM790.8 667.5h28.3v41.7h-28.3zM847.5 667.5h28.3v41.7h-28.3z" fill="#ffe9c4"/>
+<rect x="0" y="760" width="1000" height="240" fill="#dcbf95"/>
+<path d="M0 860h1000v26H0zM0 930h1000v10H0z" fill="#b89566"/>
+<g transform="translate(230 850)"><rect x="0" y="-120" width="360" height="120" fill="#23746b" rx="16"/><rect x="0" y="-56" width="360" height="14" fill="#f6e3b5"/><rect x="14" y="-104" width="72" height="40" fill="#d6eef0" rx="6"/><rect x="98" y="-104" width="72" height="40" fill="#d6eef0" rx="6"/><rect x="182" y="-104" width="72" height="40" fill="#d6eef0" rx="6"/><rect x="266" y="-104" width="72" height="40" fill="#d6eef0" rx="6"/><rect x="150" y="-120" width="60" height="120" fill="#1a5a53"/><circle cx="70" cy="6" r="18" fill="#222"/><circle cx="290" cy="6" r="18" fill="#222"/><path d="M120-120l60-40 60 40" fill="none" stroke="#33404e" stroke-width="6" stroke-linecap="round" /></g>
+<g transform="translate(700 930) scale(1.2)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#3a5ba0"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(760 950) scale(1.25)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#e2a72e"/><circle cx="0" cy="-98" r="13" fill="#8d5a3a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(140 960) scale(1.3)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#8c3a6b"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(930 900) scale(1.3)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(660 870) scale(1.2)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#33404e"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#33404e"/></g>
+</svg>
+~~~
+
+~~~svg images/05-fish.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<rect x="0" y="0" width="1200" height="800" fill="#f3d9b1"/>
+<rect x="0" y="0" width="1200" height="300" fill="#3d7f86"/>
+<path d="M18 68.8h84v57.5h-84zM138 68.8h84v57.5h-84zM258 68.8h84v57.5h-84zM378 68.8h84v57.5h-84zM498 68.8h84v57.5h-84zM618 68.8h84v57.5h-84zM738 68.8h84v57.5h-84zM858 68.8h84v57.5h-84zM978 68.8h84v57.5h-84zM1098 68.8h84v57.5h-84zM18 183.8h84v57.5h-84zM138 183.8h84v57.5h-84zM258 183.8h84v57.5h-84zM378 183.8h84v57.5h-84zM498 183.8h84v57.5h-84zM618 183.8h84v57.5h-84zM738 183.8h84v57.5h-84zM858 183.8h84v57.5h-84zM978 183.8h84v57.5h-84zM1098 183.8h84v57.5h-84z" fill="#2c636a"/>
+<g transform="translate(-10 0)"><rect x="20" y="230" width="14" height="440" fill="#6d4a2c"/><rect x="366" y="230" width="14" height="440" fill="#6d4a2c"/><path d="M0 190h50v90a25 25 0 0 1-50 0z" fill="#d9543a"/><path d="M50 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M100 190h50v90a25 25 0 0 1-50 0z" fill="#d9543a"/><path d="M150 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M200 190h50v90a25 25 0 0 1-50 0z" fill="#d9543a"/><path d="M250 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M300 190h50v90a25 25 0 0 1-50 0z" fill="#d9543a"/><path d="M350 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><rect x="20" y="470" width="360" height="200" fill="#8a5a34"/><rect x="20" y="470" width="360" height="20" fill="#a87044"/><path d="M34 490h332v80H34z" fill="#dff1f2"/><g transform="translate(66 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#7fa9b8"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(130 542) rotate(12)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#e58b6b"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(194 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#9db57a"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(258 542) rotate(12)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#7fa9b8"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(322 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#e58b6b"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><rect x="150" y="500" width="90" height="38" fill="#fff" rx="4"/><path d="M164 519h60" fill="none" stroke="#d9543a" stroke-width="5" stroke-linecap="round" /></g>
+<g transform="translate(400 0)"><rect x="20" y="230" width="14" height="440" fill="#6d4a2c"/><rect x="366" y="230" width="14" height="440" fill="#6d4a2c"/><path d="M0 190h50v90a25 25 0 0 1-50 0z" fill="#2f8f9d"/><path d="M50 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M100 190h50v90a25 25 0 0 1-50 0z" fill="#2f8f9d"/><path d="M150 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M200 190h50v90a25 25 0 0 1-50 0z" fill="#2f8f9d"/><path d="M250 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M300 190h50v90a25 25 0 0 1-50 0z" fill="#2f8f9d"/><path d="M350 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><rect x="20" y="470" width="360" height="200" fill="#8a5a34"/><rect x="20" y="470" width="360" height="20" fill="#a87044"/><path d="M34 490h332v80H34z" fill="#dff1f2"/><g transform="translate(66 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#e58b6b"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(130 542) rotate(12)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#9db57a"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(194 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#7fa9b8"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(258 542) rotate(12)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#e58b6b"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(322 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#9db57a"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><rect x="150" y="500" width="90" height="38" fill="#fff" rx="4"/><path d="M164 519h60" fill="none" stroke="#d9543a" stroke-width="5" stroke-linecap="round" /></g>
+<g transform="translate(810 0)"><rect x="20" y="230" width="14" height="440" fill="#6d4a2c"/><rect x="366" y="230" width="14" height="440" fill="#6d4a2c"/><path d="M0 190h50v90a25 25 0 0 1-50 0z" fill="#e2a72e"/><path d="M50 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M100 190h50v90a25 25 0 0 1-50 0z" fill="#e2a72e"/><path d="M150 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M200 190h50v90a25 25 0 0 1-50 0z" fill="#e2a72e"/><path d="M250 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><path d="M300 190h50v90a25 25 0 0 1-50 0z" fill="#e2a72e"/><path d="M350 190h50v90a25 25 0 0 1-50 0z" fill="#fff6e0"/><rect x="20" y="470" width="360" height="200" fill="#8a5a34"/><rect x="20" y="470" width="360" height="20" fill="#a87044"/><path d="M34 490h332v80H34z" fill="#dff1f2"/><g transform="translate(66 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#9db57a"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(130 542) rotate(12)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#7fa9b8"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(194 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#e58b6b"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(258 542) rotate(12)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#9db57a"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><g transform="translate(322 518) rotate(-14)"><path d="M-26 0c14-18 36-14 46 0l16-12v24L20 0c-10 14-32 18-46 0z" fill="#7fa9b8"/><circle cx="-14" cy="-3" r="3" fill="#222"/></g><rect x="150" y="500" width="90" height="38" fill="#fff" rx="4"/><path d="M164 519h60" fill="none" stroke="#d9543a" stroke-width="5" stroke-linecap="round" /></g>
+<g transform="translate(250 655) scale(1.5)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#fff6e0"/><circle cx="0" cy="-98" r="13" fill="#8d5a3a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(620 660) scale(1.5)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d9543a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<rect x="0" y="670" width="1200" height="130" fill="#c7a679"/>
+<path d="M0 720h1200M0 764h1200M200 670l-60 130M560 670l-10 130M900 670l60 130" fill="none" stroke="#ac8a5d" stroke-width="4" stroke-linecap="round" />
+<g transform="translate(880 785) scale(1.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#8c3a6b"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(470 790) scale(1.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#3a5ba0"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(520 770)"><path d="M-24 0l-6-34h60l-6 34z" fill="#d2a04f"/><path d="M-20-34a20 26 0 0 1 40 0" fill="none" stroke="#8a5a34" stroke-width="6" stroke-linecap="round" /></g>
+</svg>
+~~~
+
+~~~svg images/06-flats.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#f7b38a"/><stop offset="1" stop-color="#fbe0c0"/></linearGradient><rect x="0" y="0" width="900" height="1200" fill="url(#s)"/>
+<circle cx="160" cy="200" r="70" fill="#fff3d6"/>
+<rect x="60" y="300" width="240" height="680" fill="#e8856a"/>
+<rect x="60" y="300" width="240" height="20" fill="#0003"/>
+<rect x="84" y="360" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="200" y="360" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="74" y="412" width="96" height="20" fill="#fff"/>
+<rect x="190" y="412" width="96" height="20" fill="#fff"/>
+<rect x="84" y="490" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="200" y="490" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="74" y="542" width="96" height="20" fill="#fff"/>
+<rect x="190" y="542" width="96" height="20" fill="#fff"/>
+<rect x="84" y="620" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="200" y="620" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="74" y="672" width="96" height="20" fill="#fff"/>
+<rect x="190" y="672" width="96" height="20" fill="#fff"/>
+<rect x="84" y="750" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="200" y="750" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="74" y="802" width="96" height="20" fill="#fff"/>
+<rect x="190" y="802" width="96" height="20" fill="#fff"/>
+<rect x="330" y="470" width="240" height="510" fill="#f4ead9"/>
+<rect x="330" y="470" width="240" height="20" fill="#0003"/>
+<rect x="354" y="530" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="470" y="530" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="344" y="582" width="96" height="20" fill="#d9543a"/>
+<rect x="460" y="582" width="96" height="20" fill="#d9543a"/>
+<rect x="354" y="660" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="470" y="660" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="344" y="712" width="96" height="20" fill="#d9543a"/>
+<rect x="460" y="712" width="96" height="20" fill="#d9543a"/>
+<rect x="354" y="790" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="470" y="790" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="344" y="842" width="96" height="20" fill="#d9543a"/>
+<rect x="460" y="842" width="96" height="20" fill="#d9543a"/>
+<rect x="600" y="220" width="240" height="760" fill="#6fb0ac"/>
+<rect x="600" y="220" width="240" height="20" fill="#0003"/>
+<rect x="624" y="280" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="740" y="280" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="614" y="332" width="96" height="20" fill="#fff"/>
+<rect x="730" y="332" width="96" height="20" fill="#fff"/>
+<rect x="624" y="410" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="740" y="410" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="614" y="462" width="96" height="20" fill="#fff"/>
+<rect x="730" y="462" width="96" height="20" fill="#fff"/>
+<rect x="624" y="540" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="740" y="540" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="614" y="592" width="96" height="20" fill="#fff"/>
+<rect x="730" y="592" width="96" height="20" fill="#fff"/>
+<rect x="624" y="670" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="740" y="670" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="614" y="722" width="96" height="20" fill="#fff"/>
+<rect x="730" y="722" width="96" height="20" fill="#fff"/>
+<rect x="624" y="800" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="740" y="800" width="76" height="62" fill="#33506b" rx="4"/>
+<rect x="614" y="852" width="96" height="20" fill="#fff"/>
+<rect x="730" y="852" width="96" height="20" fill="#fff"/>
+<rect x="0" y="980" width="900" height="220" fill="#ecd0a0"/>
+<path d="M0 980h900v14H0z" fill="#c99f63"/>
+<path d="M0 1120q220-40 450 0t450-10v90H0z" fill="#4aa3b0"/>
+<path d="M0 1120q220-40 450 0t450-10v14q-220-30-450 10T0 1134z" fill="#fff" opacity="0.8"/>
+<g transform="translate(300 1070) scale(1.6)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(840 1050) scale(1.3)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(470 1090)"><path d="M-110-90a110 90 0 0 1 220 0z" fill="#d9543a"/><path d="M-40-90a40 90 0 0 1 80 0z" fill="#fff6e0"/><path d="M0-90V0" fill="none" stroke="#6d4a2c" stroke-width="8" stroke-linecap="round" /></g>
+<g transform="translate(600 1100) scale(1.2)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#e2a72e"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg images/07-harbour.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 700" width="1400" height="700">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#6db6d6"/><stop offset="1" stop-color="#e2f1ef"/></linearGradient><rect x="0" y="0" width="1400" height="700" fill="url(#s)"/>
+<rect x="0" y="390" width="1400" height="310" fill="#256f8a"/>
+<path d="M1115 493.1h40M224.9 540h32.3M535.6 645.4h91.8M547.4 675.1h116.9M292.9 468.5h32.1M421.3 573.4h110M20.5 573.7h30.6M1277.6 523.2h51.6M616.1 521.3h37.8M336.9 610.3h53.7M642.8 657.4h79.3M1049.2 636.7h63.3M266.8 588.8h37.9M616.9 517.4h75.9M730.8 556.1h88M338.8 652.6h65.8M536.1 580.6h71.1M1285.1 625.1h104.1M579.7 487.9h68.6M1256.5 492.8h60.1M359.3 533.8h113.7M1002 674.9h71M1183.5 441.2h65.5M266.8 437h113M680.2 495.5h110.3M70.2 653.1h100.9M962.1 448.6h31.5M984.3 505.1h96.8M827.9 636.1h92.3M442.9 493.6h88.6M1121.8 499.6h115.7M191.2 549.6h49.1M245.7 444.8h104.6M1100.2 454.5h38.3" stroke="#86c5d3" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<rect x="0" y="360" width="520" height="46" fill="#8d8577"/>
+<rect x="20" y="300" width="110" height="60" fill="#d9543a"/>
+<rect x="20" y="240" width="110" height="60" fill="#e2a72e"/>
+<path d="M42 246v48M42 306v48M64 246v48M64 306v48M86 246v48M86 306v48M108 246v48M108 306v48" fill="none" stroke="#0003" stroke-width="4" stroke-linecap="round" />
+<rect x="140" y="300" width="110" height="60" fill="#2f8f9d"/>
+<rect x="140" y="240" width="110" height="60" fill="#6d8a3a"/>
+<path d="M162 246v48M162 306v48M184 246v48M184 306v48M206 246v48M206 306v48M228 246v48M228 306v48" fill="none" stroke="#0003" stroke-width="4" stroke-linecap="round" />
+<rect x="260" y="300" width="110" height="60" fill="#e2a72e"/>
+<rect x="260" y="240" width="110" height="60" fill="#d9543a"/>
+<path d="M282 246v48M282 306v48M304 246v48M304 306v48M326 246v48M326 306v48M348 246v48M348 306v48" fill="none" stroke="#0003" stroke-width="4" stroke-linecap="round" />
+<rect x="380" y="300" width="110" height="60" fill="#6d8a3a"/>
+<rect x="380" y="240" width="110" height="60" fill="#2f8f9d"/>
+<path d="M402 246v48M402 306v48M424 246v48M424 306v48M446 246v48M446 306v48M468 246v48M468 306v48" fill="none" stroke="#0003" stroke-width="4" stroke-linecap="round" />
+<g transform="translate(560 90)"><path d="M0 270V40h20v230zM80 270V40h20v230z" fill="#d9543a"/><path d="M-120 40h360v18h-360zM30 0h40v40h-40z" fill="#d9543a"/><path d="M50 0l-160 40M50 0l180 40" fill="none" stroke="#8c3a27" stroke-width="5" stroke-linecap="round" /><path d="M190 58v110" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" /><rect x="150" y="168" width="80" height="44" fill="#6d8a3a"/></g>
+<g transform="translate(780 470)"><path d="M-60-80h560l-60 130H0z" fill="#2d3a55"/><path d="M-60-80h560l-8 18H-52z" fill="#d9543a"/><rect x="300" y="-210" width="130" height="130" fill="#fff"/><rect x="300" y="-210" width="130" height="20" fill="#d9543a"/><path d="M313.4 -166h14.8v20h-14.8zM342.9 -166h14.8v20h-14.8zM372.4 -166h14.8v20h-14.8zM401.9 -166h14.8v20h-14.8zM313.4 -126h14.8v20h-14.8zM342.9 -126h14.8v20h-14.8zM372.4 -126h14.8v20h-14.8zM401.9 -126h14.8v20h-14.8z" fill="#2d3a55"/><rect x="340" y="-260" width="34" height="50" fill="#e2a72e"/><rect x="-20" y="-130" width="70" height="50" fill="#2f8f9d"/><rect x="56" y="-130" width="70" height="50" fill="#e2a72e"/><rect x="132" y="-130" width="70" height="50" fill="#d9543a"/><rect x="208" y="-130" width="70" height="50" fill="#6d8a3a"/><rect x="18" y="-180" width="70" height="50" fill="#d9543a"/><rect x="94" y="-180" width="70" height="50" fill="#6d8a3a"/><rect x="170" y="-180" width="70" height="50" fill="#e2a72e"/></g>
+<g transform="translate(330 600) scale(0.9)"><path d="M-60 0h124l-22 30h-78z" fill="#b8432f"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff6e0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff6e0" opacity="0.8"/></g>
+<path d="M600 200q20-16 40 0q20-16 40 0M690 160q16-14 32 0q16-14 32 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/08-mosque.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#355c86"/><stop offset="0.5" stop-color="#e8a77c"/><stop offset="1" stop-color="#fbdcae"/></linearGradient><rect x="0" y="0" width="1000" height="1000" fill="url(#s)"/>
+<circle cx="500" cy="560" r="150" fill="#ffe7b3" opacity="0.7"/>
+<rect x="120" y="300" width="90" height="560" fill="#e9d3ae"/>
+<rect x="108" y="470" width="114" height="18" fill="#b58f5b"/>
+<rect x="108" y="300" width="114" height="18" fill="#b58f5b"/>
+<rect x="138" y="210" width="54" height="92" fill="#e9d3ae"/>
+<path d="M134 212c0-50 31-60 31-90 0 30 31 40 31 90z" fill="#3f8078"/>
+<path d="M165 122v-26" fill="none" stroke="#b58f5b" stroke-width="6" stroke-linecap="round" />
+<path d="M144 440v-54a21 21 0 0 1 42 0v54z" fill="#8c6a42"/>
+<path d="M144 640v-54a21 21 0 0 1 42 0v54z" fill="#8c6a42"/>
+<rect x="790" y="300" width="90" height="560" fill="#e9d3ae"/>
+<rect x="778" y="470" width="114" height="18" fill="#b58f5b"/>
+<rect x="778" y="300" width="114" height="18" fill="#b58f5b"/>
+<rect x="808" y="210" width="54" height="92" fill="#e9d3ae"/>
+<path d="M804 212c0-50 31-60 31-90 0 30 31 40 31 90z" fill="#3f8078"/>
+<path d="M835 122v-26" fill="none" stroke="#b58f5b" stroke-width="6" stroke-linecap="round" />
+<path d="M814 440v-54a21 21 0 0 1 42 0v54z" fill="#8c6a42"/>
+<path d="M814 640v-54a21 21 0 0 1 42 0v54z" fill="#8c6a42"/>
+<rect x="230" y="560" width="540" height="300" fill="#f3e2c2"/>
+<rect x="330" y="500" width="340" height="62" fill="#e9d3ae"/>
+<path d="M340 502c0-150 110-170 160-250 50 80 160 100 160 250z" fill="#3f8078"/>
+<path d="M400 502c0-140 70-170 100-250-60 90-120 110-130 250z" fill="#5aa095"/>
+<path d="M500 252v-50" fill="none" stroke="#b58f5b" stroke-width="8" stroke-linecap="round" />
+<path d="M516 188a18 18 0 1 1-20-26" fill="none" stroke="#b58f5b" stroke-width="7" stroke-linecap="round" />
+<path d="M265 860v-132a35 35 0 0 1 70 0v132zM365 860v-132a35 35 0 0 1 70 0v132zM465 860v-132a35 35 0 0 1 70 0v132zM565 860v-132a35 35 0 0 1 70 0v132zM665 860v-132a35 35 0 0 1 70 0v132z" fill="#8c6a42"/>
+<rect x="230" y="560" width="540" height="16" fill="#b58f5b"/>
+<rect x="0" y="860" width="1000" height="140" fill="#d9bb8a"/>
+<path d="M0 910h1000M0 960h1000" fill="none" stroke="#bd9b66" stroke-width="5" stroke-linecap="round" />
+<g transform="translate(60 930) scale(1.3)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(950 935) scale(1.4)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b3a1e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#24552f"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#2f6b3c"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(420 950) scale(1)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#fff"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(470 955) scale(0.8)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#3a5ba0"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(640 960) scale(1.05)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#8c3a6b"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg images/09-art.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<rect x="0" y="0" width="1200" height="900" fill="#efe3cf"/>
+<rect x="0" y="0" width="1200" height="760" fill="#c9825a"/>
+<path d="M0 0h96v38h-96zM100 0h96v38h-96zM200 0h96v38h-96zM300 0h96v38h-96zM400 0h96v38h-96zM500 0h96v38h-96zM600 0h96v38h-96zM700 0h96v38h-96zM800 0h96v38h-96zM900 0h96v38h-96zM1000 0h96v38h-96zM1100 0h96v38h-96zM1200 0h96v38h-96zM-50 42h96v38h-96zM50 42h96v38h-96zM150 42h96v38h-96zM250 42h96v38h-96zM350 42h96v38h-96zM450 42h96v38h-96zM550 42h96v38h-96zM650 42h96v38h-96zM750 42h96v38h-96zM850 42h96v38h-96zM950 42h96v38h-96zM1050 42h96v38h-96zM1150 42h96v38h-96zM0 84h96v38h-96zM100 84h96v38h-96zM200 84h96v38h-96zM300 84h96v38h-96zM400 84h96v38h-96zM500 84h96v38h-96zM600 84h96v38h-96zM700 84h96v38h-96zM800 84h96v38h-96zM900 84h96v38h-96zM1000 84h96v38h-96zM1100 84h96v38h-96zM1200 84h96v38h-96zM-50 126h96v38h-96zM50 126h96v38h-96zM150 126h96v38h-96zM250 126h96v38h-96zM350 126h96v38h-96zM450 126h96v38h-96zM550 126h96v38h-96zM650 126h96v38h-96zM750 126h96v38h-96zM850 126h96v38h-96zM950 126h96v38h-96zM1050 126h96v38h-96zM1150 126h96v38h-96zM0 168h96v38h-96zM100 168h96v38h-96zM200 168h96v38h-96zM300 168h96v38h-96zM400 168h96v38h-96zM500 168h96v38h-96zM600 168h96v38h-96zM700 168h96v38h-96zM800 168h96v38h-96zM900 168h96v38h-96zM1000 168h96v38h-96zM1100 168h96v38h-96zM1200 168h96v38h-96zM-50 210h96v38h-96zM50 210h96v38h-96zM150 210h96v38h-96zM250 210h96v38h-96zM350 210h96v38h-96zM450 210h96v38h-96zM550 210h96v38h-96zM650 210h96v38h-96zM750 210h96v38h-96zM850 210h96v38h-96zM950 210h96v38h-96zM1050 210h96v38h-96zM1150 210h96v38h-96zM0 252h96v38h-96zM100 252h96v38h-96zM200 252h96v38h-96zM300 252h96v38h-96zM400 252h96v38h-96zM500 252h96v38h-96zM600 252h96v38h-96zM700 252h96v38h-96zM800 252h96v38h-96zM900 252h96v38h-96zM1000 252h96v38h-96zM1100 252h96v38h-96zM1200 252h96v38h-96zM-50 294h96v38h-96zM50 294h96v38h-96zM150 294h96v38h-96zM250 294h96v38h-96zM350 294h96v38h-96zM450 294h96v38h-96zM550 294h96v38h-96zM650 294h96v38h-96zM750 294h96v38h-96zM850 294h96v38h-96zM950 294h96v38h-96zM1050 294h96v38h-96zM1150 294h96v38h-96zM0 336h96v38h-96zM100 336h96v38h-96zM200 336h96v38h-96zM300 336h96v38h-96zM400 336h96v38h-96zM500 336h96v38h-96zM600 336h96v38h-96zM700 336h96v38h-96zM800 336h96v38h-96zM900 336h96v38h-96zM1000 336h96v38h-96zM1100 336h96v38h-96zM1200 336h96v38h-96zM-50 378h96v38h-96zM50 378h96v38h-96zM150 378h96v38h-96zM250 378h96v38h-96zM350 378h96v38h-96zM450 378h96v38h-96zM550 378h96v38h-96zM650 378h96v38h-96zM750 378h96v38h-96zM850 378h96v38h-96zM950 378h96v38h-96zM1050 378h96v38h-96zM1150 378h96v38h-96zM0 420h96v38h-96zM100 420h96v38h-96zM200 420h96v38h-96zM300 420h96v38h-96zM400 420h96v38h-96zM500 420h96v38h-96zM600 420h96v38h-96zM700 420h96v38h-96zM800 420h96v38h-96zM900 420h96v38h-96zM1000 420h96v38h-96zM1100 420h96v38h-96zM1200 420h96v38h-96zM-50 462h96v38h-96zM50 462h96v38h-96zM150 462h96v38h-96zM250 462h96v38h-96zM350 462h96v38h-96zM450 462h96v38h-96zM550 462h96v38h-96zM650 462h96v38h-96zM750 462h96v38h-96zM850 462h96v38h-96zM950 462h96v38h-96zM1050 462h96v38h-96zM1150 462h96v38h-96zM0 504h96v38h-96zM100 504h96v38h-96zM200 504h96v38h-96zM300 504h96v38h-96zM400 504h96v38h-96zM500 504h96v38h-96zM600 504h96v38h-96zM700 504h96v38h-96zM800 504h96v38h-96zM900 504h96v38h-96zM1000 504h96v38h-96zM1100 504h96v38h-96zM1200 504h96v38h-96zM-50 546h96v38h-96zM50 546h96v38h-96zM150 546h96v38h-96zM250 546h96v38h-96zM350 546h96v38h-96zM450 546h96v38h-96zM550 546h96v38h-96zM650 546h96v38h-96zM750 546h96v38h-96zM850 546h96v38h-96zM950 546h96v38h-96zM1050 546h96v38h-96zM1150 546h96v38h-96zM0 588h96v38h-96zM100 588h96v38h-96zM200 588h96v38h-96zM300 588h96v38h-96zM400 588h96v38h-96zM500 588h96v38h-96zM600 588h96v38h-96zM700 588h96v38h-96zM800 588h96v38h-96zM900 588h96v38h-96zM1000 588h96v38h-96zM1100 588h96v38h-96zM1200 588h96v38h-96zM-50 630h96v38h-96zM50 630h96v38h-96zM150 630h96v38h-96zM250 630h96v38h-96zM350 630h96v38h-96zM450 630h96v38h-96zM550 630h96v38h-96zM650 630h96v38h-96zM750 630h96v38h-96zM850 630h96v38h-96zM950 630h96v38h-96zM1050 630h96v38h-96zM1150 630h96v38h-96zM0 672h96v38h-96zM100 672h96v38h-96zM200 672h96v38h-96zM300 672h96v38h-96zM400 672h96v38h-96zM500 672h96v38h-96zM600 672h96v38h-96zM700 672h96v38h-96zM800 672h96v38h-96zM900 672h96v38h-96zM1000 672h96v38h-96zM1100 672h96v38h-96zM1200 672h96v38h-96zM-50 714h96v38h-96zM50 714h96v38h-96zM150 714h96v38h-96zM250 714h96v38h-96zM350 714h96v38h-96zM450 714h96v38h-96zM550 714h96v38h-96zM650 714h96v38h-96zM750 714h96v38h-96zM850 714h96v38h-96zM950 714h96v38h-96zM1050 714h96v38h-96zM1150 714h96v38h-96z" fill="#d08d66"/>
+<g transform="translate(180 70)"><rect x="0" y="0" width="840" height="560" fill="#1d3b52"/><circle cx="420" cy="300" r="200" fill="#f2b134"/><circle cx="350" cy="280" r="16" fill="#1d3b52"/><circle cx="490" cy="280" r="16" fill="#1d3b52"/><path d="M350 370q70 60 140 0" fill="none" stroke="#1d3b52" stroke-width="14" stroke-linecap="round" /><g transform="rotate(0 420 300)"><path d="M396 76l24-60 24 60z" fill="#f6e3b5"/></g><g transform="rotate(30 420 300)"><path d="M396 76l24-60 24 60z" fill="#e4572e"/></g><g transform="rotate(60 420 300)"><path d="M396 76l24-60 24 60z" fill="#f6e3b5"/></g><g transform="rotate(90 420 300)"><path d="M396 76l24-60 24 60z" fill="#e4572e"/></g><g transform="rotate(120 420 300)"><path d="M396 76l24-60 24 60z" fill="#f6e3b5"/></g><g transform="rotate(150 420 300)"><path d="M396 76l24-60 24 60z" fill="#e4572e"/></g><g transform="rotate(180 420 300)"><path d="M396 76l24-60 24 60z" fill="#f6e3b5"/></g><g transform="rotate(210 420 300)"><path d="M396 76l24-60 24 60z" fill="#e4572e"/></g><g transform="rotate(240 420 300)"><path d="M396 76l24-60 24 60z" fill="#f6e3b5"/></g><g transform="rotate(270 420 300)"><path d="M396 76l24-60 24 60z" fill="#e4572e"/></g><g transform="rotate(300 420 300)"><path d="M396 76l24-60 24 60z" fill="#f6e3b5"/></g><g transform="rotate(330 420 300)"><path d="M396 76l24-60 24 60z" fill="#e4572e"/></g><path d="M0 480q140-90 280 0t280 0 280 0v80H0z" fill="#2f8f9d"/><path d="M0 520q140-60 280 0t280 0 280 0v40H0z" fill="#6fc0c0"/><g transform="translate(130 470) scale(0.9)"><path d="M-60 0h124l-22 30h-78z" fill="#e4572e"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff6e0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff6e0" opacity="0.8"/></g><g transform="translate(690 140)"><path d="M0 0c30-40 80-30 100 0-30-10-40 4-50 16C40 4 26-8 0 0z" fill="#fff"/></g><g transform="translate(60 110)"><path d="M0 0c24-32 64-24 80 0-24-8-32 4-40 14C32 4 20-6 0 0z" fill="#fff"/></g></g>
+<rect x="0" y="760" width="1200" height="140" fill="#8d8577"/>
+<rect x="0" y="760" width="1200" height="16" fill="#b7ae9c"/>
+<g transform="translate(960 760)"><path d="M-60 0L-20-330M60 0L20-330M-50-80H50M-40-160H40M-30-240H30" fill="none" stroke="#6d4a2c" stroke-width="12" stroke-linecap="round" /></g>
+<g transform="translate(960 560) scale(1.3)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#e2a72e"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(250 870) scale(1.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#2f8f9d"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(330 874) scale(1.8)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d9543a"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(1080 850)"><rect x="-26" y="-50" width="52" height="50" fill="#e4572e" rx="6"/><rect x="-26" y="-50" width="52" height="12" fill="#fff"/></g>
+<g transform="translate(1140 856)"><rect x="-22" y="-42" width="44" height="42" fill="#2f8f9d" rx="6"/><rect x="-22" y="-42" width="44" height="10" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/10-lighthouse.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#26365f"/><stop offset="0.5" stop-color="#c0587a"/><stop offset="1" stop-color="#f9b27c"/></linearGradient><rect x="0" y="0" width="800" height="1100" fill="url(#s)"/>
+<path d="M400 250L0 120v170zM400 250l400-130v170z" fill="#ffe9a8" opacity="0.45"/>
+<rect x="0" y="780" width="800" height="320" fill="#22466b"/>
+<path d="M593.8 948.5h37.5M163.7 970.8h101M382.1 858h80.8M519.4 1001.7h43.7M379.4 1074.5h84.1M356.1 851.2h44M470.9 851.9h83M217.2 1021.3h110.8M93.3 833.6h37M22.1 838.3h87.3M719.6 1041.6h79.7M57.2 893.6h103.1M534.6 918.8h45.2M648.5 860.2h43.1M559 987.7h91.5M264 1039.8h115.6M404.2 923.4h84.2M452.3 936.3h38.7M524.2 1074.9h93.6M615.8 834.8h52M225.4 861.9h59.8M540.7 1057.8h117.1M39.9 838.9h65.3M384.3 968.9h110.1" stroke="#f9b27c" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<path d="M160 900c40-120 120-150 240-150s210 40 250 150c20 60-510 60-490 0z" fill="#5b4438"/>
+<path d="M210 860c60-80 120-90 190-90 60 0 120 20 160 60-120-20-240-20-350 30z" fill="#7a5d4a"/>
+<path d="M330 780l24-460h92l24 460z" fill="#fff4e2"/>
+<path d="M346 480h108l5 90H341zM336 670h128l5 90H331z" fill="#d9432f"/>
+<rect x="340" y="300" width="120" height="22" fill="#33303f"/>
+<rect x="362" y="210" width="76" height="92" fill="#ffe9a8"/>
+<path d="M362 210v92M400 210v92M438 210v92" fill="none" stroke="#33303f" stroke-width="6" stroke-linecap="round" />
+<path d="M350 212l50-60 50 60z" fill="#d9432f"/>
+<path d="M380.4 780v-54a19.6 19.6 0 0 1 39.2 0v54z" fill="#5b4438"/>
+<g transform="translate(500 780)"><rect x="0" y="-70" width="110" height="70" fill="#fff4e2"/><path d="M-10-70l64-44 66 44z" fill="#d9432f"/><rect x="20" y="-50" width="26" height="26" fill="#ffd46b"/><rect x="66" y="-50" width="26" height="50" fill="#5b4438"/></g>
+<g transform="translate(170 990) scale(0.9)"><path d="M-60 0h124l-22 30h-78z" fill="#33303f"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fbd3b0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fbd3b0" opacity="0.8"/></g>
+<path d="M433.3 32.5h.1M640.6 121.9h.1M294.7 38.6h.1M333.9 102.9h.1M400.4 40.2h.1M449.2 143.5h.1M573 36.4h.1M343.2 30.3h.1M319.5 103.5h.1M477.4 89.1h.1M182.4 121.7h.1M103.3 135.8h.1M721.1 2.2h.1M794.5 132.7h.1M279.6 91.9h.1M375 99.4h.1" stroke="#fff" stroke-width="3.1" stroke-linecap="round" opacity=".8"/>
+</svg>
+~~~
+
+~~~svg images/11-river.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#163a4d"/><stop offset="0.5" stop-color="#2f6d74"/><stop offset="1" stop-color="#e6c98f"/></linearGradient><rect x="0" y="0" width="1200" height="675" fill="url(#s)"/>
+<circle cx="860" cy="240" r="60" fill="#ffeec2"/>
+<path d="M0 330q200-90 420-30t380-10 400 30v80H0z" fill="#24555a"/>
+<path d="M0 380q240-60 500-10t700-10v60H0z" fill="#1c4548"/>
+<rect x="0" y="410" width="1200" height="265" fill="#3e8a8c"/>
+<rect x="800" y="410" width="120" height="265" fill="#ffeec2"/>
+<path d="M800 410h120v265H800z" fill="#3e8a8c" opacity="0.45"/>
+<path d="M813 495.6h32.5M540.2 552.4h109.4M313.1 458.6h118.5M641.6 448.5h97.8M944.5 594.2h69.1M682.3 492h86.7M1019.1 471.4h70.1M1049.1 629h116.4M665.1 450.5h84M894.9 472.9h47.4M709.1 590.3h119.3M704.5 637.8h107.5M783.7 551h92.8M1024.4 545.9h63.8M354.5 620.2h85.7M169 461.6h111.6M502.5 435.1h65.7M704.2 617.5h78.8M865.8 618.5h110M758.3 563.4h47.6M39.4 581.3h68.1M494.2 485.3h59.6M357.4 475.6h75.6M107.5 437.6h109.4M325.1 527.3h90.9M767.3 551.7h68.9M887 556.3h47M453.5 570.9h54M392.4 502.6h98.7M707.1 615.2h104.4" stroke="#cfe9df" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+<g transform="translate(60 430) scale(0.75)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#142d2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0f2f31"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#12393a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(130 438) scale(0.95)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#142d2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0f2f31"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#12393a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(210 446) scale(0.75)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#142d2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0f2f31"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#12393a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(1010 430) scale(0.95)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#142d2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0f2f31"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#12393a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(1090 438) scale(0.75)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#142d2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0f2f31"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#12393a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(1160 446) scale(0.95)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#142d2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0f2f31"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#12393a"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(420 560) scale(1.6)"><path d="M-60 0h124l-22 30h-78z" fill="#7a3b22"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff6e0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff6e0" opacity="0.8"/></g>
+<g transform="translate(700 480) scale(0.8)"><path d="M-60 0h124l-22 30h-78z" fill="#142d2e"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#ffe3b0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#ffe3b0" opacity="0.8"/></g>
+<path d="M0 675c60-80 40-140 90-180M40 675c40-60 60-120 40-170M1180 675c-20-70-60-90-50-170" fill="none" stroke="#142d2e" stroke-width="10" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/12-park.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#a8d8e4"/><stop offset="1" stop-color="#eef7ea"/></linearGradient><rect x="0" y="0" width="1000" height="800" fill="url(#s)"/>
+<circle cx="150" cy="130" r="52" fill="#fff3b8"/>
+<path d="M0 400q250-90 500-20t500-20v440H0z" fill="#a7c66b"/>
+<path d="M0 520q300-60 560 0t440-10v290H0z" fill="#86ad4c"/>
+<path d="M430 800c40-150 260-160 200-290-20-50-90-60-60-110h40c0 60 90 60 100 130 10 100-90 150-60 270z" fill="#ecd6a8"/>
+<g transform="translate(120 480) scale(1.6)"><path d="M-7 0c4-30 2-60 0-90h14c-2 30-4 60 2 90z" fill="#5b3a1e"/><circle cx="-30" cy="-100" r="38" fill="#4f7d3a"/><circle cx="30" cy="-104" r="40" fill="#4f7d3a"/><circle cx="0" cy="-138" r="44" fill="#4f7d3a"/><circle cx="-22" cy="-124" r="26" fill="#6b9a4c"/><circle cx="16" cy="-146" r="24" fill="#6b9a4c"/></g>
+<g transform="translate(880 470) scale(1.8)"><path d="M-7 0c4-30 2-60 0-90h14c-2 30-4 60 2 90z" fill="#5b3a1e"/><circle cx="-30" cy="-100" r="38" fill="#3f7441"/><circle cx="30" cy="-104" r="40" fill="#3f7441"/><circle cx="0" cy="-138" r="44" fill="#3f7441"/><circle cx="-22" cy="-124" r="26" fill="#5c9450"/><circle cx="16" cy="-146" r="24" fill="#5c9450"/></g>
+<g transform="translate(700 410) scale(1)"><path d="M-7 0c4-30 2-60 0-90h14c-2 30-4 60 2 90z" fill="#5b3a1e"/><circle cx="-30" cy="-100" r="38" fill="#6b9a4c"/><circle cx="30" cy="-104" r="40" fill="#6b9a4c"/><circle cx="0" cy="-138" r="44" fill="#6b9a4c"/><circle cx="-22" cy="-124" r="26" fill="#8fb765"/><circle cx="16" cy="-146" r="24" fill="#8fb765"/></g>
+<g transform="translate(310 430) scale(1.1)"><path d="M-7 0c4-30 2-60 0-90h14c-2 30-4 60 2 90z" fill="#5b3a1e"/><circle cx="-30" cy="-100" r="38" fill="#3f7441"/><circle cx="30" cy="-104" r="40" fill="#3f7441"/><circle cx="0" cy="-138" r="44" fill="#3f7441"/><circle cx="-22" cy="-124" r="26" fill="#5c9450"/><circle cx="16" cy="-146" r="24" fill="#5c9450"/></g>
+<g transform="translate(250 690)"><rect x="-90" y="-50" width="180" height="14" fill="#8a5a34"/><rect x="-90" y="-26" width="180" height="14" fill="#8a5a34"/><rect x="-80" y="-12" width="12" height="34" fill="#5b3a1e"/><rect x="68" y="-12" width="12" height="34" fill="#5b3a1e"/></g>
+<g transform="translate(780 660)"><circle cx="0" cy="0" r="1" fill="#000"/><path d="M-46 0a46 46 0 1 0 .1 0M66 0a46 46 0 1 0 .1 0" fill="none" stroke="#33404e" stroke-width="0" stroke-linecap="round" /><path d="M-30 0a26 26 0 1 0 .1 0M66 0a26 26 0 1 0 .1 0M-4-0L18-40h34L40 0zM18-40l-8-18h14M52-40l-8-20h16" fill="none" stroke="#33404e" stroke-width="6" stroke-linecap="round" /></g>
+<g transform="translate(520 720) scale(1.2)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#e4572e"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(565 722) scale(0.8)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#2f8f9d"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(610 470)"><path d="M0 60C10 20-20-20 10-60" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" /><path d="M10-60l-26-34 34-26 26 34z" fill="#d9432f"/></g>
+<path d="M60 600h8v8h-8zM110 640h8v8h-8zM400 620h8v8h-8zM930 620h8v8h-8zM880 740h8v8h-8zM160 760h8v8h-8zM360 770h8v8h-8z" fill="#fff6d0"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#17130f" rx="10"/>
+<path d="M8 8h8v8H8zM22 8h8v8h-8zM36 8h8v8h-8zM50 8h8v8h-8zM8 48h8v8H8zM22 48h8v8h-8zM36 48h8v8h-8zM50 48h8v8h-8z" fill="#e9eceb"/>
+<rect x="12" y="21" width="40" height="22" fill="#f5a524"/>
+<path d="M12 43l12-14 9 10 6-6 13 10z" fill="#17130f"/>
+</svg>
+~~~
+
+~~~svg images/pick.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<path d="M54 60C130 6 300 8 356 70c44 60 26 150-60 194-90 34-210 14-248-60C18 140 40 60 118 34" fill="none" stroke="#e0301e" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[city-gallery.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[city-gallery]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd city-gallery
+ni css/gallery.css
+code .
+~~~
+
+~~~bash
+cd city-gallery
+touch css/gallery.css
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** هتلاقي الصور تحت بعض، كل واحدة بحجم مختلف.
+
+**٤. ابدأ بالشبكة، وبعدها الصورة، والـ attributes في الآخر.** رتّبها كده عشان تشوف فرق كل سطر.
+
+**٥. قارن.** [[F12]]، واختار صورة، وتاب Computed، وشوف الأرقام اللي في «تعرف إنك خلصت». وبعدها افتح الحل.`,
+          done: R`على 1200 أربع لقطات في الصف وكل واحدة 292×219، وعلى 360 لقطة واحدة 328×246، ومفيش scroll أفقي في الاتنين. و CLS في تاب Performance بصفر حتى والصور بتوصل متأخر. وفي الصفحة ٤ صور [[lazy]] بس. والمنارة لسه باينة بنورها.`,
+          sol: R`~~~css css/gallery.css
+/* one film strip per row: no gap between the shots, a gap between the strips */
 .gallery {
   display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1.5rem 0;
 }
-.shot { margin: 0; }
+
 .shot img {
   display: block;
   width: 100%;
-  height: auto;            /* the width/height attributes give the ratio before the file arrives... */
-  aspect-ratio: 4 / 3;     /* ...and this replaces it: every photo gets the same 4:3 box */
+  height: auto;            /* the width and height attributes give the ratio before the file arrives */
+  aspect-ratio: 4 / 3;     /* and this replaces it: every shot gets the same 4:3 box */
   object-fit: cover;       /* fill the box, crop what is extra, never stretch */
-  border-radius: 0.5rem;
-  background: #374151;     /* what you see while it loads */
+  padding-inline: 0.4rem;  /* the black line between two shots */
+  background: #3a332c;     /* what you see while it loads */
 }
-.shot figcaption { padding-top: 0.35rem; font-size: 0.9rem; color: #d1d5db; }
+
+/* a tall shot whose subject is near the top: keep that part when the box crops it */
+.shot--top img { object-position: 50% 15%; }
 ~~~
 
-~~~view 700 900 الشكل النهائي (المعاينة بنسخ صغيرة من الصور)
+~~~live 760 640 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>معرض مدينة النخيل</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #111827; color: #f9fafb; }
-.page { max-width: 80rem; margin-inline: auto; padding: 1rem; }
-
-.gallery {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.shot { margin: 0; }
-.shot img {
-  display: block;
-  width: 100%;
-  height: auto;            /* the width/height attributes give the ratio before the file arrives... */
-  aspect-ratio: 4 / 3;     /* ...and this replaces it: every photo gets the same 4:3 box */
-  object-fit: cover;       /* fill the box, crop what is extra, never stretch */
-  border-radius: 0.5rem;
-  background: #374151;     /* what you see while it loads */
-}
-.shot figcaption { padding-top: 0.35rem; font-size: 0.9rem; color: #d1d5db; }
-</style>
+<title>أرشيف النخيل: المدينة في ١٢ لقطة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/gallery.css">
 </head>
 <body>
-<main class="page">
-  <h1>مدينة النخيل في ١٢ صورة</h1>
-  <p>صور بمقاسات مختلفة (عريضة وطويلة ومربعة)، وكلها بتاخد نفس المكان في الشبكة.</p>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="40" height="40">أرشيف النخيل</p>
+  <p class="roll">فيلم ٠٧ <span>أسبوع المشي في المدينة</span></p>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>المدينة في ١٢ لقطة</h1>
+    <p>فيلم كامل اتصوّر في أسبوع واحد: ٣ لقطات بالطول، وتنين مربعين، والباقي بالعرض. الدايرة الحمرا على اللقطة اللي هتتطبع كبيرة.</p>
+  </div>
+
   <ul class="gallery">
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالليل قدامها مية" width="1200" height="800"><figcaption>الكورنيش</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالنهار قدامها مية" width="800" height="1200"><figcaption>برج الساعة</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالنهار قدامها مية" width="1200" height="675"><figcaption>الكوبري الجديد</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات الصبح بدري قدامها مية" width="1000" height="1000"><figcaption>ميدان المحطة</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات وقت المغرب قدامها مية" width="1200" height="800"><figcaption>سوق السمك</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالليل قدامها مية" width="900" height="1200"><figcaption>عمارات الشط</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالنهار قدامها مية" width="1400" height="700" loading="lazy"><figcaption>الميناء</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالنهار قدامها مية" width="1000" height="1000" loading="lazy"><figcaption>الجامع الكبير</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات الصبح بدري قدامها مية" width="1200" height="900" loading="lazy"><figcaption>شارع الفن</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات وقت المغرب قدامها مية" width="800" height="1100" loading="lazy"><figcaption>المنارة</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالليل قدامها مية" width="1200" height="675" loading="lazy"><figcaption>النهر</figcaption></figure></li>
-    <li><figure class="shot"><img src="data:image/webp;base64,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" alt="عمارات بالنهار قدامها مية" width="1000" height="800" loading="lazy"><figcaption>حديقة الحي</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/01-corniche.svg" alt="عمارات منوّرة بالليل، واتنين ماشيين على الرصيف" width="1200" height="800"><figcaption>الكورنيش</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/02-clock.svg" alt="برج حجر طويل سقفه أحمر، والساعة أربعة" width="800" height="1200"><figcaption>برج الساعة</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/03-bridge.svg" alt="كوبري معلّق بعمودين حمر، وتحته مركبين شراع" width="1200" height="675"><figcaption>الكوبري الجديد</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/04-station.svg" alt="مبنى محطة أحمر، وقدامه ترام أخضر" width="1000" height="1000"><figcaption>ميدان المحطة</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/05-fish.svg" alt="تلات فرشات سمك تحت تندات مخططة" width="1200" height="800"><figcaption>سوق السمك</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/06-flats.svg" alt="تلات عمارات ملونة على الرملة، وقدامهم شمسية" width="900" height="1200"><figcaption>عمارات الشط</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/07-harbour.svg" alt="مركب بضاعة محمّلة حاويات، وجنبها ونش" width="1400" height="700"><figcaption>الميناء</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/08-mosque.svg" alt="قبة خضرا بين مدنتين وقت المغرب" width="1000" height="1000"><figcaption>الجامع الكبير</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/09-art.svg" alt="شمس كبيرة بتضحك مرسومة على حيطة طوب" width="1200" height="900" loading="lazy"><figcaption>شارع الفن</figcaption></figure></li>
+    <li class="pick"><figure class="shot shot--top"><img src="images/10-lighthouse.svg" alt="منارة بيضا في أحمر، ونورها على الناحيتين" width="800" height="1100" loading="lazy"><figcaption>المنارة</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/11-river.svg" alt="فلوكة في النهر، والقمر طالع ورا النخل" width="1200" height="675" loading="lazy"><figcaption>النهر</figcaption></figure></li>
+    <li><figure class="shot"><img src="images/12-park.svg" alt="سكة ماشية بين الشجر، وطيارة ورق حمرا" width="1000" height="800" loading="lazy"><figcaption>حديقة الحي</figcaption></figure></li>
   </ul>
+
+  <section class="print" aria-labelledby="print">
+    <h2 id="print">اطلبها مطبوعة</h2>
+    <p>ورق مطفي ٢٦٠ جرام، وعليه رقم اللقطة وتوقيع المصوّر.</p>
+    <dl>
+      <div><dt>كارت</dt><dd>١٠ × ١٥ سم</dd><dd>٤٥ ج</dd></div>
+      <div><dt>برواز مكتب</dt><dd>٢٠ × ٣٠ سم</dd><dd>١٨٠ ج</dd></div>
+      <div><dt>حيطة</dt><dd>٥٠ × ٧٥ سم</dd><dd>٦٥٠ ج</dd></div>
+    </dl>
+  </section>
 </main>
+
+<footer class="end">
+  <p>تصوير ورسم: أرشيف النخيل. المدينة متخيلة، والمشي حقيقي.</p>
+</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** خلفية غامقة، و ١٢ صورة لمدينة في شبكة، كلهم نفس الحجم بالظبط (مستطيل 4:3) حتى الصور الطويلة والمربعة، وتحت كل صورة اسم المكان. على 1280 أربع صور في الصف، وعلى الموبايل صورة واحدة.
+**هتشوف إيه:** تلات شرايط فيلم سودا، في كل شريط أربع لقطات بنفس الحجم وتحت كل واحدة اسمها. وعلى المنارة دايرة حمرا بالقلم. وعلى الموبايل لقطة تحت لقطة.
 
-**الشبكة:** [[repeat(auto-fit, minmax(min(15rem, 100%), 1fr))]]: عدد الأعمدة على قد العرض، من غير media query.
+**ليه كل سطر:**
 
-**كل الصور نفس الشكل:** [[aspect-ratio: 4 / 3]] بيخلي الصندوق 4:3 مهما كانت نسبة الصورة، و [[object-fit: cover]] بيملاه من غير ما يمط الصورة: بيكبّرها لحد ما تغطي الصندوق ويقص الزيادة. لو شلت [[object-fit]] الصورة الطويلة هتتعصر في الصندوق العريض.
+- **[[repeat(auto-fit, minmax(min(18rem, 100%), 1fr))]]:** «حط أعمدة على قد ما يكفي، ومفيش عمود أقل من 18rem». و [[min(18rem, 100%)]] عشان على شاشة أضيق من 18rem العمود ياخد العرض كله وميطلعش برّه.
+- **[[gap: 1.5rem 0]]:** الرقم الأول بين الشرايط، والتاني بين اللقطات في نفس الشريط: صفر، عشان الشريط يفضل حتة واحدة.
+- **[[aspect-ratio: 4 / 3]]:** الصندوق 4:3 مهما كانت نسبة الصورة.
+- **[[object-fit: cover]]:** الصورة تملا الصندوق وتفضل على نسبتها، واللي يزيد بيتقص. من غيره برج الساعة، وهو بالطول، بيتفرد بالعرض.
+- **[[object-position: 50% 15%]]:** القص العادي بياخد من فوق ومن تحت بالتساوي. ونور المنارة فوق، فـ 15% بتخلي معظم القص من تحت.
 
-**[[width]] و [[height]] في الـ HTML:** حتى لو الـ CSS هيغيّر المقاس، الرقمين دول بيقولوا للمتصفح نسبة الصورة **قبل** ما تحمّل، فبيحجزلها مكانها من الأول ومفيش حاجة بتتنطط وهي بتحمّل. اتقاس بـ Performance في DevTools: نفس الصفحة من غير الرقمين و [[aspect-ratio]]: CLS = 0.79 (Google بيعتبر أكتر من 0.1 وحش). بيهم: 0.00.
+**[[width]] و [[height]] والـ CSS بيغيّر المقاس؟** الرقمين دول مش مقاس العرض. دول بيقولوا للمتصفح نسبة الصورة قبل ما الملف يوصل، فبيحجزلها مكانها. والقياس على 1280، والصور متأخرة عن قصد من ٤٠٠ لـ ٩٠٠ ملّي ثانية:
 
-**[[loading="lazy"]]:** على الصور من ٧ لـ ١٢ بس. الصور اللي بتبان أول ما الصفحة تفتح (أول صفين على الكمبيوتر) لازم تحمّل على طول، لأن lazy عليها بيأخّر أهم حاجة في الصفحة (LCP).
+| الصفحة | CLS |
+|---|---|
+| زي ما هي | 0 |
+| من غير الـ attributes، ومعاها [[aspect-ratio]] | 0 |
+| من غير [[aspect-ratio]]، ومعاها الـ attributes | 0 |
+| من غير الاتنين | 0.457 |
 
-**الـ alt والـ figcaption مش نفس الكلام:** الاسم «الكورنيش» تحت الصورة في [[<figcaption>]]، والـ alt بيوصف اللي في الصورة («عمارات بالليل قدامها مية»). لو الاتنين نفس الكلمة، قارئ الشاشة بيقولها مرتين.
+Google بتعتبر أي حاجة فوق 0.1 محتاجة تصليح. وواحد من الاتنين كفاية هنا، بس الـ attributes بتحميك في كل مكان الصورة فيه من غير [[aspect-ratio]].
 
-~~~text الناتج (Chrome 157)
-1280: 4 أعمدة، أول صف: كل الصور top = 139 وطولها 224، ونسبة كل الصور 1.333 (4:3)
-360:  عمود واحد 312.8px، scrollWidth = clientWidth (345 مع الـ scrollbar)
-Performance (DevTools، reload):   بـ width و height و aspect-ratio   CLS 0.00
-                                  نفس الصفحة من غيرهم                CLS 0.79
-eager: 6 صور، lazy: 6
-axe (360 و 1280): 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
-~~~` },
-        { lvl: 'صغير', dir: "icon-sprite", t: R`sprite أيقونات من ١٠`, what: R`ملف [[icons.svg]] فيه ١٠ [[<symbol>]] متنضّفين بـ svgo، وصفحة بتعرضهم بـ [[<use>]] بـ ٣ ألوان و ٣ مقاسات من غير ما تكرر أي path. من درس [[SVG]].`, done: R`تغيير [[color]] على الأب بيلوّن الأيقونات، والمقاسات 16 و 24 و 48 حادة، و grep على الصفحة مفيهوش أي [[<path]] برا الـ symbols.`, sol: R`**الخطوات:** ١٠ أيقونات زي ما بتطلع من برنامج تصميم في [[raw/]] ← svgo بينضّفهم في [[clean/]] ← سكربت صغير بيجمعهم في [[icons.svg]] ← الصفحة بتستخدمهم بـ [[<use>]].
+**ليه آخر ٤ بس [[lazy]]؟** أول صفين بيبانوا أول ما الصفحة تفتح على الكمبيوتر. ولو كتبت [[lazy]] عليهم المتصفح بيستنى لحد ما يحسب مكانهم وبعدين يطلبهم، فأهم صور في الصفحة بتتأخر.
 
-مثال لأيقونة من [[raw/]] (الملف زي ما برنامج التصميم طلّعه):
+**الـ alt غير الاسم اللي تحت الصورة:** «الكورنيش» في الـ [[<figcaption>]]، والـ alt بيقول اللي في الصورة: «عمارات منوّرة بالليل، واتنين ماشيين على الرصيف». لو كتبت نفس الكلمة في الاتنين قارئ الشاشة هيقولها مرتين.
 
-~~~svg raw/home.svg
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with a design tool -->
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="home-icon">
-  <title>home</title>
-  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
-  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3.000 11.000 L12.000 3.000 L21.000 11.000"/><path d="M5 10 L5 21 L19 21 L19 10"/><path d="M10 21 L10 15 L14 15 L14 21"/>
-  </g>
-</svg>
+| العرض | في الصف | مقاس اللقطة |
+|---|---|---|
+| 1280 | 4 | 312×234 |
+| 1200 | 4 | 292×219 |
+| 768 | 2 | 368×276 |
+| 360 | 1 | 328×246 |
+
+و axe ملقاش مشاكل على خمس عروض من 1200 لـ 320.` },
+        { lvl: "صغير",
+          dir: "icon-sprite",
+          t: R`sprite أيقونات من ١٠`,
+          pic: "icon-sprite",
+          what: R`نشرة عروض «سوبر الحي» (متخيل) جاهزة، ومكان كل أيقونة فيها [[<svg class="icon">]] فاضي وجواه comment باسمها. والأيقونات العشرة عندك زي ما طلعوا من برنامج التصميم. عليك:
+• نضّفهم بـ svgo، واجمعهم في [[images/icons.svg]] فيه ١٠ [[<symbol>]]. السكربت والإعدادات جاهزين.
+• حط [[<use>]] مكان كل comment، من غير ما تنسخ أي path في الصفحة.
+• اكتب [[css/icons.css]] بقاعدة واحدة للأيقونة، وتلات سياقات: 16px أبيض في القايمة والـ footer، و 24px أخضر في الزراير، و 48px أحمر في «ليه جيرانك».
+من درس [[SVG]].`,
+          tree: R`icon-sprite/ | فولدر الموقع
+  index.html | النشرة. جاهزة، وانت بتحط الأيقونات بس
+  css/ | ملفات الشكل
+    theme.css | الألوان والترتيب. جاهز ومتلمسهوش
+    icons.css | المقاس واللون بتوع الأيقونات. انت اللي بتعمله
+  icons/ | مصنع الأيقونات | الموقع نفسه مبيقراش منه: ده شغل بيتعمل قبل النشر
+    raw/ | العشرة زي ما برنامج التصميم طلّعهم. جاهزين
+    clean/ | نفس العشرة بعد svgo | بيطلع لوحده، فمتعدّلش فيه بإيدك
+  images/ | اللي الصفحة بتقراه
+    icons.svg | العشرة في ملف واحد. build-sprite.js اللي بيعمله | ملف واحد يعني طلب واحد من السيرفر، وبيتكاش
+    shop.svg | رسمة العروض، وجنبها رسومات المنتجات واللوجو
+  svgo.config.mjs | إعدادات التنضيف
+  build-sprite.js | بيجمع clean/ في images/icons.svg`,
+          ready: R`الفولدر فيه النشرة والأيقونات الخام والسكربت. ناقصه [[css/icons.css]] و [[images/icons.svg]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوبر الحي: عروض الخميس</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="44" height="44">سوبر الحي</p>
+  <nav class="menu icons--small" aria-label="الأقسام">
+    <a href="#top"><svg class="icon" aria-hidden="true"><!-- home --></svg><span>الرئيسية</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><!-- search --></svg><span>دوّر</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><!-- heart --></svg><span>المفضّلة</span></a>
+    <a href="#card"><svg class="icon" aria-hidden="true"><!-- user --></svg><span>حسابي</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><!-- cart --></svg><span>السلة</span></a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1>عروض الخميس بدأت</h1>
+      <p>خضار الصبح، وعيش سخن الساعة ٧، والتوصيل ببلاش لحد باب البيت.</p>
+      <a class="btn" href="#offers">شوف العروض</a>
+    </div>
+    <img src="images/shop.svg" alt="شنطة مشتريات حمرا فيها عيش ولبن وخضار" width="640" height="420">
+  </section>
+
+  <section class="offers" id="offers" aria-labelledby="offers-t">
+    <h2 id="offers-t">أربع حاجات بنص التمن</h2>
+    <ul class="shelf icons--mid">
+      <li><img src="images/tomato.svg" alt="" width="400" height="300"><h3>طماطم بلدي</h3><p class="tag"><b>١٢</b> ج الكيلو</p><button type="button"><svg class="icon" aria-hidden="true"><!-- cart --></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/milk.svg" alt="" width="400" height="300"><h3>لبن كامل الدسم</h3><p class="tag"><b>٢٨</b> ج اللتر</p><button type="button"><svg class="icon" aria-hidden="true"><!-- cart --></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/bread.svg" alt="" width="400" height="300"><h3>عيش توست</h3><p class="tag"><b>٢٠</b> ج الكيس</p><button type="button"><svg class="icon" aria-hidden="true"><!-- cart --></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/orange.svg" alt="" width="400" height="300"><h3>برتقال عصير</h3><p class="tag"><b>١٥</b> ج الكيلو</p><button type="button"><svg class="icon" aria-hidden="true"><!-- cart --></svg><span>زوّد للسلة</span></button></li>
+    </ul>
+  </section>
+
+  <section class="why" id="card" aria-labelledby="why-t">
+    <h2 id="why-t">ليه جيرانك بيطلبوا مننا</h2>
+    <ul class="icons--big">
+      <li><svg class="icon" aria-hidden="true"><!-- clock --></svg><h3>في ساعة</h3><p>من أول ما تأكّد الطلب لحد الباب.</p></li>
+      <li><svg class="icon" aria-hidden="true"><!-- phone --></svg><h3>بالتليفون</h3><p>لو مش عايز تطلب من الموقع، كلّمنا.</p></li>
+      <li><svg class="icon" aria-hidden="true"><!-- star --></svg><h3>نقط على كل فاتورة</h3><p>كل ١٠٠ جنيه بنقطة، والنقطة بجنيه.</p></li>
+      <li><svg class="icon" aria-hidden="true"><!-- bell --></svg><h3>رسالة كل خميس</h3><p>بالعروض الجديدة قبل ما تنزل المحل.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="end icons--small">
+  <p><svg class="icon" aria-hidden="true"><!-- home --></svg><span>٧ شارع السوق، على الناصية</span></p>
+  <p><svg class="icon" aria-hidden="true"><!-- phone --></svg><a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  <p><svg class="icon" aria-hidden="true"><!-- mail --></svg><a href="mailto:hi@example.com">hi@example.com</a></p>
+  <p><svg class="icon" aria-hidden="true"><!-- clock --></svg><span>كل يوم من ٧ الصبح لـ ١٢ بالليل</span></p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* سوبر الحي: منشور عروض أصفر وأحمر. جاهز، متلمسهوش */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --red: #c8102e; --deep: #8f0a20; --yellow: #ffd91a; --ink: #2a1215; --green: #0b6b3a; --paper: #fffdf3; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.75 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.top, .hero, .offers, .why, .end { padding-inline: max(1rem, calc(50% - 36rem)); }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-block: 0.75rem; background: var(--red); color: #fff; }
+.logo { display: flex; align-items: center; gap: 0.7rem; font-size: 1.5rem; font-weight: 900; }
+.menu { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.menu a, .end p { display: flex; align-items: center; gap: 0.45rem; }
+.menu a { padding-block: 0.35rem; font-weight: 700; text-decoration: none; }
+.menu a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.menu :focus-visible, .end :focus-visible { outline-color: var(--yellow); }
+
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1rem 2rem; align-items: center; padding-block: 2rem 0; background: linear-gradient(var(--yellow) 0 0) bottom / 100% 22% no-repeat; }
+h1 { color: var(--red); font-size: clamp(2.6rem, 1.4rem + 5vw, 5rem); font-weight: 900; line-height: 1.1; }
+.hero p { max-width: 30rem; margin-block: 1rem 1.5rem; font-size: 1.2rem; }
+.btn { display: inline-block; margin-block-end: 2.5rem; padding: 0.7rem 1.8rem; background: var(--red); color: #fff; font-weight: 800; text-decoration: none; }
+.btn:hover { background: var(--deep); }
+
+h2 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem); font-weight: 900; }
+.offers { padding-block: 2.5rem; background: var(--yellow); }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem; margin-block-start: 1.25rem; }
+.shelf li { position: relative; display: grid; background: #fff; border-block-end: 10px solid var(--red); }
+.shelf h3 { padding: 0.8rem 1rem 0; font-size: 1.25rem; }
+.tag { padding-inline: 1rem; }
+.tag b { color: var(--red); font-size: 2.6rem; font-weight: 900; line-height: 1.2; }
+.shelf button { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.6rem 1rem 1rem; padding: 0.55rem; background: #fff; border: 2px solid currentColor; font: inherit; font-weight: 800; cursor: pointer; }
+.shelf button:hover { background: #e7f3ec; }
+
+.why { padding-block: 3rem; }
+.why ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1.75rem; margin-block-start: 1.5rem; }
+.why li { padding-block-start: 1.25rem; border-block-start: 3px dashed var(--red); }
+.why h3 { margin-block-start: 0.6rem; font-size: 1.3rem; }
+.why h3, .why p { color: var(--ink); }
+.end { display: flex; flex-wrap: wrap; gap: 0.5rem 2.25rem; padding-block: 1.5rem; background: var(--ink); color: #fff; }
+/* مكان الأيقونة لحد ما ترسمها */
+.icon { flex: none; }
 ~~~
 
 ~~~js svgo.config.mjs
-// svgo settings: the default cleanup, but keep viewBox, and turn the fixed black into currentColor
+// svgo settings: the default cleanup (it keeps the viewBox), and the fixed black becomes currentColor
 export default {
   multipass: true,
   plugins: [
-    { name: "preset-default", params: { overrides: { removeViewBox: false } } },
+    "preset-default",
     { name: "convertColors", params: { currentColor: true } },
     "removeDimensions",
   ],
 };
 ~~~
 
-~~~bash الترمنال
-npx svgo@4.0.0 -f raw -o clean --config svgo.config.mjs
-node build-sprite.js
-~~~
-
-~~~svg clean/home.svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>home</title><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></g></svg>
-~~~
-
 ~~~js build-sprite.js
-// node build-sprite.js : every clean/<name>.svg becomes one <symbol id="i-<name>"> inside icons.svg
+// node build-sprite.js : every icons/clean/<name>.svg becomes one <symbol id="i-<name>"> inside images/icons.svg
 const fs = require("fs");
-const files = fs.readdirSync("clean").filter(f => f.endsWith(".svg")).sort();
+const files = fs.readdirSync("icons/clean").filter(f => f.endsWith(".svg")).sort();
 const symbols = files.map(f => {
-  const svg = fs.readFileSync("clean/" + f, "utf8");
+  const svg = fs.readFileSync("icons/clean/" + f, "utf8");
   const viewBox = svg.match(/viewBox="([^"]+)"/)[1];
   const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<title>.*?<\/title>/, "");
   return '  <symbol id="i-' + f.replace(".svg", "") + '" viewBox="' + viewBox + '">' + inner + "</symbol>";
 });
-fs.writeFileSync("icons.svg", '<svg xmlns="http://www.w3.org/2000/svg">\n' + symbols.join("\n") + "\n</svg>\n");
-console.log(files.length + " symbols, icons.svg = " + fs.statSync("icons.svg").size + " bytes");
+fs.writeFileSync("images/icons.svg", '<svg xmlns="http://www.w3.org/2000/svg">\n' + symbols.join("\n") + "\n</svg>\n");
+console.log(files.length + " symbols, images/icons.svg = " + fs.statSync("images/icons.svg").size + " bytes");
 ~~~
 
-~~~svg icons.svg
+~~~svg icons/raw/bell.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="bell-icon">
+  <title>bell</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.000 16.000 L6.000 11.000 C6.000 7.500 8.500 5.000 12.000 5.000 C15.500 5.000 18.000 7.500 18.000 11.000 L18.000 16.000 L20.000 18.000 L4.000 18.000 Z"/>
+    <path d="M10.000 21.000 L14.000 21.000"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/cart.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="cart-icon">
+  <title>cart</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 4 L6 4 L8 15 L19 15 L21 7 L7 7"/>
+    <circle cx="9.000" cy="20.000" r="1.500"/>
+    <circle cx="18.000" cy="20.000" r="1.500"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/clock.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="clock-icon">
+  <title>clock</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12.000" cy="12.000" r="9.000"/>
+    <path d="M12.000 7.000 L12.000 12.000 L15.000 14.000"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/heart.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="heart-icon">
+  <title>heart</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.000 20.000 C5.000 15.000 3.000 12.000 3.000 8.500 C3.000 6.000 5.000 4.000 7.500 4.000 C9.500 4.000 11.000 5.500 12.000 7.000 C13.000 5.500 14.500 4.000 16.500 4.000 C19.000 4.000 21.000 6.000 21.000 8.500 C21.000 12.000 19.000 15.000 12.000 20.000 Z"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/home.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="home-icon">
+  <title>home</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.000 11.000 L12.000 3.000 L21.000 11.000"/>
+    <path d="M5 10 L5 21 L19 21 L19 10"/>
+    <path d="M10 21 L10 15 L14 15 L14 21"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/mail.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="mail-icon">
+  <title>mail</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.000" y="5.000" width="18.000" height="14.000" rx="2.000"/>
+    <path d="M3.000 7.000 L12.000 13.000 L21.000 7.000"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/phone.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="phone-icon">
+  <title>phone</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.000 3.000 L9.000 3.000 L11.000 8.000 L8.500 9.500 C9.500 12.000 12.000 14.500 14.500 15.500 L16.000 13.000 L21.000 15.000 L21.000 19.000 C21.000 20.000 20.000 21.000 19.000 21.000 C10.000 21.000 3.000 14.000 3.000 5.000 C3.000 4.000 4.000 3.000 5.000 3.000 Z"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/search.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="search-icon">
+  <title>search</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11.000" cy="11.000" r="7.000"/>
+    <path d="M16.000 16.000 L21.000 21.000"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/star.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="star-icon">
+  <title>star</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.000 3.000 L14.700 8.500 L20.500 9.300 L16.300 13.400 L17.300 19.200 L12.000 16.400 L6.700 19.200 L7.700 13.400 L3.500 9.300 L9.300 8.500 Z"/>
+  </g>
+</svg>
+~~~
+
+~~~svg icons/raw/user.svg
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" id="user-icon">
+  <title>user</title>
+  <sodipodi:namedview pagecolor="#ffffff" showgrid="false"/>
+  <g id="Layer_1" stroke="#000000" fill="none" stroke-width="2.000" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12.000" cy="8.000" r="4.000"/>
+    <path d="M4.000 21.000 C4.000 16.500 7.500 14.000 12.000 14.000 C16.500 14.000 20.000 16.500 20.000 21.000"/>
+  </g>
+</svg>
+~~~
+
+~~~svg images/shop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+<path d="M330 0l22 46 40-32 6 52 50-16-10 52 52 2-24 46 50 20-38 36 44 30-48 22 32 42-52 4 14 50-50-14-6 52-42-32-22 46-22-46-42 32-6-52-50 14 14-50-52-4 32-42-48-22 44-30-38-36 50-20-24-46 52-2-10-52 50 16 6-52 40 32z" fill="#ffb300"/>
+<path d="M170 170h300l-26 190H196z" fill="#c8102e"/>
+<path d="M170 170h300l-4 28H174z" fill="#9c0a22"/>
+<path d="M230 176c0-70 40-110 90-110s90 40 90 110" fill="none" stroke="#9c0a22" stroke-width="12" stroke-linecap="round" />
+<g transform="translate(250 150)"><path d="M-16 20l-20-90c30-20 50-10 60 10l4 80z" fill="#d98f45"/><path d="M-22-50l28 12M-18-24l28 10" fill="none" stroke="#f6d7a6" stroke-width="7" stroke-linecap="round" /></g>
+<g transform="translate(340 150)"><path d="M-26 20v-84l12-26h28l12 26v84z" fill="#fff"/><rect x="-26" y="-40" width="52" height="30" fill="#1f5fa8"/></g>
+<g transform="translate(400 150) scale(0.8)"><circle cx="0" cy="0" r="34" fill="#d8232a"/><path d="M-30-10a34 34 0 0 1 24-22c-10 8-16 16-18 28z" fill="#f26a5a"/><path d="M0-28l-22-8 14 12-8 14 16-10 16 10-8-14 14-12zM-3-44h7v14h-7z" fill="#2e7d3a"/></g>
+<g transform="translate(290 140)"><path d="M0 30c-4-60-20-80-30-100M0 30c4-60 14-84 26-104M0 30V-90" fill="none" stroke="#2e7d3a" stroke-width="9" stroke-linecap="round" /><path d="M-34-70c-24-10-30-34-22-50 22 10 32 28 22 50zM26-74c-4-26 12-44 32-46 2 24-10 42-32 46zM0-86c-18-16-14-40 0-52 16 14 16 38 0 52z" fill="#3b8a3f"/></g>
+<path d="M250 230h140v80H250z" fill="#fff"/>
+<path d="M268 256h104M268 282h70" fill="none" stroke="#c8102e" stroke-width="9" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/tomato.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect x="0" y="0" width="400" height="300" fill="#fbe3c2"/>
+<path d="M0 220h400v80H0z" fill="#eec58f"/>
+<g transform="translate(130 150) scale(1)"><circle cx="0" cy="0" r="34" fill="#d8232a"/><path d="M-30-10a34 34 0 0 1 24-22c-10 8-16 16-18 28z" fill="#f26a5a"/><path d="M0-28l-22-8 14 12-8 14 16-10 16 10-8-14 14-12zM-3-44h7v14h-7z" fill="#2e7d3a"/></g>
+<g transform="translate(200 138) scale(1.1)"><circle cx="0" cy="0" r="34" fill="#d8232a"/><path d="M-30-10a34 34 0 0 1 24-22c-10 8-16 16-18 28z" fill="#f26a5a"/><path d="M0-28l-22-8 14 12-8 14 16-10 16 10-8-14 14-12zM-3-44h7v14h-7z" fill="#2e7d3a"/></g>
+<g transform="translate(270 152) scale(1)"><circle cx="0" cy="0" r="34" fill="#d8232a"/><path d="M-30-10a34 34 0 0 1 24-22c-10 8-16 16-18 28z" fill="#f26a5a"/><path d="M0-28l-22-8 14 12-8 14 16-10 16 10-8-14 14-12zM-3-44h7v14h-7z" fill="#2e7d3a"/></g>
+<g transform="translate(165 186) scale(1)"><circle cx="0" cy="0" r="34" fill="#d8232a"/><path d="M-30-10a34 34 0 0 1 24-22c-10 8-16 16-18 28z" fill="#f26a5a"/><path d="M0-28l-22-8 14 12-8 14 16-10 16 10-8-14 14-12zM-3-44h7v14h-7z" fill="#2e7d3a"/></g>
+<g transform="translate(238 186) scale(1)"><circle cx="0" cy="0" r="34" fill="#d8232a"/><path d="M-30-10a34 34 0 0 1 24-22c-10 8-16 16-18 28z" fill="#f26a5a"/><path d="M0-28l-22-8 14 12-8 14 16-10 16 10-8-14 14-12zM-3-44h7v14h-7z" fill="#2e7d3a"/></g>
+<rect x="70" y="176" width="260" height="84" fill="#b67a3e" rx="4"/>
+<path d="M70 190h260v8H70zM70 220h260v8H70z" fill="#8f5a28"/>
+<path d="M88 176h14v84H88zM298 176h14v84h-14z" fill="#cf9250"/>
+</svg>
+~~~
+
+~~~svg images/milk.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect x="0" y="0" width="400" height="300" fill="#cfe6f2"/>
+<path d="M0 220h400v80H0z" fill="#a6cbe0"/>
+<path d="M130 100l24-46h72l24 46z" fill="#e9f3f8"/>
+<rect x="150" y="40" width="80" height="18" fill="#1f5fa8" rx="3"/>
+<rect x="130" y="100" width="120" height="160" fill="#fff"/>
+<path d="M130 170q30-26 60 0t60 0v90H130z" fill="#1f5fa8"/>
+<rect x="226" y="100" width="24" height="160" fill="#0f3a6b22"/>
+<circle cx="190" cy="134" r="20" fill="#f7c51e"/>
+<g transform="translate(300 260)"><path d="M-30-90h60l-8 90h-44z" fill="#fff" opacity="0.75"/><path d="M-27-62h54l-6 60h-42z" fill="#fff"/></g>
+</svg>
+~~~
+
+~~~svg images/bread.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect x="0" y="0" width="400" height="300" fill="#f6d7a6"/>
+<path d="M0 220h400v80H0z" fill="#dfae6b"/>
+<path d="M60 250c-14-100 20-150 90-150h110c70 0 96 60 84 150z" fill="#b5692a"/>
+<path d="M76 240c-8-84 20-124 78-124h100c56 0 80 46 74 124z" fill="#d98f45"/>
+<path d="M130 130c20 10 26 30 24 52M190 122c22 12 28 32 26 56M250 124c22 12 28 32 26 54" fill="none" stroke="#f6d7a6" stroke-width="12" stroke-linecap="round" />
+<path d="M40 250h320v14H40z" fill="#8a5a34"/>
+</svg>
+~~~
+
+~~~svg images/orange.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect x="0" y="0" width="400" height="300" fill="#d9ecc9"/>
+<path d="M0 220h400v80H0z" fill="#b4d49a"/>
+<circle cx="120" cy="170" r="52" fill="#f08a1c"/><circle cx="104.4" cy="151.8" r="11.4" fill="#ffc06b"/>
+<circle cx="206" cy="150" r="60" fill="#f08a1c"/><circle cx="188" cy="129" r="13.2" fill="#ffc06b"/>
+<circle cx="290" cy="176" r="50" fill="#f08a1c"/><circle cx="275" cy="158.5" r="11" fill="#ffc06b"/>
+<path d="M206 92c20-40 60-40 84-30-14 30-50 44-84 30z" fill="#3b8a3f"/>
+<path d="M206 92v-14" fill="none" stroke="#6d4a2c" stroke-width="7" stroke-linecap="round" />
+<g transform="translate(250 232)"><circle cx="0" cy="0" r="42" fill="#f08a1c"/><circle cx="0" cy="0" r="35" fill="#fff1d6"/><g transform="rotate(0)"><path d="M0-3L-13-29a30 30 0 0 1 26 0z" fill="#f5a33c"/></g><g transform="rotate(60)"><path d="M0-3L-13-29a30 30 0 0 1 26 0z" fill="#f5a33c"/></g><g transform="rotate(120)"><path d="M0-3L-13-29a30 30 0 0 1 26 0z" fill="#f5a33c"/></g><g transform="rotate(180)"><path d="M0-3L-13-29a30 30 0 0 1 26 0z" fill="#f5a33c"/></g><g transform="rotate(240)"><path d="M0-3L-13-29a30 30 0 0 1 26 0z" fill="#f5a33c"/></g><g transform="rotate(300)"><path d="M0-3L-13-29a30 30 0 0 1 26 0z" fill="#f5a33c"/></g></g>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<path d="M4 0h56a4 4 0 0 1 4 4v56a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#ffd91a"/>
+<path d="M12 26h40l-5 28H17z" fill="#c8102e"/>
+<path d="M22 28c0-10 4-16 10-16s10 6 10 16" fill="none" stroke="#c8102e" stroke-width="5" stroke-linecap="round" />
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[icon-sprite.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[icon-sprite]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd icon-sprite
+ni css/icons.css
+code .
+~~~
+
+~~~bash
+cd icon-sprite
+touch css/icons.css
+code .
+~~~
+
+**٣. نضّف واجمع.** من نفس الفولدر:
+
+~~~bash
+npx svgo@4.0.0 -f icons/raw -o icons/clean --config svgo.config.mjs
+node build-sprite.js
+~~~
+
+آخر سطر لازم يقول [[10 symbols, images/icons.svg = 2381 bytes]]. افتح أيقونة من [[icons/raw]] وأختها من [[icons/clean]] جنب بعض وشوف إيه اللي راح.
+
+**٤. شغّل سيرفر قبل ما تفتح الصفحة:** [[npx serve .]] وافتح اللينك اللي يطلعلك. بدبل كليك الأيقونات مش هتترسم أبدًا، والسبب في الحل.
+
+**٥. حط أول أيقونة:** [[<use href="images/icons.svg#i-home"></use>]] مكان [[<!-- home -->]]. لو ظهرت كمّل الباقي، وبعدها [[css/icons.css]]. وبعد ما تخلص افتح الحل.`,
+          done: R`في الصفحة ١٧ [[<use>]] من ١٠ أيقونات، ولو دوّرت في [[index.html]] على [[<path]] مش هتلاقي ولا واحد. والمقاسات 16 و 24 و 48. ولو غيّرت [[color]] على [[.icons--big]] من DevTools الأربع أيقونات بيتلوّنوا مع بعض. وفي Network ملف أيقونات واحد بس: [[icons.svg]].`,
+          sol: R`~~~css css/icons.css
+/* one rule for every icon: the size is a variable, the colour is whatever color the parent has */
+.icon { width: var(--size, 24px); height: var(--size, 24px); color: inherit; }
+
+.icons--small { --size: 16px; color: #fff; }                      /* the menu and the footer */
+.icons--mid   { --size: 24px; }
+.icons--mid button { color: #0b6b3a; }                            /* the buttons: icon, word and border together */
+.icons--big   { --size: 48px; color: #c8102e; }                   /* the four reasons */
+~~~
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوبر الحي: عروض الخميس</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/icons.css">
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="44" height="44">سوبر الحي</p>
+  <nav class="menu icons--small" aria-label="الأقسام">
+    <a href="#top"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-home"></use></svg><span>الرئيسية</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-search"></use></svg><span>دوّر</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-heart"></use></svg><span>المفضّلة</span></a>
+    <a href="#card"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-user"></use></svg><span>حسابي</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-cart"></use></svg><span>السلة</span></a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1>عروض الخميس بدأت</h1>
+      <p>خضار الصبح، وعيش سخن الساعة ٧، والتوصيل ببلاش لحد باب البيت.</p>
+      <a class="btn" href="#offers">شوف العروض</a>
+    </div>
+    <img src="images/shop.svg" alt="شنطة مشتريات حمرا فيها عيش ولبن وخضار" width="640" height="420">
+  </section>
+
+  <section class="offers" id="offers" aria-labelledby="offers-t">
+    <h2 id="offers-t">أربع حاجات بنص التمن</h2>
+    <ul class="shelf icons--mid">
+      <li><img src="images/tomato.svg" alt="" width="400" height="300"><h3>طماطم بلدي</h3><p class="tag"><b>١٢</b> ج الكيلو</p><button type="button"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/milk.svg" alt="" width="400" height="300"><h3>لبن كامل الدسم</h3><p class="tag"><b>٢٨</b> ج اللتر</p><button type="button"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/bread.svg" alt="" width="400" height="300"><h3>عيش توست</h3><p class="tag"><b>٢٠</b> ج الكيس</p><button type="button"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/orange.svg" alt="" width="400" height="300"><h3>برتقال عصير</h3><p class="tag"><b>١٥</b> ج الكيلو</p><button type="button"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+    </ul>
+  </section>
+
+  <section class="why" id="card" aria-labelledby="why-t">
+    <h2 id="why-t">ليه جيرانك بيطلبوا مننا</h2>
+    <ul class="icons--big">
+      <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-clock"></use></svg><h3>في ساعة</h3><p>من أول ما تأكّد الطلب لحد الباب.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-phone"></use></svg><h3>بالتليفون</h3><p>لو مش عايز تطلب من الموقع، كلّمنا.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-star"></use></svg><h3>نقط على كل فاتورة</h3><p>كل ١٠٠ جنيه بنقطة، والنقطة بجنيه.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-bell"></use></svg><h3>رسالة كل خميس</h3><p>بالعروض الجديدة قبل ما تنزل المحل.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="end icons--small">
+  <p><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-home"></use></svg><span>٧ شارع السوق، على الناصية</span></p>
+  <p><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-phone"></use></svg><a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  <p><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-mail"></use></svg><a href="mailto:hi@example.com">hi@example.com</a></p>
+  <p><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-clock"></use></svg><span>كل يوم من ٧ الصبح لـ ١٢ بالليل</span></p>
+</footer>
+</body>
+</html>
+~~~
+
+~~~svg images/icons.svg
 <svg xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 16v-5c0-3.5 2.5-6 6-6s6 2.5 6 6v5l2 2H4Zm4 5h4"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 4h3l2 11h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></g></symbol>
@@ -211,116 +1109,19 @@ console.log(files.length + " symbols, icons.svg = " + fs.statSync("icons.svg").s
 </svg>
 ~~~
 
-~~~html index.html
+~~~view 760 640 النشرة (الـ sprite جوه الصفحة عشان المعاينة)
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أيقونات متجر الحي</title>
-<link rel="stylesheet" href="style.css">
+<title>سوبر الحي: عروض الخميس</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/icons.css">
 </head>
 <body>
-<main class="page">
-  <h1>١٠ أيقونات من ملف واحد</h1>
-  <p>كل أيقونة مرسومة مرة واحدة في <code>icons.svg</code>، والصفحة بتشاور عليها بـ <code>&lt;use&gt;</code>. اللون من <code>color</code> على الأب، والمقاس من <code>width</code>.</p>
-  <section class="set set--small">
-    <h2>صغيرة 16px، رمادي</h2>
-    <ul class="icons">
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-home"></use></svg><span>الرئيسية</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"></use></svg><span>بحث</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-cart"></use></svg><span>السلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-heart"></use></svg><span>المفضّلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-user"></use></svg><span>حسابي</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-bell"></use></svg><span>الإشعارات</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-mail"></use></svg><span>الرسايل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-phone"></use></svg><span>اتصل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-clock"></use></svg><span>المواعيد</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-star"></use></svg><span>التقييم</span></li>
-    </ul>
-  </section>
-  <section class="set set--mid">
-    <h2>متوسطة 24px، أزرق</h2>
-    <ul class="icons">
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-home"></use></svg><span>الرئيسية</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"></use></svg><span>بحث</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-cart"></use></svg><span>السلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-heart"></use></svg><span>المفضّلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-user"></use></svg><span>حسابي</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-bell"></use></svg><span>الإشعارات</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-mail"></use></svg><span>الرسايل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-phone"></use></svg><span>اتصل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-clock"></use></svg><span>المواعيد</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-star"></use></svg><span>التقييم</span></li>
-    </ul>
-  </section>
-  <section class="set set--big">
-    <h2>كبيرة 48px، أحمر</h2>
-    <ul class="icons">
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-home"></use></svg><span>الرئيسية</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"></use></svg><span>بحث</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-cart"></use></svg><span>السلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-heart"></use></svg><span>المفضّلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-user"></use></svg><span>حسابي</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-bell"></use></svg><span>الإشعارات</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-mail"></use></svg><span>الرسايل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-phone"></use></svg><span>اتصل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-clock"></use></svg><span>المواعيد</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-star"></use></svg><span>التقييم</span></li>
-    </ul>
-  </section>
-</main>
-</body>
-</html>
-~~~
-
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #f8fafc; color: #0f172a; }
-.page { max-width: 60rem; margin-inline: auto; padding: 1rem; }
-code { padding: 0 0.3em; border-radius: 0.25rem; background: #e2e8f0; }
-h2 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
-
-.icons { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0; padding: 0; list-style: none; }
-.icons li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 4.5rem; font-size: 0.8rem; }
-
-/* one rule for every icon: the size is a variable, the colour is whatever color the parent has */
-.icon { width: var(--size, 24px); height: var(--size, 24px); color: inherit; }
-
-.set--small { --size: 16px; color: #475569; }
-.set--mid   { --size: 24px; color: #1d4ed8; }
-.set--big   { --size: 48px; color: #b91c1c; }
-.set .icons span { color: #0f172a; }
-~~~
-
-~~~view 680 1100 الشكل النهائي (في المعاينة الـ sprite جوه الصفحة، شوف تحت)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أيقونات متجر الحي</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #f8fafc; color: #0f172a; }
-.page { max-width: 60rem; margin-inline: auto; padding: 1rem; }
-code { padding: 0 0.3em; border-radius: 0.25rem; background: #e2e8f0; }
-h2 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
-
-.icons { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0; padding: 0; list-style: none; }
-.icons li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 4.5rem; font-size: 0.8rem; }
-
-/* one rule for every icon: the size is a variable, the colour is whatever color the parent has */
-.icon { width: var(--size, 24px); height: var(--size, 24px); color: inherit; }
-
-.set--small { --size: 16px; color: #475569; }
-.set--mid   { --size: 24px; color: #1d4ed8; }
-.set--big   { --size: 48px; color: #b91c1c; }
-.set .icons span { color: #0f172a; }
-</style>
-</head>
-<body>
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
   <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 16v-5c0-3.5 2.5-6 6-6s6 2.5 6 6v5l2 2H4Zm4 5h4"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 4h3l2 11h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></g></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
@@ -332,614 +1133,107 @@ h2 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 3 2.7 5.5 5.8.8-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.8-.8Z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></g></symbol>
 </svg>
-<main class="page">
-  <h1>١٠ أيقونات من ملف واحد</h1>
-  <p>كل أيقونة مرسومة مرة واحدة في <code>icons.svg</code>، والصفحة بتشاور عليها بـ <code>&lt;use&gt;</code>. اللون من <code>color</code> على الأب، والمقاس من <code>width</code>.</p>
-  <section class="set set--small">
-    <h2>صغيرة 16px، رمادي</h2>
-    <ul class="icons">
-      <li><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>الرئيسية</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>بحث</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>السلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>المفضّلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span>حسابي</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><span>الإشعارات</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><span>الرسايل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><span>اتصل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>المواعيد</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg><span>التقييم</span></li>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="44" height="44">سوبر الحي</p>
+  <nav class="menu icons--small" aria-label="الأقسام">
+    <a href="#top"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>الرئيسية</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>دوّر</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>المفضّلة</span></a>
+    <a href="#card"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span>حسابي</span></a>
+    <a href="#offers"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>السلة</span></a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1>عروض الخميس بدأت</h1>
+      <p>خضار الصبح، وعيش سخن الساعة ٧، والتوصيل ببلاش لحد باب البيت.</p>
+      <a class="btn" href="#offers">شوف العروض</a>
+    </div>
+    <img src="images/shop.svg" alt="شنطة مشتريات حمرا فيها عيش ولبن وخضار" width="640" height="420">
+  </section>
+
+  <section class="offers" id="offers" aria-labelledby="offers-t">
+    <h2 id="offers-t">أربع حاجات بنص التمن</h2>
+    <ul class="shelf icons--mid">
+      <li><img src="images/tomato.svg" alt="" width="400" height="300"><h3>طماطم بلدي</h3><p class="tag"><b>١٢</b> ج الكيلو</p><button type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/milk.svg" alt="" width="400" height="300"><h3>لبن كامل الدسم</h3><p class="tag"><b>٢٨</b> ج اللتر</p><button type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/bread.svg" alt="" width="400" height="300"><h3>عيش توست</h3><p class="tag"><b>٢٠</b> ج الكيس</p><button type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
+      <li><img src="images/orange.svg" alt="" width="400" height="300"><h3>برتقال عصير</h3><p class="tag"><b>١٥</b> ج الكيلو</p><button type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>زوّد للسلة</span></button></li>
     </ul>
   </section>
-  <section class="set set--mid">
-    <h2>متوسطة 24px، أزرق</h2>
-    <ul class="icons">
-      <li><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>الرئيسية</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>بحث</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>السلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>المفضّلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span>حسابي</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><span>الإشعارات</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><span>الرسايل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><span>اتصل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>المواعيد</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg><span>التقييم</span></li>
-    </ul>
-  </section>
-  <section class="set set--big">
-    <h2>كبيرة 48px، أحمر</h2>
-    <ul class="icons">
-      <li><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>الرئيسية</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>بحث</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span>السلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>المفضّلة</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span>حسابي</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><span>الإشعارات</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><span>الرسايل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><span>اتصل</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>المواعيد</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg><span>التقييم</span></li>
+
+  <section class="why" id="card" aria-labelledby="why-t">
+    <h2 id="why-t">ليه جيرانك بيطلبوا مننا</h2>
+    <ul class="icons--big">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><h3>في ساعة</h3><p>من أول ما تأكّد الطلب لحد الباب.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><h3>بالتليفون</h3><p>لو مش عايز تطلب من الموقع، كلّمنا.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg><h3>نقط على كل فاتورة</h3><p>كل ١٠٠ جنيه بنقطة، والنقطة بجنيه.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><h3>رسالة كل خميس</h3><p>بالعروض الجديدة قبل ما تنزل المحل.</p></li>
     </ul>
   </section>
 </main>
+
+<footer class="end icons--small">
+  <p><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>٧ شارع السوق، على الناصية</span></p>
+  <p><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><a href="tel:+200000000000" dir="ltr">+20 000 000 0000</a></p>
+  <p><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><a href="mailto:hi@example.com">hi@example.com</a></p>
+  <p><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>كل يوم من ٧ الصبح لـ ١٢ بالليل</span></p>
+</footer>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** ٣ صفوف، في كل صف نفس الـ ١٠ أيقونات (بيت، وبحث، وسلة، وقلب…) وتحت كل واحدة اسمها. الأول صغير رمادي 16px، والتاني أزرق 24px، والتالت أحمر 48px.
+**هتشوف إيه:** نشرة حمرا وصفرا، وفوق قايمة بخمس أيقونات بيضا صغيرة، وعلى كل زرار «زوّد للسلة» سلة خضرا، وتحت أربع أيقونات حمرا كبيرة.
 
-**svgo عمل إيه:** شال سطر الـ [[<?xml?>]] والتعليق و [[sodipodi:namedview]] (بيانات البرنامج) والـ [[id]] اللي ملهاش لازمة، وحوّل [[M3.000 11.000 L12.000 3.000]] لـ [[m3 11 9-8]]، وحوّل [[#000000]] لـ [[currentColor]] (عشان plugin [[convertColors]]). الـ ١٠ ملفات نزلوا من 6037 بايت لـ 2663. و [[removeViewBox: false]] مهم: من غير [[viewBox]] الأيقونة مش هتتكبّر وتصغر صح.
+**svgo شال إيه:** سطر [[<?xml?>]]، والـ comment، وبيانات البرنامج ([[sodipodi:namedview]])، والـ [[id]] اللي محدش بيستعمله. وكتب الأرقام أقصر: [[M12.000 3.000 L14.700 8.500]] بقت [[m12 3 2.7 5.5]]. والعشرة نزلوا من 6608 بايت لـ 2663. والـ [[<title>]] بيسيبه لأن قارئ الشاشة ممكن يحتاجه، و [[build-sprite.js]] هو اللي بيشيله: هنا كل أيقونة جنبها كلمتها.
 
-**[[<symbol>]] و [[<use>]]:** [[icons.svg]] فيه ١٠ [[<symbol>]]، كل واحد ليه [[id]] و [[viewBox]] ومبيترسمش لوحده. الصفحة بتقول [[<use href="icons.svg#i-home">]] = «ارسم الـ symbol ده هنا». الرسمة نفسها في ملف واحد، والـ ٣٠ أيقونة في الصفحة بيشاوروا عليها. والملف ده بيتكاش زي أي صورة.
+وفي [[svgo.config.mjs]] سطرين فوق التنضيف العادي:
 
-**اللون والمقاس:** الـ path جوه الـ symbol [[stroke="currentColor"]]، يعني «لون الكلام بتاع العنصر». فـ [[color]] على الأب ([[.set--mid { color: #1d4ed8 }]]) بيلوّن الأيقونات اللي جواه. والمقاس من [[--size]] على [[width]] و [[height]]، والرسمة بتتكبّر من الـ [[viewBox]] حادة لأنها خطوط مش بكسلات.
+- **[[convertColors]] بـ [[currentColor: true]]:** اللون الأسود الثابت بقى [[currentColor]]، يعني «لون الكلام بتاع اللي حواليّا». من غيره الأيقونة سودا مهما عملت في الـ CSS.
+- **[[removeDimensions]]:** بيشيل [[width]] و [[height]] ويسيب الـ [[viewBox]]. والـ [[viewBox]] هو اللي بيخلي الرسمة تكبر وتصغر صح، و svgo 4 بيسيبه لوحده.
 
-**ليه المعاينة فيها الـ sprite جوه الصفحة:** المعاينة [[srcdoc]] ملهاش ملفات جنبها، فـ [[icons.svg#i-home]] مش هيلاقي ملف. في ملفاتك على السيرفر الـ sprite ملف لوحده زي ما فوق. ولو فتحت [[index.html]] بدبل كليك ([[file://]]) Chrome مش هيرسم الأيقونات: اتقاس [[getBBox()]] لأول [[<use>]]: من [[file://]] = 0×0، ومن سيرفر محلي = 12×12. يعني لازم سيرفر ([[npx serve]] أو [[python -m http.server]]).
+**[[<symbol>]] و [[<use>]]:** الـ [[<symbol>]] رسمة متخزّنة مبتظهرش لوحدها. و [[<use href="images/icons.svg#i-cart">]] معناها «ارسم اللي اسمه i-cart من الملف ده هنا». السلة ظاهرة ٥ مرات في الصفحة، ومرسومة مرة واحدة.
 
-~~~text الناتج
-npx svgo@4.0.0 -f raw -o clean --config svgo.config.mjs   (آخر سطر)
-star.svg:
+**اللون والمقاس من الأب:** [[.icons--mid button { color: … }]] بيلوّن الكلمة والحد والأيقونة مع بعض، لأن الأيقونة [[color: inherit]] ورسمتها [[currentColor]]. والمقاس متغيّر [[--size]] مكتوب مرة على المجموعة.
+
+**ليه مش بتترسم بدبل كليك؟** Chrome بيمنع [[<use>]] إنه يقرا من ملف تاني والصفحة مفتوحة من [[file://]]. اتقاس عرض أول أيقونة: صفر من دبل كليك، و 12 من السيرفر. والمعاينة هنا كمان من غير ملفات جنبها، فالـ sprite محطوط جواها في أول الـ body.
+
+~~~text الترمنال (آخر سطرين من svgo، وبعدها السكربت)
 Done in 2 ms!
-0.621 KiB - 58.2% = 0.26 KiB
+0.635 KiB - 59.5% = 0.257 KiB
 
-الـ 10 ملفات: 6037 بايت ← 2663
-node build-sprite.js
-10 symbols, icons.svg = 2381 bytes
-
-في الصفحة (Chrome 157): 30 <use>، و 0 <path> (grep على index.html كمان: 0)
-المقاسات: 16x16 و 24x24 و 48x48، والألوان rgb(71, 85, 105) و rgb(29, 78, 216) و rgb(185, 28, 28)
-color على الصف التاني ← rgb(22, 163, 74): الأيقونات اتلوّنت أخضر
-axe (360 و 1280): 0 violations   الـ validator: مفيش رسايل (والـ sprite بـ --svg كمان)   CSS validator: No Error Found
-~~~` },
-        { lvl: 'متوسط', dir: "tool-box", t: R`صندوق أدوات رسم بأيقونات SVG و tooltips`, what: R`شريط أدوات لتطبيق رسم متخيل: ٦ أزرار أيقونات (قلم، وأستيكة، وجردل لون، وكتابة، وأشكال، وتحريك) من sprite جوه الصفحة، وأداة واحدة شغالة بلون مختلف ([[aria-pressed]])، و tooltip باسم الأداة لما الماوس ييجي عليها أو الكيبورد يوقف عليها، و Escape بيخفيه. الأسهم بتمشي بين الأدوات (roving tabindex). من دروس [[SVG]] و [[position: absolute]] (والكيبورد من وحدة Accessibility).`, done: R`كل زرار ليه اسم يتقري (مش الأيقونة بس)، وأداة واحدة بس [[aria-pressed="true"]]، و Tab بيدخل الشريط مرة واحدة والأسهم بتمشي جواه (في rtl السهم الشمال للي بعده)، والـ tooltip بيظهر مع الـ hover والـ focus وبيختفي بـ Escape، و axe صفر مشاكل.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة رسم: صندوق الأدوات</title>
-<link rel="stylesheet" href="style.css">
-<script src="tools.js" defer></script>
-</head>
-<body>
-<!-- the sprite lives in the page: drawn once, used by every button -->
-<svg width="0" height="0" class="sprite" aria-hidden="true">
-  <symbol id="t-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
-  <symbol id="t-eraser" viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15 14 5l5 5-8 8H7z"/></symbol>
-  <symbol id="t-fill" viewBox="0 0 24 24"><path d="M5 11 12 4l7 7-7 7z"/><path d="M19 15c0 2 1.5 3 1.5 4a1.5 1.5 0 0 1-3 0c0-1 1.5-2 1.5-4z"/></symbol>
-  <symbol id="t-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></symbol>
-  <symbol id="t-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
-  <symbol id="t-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"/><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"/><path d="M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2 7-6 7-3 0-5-2-7-6l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 13"/></symbol>
-</svg>
-
-<main class="page">
-  <h1>لوحة رسم</h1>
-  <div class="toolbar" role="toolbar" aria-label="أدوات الرسم">
-    <button type="button" class="tool" aria-pressed="true" data-tip="قلم"><svg aria-hidden="true"><use href="#t-pen"></use></svg><span class="visually-hidden">قلم</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="أستيكة" tabindex="-1"><svg aria-hidden="true"><use href="#t-eraser"></use></svg><span class="visually-hidden">أستيكة</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="جردل لون" tabindex="-1"><svg aria-hidden="true"><use href="#t-fill"></use></svg><span class="visually-hidden">جردل لون</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="كتابة" tabindex="-1"><svg aria-hidden="true"><use href="#t-text"></use></svg><span class="visually-hidden">كتابة</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="أشكال" tabindex="-1"><svg aria-hidden="true"><use href="#t-shape"></use></svg><span class="visually-hidden">أشكال</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="تحريك اللوحة" tabindex="-1"><svg aria-hidden="true"><use href="#t-hand"></use></svg><span class="visually-hidden">تحريك اللوحة</span></button>
-  </div>
-  <p class="status" aria-live="polite">الأداة: <b id="current">قلم</b></p>
-  <div class="canvas" aria-hidden="true"></div>
-</main>
-</body>
-</html>
+10 symbols, images/icons.svg = 2381 bytes
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; }
-.page { max-width: 48rem; margin-inline: auto; padding: 1rem; }
-.sprite { position: absolute; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-.toolbar { display: inline-flex; gap: 0.25rem; padding: 0.35rem; border-radius: 0.9rem; background: #fff; box-shadow: 0 4px 16px #0f172a1f; }
-.tool {
-  position: relative;                 /* the tooltip is placed from the button */
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  border-radius: 0.65rem;
-  background: transparent;
-  color: #475569;                     /* the icon is stroke="currentColor" through the svg below */
-  cursor: pointer;
-}
-.tool svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tool:hover { background: #f1f5f9; color: #0f172a; }
-.tool[aria-pressed="true"] { background: #4338ca; color: #fff; }   /* the active tool */
-.tool:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-
-/* the tooltip: the button's own name, under it, on hover and on keyboard focus */
-.tool::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 50%;
-  translate: -50% 0;
-  z-index: 1;
-  padding: 0.25rem 0.6rem;
-  border-radius: 0.4rem;
-  background: #0f172a;
-  color: #fff;
-  font-size: 0.8rem;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s;
-}
-.tool:hover::after, .tool:focus-visible::after { opacity: 1; visibility: visible; }
-.toolbar.tips-off .tool::after { opacity: 0; visibility: hidden; }   /* Escape hides it (tools.js) */
-@media (prefers-reduced-motion: reduce) { .tool::after { transition: none; } }
-
-.status { margin: 1.5rem 0 0.5rem; }
-/* a grid of lines: two repeating gradients. Only the LAST layer of background may have a colour, so the white goes in background-color */
-.canvas {
-  height: 14rem;
-  border-radius: 0.75rem;
-  background-color: #fff;
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 23px, #e2e8f0 23px 24px),
-    repeating-linear-gradient(90deg, transparent 0 23px, #e2e8f0 23px 24px);
-}
-~~~
-
-~~~js tools.js
-const bar = document.querySelector(".toolbar");
-const tools = [...bar.querySelectorAll(".tool")];
-const current = document.getElementById("current");
-
-// one tool at a time: the pressed one is also the only one in the Tab order (roving tabindex)
-function choose(btn, focus) {
-  tools.forEach(t => {
-    const on = t === btn;
-    t.setAttribute("aria-pressed", String(on));
-    t.tabIndex = on ? 0 : -1;
-  });
-  current.textContent = btn.dataset.tip;
-  if (focus) btn.focus();
-}
-tools.forEach(t => t.addEventListener("click", () => choose(t, false)));
-
-// arrows move between tools. In a right-to-left page the "next" tool is on the LEFT, so ArrowLeft goes forward
-bar.addEventListener("keydown", e => {
-  const i = tools.indexOf(document.activeElement);
-  if (i < 0) return;
-  const rtl = getComputedStyle(bar).direction === "rtl";
-  const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
-  if (step) { e.preventDefault(); choose(tools[(i + step + tools.length) % tools.length], true); }
-  if (e.key === "Home") { e.preventDefault(); choose(tools[0], true); }
-  if (e.key === "End") { e.preventDefault(); choose(tools[tools.length - 1], true); }
-  if (e.key === "Escape") bar.classList.add("tips-off");           // WCAG 1.4.13: a tooltip can be dismissed
-});
-bar.addEventListener("pointermove", () => bar.classList.remove("tips-off"));
-bar.addEventListener("focusin", () => bar.classList.remove("tips-off"));
-~~~
-
-~~~view 460 460 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة رسم: صندوق الأدوات</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; }
-.page { max-width: 48rem; margin-inline: auto; padding: 1rem; }
-.sprite { position: absolute; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-.toolbar { display: inline-flex; gap: 0.25rem; padding: 0.35rem; border-radius: 0.9rem; background: #fff; box-shadow: 0 4px 16px #0f172a1f; }
-.tool {
-  position: relative;                 /* the tooltip is placed from the button */
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  border-radius: 0.65rem;
-  background: transparent;
-  color: #475569;                     /* the icon is stroke="currentColor" through the svg below */
-  cursor: pointer;
-}
-.tool svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tool:hover { background: #f1f5f9; color: #0f172a; }
-.tool[aria-pressed="true"] { background: #4338ca; color: #fff; }   /* the active tool */
-.tool:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-
-/* the tooltip: the button's own name, under it, on hover and on keyboard focus */
-.tool::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 50%;
-  translate: -50% 0;
-  z-index: 1;
-  padding: 0.25rem 0.6rem;
-  border-radius: 0.4rem;
-  background: #0f172a;
-  color: #fff;
-  font-size: 0.8rem;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s;
-}
-.tool:hover::after, .tool:focus-visible::after { opacity: 1; visibility: visible; }
-.toolbar.tips-off .tool::after { opacity: 0; visibility: hidden; }   /* Escape hides it (tools.js) */
-@media (prefers-reduced-motion: reduce) { .tool::after { transition: none; } }
-
-.status { margin: 1.5rem 0 0.5rem; }
-/* a grid of lines: two repeating gradients. Only the LAST layer of background may have a colour, so the white goes in background-color */
-.canvas {
-  height: 14rem;
-  border-radius: 0.75rem;
-  background-color: #fff;
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 23px, #e2e8f0 23px 24px),
-    repeating-linear-gradient(90deg, transparent 0 23px, #e2e8f0 23px 24px);
-}
-</style>
-</head>
-<body>
-<!-- the sprite lives in the page: drawn once, used by every button -->
-<svg width="0" height="0" class="sprite" aria-hidden="true">
-  <symbol id="t-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
-  <symbol id="t-eraser" viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15 14 5l5 5-8 8H7z"/></symbol>
-  <symbol id="t-fill" viewBox="0 0 24 24"><path d="M5 11 12 4l7 7-7 7z"/><path d="M19 15c0 2 1.5 3 1.5 4a1.5 1.5 0 0 1-3 0c0-1 1.5-2 1.5-4z"/></symbol>
-  <symbol id="t-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></symbol>
-  <symbol id="t-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
-  <symbol id="t-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"/><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"/><path d="M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2 7-6 7-3 0-5-2-7-6l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 13"/></symbol>
-</svg>
-
-<main class="page">
-  <h1>لوحة رسم</h1>
-  <div class="toolbar" role="toolbar" aria-label="أدوات الرسم">
-    <button type="button" class="tool" aria-pressed="true" data-tip="قلم"><svg aria-hidden="true"><use href="#t-pen"></use></svg><span class="visually-hidden">قلم</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="أستيكة" tabindex="-1"><svg aria-hidden="true"><use href="#t-eraser"></use></svg><span class="visually-hidden">أستيكة</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="جردل لون" tabindex="-1"><svg aria-hidden="true"><use href="#t-fill"></use></svg><span class="visually-hidden">جردل لون</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="كتابة" tabindex="-1"><svg aria-hidden="true"><use href="#t-text"></use></svg><span class="visually-hidden">كتابة</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="أشكال" tabindex="-1"><svg aria-hidden="true"><use href="#t-shape"></use></svg><span class="visually-hidden">أشكال</span></button>
-    <button type="button" class="tool" aria-pressed="false" data-tip="تحريك اللوحة" tabindex="-1"><svg aria-hidden="true"><use href="#t-hand"></use></svg><span class="visually-hidden">تحريك اللوحة</span></button>
-  </div>
-  <p class="status" aria-live="polite">الأداة: <b id="current">قلم</b></p>
-  <div class="canvas" aria-hidden="true"></div>
-</main>
-<script>
-const bar = document.querySelector(".toolbar");
-const tools = [...bar.querySelectorAll(".tool")];
-const current = document.getElementById("current");
-
-// one tool at a time: the pressed one is also the only one in the Tab order (roving tabindex)
-function choose(btn, focus) {
-  tools.forEach(t => {
-    const on = t === btn;
-    t.setAttribute("aria-pressed", String(on));
-    t.tabIndex = on ? 0 : -1;
-  });
-  current.textContent = btn.dataset.tip;
-  if (focus) btn.focus();
-}
-tools.forEach(t => t.addEventListener("click", () => choose(t, false)));
-
-// arrows move between tools. In a right-to-left page the "next" tool is on the LEFT, so ArrowLeft goes forward
-bar.addEventListener("keydown", e => {
-  const i = tools.indexOf(document.activeElement);
-  if (i < 0) return;
-  const rtl = getComputedStyle(bar).direction === "rtl";
-  const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
-  if (step) { e.preventDefault(); choose(tools[(i + step + tools.length) % tools.length], true); }
-  if (e.key === "Home") { e.preventDefault(); choose(tools[0], true); }
-  if (e.key === "End") { e.preventDefault(); choose(tools[tools.length - 1], true); }
-  if (e.key === "Escape") bar.classList.add("tips-off");           // WCAG 1.4.13: a tooltip can be dismissed
-});
-bar.addEventListener("pointermove", () => bar.classList.remove("tips-off"));
-bar.addEventListener("focusin", () => bar.classList.remove("tips-off"));
-</script>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** شريط أبيض فيه ٦ أيقونات، القلم أول واحد بخلفية بنفسجي (الأداة الشغالة). الماوس على أي أيقونة بيطلّع تحتها اسمها في صندوق غامق صغير. الضغط على أداة بيخليها هي الشغالة، و «الأداة: …» تحت بيتغيّر. وتحت مساحة رسم بمربعات.
-
-**الـ sprite جوه الصفحة:** [[<svg width="0" height="0">]] في أول الـ body فيه ٦ [[<symbol>]]، والأزرار [[<use href="#t-pen">]]. ده بيشتغل من غير سيرفر ومن غير ملف تاني. لو الأيقونات كتير وبتتكرر في صفحات، ملف لوحده أحسن عشان الكاش.
-
-**الاسم:** الأيقونة [[aria-hidden="true"]]، والاسم [[<span class="visually-hidden">قلم</span>]] جوه الزرار. الـ tooltip نفس الكلمة من [[data-tip]]، بس هو للعين بس.
-
-**الـ tooltip:** [[::after]] بـ [[content: attr(data-tip)]] و [[position: absolute]] تحت الزرار ([[top: calc(100% + 0.5rem)]])، والزرار [[position: relative]]. بيظهر مع [[:hover]] و [[:focus-visible]] (الكيبورد لازم يشوفه زي الماوس). و [[visibility: hidden]] مع [[opacity: 0]] عشان ميتقريش وهو مستخبي. و WCAG (1.4.13) بيطلب إنه يتقفل من غير ما تحرّك الماوس: Escape بيحط [[tips-off]].
-
-**الأداة الشغالة:** [[aria-pressed="true"]] على واحدة بس، والـ CSS بيلوّنها من نفس الـ attribute ([[.tool[aria-pressed="true"]]]). كده الشكل وقارئ الشاشة مبيختلفوش أبدًا.
-
-**الكيبورد (roving tabindex):** الشريط [[role="toolbar"]]، والأداة الشغالة بس [[tabindex="0"]] والباقي [[-1]]، فالـ Tab بيدخل الشريط مرة ويطلع. جواه الأسهم. وفي rtl الأداة اللي «بعد» على الشمال، فالسهم الشمال هو اللي بيروح لها (الـ JS بيقرا [[direction]]).
-
-**غلطة اتصلحت:** الـ CSS validator قال [[“#fff” is not a “background” value]] على مساحة الرسم. كنت كاتب [[background: #fff repeating-linear-gradient(...), #fff repeating-linear-gradient(...)]]: لون في كل طبقة، والمسموح لون في آخر طبقة بس. التصليح: [[background-color]] لوحده، و [[background-image]] بالطبقتين.
-
-~~~text الناتج (Playwright بـ Chrome 157، ضغطات حقيقية)
-Tab:                       focus «قلم»، pressed «قلم»، tabbable 1
-ArrowLeft (rtl = next):    focus «أستيكة»، pressed «أستيكة»، status «أستيكة»
-End:                       «تحريك اللوحة»
-ArrowLeft من الأخيرة:      «قلم» (بيلف)
-الـ tooltip بعد 400ms من الـ focus: opacity 1 / visible
-Escape:                    opacity 0 / hidden
-Tab تاني:                  بيطلع برّه الشريط
-hover على «جردل لون»:      opacity 1
-click على «أشكال»:         status «أشكال»
-axe (360 و 1280): 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found (كانت 1 قبل background-color)
-~~~` },
-        { lvl: 'متوسط', dir: "restore-compare", t: R`قبل وبعد لترميم صور قديمة`, what: R`سلايدر قبل وبعد: صورتين فوق بعض، والعليا [[clip-path: inset()]] من [[--pos]]، و range input شفاف للكيبورد واللمس، والصورة «قبل» [[filter: grayscale(.85) sepia(.25)]]، و [[touch-action: pan-y]] عشان الصفحة تفضل تعمل scroll على الموبايل. بيجمع [[object-fit]] و [[position: absolute]].`, done: R`الأسهم و Home و End بيحرّكوا الخط، والقيمة بتتقري لقارئ الشاشة ([[aria-valuetext]] زي «50٪»)، والسلايدر شغال في rtl من غير ما يتعكس غلط، وعلى 360 بتعمل scroll للصفحة وانت صباعك على الصورة.`, sol: R`~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ترميم صور قديمة: قبل وبعد</title>
-<link rel="stylesheet" href="style.css">
-<script src="compare.js" defer></script>
-</head>
-<body>
-<main class="page">
-  <h1>رجّعنا صورة الشارع القديمة</h1>
-  <p>اسحب الخط (أو استخدم الأسهم) عشان تقارن الصورة قبل الترميم وبعده.</p>
-
-  <!-- the comparison always reads left to right: «قبل» on the left, in any language -->
-  <figure class="compare" dir="ltr" style="--pos: 50%">
-    <img class="compare__before" src="img/before.jpg" alt="الصورة قبل الترميم: باهتة ومخدوشة" width="1200" height="800">
-    <img class="compare__after" src="img/after.jpg" alt="نفس الصورة بعد الترميم: ألوانها واضحة" width="1200" height="800">
-    <span class="tag tag--before">قبل</span>
-    <span class="tag tag--after">بعد</span>
-    <input class="compare__range" type="range" min="0" max="100" value="50" aria-label="مكان الخط بين قبل وبعد" aria-valuetext="٥٠٪ من الصورة بعد الترميم">
-  </figure>
-</main>
-</body>
-</html>
-~~~
-
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fafaf9; color: #1c1917; }
-.page { max-width: 56rem; margin-inline: auto; padding: 1rem; }
-
-/* both pictures in the same box, one on top of the other */
-.compare { position: relative; margin: 0; border-radius: 0.75rem; overflow: hidden; }
-.compare img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.compare__before { filter: grayscale(0.85) sepia(0.25); }          /* old: almost grey, a little brown */
-.compare__after {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  clip-path: inset(0 0 0 var(--pos));                               /* hide everything left of --pos */
-}
-
-/* the line and its round handle, at the same --pos */
-.compare::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: var(--pos);
-  width: 3px;
-  translate: -50% 0;
-  background: #fff;
-  box-shadow: 0 0 8px #0008;
-  pointer-events: none;
-}
-.compare::before {
-  content: "⇆";
-  position: absolute;
-  top: 50%;
-  left: var(--pos);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: #fff;
-  color: #1c1917;
-  font-size: 1.3rem;
-  box-shadow: 0 2px 10px #0006;
-  pointer-events: none;
-}
-
-/* the range: invisible, covering the whole picture, so dragging anywhere works */
-.compare__range {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-  touch-action: pan-y;       /* a vertical swipe still scrolls the page on a phone */
-}
-/* the input is invisible, so its focus ring goes on the picture */
-.compare:has(.compare__range:focus-visible) { outline: 3px solid #f59e0b; outline-offset: 3px; }
-
-.tag { position: absolute; top: 0.75rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #000a; color: #fff; font-size: 0.85rem; pointer-events: none; }
-.tag--before { left: 0.75rem; }
-.tag--after { right: 0.75rem; }
-~~~
-
-~~~js compare.js
-const box = document.querySelector(".compare");
-const range = box.querySelector(".compare__range");
-const ar = n => n.toLocaleString("ar-EG");
-
-function update() {
-  box.style.setProperty("--pos", range.value + "%");
-  // what a screen reader says instead of a bare number
-  range.setAttribute("aria-valuetext", ar(100 - range.value) + "٪ من الصورة بعد الترميم");
-}
-range.addEventListener("input", update);
-update();
-~~~
-
-الصورتين نفس المنظر من نفس السكربت: [[before.jpg]] بخدوش ونقط وتغبيش، و [[after.jpg]] نضيفة.
-
-~~~view 640 440 الشكل النهائي
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ترميم صور قديمة: قبل وبعد</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fafaf9; color: #1c1917; }
-.page { max-width: 56rem; margin-inline: auto; padding: 1rem; }
-
-/* both pictures in the same box, one on top of the other */
-.compare { position: relative; margin: 0; border-radius: 0.75rem; overflow: hidden; }
-.compare img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.compare__before { filter: grayscale(0.85) sepia(0.25); }          /* old: almost grey, a little brown */
-.compare__after {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  clip-path: inset(0 0 0 var(--pos));                               /* hide everything left of --pos */
-}
-
-/* the line and its round handle, at the same --pos */
-.compare::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: var(--pos);
-  width: 3px;
-  translate: -50% 0;
-  background: #fff;
-  box-shadow: 0 0 8px #0008;
-  pointer-events: none;
-}
-.compare::before {
-  content: "⇆";
-  position: absolute;
-  top: 50%;
-  left: var(--pos);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: #fff;
-  color: #1c1917;
-  font-size: 1.3rem;
-  box-shadow: 0 2px 10px #0006;
-  pointer-events: none;
-}
-
-/* the range: invisible, covering the whole picture, so dragging anywhere works */
-.compare__range {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-  touch-action: pan-y;       /* a vertical swipe still scrolls the page on a phone */
-}
-/* the input is invisible, so its focus ring goes on the picture */
-.compare:has(.compare__range:focus-visible) { outline: 3px solid #f59e0b; outline-offset: 3px; }
-
-.tag { position: absolute; top: 0.75rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #000a; color: #fff; font-size: 0.85rem; pointer-events: none; }
-.tag--before { left: 0.75rem; }
-.tag--after { right: 0.75rem; }
-</style>
-</head>
-<body>
-<main class="page">
-  <h1>رجّعنا صورة الشارع القديمة</h1>
-  <p>اسحب الخط (أو استخدم الأسهم) عشان تقارن الصورة قبل الترميم وبعده.</p>
-
-  <!-- the comparison always reads left to right: «قبل» on the left, in any language -->
-  <figure class="compare" dir="ltr" style="--pos: 50%">
-    <img class="compare__before" src="data:image/webp;base64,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" alt="الصورة قبل الترميم: باهتة ومخدوشة" width="1200" height="800">
-    <img class="compare__after" src="data:image/webp;base64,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" alt="نفس الصورة بعد الترميم: ألوانها واضحة" width="1200" height="800">
-    <span class="tag tag--before">قبل</span>
-    <span class="tag tag--after">بعد</span>
-    <input class="compare__range" type="range" min="0" max="100" value="50" aria-label="مكان الخط بين قبل وبعد" aria-valuetext="٥٠٪ من الصورة بعد الترميم">
-  </figure>
-</main>
-<script>
-const box = document.querySelector(".compare");
-const range = box.querySelector(".compare__range");
-const ar = n => n.toLocaleString("ar-EG");
-
-function update() {
-  box.style.setProperty("--pos", range.value + "%");
-  // what a screen reader says instead of a bare number
-  range.setAttribute("aria-valuetext", ar(100 - range.value) + "٪ من الصورة بعد الترميم");
-}
-range.addEventListener("input", update);
-update();
-</script>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** صورة شارع، شمالها باهت رمادي بني ومخدوش (قبل)، ويمينها ألوان واضحة (بعد)، وفي النص خط أبيض عليه دايرة ⇆. اسحب في أي حتة على الصورة والخط بيتحرك. وفوق على الأركان «قبل» و «بعد».
-
-**الصورتين فوق بعض:** «قبل» عادية، و «بعد» [[position: absolute; inset: 0]] فوقها بالظبط. و [[clip-path: inset(0 0 0 var(--pos))]] بيقص «بعد» من الشمال لحد [[--pos]]، فاللي قبل الخط «قبل» واللي بعده «بعد».
-
-**«قبل» شكلها قديم من CSS:** [[filter: grayscale(0.85) sepia(0.25)]]: ٨٥٪ رمادي وشوية بني.
-
-**الـ range شفاف فوق الصورة كلها:** [[<input type="range">]] بـ [[opacity: 0]] و [[inset: 0]]، فالسحب في أي حتة على الصورة بيحرّكه، والكيبورد بيشتغل لوحده (الأسهم و Home و End) من غير ولا سطر JavaScript زيادة. الـ JS بيقرا القيمة ويحطها في [[--pos]] بس.
-
-**الـ focus:** الـ input مش باين، فالحلقة على الصورة كلها بـ [[.compare:has(.compare__range:focus-visible)]].
-
-**قارئ الشاشة:** من غير [[aria-valuetext]] كان هيقول «52». دلوقتي بيقول «٤٨٪ من الصورة بعد الترميم».
-
-**rtl:** المقارنة كلها [[dir="ltr"]]: الـ range في صفحة عربي بيمشي من اليمين للشمال، يعني السهم اليمين كان هيحرّك الخط شمال. في صورة، «قبل» على الشمال و «بعد» على اليمين أوضح في أي لغة، فالمقارنة ltr والصفحة نفسها rtl.
-
-**[[touch-action: pan-y]]:** على الموبايل الـ range فوق الصورة كلها، فمن غير السطر ده المتصفح ممكن ياخد سحب الصباع للسلايدر حتى لو انت عايز تنزل في الصفحة. [[pan-y]] بيقوله «السحب لفوق ولتحت للصفحة».
-
-~~~text الناتج (Chrome 157، ضغطات كيبورد حقيقية)
-البداية:   value 50، --pos 50%، «٥٠٪ من الصورة بعد الترميم»
-→ مرتين:   value 52، --pos 52%، «٤٨٪ من الصورة بعد الترميم»
-Home:      value 0،  --pos 0%،  «١٠٠٪ من الصورة بعد الترميم»
-End:       value 100، --pos 100%، «٠٪ من الصورة بعد الترميم»
-direction للـ range: ltr، و touch-action: pan-y
-filter على قبل: grayscale(0.85) sepia(0.25)، و clip-path على بعد: inset(0px 0px 0px 50%)
-axe (360 و 1280): 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
-~~~
-
-**السحب بالصباع على موبايل حقيقي اتجرّبش هنا:** القيمة اتقاست ([[touch-action]] = [[pan-y]])، والسلوك من MDN. جرّبه على موبايلك: انزل في الصفحة وصباعك على الصورة.` },
-        { lvl: 'متوسط', dir: "hero-media", t: R`هيرو بـ art direction وفيديو بزرار إيقاف`, what: R`هيرو فيه [[<picture>]] بصورة عريضة للديسكتوب وطولية للموبايل بـ AVIF و WebP، وتحتها قسم فيه فيديو خلفية [[muted autoplay loop playsinline]] بزرار إيقاف ويحترم reduced motion، و YouTube facade. من دروس [[picture]] و [[video و iframe]].`, done: R`Network على 1280 و 390: ملف صورة واحد لكل مقاس، والـ iframe بتاع يوتيوب مش موجود قبل الضغط (٢ requests بس للـ facade)، وبعد الضغط الـ focus على الـ iframe، ومع reduce الفيديو واقف.`, sol: R`**الملفات:** الصور بـ ٣ صيغ لكل مقاس، والفيديو بصيغتين، و [[embed.html]] واقف مكان صفحة المشغّل بتاعة موقع الفيديو (في الحقيقة لينك [[/embed/]] بتاع الموقع).
-
-~~~bash الترمنال (الصور اتعملت بسكربت Python، والفيديو بـ ffmpeg)
-ffmpeg -f lavfi -i "gradients=s=960x540:d=6:speed=0.03:c0=0x0e7490:c1=0x7c3aed:c2=0xf59e0b:n=3,format=yuv420p" -c:v libx264 -crf 30 -preset slow -movflags +faststart -an loop.mp4
-ffmpeg -i loop.mp4 -c:v libvpx-vp9 -crf 42 -b:v 0 -an loop.webm
-ffmpeg -i loop.mp4 -frames:v 1 -q:v 5 poster.jpg
-~~~
+| المكان | المقاس | اللون |
+|---|---|---|
+| القايمة والـ footer | 16×16 | rgb(255, 255, 255) |
+| الزراير | 24×24 | rgb(11, 107, 58) |
+| «ليه جيرانك» | 48×48 | rgb(200, 16, 46) |` },
+        { lvl: "متوسط",
+          dir: "tool-box",
+          t: R`صندوق أدوات رسم بأيقونات SVG و tooltips`,
+          site: 1,
+          pic: "tool-box",
+          what: R`«فرشة» تطبيق رسم (متخيل)، وشاشته جاهزة: اللوحة والألوان والطبقات. وناقصه أهم حاجة: شريط الأدوات. عليك الـ HTML بتاعه في [[index.html]] و [[css/toolbar.css]] و [[js/tools.js]]:
+• ٦ زراير أيقونات: قلم، وأستيكة، وجردل لون، وكتابة، وأشكال، وتحريك اللوحة. الـ sprite موجود في أول الصفحة ([[#t-pen]] وإخواته).
+• أداة واحدة شغالة بلون مختلف ([[aria-pressed]])، واسمها بيتكتب تحت اللوحة في [[#current]].
+• tooltip باسم الأداة لما الماوس ييجي عليها أو الكيبورد يقف عليها، و Escape بيخفيه.
+• الأسهم بتمشي بين الأدوات، و Tab بيدخل الشريط مرة واحدة (roving tabindex).
+من دروس [[SVG]] و [[position: absolute]]، والكيبورد من وحدة Accessibility.`,
+          tree: R`tool-box/ | فولدر التطبيق
+  index.html | الشاشة كلها، وفي أولها الـ sprite. وانت بتكتب شريط الأدوات بس
+  css/ | ملفات الشكل
+    theme.css | الشاشة الغامقة واللوحة والألوان. جاهز ومتلمسهوش
+    toolbar.css | الشريط والزرار والـ tooltip. انت اللي بتعمله | الشريط ده تقدر تاخده على أي تطبيق تاني
+  js/ | السلوك
+    tools.js | اختيار الأداة والكيبورد. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    bird.svg | الرسمة اللي على اللوحة
+    logo.svg | اللوجو`,
+          ready: R`الفولدر فيه الشاشة والرسمة، وناقصه [[css/toolbar.css]] و [[js/tools.js]]. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
@@ -947,25 +1241,1222 @@ ffmpeg -i loop.mp4 -frames:v 1 -q:v 5 poster.jpg
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رحلات الواحة</title>
-<link rel="stylesheet" href="style.css">
-<script src="media.js" defer></script>
+<title>فرشة: عصفور الصبح</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/toolbar.css">
+<script src="js/tools.js" defer></script>
 </head>
 <body>
+<!-- the sprite lives in the page: every drawing once, used by the buttons below -->
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="t-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="t-eraser" viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15 14 5l5 5-8 8H7z"/></symbol>
+  <symbol id="t-fill" viewBox="0 0 24 24"><path d="M5 11 12 4l7 7-7 7z"/><path d="M19 15c0 2 1.5 3 1.5 4a1.5 1.5 0 0 1-3 0c0-1 1.5-2 1.5-4z"/></symbol>
+  <symbol id="t-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></symbol>
+  <symbol id="t-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
+  <symbol id="t-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"/><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"/><path d="M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2 7-6 7-3 0-5-2-7-6l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 13"/></symbol>
+</svg>
+
+<header class="bar">
+  <p class="logo"><img src="images/logo.svg" alt="" width="36" height="36">فرشة</p>
+  <h1>عصفور الصبح</h1>
+  <p class="saved">اتحفظت من دقيقة</p>
+</header>
+
+<main class="app">
+  <section class="desk" aria-label="اللوحة">
+    <!-- هنا شريط الأدوات: div.toolbar وجواه ٦ زراير -->
+    <img class="paper" src="images/bird.svg" alt="عصفور أحمر واقف على فرع شجرة، والشمس طالعة" width="900" height="600">
+    <p class="status" aria-live="polite">الأداة: <b id="current">قلم</b></p>
+  </section>
+
+  <aside class="side">
+    <fieldset class="paint">
+      <legend>اللون</legend>
+      <label style="--c: #e4573d"><input type="radio" name="paint" checked><span>طوبي</span></label>
+      <label style="--c: #ffb347"><input type="radio" name="paint"><span>برتقالي</span></label>
+      <label style="--c: #4f9a6b"><input type="radio" name="paint"><span>أخضر ورق</span></label>
+      <label style="--c: #8cc7b5"><input type="radio" name="paint"><span>أخضر مية</span></label>
+      <label style="--c: #6b4430"><input type="radio" name="paint"><span>بني خشب</span></label>
+      <label style="--c: #fdf4e3"><input type="radio" name="paint"><span>ورق</span></label>
+    </fieldset>
+    <section aria-labelledby="layers">
+      <h2 id="layers">الطبقات</h2>
+      <ol class="layers">
+        <li><b>العصفور</b><span>٩ أشكال</span></li>
+        <li><b>الفرع والورق</b><span>١٠ أشكال</span></li>
+        <li><b>التل</b><span>شكلين</span></li>
+        <li><b>السما</b><span>مقفولة</span></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* فرشة: شاشة برنامج رسم. جاهز، متلمسهوش */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --panel: #2b2d3a; --desk: #3d4052; --line: #52566c; --text: #f4f1ea; --soft: #c3c6d4; --coral: #ff6b57; --night: #1c1d27; }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--desk); color: var(--text); font: 1rem/1.7 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, h2, p, ol { margin: 0; }
+.sprite { position: absolute; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding: 0.6rem 1.25rem; background: var(--night); }
+.logo { display: flex; align-items: center; gap: 0.6rem; color: var(--coral); font-size: 1.3rem; font-weight: 900; }
+h1 { font-size: 1.05rem; font-weight: 600; }
+.saved { margin-inline-start: auto; color: var(--soft); font-size: 0.9rem; }
+
+.app { flex: 1; display: grid; }
+@media (min-width: 60rem) { .app { grid-template-columns: minmax(0, 1fr) 17rem; } }
+.desk { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1rem 0.65rem; overflow-x: clip; background: radial-gradient(var(--line) 1px, transparent 1.5px) 0 0 / 22px 22px; }
+.paper { display: block; width: min(100%, 52rem); height: auto; margin-block: auto; border: 10px solid #fff; box-shadow: 0 18px 40px #0007; }
+.status { align-self: stretch; margin: 0 -0.65rem -1rem; padding: 0.45rem 1.25rem; background: var(--night); color: var(--soft); }
+.status b { color: var(--text); }
+
+.side { display: grid; gap: 1.75rem; align-content: start; padding: 1.25rem; background: var(--panel); }
+legend, h2 { padding: 0; font-size: 1.05rem; font-weight: 800; }
+.paint { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.paint legend { margin-block-end: 0.6rem; }
+.paint label { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem; font-size: 0.92rem; cursor: pointer; }
+.paint input { appearance: none; flex: none; width: 1.7rem; height: 1.7rem; margin: 0; background: var(--c); border: 2px solid var(--panel); outline: 1px solid var(--line); }
+.paint input:checked { outline: 3px solid var(--text); }
+.paint input:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.layers { display: grid; margin-block-start: 0.6rem; padding: 0; list-style: none; }
+.layers li { display: flex; justify-content: space-between; padding: 0.6rem 0.75rem; border-block-start: 1px solid var(--line); }
+.layers li:first-child { background: var(--desk); border-inline-start: 4px solid var(--coral); }
+.layers span { color: var(--soft); font-size: 0.88rem; }
+~~~
+
+~~~svg images/bird.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+<rect x="0" y="0" width="900" height="600" fill="#fdf4e3"/>
+<circle cx="690" cy="150" r="84" fill="#ffb347"/>
+<path d="M0 470q220-70 450-20t450-40v190H0z" fill="#bfe0d3"/>
+<path d="M0 520q240-60 480-10t420-30v120H0z" fill="#8cc7b5"/>
+<path d="M-10 430C200 380 420 420 640 380c90-16 180-60 270-50" fill="none" stroke="#6b4430" stroke-width="22" stroke-linecap="round" />
+<path d="M560 396c40 50 90 60 130 66M250 398c-30-50-70-70-120-74" fill="none" stroke="#6b4430" stroke-width="12" stroke-linecap="round" />
+<g transform="translate(700 466) rotate(20)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<g transform="translate(660 440) rotate(-40)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<g transform="translate(128 322) rotate(-150)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<g transform="translate(180 346) rotate(-60)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<g transform="translate(760 350) rotate(-50)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<g transform="translate(820 344) rotate(40)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<g transform="translate(330 404) rotate(60)"><path d="M0 0c14-24 48-30 70-10-20 26-48 28-70 10z" fill="#4f9a6b"/><path d="M4 0l54-10" fill="none" stroke="#2f6d49" stroke-width="3" stroke-linecap="round" /></g>
+<path d="M390 390c-120-10-170-120-110-210 34-52 100-70 156-44 60 28 84 84 76 140-6 60-50 118-122 114z" fill="#e4573d"/>
+<path d="M400 384c-70 0-108-50-96-110 40 30 100 30 140-6 24 60 4 116-44 116z" fill="#f8c9a0"/>
+<path d="M300 210c60-10 110 30 110 90 0 26-10 50-26 66-60-20-110-80-84-156z" fill="#a93526"/>
+<path d="M322 238c34 6 58 30 62 74M318 266c26 6 44 24 48 56" fill="none" stroke="#e4573d" stroke-width="6" stroke-linecap="round" />
+<path d="M296 300l-150 74 30 12-24 30 170-50z" fill="#a93526"/>
+<circle cx="440" cy="196" r="24" fill="#fff"/>
+<circle cx="446" cy="196" r="13" fill="#2b2d3a"/>
+<circle cx="451" cy="191" r="4" fill="#fff"/>
+<path d="M502 190l66 14-62 34z" fill="#ffb347"/>
+<path d="M502 212l64-8-60 34z" fill="#e08a1e"/>
+<path d="M384 388v24M418 386v22" fill="none" stroke="#e08a1e" stroke-width="8" stroke-linecap="round" />
+<path d="M392 142c-6-26-24-36-40-38M412 134c2-24-6-38-20-46" fill="none" stroke="#e4573d" stroke-width="9" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#ff6b57" rx="14"/>
+<path d="M16 50c0-10 4-16 12-16l8 8c0 8-6 12-20 8z" fill="#fff"/>
+<path d="M30 32L48 12c4-2 6 0 4 4L38 40z" fill="#2b2d3a"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[tool-box.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[tool-box]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd tool-box
+mkdir js
+ni css/toolbar.css, js/tools.js
+code .
+~~~
+
+~~~bash
+cd tool-box
+mkdir js
+touch css/toolbar.css js/tools.js
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** اللوحة موجودة، ومكان الشريط فوقها فاضي. هتلاقيه في الملف comment مكتوب فيه «هنا شريط الأدوات».
+
+**٤. زرار واحد الأول.** اكتب زرار القلم كامل: الأيقونة، والاسم المتخبي، والـ tooltip. ولما يظبط انسخه خمس مرات. والـ JS في الآخر.
+
+**٥. سيب الماوس.** جرّب بالكيبورد بس: Tab، والأسهم، و Home و End و Escape. وبعدها افتح الحل.`,
+          done: R`كل زرار ليه اسم يتقري. وأداة واحدة بس [[aria-pressed="true"]]. و Tab بيدخل الشريط مرة، والأسهم بتمشي جواه، والسهم **الشمال** هو اللي بيروح للي بعدها لأن الصفحة عربي. والـ tooltip بيظهر مع الماوس ومع الكيبورد وبيختفي بـ Escape. و axe صفر مشاكل، وعلى 320 مفيش scroll أفقي.`,
+          sol: R`~~~css css/toolbar.css
+.toolbar { display: inline-flex; gap: 0.25rem; padding: 0.35rem; border-radius: 0.9rem; background: #fff; box-shadow: 0 6px 18px #0005; }
+.tool {
+  position: relative;                 /* the tooltip is placed from the button */
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #4a4e63;                     /* the icon is stroke="currentColor" through the svg below */
+  cursor: pointer;
+}
+.tool svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tool:hover { background: #ecebf2; color: #1c1d27; }
+.tool[aria-pressed="true"] { background: #1c1d27; color: #ff8a78; }   /* the active tool */
+.tool:focus-visible { outline: 3px solid #ff6b57; outline-offset: 2px; }
+
+/* the tooltip: the button's own name, under it, on hover and on keyboard focus */
+.tool::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.4rem;
+  background: #1c1d27;
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+}
+.tool:hover::after, .tool:focus-visible::after { opacity: 1; visibility: visible; }
+.toolbar.tips-off .tool::after { opacity: 0; visibility: hidden; }    /* Escape hides it (tools.js) */
+@media (prefers-reduced-motion: reduce) { .tool::after { transition: none; } }
+~~~
+
+~~~js js/tools.js
+const bar = document.querySelector(".toolbar");
+const tools = [...bar.querySelectorAll(".tool")];
+const current = document.getElementById("current");
+
+// one tool at a time: the pressed one is also the only one in the Tab order (roving tabindex)
+function choose(btn, focus) {
+  tools.forEach(t => {
+    const on = t === btn;
+    t.setAttribute("aria-pressed", String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
+  current.textContent = btn.dataset.tip;
+  if (focus) btn.focus();
+}
+tools.forEach(t => t.addEventListener("click", () => choose(t, false)));
+
+// arrows move between tools. In a right-to-left page the "next" tool is on the LEFT, so ArrowLeft goes forward
+bar.addEventListener("keydown", e => {
+  const i = tools.indexOf(document.activeElement);
+  if (i < 0) return;
+  const rtl = getComputedStyle(bar).direction === "rtl";
+  const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key];
+  if (step) { e.preventDefault(); choose(tools[(i + step + tools.length) % tools.length], true); }
+  if (e.key === "Home") { e.preventDefault(); choose(tools[0], true); }
+  if (e.key === "End") { e.preventDefault(); choose(tools[tools.length - 1], true); }
+  if (e.key === "Escape") bar.classList.add("tips-off");           // WCAG 1.4.13: a tooltip can be dismissed
+});
+bar.addEventListener("pointermove", () => bar.classList.remove("tips-off"));
+bar.addEventListener("focusin", () => bar.classList.remove("tips-off"));
+~~~
+
+~~~live 720 760 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرشة: عصفور الصبح</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/toolbar.css">
+<script src="js/tools.js" defer></script>
+</head>
+<body>
+<!-- the sprite lives in the page: every drawing once, used by the buttons below -->
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="t-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="t-eraser" viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15 14 5l5 5-8 8H7z"/></symbol>
+  <symbol id="t-fill" viewBox="0 0 24 24"><path d="M5 11 12 4l7 7-7 7z"/><path d="M19 15c0 2 1.5 3 1.5 4a1.5 1.5 0 0 1-3 0c0-1 1.5-2 1.5-4z"/></symbol>
+  <symbol id="t-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></symbol>
+  <symbol id="t-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
+  <symbol id="t-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"/><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"/><path d="M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2 7-6 7-3 0-5-2-7-6l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 13"/></symbol>
+</svg>
+
+<header class="bar">
+  <p class="logo"><img src="images/logo.svg" alt="" width="36" height="36">فرشة</p>
+  <h1>عصفور الصبح</h1>
+  <p class="saved">اتحفظت من دقيقة</p>
+</header>
+
+<main class="app">
+  <section class="desk" aria-label="اللوحة">
+    <div class="toolbar" role="toolbar" aria-label="أدوات الرسم">
+      <button type="button" class="tool" aria-pressed="true" data-tip="قلم"><svg aria-hidden="true"><use href="#t-pen"></use></svg><span class="visually-hidden">قلم</span></button>
+      <button type="button" class="tool" aria-pressed="false" data-tip="أستيكة" tabindex="-1"><svg aria-hidden="true"><use href="#t-eraser"></use></svg><span class="visually-hidden">أستيكة</span></button>
+      <button type="button" class="tool" aria-pressed="false" data-tip="جردل لون" tabindex="-1"><svg aria-hidden="true"><use href="#t-fill"></use></svg><span class="visually-hidden">جردل لون</span></button>
+      <button type="button" class="tool" aria-pressed="false" data-tip="كتابة" tabindex="-1"><svg aria-hidden="true"><use href="#t-text"></use></svg><span class="visually-hidden">كتابة</span></button>
+      <button type="button" class="tool" aria-pressed="false" data-tip="أشكال" tabindex="-1"><svg aria-hidden="true"><use href="#t-shape"></use></svg><span class="visually-hidden">أشكال</span></button>
+      <button type="button" class="tool" aria-pressed="false" data-tip="تحريك اللوحة" tabindex="-1"><svg aria-hidden="true"><use href="#t-hand"></use></svg><span class="visually-hidden">تحريك اللوحة</span></button>
+    </div>
+    <img class="paper" src="images/bird.svg" alt="عصفور أحمر واقف على فرع شجرة، والشمس طالعة" width="900" height="600">
+    <p class="status" aria-live="polite">الأداة: <b id="current">قلم</b></p>
+  </section>
+
+  <aside class="side">
+    <fieldset class="paint">
+      <legend>اللون</legend>
+      <label style="--c: #e4573d"><input type="radio" name="paint" checked><span>طوبي</span></label>
+      <label style="--c: #ffb347"><input type="radio" name="paint"><span>برتقالي</span></label>
+      <label style="--c: #4f9a6b"><input type="radio" name="paint"><span>أخضر ورق</span></label>
+      <label style="--c: #8cc7b5"><input type="radio" name="paint"><span>أخضر مية</span></label>
+      <label style="--c: #6b4430"><input type="radio" name="paint"><span>بني خشب</span></label>
+      <label style="--c: #fdf4e3"><input type="radio" name="paint"><span>ورق</span></label>
+    </fieldset>
+    <section aria-labelledby="layers">
+      <h2 id="layers">الطبقات</h2>
+      <ol class="layers">
+        <li><b>العصفور</b><span>٩ أشكال</span></li>
+        <li><b>الفرع والورق</b><span>١٠ أشكال</span></li>
+        <li><b>التل</b><span>شكلين</span></li>
+        <li><b>السما</b><span>مقفولة</span></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** تطبيق رسم غامق، وفي النص لوحة عليها عصفور أحمر، وفوقها شريط أبيض فيه ٦ أيقونات. القلم مضغوط: خلفيته غامقة وأيقونته برتقاني. وتحت اللوحة «الأداة: قلم».
+
+**الأيقونة والاسم:** الأيقونة [[aria-hidden="true"]]، والاسم كلمة جوه الزرار بكلاس [[visually-hidden]]. فقارئ الشاشة بيقول «قلم، زرار، مضغوط». والـ [[data-tip]] نفس الكلمة، بس للعين.
+
+**الـ sprite هنا جوه الصفحة:** فالـ [[<use href="#t-pen">]] بيشتغل بدبل كليك من غير سيرفر. ولو نفس الأيقونات في كذا صفحة، ملف لوحده أحسن عشان الكاش، زي مشروع «سوبر الحي».
+
+**الـ tooltip سطر سطر:**
+
+- [[.tool]] عليه [[position: relative]]، فالـ [[::after]] بيتحسب مكانه من الزرار.
+- [[top: calc(100% + 0.7rem)]] يعني تحت الزرار بشوية، و [[left: 50%]] مع [[translate: -50% 0]] بيوسّطه مهما كان طول الكلمة.
+- [[content: attr(data-tip)]] بيجيب الكلمة من الـ HTML.
+- [[:hover]] ومعاها [[:focus-visible]]: اللي بالكيبورد لازم يشوف نفس اللي الماوس بيشوفه.
+- Escape بيحط [[tips-off]] على الشريط. WCAG (بند 1.4.13) بيطلب إن الكلام اللي بيظهر مع الـ hover يتقفل من غير ما تحرّك الماوس.
+
+**الشكل بيقرا من [[aria-pressed]]:** القاعدة [[.tool[aria-pressed="true"]]] هي اللي بتلوّن الأداة. مفيش كلاس تاني اسمه active، فمستحيل العين تشوف حاجة وقارئ الشاشة يقول غيرها.
+
+**roving tabindex:** الأداة الشغالة [[tabindex="0"]] والباقي [[-1]]. فالـ Tab بيقف في الشريط مرة واحدة ويكمّل لغيره، بدل ما يعدّي على الستة. والتنقّل جواه بالأسهم، والـ JS بيقرا [[direction]] ويقرر أنهي سهم معناه «اللي بعده».
+
+**الغلطة الشايعة:** تكتب الأسهم كأن الصفحة إنجليزي، فالسهم الشمال يروح يمين. جرّبها بالعربي دايمًا.
+
+**ضغطات حقيقية في Chrome:**
+
+| اللي اتداس | الأداة | الـ tooltip |
+|---|---|---|
+| Tab | قلم | ظاهر |
+| السهم الشمال | أستيكة | ظاهر |
+| End | تحريك اللوحة | ظاهر |
+| السهم الشمال تاني | قلم، لفّت للأول | ظاهر |
+| Escape | قلم | مستخبي |
+| Tab | خرج من الشريط لاختيار اللون | مستخبي |
+| كليك على «أشكال» | أشكال | |` },
+        { lvl: "متوسط",
+          dir: "restore-compare",
+          t: R`قبل وبعد لترميم صور قديمة`,
+          site: 1,
+          pic: "restore-compare",
+          what: R`«معمل ألبوم» بيرمّم الصور القديمة (متخيل)، وصفحته جاهزة. بس الصورتين «قبل» و «بعد» تحت بعض، وتحتهم slider مالوش لازمة. عليك [[css/compare.css]] و [[js/compare.js]]:
+• الصورتين فوق بعض، و «بعد» مقصوصة بـ [[clip-path: inset()]] من متغيّر [[--pos]].
+• الـ range شفاف وعلى قد الصورة كلها، فالسحب من أي مكان بيحرّك الخط، والكيبورد شغال لوحده.
+• «قبل» تبقى باهتة بـ [[filter: grayscale(0.85) sepia(0.25)]].
+• [[touch-action: pan-y]] عشان الصفحة تفضل تنزل وصباعك على الصورة.
+• قارئ الشاشة يسمع جملة مفهومة بدل رقم.
+بيجمع [[object-fit]] و [[position: absolute]].`,
+          tree: R`restore-compare/ | فولدر الموقع
+  index.html | الصفحة كلها. جاهزة ومتغيّرش فيها حاجة
+  css/ | ملفات الشكل
+    theme.css | صفحة الألبوم السودا. جاهز ومتلمسهوش
+    compare.css | المقارنة بس. انت اللي بتعمله | لوحده عشان يتنقل على أي موقع فيه قبل وبعد
+  js/ | السلوك
+    compare.js | بينقل قيمة الـ slider للـ CSS. انت اللي بتعمله
+  images/ | الرسومات، جاهزة
+    before.svg | الشارع قبل الترميم: خدوش وركن مقطوع | نفس مقاس after بالظبط، وإلا الخط هيبان مكسور
+    after.svg | نفس الشارع بعد الترميم
+    girl.svg | صور الألبوم التانية: دي و boat و shop
+    logo.svg | اللوجو`,
+          ready: R`الفولدر فيه كل حاجة ما عدا [[css/compare.css]] و [[js/compare.js]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل ألبوم: ترميم الصور القديمة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/compare.css">
+<script src="js/compare.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="44" height="44">معمل ألبوم</p>
+  <nav aria-label="أقسام الصفحة"><a href="#work">الصورة</a><a href="#steps">بنعملها إزاي</a><a href="#more">من الألبوم</a></nav>
+</header>
+
+<main>
+  <div class="lead">
+    <h1>رجّعنا شارع الترام</h1>
+    <p>الصورة دي فضلت أربعين سنة في علبة جزمة. اسحب الخط (أو استخدم الأسهم) وشوف اللي كان تحت الخدوش.</p>
+  </div>
+
+  <!-- the comparison always reads left to right: «قبل» on the left, in any language -->
+  <figure class="compare" id="work" dir="ltr" style="--pos: 50%">
+    <img class="compare__before" src="images/before.svg" alt="الصورة قبل الترميم: باهتة ومخدوشة وركنها مقطوع" width="1200" height="800">
+    <img class="compare__after" src="images/after.svg" alt="نفس الصورة بعد الترميم: ترام أحمر في شارع بلكونات" width="1200" height="800">
+    <span class="tag tag--before">قبل</span>
+    <span class="tag tag--after">بعد</span>
+    <input class="compare__range" type="range" min="0" max="100" value="50" aria-label="مكان الخط بين قبل وبعد">
+  </figure>
+  <p class="pencil">شارع الترام، قدام محل الفاكهة. من ألبوم الحاج سمير.</p>
+
+  <section class="steps" id="steps" aria-labelledby="steps-t">
+    <h2 id="steps-t">من العلبة للبرواز</h2>
+    <ol>
+      <li><h3>بننضّف الورق</h3><p>فرشة ناعمة وهوا بارد. مفيش مية بتلمس الصورة.</p></li>
+      <li><h3>بنصوّرها</h3><p>سكان بدقة عالية، والأصل بيرجعلك زي ما جه.</p></li>
+      <li><h3>بنرمّم النسخة</h3><p>الخدوش الأول، وبعدها الحتت الناقصة، وآخر حاجة الألوان.</p></li>
+      <li><h3>بتوافق عليها</h3><p>بتشوف قبل وبعد زي ما شفت فوق، ومبتدفعش غير لما ترضى.</p></li>
+    </ol>
+  </section>
+
+  <section class="more" id="more" aria-labelledby="more-t">
+    <h2 id="more-t">لسه على الترابيزة</h2>
+    <div class="prints">
+      <figure><img src="images/girl.svg" alt="بنت بضفيرتين وفيونكتين" width="300" height="380" loading="lazy"><figcaption>أول يوم مدرسة</figcaption></figure>
+      <figure><img src="images/boat.svg" alt="اتنين صيادين في مركب شراع" width="380" height="300" loading="lazy"><figcaption>عمّي وصاحبه</figcaption></figure>
+      <figure><img src="images/shop.svg" alt="راجل واقف على باب دكان بقالة" width="380" height="300" loading="lazy"><figcaption>دكان جدّي</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="end"><p>معمل ألبوم، الدور الأول فوق محل الساعات. بنستلم الصور من السبت للخميس.</p></footer>
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* معمل ألبوم: صفحة ألبوم سودا، وصور متثبّتة بأركان. جاهز، متلمسهوش */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --page: #1f1d1b; --lift: #2d2a27; --ivory: #f3ead6; --soft: #cfc3a8; --gold: #d8b36a; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ivory); font: 1.0625rem/1.8 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, h2, h3, p, ol, figure { margin: 0; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.top, main, .end { padding-inline: max(1rem, calc(50% - 32rem)); }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-block: 0.9rem; background: var(--ivory); color: var(--page); }
+.logo { display: flex; align-items: center; gap: 0.7rem; font-size: 1.35rem; font-weight: 800; }
+.logo img { border: 2px solid var(--page); border-radius: 10px; }
+.top nav { display: flex; gap: 1.5rem; }
+.top a { font-weight: 600; text-underline-offset: 6px; }
+.top :focus-visible { outline-color: #8a5a12; }
+
+.lead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 0.5rem 3rem; align-items: end; padding-block: 2.25rem 1.75rem; }
+h1 { font-size: clamp(2.2rem, 1.4rem + 3.6vw, 4rem); font-weight: 300; line-height: 1.2; }
+.lead p { color: var(--soft); }
+
+.compare { border: 14px solid #fbf6ea; box-shadow: 0 20px 50px #000a; }
+.pencil { margin-block: 1rem 3.5rem; color: var(--gold); font-size: 1.2rem; text-align: center; }
+
+h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 300; }
+.steps { margin-inline: calc(50% - 50vw); padding: 3rem max(1rem, calc(50vw - 32rem)); background: var(--lift); }
+.steps ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr)); gap: 1.5rem 2rem; margin-block-start: 1.25rem; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step, arabic-indic); display: block; color: var(--gold); font-size: 3rem; font-weight: 300; line-height: 1.2; }
+.steps h3 { font-size: 1.2rem; }
+.steps p { color: var(--soft); }
+body { overflow-x: clip; }
+
+.more { padding-block: 3rem; }
+.prints { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2.5rem 3.5rem; margin-block-start: 2rem; }
+.prints figure { flex: 0 1 16rem; padding: 0.75rem 0.75rem 0; background: #fbf6ea; color: var(--page); rotate: -2deg; box-shadow: 0 12px 30px #0008; }
+.prints figure:nth-child(2) { rotate: 1.5deg; }
+.prints figure:nth-child(3) { rotate: -1deg; }
+.prints img { display: block; width: 100%; filter: sepia(0.35); }
+.prints figcaption { padding-block: 0.5rem 0.7rem; font-size: 0.98rem; text-align: center; }
+.end { padding-block: 1.5rem; border-block-start: 1px solid #4a4540; color: var(--soft); }
+~~~
+
+~~~svg images/before.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#8cc6da"/><stop offset="1" stop-color="#e8f1e2"/></linearGradient><rect x="0" y="0" width="1200" height="800" fill="url(#s)"/>
+<path d="M880 130q50-44 110 0 60-20 90 20H850q0-20 30-20z" fill="#fff" opacity="0.9"/>
+<rect x="0" y="150" width="330" height="520" fill="#e0a86a"/>
+<rect x="0" y="150" width="330" height="24" fill="#b87a40"/>
+<rect x="40" y="220" width="86" height="120" fill="#4a5a6e"/>
+<rect x="46" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="86" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="26" y="312" width="114" height="8" fill="#7a4a24"/>
+<path d="M30 316v36M43 316v36M56 316v36M69 316v36M82 316v36M95 316v36M108 316v36M121 316v36M134 316v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="26" y="352" width="114" height="8" fill="#7a4a24"/>
+<rect x="40" y="390" width="86" height="120" fill="#4a5a6e"/>
+<rect x="46" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="86" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="26" y="482" width="114" height="8" fill="#7a4a24"/>
+<path d="M30 486v36M43 486v36M56 486v36M69 486v36M82 486v36M95 486v36M108 486v36M121 486v36M134 486v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="26" y="522" width="114" height="8" fill="#7a4a24"/>
+<rect x="200" y="220" width="86" height="120" fill="#4a5a6e"/>
+<rect x="206" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="246" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="186" y="312" width="114" height="8" fill="#7a4a24"/>
+<path d="M190 316v36M203 316v36M216 316v36M229 316v36M242 316v36M255 316v36M268 316v36M281 316v36M294 316v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="186" y="352" width="114" height="8" fill="#7a4a24"/>
+<rect x="200" y="390" width="86" height="120" fill="#4a5a6e"/>
+<rect x="206" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="246" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="186" y="482" width="114" height="8" fill="#7a4a24"/>
+<path d="M190 486v36M203 486v36M216 486v36M229 486v36M242 486v36M255 486v36M268 486v36M281 486v36M294 486v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="186" y="522" width="114" height="8" fill="#7a4a24"/>
+<rect x="330" y="230" width="270" height="440" fill="#c96a4e"/>
+<rect x="330" y="230" width="270" height="22" fill="#8f3f2b"/>
+<rect x="358" y="290" width="86" height="120" fill="#4a5a6e"/>
+<rect x="364" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="404" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="344" y="382" width="114" height="8" fill="#5d2618"/>
+<path d="M348 386v36M361 386v36M374 386v36M387 386v36M400 386v36M413 386v36M426 386v36M439 386v36M452 386v36" fill="none" stroke="#5d2618" stroke-width="4" stroke-linecap="round" />
+<rect x="344" y="422" width="114" height="8" fill="#5d2618"/>
+<rect x="478" y="290" width="86" height="120" fill="#4a5a6e"/>
+<rect x="484" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="524" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="464" y="382" width="114" height="8" fill="#5d2618"/>
+<path d="M468 386v36M481 386v36M494 386v36M507 386v36M520 386v36M533 386v36M546 386v36M559 386v36M572 386v36" fill="none" stroke="#5d2618" stroke-width="4" stroke-linecap="round" />
+<rect x="464" y="422" width="114" height="8" fill="#5d2618"/>
+<rect x="860" y="190" width="340" height="480" fill="#dcc69a"/>
+<rect x="860" y="190" width="340" height="22" fill="#a88c56"/>
+<rect x="900" y="250" width="86" height="120" fill="#4a5a6e"/>
+<rect x="906" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="946" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="886" y="342" width="114" height="8" fill="#7d6438"/>
+<path d="M890 346v36M903 346v36M916 346v36M929 346v36M942 346v36M955 346v36M968 346v36M981 346v36M994 346v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="886" y="382" width="114" height="8" fill="#7d6438"/>
+<rect x="900" y="410" width="86" height="120" fill="#4a5a6e"/>
+<rect x="906" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="946" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="886" y="502" width="114" height="8" fill="#7d6438"/>
+<path d="M890 506v36M903 506v36M916 506v36M929 506v36M942 506v36M955 506v36M968 506v36M981 506v36M994 506v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="886" y="542" width="114" height="8" fill="#7d6438"/>
+<rect x="1060" y="250" width="86" height="120" fill="#4a5a6e"/>
+<rect x="1066" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1106" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1046" y="342" width="114" height="8" fill="#7d6438"/>
+<path d="M1050 346v36M1063 346v36M1076 346v36M1089 346v36M1102 346v36M1115 346v36M1128 346v36M1141 346v36M1154 346v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="1046" y="382" width="114" height="8" fill="#7d6438"/>
+<rect x="1060" y="410" width="86" height="120" fill="#4a5a6e"/>
+<rect x="1066" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1106" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1046" y="502" width="114" height="8" fill="#7d6438"/>
+<path d="M1050 506v36M1063 506v36M1076 506v36M1089 506v36M1102 506v36M1115 506v36M1128 506v36M1141 506v36M1154 506v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="1046" y="542" width="114" height="8" fill="#7d6438"/>
+<rect x="600" y="330" width="260" height="340" fill="#7fa08a"/>
+<rect x="600" y="330" width="260" height="18" fill="#4e7059"/>
+<path d="M632 387.5h28v55h-28zM688 387.5h28v55h-28zM744 387.5h28v55h-28zM800 387.5h28v55h-28z" fill="#eef0dc"/>
+<rect x="330" y="520" width="270" height="150" fill="#5d2618"/>
+<rect x="346" y="560" width="150" height="110" fill="#f3dfae"/>
+<rect x="510" y="560" width="74" height="110" fill="#3a1a12"/>
+<path d="M330 520h270v34a22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0z" fill="#f1e3c0"/>
+<path d="M375 520h45v34a22 22 0 0 1-45 0zM465 520h45v34a22 22 0 0 1-45 0zM555 520h45v34a22 22 0 0 1-45 0z" fill="#b23a2a"/>
+<circle cx="366" cy="640" r="15" fill="#d9482f"/>
+<circle cx="400" cy="640" r="15" fill="#e8a13a"/>
+<circle cx="434" cy="640" r="15" fill="#6f9a4a"/>
+<circle cx="468" cy="640" r="15" fill="#d9482f"/>
+<rect x="352" y="650" width="140" height="20" fill="#8a5a2c"/>
+<rect x="0" y="670" width="1200" height="130" fill="#a79a84"/>
+<rect x="0" y="670" width="1200" height="12" fill="#cfc4ae"/>
+<path d="M0 752H1200M0 776H1200" fill="none" stroke="#6e6350" stroke-width="6" stroke-linecap="round" />
+<g transform="translate(700 742)"><rect x="-20" y="-190" width="330" height="170" fill="#a8322a" rx="14"/><rect x="-20" y="-110" width="330" height="16" fill="#f3dfae"/><rect x="-20" y="-190" width="330" height="18" fill="#f3dfae" rx="8"/><rect x="-6" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="56" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="118" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="180" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="242" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="118" y="-164" width="50" height="144" fill="#7e221c"/><rect x="-2" y="-86" width="80" height="40" fill="#f3dfae" rx="4"/><path d="M10-66h56" fill="none" stroke="#a8322a" stroke-width="8" stroke-linecap="round" /><circle cx="40" cy="-14" r="24" fill="#2b2320"/><circle cx="250" cy="-14" r="24" fill="#2b2320"/><circle cx="40" cy="-14" r="9" fill="#a79a84"/><circle cx="250" cy="-14" r="9" fill="#a79a84"/><path d="M145-190l-40-50M145-190l40-50M80-240h130" fill="none" stroke="#2b2320" stroke-width="6" stroke-linecap="round" /></g>
+<path d="M0 500H1200" fill="none" stroke="#2b2320" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<g transform="translate(630 700) scale(1.5)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#2f3a34"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#2f3a34"/></g>
+<g transform="translate(250 760) scale(1.7)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#2f5d7c"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(300 764) scale(1.15)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d9482f"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(560 756) scale(1.65)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#f1e3c0"/><circle cx="0" cy="-98" r="13" fill="#8d5a3a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/><rect x="-15" y="-118" width="30" height="10" fill="#8f2219"/></g>
+<g transform="translate(130 762)"><rect x="-44" y="-66" width="88" height="46" fill="#8a5a2c" rx="4"/><rect x="-52" y="-74" width="104" height="12" fill="#6b4320" rx="4"/><circle cx="-26" cy="-10" r="15" fill="#3a2a18"/><circle cx="26" cy="-10" r="15" fill="#3a2a18"/><circle cx="-26" cy="-80" r="10" fill="#e8a13a"/><circle cx="-6" cy="-80" r="10" fill="#e8a13a"/><circle cx="14" cy="-80" r="10" fill="#e8a13a"/><circle cx="32" cy="-80" r="10" fill="#e8a13a"/></g>
+<rect x="0" y="0" width="1200" height="800" fill="#e9dcc0" opacity=".34"/>
+<path d="M0 0h210L0 160z" fill="#f7f1e2"/>
+<path d="M210 0L0 160l40-6 60-52 30 4 60-60z" fill="#d9c9a4"/>
+<path d="M1200 800h-150l40-70 60-20 50-60z" fill="#f7f1e2"/>
+<path d="M420 0l26 34l38 29l7 61l37 63l-14 55l37 31l37 8l32 57l-19 85M780 0l11 82l35 52l0 52l24 49l17 27l-6 68l12 15l-19 14M1010 200l41 76l-2 7l-19 64l15 25l-0 5" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" />
+<path d="M0 430q300 16 600-4t600 10" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M517 250l-6 18M727 258l6 45M1029 723l0 11M342 77l-5 12M464 93l6 29M607 501l-2 10M39 404l-5 43M48 722l-3 26M740 737l-3 52M1183 588l6 25M791 123l7 41M870 237l2 49M576 510l2 21M1039 784l5 11M511 292l5 24M586 456l-1 33M818 690l-6 45M682 441l-3 52M19 694l-5 33M174 386l-4 17M605 356l-1 33M794 371l-4 31M1123 145l6 36M667 555l-2 51M627 570l-6 20M462 699l-3 42M810 650l-6 22M1184 94l-1 30M342 400l6 44M805 690l3 38M1062 104l-2 20M564 362l0 24M630 496l-4 43M912 55l-3 22M231 302l4 44M84 665l-2 58M967 313l0 51M1062 472l-6 18M754 585l3 17M449 794l-3 45M189 161l1 25M199 411l1 19M166 641l6 30M1043 15l-2 27M204 613l1 11M912 283l5 13M1078 659l-4 39M905 46l-4 50M614 280l6 16M1175 191l-1 17M355 507l6 41M143 495l-1 54M1189 788l-4 54M1103 610l-5 51M825 753l-5 24M1033 299l-6 14M328 68l6 57M760 525l4 37M975 387l-7 22M1083 25l-5 42" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+<path d="M1140 529h.1M203 591h.1M621 336h.1M43 716h.1M488 365h.1M1031 563h.1M192 720h.1M574 702h.1M582 426h.1M943 672h.1M998 71h.1M663 502h.1M69 592h.1M532 713h.1M534 683h.1M852 407h.1M374 419h.1M1118 776h.1M876 223h.1M972 720h.1M29 355h.1M788 596h.1M391 749h.1M435 355h.1M1049 113h.1M150 190h.1M1071 706h.1M1089 612h.1M209 350h.1M770 795h.1M985 655h.1M1173 472h.1M1070 235h.1M889 491h.1M892 223h.1M14 588h.1M679 320h.1M120 668h.1M1072 341h.1M51 654h.1M862 182h.1M443 724h.1M384 567h.1M486 584h.1M101 576h.1M773 547h.1M911 720h.1M269 455h.1M189 273h.1M314 36h.1M551 552h.1M1094 374h.1M519 100h.1M270 331h.1M35 399h.1M986 245h.1M204 8h.1M626 460h.1M620 59h.1M29 242h.1M146 385h.1M280 348h.1M1152 683h.1M703 86h.1M614 54h.1M921 276h.1M683 496h.1M297 638h.1M81 692h.1M325 30h.1" stroke="#5a4526" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="960" cy="610" r="110" fill="none" stroke="#8a6a35" stroke-width="16" opacity=".35"/>
+<circle cx="960" cy="610" r="102" fill="#8a6a35" opacity="0.14"/>
+</svg>
+~~~
+
+~~~svg images/after.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#8cc6da"/><stop offset="1" stop-color="#e8f1e2"/></linearGradient><rect x="0" y="0" width="1200" height="800" fill="url(#s)"/>
+<path d="M880 130q50-44 110 0 60-20 90 20H850q0-20 30-20z" fill="#fff" opacity="0.9"/>
+<rect x="0" y="150" width="330" height="520" fill="#e0a86a"/>
+<rect x="0" y="150" width="330" height="24" fill="#b87a40"/>
+<rect x="40" y="220" width="86" height="120" fill="#4a5a6e"/>
+<rect x="46" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="86" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="26" y="312" width="114" height="8" fill="#7a4a24"/>
+<path d="M30 316v36M43 316v36M56 316v36M69 316v36M82 316v36M95 316v36M108 316v36M121 316v36M134 316v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="26" y="352" width="114" height="8" fill="#7a4a24"/>
+<rect x="40" y="390" width="86" height="120" fill="#4a5a6e"/>
+<rect x="46" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="86" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="26" y="482" width="114" height="8" fill="#7a4a24"/>
+<path d="M30 486v36M43 486v36M56 486v36M69 486v36M82 486v36M95 486v36M108 486v36M121 486v36M134 486v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="26" y="522" width="114" height="8" fill="#7a4a24"/>
+<rect x="200" y="220" width="86" height="120" fill="#4a5a6e"/>
+<rect x="206" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="246" y="226" width="34" height="108" fill="#8fa9b8"/>
+<rect x="186" y="312" width="114" height="8" fill="#7a4a24"/>
+<path d="M190 316v36M203 316v36M216 316v36M229 316v36M242 316v36M255 316v36M268 316v36M281 316v36M294 316v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="186" y="352" width="114" height="8" fill="#7a4a24"/>
+<rect x="200" y="390" width="86" height="120" fill="#4a5a6e"/>
+<rect x="206" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="246" y="396" width="34" height="108" fill="#8fa9b8"/>
+<rect x="186" y="482" width="114" height="8" fill="#7a4a24"/>
+<path d="M190 486v36M203 486v36M216 486v36M229 486v36M242 486v36M255 486v36M268 486v36M281 486v36M294 486v36" fill="none" stroke="#7a4a24" stroke-width="4" stroke-linecap="round" />
+<rect x="186" y="522" width="114" height="8" fill="#7a4a24"/>
+<rect x="330" y="230" width="270" height="440" fill="#c96a4e"/>
+<rect x="330" y="230" width="270" height="22" fill="#8f3f2b"/>
+<rect x="358" y="290" width="86" height="120" fill="#4a5a6e"/>
+<rect x="364" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="404" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="344" y="382" width="114" height="8" fill="#5d2618"/>
+<path d="M348 386v36M361 386v36M374 386v36M387 386v36M400 386v36M413 386v36M426 386v36M439 386v36M452 386v36" fill="none" stroke="#5d2618" stroke-width="4" stroke-linecap="round" />
+<rect x="344" y="422" width="114" height="8" fill="#5d2618"/>
+<rect x="478" y="290" width="86" height="120" fill="#4a5a6e"/>
+<rect x="484" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="524" y="296" width="34" height="108" fill="#8fa9b8"/>
+<rect x="464" y="382" width="114" height="8" fill="#5d2618"/>
+<path d="M468 386v36M481 386v36M494 386v36M507 386v36M520 386v36M533 386v36M546 386v36M559 386v36M572 386v36" fill="none" stroke="#5d2618" stroke-width="4" stroke-linecap="round" />
+<rect x="464" y="422" width="114" height="8" fill="#5d2618"/>
+<rect x="860" y="190" width="340" height="480" fill="#dcc69a"/>
+<rect x="860" y="190" width="340" height="22" fill="#a88c56"/>
+<rect x="900" y="250" width="86" height="120" fill="#4a5a6e"/>
+<rect x="906" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="946" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="886" y="342" width="114" height="8" fill="#7d6438"/>
+<path d="M890 346v36M903 346v36M916 346v36M929 346v36M942 346v36M955 346v36M968 346v36M981 346v36M994 346v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="886" y="382" width="114" height="8" fill="#7d6438"/>
+<rect x="900" y="410" width="86" height="120" fill="#4a5a6e"/>
+<rect x="906" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="946" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="886" y="502" width="114" height="8" fill="#7d6438"/>
+<path d="M890 506v36M903 506v36M916 506v36M929 506v36M942 506v36M955 506v36M968 506v36M981 506v36M994 506v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="886" y="542" width="114" height="8" fill="#7d6438"/>
+<rect x="1060" y="250" width="86" height="120" fill="#4a5a6e"/>
+<rect x="1066" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1106" y="256" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1046" y="342" width="114" height="8" fill="#7d6438"/>
+<path d="M1050 346v36M1063 346v36M1076 346v36M1089 346v36M1102 346v36M1115 346v36M1128 346v36M1141 346v36M1154 346v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="1046" y="382" width="114" height="8" fill="#7d6438"/>
+<rect x="1060" y="410" width="86" height="120" fill="#4a5a6e"/>
+<rect x="1066" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1106" y="416" width="34" height="108" fill="#8fa9b8"/>
+<rect x="1046" y="502" width="114" height="8" fill="#7d6438"/>
+<path d="M1050 506v36M1063 506v36M1076 506v36M1089 506v36M1102 506v36M1115 506v36M1128 506v36M1141 506v36M1154 506v36" fill="none" stroke="#7d6438" stroke-width="4" stroke-linecap="round" />
+<rect x="1046" y="542" width="114" height="8" fill="#7d6438"/>
+<rect x="600" y="330" width="260" height="340" fill="#7fa08a"/>
+<rect x="600" y="330" width="260" height="18" fill="#4e7059"/>
+<path d="M632 387.5h28v55h-28zM688 387.5h28v55h-28zM744 387.5h28v55h-28zM800 387.5h28v55h-28z" fill="#eef0dc"/>
+<rect x="330" y="520" width="270" height="150" fill="#5d2618"/>
+<rect x="346" y="560" width="150" height="110" fill="#f3dfae"/>
+<rect x="510" y="560" width="74" height="110" fill="#3a1a12"/>
+<path d="M330 520h270v34a22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0 22 22 0 0 1-45 0z" fill="#f1e3c0"/>
+<path d="M375 520h45v34a22 22 0 0 1-45 0zM465 520h45v34a22 22 0 0 1-45 0zM555 520h45v34a22 22 0 0 1-45 0z" fill="#b23a2a"/>
+<circle cx="366" cy="640" r="15" fill="#d9482f"/>
+<circle cx="400" cy="640" r="15" fill="#e8a13a"/>
+<circle cx="434" cy="640" r="15" fill="#6f9a4a"/>
+<circle cx="468" cy="640" r="15" fill="#d9482f"/>
+<rect x="352" y="650" width="140" height="20" fill="#8a5a2c"/>
+<rect x="0" y="670" width="1200" height="130" fill="#a79a84"/>
+<rect x="0" y="670" width="1200" height="12" fill="#cfc4ae"/>
+<path d="M0 752H1200M0 776H1200" fill="none" stroke="#6e6350" stroke-width="6" stroke-linecap="round" />
+<g transform="translate(700 742)"><rect x="-20" y="-190" width="330" height="170" fill="#a8322a" rx="14"/><rect x="-20" y="-110" width="330" height="16" fill="#f3dfae"/><rect x="-20" y="-190" width="330" height="18" fill="#f3dfae" rx="8"/><rect x="-6" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="56" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="118" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="180" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="242" y="-164" width="48" height="48" fill="#dfeef0" rx="4"/><rect x="118" y="-164" width="50" height="144" fill="#7e221c"/><rect x="-2" y="-86" width="80" height="40" fill="#f3dfae" rx="4"/><path d="M10-66h56" fill="none" stroke="#a8322a" stroke-width="8" stroke-linecap="round" /><circle cx="40" cy="-14" r="24" fill="#2b2320"/><circle cx="250" cy="-14" r="24" fill="#2b2320"/><circle cx="40" cy="-14" r="9" fill="#a79a84"/><circle cx="250" cy="-14" r="9" fill="#a79a84"/><path d="M145-190l-40-50M145-190l40-50M80-240h130" fill="none" stroke="#2b2320" stroke-width="6" stroke-linecap="round" /></g>
+<path d="M0 500H1200" fill="none" stroke="#2b2320" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<g transform="translate(630 700) scale(1.5)"><path d="M0 0V-150" fill="none" stroke="#0000" stroke-width="0" stroke-linecap="round" /><path d="M-4 0h8v-150h-8zM-12 0h24v-8h-24z" fill="#2f3a34"/><path d="M-16-150h32l-6-30h-20z" fill="#ffe39a"/><path d="M-14-180h28v-7h-28z" fill="#2f3a34"/></g>
+<g transform="translate(250 760) scale(1.7)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#2f5d7c"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(300 764) scale(1.15)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d9482f"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(560 756) scale(1.65)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#f1e3c0"/><circle cx="0" cy="-98" r="13" fill="#8d5a3a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/><rect x="-15" y="-118" width="30" height="10" fill="#8f2219"/></g>
+<g transform="translate(130 762)"><rect x="-44" y="-66" width="88" height="46" fill="#8a5a2c" rx="4"/><rect x="-52" y="-74" width="104" height="12" fill="#6b4320" rx="4"/><circle cx="-26" cy="-10" r="15" fill="#3a2a18"/><circle cx="26" cy="-10" r="15" fill="#3a2a18"/><circle cx="-26" cy="-80" r="10" fill="#e8a13a"/><circle cx="-6" cy="-80" r="10" fill="#e8a13a"/><circle cx="14" cy="-80" r="10" fill="#e8a13a"/><circle cx="32" cy="-80" r="10" fill="#e8a13a"/></g>
+</svg>
+~~~
+
+~~~svg images/girl.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" width="300" height="380">
+<rect x="0" y="0" width="300" height="380" fill="#cbb98f"/>
+<path d="M0 300h300v80H0z" fill="#a8956a"/>
+<path d="M70 380c0-110 30-150 80-150s80 40 80 150z" fill="#efe5cc"/>
+<path d="M130 220h40v40h-40z" fill="#d6ae84"/>
+<circle cx="150" cy="170" r="58" fill="#e2be96"/>
+<path d="M88 176c-8-70 30-100 64-100s70 30 60 100c-10-40-30-54-60-56-30 2-52 16-64 56z" fill="#4a3422"/>
+<path d="M80 170c-20 40-10 80 6 100l12-90zM218 170c20 40 10 80-6 100l-12-90z" fill="#4a3422"/>
+<path d="M96 82l30-22 6 30zM204 82l-30-22-6 30z" fill="#b5523c"/>
+<circle cx="130" cy="174" r="5" fill="#2a1a12"/>
+<circle cx="172" cy="174" r="5" fill="#2a1a12"/>
+<path d="M134 200q16 14 34 0" fill="none" stroke="#9a4a34" stroke-width="5" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/boat.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" width="380" height="300">
+<rect x="0" y="0" width="380" height="300" fill="#d8c79c"/>
+<path d="M0 190h380v110H0z" fill="#a99a72"/>
+<g transform="translate(190 196) scale(1.5)"><path d="M-60 0h124l-22 30h-78z" fill="#6a4a2a"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#f5ecd4"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#f5ecd4" opacity="0.8"/></g>
+<path d="M65.3 278h78.7M102 245.4h103.1M214.3 260h67.6M183 287.4h54.1M69.3 255.7h94.5M132.5 271.4h48.2M175.9 243.7h83.7M35.8 284.3h103" stroke="#d8c79c" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<g transform="translate(160 196) scale(0.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#5a5f52"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(222 196) scale(0.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#8a5c42"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg images/shop.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" width="380" height="300">
+<rect x="0" y="0" width="380" height="300" fill="#c9b485"/>
+<rect x="40" y="50" width="300" height="220" fill="#8a6b42"/>
+<rect x="40" y="50" width="300" height="40" fill="#f3e6c6"/>
+<path d="M80 70h220" fill="none" stroke="#5a3a1e" stroke-width="10" stroke-linecap="round" />
+<rect x="64" y="110" width="160" height="130" fill="#e9dcb8"/>
+<rect x="244" y="110" width="74" height="160" fill="#4a2f18"/>
+<rect x="74" y="150" width="28" height="60" fill="#a8622f" rx="6"/>
+<rect x="114" y="164" width="28" height="60" fill="#6d7a4a" rx="6"/>
+<rect x="154" y="150" width="28" height="60" fill="#b5523c" rx="6"/>
+<rect x="194" y="164" width="28" height="60" fill="#5c6b72" rx="6"/>
+<rect x="64" y="206" width="160" height="8" fill="#8a6b42"/>
+<g transform="translate(280 270) scale(1.5)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#efe5cc"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<rect x="0" y="270" width="380" height="30" fill="#9a865a"/>
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#f3ead6" rx="8"/>
+<rect x="12" y="14" width="40" height="36" fill="#1f1d1b"/>
+<path d="M12 14h40L12 50z" fill="#b08d4f"/>
+<path d="M8 10h14L8 24zM56 54H42l14-14z" fill="#1f1d1b"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[restore-compare.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[restore-compare]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd restore-compare
+mkdir js
+ni css/compare.css, js/compare.js
+code .
+~~~
+
+~~~bash
+cd restore-compare
+mkdir js
+touch css/compare.css js/compare.js
+code .
+~~~
+
+**٣. افتح [[index.html]] بدبل كليك.** هتلاقي صورتين تحت بعض. في الـ HTML مكتوب [[style="--pos: 50%"]] على الـ [[.compare]]: ده المتغيّر اللي كل حاجة هتتحسب منه.
+
+**٤. الـ CSS الأول من غير JavaScript.** ركّب الصورتين فوق بعض وقص «بعد»، وغيّر [[--pos]] بإيدك من DevTools لحد ما الخط يمشي صح. وبعدها [[compare.js]] هو اللي هيغيّره.
+
+**٥. جرّب بالكيبورد:** Tab لحد الصورة، والأسهم، و Home و End. وبعدها افتح الحل.`,
+          done: R`السهم اليمين مرتين من الأول: الـ range بـ 52، و [[--pos]] بـ [[52%]]، و [[aria-valuetext]] «٤٨٪ من الصورة بعد الترميم». و Home و End بيوصلوا لآخر الناحيتين. ولما توقف بالكيبورد بتظهر حلقة دهبي حوالين الصورة كلها. وعلى الموبايل اسحب لفوق وصباعك على الصورة: الصفحة بتنزل والخط مكانه.`,
+          sol: R`~~~css css/compare.css
+/* both pictures in the same box, one on top of the other */
+.compare { position: relative; overflow: hidden; }
+.compare img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.compare__before { filter: grayscale(0.85) sepia(0.25); }          /* old: almost grey, a little brown */
+.compare__after {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  clip-path: inset(0 0 0 var(--pos));                               /* hide everything left of --pos */
+}
+
+/* the line and its round handle, at the same --pos */
+.compare::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--pos);
+  width: 3px;
+  translate: -50% 0;
+  background: #fff;
+  box-shadow: 0 0 8px #0008;
+  pointer-events: none;
+}
+.compare::before {
+  content: "⇆";
+  position: absolute;
+  top: 50%;
+  left: var(--pos);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff;
+  color: #1c1917;
+  font-size: 1.3rem;
+  box-shadow: 0 2px 10px #0006;
+  pointer-events: none;
+}
+
+/* the range: invisible, covering the whole picture, so dragging anywhere works */
+.compare__range {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;       /* a vertical swipe still scrolls the page on a phone */
+}
+/* the input is invisible, so its focus ring goes on the picture */
+.compare:has(.compare__range:focus-visible) { outline: 3px solid #d8b36a; outline-offset: 3px; }
+
+.tag { position: absolute; top: 0.75rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #1f1d1b; color: #f3ead6; font-size: 0.85rem; pointer-events: none; }
+.tag--before { left: 0.75rem; }
+.tag--after { right: 0.75rem; }
+~~~
+
+~~~js js/compare.js
+const box = document.querySelector(".compare");
+const range = box.querySelector(".compare__range");
+const ar = n => n.toLocaleString("ar-EG");
+
+function update() {
+  box.style.setProperty("--pos", range.value + "%");
+  // what a screen reader says instead of a bare number
+  range.setAttribute("aria-valuetext", ar(100 - range.value) + "٪ من الصورة بعد الترميم");
+}
+range.addEventListener("input", update);
+update();
+~~~
+
+~~~view 760 700 index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل ألبوم: ترميم الصور القديمة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/compare.css">
+<script src="js/compare.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="44" height="44">معمل ألبوم</p>
+  <nav aria-label="أقسام الصفحة"><a href="#work">الصورة</a><a href="#steps">بنعملها إزاي</a><a href="#more">من الألبوم</a></nav>
+</header>
+
+<main>
+  <div class="lead">
+    <h1>رجّعنا شارع الترام</h1>
+    <p>الصورة دي فضلت أربعين سنة في علبة جزمة. اسحب الخط (أو استخدم الأسهم) وشوف اللي كان تحت الخدوش.</p>
+  </div>
+
+  <!-- the comparison always reads left to right: «قبل» on the left, in any language -->
+  <figure class="compare" id="work" dir="ltr" style="--pos: 50%">
+    <img class="compare__before" src="images/before.svg" alt="الصورة قبل الترميم: باهتة ومخدوشة وركنها مقطوع" width="1200" height="800">
+    <img class="compare__after" src="images/after.svg" alt="نفس الصورة بعد الترميم: ترام أحمر في شارع بلكونات" width="1200" height="800">
+    <span class="tag tag--before">قبل</span>
+    <span class="tag tag--after">بعد</span>
+    <input class="compare__range" type="range" min="0" max="100" value="50" aria-label="مكان الخط بين قبل وبعد">
+  </figure>
+  <p class="pencil">شارع الترام، قدام محل الفاكهة. من ألبوم الحاج سمير.</p>
+
+  <section class="steps" id="steps" aria-labelledby="steps-t">
+    <h2 id="steps-t">من العلبة للبرواز</h2>
+    <ol>
+      <li><h3>بننضّف الورق</h3><p>فرشة ناعمة وهوا بارد. مفيش مية بتلمس الصورة.</p></li>
+      <li><h3>بنصوّرها</h3><p>سكان بدقة عالية، والأصل بيرجعلك زي ما جه.</p></li>
+      <li><h3>بنرمّم النسخة</h3><p>الخدوش الأول، وبعدها الحتت الناقصة، وآخر حاجة الألوان.</p></li>
+      <li><h3>بتوافق عليها</h3><p>بتشوف قبل وبعد زي ما شفت فوق، ومبتدفعش غير لما ترضى.</p></li>
+    </ol>
+  </section>
+
+  <section class="more" id="more" aria-labelledby="more-t">
+    <h2 id="more-t">لسه على الترابيزة</h2>
+    <div class="prints">
+      <figure><img src="images/girl.svg" alt="بنت بضفيرتين وفيونكتين" width="300" height="380" loading="lazy"><figcaption>أول يوم مدرسة</figcaption></figure>
+      <figure><img src="images/boat.svg" alt="اتنين صيادين في مركب شراع" width="380" height="300" loading="lazy"><figcaption>عمّي وصاحبه</figcaption></figure>
+      <figure><img src="images/shop.svg" alt="راجل واقف على باب دكان بقالة" width="380" height="300" loading="lazy"><figcaption>دكان جدّي</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="end"><p>معمل ألبوم، الدور الأول فوق محل الساعات. بنستلم الصور من السبت للخميس.</p></footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** صفحة ألبوم سودا، وفي النص شارع فيه ترام. شمال الخط باهت ومخدوش، ويمينه ألوان. والخط أبيض وعليه دايرة فيها سهمين، وبيمشي مع السحب.
+
+**ليه كل سطر:**
+
+- **«بعد» [[position: absolute; inset: 0]]:** نايمة فوق «قبل» بالظبط، عشان الاتنين نفس المقاس.
+- **[[clip-path: inset(0 0 0 var(--pos))]]:** بيقص من شمال «بعد» قد [[--pos]]، فاللي تحتها بيبان. والصورة نفسها مبتتحركش ومبتتمطش.
+- **الـ range [[opacity: 0]] وعلى قد الصورة:** موجود وشغال ومش باين. فالسحب والأسهم و Home و End جايين من المتصفح، ومكتبتش ليهم ولا سطر.
+- **الخط والدايرة [[pointer-events: none]]:** عشان لو دوست عليهم الضغطة توصل للـ range اللي تحتهم.
+- **[[.compare:has(.compare__range:focus-visible)]]:** الـ input شفاف فحلقته مش باينة. الحلقة على الصورة كلها بداله.
+
+**الاتجاه:** المقارنة عليها [[dir="ltr"]] والصفحة نفسها عربي. الـ range في العربي بيبدأ من اليمين، والسهم اليمين فيه كان هيمشّي الخط شمال. و «قبل» شمال و «بعد» يمين مفهومة في أي لغة.
+
+**[[aria-valuetext]]:** من غيره قارئ الشاشة بيقول «52». دلوقتي بيقول «٤٨٪ من الصورة بعد الترميم».
+
+**[[touch-action: pan-y]]:** معناها «السحب لفوق ولتحت للصفحة، والباقي ليّا». الـ range مغطّي الصورة كلها، ومن غيرها ممكن يمسك صباعك وانت عايز تنزل. واتجربت بلمس متولّد في Chrome على شاشة 360: سحبة 200px لفوق نزّلت الصفحة، والقيمة فضلت 50. وجرّبها كمان على موبايلك.
+
+**الغلطة الشايعة:** تغيّر [[width]] بتاع «بعد» بدل ما تقصّها. الصورة هتتمط أو تتزحزح مع كل حركة، والشارع مش هيركب على نفسه.
+
+| الحركة | value | [[--pos]] | اللي بيتقري |
+|---|---|---|---|
+| البداية | 50 | 50% | ٥٠٪ من الصورة بعد الترميم |
+| السهم اليمين مرتين | 52 | 52% | ٤٨٪ من الصورة بعد الترميم |
+| Home | 0 | 0% | ١٠٠٪ من الصورة بعد الترميم |
+| End | 100 | 100% | ٠٪ من الصورة بعد الترميم |
+
+ونفس الأرقام على 1200 و 360. و axe ملقاش مشاكل.` },
+        { lvl: "متوسط",
+          dir: "hero-media",
+          t: R`هيرو بـ art direction وفيديو بزرار إيقاف`,
+          pic: "hero-media",
+          what: R`«رحلات الواحة» (متخيل) صفحتها جاهزة وفيها تلات أماكن فاضية، مكتوب على كل واحد رقمه. عليك التلاتة، ومعاهم [[css/media.css]] و [[js/media.js]]:
+• الهيرو: [[<picture>]] بصورة عريضة للكمبيوتر وصورة طويلة للموبايل، بـ AVIF و WebP و JPEG.
+• الجو هناك: فيديو خلفية [[muted autoplay loop playsinline]] وعليه زرار إيقاف، وبيقف لوحده لو الجهاز مختار حركة أقل.
+• الريفيو: facade، صورة وزرار، والمشغّل ميتحمّلش غير بعد الضغط.
+من دروس [[picture]] و [[video و iframe]].`,
+          tree: R`hero-media/ | فولدر الموقع
+  index.html | الصفحة. وانت بتملا التلات أماكن
+  embed.html | واقف مكان صفحة المشغّل بتاعة موقع الفيديو | في الحقيقة بيبقى لينك /embed/ من الموقع نفسه
+  css/ | ملفات الشكل
+    theme.css | الألوان والأقسام. جاهز ومتلمسهوش
+    media.css | الهيرو والفيديو والـ facade. انت اللي بتعمله
+  js/ | السلوك
+    media.js | زرار الإيقاف والـ facade. انت اللي بتعمله
+  art/ | الرسومات الأصلية | الأصل بيتحفظ لوحده والصفحة مبتقراش منه: لو احتجت مقاس تاني بتطلّعه من هنا
+    hero-wide.svg | القصّة العريضة
+    hero-tall.svg | القصّة الطويلة
+    dunes.svg | الصحرا اللي الفيديو بيمشي عليها
+  images/ | اللي الصفحة بتقراه
+    hero-wide.avif | ومعاها webp و jpg، ونفس التلاتة لـ hero-tall. make-media.js بيطلّعهم
+    review.svg | صورة الـ facade
+    logo.svg | اللوجو
+  media/ | الفيديو
+    loop.webm | ومعاه loop.mp4 و poster.jpg. make-media.js بيطلّعهم
+  make-media.js | بيحوّل art/ للصور والفيديو`,
+          ready: R`الفولدر فيه الصفحة والرسومات الأصلية وسكربت الصور. ناقصه [[css/media.css]] و [[js/media.js]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلات الواحة: ليلتين في بيوت الطين</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/media.css">
+<script src="js/media.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="42" height="42">رحلات الواحة</p>
+  <nav aria-label="أقسام الصفحة"><a href="#mood">الجو</a><a href="#days">البرنامج</a><a href="#review">ريفيو</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <!-- ١. هنا الـ picture -->
+    <div class="hero__text">
+      <h1>ليلتين في الواحة</h1>
+      <p>رحلة بالعربية، ونوم في بيوت طين، وسما مليانة نجوم.</p>
+      <a class="btn" href="#days">شوف البرنامج</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mood">
+    <h2 id="mood">الجو هناك</h2>
+    <div class="bg-video">
+      <!-- ٢. هنا فيديو الخلفية، وبعد الجملة زرار الإيقاف -->
+      <p class="bg-video__text">الصحرا بتغيّر لونها كل ساعة</p>
+    </div>
+  </section>
+
+  <section class="days" aria-labelledby="days">
+    <div>
+      <h2 id="days">تلات أيام بالترتيب</h2>
+      <ol>
+        <li><h3>الخميس</h3><p>بنتحرك ٦ الصبح، ونفطر في السكة، ونوصل على العصر. العشا فتّة على نار حطب.</p></li>
+        <li><h3>الجمعة</h3><p>سباحة في العين، وغدا في بيت أم سالم، وبالليل تليسكوب فوق السطح.</p></li>
+        <li><h3>السبت</h3><p>لفّة جِمال بدري، وسوق الخوص والتمر، ونرجع قبل الزحمة.</p></li>
+      </ol>
+      <p class="price"><b>٣٬٢٠٠ ج</b> للفرد، شامل النوم والأكل والمواصلات</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="review">
+    <h2 id="review">منى راحت الشهر اللي فات</h2>
+    <!-- ٣. هنا الـ facade -->
+  </section>
+</main>
+
+<footer class="end"><p>رحلات الواحة، كل خميس من أكتوبر لأبريل. العربية ١٤ مكان بس.</p></footer>
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* رحلات الواحة: مغرب، وطين، ونخل. جاهز، متلمسهوش */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --night: #2a1b52; --plum: #8c2f5d; --clay: #a84532; --sand: #fff1dc; --sun: #ffc27a; --ink: #331a26; --spring: #1f6474; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 1.0625rem/1.8 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, h2, h3, p, ol { margin: 0; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.top, .days, .end { padding-inline: max(1rem, calc(50% - 34rem)); }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 2rem; padding-block: 0.7rem; background: var(--night); color: #fff; }
+.logo { display: flex; align-items: center; gap: 0.7rem; font-size: 1.3rem; font-weight: 800; }
+.top nav { display: flex; gap: 1.5rem; }
+.top a { text-decoration: none; }
+.top a:hover { color: var(--sun); }
+
+.hero__text { max-width: 31rem; padding: 1.25rem 1.5rem 1.5rem; color: #fff; background: var(--night); }
+h1 { font-size: clamp(2.2rem, 1.6rem + 2.8vw, 3.7rem); font-weight: 900; line-height: 1.15; }
+.hero__text p { margin-block: 0.5rem 1.25rem; font-size: 1.15rem; }
+.btn { display: inline-block; padding: 0.65rem 1.7rem; background: var(--sun); color: var(--night); font-weight: 800; text-decoration: none; }
+.btn:hover { background: #fff; }
+
+h2 { margin-block-end: 1.1rem; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.7rem); font-weight: 900; }
+.section { width: min(68rem, 100% - 2rem); margin-inline: auto; padding-block: 3.25rem; }
+
+.days { padding-block: 3rem; background: var(--clay); color: #fff; }
+.days ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0 2.5rem; padding: 0; list-style: none; }
+/* السكة: خط منقّط عليه محطة لكل يوم */
+.days li { position: relative; padding-block: 2.25rem 1.5rem; background: linear-gradient(90deg, var(--sun) 60%, transparent 0) 0 0.7rem / 18px 4px repeat-x; }
+.days li::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1.6rem; height: 1.6rem; background: var(--clay); border: 6px solid var(--sun); border-radius: 50%; }
+.days h3 { font-size: 1.45rem; }
+.price { margin-block-start: 1rem; padding-block-start: 1rem; border-block-start: 2px solid #ffffff66; }
+.price b { font-size: 1.9rem; }
+.end { padding-block: 1.4rem; background: var(--night); color: #fff; }
+~~~
+
+~~~html embed.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مشغّل الريفيو</title>
+<style>
+  body { margin: 0; display: grid; place-items: center; height: 100vh; background: #1c1440; color: #ffe9b8; font: 700 1.2rem "Segoe UI", system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<!-- stand-in for the video site's player page (in a real site: the provider's /embed/ link) -->
+<p>هنا مشغّل موقع الفيديو</p>
+</body>
+</html>
+~~~
+
+~~~js make-media.js
+// node make-media.js : two drawings in three formats each, then the background video and its poster
+const { execSync } = require("child_process");
+const fs = require("fs");
+const run = cmd => execSync(cmd, { stdio: "ignore" });
+const sharp = (from, to, format, width) => run($__btnpx --yes sharp-cli -i $__{from} -o $__{to} --format $__{format} resize $__{width}$__bt);
+
+for (const [name, width] of [["wide", 1600], ["tall", 800]]) {
+  sharp($__btart/hero-$__{name}.svg$__bt, $__btimages/hero-$__{name}.avif$__bt, "avif", width);
+  sharp($__btart/hero-$__{name}.svg$__bt, $__btimages/hero-$__{name}.webp$__bt, "webp", width);
+  sharp($__btart/hero-$__{name}.svg$__bt, $__btimages/hero-$__{name}.jpg$__bt, "jpeg", width);
+}
+
+// 12 seconds of a wide drawing sliding to one side and back, so the end meets the start
+fs.mkdirSync("media", { recursive: true });
+sharp("art/dunes.svg", "media/dunes.png", "png", 1920);
+run('ffmpeg -y -loop 1 -framerate 25 -t 12 -i media/dunes.png -vf "crop=960:540:(iw-ow)/2*(1-cos(2*PI*t/12)):0,format=yuv420p" -c:v libx264 -crf 30 -preset slow -movflags +faststart -an media/loop.mp4');
+run("ffmpeg -y -i media/loop.mp4 -c:v libvpx-vp9 -crf 42 -b:v 0 -an media/loop.webm");
+run("ffmpeg -y -i media/loop.mp4 -frames:v 1 -q:v 5 media/poster.jpg");
+fs.rmSync("media/dunes.png");
+
+for (const dir of ["images", "media"])
+  for (const f of fs.readdirSync(dir)) if (!f.endsWith(".svg")) console.log(dir + "/" + f, fs.statSync(dir + "/" + f).size, "bytes");
+~~~
+
+~~~svg art/hero-wide.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" width="1600" height="700">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#2a1b52"/><stop offset="0.3" stop-color="#8c2f5d"/><stop offset="0.7" stop-color="#e8734a"/><stop offset="1" stop-color="#ffc27a"/></linearGradient>
+<g transform="translate(1600 0) scale(-1 1)"><rect x="0" y="0" width="1600" height="700" fill="url(#s)"/><path d="M910.9 61.9h.1M1435 77h.1M1302.3 31h.1M791.8 104.4h.1M682.3 54.5h.1M331 102.8h.1M1020.8 72.2h.1M475.7 170.6h.1M252 18.9h.1M242.7 121.1h.1M600.7 15.3h.1M46 231h.1M728.8 191h.1M78.5 19.1h.1M1445.3 215.4h.1M159.8 141h.1M1367.8 207h.1M846.8 184.4h.1M1141.4 40h.1M498.9 153.6h.1M1230.9 210h.1M579.6 85.7h.1M1181.2 181.8h.1M840.5 5h.1M249.5 138.8h.1M420 106.3h.1M986.7 165.5h.1M1227.4 184.1h.1M1400.9 130.1h.1M1059.4 184.3h.1M799.1 72.9h.1M409.8 19.7h.1M1425.1 172h.1M360.7 110.8h.1M869.6 214.8h.1M810 138h.1M1445.6 49h.1M993.8 39.9h.1M668.3 199.5h.1M765.1 104h.1M1492.3 21.4h.1M307.9 143.3h.1M441.4 192.5h.1M602.9 218.7h.1M1247 211.2h.1M561.2 187.5h.1M512.3 162.9h.1M734.6 51.3h.1M1516.9 3.6h.1M1378.7 222.7h.1M374.8 25.2h.1M338.2 158.1h.1M1202.9 147.5h.1M1035.9 5.4h.1M1119.2 219.4h.1M165.2 100.5h.1M1410.3 105.9h.1M471.5 59.9h.1M390.4 1.3h.1M106.7 68.7h.1" stroke="#fff" stroke-width="6.2" stroke-linecap="round" opacity=".8"/><circle cx="520" cy="330" r="92" fill="#ffe9b8"/><path d="M0 420q260-120 560-40t560-30 480 10v340H0z" fill="#b34f45"/><path d="M0 470q300-80 620-10t980-30v270H0z" fill="#96393f"/><path d="M974 560l8-190h166l8 190z" fill="#c9704c"/><path d="M1085.4 560l2-190h61.199999999999996l8 190z" fill="#0002"/><path d="M984 370l8-14 8 14zM1006 370l8-14 8 14zM1028 370l8-14 8 14zM1050 370l8-14 8 14zM1072 370l8-14 8 14zM1094 370l8-14 8 14zM1116 370l8-14 8 14zM1138 370l8-14 8 14z" fill="#c9704c"/><path d="M1045.5 560v-47.9a17.8 17.8 0 0 1 35.7 0v47.9z" fill="#4a1f2a"/><rect x="1003.8" y="423.2" width="17" height="30.4" fill="#ffcf7a"/><rect x="1109.2" y="423.2" width="17" height="30.4" fill="#ffcf7a"/><path d="M997 380v-22M1065 380v-22M1133 380v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" /><path d="M1124 570l8-260h226l8 260z" fill="#d98a5c"/><path d="M1272.6 570l2-260h82.8l8 260z" fill="#0002"/><path d="M1134 310l8-14 8 14zM1156 310l8-14 8 14zM1178 310l8-14 8 14zM1200 310l8-14 8 14zM1222 310l8-14 8 14zM1244 310l8-14 8 14zM1266 310l8-14 8 14zM1288 310l8-14 8 14zM1310 310l8-14 8 14zM1332 310l8-14 8 14z" fill="#d98a5c"/><path d="M1218.5 570v-65.5a24.1 24.1 0 0 1 48.3 0v65.5z" fill="#4a1f2a"/><rect x="1162.2" y="382.8" width="23" height="41.6" fill="#ffcf7a"/><rect x="1304.8" y="382.8" width="23" height="41.6" fill="#ffcf7a"/><path d="M1153 320v-22M1245 320v-22M1337 320v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" /><path d="M1334 560l8-170h186l8 170z" fill="#b85f45"/><path d="M1457.8 560l2-170h68.39999999999999l8 170z" fill="#0002"/><path d="M1344 390l8-14 8 14zM1366 390l8-14 8 14zM1388 390l8-14 8 14zM1410 390l8-14 8 14zM1432 390l8-14 8 14zM1454 390l8-14 8 14zM1476 390l8-14 8 14zM1498 390l8-14 8 14zM1520 390l8-14 8 14z" fill="#b85f45"/><path d="M1413.1 560v-42.8a19.9 19.9 0 0 1 39.9 0v42.8z" fill="#4a1f2a"/><rect x="1366.6" y="437.6" width="19" height="27.2" fill="#ffcf7a"/><rect x="1484.4" y="437.6" width="19" height="27.2" fill="#ffcf7a"/><path d="M1359 400v-22M1435 400v-22M1511 400v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" /><path d="M1474 570l8-220h156l8 220z" fill="#c9704c"/><path d="M1579.2 570l2-220h57.599999999999994l8 220z" fill="#0002"/><path d="M1484 350l8-14 8 14zM1506 350l8-14 8 14zM1528 350l8-14 8 14zM1550 350l8-14 8 14zM1572 350l8-14 8 14zM1594 350l8-14 8 14zM1616 350l8-14 8 14z" fill="#c9704c"/><path d="M1541.6 570v-55.4a16.8 16.8 0 0 1 33.6 0v55.4z" fill="#4a1f2a"/><rect x="1502.4" y="411.6" width="16" height="35.2" fill="#ffcf7a"/><rect x="1601.6" y="411.6" width="16" height="35.2" fill="#ffcf7a"/><path d="M1496 360v-22M1560 360v-22M1624 360v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" /><path d="M854 570l8-120h136l8 120z" fill="#b85f45"/><path d="M946.8 570l2-120h50.4l8 120z" fill="#0002"/><path d="M864 450l8-14 8 14zM886 450l8-14 8 14zM908 450l8-14 8 14zM930 450l8-14 8 14zM952 450l8-14 8 14zM974 450l8-14 8 14z" fill="#b85f45"/><path d="M913.9 570v-30.2a14.7 14.7 0 0 1 29.4 0v30.2z" fill="#4a1f2a"/><rect x="879.6" y="483.6" width="14" height="19.2" fill="#ffcf7a"/><rect x="966.4" y="483.6" width="14" height="19.2" fill="#ffcf7a"/><path d="M874 460v-22M930 460v-22M986 460v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" /><path d="M0 560h1600v140H0z" fill="#7a2c38"/><path d="M340 610q300-40 640 0 60 30-20 50-300 30-600 0-70-24-20-50z" fill="#2f7f8f"/><path d="M507 642h78.7M558.8 625.7h103.1M702.9 633h67.6M659.1 646.7h54.1M513.6 630.9h94.5M592.5 638.7h48.2M655.3 624.8h83.7M468.7 645.2h103M425.3 647.8h111.1M549.5 636.4h109.6" stroke="#ffd9a0" stroke-width="5" stroke-linecap="round" opacity="0.6"/><g transform="translate(760 590) scale(1.35)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g><g transform="translate(860 600) scale(1)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g><g transform="translate(700 600) scale(0.8)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g><g transform="translate(1560 600) scale(1.5)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g><g transform="translate(250 520) scale(0.75)"><path d="M-60 0l4-56c-10-20-6-34 12-40 8-30 34-34 44-4 12-26 38-24 44 6 10 4 20 2 26-14l8-26c4-10 26-10 32 2l-4 10-16 2-10 32c-6 20-16 28-30 32l4 56h-9l-9-50-6 50h-9l-3-50h-40l-6 50h-9l-3-46-8 46z" fill="#4a1f2a"/></g><g transform="translate(130 516) scale(0.7)"><path d="M-60 0l4-56c-10-20-6-34 12-40 8-30 34-34 44-4 12-26 38-24 44 6 10 4 20 2 26-14l8-26c4-10 26-10 32 2l-4 10-16 2-10 32c-6 20-16 28-30 32l4 56h-9l-9-50-6 50h-9l-3-50h-40l-6 50h-9l-3-46-8 46z" fill="#4a1f2a"/></g><g transform="translate(330 522) scale(0.62)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#f1d9b0"/><circle cx="0" cy="-98" r="13" fill="#4a1f2a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g></g>
+</svg>
+~~~
+
+~~~svg art/hero-tall.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#2a1b52"/><stop offset="0.3" stop-color="#8c2f5d"/><stop offset="0.7" stop-color="#e8734a"/><stop offset="1" stop-color="#ffc27a"/></linearGradient><rect x="0" y="0" width="800" height="1000" fill="url(#s)"/>
+<path d="M88.7 213.2h.1M201.9 6.5h.1M131.6 114.4h.1M549.6 106.4h.1M689.4 250.9h.1M341.3 254.9h.1M18.6 55.7h.1M123.1 231.2h.1M261.3 149.1h.1M5.6 3.9h.1M459.8 62.5h.1M758 96.9h.1M69 117.6h.1M292.2 68.4h.1M200.2 187.6h.1M437.8 126.5h.1M727.6 96.1h.1M627.9 215h.1M70.6 50.9h.1M508.2 132.5h.1M372.7 90.9h.1M515.2 144.8h.1M403.4 103.5h.1M203.2 231.5h.1M365.2 104.9h.1M482 214.1h.1M793.3 202.9h.1M343.1 113.2h.1M185.3 87h.1M750.2 65.3h.1M743.8 72.6h.1M332.1 118.4h.1M603.2 254.7h.1M315.6 230.6h.1M35.7 239.9h.1M165.8 7.3h.1M714.1 137.1h.1M209.6 204.9h.1M43.2 232h.1M13.7 182.8h.1M59.7 192.9h.1M604.2 78.1h.1M553.9 164.6h.1M659.6 169.2h.1M270.2 66.1h.1M761.7 227.1h.1" stroke="#fff" stroke-width="3.1" stroke-linecap="round" opacity=".8"/>
+<g transform="translate(0 -190)">
+<circle cx="230" cy="400" r="84" fill="#ffe9b8"/>
+<path d="M0 560q200-90 420-30t380-20v490H0z" fill="#b34f45"/>
+<path d="M0 610q240-60 460 0t340-30v420H0z" fill="#96393f"/>
+<path d="M354 720l8-300h226l8 300z" fill="#d98a5c"/>
+<path d="M502.6 720l2-300h82.8l8 300z" fill="#0002"/>
+<path d="M364 420l8-14 8 14zM386 420l8-14 8 14zM408 420l8-14 8 14zM430 420l8-14 8 14zM452 420l8-14 8 14zM474 420l8-14 8 14zM496 420l8-14 8 14zM518 420l8-14 8 14zM540 420l8-14 8 14zM562 420l8-14 8 14z" fill="#d98a5c"/>
+<path d="M448.6 720v-75.6a24.1 24.1 0 0 1 48.3 0v75.6z" fill="#4a1f2a"/>
+<rect x="392.2" y="504" width="23" height="48" fill="#ffcf7a"/>
+<rect x="534.8" y="504" width="23" height="48" fill="#ffcf7a"/>
+<path d="M383 430v-22M475 430v-22M567 430v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" />
+<path d="M554 730l8-210h206l8 210z" fill="#c9704c"/>
+<path d="M690.2 730l2-210h75.6l8 210z" fill="#0002"/>
+<path d="M564 520l8-14 8 14zM586 520l8-14 8 14zM608 520l8-14 8 14zM630 520l8-14 8 14zM652 520l8-14 8 14zM674 520l8-14 8 14zM696 520l8-14 8 14zM718 520l8-14 8 14zM740 520l8-14 8 14zM762 520l8-14 8 14z" fill="#c9704c"/>
+<path d="M640.9 730v-52.9a22 22 0 0 1 44.1 0v52.9z" fill="#4a1f2a"/>
+<rect x="589.4" y="578.8" width="21" height="33.6" fill="#ffcf7a"/>
+<rect x="719.6" y="578.8" width="21" height="33.6" fill="#ffcf7a"/>
+<path d="M581 530v-22M665 530v-22M749 530v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" />
+<path d="M194 720l8-190h166l8 190z" fill="#b85f45"/>
+<path d="M305.4 720l2-190h61.199999999999996l8 190z" fill="#0002"/>
+<path d="M204 530l8-14 8 14zM226 530l8-14 8 14zM248 530l8-14 8 14zM270 530l8-14 8 14zM292 530l8-14 8 14zM314 530l8-14 8 14zM336 530l8-14 8 14zM358 530l8-14 8 14z" fill="#b85f45"/>
+<path d="M265.4 720v-47.9a17.8 17.8 0 0 1 35.7 0v47.9z" fill="#4a1f2a"/>
+<rect x="223.8" y="583.2" width="17" height="30.4" fill="#ffcf7a"/>
+<rect x="329.2" y="583.2" width="17" height="30.4" fill="#ffcf7a"/>
+<path d="M217 540v-22M285 540v-22M353 540v-22" fill="none" stroke="#5b2a24" stroke-width="5" stroke-linecap="round" />
+<path d="M0 710h800v490H0z" fill="#7a2c38"/>
+<path d="M60 800q240-50 520 0 70 40-20 70-220 40-460 0-90-30-40-70z" fill="#2f7f8f"/>
+<path d="M198.4 841.6h78.7M244.1 818.8h103.1M375.5 829h67.6M336.7 848.2h54.1M203.9 826h94.5M276.5 837h48.2M331.5 817.6h83.7M163.5 846h103M124.7 849.7h111.1M235.5 833.7h109.6" stroke="#ffd9a0" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<g transform="translate(120 800) scale(1.7)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(710 820) scale(1.9)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(620 800) scale(1.1)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#3a1a26"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#173a38"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#1f4a45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+</g>
+</svg>
+~~~
+
+~~~svg art/dunes.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 540" width="1920" height="540">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#f3b26b"/><stop offset="1" stop-color="#ffe2b0"/></linearGradient><rect x="0" y="0" width="1920" height="540" fill="url(#s)"/>
+<circle cx="960" cy="170" r="60" fill="#fffaf0"/>
+<path d="M0 300q240-140 520-20t520-30 480 0 400-20v310H0z" fill="#dd8a55"/>
+<path d="M0 380q300-120 640-10t640-20 640-10v200H0z" fill="#c56a45"/>
+<path d="M0 460q400-70 900-10t1020-10v100H0z" fill="#a34d3d"/>
+<g transform="translate(380 336) scale(0.42)"><path d="M-60 0l4-56c-10-20-6-34 12-40 8-30 34-34 44-4 12-26 38-24 44 6 10 4 20 2 26-14l8-26c4-10 26-10 32 2l-4 10-16 2-10 32c-6 20-16 28-30 32l4 56h-9l-9-50-6 50h-9l-3-50h-40l-6 50h-9l-3-46-8 46z" fill="#5b2a2e"/></g>
+<g transform="translate(460 339) scale(0.42)"><path d="M-60 0l4-56c-10-20-6-34 12-40 8-30 34-34 44-4 12-26 38-24 44 6 10 4 20 2 26-14l8-26c4-10 26-10 32 2l-4 10-16 2-10 32c-6 20-16 28-30 32l4 56h-9l-9-50-6 50h-9l-3-50h-40l-6 50h-9l-3-46-8 46z" fill="#5b2a2e"/></g>
+<g transform="translate(540 342) scale(0.42)"><path d="M-60 0l4-56c-10-20-6-34 12-40 8-30 34-34 44-4 12-26 38-24 44 6 10 4 20 2 26-14l8-26c4-10 26-10 32 2l-4 10-16 2-10 32c-6 20-16 28-30 32l4 56h-9l-9-50-6 50h-9l-3-50h-40l-6 50h-9l-3-46-8 46z" fill="#5b2a2e"/></g>
+<g transform="translate(620 345) scale(0.42)"><path d="M-60 0l4-56c-10-20-6-34 12-40 8-30 34-34 44-4 12-26 38-24 44 6 10 4 20 2 26-14l8-26c4-10 26-10 32 2l-4 10-16 2-10 32c-6 20-16 28-30 32l4 56h-9l-9-50-6 50h-9l-3-50h-40l-6 50h-9l-3-46-8 46z" fill="#5b2a2e"/></g>
+<g transform="translate(320 334) scale(0.42)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#fff3da"/><circle cx="0" cy="-98" r="13" fill="#5b2a2e"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(1500 420) scale(0.9)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b2a2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#3f5838"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#4f6b45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(1570 430) scale(0.7)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b2a2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#3f5838"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#4f6b45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(140 440) scale(0.8)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#5b2a2e"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#3f5838"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#4f6b45"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+</svg>
+~~~
+
+~~~svg images/review.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#1c1440"/><stop offset="0.5" stop-color="#4a2563"/><stop offset="1" stop-color="#a8435a"/></linearGradient><rect x="0" y="0" width="640" height="360" fill="url(#s)"/>
+<path d="M35.5 162.3h.1M329.1 122.8h.1M162.8 123h.1M423.4 217.2h.1M10 19.7h.1M461 34.8h.1M387.9 18.2h.1M470.4 72.1h.1M441.8 166.9h.1M45.1 150.6h.1M474.9 109.2h.1M519.7 202h.1M61.4 98.8h.1M478 32.8h.1M102.1 67.1h.1M442.3 112.7h.1M120 61.7h.1M16.6 72.6h.1M219.6 26.8h.1M134.1 167.8h.1M496.1 108.9h.1M494.2 121.8h.1M358.3 52.3h.1M228.3 203.7h.1M54.9 173.1h.1M586.9 110.4h.1M283.3 4.9h.1M318.4 38.4h.1M138.8 17.4h.1M342.9 93.4h.1M379.4 122h.1M484.1 207.3h.1M636.9 35.6h.1M205.8 132.3h.1M442.3 132h.1M591.7 71.9h.1M349.7 201h.1M128.8 63.7h.1M441.7 86.2h.1M123.2 87.7h.1M568.2 211.1h.1M598 107.6h.1M164.7 210.7h.1M500 196.9h.1M335.1 140.4h.1M282.4 160.6h.1M278.6 75h.1M486.8 215.4h.1M59.3 39h.1M74.6 106.1h.1M621.9 22.8h.1M401.2 92.9h.1M391 175.4h.1M383.5 109.5h.1M352.8 0.5h.1M499.8 137h.1M253.4 47.8h.1M299.7 35.7h.1M169.1 81.5h.1M385.9 200.8h.1" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+<path d="M0 270q160-60 330-10t310-20v120H0z" fill="#331a3c"/>
+<path d="M150 300l110-120 110 120z" fill="#d98a5c"/>
+<path d="M260 180l24 120h86z" fill="#b85f45"/>
+<path d="M248 300l12-60 14 60z" fill="#331a3c"/>
+<path d="M450 318l40-20M490 318l-40-20" fill="none" stroke="#5b2a24" stroke-width="8" stroke-linecap="round" />
+<path d="M470 300c-22-20-6-36 0-54 6 18 24 32 0 54z" fill="#ffb347"/>
+<path d="M470 300c-10-10-4-18 0-28 4 10 12 18 0 28z" fill="#fff0b8"/>
+<g transform="translate(410 322) scale(0.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#2f7f8f"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(536 322) scale(0.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#f1d9b0"/><circle cx="0" cy="-98" r="13" fill="#8d5a3a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<path d="M0 322h640" fill="none" stroke="#241230" stroke-width="4" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#8c2f5d" rx="32"/>
+<circle cx="22" cy="24" r="9" fill="#ffc27a"/>
+<g transform="translate(38 54) scale(0.22)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#ffe9b8"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#ffe9b8"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#ffe9b8"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<path d="M6 48q26-10 52 0l-6 8H12z" fill="#2f7f8f"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[hero-media.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[hero-media]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd hero-media
+mkdir js
+ni css/media.css, js/media.js
+code .
+~~~
+
+~~~bash
+cd hero-media
+mkdir js
+touch css/media.css js/media.js
+code .
+~~~
+
+**٣. طلّع الصور والفيديو من الرسومات.** الـ zip مبيشيلش غير ملفات نصية، فالصور بتتعمل عندك:
+
+~~~bash
+node make-media.js
+~~~
+
+السكربت بيشغّل [[sharp-cli]] و [[ffmpeg]] بأوامر زي اللي في الدرسين. وفي الآخر بيطبع ٩ ملفات بأحجامها.
+
+**٤. املا الأماكن بالترتيب،** وافتح [[index.html]] بعد كل واحد. الأول هو أكبر صورة في الصفحة، فابدأ بيه.
+
+**٥. افتح Network** وصغّر الشاشة لـ 390 واعمل reload. لازم تلاقي [[hero-tall.avif]] ومفيش [[hero-wide]]. وبعدها افتح الحل.`,
+          done: R`Network على 1280 فيه [[hero-wide.avif]] بس، وعلى 390 [[hero-tall.avif]] بس. ومفيش [[<iframe>]] في الصفحة قبل الضغط، والضغط بيعمل طلب واحد ([[embed.html]]) والـ focus بيروح للمشغّل. ومع «حركة أقل» الفيديو واقف من الأول. و CLS في Lighthouse بصفر على الموبايل.`,
+          sol: R`~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلات الواحة: ليلتين في بيوت الطين</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/media.css">
+<script src="js/media.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="42" height="42">رحلات الواحة</p>
+  <nav aria-label="أقسام الصفحة"><a href="#mood">الجو</a><a href="#days">البرنامج</a><a href="#review">ريفيو</a></nav>
+</header>
+
 <main>
   <section class="hero">
     <!-- one image per screen: the browser takes the FIRST source that matches, top to bottom -->
     <picture>
-      <source media="(max-width: 40rem)" type="image/avif" srcset="img/hero-tall.avif">
-      <source media="(max-width: 40rem)" type="image/webp" srcset="img/hero-tall.webp">
-      <source media="(max-width: 40rem)" srcset="img/hero-tall.jpg">
-      <source type="image/avif" srcset="img/hero-wide.avif">
-      <source type="image/webp" srcset="img/hero-wide.webp">
-      <img class="hero__img" src="img/hero-wide.jpg" alt="بيوت الواحة وقت المغرب" width="1600" height="700" fetchpriority="high">
+      <source media="(max-width: 40rem)" type="image/avif" srcset="images/hero-tall.avif" width="800" height="1000">
+      <source media="(max-width: 40rem)" type="image/webp" srcset="images/hero-tall.webp" width="800" height="1000">
+      <source media="(max-width: 40rem)" srcset="images/hero-tall.jpg" width="800" height="1000">
+      <source type="image/avif" srcset="images/hero-wide.avif">
+      <source type="image/webp" srcset="images/hero-wide.webp">
+      <img class="hero__img" src="images/hero-wide.jpg" alt="بيوت طين ونخل حوالين عين مية وقت المغرب" width="1600" height="700" fetchpriority="high">
     </picture>
     <div class="hero__text">
       <h1>ليلتين في الواحة</h1>
       <p>رحلة بالعربية، ونوم في بيوت طين، وسما مليانة نجوم.</p>
+      <a class="btn" href="#days">شوف البرنامج</a>
     </div>
   </section>
 
@@ -976,66 +2467,72 @@ ffmpeg -i loop.mp4 -frames:v 1 -q:v 5 poster.jpg
         <source src="media/loop.webm" type="video/webm">
         <source src="media/loop.mp4" type="video/mp4">
       </video>
-      <p class="bg-video__text">ألوان الصحرا من الصبح لحد المغرب</p>
-      <button class="bg-video__btn" id="pause" type="button" aria-pressed="false">⏸ وقّف الحركة</button>
+      <p class="bg-video__text">الصحرا بتغيّر لونها كل ساعة</p>
+      <button class="bg-video__btn" id="pause" type="button" aria-pressed="false">وقّف الحركة</button>
+    </div>
+  </section>
+
+  <section class="days" aria-labelledby="days">
+    <div>
+      <h2 id="days">تلات أيام بالترتيب</h2>
+      <ol>
+        <li><h3>الخميس</h3><p>بنتحرك ٦ الصبح، ونفطر في السكة، ونوصل على العصر. العشا فتّة على نار حطب.</p></li>
+        <li><h3>الجمعة</h3><p>سباحة في العين، وغدا في بيت أم سالم، وبالليل تليسكوب فوق السطح.</p></li>
+        <li><h3>السبت</h3><p>لفّة جِمال بدري، وسوق الخوص والتمر، ونرجع قبل الزحمة.</p></li>
+      </ol>
+      <p class="price"><b>٣٬٢٠٠ ج</b> للفرد، شامل النوم والأكل والمواصلات</p>
     </div>
   </section>
 
   <section class="section" aria-labelledby="review">
-    <h2 id="review">ريفيو من رحلة الشهر اللي فات</h2>
+    <h2 id="review">منى راحت الشهر اللي فات</h2>
     <!-- the facade: a picture and a button. The real player loads only after the click -->
     <div class="facade" id="facade" data-src="embed.html">
-      <img src="img/review-thumb.jpg" alt="" width="640" height="360" loading="lazy">
-      <button class="facade__play" type="button">▶ شغّل الريفيو (٣ دقايق)</button>
+      <img src="images/review.svg" alt="" width="640" height="360" loading="lazy">
+      <button class="facade__play" type="button">شغّل الريفيو (٣ دقايق)</button>
     </div>
   </section>
 </main>
+
+<footer class="end"><p>رحلات الواحة، كل خميس من أكتوبر لأبريل. العربية ١٤ مكان بس.</p></footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fffbeb; color: #1c1917; }
-img, video { display: block; max-width: 100%; }
-button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
-
+~~~css css/media.css
 /* hero: the picture fills the box; the text sits on it in the same grid cell */
 .hero { display: grid; }
 .hero > * { grid-area: 1 / 1; }
-.hero__img { width: 100%; height: auto; max-height: 80vh; object-fit: cover; }
-.hero__text { align-self: end; margin: 1rem; padding: 1rem 1.25rem; border-radius: 0.75rem; background: #1c1917d9; color: #fff; max-width: 32rem; }
-.hero__text h1 { margin: 0 0 0.25rem; font-size: clamp(1.6rem, 1rem + 3vw, 2.8rem); }
-.hero__text p { margin: 0; }
-
-.section { max-width: 56rem; margin-inline: auto; padding: 2rem 1rem; }
+.hero__img { width: 100%; height: 100%; max-height: 80vh; object-fit: cover; }
+.hero__text { align-self: end; margin: 1.5rem max(1rem, calc(50% - 34rem)); background: #2a1b52d9; }
 
 /* background video: decoration under text, with a pause button */
-.bg-video { display: grid; border-radius: 1rem; overflow: hidden; }
+.bg-video { display: grid; overflow: hidden; }
 .bg-video > * { grid-area: 1 / 1; }
 .bg-video video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.bg-video__text { align-self: center; justify-self: center; margin: 0; padding: 0.5rem 1rem; border-radius: 0.5rem; background: #0009; color: #fff; font-size: clamp(1.1rem, 0.9rem + 1vw, 1.6rem); font-weight: 700; text-align: center; }
-.bg-video__btn { align-self: end; justify-self: start; margin: 0.75rem; padding: 0.45rem 0.9rem; border: 0; border-radius: 999px; background: #fff; color: #1c1917; font: inherit; font-weight: 700; cursor: pointer; }
+.bg-video__text { place-self: start center; margin-block-start: 1.25rem; padding: 0.5rem 1.2rem; background: #2a1b52cc; color: #fff; font-size: clamp(1.1rem, 0.9rem + 1.4vw, 1.9rem); font-weight: 800; text-align: center; }
+.bg-video__btn { place-self: end start; margin: 0.75rem; padding: 0.45rem 1.1rem; border: 0; background: #fff; color: #2a1b52; font: inherit; font-weight: 800; cursor: pointer; }
 
 /* facade: looks like a player, costs one picture */
-.facade { display: grid; border-radius: 1rem; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.facade { display: grid; overflow: hidden; background: #1c1440; aspect-ratio: 16 / 9; }
 .facade > * { grid-area: 1 / 1; }
 .facade img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
 /* opacity under 1 paints the picture in a higher layer than the button, so the button needs its own layer above it */
-.facade__play { position: relative; z-index: 1; align-self: center; justify-self: center; padding: 0.75rem 1.4rem; border: 0; border-radius: 999px; background: #dc2626; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.facade__play { position: relative; z-index: 1; place-self: center; padding: 0.75rem 1.6rem; border: 0; background: #ffc27a; color: #2a1b52; font: inherit; font-weight: 800; cursor: pointer; }
+.facade__play::before { content: ""; display: inline-block; margin-inline-end: 0.6rem; border-block: 0.45rem solid transparent; border-right: 0.8rem solid currentColor; }
 .facade iframe { width: 100%; height: 100%; border: 0; }
 ~~~
 
-~~~js media.js
+~~~js js/media.js
 // 1. background video: a pause button, and no motion at all for people who asked for less motion
 const video = document.getElementById("loop");
 const pause = document.getElementById("pause");
 function setPlaying(on) {
   if (on) video.play(); else video.pause();
   pause.setAttribute("aria-pressed", String(!on));
-  pause.textContent = on ? "⏸ وقّف الحركة" : "▶ شغّل الحركة";
 }
-pause.addEventListener("click", () => setPlaying(video.paused));
+// ask the button, not video.paused: Chrome itself pauses a muted video that is off the screen
+pause.addEventListener("click", () => setPlaying(pause.getAttribute("aria-pressed") === "true"));
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
 
 // 2. facade: the real player is created only when someone asks for it
@@ -1048,6 +2545,739 @@ facade.querySelector(".facade__play").addEventListener("click", () => {
   facade.replaceChildren(frame);
   frame.focus();                     // the button is gone: put the keyboard on the player, not at the top of the page
 });
+~~~
+
+~~~view 760 700 الصفحة (الصور هنا svg، والفيديو صورة واقفة)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلات الواحة: ليلتين في بيوت الطين</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/media.css">
+<script src="js/media.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <p class="logo"><img src="images/logo.svg" alt="" width="42" height="42">رحلات الواحة</p>
+  <nav aria-label="أقسام الصفحة"><a href="#mood">الجو</a><a href="#days">البرنامج</a><a href="#review">ريفيو</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <!-- one image per screen: the browser takes the FIRST source that matches, top to bottom -->
+    <picture>
+      <source media="(max-width: 40rem)" srcset="art/hero-tall.svg" width="800" height="1000">
+      <img class="hero__img" src="art/hero-wide.svg" alt="بيوت طين ونخل حوالين عين مية وقت المغرب" width="1600" height="700" fetchpriority="high">
+    </picture>
+    <div class="hero__text">
+      <h1>ليلتين في الواحة</h1>
+      <p>رحلة بالعربية، ونوم في بيوت طين، وسما مليانة نجوم.</p>
+      <a class="btn" href="#days">شوف البرنامج</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mood">
+    <h2 id="mood">الجو هناك</h2>
+    <div class="bg-video">
+      <video id="loop" muted poster="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIwIDU0MCIgd2lkdGg9IjE5MjAiIGhlaWdodD0iNTQwIj4KPGxpbmVhckdyYWRpZW50IGlkPSJzIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2YzYjI2YiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZTJiMCIvPjwvbGluZWFyR3JhZGllbnQ+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjE5MjAiIGhlaWdodD0iNTQwIiBmaWxsPSJ1cmwoI3MpIi8+CjxjaXJjbGUgY3g9Ijk2MCIgY3k9IjE3MCIgcj0iNjAiIGZpbGw9IiNmZmZhZjAiLz4KPHBhdGggZD0iTTAgMzAwcTI0MC0xNDAgNTIwLTIwdDUyMC0zMCA0ODAgMCA0MDAtMjB2MzEwSDB6IiBmaWxsPSIjZGQ4YTU1Ii8+CjxwYXRoIGQ9Ik0wIDM4MHEzMDAtMTIwIDY0MC0xMHQ2NDAtMjAgNjQwLTEwdjIwMEgweiIgZmlsbD0iI2M1NmE0NSIvPgo8cGF0aCBkPSJNMCA0NjBxNDAwLTcwIDkwMC0xMHQxMDIwLTEwdjEwMEgweiIgZmlsbD0iI2EzNGQzZCIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAgMzM2KSBzY2FsZSgwLjQyKSI+PHBhdGggZD0iTS02MCAwbDQtNTZjLTEwLTIwLTYtMzQgMTItNDAgOC0zMCAzNC0zNCA0NC00IDEyLTI2IDM4LTI0IDQ0IDYgMTAgNCAyMCAyIDI2LTE0bDgtMjZjNC0xMCAyNi0xMCAzMiAybC00IDEwLTE2IDItMTAgMzJjLTYgMjAtMTYgMjgtMzAgMzJsNCA1NmgtOWwtOS01MC02IDUwaC05bC0zLTUwaC00MGwtNiA1MGgtOWwtMy00Ni04IDQ2eiIgZmlsbD0iIzViMmEyZSIvPjwvZz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDYwIDMzOSkgc2NhbGUoMC40MikiPjxwYXRoIGQ9Ik0tNjAgMGw0LTU2Yy0xMC0yMC02LTM0IDEyLTQwIDgtMzAgMzQtMzQgNDQtNCAxMi0yNiAzOC0yNCA0NCA2IDEwIDQgMjAgMiAyNi0xNGw4LTI2YzQtMTAgMjYtMTAgMzIgMmwtNCAxMC0xNiAyLTEwIDMyYy02IDIwLTE2IDI4LTMwIDMybDQgNTZoLTlsLTktNTAtNiA1MGgtOWwtMy01MGgtNDBsLTYgNTBoLTlsLTMtNDYtOCA0NnoiIGZpbGw9IiM1YjJhMmUiLz48L2c+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU0MCAzNDIpIHNjYWxlKDAuNDIpIj48cGF0aCBkPSJNLTYwIDBsNC01NmMtMTAtMjAtNi0zNCAxMi00MCA4LTMwIDM0LTM0IDQ0LTQgMTItMjYgMzgtMjQgNDQgNiAxMCA0IDIwIDIgMjYtMTRsOC0yNmM0LTEwIDI2LTEwIDMyIDJsLTQgMTAtMTYgMi0xMCAzMmMtNiAyMC0xNiAyOC0zMCAzMmw0IDU2aC05bC05LTUwLTYgNTBoLTlsLTMtNTBoLTQwbC02IDUwaC05bC0zLTQ2LTggNDZ6IiBmaWxsPSIjNWIyYTJlIi8+PC9nPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MjAgMzQ1KSBzY2FsZSgwLjQyKSI+PHBhdGggZD0iTS02MCAwbDQtNTZjLTEwLTIwLTYtMzQgMTItNDAgOC0zMCAzNC0zNCA0NC00IDEyLTI2IDM4LTI0IDQ0IDYgMTAgNCAyMCAyIDI2LTE0bDgtMjZjNC0xMCAyNi0xMCAzMiAybC00IDEwLTE2IDItMTAgMzJjLTYgMjAtMTYgMjgtMzAgMzJsNCA1NmgtOWwtOS01MC02IDUwaC05bC0zLTUwaC00MGwtNiA1MGgtOWwtMy00Ni04IDQ2eiIgZmlsbD0iIzViMmEyZSIvPjwvZz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIwIDMzNCkgc2NhbGUoMC40MikiPjxwYXRoIGQ9Ik0tMTQgMGwzLTQ0aDIybDMgNDRoLTEwbC00LTM0LTQgMzR6IiBmaWxsPSIjMzMzODRhIi8+PHBhdGggZD0iTS0xOC00MGMtMi0zMCAyLTQ2IDE4LTQ2czIwIDE2IDE4IDQ2eiIgZmlsbD0iI2ZmZjNkYSIvPjxjaXJjbGUgY3g9IjAiIGN5PSItOTgiIHI9IjEzIiBmaWxsPSIjNWIyYTJlIi8+PHBhdGggZD0iTS0xNC05OGExNCAxNCAwIDAgMSAyOCAwYy04LTgtMjAtOC0yOCAweiIgZmlsbD0iIzJhMWExMiIvPjwvZz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTUwMCA0MjApIHNjYWxlKDAuOSkiPjxwYXRoIGQ9Ik0tOCAwYzYtNjAgMi0xMjAgMTAtMTgwaDEyYy02IDYwLTIgMTIwIDggMTgweiIgZmlsbD0iIzViMmEyZSIvPjxwYXRoIGQ9Ik04LTE3NmMtNTAtNDAtMTA0LTIwLTEyOCAyMiA0Ni0xOCA4NC04IDEyOC0yMnpNOC0xNzZjNTAtNDAgMTA0LTIwIDEyOCAyMi00Ni0xOC04NC04LTEyOC0yMnoiIGZpbGw9IiMzZjU4MzgiLz48cGF0aCBkPSJNOC0xNzhjLTMwLTU4LTg0LTY4LTEyMC00NCA1MCA0IDg0IDE4IDEyMCA0NHpNOC0xNzhjMzAtNTggODQtNjggMTIwLTQ0LTUwIDQtODQgMTgtMTIwIDQ0ek04LTE3OGMtMTQtNDYtNC04MCAxNi05NCA4IDQwIDIgNzAtMTYgOTR6IiBmaWxsPSIjNGY2YjQ1Ii8+PHBhdGggZD0iTS02LTE3MGE4IDEwIDAgMSAwIDEgME0yMC0xNjhhOCAxMCAwIDEgMCAxIDAiIGZpbGw9IiNiNDU0MWYiLz48L2c+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1NzAgNDMwKSBzY2FsZSgwLjcpIj48cGF0aCBkPSJNLTggMGM2LTYwIDItMTIwIDEwLTE4MGgxMmMtNiA2MC0yIDEyMCA4IDE4MHoiIGZpbGw9IiM1YjJhMmUiLz48cGF0aCBkPSJNOC0xNzZjLTUwLTQwLTEwNC0yMC0xMjggMjIgNDYtMTggODQtOCAxMjgtMjJ6TTgtMTc2YzUwLTQwIDEwNC0yMCAxMjggMjItNDYtMTgtODQtOC0xMjgtMjJ6IiBmaWxsPSIjM2Y1ODM4Ii8+PHBhdGggZD0iTTgtMTc4Yy0zMC01OC04NC02OC0xMjAtNDQgNTAgNCA4NCAxOCAxMjAgNDR6TTgtMTc4YzMwLTU4IDg0LTY4IDEyMC00NC01MCA0LTg0IDE4LTEyMCA0NHpNOC0xNzhjLTE0LTQ2LTQtODAgMTYtOTQgOCA0MCAyIDcwLTE2IDk0eiIgZmlsbD0iIzRmNmI0NSIvPjxwYXRoIGQ9Ik0tNi0xNzBhOCAxMCAwIDEgMCAxIDBNMjAtMTY4YTggMTAgMCAxIDAgMSAwIiBmaWxsPSIjYjQ1NDFmIi8+PC9nPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDAgNDQwKSBzY2FsZSgwLjgpIj48cGF0aCBkPSJNLTggMGM2LTYwIDItMTIwIDEwLTE4MGgxMmMtNiA2MC0yIDEyMCA4IDE4MHoiIGZpbGw9IiM1YjJhMmUiLz48cGF0aCBkPSJNOC0xNzZjLTUwLTQwLTEwNC0yMC0xMjggMjIgNDYtMTggODQtOCAxMjgtMjJ6TTgtMTc2YzUwLTQwIDEwNC0yMCAxMjggMjItNDYtMTgtODQtOC0xMjgtMjJ6IiBmaWxsPSIjM2Y1ODM4Ii8+PHBhdGggZD0iTTgtMTc4Yy0zMC01OC04NC02OC0xMjAtNDQgNTAgNCA4NCAxOCAxMjAgNDR6TTgtMTc4YzMwLTU4IDg0LTY4IDEyMC00NC01MCA0LTg0IDE4LTEyMCA0NHpNOC0xNzhjLTE0LTQ2LTQtODAgMTYtOTQgOCA0MCAyIDcwLTE2IDk0eiIgZmlsbD0iIzRmNmI0NSIvPjxwYXRoIGQ9Ik0tNi0xNzBhOCAxMCAwIDEgMCAxIDBNMjAtMTY4YTggMTAgMCAxIDAgMSAwIiBmaWxsPSIjYjQ1NDFmIi8+PC9nPgo8L3N2Zz4=" aria-hidden="true">
+      </video>
+      <p class="bg-video__text">الصحرا بتغيّر لونها كل ساعة</p>
+      <button class="bg-video__btn" id="pause" type="button" aria-pressed="false">وقّف الحركة</button>
+    </div>
+  </section>
+
+  <section class="days" aria-labelledby="days">
+    <div>
+      <h2 id="days">تلات أيام بالترتيب</h2>
+      <ol>
+        <li><h3>الخميس</h3><p>بنتحرك ٦ الصبح، ونفطر في السكة، ونوصل على العصر. العشا فتّة على نار حطب.</p></li>
+        <li><h3>الجمعة</h3><p>سباحة في العين، وغدا في بيت أم سالم، وبالليل تليسكوب فوق السطح.</p></li>
+        <li><h3>السبت</h3><p>لفّة جِمال بدري، وسوق الخوص والتمر، ونرجع قبل الزحمة.</p></li>
+      </ol>
+      <p class="price"><b>٣٬٢٠٠ ج</b> للفرد، شامل النوم والأكل والمواصلات</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="review">
+    <h2 id="review">منى راحت الشهر اللي فات</h2>
+    <!-- the facade: a picture and a button. The real player loads only after the click -->
+    <div class="facade" id="facade" data-src="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJ1dGYtOCI+Cjx0aXRsZT7Zhdi02LrZkdmEINin2YTYsdmK2YHZitmIPC90aXRsZT4KPHN0eWxlPgogIGJvZHkgeyBtYXJnaW46IDA7IGRpc3BsYXk6IGdyaWQ7IHBsYWNlLWl0ZW1zOiBjZW50ZXI7IGhlaWdodDogMTAwdmg7IGJhY2tncm91bmQ6ICMxYzE0NDA7IGNvbG9yOiAjZmZlOWI4OyBmb250OiA3MDAgMS4ycmVtICJTZWdvZSBVSSIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZjsgfQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8IS0tIHN0YW5kLWluIGZvciB0aGUgdmlkZW8gc2l0ZSdzIHBsYXllciBwYWdlIChpbiBhIHJlYWwgc2l0ZTogdGhlIHByb3ZpZGVyJ3MgL2VtYmVkLyBsaW5rKSAtLT4KPHA+2YfZhtinINmF2LTYutmR2YQg2YXZiNmC2Lkg2KfZhNmB2YrYr9mK2Yg8L3A+CjwvYm9keT4KPC9odG1sPg==">
+      <img src="images/review.svg" alt="" width="640" height="360" loading="lazy">
+      <button class="facade__play" type="button">شغّل الريفيو (٣ دقايق)</button>
+    </div>
+  </section>
+</main>
+
+<footer class="end"><p>رحلات الواحة، كل خميس من أكتوبر لأبريل. العربية ١٤ مكان بس.</p></footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** بيوت طين ونخل حوالين عين مية وقت المغرب، وعليها «ليلتين في الواحة». تحتها صحرا بتتحرك بالراحة وعليها زرار «وقّف الحركة». وتحت صورة منى وعليها «شغّل الريفيو». على الموبايل الهيرو صورة تانية بالطول، مش نفس الصورة مقصوصة. المعاينة هنا بالرسومات والفيديو فيها واقف: الحركة شوفها من فولدرك.
+
+**[[<picture>]] بيختار صورة واحدة:** المتصفح بيقرا الـ [[<source>]] من فوق لتحت، وبياخد **أول** واحد يناسبه، والـ [[<img>]] في الآخر للي مبيفهمش ولا واحد.
+
+- أول تلاتة فيهم [[media="(max-width: 40rem)"]]، للموبايل. واللي بعدهم للكمبيوتر.
+- جوه كل مقاس: AVIF الأول، وبعده WebP، وبعده JPEG.
+- اسمها **art direction** لأن الموبايل بياخد صورة **تانية**، قصّتها مختلفة. لو نفس الصورة بس أصغر، ده شغل [[srcset]] وهو المشروع اللي بعد ده.
+
+| الصورة | AVIF | WebP | JPEG |
+|---|---|---|---|
+| العريضة 1600×700 | 16.6KB | 26.6KB | 53.6KB |
+| الطويلة 800×1000 | 13.0KB | 18.6KB | 36.6KB |
+
+دي رسومات ألوانها مسطّحة. في الصور الفوتوغرافية النسب هتختلف، فقيس صورك.
+
+**[[width]] و [[height]] على الـ [[<source>]] كمان:** دي غلطة ظهرت في القياس. أول نسخة كان الرقمين على الـ [[<img>]] بس: 1600×700. فالموبايل حجز مكان صورة عريضة، ولما الطويلة وصلت زقّت اللي تحتها، و Lighthouse قال CLS = 0.237. لما كل [[<source>]] خد مقاسه الحقيقي بقى صفر.
+
+**فيديو الخلفية:** من غير [[muted]] المتصفح بيمنع [[autoplay]]، ومن غير [[playsinline]] الـ iPhone بيفتحه شاشة كاملة. و WebM مكتوب الأول لأنه أصغر هنا: 47KB قصاد 91KB. و [[aria-hidden="true"]] لأنه زينة، والمعنى في الجملة اللي فوقه.
+
+**زرار الإيقاف:** WCAG بيطلب طريقة توقف أي حركة بتكمّل أكتر من ٥ ثواني. والكود بيسأل الزرار نفسه ([[aria-pressed]]) مش [[video.paused]]: اتقاس إن Chrome بيوقّف الفيديو الصامت لوحده وهو برّه الشاشة، فـ [[video.paused]] ممكن تقول «واقف» والمستخدم مداسش حاجة.
+
+**الـ facade:** مشغّل موقع الفيديو بيحمّل سكربتات كتير حتى لو محدش شغّله. هنا صورة وزرار، والـ [[<iframe>]] بيتعمل ساعة الضغط. وبعدها الزرار بيختفي، فالـ [[focus()]] بينقل الكيبورد للمشغّل بدل ما يرجع لأول الصفحة.
+
+**ليه [[z-index: 1]] على زرار التشغيل؟** الصورة عليها [[opacity: 0.8]]، وأي حاجة [[opacity]] بتاعتها أقل من 1 بتترسم فوق العناصر العادية. من غير السطر ده الصورة بتغطّي الزرار والضغطة متوصلوش.
+
+| الشاشة | صورة الهيرو | iframe قبل الضغط | الفيديو |
+|---|---|---|---|
+| 1280 | [[hero-wide.avif]] | 0 | [[loop.webm]] |
+| 390 | [[hero-tall.avif]] | 0 | [[loop.webm]] |
+| حركة أقل | | 0 | واقف، و [[aria-pressed]] بـ true |` },
+        { lvl: "متوسط",
+          dir: "srcset-album",
+          t: R`ألبوم بـ srcset و sizes: المتصفح بيختار المقاس`,
+          pic: "srcset-album",
+          what: R`ألبوم رحلة «بحيرة الفيروز» (متخيلة)، جواب بريد جوي وتحته أربع كروت. الصفحة شغالة وبتعرض الرسومات الأصلية. عليك تحوّلها لصور حقيقية بمقاسات، وتكتب [[css/album.css]]:
+• كل صورة بـ ٣ مقاسات (480 و 960 و 1440) في [[srcset]] بـ [[w]].
+• [[sizes]] بيقول للمتصفح الصورة هتطلع قد إيه: عمود واحد على الموبايل، وعمودين من 48rem.
+• [[width]] و [[height]] على كل صورة، وآخر اتنين [[loading="lazy"]].
+• وبعدها قيس: المتصفح اختار أنهي ملف على كل شاشة؟
+من درس [[picture]].`,
+          tree: R`srcset-album/ | فولدر الألبوم
+  index.html | الجواب والكروت. وانت بتغيّر الأربع صور
+  css/ | ملفات الشكل
+    theme.css | الجواب والطابع والألوان. جاهز ومتلمسهوش
+    album.css | عرض الصفحة والأعمدة ومقاس الصورة. انت اللي بتعمله | الأرقام اللي فيه هي نفسها اللي هتكتبها في sizes
+  art/ | الرسومات الأصلية: trip-1 لحد trip-4 | الأصل الكبير بيتحفظ هنا والزائر مبيحمّلوش
+  images/ | اللي الصفحة بتقراه
+    trip-1-480.webp | العرض في آخر الاسم، وكل صورة ليها ٣ | كده srcset بيتكتب من غير ما تفتح الملفات
+    trip-1-960.webp | المتوسط
+    trip-1-1440.webp | الكبير، والباقي بنفس الطريقة لحد trip-4
+    stamp.svg | الطابع، ومعاه الختم mark.svg واللوجو
+  make-sizes.js | بيطلّع الـ ١٢ صورة من art/`,
+          ready: R`الفولدر فيه الصفحة والأربع رسومات وسكربت المقاسات. ناقصه [[css/album.css]]. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحيرة الفيروز: ألبوم الرحلة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/album.css">
+</head>
+<body>
+<header class="letter">
+  <div class="letter__in">
+    <div>
+      <p class="from">من: نور، وسامح، والشلة</p>
+      <h1>بحيرة الفيروز</h1>
+      <p class="to">إلى: إحنا بعد عشر سنين</p>
+    </div>
+    <img class="mark" src="images/mark.svg" alt="" width="240" height="240">
+    <img class="stamp" src="images/stamp.svg" alt="" width="200" height="240">
+  </div>
+</header>
+
+<main class="page">
+  <h2>أربع أيام، أربع كروت</h2>
+  <ul class="album">
+    <li><figure>
+      <img src="art/trip-1.svg" alt="مرسى خشب ممدود في البحيرة، وحواليه تلات مراكب شراع">
+      <figcaption><b>المرسى الصبح</b> وصلنا ٦ ونص، والمية لسه نايمة. سامح نزل على المرسى قبل الشنط.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="art/trip-2.svg" alt="فرشتين فاكهة وفخار في سوق ضيّق، وفوقه فوانيس ملونة">
+      <figcaption><b>السوق القديم</b> اشترينا ٣ فوانيس وقلنا واحد بس. البياع كسب.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="art/trip-3.svg" alt="كوبري خشب فوق البحيرة منوّر بفوانيس، والقمر هلال">
+      <figcaption><b>الكوبري بالليل</b> الكوبري بيتهز لما اتنين يمشوا سوا، فمشينا خمسة.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="art/trip-4.svg" alt="خيمة حمرا ومركب أصفر على الشط، والجبل وراهم">
+      <figcaption><b>شط البحيرة</b> آخر يوم. محدش عايز يلم الخيمة.</figcaption>
+    </figure></li>
+  </ul>
+
+  <section class="bag" aria-labelledby="bag">
+    <h2 id="bag">لو هتروح بعدنا</h2>
+    <ul>
+      <li><b>خد معاك</b> جاكت حتى في مايو، وكشاف، وكاش: مفيش ماكينة.</li>
+      <li><b>المركب</b> بـ ٦٠ جنيه في الساعة، وعم فتحي بيسيبها أطول من ساعة.</li>
+      <li><b>الأوضة</b> اللي على المرسى مفيهاش شبكة، وده أحلى حاجة فيها.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="end"><p>الصور مرسومة، والبحيرة متخيلة، والفوانيس التلاتة لسه في الصالة.</p></footer>
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* بحيرة الفيروز: جواب بريد جوي وكروت. جاهز، متلمسهوش */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --navy: #22406b; --red: #c23c2e; --paper: #fffdf7; --kraft: #e4d5bb; --ink: #1d2a40; }
+body { margin: 0; background: var(--kraft); color: var(--ink); font: 1.0625rem/1.8 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, h2, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { max-width: 100%; }
+
+/* الجواب: شريط البريد الجوي حواليه */
+.letter { padding: 14px; background: repeating-linear-gradient(-45deg, var(--red) 0 26px, var(--paper) 26px 44px, var(--navy) 44px 70px, var(--paper) 70px 88px); }
+.letter__in { position: relative; display: flex; align-items: center; min-height: 17rem; padding: 2rem max(1rem, calc(50% - 31rem)); background: var(--paper); overflow: hidden; }
+h1 { color: var(--navy); font-size: clamp(2.6rem, 1.4rem + 5.4vw, 5.4rem); font-weight: 900; line-height: 1.2; }
+.from, .to { width: fit-content; padding-inline-end: 3rem; border-block-end: 2px solid #b9c3d3; font-size: 1.15rem; }
+.stamp { width: clamp(5.5rem, 14vw, 10.5rem); height: auto; margin-inline-start: auto; align-self: start; rotate: 3deg; filter: drop-shadow(0 3px 6px #0004); }
+.mark { position: absolute; inset-inline-end: max(4rem, calc(50% - 22rem)); inset-block-start: 4.5rem; width: clamp(6rem, 15vw, 11rem); height: auto; rotate: -14deg; opacity: 0.55; z-index: 1; }
+@media (max-width: 40rem) { .letter__in { align-items: end; } .stamp { position: absolute; inset: 1rem auto auto 1rem; } .mark { inset: 2.5rem auto auto 4rem; } }
+
+.page { padding-block: 2.5rem 3rem; }
+h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); font-weight: 900; }
+.album li { background: var(--paper); }
+figcaption b { display: block; color: var(--red); font-size: 1.3rem; }
+
+.bag { margin-block-start: 2.5rem; padding: 1.5rem clamp(1rem, 4vw, 2rem); background: var(--navy); color: #fff; }
+.bag li { padding-block: 0.7rem; border-block-start: 1px solid #ffffff55; }
+.bag ul { margin-block-start: 0.75rem; }
+.bag b { color: #ffd98a; }
+.end { padding: 1.5rem 1rem; text-align: center; }
+~~~
+
+~~~js make-sizes.js
+// node make-sizes.js : every art/trip-N.svg becomes three real pictures, 480, 960 and 1440 pixels wide
+const { execSync } = require("child_process");
+const fs = require("fs");
+for (const n of [1, 2, 3, 4]) {
+  for (const w of [480, 960, 1440]) {
+    const out = $__btimages/trip-$__{n}-$__{w}.webp$__bt;
+    execSync($__btnpx --yes sharp-cli -i art/trip-$__{n}.svg -o $__{out} --format webp resize $__{w}$__bt);
+    console.log(out, fs.statSync(out).size, "bytes");
+  }
+}
+~~~
+
+~~~svg art/trip-1.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b0"/><stop offset="1" stop-color="#fff0d6"/></linearGradient><rect x="0" y="0" width="1440" height="960" fill="url(#s)"/>
+<circle cx="1080" cy="300" r="90" fill="#fff"/>
+<path d="M0 460l220-190 180 150 200-220 260 250 180-130 220 160 180-90v220H0z" fill="#9fb7c9"/>
+<path d="M0 500l300-90 320 80 400-100 420 110v110H0z" fill="#6f94a8"/>
+<rect x="0" y="560" width="1440" height="400" fill="#4d9aa8"/>
+<path d="M1092.1 758.1h37.5M313.6 785.6h101M722.1 646.8h80.8M958.9 823.7h43.7M718.7 913.2h84.1M657.5 638.4h44M891.2 639.3h83M418.9 847.8h110.8M171.6 616.7h37M41.9 622.6h87.3M1359.1 872.7h79.7M109.8 690.5h103.1M987.8 721.5h45.2M1196.9 649.5h43.1M1063.9 806.3h91.5M510.9 870.5h115.6M765.6 727.3h84.2M832.6 743.1h38.7M999 913.7h93.6M1142.8 618.2h52M420.2 651.5h59.8M1047.4 892.7h117.1M74.6 623.3h65.3M740.8 783.2h110.1M1094.7 867.1h110.7M66.5 726.1h108M50.4 751.3h66M828.1 869.8h91M896.5 607.7h90.7M755.1 698.3h103.8M234.3 605.9h44.6M983 624.4h46.7M958.2 641.7h44.7M5.3 646.6h45.7M997.1 711.8h106M945.3 722h64.2" stroke="#cfeaea" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<path d="M420 960l90-340h110l160 340z" fill="#b57a45"/>
+<path d="M498 650H636M488.4 686H653M477.6 722H670M465.6 758H687M452.4 794H704M438 830H721M422.4 866H738M405.6 902H755M387.6 938H772" fill="none" stroke="#8a5528" stroke-width="5" stroke-linecap="round" />
+<rect x="470" y="600" width="16" height="150" fill="#6b4022"/>
+<rect x="640" y="600" width="16" height="150" fill="#6b4022"/>
+<g transform="translate(300 700) scale(1.7)"><path d="M-60 0h124l-22 30h-78z" fill="#d1493a"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff" opacity="0.8"/></g>
+<g transform="translate(860 660) scale(1.3)"><path d="M-60 0h124l-22 30h-78z" fill="#22577a"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#ffe9b8"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#ffe9b8" opacity="0.8"/></g>
+<g transform="translate(1180 760) scale(2.1)"><path d="M-60 0h124l-22 30h-78z" fill="#2f7d6b"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff" opacity="0.8"/></g>
+<g transform="translate(590 840) scale(2)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d1493a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(650 850) scale(1.4)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#f2b134"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<path d="M240 380q26-20 52 0q26-20 52 0M380 330q20-16 40 0q20-16 40 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg art/trip-2.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960">
+<rect x="0" y="0" width="1440" height="960" fill="#e2b07a"/>
+<rect x="0" y="0" width="480" height="800" fill="#d1905c"/>
+<rect x="960" y="0" width="480" height="800" fill="#c9814f"/>
+<rect x="480" y="0" width="480" height="800" fill="#f3d19c"/>
+<path d="M560 800V330a160 160 0 0 1 320 0v470z" fill="#7fb3bd"/>
+<path d="M560 560q160-80 320 0v240H560z" fill="#cfe2d4"/>
+<path d="M76.7 97.5h60v75h-60zM210 97.5h60v75h-60zM343.3 97.5h60v75h-60zM76.7 247.5h60v75h-60zM210 247.5h60v75h-60zM343.3 247.5h60v75h-60z" fill="#6b3a22"/>
+<path d="M1036.7 97.5h60v75h-60zM1170 97.5h60v75h-60zM1303.3 97.5h60v75h-60zM1036.7 247.5h60v75h-60zM1170 247.5h60v75h-60zM1303.3 247.5h60v75h-60z" fill="#6b3a22"/>
+<path d="M0 380q360 90 720 10t720 0" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" />
+<g transform="translate(120 404)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#d1493a"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(330 424)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#2f8f9d"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(540 416)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#f2b134"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(760 398)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#d1493a"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(960 396)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#2f8f9d"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(1180 404)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#f2b134"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(1360 390)"><path d="M0-10v24" fill="none" stroke="#4a2c1a" stroke-width="4" stroke-linecap="round" /><path d="M-20 14h40l10 40-30 24-30-24z" fill="#d1493a"/><path d="M-10 24h20l4 26-14 12-14-12z" fill="#fff1d8"/></g>
+<g transform="translate(60 0)"><rect x="10" y="470" width="16" height="300" fill="#4a2c1a"/><rect x="314" y="470" width="16" height="300" fill="#4a2c1a"/><path d="M0 420h57v80a28 28 0 0 1-57 0z" fill="#d1493a"/><path d="M57 420h57v80a28 28 0 0 1-57 0z" fill="#fff1d8"/><path d="M114 420h57v80a28 28 0 0 1-57 0z" fill="#d1493a"/><path d="M171 420h57v80a28 28 0 0 1-57 0z" fill="#fff1d8"/><path d="M228 420h57v80a28 28 0 0 1-57 0z" fill="#d1493a"/><path d="M285 420h57v80a28 28 0 0 1-57 0z" fill="#fff1d8"/><rect x="0" y="640" width="340" height="130" fill="#8a5528"/><rect x="0" y="640" width="340" height="18" fill="#b57a45"/><path d="M16 640q24-60 48 0z" fill="#f2b134"/><path d="M76 640q24-60 48 0z" fill="#d1493a"/><path d="M136 640q24-60 48 0z" fill="#6d8a3a"/><path d="M196 640q24-60 48 0z" fill="#f2b134"/><path d="M256 640q24-60 48 0z" fill="#8c3a6b"/></g>
+<g transform="translate(1040 0)"><rect x="10" y="470" width="16" height="300" fill="#4a2c1a"/><rect x="314" y="470" width="16" height="300" fill="#4a2c1a"/><path d="M0 420h57v80a28 28 0 0 1-57 0z" fill="#2f7d6b"/><path d="M57 420h57v80a28 28 0 0 1-57 0z" fill="#fff1d8"/><path d="M114 420h57v80a28 28 0 0 1-57 0z" fill="#2f7d6b"/><path d="M171 420h57v80a28 28 0 0 1-57 0z" fill="#fff1d8"/><path d="M228 420h57v80a28 28 0 0 1-57 0z" fill="#2f7d6b"/><path d="M285 420h57v80a28 28 0 0 1-57 0z" fill="#fff1d8"/><rect x="0" y="640" width="340" height="130" fill="#8a5528"/><rect x="0" y="640" width="340" height="18" fill="#b57a45"/><path d="M28 640c-6-30 0-50 14-56v-12h16v12c14 6 20 26 14 56z" fill="#d1493a"/><path d="M98 640c-6-30 0-50 14-56v-12h16v12c14 6 20 26 14 56z" fill="#22577a"/><path d="M168 640c-6-30 0-50 14-56v-12h16v12c14 6 20 26 14 56z" fill="#f2b134"/><path d="M238 640c-6-30 0-50 14-56v-12h16v12c14 6 20 26 14 56z" fill="#2f7d6b"/></g>
+<rect x="0" y="770" width="1440" height="190" fill="#c99a66"/>
+<path d="M0 830H1440M0 896H1440M300 770l-110 190M720 770v190M1140 770l110 190" fill="none" stroke="#ab7c4b" stroke-width="5" stroke-linecap="round" />
+<g transform="translate(230 765) scale(1.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#fff1d8"/><circle cx="0" cy="-98" r="13" fill="#8d5a3a"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(1220 765) scale(1.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#22577a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(620 900) scale(2.4)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d1493a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(720 905) scale(2.4)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#2f8f9d"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(850 860) scale(1.9)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#8c3a6b"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+</svg>
+~~~
+
+~~~svg art/trip-3.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#0e1b3d"/><stop offset="0.5" stop-color="#20386b"/><stop offset="1" stop-color="#3f5f8f"/></linearGradient><rect x="0" y="0" width="1440" height="960" fill="url(#s)"/>
+<path d="M159.7 344.3h.1M363.3 10.5h.1M236.8 184.8h.1M989.3 172h.1M1240.9 405.3h.1M614.3 411.8h.1M33.5 89.9h.1M221.7 373.5h.1M470.4 240.9h.1M10.1 6.3h.1M827.6 100.9h.1M1364.5 156.5h.1M124.2 189.9h.1M525.9 110.6h.1M360.3 303h.1M788.1 204.4h.1M1309.7 155.2h.1M1130.2 347.2h.1M127 82.3h.1M914.8 214.1h.1M670.9 146.8h.1M927.4 233.9h.1M726.2 167.3h.1M365.7 374h.1M657.4 169.4h.1M867.6 345.9h.1M1428 327.7h.1M617.6 182.9h.1M333.5 140.5h.1M1350.4 105.5h.1M1338.8 117.3h.1M597.8 191.3h.1M1085.7 411.5h.1M568.2 372.5h.1M64.3 387.5h.1M298.5 11.8h.1M1285.3 221.5h.1M377.3 331h.1M77.8 374.7h.1M24.7 295.3h.1M107.4 311.5h.1M1087.6 126.2h.1M996.9 265.9h.1M1187.4 273.3h.1M486.3 106.8h.1M1371.1 366.9h.1M401 89.3h.1M203.8 200.9h.1M1192.9 79.7h.1M85.4 38.7h.1M1163.5 41.1h.1M1243 271.1h.1M1356.8 289.3h.1M942.4 384.1h.1M1395 215.8h.1M1077.6 245.3h.1M918.4 159.4h.1M450.6 235.3h.1M1052.2 185.9h.1M546.4 104.7h.1M761.3 150.9h.1M690 234.2h.1M1170.7 120h.1M926.4 374.3h.1M1245.4 368.8h.1M580.7 65.7h.1M670.4 75.6h.1M317.3 241.5h.1M1250.4 326.3h.1M106 259.3h.1" stroke="#fff" stroke-width="5.5" stroke-linecap="round" opacity=".8"/>
+<circle cx="300" cy="200" r="70" fill="#fff3cf"/>
+<circle cx="330" cy="184" r="62" fill="#122349"/>
+<path d="M0 520l260-160 240 130 260-190 300 210 180-90 200 110v160H0z" fill="#1a2c55"/>
+<rect x="0" y="620" width="1440" height="340" fill="#152a4f"/>
+<path d="M460.9 726.9h86.2M564.4 745.2h88.8M115.7 893.4h86.9M1207.2 680.1h46M1143.8 729.8h55.4M665.8 879.4h99.5M683.3 806.9h76.5M124.3 798.2h38.5M220.9 705.5h114.2M1028.4 792.5h82.2M354 766.6h43.7M301.5 760.3h113.8M851.5 925.7h84.8M1273.6 741.8h70.1M1094.2 730h81.1M976.3 780.8h59.8M114.6 737.6h78.2M288.5 870.2h110M1105.9 703.9h88M582.6 816.1h38.6M1147 923.8h92.5M1301 817.3h84M1346.8 766.8h75.1M479.3 828.5h109.6M1180.7 863.1h58.1M438.7 719.8h85.2M1306.4 817.1h69.5M1319.4 893.1h64.2M369.6 695.1h35.5M280.2 916.2h73" stroke="#ffcf7a" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+<path d="M-20 560Q720 760 1460 560" fill="none" stroke="#6b4022" stroke-width="26" stroke-linecap="round" />
+<path d="M-20 440Q720 640 1460 440" fill="none" stroke="#8a5528" stroke-width="9" stroke-linecap="round" />
+<path d="M40 456v120M130 476v120M220 494v120M310 509v120M400 521v120M490 530v120M580 536v120M670 540v120M760 540v120M850 537v120M940 531v120M1030 522v120M1120 511v120M1210 496v120M1300 479v120M1390 458v120" fill="none" stroke="#8a5528" stroke-width="7" stroke-linecap="round" />
+<circle cx="85" cy="500.4" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M72 478h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="265" cy="536.2" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M252 514h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="445" cy="560.2" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M432 538h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="625" cy="572.4" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M612 550h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="805" cy="572.7" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M792 551h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="985" cy="561.2" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M972 539h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="1165" cy="537.8" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M1152 516h26l6 34h-38z" fill="#ffdf9e"/>
+<circle cx="1345" cy="502.7" r="44" fill="#ffcf7a" opacity="0.22"/>
+<path d="M1332 481h26l6 34h-38z" fill="#ffdf9e"/>
+<rect x="-10" y="400" width="40" height="300" fill="#4a2c1a"/>
+<rect x="1410" y="400" width="40" height="300" fill="#4a2c1a"/>
+<g transform="translate(640 652) scale(1.25)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#d1493a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(690 655) scale(1.25)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#f2b134"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(120 900) scale(1.6)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#0b1530"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0b1c34"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#0f2440"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+<g transform="translate(1330 920) scale(1.8)"><path d="M-8 0c6-60 2-120 10-180h12c-6 60-2 120 8 180z" fill="#0b1530"/><path d="M8-176c-50-40-104-20-128 22 46-18 84-8 128-22zM8-176c50-40 104-20 128 22-46-18-84-8-128-22z" fill="#0b1c34"/><path d="M8-178c-30-58-84-68-120-44 50 4 84 18 120 44zM8-178c30-58 84-68 120-44-50 4-84 18-120 44zM8-178c-14-46-4-80 16-94 8 40 2 70-16 94z" fill="#0f2440"/><path d="M-6-170a8 10 0 1 0 1 0M20-168a8 10 0 1 0 1 0" fill="#b4541f"/></g>
+</svg>
+~~~
+
+~~~svg art/trip-4.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960">
+<linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#7cc3d8"/><stop offset="1" stop-color="#e6f3e8"/></linearGradient><rect x="0" y="0" width="1440" height="960" fill="url(#s)"/>
+<path d="M200 160q70-60 150 0 80-26 130 26H160q0-26 40-26z" fill="#fff" opacity="0.9"/>
+<path d="M0 440l300-240 260 210 240-280 320 290 320-200v340H0z" fill="#7a9a8a"/>
+<path d="M740 190l60-60 70 64-40-10-30 24-26-20z" fill="#fff"/>
+<path d="M0 500q360-120 720-20t720-20v160H0z" fill="#4f7d62"/>
+<rect x="0" y="580" width="1440" height="200" fill="#3a9aa6"/>
+<path d="M1036.2 682.3h35M345.9 689.4h80.3M1333.2 602.5h89.5M1009.9 625.3h38.1M112.2 717.6h84.5M953 721.4h59.5M961 718.7h36.3M1108.6 746.9h74.7M629.6 719.5h38.6M222.9 648.8h43.4M690.6 630h92.2M36 652.8h55.2M168.3 633.5h60.9M1039.8 679.2h98.6M742.2 689.6h99.5M495.3 748.1h51.4M1103.1 746.7h37.7M604.2 603.6h75.2M238.1 634.7h74.8M751.7 667.9h37.1M752 721h83.4M1318.8 625.9h114.8" stroke="#d8f0ec" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+<path d="M0 960V780q400-70 780-20t660-20v220z" fill="#e9cf9b"/>
+<path d="M0 780q400-70 780-20t660-20v18q-300-40-660 14T0 800z" fill="#fff" opacity="0.75"/>
+<g transform="translate(420 850)"><path d="M-170 60L0-150 170 60z" fill="#d1493a"/><path d="M0-150L40 60h130z" fill="#a5352a"/><path d="M-30 60L0-60 30 60z" fill="#4a1d18"/></g>
+<g transform="translate(840 880) rotate(-6)"><path d="M-190 0q190 60 380 0-40 46-190 46T-190 0z" fill="#f2b134"/><path d="M-190 0q190-26 380 0-190 40-380 0z" fill="#c98a1c"/><path d="M-120-60L120 40" fill="none" stroke="#6b4022" stroke-width="9" stroke-linecap="round" /><path d="M-140-76l34 6-8 26-34-8z" fill="#d1493a"/></g>
+<g transform="translate(1090 900) scale(2.1)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#22577a"/><circle cx="0" cy="-98" r="13" fill="#c98d5f"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(1160 905) scale(2)"><path d="M-14 0l3-44h22l3 44h-10l-4-34-4 34z" fill="#33384a"/><path d="M-18-40c-2-30 2-46 18-46s20 16 18 46z" fill="#fff"/><circle cx="0" cy="-98" r="13" fill="#e0ac7c"/><path d="M-14-98a14 14 0 0 1 28 0c-8-8-20-8-28 0z" fill="#2a1a12"/></g>
+<g transform="translate(1330 800) scale(2.1)"><path d="M-7 0c4-30 2-60 0-90h14c-2 30-4 60 2 90z" fill="#5b3a1e"/><circle cx="-30" cy="-100" r="38" fill="#3f7441"/><circle cx="30" cy="-104" r="40" fill="#3f7441"/><circle cx="0" cy="-138" r="44" fill="#3f7441"/><circle cx="-22" cy="-124" r="26" fill="#5c9450"/><circle cx="16" cy="-146" r="24" fill="#5c9450"/></g>
+<g transform="translate(90 790) scale(1.7)"><path d="M-7 0c4-30 2-60 0-90h14c-2 30-4 60 2 90z" fill="#5b3a1e"/><circle cx="-30" cy="-100" r="38" fill="#3f7441"/><circle cx="30" cy="-104" r="40" fill="#3f7441"/><circle cx="0" cy="-138" r="44" fill="#3f7441"/><circle cx="-22" cy="-124" r="26" fill="#5c9450"/><circle cx="16" cy="-146" r="24" fill="#5c9450"/></g>
+</svg>
+~~~
+
+~~~svg images/stamp.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+<path d="M0 0h200v240H0z" fill="#fff"/>
+<path d="M5 0a5 5 0 0 0 10 0zM5 240a5 5 0 0 1 10 0zM25 0a5 5 0 0 0 10 0zM25 240a5 5 0 0 1 10 0zM45 0a5 5 0 0 0 10 0zM45 240a5 5 0 0 1 10 0zM65 0a5 5 0 0 0 10 0zM65 240a5 5 0 0 1 10 0zM85 0a5 5 0 0 0 10 0zM85 240a5 5 0 0 1 10 0zM105 0a5 5 0 0 0 10 0zM105 240a5 5 0 0 1 10 0zM125 0a5 5 0 0 0 10 0zM125 240a5 5 0 0 1 10 0zM145 0a5 5 0 0 0 10 0zM145 240a5 5 0 0 1 10 0zM165 0a5 5 0 0 0 10 0zM165 240a5 5 0 0 1 10 0zM185 0a5 5 0 0 0 10 0zM185 240a5 5 0 0 1 10 0zM0 5a5 5 0 0 1 0 10zM200 5a5 5 0 0 0 0 10zM0 25a5 5 0 0 1 0 10zM200 25a5 5 0 0 0 0 10zM0 45a5 5 0 0 1 0 10zM200 45a5 5 0 0 0 0 10zM0 65a5 5 0 0 1 0 10zM200 65a5 5 0 0 0 0 10zM0 85a5 5 0 0 1 0 10zM200 85a5 5 0 0 0 0 10zM0 105a5 5 0 0 1 0 10zM200 105a5 5 0 0 0 0 10zM0 125a5 5 0 0 1 0 10zM200 125a5 5 0 0 0 0 10zM0 145a5 5 0 0 1 0 10zM200 145a5 5 0 0 0 0 10zM0 165a5 5 0 0 1 0 10zM200 165a5 5 0 0 0 0 10zM0 185a5 5 0 0 1 0 10zM200 185a5 5 0 0 0 0 10zM0 205a5 5 0 0 1 0 10zM200 205a5 5 0 0 0 0 10zM0 225a5 5 0 0 1 0 10zM200 225a5 5 0 0 0 0 10z" fill="#22406b"/>
+<rect x="16" y="16" width="168" height="208" fill="#7cc3d8"/>
+<path d="M16 150l50-60 40 44 36-50 42 60v80H16z" fill="#4f7d62"/>
+<rect x="16" y="160" width="168" height="64" fill="#3a9aa6"/>
+<g transform="translate(100 178) scale(0.75)"><path d="M-60 0h124l-22 30h-78z" fill="#d1493a"/><path d="M-60 0h124l-5 8h-113z" fill="#fff" opacity="0.5"/><path d="M0 0V-120" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" /><path d="M4-118C50-80 58-40 54-10H4z" fill="#fff6e0"/><path d="M-4-96C-34-66-42-34-44-10H-4z" fill="#fff6e0" opacity="0.8"/></g>
+<circle cx="150" cy="52" r="18" fill="#fff3cf"/>
+</svg>
+~~~
+
+~~~svg images/mark.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<path d="M120 10a110 110 0 1 0 .1 0M120 34a86 86 0 1 0 .1 0" fill="none" stroke="#22406b" stroke-width="6" stroke-linecap="round" />
+<path d="M44 100h152M44 120h152M44 140h152" fill="none" stroke="#22406b" stroke-width="6" stroke-linecap="round" />
+<path d="M150 176l-30-16-30 16M120 160V60M96 78l24-20 24 20" fill="none" stroke="#22406b" stroke-width="6" stroke-linecap="round" />
+</svg>
+~~~
+
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#22406b" rx="8"/>
+<rect x="8" y="16" width="48" height="34" fill="#fff"/>
+<path d="M8 16h8l-8 8zM24 16h10L8 42V32zM42 16h10l-34 34H8zM56 20v10L36 50H26zM56 38v10l-2 2H44z" fill="#d1493a"/>
+<rect x="13" y="21" width="38" height="24" fill="#fff"/>
+<path d="M14 22l18 13 18-13" fill="none" stroke="#22406b" stroke-width="3" stroke-linecap="round" />
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[srcset-album.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[srcset-album]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd srcset-album
+ni css/album.css
+code .
+~~~
+
+~~~bash
+cd srcset-album
+touch css/album.css
+code .
+~~~
+
+**٣. طلّع المقاسات:**
+
+~~~bash
+node make-sizes.js
+~~~
+
+بيطبع ١٢ سطر، وأصغر ملف حوالي 6KB وأكبرهم حوالي 26KB.
+
+**٤. اكتب [[css/album.css]] الأول، وبعده [[sizes]].** لأن [[sizes]] بتوصف اللي الـ CSS عمله. وانت بتكتب، احسب عرض الصورة بنفسك على الشاشتين.
+
+**٥. قيس.** من DevTools شغّل وضع الأجهزة، واختار 360 وكثافة 2، واعمل reload. وفي الـ Console اكتب [[document.querySelector(".album img").currentSrc]]. وبعدها افتح الحل.`,
+          done: R`على 360 عرض الصورة 328، والمتصفح اختار 480 بكثافة 1، و 960 بكثافة 2، و 1440 بكثافة 3. وعلى 800 العرض 376 والاختيار 480. وعلى 1280 العرض 488 والاختيار 960. ومفيش scroll أفقي.`,
+          sol: R`~~~css css/album.css
+.page { max-width: 64rem; margin-inline: auto; padding-inline: 1rem; }   /* 1rem each side: that is the "2rem" in sizes */
+
+/* phone: one column. 48rem and up: two columns with a 1rem gap */
+.album { display: grid; gap: 1rem; margin-block-start: 1rem; }
+@media (min-width: 48rem) { .album { grid-template-columns: 1fr 1fr; } }
+
+figure { margin: 0; }
+.album img { display: block; width: 100%; height: auto; }     /* the picture is as wide as its card: no padding around it */
+figcaption { padding: 0.8rem 1.1rem 1.1rem; }
+~~~
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحيرة الفيروز: ألبوم الرحلة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/album.css">
+</head>
+<body>
+<header class="letter">
+  <div class="letter__in">
+    <div>
+      <p class="from">من: نور، وسامح، والشلة</p>
+      <h1>بحيرة الفيروز</h1>
+      <p class="to">إلى: إحنا بعد عشر سنين</p>
+    </div>
+    <img class="mark" src="images/mark.svg" alt="" width="240" height="240">
+    <img class="stamp" src="images/stamp.svg" alt="" width="200" height="240">
+  </div>
+</header>
+
+<main class="page">
+  <h2>أربع أيام، أربع كروت</h2>
+  <ul class="album">
+    <li><figure>
+      <img src="images/trip-1-960.webp"
+           srcset="images/trip-1-480.webp 480w, images/trip-1-960.webp 960w, images/trip-1-1440.webp 1440w"
+           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
+           alt="مرسى خشب ممدود في البحيرة، وحواليه تلات مراكب شراع" width="1440" height="960">
+      <figcaption><b>المرسى الصبح</b> وصلنا ٦ ونص، والمية لسه نايمة. سامح نزل على المرسى قبل الشنط.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="images/trip-2-960.webp"
+           srcset="images/trip-2-480.webp 480w, images/trip-2-960.webp 960w, images/trip-2-1440.webp 1440w"
+           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
+           alt="فرشتين فاكهة وفخار في سوق ضيّق، وفوقه فوانيس ملونة" width="1440" height="960">
+      <figcaption><b>السوق القديم</b> اشترينا ٣ فوانيس وقلنا واحد بس. البياع كسب.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="images/trip-3-960.webp"
+           srcset="images/trip-3-480.webp 480w, images/trip-3-960.webp 960w, images/trip-3-1440.webp 1440w"
+           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
+           alt="كوبري خشب فوق البحيرة منوّر بفوانيس، والقمر هلال" width="1440" height="960" loading="lazy">
+      <figcaption><b>الكوبري بالليل</b> الكوبري بيتهز لما اتنين يمشوا سوا، فمشينا خمسة.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="images/trip-4-960.webp"
+           srcset="images/trip-4-480.webp 480w, images/trip-4-960.webp 960w, images/trip-4-1440.webp 1440w"
+           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
+           alt="خيمة حمرا ومركب أصفر على الشط، والجبل وراهم" width="1440" height="960" loading="lazy">
+      <figcaption><b>شط البحيرة</b> آخر يوم. محدش عايز يلم الخيمة.</figcaption>
+    </figure></li>
+  </ul>
+
+  <section class="bag" aria-labelledby="bag">
+    <h2 id="bag">لو هتروح بعدنا</h2>
+    <ul>
+      <li><b>خد معاك</b> جاكت حتى في مايو، وكشاف، وكاش: مفيش ماكينة.</li>
+      <li><b>المركب</b> بـ ٦٠ جنيه في الساعة، وعم فتحي بيسيبها أطول من ساعة.</li>
+      <li><b>الأوضة</b> اللي على المرسى مفيهاش شبكة، وده أحلى حاجة فيها.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="end"><p>الصور مرسومة، والبحيرة متخيلة، والفوانيس التلاتة لسه في الصالة.</p></footer>
+</body>
+</html>
+~~~
+
+~~~view 760 640 الألبوم (الصور هنا svg)
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحيرة الفيروز: ألبوم الرحلة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/album.css">
+</head>
+<body>
+<header class="letter">
+  <div class="letter__in">
+    <div>
+      <p class="from">من: نور، وسامح، والشلة</p>
+      <h1>بحيرة الفيروز</h1>
+      <p class="to">إلى: إحنا بعد عشر سنين</p>
+    </div>
+    <img class="mark" src="images/mark.svg" alt="" width="240" height="240">
+    <img class="stamp" src="images/stamp.svg" alt="" width="200" height="240">
+  </div>
+</header>
+
+<main class="page">
+  <h2>أربع أيام، أربع كروت</h2>
+  <ul class="album">
+    <li><figure>
+      <img src="art/trip-1.svg"
+           alt="مرسى خشب ممدود في البحيرة، وحواليه تلات مراكب شراع" width="1440" height="960">
+      <figcaption><b>المرسى الصبح</b> وصلنا ٦ ونص، والمية لسه نايمة. سامح نزل على المرسى قبل الشنط.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="art/trip-2.svg"
+           alt="فرشتين فاكهة وفخار في سوق ضيّق، وفوقه فوانيس ملونة" width="1440" height="960">
+      <figcaption><b>السوق القديم</b> اشترينا ٣ فوانيس وقلنا واحد بس. البياع كسب.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="art/trip-3.svg"
+           alt="كوبري خشب فوق البحيرة منوّر بفوانيس، والقمر هلال" width="1440" height="960" loading="lazy">
+      <figcaption><b>الكوبري بالليل</b> الكوبري بيتهز لما اتنين يمشوا سوا، فمشينا خمسة.</figcaption>
+    </figure></li>
+    <li><figure>
+      <img src="art/trip-4.svg"
+           alt="خيمة حمرا ومركب أصفر على الشط، والجبل وراهم" width="1440" height="960" loading="lazy">
+      <figcaption><b>شط البحيرة</b> آخر يوم. محدش عايز يلم الخيمة.</figcaption>
+    </figure></li>
+  </ul>
+
+  <section class="bag" aria-labelledby="bag">
+    <h2 id="bag">لو هتروح بعدنا</h2>
+    <ul>
+      <li><b>خد معاك</b> جاكت حتى في مايو، وكشاف، وكاش: مفيش ماكينة.</li>
+      <li><b>المركب</b> بـ ٦٠ جنيه في الساعة، وعم فتحي بيسيبها أطول من ساعة.</li>
+      <li><b>الأوضة</b> اللي على المرسى مفيهاش شبكة، وده أحلى حاجة فيها.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="end"><p>الصور مرسومة، والبحيرة متخيلة، والفوانيس التلاتة لسه في الصالة.</p></footer>
+</body>
+</html>
+~~~
+
+**هتشوف إيه:** جواب حواليه شريط أحمر وأزرق، وعليه طابع وختم، وتحته أربع كروت: مرسى، وسوق، وكوبري بالليل، وخيمة. الشكل هو هو على كل الشاشات، والفرق كله في الملف اللي بيتحمّل.
+
+**[[srcset]] بـ [[w]]:** [[images/trip-1-480.webp 480w]] معناها «عندي الصورة دي وعرضها 480». انت بتعرض اللي عندك، والمتصفح هو اللي بيختار.
+
+**[[sizes]] ليه؟** المتصفح بيطلب الصور قبل ما يحسب الـ CSS، فمبيعرفش الصورة هتطلع قد إيه. انت بتقوله:
+
+- [[(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2)]]: الصفحة آخرها 64rem، وبيتطرح منها 3rem: واحد من كل جنب، وواحد بين العمودين. والباقي على اتنين.
+- [[calc(100vw - 2rem)]]: غير كده الصورة بعرض الشاشة ناقص الجنبين.
+
+الأرقام دي جاية من [[album.css]] بالظبط. لو غيّرت الـ padding هناك، غيّرها هنا كمان.
+
+**إزاي بيختار:** بيضرب عرض الصورة في كثافة الشاشة، وياخد أصغر ملف يكفي الناتج.
+
+| الشاشة | الكثافة | عرض الصورة | محتاج | اختار |
+|---|---|---|---|---|
+| 360 | 1 | 328 | 328 | 480 |
+| 360 | 2 | 328 | 656 | 960 |
+| 360 | 3 | 328 | 984 | 1440 |
+| 800 | 1 | 376 | 376 | 480 |
+| 1280 | 1 | 488 | 488 | 960 |
+| 1280 | 2 | 488 | 976 | 1440 |
+
+بص على 1280: محتاج 488، والـ 480 ناقصه 8 بس، فخد 960.
+
+**لو نسيت [[sizes]]:** المتصفح بيفترض إن الصورة بعرض الشاشة كلها. اتجربت على 1280 بكثافة 1: خد 1440 بدل 960، يعني 18.7KB بدل 12.2KB للصورة الأولى.
+
+**[[srcset]] ولا [[<picture>]]؟** نفس الصورة بمقاسات: [[srcset]]، والمتصفح يختار. صورة تانية خالص للموبايل: [[<picture>]] بـ [[media]]، زي مشروع الواحة.
+
+**لو قست بنفسك:** افتح نافذة جديدة لكل مقاس. لو كبّرت نفس النافذة أو صغّرتها، المتصفح ممكن يفضل على ملف كبير حمّله قبل كده، لأنه عنده خلاص.` },
+        { lvl: "كبير",
+          dir: "headphone-page",
+          t: R`صفحة منتج سماعة متخيلة`,
+          pic: "headphone-page",
+          what: R`صفحة إطلاق سماعة «صدى» (متخيلة). الجاهز: الكلام، وقسم الهدوء، والمواصفات، والأسئلة، والـ footer. وفي [[index.html]] خمس أماكن بأرقام عليك، ومعاهم [[css/product.css]] و [[js/product.js]] وملفين ترجمة:
+• المعرض: [[<picture>]] بصيغ حديثة للصورة الكبيرة، وتحتها ٤ صور صغيرة أزرار بـ [[object-fit]]، والضغط بيبدّل.
+• التقييم: دايرة SVG مليانة على قد الرقم.
+• المميزات: أيقونات من الـ sprite بـ [[currentColor]].
+• فيديو العرض بترجمتين VTT، عربي وإنجليزي.
+• ريفيو بـ facade.
+والترتيب grid، وصندوق السعر [[sticky]] بيفضل قدامك وانت بتنزل. بيجمع الوحدة دي مع Flexbox و Grid و position.`,
+          tree: R`headphone-page/ | فولدر الموقع
+  index.html | الصفحة. وانت بتملا الخمس أماكن
+  embed.html | واقف مكان مشغّل موقع الفيديو
+  css/ | ملفات الشكل
+    theme.css | اللون والحروف والأقسام الجاهزة. متلمسهوش
+    product.css | الشبكة والمعرض وصندوق الشرا والفيديو. انت اللي بتعمله
+  js/ | السلوك
+    product.js | المعرض والـ facade. انت اللي بتعمله
+  art/ | الرسومات الأصلية | مبتتنشرش مع الموقع: بنطلّع منها الصور
+    hp-front.svg | السماعة من قدام، ومعاها sand و side و fold
+    video-1.svg | تلات لقطات بيتعمل منهم الفيديو
+  images/ | اللي الصفحة بتقراه
+    hp-front.avif | كل صورة كبيرة بـ avif و webp و jpg. make-media.js بيطلّعهم
+    thumb-front.webp | الصغيرة 240×180 | ملف صغير لوحده، بدل ما تحمّل الكبيرة عشان تعرضها صغيرة
+    icons.svg | الـ sprite: ٥ أيقونات
+    review.svg | صورة الـ facade، وجنبها logo.svg
+  media/ | الفيديو وكلامه
+    demo.mp4 | ومعاه demo-poster.jpg. make-media.js بيطلّعهم
+    ar.vtt | الترجمة العربي. انت اللي بتكتبها | جنب الفيديو لأنها مبتتستعملش من غيره
+    en.vtt | والإنجليزي
+  make-media.js | بيحوّل art/ للصور والفيديو`,
+          ready: R`الفولدر فيه الصفحة والرسومات والـ sprite وسكربت الصور. دي الملفات لو عايز تقراها:
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صدى: سماعة بتسكّت الشارع</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/product.css">
+<script src="js/product.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><img src="images/logo.svg" alt="" width="64" height="64">صدى</a>
+  <nav aria-label="أقسام الصفحة"><a href="#quiet">الهدوء</a> <a href="#specs">المواصفات</a> <a href="#ask">أسئلة</a></nav>
+</header>
+
+<main id="top">
+  <div class="product">
+    <!-- ١. هنا المعرض: الـ picture والأزرار الأربعة -->
+
+    <section class="buy" aria-labelledby="name">
+      <h1 id="name">صدى</h1>
+      <p class="tag">سماعة بتسكّت الشارع وتسيبلك المزيكا.</p>
+      <!-- ٢. هنا دايرة التقييم -->
+      <p class="price"><b>٣٬٤٥٠ جنيه</b> <del>٣٬٩٥٠</del></p>
+      <!-- ٣. هنا المميزات الأربعة بأيقونات الـ sprite -->
+      <button class="add" type="button"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-bag"></use></svg>ضيفها للشنطة</button>
+      <p class="ship">توصيل في يومين، و ١٤ يوم ترجّعها فيهم.</p>
+    </section>
+
+    <section class="demo" aria-labelledby="demo-t">
+      <h2 id="demo-t">تمن ثواني</h2>
+      <!-- ٤. هنا الفيديو والـ ٢ track -->
+    </section>
+
+    <section class="review" aria-labelledby="review-t">
+      <h2 id="review-t">شهر في الميكروباص</h2>
+      <!-- ٥. هنا الـ facade -->
+      <p>كريم لبسها ٣٠ يوم رايح جاي، وحكى اللي حصل من غير تجميل.</p>
+    </section>
+  </div>
+
+  <section class="quiet" id="quiet" aria-labelledby="quiet-t">
+    <h2 id="quiet-t">الدوشة بتوصل لحد هنا وتقف</h2>
+    <svg viewBox="0 0 1200 200" aria-hidden="true">
+      <path class="noise" d="M0 100L12 127L24 160L36 80L48 156L60 24L72 156L84 156L96 145L108 13L120 89L132 151L144 62L156 122L168 105L180 47L192 92L204 13L216 166L228 57L240 13L252 101L264 61L276 87L288 22L300 119L312 173L324 164L336 103L348 61L360 31L372 80L384 171L396 101L408 70L420 16L432 35L444 17L456 67L468 121L480 66L492 187L504 183L516 129L528 190L540 141L552 129L564 99L576 108L588 116L600 115L612 100"/>
+      <path class="noise noise--2" d="M0 100L12 87L24 80L36 120L48 122L60 113L72 83L84 55L96 115L108 149L120 145L132 108L144 109L156 105L168 77L180 128L192 63L204 63L216 138L228 54L240 124L252 75L264 51L276 79L288 63L300 80L312 121L324 144L336 48L348 56L360 50L372 58L384 87L396 114L408 46L420 100L432 119L444 144L456 79L468 146L480 138L492 126L504 78L516 62L528 112L540 78L552 130L564 104L576 92L588 113L600 87L612 100"/>
+      <path class="calm" d="M612 100H1200"/>
+      <rect class="wall" x="596" y="10" width="32" height="180" rx="16"/>
+    </svg>
+    <ul>
+      <li><b>ميكروفون برة</b> بيسمع الشارع قبل ودنك.</li>
+      <li><b>صوت معكوس</b> بيتولّد في السماعة ويلغي اللي جاي.</li>
+      <li><b>زرار واحد</b> يرجّعلك الشارع لما حد يناديك.</li>
+    </ul>
+  </section>
+
+  <section class="specs" id="specs" aria-labelledby="specs-t">
+    <h2 id="specs-t">بالأرقام</h2>
+    <table>
+      <tr><th scope="row">البطارية</th><td>٤٠ ساعة، و ١٠ دقايق شحن تكفي ٣ ساعات</td></tr>
+      <tr><th scope="row">الوزن</th><td>٢٤٦ جرام</td></tr>
+      <tr><th scope="row">الاتصال</th><td>Bluetooth 5.3 و USB-C</td></tr>
+      <tr><th scope="row">المخدات</th><td>بتتفك وتتغير من غير مفك</td></tr>
+      <tr><th scope="row">في العلبة</th><td>السماعة، وشنطة قماش، وكابل متر</td></tr>
+    </table>
+  </section>
+
+  <section class="ask" id="ask" aria-labelledby="ask-t">
+    <h2 id="ask-t">قبل ما تشتري</h2>
+    <details open><summary>بتشتغل بالكابل لو البطارية خلصت؟</summary><p>أيوه، بس من غير إلغاء الضوضاء.</p></details>
+    <details><summary>ينفع أوصّلها بجهازين؟</summary><p>موبايل ولابتوب مع بعض، والمكالمة بتاخد الأولوية.</p></details>
+    <details><summary>لو المخدة اتقطعت؟</summary><p>الجوز بـ ١٨٠ جنيه، وبيتركّب في نص دقيقة.</p></details>
+  </section>
+</main>
+
+<footer class="end"><p>صدى منتج متخيل، والسماعة مرسومة بإيدنا.</p></footer>
+</body>
+</html>
+~~~
+
+~~~css css/theme.css
+/* صدى: رمادي الاستوديو، وحبر، وبرتقاني واحد. جاهز، متلمسهوش */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --stage: #dcdcd7; --ink: #14161a; --soft: #4b4e52; --hot: #ff4b1f; --hot-dark: #b32c08; --line: #b9b9b3; }
+body { margin: 0; background: var(--stage); color: var(--ink); font: 1.0625rem/1.8 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, h2, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+img, video { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem max(1rem, calc(50% - 37rem)); }
+.brand { display: flex; align-items: center; gap: 0.6rem; color: inherit; font-size: 1.4rem; font-weight: 900; text-decoration: none; }
+.brand img { width: 2.2rem; }
+.top nav a { margin-inline-start: 1rem; color: inherit; font-weight: 600; text-decoration: none; }
+.top nav a:hover { text-decoration: underline 3px var(--hot); text-underline-offset: 0.4rem; }
+h2 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.7rem); font-weight: 900; line-height: 1.35; }
+
+/* الكلام اللي جوه صندوق الشرا */
+.buy h1 { font-size: clamp(4.5rem, 3rem + 6vw, 8.5rem); font-weight: 900; line-height: 1.15; }
+.tag { font-size: 1.3rem; line-height: 1.6; }
+.price b { font-size: 2.1rem; font-weight: 900; }
+.price del { color: var(--soft); }
+.ship { color: var(--soft); font-size: 0.95rem; }
+.review p { margin-block-start: 0.75rem; }
+
+/* الدوشة والهدوء */
+.quiet { margin-block-start: 3rem; padding-block: 3.5rem; background: var(--ink); color: #fff; }
+.quiet h2 { padding-inline: max(1rem, calc(50% - 37rem)); }
+.quiet svg { display: block; width: 100%; margin-block: 1.5rem; }
+.noise, .calm { fill: none; stroke: #fff; stroke-width: 4; stroke-linejoin: round; }
+.noise--2 { stroke: #8b8f94; }
+.calm { stroke: var(--hot); }
+.wall { fill: var(--hot); }
+.quiet ul { display: grid; gap: 1rem 2.5rem; padding-inline: max(1rem, calc(50% - 37rem)); }
+.quiet b { display: block; font-size: 1.35rem; }
+@media (min-width: 48rem) { .quiet ul { grid-template-columns: repeat(3, 1fr); } }
+
+/* المواصفات والأسئلة */
+.specs, .ask { max-width: 76rem; margin-inline: auto; padding: 3rem 1rem 0; }
+table { width: 100%; margin-block-start: 1rem; border-collapse: collapse; }
+tr { border-block-start: 2px solid var(--ink); }
+th { width: 30%; padding: 0.8rem 0; font-size: 1.2rem; text-align: start; vertical-align: top; }
+td { padding: 0.8rem 1rem; }
+details { padding-block: 0.8rem; border-block-end: 1px solid var(--line); }
+summary { font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+.end { margin-block-start: 3rem; padding: 1.25rem max(1rem, calc(50% - 37rem)); background: var(--hot); font-weight: 600; }
 ~~~
 
 ~~~html embed.html
@@ -1057,7 +3287,7 @@ facade.querySelector(".facade__play").addEventListener("click", () => {
 <meta charset="utf-8">
 <title>مشغّل الريفيو</title>
 <style>
-  body { margin: 0; display: grid; place-items: center; height: 100vh; background: #000; color: #fff; font-family: system-ui, sans-serif; }
+  body { margin: 0; display: grid; place-items: center; height: 100vh; background: #14161a; color: #fff; font: 700 1.2rem "Segoe UI", system-ui, sans-serif; }
 </style>
 </head>
 <body>
@@ -1067,381 +3297,332 @@ facade.querySelector(".facade__play").addEventListener("click", () => {
 </html>
 ~~~
 
-~~~view 760 860 الشكل النهائي (المعاينة: صورة صغيرة بدل AVIF، والفيديو صورة الـ poster بس)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رحلات الواحة</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fffbeb; color: #1c1917; }
-img, video { display: block; max-width: 100%; }
-button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+~~~js make-media.js
+// node make-media.js : the four headphones in three formats + four small ones, then the 8 second video
+const { execSync } = require("child_process");
+const fs = require("fs");
+const run = cmd => execSync(cmd, { stdio: "ignore" });
+const sharp = (from, to, format, width) => {
+  run($__btnpx --yes sharp-cli -i $__{from} -o $__{to} --format $__{format} resize $__{width}$__bt);
+  console.log(to, fs.statSync(to).size, "bytes");
+};
 
-/* hero: the picture fills the box; the text sits on it in the same grid cell */
-.hero { display: grid; }
-.hero > * { grid-area: 1 / 1; }
-.hero__img { width: 100%; height: auto; max-height: 80vh; object-fit: cover; }
-.hero__text { align-self: end; margin: 1rem; padding: 1rem 1.25rem; border-radius: 0.75rem; background: #1c1917d9; color: #fff; max-width: 32rem; }
-.hero__text h1 { margin: 0 0 0.25rem; font-size: clamp(1.6rem, 1rem + 3vw, 2.8rem); }
-.hero__text p { margin: 0; }
-
-.section { max-width: 56rem; margin-inline: auto; padding: 2rem 1rem; }
-
-/* background video: decoration under text, with a pause button */
-.bg-video { display: grid; border-radius: 1rem; overflow: hidden; }
-.bg-video > * { grid-area: 1 / 1; }
-.bg-video video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.bg-video__text { align-self: center; justify-self: center; margin: 0; padding: 0.5rem 1rem; border-radius: 0.5rem; background: #0009; color: #fff; font-size: clamp(1.1rem, 0.9rem + 1vw, 1.6rem); font-weight: 700; text-align: center; }
-.bg-video__btn { align-self: end; justify-self: start; margin: 0.75rem; padding: 0.45rem 0.9rem; border: 0; border-radius: 999px; background: #fff; color: #1c1917; font: inherit; font-weight: 700; cursor: pointer; }
-
-/* facade: looks like a player, costs one picture */
-.facade { display: grid; border-radius: 1rem; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
-.facade > * { grid-area: 1 / 1; }
-.facade img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
-/* opacity under 1 paints the picture in a higher layer than the button, so the button needs its own layer above it */
-.facade__play { position: relative; z-index: 1; align-self: center; justify-self: center; padding: 0.75rem 1.4rem; border: 0; border-radius: 999px; background: #dc2626; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.facade iframe { width: 100%; height: 100%; border: 0; }
-</style>
-</head>
-<body>
-<main>
-  <section class="hero">
-    <!-- one image per screen: the browser takes the FIRST source that matches, top to bottom -->
-    <picture>
-      <source media="(max-width: 40rem)" srcset="data:image/webp;base64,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">
-      <img class="hero__img" src="data:image/webp;base64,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" alt="بيوت الواحة وقت المغرب" width="1600" height="700" fetchpriority="high">
-    </picture>
-    <div class="hero__text">
-      <h1>ليلتين في الواحة</h1>
-      <p>رحلة بالعربية، ونوم في بيوت طين، وسما مليانة نجوم.</p>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="mood">
-    <h2 id="mood">الجو هناك</h2>
-    <div class="bg-video">
-      <video id="loop" muted autoplay loop playsinline poster="data:image/webp;base64,UklGRloFAABXRUJQVlA4IE4FAAAwOgCdASoIAiQBPsFgqVEnpaOioAnI8BgJZ27hYMc/1P+FP4I6QsTSF6+FHiWIACg1jd6xu9Y3esbvWN3qdz7sWDbL06cNGBOjBGuCuiSER8qNoy+vu4VvsK32Fb7CwX/+ZEoL/+oFDG7L2RJrhW+wrfYVvx3zfmRAmm2Wk4HT8GRQc+oOfUHPqDwe/T2LsIKGN2XK//f2y9OnDRgTox2PtucJREOqtxzq76JR2y9OnDRgTo2fzC90uG2OIe5Xa8xzxLhW+wrfYVvsLALxgCSDiHjvmdyC9HrG71jd6xu/f//tc9nRKzOkbf0OK17r71jd6xu9ZBgc5aN/UgWhEnA6fgkuK8S4VvsK32FcfxThjKK3m7cc5D77p+E1LD+GN3rG71jd+4S1vCJJ6bRg8PWMQhmEEBOjAnRgTpH5jn77NMqGze6Z9vG900A6lwJ0YE6MC7aaZ7XT2c5D77p+E1LD6fD59OnDRgTrYVXf/4v/Xedlyu15nc6QlWoOfUHPqDn5yOy3OGK07LldrzIHvun+eEG71jd6xu/f/A6yRfNzs51d9FwOio997+2Xp04aMCmEd5Pn3SWHd48Nm900K+6f52y9OnDRgTqHmPjej/xwwfegTXNozKGNxBgA/vIg/834Ort8P/nX219tcxh9aNaPWt+bRrR61vzaNdEuqf9MHdvfWixRq4wH7F9aLQpcxgP2L2I9n0xFv8l0iPuMYIatB3Psw1tcODsduP4wCTCFQ7QRl2ADZEAAAAEjEgyfw0Hf0pO7xRHzgAdJkhC9ML+sspCkqmGdEFvcn4kAAAvqsMPQbdN0E5XrTW1iLmcwvb0+er73WELWr5hhSjxWpQAAAY4LopanQFaoe5Qux+VXW55olBsY1fdp3aUNOI4bMcVvcbdoAAATBgpjI4YpDqhWqqDD6MSxQNZ/B/XD0mNsBaK6iZTGSFYYj50AAAv8jhlqVg0xFmJIxQszvjS0yAL3iZCxVp9cn96FPL6GrbCgk87cAAAauvag3zSj4yoDREFCJHQAoIJGnMFQGZllyAcaYbYmSwN7IVDsIWfXwoVAAAlLXJ16Z2w9GYPDLK4WDlgcIqHpFxVQ5pzXatj7CRLrx0wYUjfvrXG6IgNe5AV+uwAAHlbpNYMQppRiJNZxiRy3IVHnH+ZIP6Nys6zVSgGsugsgTmIKbT4j/BY7YXQAAPHgF744B1QBDzYy7/ysTwSQ0z/l+dUPsw6mvAVi0RteKjGmplwnLbrGJqPOAADW6+BgPiBrkrikD+N5P2x/r1RmBXi/SPibPTvNpOWkUfIY4sJ+x4mHXUAAWzsA5Twiia2thBLGdz9woUxrBTGO0I0lg2puDwgjEpWyMr3UqqDwqhk4KBSv13nQAEBmqhGyTJs27agvmm0eU9l6Ld7a+qr8BDlX9liBFhexGE7V5uwW1u2yGXHP0P2gAOfncErPNrLdPiRdP8FGLJVUcBLtbZJn1PCsL57abOncIXhu/FKJ31m1Cw62gcFDgAHMWPaVwDioRkAdUowcSBoGrhvAHQFhaGlMP5agyp+7tWTDtIYZX27YOyyncFAAvfBCGpF+xL9RxVr8pXJEYuezQTYtbwerkFqAwV3N0dgzCy5mmrZCeXIUuAA712lh/bKB4GwTFoyAsjKI6Z1LEpnfYYBZBz8ao4FJkofjQPO3DkKCVjnIAqhM+SwhVPyJPa2hjkGO6UMui8c79PT5Pr2gxhah0q+JhNSTxqvhm7pGnfwEIoAnhJyOf0LAaktmW0nbzY7O3Cd46YTGo19ocROEf9WA73iro/dooUaNidFrLMQAAA==" aria-hidden="true">
-      </video>
-      <p class="bg-video__text">ألوان الصحرا من الصبح لحد المغرب</p>
-      <button class="bg-video__btn" id="pause" type="button" aria-pressed="false">⏸ وقّف الحركة</button>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="review">
-    <h2 id="review">ريفيو من رحلة الشهر اللي فات</h2>
-    <!-- the facade: a picture and a button. The real player loads only after the click -->
-    <div class="facade" id="facade" data-src="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJ1dGYtOCI+Cjx0aXRsZT7Zhdi02LrZkdmEINin2YTYsdmK2YHZitmIPC90aXRsZT4KPHN0eWxlPgogIGJvZHkgeyBtYXJnaW46IDA7IGRpc3BsYXk6IGdyaWQ7IHBsYWNlLWl0ZW1zOiBjZW50ZXI7IGhlaWdodDogMTAwdmg7IGJhY2tncm91bmQ6ICMwMDA7IGNvbG9yOiAjZmZmOyBmb250LWZhbWlseTogc3lzdGVtLXVpLCBzYW5zLXNlcmlmOyB9Cjwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CjwhLS0gc3RhbmQtaW4gZm9yIHRoZSB2aWRlbyBzaXRlJ3MgcGxheWVyIHBhZ2UgKGluIGEgcmVhbCBzaXRlOiB0aGUgcHJvdmlkZXIncyAvZW1iZWQvIGxpbmspIC0tPgo8cD7Zh9mG2Kcg2YXYtNi62ZHZhCDZhdmI2YLYuSDYp9mE2YHZitiv2YrZiDwvcD4KPC9ib2R5Pgo8L2h0bWw+">
-      <img src="data:image/webp;base64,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" alt="" width="640" height="360" loading="lazy">
-      <button class="facade__play" type="button">▶ شغّل الريفيو (٣ دقايق)</button>
-    </div>
-  </section>
-</main>
-<script>
-// 1. background video: a pause button, and no motion at all for people who asked for less motion
-const video = document.getElementById("loop");
-const pause = document.getElementById("pause");
-function setPlaying(on) {
-  if (on) video.play(); else video.pause();
-  pause.setAttribute("aria-pressed", String(!on));
-  pause.textContent = on ? "⏸ وقّف الحركة" : "▶ شغّل الحركة";
+for (const name of ["front", "sand", "side", "fold"]) {
+  sharp($__btart/hp-$__{name}.svg$__bt, $__btimages/hp-$__{name}.avif$__bt, "avif", 1200);
+  sharp($__btart/hp-$__{name}.svg$__bt, $__btimages/hp-$__{name}.webp$__bt, "webp", 1200);
+  sharp($__btart/hp-$__{name}.svg$__bt, $__btimages/hp-$__{name}.jpg$__bt, "jpeg", 1200);
+  sharp($__btart/hp-$__{name}.svg$__bt, $__btimages/thumb-$__{name}.webp$__bt, "webp", 240);
 }
-pause.addEventListener("click", () => setPlaying(video.paused));
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
 
-// 2. facade: the real player is created only when someone asks for it
-const facade = document.getElementById("facade");
-facade.querySelector(".facade__play").addEventListener("click", () => {
-  const frame = document.createElement("iframe");
-  frame.src = facade.dataset.src;
-  frame.title = "ريفيو رحلة الواحة";
-  frame.allow = "autoplay; fullscreen";
-  facade.replaceChildren(frame);
-  frame.focus();                     // the button is gone: put the keyboard on the player, not at the top of the page
-});
-</script>
-</body>
-</html>
+fs.mkdirSync("media", { recursive: true });
+// the video: three stills, each fades into the next (no sound: the words are in the .vtt files)
+for (const n of [1, 2, 3]) sharp($__btart/video-$__{n}.svg$__bt, $__btmedia/still-$__{n}.png$__bt, "png", 960);
+run("ffmpeg -y -loop 1 -framerate 25 -t 2.75 -i media/still-1.png -loop 1 -framerate 25 -t 2.75 -i media/still-2.png -loop 1 -framerate 25 -t 3 -i media/still-3.png"
+  + " -filter_complex \"[0][1]xfade=duration=0.25:offset=2.5[a];[a][2]xfade=duration=0.25:offset=5,format=yuv420p\" -c:v libx264 -crf 28 -movflags +faststart media/demo.mp4");
+run("ffmpeg -y -i media/still-1.png -q:v 5 media/demo-poster.jpg");
+for (const n of [1, 2, 3]) fs.rmSync($__btmedia/still-$__{n}.png$__bt);
+console.log("media/demo.mp4", fs.statSync("media/demo.mp4").size, "bytes");
 ~~~
 
-**هتشوف إيه:** هيرو كبير فيه بيوت وقت المغرب وفوقه صندوق غامق «ليلتين في الواحة». على الموبايل الصورة طولية بدل العريضة. تحته فيديو ألوان بتتحرك وعليه زرار «⏸ وقّف الحركة»، وتحته صورة مغمّقة عليها زرار أحمر «▶ شغّل الريفيو»: لما تدوس عليه بيظهر المشغّل مكانها.
+~~~svg art/hp-front.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.22" stop-color="#5a6066"/><stop offset="0.5" stop-color="#24272b"/><stop offset="0.8" stop-color="#5a6066"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.3" stop-color="#5a6066"/><stop offset="0.65" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#5a6066"/><stop offset=".55" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient></defs>
+<rect x="0" y="0" width="1200" height="900" fill="#dcdcd7"/>
+<circle cx="600" cy="430" r="230" fill="none" stroke="#ff4b1f" stroke-width="15" opacity="0.90"/>
+<circle cx="600" cy="430" r="300" fill="none" stroke="#ff4b1f" stroke-width="13" opacity="0.81"/>
+<circle cx="600" cy="430" r="375" fill="none" stroke="#ff4b1f" stroke-width="11" opacity="0.72"/>
+<circle cx="600" cy="430" r="455" fill="none" stroke="#ff4b1f" stroke-width="9" opacity="0.63"/>
+<circle cx="600" cy="430" r="540" fill="none" stroke="#ff4b1f" stroke-width="7" opacity="0.54"/>
+<circle cx="600" cy="430" r="630" fill="none" stroke="#ff4b1f" stroke-width="5" opacity="0.45"/>
+<circle cx="600" cy="430" r="725" fill="none" stroke="#ff4b1f" stroke-width="3" opacity="0.36"/>
+<ellipse cx="600" cy="826" rx="330" ry="29.7" fill="#000" opacity="0.09333333333333334"/>
+<ellipse cx="600" cy="826" rx="264" ry="23.76" fill="#000" opacity="0.09333333333333334"/>
+<ellipse cx="600" cy="826" rx="198" ry="17.82" fill="#000" opacity="0.09333333333333334"/>
+<g transform="translate(600 500) scale(1.06)"><path d="M-214-40C-232-330-120-420 0-420s232 90 214 380l-34-6C194-290 104-372 0-372S-194-290-180-46z" fill="url(#b)"/><path d="M-150-250C-120-340-60-372 0-372s120 32 150 122l-22 14C100-306 52-334 0-334s-100 28-128 98z" fill="#15171a"/><path d="M-196-150C-190-320-100-400 0-400" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".35"/><g transform="scale(1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g><g transform="scale(-1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g></g>
+</svg>
+~~~
 
-**[[<picture>]] بيختار صورة واحدة:** المتصفح بيقرا الـ [[<source>]] من فوق لتحت وبياخد **أول** واحد يناسبه، والـ [[<img>]] في الآخر للمتصفح اللي مبيفهمش ولا واحد.
-- الـ ٣ اللي فيهم [[media="(max-width: 40rem)"]] للموبايل (صورة طولية)، والـ ٢ اللي بعدهم للكمبيوتر.
-- جوه كل مقاس: AVIF الأول، وبعدين WebP، وبعدين JPEG. المتصفح اللي بيدعم AVIF بياخده ومش بيحمّل الباقي.
-- **art direction** = صورة مختلفة (قصّة تانية) مش نفس الصورة أصغر. عشان كده [[media]] مش [[srcset]].
+~~~svg art/hp-sand.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#a2875f"/><stop offset="0.22" stop-color="#f6e8cd"/><stop offset="0.5" stop-color="#d8c09a"/><stop offset="0.8" stop-color="#f6e8cd"/><stop offset="1" stop-color="#a2875f"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#a2875f"/><stop offset="0.3" stop-color="#f6e8cd"/><stop offset="0.65" stop-color="#d8c09a"/><stop offset="1" stop-color="#a2875f"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#f6e8cd"/><stop offset=".55" stop-color="#d8c09a"/><stop offset="1" stop-color="#a2875f"/></radialGradient></defs>
+<rect x="0" y="0" width="1200" height="900" fill="#3a3127"/>
+<circle cx="600" cy="430" r="230" fill="none" stroke="#e8cfa4" stroke-width="15" opacity="0.75"/>
+<circle cx="600" cy="430" r="300" fill="none" stroke="#e8cfa4" stroke-width="13" opacity="0.66"/>
+<circle cx="600" cy="430" r="375" fill="none" stroke="#e8cfa4" stroke-width="11" opacity="0.57"/>
+<circle cx="600" cy="430" r="455" fill="none" stroke="#e8cfa4" stroke-width="9" opacity="0.48"/>
+<circle cx="600" cy="430" r="540" fill="none" stroke="#e8cfa4" stroke-width="7" opacity="0.39"/>
+<circle cx="600" cy="430" r="630" fill="none" stroke="#e8cfa4" stroke-width="5" opacity="0.30"/>
+<circle cx="600" cy="430" r="725" fill="none" stroke="#e8cfa4" stroke-width="3" opacity="0.21"/>
+<ellipse cx="600" cy="826" rx="330" ry="29.7" fill="#000" opacity="0.16666666666666666"/>
+<ellipse cx="600" cy="826" rx="264" ry="23.76" fill="#000" opacity="0.16666666666666666"/>
+<ellipse cx="600" cy="826" rx="198" ry="17.82" fill="#000" opacity="0.16666666666666666"/>
+<g transform="translate(600 500) scale(1.06)"><path d="M-214-40C-232-330-120-420 0-420s232 90 214 380l-34-6C194-290 104-372 0-372S-194-290-180-46z" fill="url(#b)"/><path d="M-150-250C-120-340-60-372 0-372s120 32 150 122l-22 14C100-306 52-334 0-334s-100 28-128 98z" fill="#7a6243"/><path d="M-196-150C-190-320-100-400 0-400" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".35"/><g transform="scale(1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#7a6243"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#14161a"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g><g transform="scale(-1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#7a6243"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#14161a"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g></g>
+</svg>
+~~~
 
-**الأحجام (نفس الصورة):** AVIF 5.2KB، و WebP 23KB، و JPEG 59KB. الفرق هنا كبير لأن الصورة رسمة ألوانها مسطّحة، وفي صورة حقيقية الفرق بيبقى أقل. قيس صورك انت قبل ما تقرر.
+~~~svg art/hp-side.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#a5270a"/><stop offset="0.22" stop-color="#ff9273"/><stop offset="0.5" stop-color="#ff4b1f"/><stop offset="0.8" stop-color="#ff9273"/><stop offset="1" stop-color="#a5270a"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#a5270a"/><stop offset="0.3" stop-color="#ff9273"/><stop offset="0.65" stop-color="#ff4b1f"/><stop offset="1" stop-color="#a5270a"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ff9273"/><stop offset=".55" stop-color="#ff4b1f"/><stop offset="1" stop-color="#a5270a"/></radialGradient></defs>
+<rect x="0" y="0" width="1200" height="900" fill="#14161a"/>
+<circle cx="600" cy="560" r="230" fill="none" stroke="#ff4b1f" stroke-width="15" opacity="0.75"/>
+<circle cx="600" cy="560" r="300" fill="none" stroke="#ff4b1f" stroke-width="13" opacity="0.66"/>
+<circle cx="600" cy="560" r="375" fill="none" stroke="#ff4b1f" stroke-width="11" opacity="0.57"/>
+<circle cx="600" cy="560" r="455" fill="none" stroke="#ff4b1f" stroke-width="9" opacity="0.48"/>
+<circle cx="600" cy="560" r="540" fill="none" stroke="#ff4b1f" stroke-width="7" opacity="0.39"/>
+<circle cx="600" cy="560" r="630" fill="none" stroke="#ff4b1f" stroke-width="5" opacity="0.30"/>
+<circle cx="600" cy="560" r="725" fill="none" stroke="#ff4b1f" stroke-width="3" opacity="0.21"/>
+<g transform="translate(600 520) rotate(-16) scale(1.05)"><path d="M-34-470q34-26 68 0l14 330h-96z" fill="url(#b)"/><rect x="-8" y="-478" width="16" height="300" fill="#fff" rx="8" opacity=".25"/><path d="M-62-190h124l22 90H-84z" fill="url(#m)"/><circle cx="0" cy="40" r="196" fill="#a5270a"/><circle cx="0" cy="34" r="190" fill="url(#q)"/><circle cx="0" cy="34" r="142" fill="#a5270a" opacity="0.55"/><circle cx="0" cy="34" r="134" fill="url(#q)"/><circle cx="0" cy="34" r="134" fill="none" stroke="#fff" stroke-width="7"/><path d="M-44 10v48M-22-14v96M0-34v136M22-14v96M44 10v48" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" /><path d="M-150-60A178 178 0 0 1-40-134" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".45"/></g>
+</svg>
+~~~
 
-**[[fetchpriority="high"]]:** دي أكبر حاجة بتظهر أول ما الصفحة تفتح (LCP)، فبنقول للمتصفح يجيبها قبل أي صورة تانية.
+~~~svg art/hp-fold.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#3b4228"/><stop offset="0.22" stop-color="#a9b37d"/><stop offset="0.5" stop-color="#6f7a49"/><stop offset="0.8" stop-color="#a9b37d"/><stop offset="1" stop-color="#3b4228"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#3b4228"/><stop offset="0.3" stop-color="#a9b37d"/><stop offset="0.65" stop-color="#6f7a49"/><stop offset="1" stop-color="#3b4228"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#a9b37d"/><stop offset=".55" stop-color="#6f7a49"/><stop offset="1" stop-color="#3b4228"/></radialGradient></defs>
+<rect x="0" y="0" width="1200" height="900" fill="#e6dfca"/>
+<circle cx="600" cy="470" r="230" fill="none" stroke="#6f7a49" stroke-width="15" opacity="0.60"/>
+<circle cx="600" cy="470" r="300" fill="none" stroke="#6f7a49" stroke-width="13" opacity="0.51"/>
+<circle cx="600" cy="470" r="375" fill="none" stroke="#6f7a49" stroke-width="11" opacity="0.42"/>
+<circle cx="600" cy="470" r="455" fill="none" stroke="#6f7a49" stroke-width="9" opacity="0.33"/>
+<circle cx="600" cy="470" r="540" fill="none" stroke="#6f7a49" stroke-width="7" opacity="0.24"/>
+<circle cx="600" cy="470" r="630" fill="none" stroke="#6f7a49" stroke-width="5" opacity="0.15"/>
+<circle cx="600" cy="470" r="725" fill="none" stroke="#6f7a49" stroke-width="3" opacity="0.06"/>
+<ellipse cx="600" cy="752" rx="470" ry="42.3" fill="#000" opacity="0.09333333333333334"/>
+<ellipse cx="600" cy="752" rx="376" ry="33.839999999999996" fill="#000" opacity="0.09333333333333334"/>
+<ellipse cx="600" cy="752" rx="282" ry="25.38" fill="#000" opacity="0.09333333333333334"/>
+<g transform="translate(600 500) scale(1.28)"><path d="M-330 70C-350-190-190-300 0-300S350-190 330 70l-46-4C296-150 170-248 0-248S-296-150-284 66z" fill="url(#b)"/><path d="M-310-20C-300-190-150-276 0-276" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".3"/><circle cx="-150" cy="84" r="158" fill="#3b4228"/><circle cx="-150" cy="76" r="152" fill="url(#q)"/><circle cx="-150" cy="76" r="106" fill="none" stroke="#f2e6c8" stroke-width="6"/><g transform="translate(-150 76)"><path d="M-34-18v36M-17-38v76M0-54v108M17-38v76M34-18v36" fill="none" stroke="#f2e6c8" stroke-width="9" stroke-linecap="round" /></g><path d="M-272 14A138 138 0 0 1 -176-58" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".4"/><circle cx="150" cy="84" r="158" fill="#3b4228"/><circle cx="150" cy="76" r="152" fill="url(#q)"/><circle cx="150" cy="76" r="106" fill="none" stroke="#f2e6c8" stroke-width="6"/><g transform="translate(150 76)"><path d="M-34-18v36M-17-38v76M0-54v108M17-38v76M34-18v36" fill="none" stroke="#f2e6c8" stroke-width="9" stroke-linecap="round" /></g><path d="M28 14A138 138 0 0 1 124-58" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".4"/></g>
+</svg>
+~~~
 
-**فيديو الخلفية:** [[muted]] (من غيره Chrome بيمنع [[autoplay]])، و [[playsinline]] (من غيره iPhone بيفتحه شاشة كاملة)، و [[loop]]، و [[poster]] صورة لحد ما يحمّل. و WebM الأول لأنه أصغر هنا (26KB قصاد 58KB MP4)، و MP4 للمتصفح اللي مبيشغّلش WebM. و [[aria-hidden="true"]] لأنه زينة: الجملة اللي فوقه هي المعنى.
+~~~svg art/video-1.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.22" stop-color="#5a6066"/><stop offset="0.5" stop-color="#24272b"/><stop offset="0.8" stop-color="#5a6066"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.3" stop-color="#5a6066"/><stop offset="0.65" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#5a6066"/><stop offset=".55" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient></defs>
+<rect x="0" y="0" width="960" height="540" fill="#dcdcd7"/>
+<circle cx="480" cy="250" r="230" fill="none" stroke="#ff4b1f" stroke-width="15" opacity="0.90"/>
+<circle cx="480" cy="250" r="300" fill="none" stroke="#ff4b1f" stroke-width="13" opacity="0.81"/>
+<circle cx="480" cy="250" r="375" fill="none" stroke="#ff4b1f" stroke-width="11" opacity="0.72"/>
+<circle cx="480" cy="250" r="455" fill="none" stroke="#ff4b1f" stroke-width="9" opacity="0.63"/>
+<circle cx="480" cy="250" r="540" fill="none" stroke="#ff4b1f" stroke-width="7" opacity="0.54"/>
+<g transform="translate(480 298) scale(0.62)"><path d="M-214-40C-232-330-120-420 0-420s232 90 214 380l-34-6C194-290 104-372 0-372S-194-290-180-46z" fill="url(#b)"/><path d="M-150-250C-120-340-60-372 0-372s120 32 150 122l-22 14C100-306 52-334 0-334s-100 28-128 98z" fill="#15171a"/><path d="M-196-150C-190-320-100-400 0-400" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".35"/><g transform="scale(1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g><g transform="scale(-1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g></g>
+</svg>
+~~~
 
-**زرار الإيقاف و reduced motion:** WCAG بيطلب طريقة توقف أي حركة شغالة أكتر من ٥ ثواني. ولو المستخدم مختار «حركة أقل» في جهازه ([[prefers-reduced-motion: reduce]]) الفيديو بيقف أول ما الصفحة تفتح.
+~~~svg art/video-2.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.22" stop-color="#5a6066"/><stop offset="0.5" stop-color="#24272b"/><stop offset="0.8" stop-color="#5a6066"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.3" stop-color="#5a6066"/><stop offset="0.65" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#5a6066"/><stop offset=".55" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient></defs>
+<rect x="0" y="0" width="960" height="540" fill="#dcdcd7"/>
+<path d="M0 270L14 159L28 329L42 274L56 285L70 209L84 285L98 310L112 392L126 149L140 167L154 325L168 185L182 297L196 166L210 329L224 227L238 318L252 335L266 163L280 316L294 331" fill="none" stroke="#14161a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 250L14 274L28 220L42 191L56 279L70 234L84 205L98 275L112 171L126 317L140 189L154 320L168 155L182 209L196 312L210 193L224 302L238 249L252 307L266 253L280 250L294 251" fill="none" stroke="#ff4b1f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M660 260H960" fill="none" stroke="#ff4b1f" stroke-width="7" stroke-linecap="round" />
+<g transform="translate(480 298) scale(0.62)"><path d="M-214-40C-232-330-120-420 0-420s232 90 214 380l-34-6C194-290 104-372 0-372S-194-290-180-46z" fill="url(#b)"/><path d="M-150-250C-120-340-60-372 0-372s120 32 150 122l-22 14C100-306 52-334 0-334s-100 28-128 98z" fill="#15171a"/><path d="M-196-150C-190-320-100-400 0-400" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".35"/><g transform="scale(1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g><g transform="scale(-1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g></g>
+</svg>
+~~~
 
-**الـ facade:** مشغّل موقع الفيديو بيحمّل حاجات كتير (سكربتات وخطوط) حتى لو محدش شغّله. الـ facade صورة وزرار بس، و [[iframe]] بيتعمل لما حد يدوس. وبعد الضغط الزرار بيختفي، فالـ focus بيروح للـ iframe بدل ما يرجع لأول الصفحة.
+~~~svg art/video-3.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.22" stop-color="#5a6066"/><stop offset="0.5" stop-color="#24272b"/><stop offset="0.8" stop-color="#5a6066"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.3" stop-color="#5a6066"/><stop offset="0.65" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#5a6066"/><stop offset=".55" stop-color="#24272b"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient></defs>
+<rect x="0" y="0" width="960" height="540" fill="#dcdcd7"/>
+<rect x="610" y="170" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="668" y="170" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="726" y="170" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="784" y="170" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="842" y="170" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="610" y="280" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="668" y="280" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="726" y="280" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="784" y="280" width="44" height="92" fill="#ff4b1f" rx="6"/>
+<rect x="842" y="280" width="44" height="92" fill="#fff" rx="6"/>
+<g transform="translate(330 298) scale(0.62)"><path d="M-214-40C-232-330-120-420 0-420s232 90 214 380l-34-6C194-290 104-372 0-372S-194-290-180-46z" fill="url(#b)"/><path d="M-150-250C-120-340-60-372 0-372s120 32 150 122l-22 14C100-306 52-334 0-334s-100 28-128 98z" fill="#15171a"/><path d="M-196-150C-190-320-100-400 0-400" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".35"/><g transform="scale(1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g><g transform="scale(-1 1)"><path d="M196-60C214-10 218 20 214 60l-22 2c4-44-2-78-14-112z" fill="url(#m)"/><rect x="112" y="30" width="58" height="250" rx="29" fill="#15171a"/><path d="M124 66v178" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18"/><rect x="158" y="18" width="98" height="274" rx="46" fill="url(#k)"/><rect x="232" y="78" width="22" height="154" rx="11" fill="#ff4b1f"/><path d="M176 58c4-14 14-22 26-24v240c-12-4-22-12-26-24z" fill="#fff" opacity="0.14"/></g></g>
+</svg>
+~~~
 
-**غلطة مسكها الاختبار:** أول نسخة Playwright مقدرش يدوس الزرار: «img ... intercepts pointer events». الصورة عليها [[opacity: 0.8]]، وأي عنصر [[opacity]] بتاعه أقل من 1 بيترسم في طبقة أعلى من العناصر العادية، فغطّت الزرار رغم إنه بعدها في الـ HTML. يعني أي حد بالماوس مكانش هيعرف يشغّل الريفيو. التصليح: [[position: relative; z-index: 1]] على الزرار.
+~~~svg images/icons.svg
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-quiet" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 10v4m3-7v10m3-13v16m3-8h9"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h15v10H3zM21 10v4M7 10v4m3.5-4v4m3.5-4v4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0m-6 6v4m-3 0h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6zm-3.5 9l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l1 13H4zm4 3V7a3 3 0 0 1 6 0v4"/></symbol>
+</svg>
+~~~
 
-~~~text الناتج (Playwright 1.64.1 بـ Chrome 157)
-1280: images = img/hero-wide.avif, img/review-thumb.jpg | iframes before click = 0
-  after click: new requests = embed.html | focus = IFRAME ريفيو رحلة الواحة
-  video playing = true | first source used = loop.webm
-390: images = img/hero-tall.avif, img/review-thumb.jpg | iframes before click = 0
-reduce: video paused = true | button = ▶ شغّل الحركة / aria-pressed=true
+~~~svg images/review.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+<defs><linearGradient id="b" ><stop offset="0" stop-color="#a2875f"/><stop offset="0.22" stop-color="#f6e8cd"/><stop offset="0.5" stop-color="#d8c09a"/><stop offset="0.8" stop-color="#f6e8cd"/><stop offset="1" stop-color="#a2875f"/></linearGradient><linearGradient id="k" ><stop offset="0" stop-color="#a2875f"/><stop offset="0.3" stop-color="#f6e8cd"/><stop offset="0.65" stop-color="#d8c09a"/><stop offset="1" stop-color="#a2875f"/></linearGradient><linearGradient id="m" ><stop offset="0" stop-color="#6b6e70"/><stop offset="0.4" stop-color="#f4f5f4"/><stop offset="0.7" stop-color="#a3a7a8"/><stop offset="1" stop-color="#55585a"/></linearGradient><radialGradient id="q" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#f6e8cd"/><stop offset=".55" stop-color="#d8c09a"/><stop offset="1" stop-color="#a2875f"/></radialGradient></defs>
+<rect x="0" y="0" width="960" height="540" fill="#c9b999"/>
+<rect x="0" y="390" width="960" height="150" fill="#6b4a30"/>
+<rect x="70" y="60" width="190" height="210" fill="#fff1d6"/>
+<path d="M90 250l50-70 40 40 34-46 30 76z" fill="#7a8a5c"/>
+<circle cx="210" cy="100" r="16" fill="#ff4b1f"/>
+<rect x="700" y="70" width="190" height="14" fill="#6b4a30"/>
+<rect x="716" y="20" width="26" height="50" fill="#ff4b1f"/>
+<rect x="746" y="10" width="20" height="60" fill="#14161a"/>
+<rect x="770" y="26" width="30" height="44" fill="#5b7d6e"/>
+<rect x="806" y="14" width="18" height="56" fill="#fff1d6"/>
+<path d="M300 540c0-150 60-200 180-200s180 50 180 200z" fill="#2f5d62"/>
+<rect x="450" y="280" width="60" height="80" fill="#b67a50"/>
+<circle cx="480" cy="220" r="88" fill="#c98d5f"/>
+<path d="M390 214c-6-90 40-124 92-124s96 34 90 124c-16-30-40-52-90-52s-76 22-92 52z" fill="#2a1a12"/>
+<circle cx="450" cy="226" r="8" fill="#2a1a12"/>
+<circle cx="512" cy="226" r="8" fill="#2a1a12"/>
+<path d="M452 262q30 24 60 0" fill="none" stroke="#7a3f22" stroke-width="7" stroke-linecap="round" />
+<g transform="translate(480 250) scale(.5)"><path d="M-214-40C-232-330-120-420 0-420s232 90 214 380l-34-6C194-290 104-372 0-372S-194-290-180-46z" fill="url(#b)"/><g transform="scale(1 1)"><rect x="158" y="-120" width="80" height="214" rx="40" fill="url(#k)"/></g><g transform="scale(-1 1)"><rect x="158" y="-120" width="80" height="214" rx="40" fill="url(#k)"/></g></g>
+<rect x="610" y="330" width="120" height="150" fill="#14161a" rx="12"/>
+<rect x="640" y="360" width="60" height="60" fill="#ff4b1f" rx="30"/>
+</svg>
+~~~
 
-قبل تصليح الزرار:
-page.click: Timeout 30000ms exceeded.
-  - <img alt="" width="640" height="360" loading="lazy" src="img/review-thumb.jpg"/> intercepts pointer events
-axe (360 و 1280): 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
-~~~` },
-        { lvl: 'متوسط', dir: "srcset-album", t: R`ألبوم بـ srcset و sizes: المتصفح بيختار المقاس`, what: R`ألبوم رحلة متخيلة: ٤ صور، كل واحدة بـ ٣ مقاسات (480 و 960 و 1440 عرض) في [[srcset]] بـ [[w]]، و [[sizes]] بيقول للمتصفح الصورة هتطلع قد إيه على الشاشة (عمود واحد على الموبايل، وعمودين من 48rem). وبعدين قيس المتصفح اختار أنهي ملف على شاشات وكثافات مختلفة. من درس [[picture]].`, done: R`الرقم اللي في [[sizes]] بيطابق عرض الصورة الحقيقي على الشاشة (قيسه)، و [[currentSrc]] على 360 بكثافة 1 هو 480، وبكثافة 2 هو 960، وبكثافة 3 هو 1440، وعلى 1280 بكثافة 1 أصغر ملف بيكفي العرض، ومفيش scroll أفقي.`, sol: R`~~~html index.html
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#ff4b1f" rx="14"/>
+<path d="M14 26v12M23 18v28M32 11v42M41 18v28M50 26v12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[headphone-page.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[headphone-page]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd headphone-page
+mkdir js, media
+ni css/product.css, js/product.js, media/ar.vtt, media/en.vtt
+code .
+~~~
+
+~~~bash
+cd headphone-page
+mkdir js media
+touch css/product.css js/product.js media/ar.vtt media/en.vtt
+code .
+~~~
+
+**٣. طلّع الصور والفيديو:** [[node make-media.js]]. بيطلّع ١٦ صورة، وفيديو ٨ ثواني من غير صوت، والكلام كله هيبقى في الترجمة.
+
+**٤. شغّل سيرفر:** [[npx serve .]] وافتح اللينك. الترجمة وأيقونات الـ sprite مبيشتغلوش بدبل كليك.
+
+**٥. رتّب الشغل كده:** الخمس أماكن في الـ HTML، وبعدها الموبايل في الـ CSS، وبعده العمودين والـ [[sticky]]، وبعده المعرض بالـ JS، والترجمة في الآخر.
+
+**٦. قيس.** من DevTools شغّل Lighthouse على Mobile، واكتب رقمين: LCP و CLS. وبعدها اقفل JavaScript وافتح الصفحة تاني. وبعدها افتح الحل.`,
+          done: R`Lighthouse على الموبايل: LCP أقل من 2.5 ثانية و CLS أقل من 0.1، واكتب رقميك. والصورة الكبيرة [[fetchpriority="high"]] والباقي [[lazy]]. وكل صورة ليها alt مفيد، أو [[alt=""]] لو الكلام جنبها. والترجمة بتتغيّر من قايمة الفيديو. وعلى 360 مفيش scroll أفقي. ومن غير JavaScript الصورة الأولى لسه باينة.`,
+          ext: R`زوّد lightbox للصور بـ [[<dialog>]]، و zoom على الصورة الكبيرة بالماوس، وقارن LCP قبل وبعد [[fetchpriority]] على Slow 4G واكتب الفرق.`,
+          sol: R`~~~html index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ألبوم رحلة الإسكندرية</title>
-<link rel="stylesheet" href="style.css">
+<title>صدى: سماعة بتسكّت الشارع</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/product.css">
+<script src="js/product.js" defer></script>
 </head>
 <body>
-<main class="page">
-  <h1>ألبوم الرحلة</h1>
-  <p>كل صورة ليها ٣ مقاسات، والمتصفح بيختار أصغر واحد يكفي الشاشة دي.</p>
-  <ul class="album">
-    <li><figure>
-      <img src="img/trip-1-960.webp"
-           srcset="img/trip-1-480.webp 480w, img/trip-1-960.webp 960w, img/trip-1-1440.webp 1440w"
-           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
-           alt="صورة من الرحلة: الكورنيش الصبح" width="1440" height="960">
-      <figcaption>الكورنيش الصبح</figcaption>
-    </figure></li>
-    <li><figure>
-      <img src="img/trip-2-960.webp"
-           srcset="img/trip-2-480.webp 480w, img/trip-2-960.webp 960w, img/trip-2-1440.webp 1440w"
-           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
-           alt="صورة من الرحلة: السوق القديم" width="1440" height="960">
-      <figcaption>السوق القديم</figcaption>
-    </figure></li>
-    <li><figure>
-      <img src="img/trip-3-960.webp"
-           srcset="img/trip-3-480.webp 480w, img/trip-3-960.webp 960w, img/trip-3-1440.webp 1440w"
-           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
-           alt="صورة من الرحلة: الكوبري بالليل" width="1440" height="960" loading="lazy">
-      <figcaption>الكوبري بالليل</figcaption>
-    </figure></li>
-    <li><figure>
-      <img src="img/trip-4-960.webp"
-           srcset="img/trip-4-480.webp 480w, img/trip-4-960.webp 960w, img/trip-4-1440.webp 1440w"
-           sizes="(min-width: 48rem) calc((min(100vw, 64rem) - 3rem) / 2), calc(100vw - 2rem)"
-           alt="صورة من الرحلة: شط البحيرة" width="1440" height="960" loading="lazy">
-      <figcaption>شط البحيرة</figcaption>
-    </figure></li>
-  </ul>
-</main>
-</body>
-</html>
-~~~
+<header class="top">
+  <a class="brand" href="#top"><img src="images/logo.svg" alt="" width="64" height="64">صدى</a>
+  <nav aria-label="أقسام الصفحة"><a href="#quiet">الهدوء</a> <a href="#specs">المواصفات</a> <a href="#ask">أسئلة</a></nav>
+</header>
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fff7ed; color: #1c1917; }
-.page { max-width: 64rem; margin-inline: auto; padding: 1rem; }   /* 1rem each side: that is the "2rem" in sizes */
+<main id="top">
+  <div class="product">
+    <section class="gallery" aria-label="صور السماعة">
+      <picture class="gallery__main">
+        <source id="src-avif" type="image/avif" srcset="images/hp-front.avif">
+        <source id="src-webp" type="image/webp" srcset="images/hp-front.webp">
+        <img id="main-img" src="images/hp-front.jpg" alt="سماعة صدى السودا من قدام" width="1200" height="900" fetchpriority="high">
+      </picture>
+      <ul class="thumbs">
+        <li><button type="button" aria-pressed="true" data-name="front" data-alt="سماعة صدى السودا من قدام"><img src="images/thumb-front.webp" alt="" width="240" height="180" loading="lazy">سودا</button></li>
+        <li><button type="button" aria-pressed="false" data-name="sand" data-alt="سماعة صدى الرملي من قدام"><img src="images/thumb-sand.webp" alt="" width="240" height="180" loading="lazy">رملي</button></li>
+        <li><button type="button" aria-pressed="false" data-name="side" data-alt="سماعة صدى البرتقاني من الجنب"><img src="images/thumb-side.webp" alt="" width="240" height="180" loading="lazy">برتقاني</button></li>
+        <li><button type="button" aria-pressed="false" data-name="fold" data-alt="سماعة صدى الزيتوني وهي متطبّقة"><img src="images/thumb-fold.webp" alt="" width="240" height="180" loading="lazy">زيتوني</button></li>
+      </ul>
+    </section>
 
-/* phone: one column. 48rem and up: two columns with a 1rem gap */
-.album { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 48rem) { .album { grid-template-columns: 1fr 1fr; } }
+    <section class="buy" aria-labelledby="name">
+      <h1 id="name">صدى</h1>
+      <p class="tag">سماعة بتسكّت الشارع وتسيبلك المزيكا.</p>
+      <div class="rating">
+        <svg class="ring" viewBox="0 0 36 36" role="img" aria-labelledby="ring-t">
+          <title id="ring-t">التقييم ٤٫٦ من ٥</title>
+          <circle class="ring__track" cx="18" cy="18" r="15.5" pathLength="100"/>
+          <circle class="ring__fill" cx="18" cy="18" r="15.5" pathLength="100" style="--value: 92"/>
+        </svg>
+        <p><b>٤٫٦</b> من ٥، من ٢١٨ تقييم</p>
+      </div>
+      <p class="price"><b>٣٬٤٥٠ جنيه</b> <del>٣٬٩٥٠</del></p>
+      <ul class="features">
+        <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-quiet"></use></svg>إلغاء ضوضاء بزرار واحد</li>
+        <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-battery"></use></svg>بطارية ٤٠ ساعة</li>
+        <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-mic"></use></svg>مكالمات بميكروفونين</li>
+        <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-shield"></use></svg>ضمان سنتين</li>
+      </ul>
+      <button class="add" type="button"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#i-bag"></use></svg>ضيفها للشنطة</button>
+      <p class="ship">توصيل في يومين، و ١٤ يوم ترجّعها فيهم.</p>
+    </section>
 
-figure { margin: 0; }
-.album img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-figcaption { padding-top: 0.3rem; color: #57534e; }
-~~~
+    <section class="demo" aria-labelledby="demo-t">
+      <h2 id="demo-t">تمن ثواني</h2>
+      <video controls preload="metadata" poster="media/demo-poster.jpg" width="960" height="540">
+        <source src="media/demo.mp4" type="video/mp4">
+        <track kind="captions" src="media/ar.vtt" srclang="ar" label="عربي" default>
+        <track kind="subtitles" src="media/en.vtt" srclang="en" label="English">
+      </video>
+    </section>
 
-~~~js srcset-check.js (القياس، بـ playwright-core)
-const { chromium } = require("playwright-core");
-const URL = "http://127.0.0.1:8765/srcset-album/index.html";
-(async () => {
-  const browser = await chromium.launch({ channel: "chrome" });
-  for (const [w, dpr] of [[360, 1], [360, 2], [360, 3], [800, 1], [1280, 1], [1280, 2]]) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: dpr, isMobile: w < 500 });
-    const page = await ctx.newPage();
-    await page.goto(URL, { waitUntil: "networkidle" });
-    const r = await page.$eval(".album img", i => ({ file: i.currentSrc.split("/").pop(), cssWidth: Math.round(i.getBoundingClientRect().width) }));
-    console.log(String(w).padStart(4), "DPR", dpr, "| image width", r.cssWidth, "CSS px =", r.cssWidth * dpr, "screen px | chose", r.file);
-    await ctx.close();
-  }
-  await browser.close();
-})();
-~~~
+    <section class="review" aria-labelledby="review-t">
+      <h2 id="review-t">شهر في الميكروباص</h2>
+      <div class="facade" id="facade" data-src="embed.html">
+        <img src="images/review.svg" alt="" width="960" height="540" loading="lazy">
+        <button class="facade__play" type="button">شغّل الريفيو</button>
+      </div>
+      <p>كريم لبسها ٣٠ يوم رايح جاي، وحكى اللي حصل من غير تجميل.</p>
+    </section>
+  </div>
 
-~~~view 760 900 الشكل النهائي (المعاينة بنسخة صغيرة واحدة، المتصفح مش بيختار هنا)
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ألبوم رحلة الإسكندرية</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #fff7ed; color: #1c1917; }
-.page { max-width: 64rem; margin-inline: auto; padding: 1rem; }   /* 1rem each side: that is the "2rem" in sizes */
-
-/* phone: one column. 48rem and up: two columns with a 1rem gap */
-.album { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 48rem) { .album { grid-template-columns: 1fr 1fr; } }
-
-figure { margin: 0; }
-.album img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-figcaption { padding-top: 0.3rem; color: #57534e; }
-</style>
-</head>
-<body>
-<main class="page">
-  <h1>ألبوم الرحلة</h1>
-  <p>كل صورة ليها ٣ مقاسات، والمتصفح بيختار أصغر واحد يكفي الشاشة دي.</p>
-  <ul class="album">
-    <li><figure>
-      <img src="data:image/webp;base64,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"
-           alt="صورة من الرحلة: الكورنيش الصبح" width="1440" height="960">
-      <figcaption>الكورنيش الصبح</figcaption>
-    </figure></li>
-    <li><figure>
-      <img src="data:image/webp;base64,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"
-           alt="صورة من الرحلة: السوق القديم" width="1440" height="960">
-      <figcaption>السوق القديم</figcaption>
-    </figure></li>
-    <li><figure>
-      <img src="data:image/webp;base64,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"
-           alt="صورة من الرحلة: الكوبري بالليل" width="1440" height="960" loading="lazy">
-      <figcaption>الكوبري بالليل</figcaption>
-    </figure></li>
-    <li><figure>
-      <img src="data:image/webp;base64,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"
-           alt="صورة من الرحلة: شط البحيرة" width="1440" height="960" loading="lazy">
-      <figcaption>شط البحيرة</figcaption>
-    </figure></li>
-  </ul>
-</main>
-</body>
-</html>
-~~~
-
-**هتشوف إيه:** ٤ صور من رحلة، صورتين في الصف على الكمبيوتر وصورة على الموبايل، وتحت كل صورة اسم المكان. الشكل عادي، والشغل كله في إن كل جهاز بيحمّل مقاس مختلف.
-
-**[[srcset]] بـ [[w]]:** [[img/trip-1-480.webp 480w, …-960.webp 960w, …-1440.webp 1440w]] = «عندي نفس الصورة بـ ٣ عروض». المتصفح هو اللي بيختار، مش انت.
-
-**[[sizes]]:** المتصفح بيختار قبل ما الـ CSS يتحسب، فمبيعرفش الصورة هتطلع قد إيه. [[sizes]] بيقوله: «من 48rem وأكبر: نص (العرض لحد 64rem ناقص 3rem)، غير كده: العرض كله ناقص 2rem». الأرقام دي من الـ CSS بالظبط: الصفحة [[max-width: 64rem]] و [[padding: 1rem]] من كل جنب (2rem)، والعمودين بينهم [[gap: 1rem]]، يعني نص (64rem − 2rem − 1rem). لو [[sizes]] غلط، المتصفح هيحمّل ملف أكبر أو أصغر من اللازم.
-
-**إزاي بيختار:** عرض الصورة بالبكسل الحقيقي = عرضها في الـ CSS × كثافة الشاشة (DPR)، وبياخد أصغر ملف قده أو أكبر. على 360: الصورة 328 CSS px. بكثافة 1 = 328 ← 480. بكثافة 2 = 656 ← 960. بكثافة 3 = 984 ← 1440. وعلى 1280: الصورة 488، وده أكبر من 480 بـ 8 بس، فبياخد 960.
-
-**[[srcset]] ولا [[<picture>]]:** [[srcset]] لنفس الصورة بمقاسات مختلفة (المتصفح يختار). [[<picture>]] بـ [[media]] لما عايز صورة **مختلفة** (قصّة تانية) على شاشة معيّنة، زي مشروع الهيرو. و [[<picture>]] بـ [[type]] للصيغ.
-
-~~~text node srcset-check.js (Playwright 1.64.1 بـ Chrome 157)
-360 DPR 1 | image width 328 CSS px = 328 screen px | chose trip-1-480.webp
-360 DPR 2 | image width 328 CSS px = 656 screen px | chose trip-1-960.webp
-360 DPR 3 | image width 328 CSS px = 984 screen px | chose trip-1-1440.webp
-800 DPR 1 | image width 376 CSS px = 376 screen px | chose trip-1-480.webp
-1280 DPR 1 | image width 488 CSS px = 488 screen px | chose trip-1-960.webp
-1280 DPR 2 | image width 488 CSS px = 976 screen px | chose trip-1-1440.webp
-360: scrollWidth = clientWidth   axe: 0 violations   الـ validator: مفيش رسايل   CSS validator: No Error Found
-~~~
-
-**السكربت بيفتح context جديد لكل مقاس** (مش نفس الصفحة بمقاس تاني)، عشان كل قياس يبدأ من غير كاش ومن غير صور اتحمّلت قبل كده.` },
-        { lvl: 'كبير', dir: "headphone-page", t: R`صفحة منتج سماعة متخيلة`, what: R`صفحة منتج كاملة: معرض صور (صورة كبيرة و thumbnails بـ [[object-fit]] والضغط بيبدّل)، و picture بصيغ حديثة للهيرو، وفيديو عرض بترجمة VTT عربي وإنجليزي، و YouTube facade لريفيو، وأيقونات sprite بـ currentColor، وتقييم بحلقة SVG، وكله في layout الوحدات اللي فاتت (grid و sticky للسعر). بيجمع الوحدة دي مع Flexbox و Grid و position.`, done: R`Lighthouse على موبايل: LCP أقل من 2.5 ثانية و CLS أقل من 0.1 (اكتب الأرقام)، والصورة الكبيرة [[fetchpriority="high"]] والباقي lazy، وكل صورة ليها alt مفيد أو [[alt=""]] لو زينة، والترجمة بتتغيّر من قايمة الفيديو، ومفيش scroll أفقي على 360، والصفحة شغالة لو JavaScript اتقفل (المعرض بيظهر أول صورة).`, ext: R`زوّد lightbox للصور بـ [[<dialog>]]، و zoom على الصورة الكبيرة بالماوس، وقارن LCP قبل وبعد [[fetchpriority]] على Slow 4G واكتب الفرق.`, sol: R`~~~text headphone-page/
-index.html  style.css  product.js  embed.html
-icons.svg                   (الـ sprite من مشروع «sprite أيقونات من ١٠»)
-img/hp-front|sand|side|fold .avif .webp .jpg   (1200×900)
-img/thumb-*.webp            (240×180)
-img/review-thumb.jpg
-media/demo.mp4  media/demo-poster.jpg  media/ar.vtt  media/en.vtt
-~~~
-
-**ترتيب البناء:** (١) الـ HTML: المعرض، وصندوق الشرا، والفيديو، والريفيو. (٢) الـ layout بـ grid و sticky. (٣) المعرض بـ JS. (٤) الترجمة. (٥) Lighthouse وصلّح اللي يطلع.
-
-~~~html index.html
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعة صدى: إلغاء ضوضاء و ٤٠ ساعة بطارية</title>
-<link rel="stylesheet" href="style.css">
-<script src="product.js" defer></script>
-</head>
-<body>
-<header class="site"><a href="#top">متجر نغمة</a></header>
-
-<main class="product" id="top">
-  <section class="gallery" aria-label="صور السماعة">
-    <picture class="gallery__main">
-      <source id="src-avif" type="image/avif" srcset="img/hp-front.avif">
-      <source id="src-webp" type="image/webp" srcset="img/hp-front.webp">
-      <img id="main-img" src="img/hp-front.jpg" alt="سماعة صدى السودا من قدام" width="1200" height="900" fetchpriority="high">
-    </picture>
-    <ul class="thumbs">
-      <li><button type="button" aria-pressed="true" data-name="front" data-alt="سماعة صدى السودا من قدام"><img src="img/thumb-front.webp" alt="" width="240" height="180" loading="lazy">السودا</button></li>
-      <li><button type="button" aria-pressed="false" data-name="sand" data-alt="سماعة صدى بلون الرملة من قدام"><img src="img/thumb-sand.webp" alt="" width="240" height="180" loading="lazy">رملي</button></li>
-      <li><button type="button" aria-pressed="false" data-name="side" data-alt="سماعة صدى الزرقا من الجنب"><img src="img/thumb-side.webp" alt="" width="240" height="180" loading="lazy">من الجنب</button></li>
-      <li><button type="button" aria-pressed="false" data-name="fold" data-alt="سماعة صدى البنفسجي وهي متطبّقة"><img src="img/thumb-fold.webp" alt="" width="240" height="180" loading="lazy">متطبّقة</button></li>
+  <section class="quiet" id="quiet" aria-labelledby="quiet-t">
+    <h2 id="quiet-t">الدوشة بتوصل لحد هنا وتقف</h2>
+    <svg viewBox="0 0 1200 200" aria-hidden="true">
+      <path class="noise" d="M0 100L12 127L24 160L36 80L48 156L60 24L72 156L84 156L96 145L108 13L120 89L132 151L144 62L156 122L168 105L180 47L192 92L204 13L216 166L228 57L240 13L252 101L264 61L276 87L288 22L300 119L312 173L324 164L336 103L348 61L360 31L372 80L384 171L396 101L408 70L420 16L432 35L444 17L456 67L468 121L480 66L492 187L504 183L516 129L528 190L540 141L552 129L564 99L576 108L588 116L600 115L612 100"/>
+      <path class="noise noise--2" d="M0 100L12 87L24 80L36 120L48 122L60 113L72 83L84 55L96 115L108 149L120 145L132 108L144 109L156 105L168 77L180 128L192 63L204 63L216 138L228 54L240 124L252 75L264 51L276 79L288 63L300 80L312 121L324 144L336 48L348 56L360 50L372 58L384 87L396 114L408 46L420 100L432 119L444 144L456 79L468 146L480 138L492 126L504 78L516 62L528 112L540 78L552 130L564 104L576 92L588 113L600 87L612 100"/>
+      <path class="calm" d="M612 100H1200"/>
+      <rect class="wall" x="596" y="10" width="32" height="180" rx="16"/>
+    </svg>
+    <ul>
+      <li><b>ميكروفون برة</b> بيسمع الشارع قبل ودنك.</li>
+      <li><b>صوت معكوس</b> بيتولّد في السماعة ويلغي اللي جاي.</li>
+      <li><b>زرار واحد</b> يرجّعلك الشارع لما حد يناديك.</li>
     </ul>
   </section>
 
-  <section class="buy" aria-labelledby="name">
-    <h1 id="name">سماعة صدى</h1>
-    <div class="rating">
-      <svg class="ring" viewBox="0 0 36 36" role="img" aria-labelledby="ring-t">
-        <title id="ring-t">التقييم ٤٫٦ من ٥</title>
-        <circle class="ring__track" cx="18" cy="18" r="15.5" pathLength="100"/>
-        <circle class="ring__fill" cx="18" cy="18" r="15.5" pathLength="100" style="--value: 92"/>
-      </svg>
-      <p><b>٤٫٦</b> من ٥ <span>(٢١٨ تقييم)</span></p>
-    </div>
-    <p class="price">٣٬٤٥٠ ج <del>٣٬٩٥٠ ج</del></p>
-    <ul class="features">
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-bell"></use></svg>إلغاء ضوضاء بزرار واحد</li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-clock"></use></svg>بطارية ٤٠ ساعة</li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-phone"></use></svg>مكالمات بميكروفونين</li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-star"></use></svg>ضمان سنتين</li>
-    </ul>
-    <button class="add" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-cart"></use></svg>ضيف للسلة</button>
+  <section class="specs" id="specs" aria-labelledby="specs-t">
+    <h2 id="specs-t">بالأرقام</h2>
+    <table>
+      <tr><th scope="row">البطارية</th><td>٤٠ ساعة، و ١٠ دقايق شحن تكفي ٣ ساعات</td></tr>
+      <tr><th scope="row">الوزن</th><td>٢٤٦ جرام</td></tr>
+      <tr><th scope="row">الاتصال</th><td>Bluetooth 5.3 و USB-C</td></tr>
+      <tr><th scope="row">المخدات</th><td>بتتفك وتتغير من غير مفك</td></tr>
+      <tr><th scope="row">في العلبة</th><td>السماعة، وشنطة قماش، وكابل متر</td></tr>
+    </table>
   </section>
 
-  <section class="demo" aria-labelledby="demo-t">
-    <h2 id="demo-t">شوفها شغالة</h2>
-    <video controls preload="metadata" poster="media/demo-poster.jpg" width="960" height="540">
-      <source src="media/demo.mp4" type="video/mp4">
-      <track kind="captions" src="media/ar.vtt" srclang="ar" label="عربي" default>
-      <track kind="subtitles" src="media/en.vtt" srclang="en" label="English">
-    </video>
-  </section>
-
-  <section class="review" aria-labelledby="review-t">
-    <h2 id="review-t">ريفيو مستخدم</h2>
-    <div class="facade" id="facade" data-src="embed.html">
-      <img src="img/review-thumb.jpg" alt="" width="640" height="360" loading="lazy">
-      <button class="facade__play" type="button">▶ شغّل الريفيو</button>
-    </div>
+  <section class="ask" id="ask" aria-labelledby="ask-t">
+    <h2 id="ask-t">قبل ما تشتري</h2>
+    <details open><summary>بتشتغل بالكابل لو البطارية خلصت؟</summary><p>أيوه، بس من غير إلغاء الضوضاء.</p></details>
+    <details><summary>ينفع أوصّلها بجهازين؟</summary><p>موبايل ولابتوب مع بعض، والمكالمة بتاخد الأولوية.</p></details>
+    <details><summary>لو المخدة اتقطعت؟</summary><p>الجوز بـ ١٨٠ جنيه، وبيتركّب في نص دقيقة.</p></details>
   </section>
 </main>
+
+<footer class="end"><p>صدى منتج متخيل، والسماعة مرسومة بإيدنا.</p></footer>
 </body>
 </html>
 ~~~
 
-~~~css style.css
-*, *::before, *::after { box-sizing: border-box; }
-:root { --ink: #0f172a; --muted: #475569; --brand: #1d4ed8; --line: #e2e8f0; --bg: #f8fafc; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: var(--ink); background: var(--bg); }
-img, video { display: block; max-width: 100%; height: auto; }
-a:focus-visible, button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
-.site { padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid var(--line); }
-.site a { color: var(--ink); font-weight: 800; text-decoration: none; }
-
-/* phone: everything one under the other. Computer: pictures and video on one side, the buy box beside them */
-.product { display: grid; gap: 1.5rem; max-width: 72rem; margin-inline: auto; padding: 1rem; }
+~~~css css/product.css
+/* phone: everything one under the other. 64rem and up: pictures, video and review in one column, the buy box beside all three */
+.product { display: grid; gap: 1.5rem; max-width: 76rem; margin-inline: auto; padding: 0 1rem; }
 @media (min-width: 64rem) {
-  .product { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "gallery buy" "demo buy" "review buy"; }
+  .product { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-areas: "gallery buy" "demo buy" "review buy"; gap: 2.5rem; }
   .gallery { grid-area: gallery; }
   .demo { grid-area: demo; }
   .review { grid-area: review; }
@@ -1449,54 +3630,48 @@ a:focus-visible, button:focus-visible { outline: 3px solid #f59e0b; outline-offs
 }
 
 /* gallery: one big picture, 4 small buttons */
-.gallery__main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1rem; background: #fff; }
-.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
-.thumbs button { display: grid; gap: 0.25rem; width: 100%; padding: 0.25rem; border: 2px solid transparent; border-radius: 0.6rem; background: #fff; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
-.thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.4rem; }
-.thumbs button[aria-pressed="true"] { border-color: var(--brand); color: var(--ink); font-weight: 700; }
-
-/* the buy box */
-.buy { padding: 1.25rem; border-radius: 1rem; background: #fff; border: 1px solid var(--line); }
-.buy h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); }
-.rating { display: flex; align-items: center; gap: 0.75rem; }
-.rating p { margin: 0; }
-.rating span { color: var(--muted); }
+.gallery__main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-block-start: 0.5rem; }
+.thumbs button { width: 100%; padding: 0 0 0.35rem; border: 0; border-block-end: 5px solid transparent; background: none; color: inherit; font: inherit; font-size: 0.95rem; cursor: pointer; }
+.thumbs img { width: 100%; aspect-ratio: 4 / 3; margin-block-end: 0.3rem; object-fit: cover; }
+.thumbs button[aria-pressed="true"] { border-color: var(--hot); font-weight: 800; }
 
 /* the ring: the circle's length counts as 100 (pathLength), so --value is a percentage */
-.ring { width: 3rem; height: 3rem; rotate: -90deg; }          /* start the line at the top, not on the right */
-.ring circle { fill: none; stroke-width: 4; }
+.buy { display: grid; gap: 0.9rem; }
+.rating { display: flex; align-items: center; gap: 0.75rem; }
+.ring { width: 3.4rem; height: 3.4rem; rotate: -90deg; }          /* start the line at the top, not on the right */
+.ring circle { fill: none; stroke-width: 5; }
 .ring__track { stroke: var(--line); }
-.ring__fill { stroke: #f59e0b; stroke-linecap: round; stroke-dasharray: var(--value) 100; }
+.ring__fill { stroke: var(--hot); stroke-dasharray: var(--value) 100; }
 
-.price { margin: 0.75rem 0; font-size: 1.6rem; font-weight: 800; color: var(--brand); }
-.price del { font-size: 1rem; font-weight: 400; color: var(--muted); }
-.features { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
-.features li { display: flex; align-items: center; gap: 0.6rem; }
-.icon { flex: none; width: 1.4rem; height: 1.4rem; color: var(--brand); }
-.add { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.8rem; border: 0; border-radius: 0.75rem; background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.add .icon { color: inherit; }
+.features { display: grid; gap: 0.35rem; }
+.features li { display: flex; align-items: center; gap: 0.7rem; }
+.icon { flex: none; width: 1.6rem; height: 1.6rem; color: var(--hot-dark); }
+.add { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.85rem; border: 0; background: var(--ink); color: #fff; font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.add .icon { color: inherit; }                                    /* the same symbol, white: currentColor follows the button */
 
-.demo video { width: 100%; border-radius: 1rem; background: #000; }
+.demo video { width: 100%; margin-block-start: 0.75rem; background: var(--ink); }
 
-.facade { display: grid; border-radius: 1rem; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+/* facade: one picture and a button, the player comes after the click */
+.facade { display: grid; margin-block-start: 0.75rem; overflow: hidden; background: var(--ink); aspect-ratio: 16 / 9; }
 .facade > * { grid-area: 1 / 1; }
-.facade img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
-.facade__play { position: relative; z-index: 1; align-self: center; justify-self: center; padding: 0.75rem 1.4rem; border: 0; border-radius: 999px; background: #dc2626; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.facade img { width: 100%; height: 100%; object-fit: cover; }
+.facade__play { place-self: end start; margin: 1rem; padding: 0.7rem 1.4rem; border: 0; background: var(--hot); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
 .facade iframe { width: 100%; height: 100%; border: 0; }
 ~~~
 
-~~~js product.js
+~~~js js/product.js
 // 1. gallery: a button swaps the big picture. Inside <picture> the browser picks a <source> first,
-//    so changing img.src alone would change nothing on a browser that supports AVIF: every source changes together
+//    so changing img.src alone changes nothing on a browser that supports AVIF: every source changes together
 const img = document.getElementById("main-img");
 const avif = document.getElementById("src-avif");
 const webp = document.getElementById("src-webp");
 const buttons = document.querySelectorAll(".thumbs button");
 buttons.forEach(btn => btn.addEventListener("click", () => {
   const name = btn.dataset.name;
-  avif.srcset = "img/hp-" + name + ".avif";
-  webp.srcset = "img/hp-" + name + ".webp";
-  img.src = "img/hp-" + name + ".jpg";
+  avif.srcset = "images/hp-" + name + ".avif";
+  webp.srcset = "images/hp-" + name + ".webp";
+  img.src = "images/hp-" + name + ".jpg";
   img.alt = btn.dataset.alt;
   buttons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
 }));
@@ -1517,229 +3692,193 @@ facade.querySelector(".facade__play").addEventListener("click", () => {
 WEBVTT
 
 00:00.000 --> 00:02.500
-دي سماعة «صدى» الجديدة.
+دي «صدى».
 
 00:02.500 --> 00:05.000
-بتلغي الدوشة اللي حواليك بزرار واحد.
+زرار واحد، والشارع يسكت.
 
 00:05.000 --> 00:08.000
-والبطارية بتكفي ٤٠ ساعة.
+وشحنة واحدة تكفي ٤٠ ساعة.
 ~~~
 
 ~~~text media/en.vtt
 WEBVTT
 
 00:00.000 --> 00:02.500
-This is the new Sada headphone.
+This is Sada.
 
 00:02.500 --> 00:05.000
-It cancels the noise around you with one button.
+One button, and the street goes quiet.
 
 00:05.000 --> 00:08.000
-And the battery lasts 40 hours.
+One charge lasts 40 hours.
 ~~~
 
-[[icons.svg]] و [[embed.html]] زي المشروعين اللي فاتوا.
-
-~~~view 760 900 الشكل النهائي (المعاينة بصور صغيرة، والفيديو صورة الـ poster بس)
+~~~view 760 760 صفحة صدى (الصور هنا svg، والفيديو صورته بس)
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سماعة صدى: إلغاء ضوضاء و ٤٠ ساعة بطارية</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-:root { --ink: #0f172a; --muted: #475569; --brand: #1d4ed8; --line: #e2e8f0; --bg: #f8fafc; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; color: var(--ink); background: var(--bg); }
-img, video { display: block; max-width: 100%; height: auto; }
-a:focus-visible, button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
-.site { padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid var(--line); }
-.site a { color: var(--ink); font-weight: 800; text-decoration: none; }
-
-/* phone: everything one under the other. Computer: pictures and video on one side, the buy box beside them */
-.product { display: grid; gap: 1.5rem; max-width: 72rem; margin-inline: auto; padding: 1rem; }
-@media (min-width: 64rem) {
-  .product { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "gallery buy" "demo buy" "review buy"; }
-  .gallery { grid-area: gallery; }
-  .demo { grid-area: demo; }
-  .review { grid-area: review; }
-  .buy { grid-area: buy; position: sticky; top: 1rem; align-self: start; }   /* the price stays while the pictures scroll */
-}
-
-/* gallery: one big picture, 4 small buttons */
-.gallery__main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1rem; background: #fff; }
-.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
-.thumbs button { display: grid; gap: 0.25rem; width: 100%; padding: 0.25rem; border: 2px solid transparent; border-radius: 0.6rem; background: #fff; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
-.thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.4rem; }
-.thumbs button[aria-pressed="true"] { border-color: var(--brand); color: var(--ink); font-weight: 700; }
-
-/* the buy box */
-.buy { padding: 1.25rem; border-radius: 1rem; background: #fff; border: 1px solid var(--line); }
-.buy h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); }
-.rating { display: flex; align-items: center; gap: 0.75rem; }
-.rating p { margin: 0; }
-.rating span { color: var(--muted); }
-
-/* the ring: the circle's length counts as 100 (pathLength), so --value is a percentage */
-.ring { width: 3rem; height: 3rem; rotate: -90deg; }          /* start the line at the top, not on the right */
-.ring circle { fill: none; stroke-width: 4; }
-.ring__track { stroke: var(--line); }
-.ring__fill { stroke: #f59e0b; stroke-linecap: round; stroke-dasharray: var(--value) 100; }
-
-.price { margin: 0.75rem 0; font-size: 1.6rem; font-weight: 800; color: var(--brand); }
-.price del { font-size: 1rem; font-weight: 400; color: var(--muted); }
-.features { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
-.features li { display: flex; align-items: center; gap: 0.6rem; }
-.icon { flex: none; width: 1.4rem; height: 1.4rem; color: var(--brand); }
-.add { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.8rem; border: 0; border-radius: 0.75rem; background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.add .icon { color: inherit; }
-
-.demo video { width: 100%; border-radius: 1rem; background: #000; }
-
-.facade { display: grid; border-radius: 1rem; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
-.facade > * { grid-area: 1 / 1; }
-.facade img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
-.facade__play { position: relative; z-index: 1; align-self: center; justify-self: center; padding: 0.75rem 1.4rem; border: 0; border-radius: 999px; background: #dc2626; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.facade iframe { width: 100%; height: 100%; border: 0; }
-</style>
+<title>صدى: سماعة بتسكّت الشارع</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/product.css">
+<script src="js/product.js" defer></script>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 16v-5c0-3.5 2.5-6 6-6s6 2.5 6 6v5l2 2H4Zm4 5h4"/></symbol>
-  <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 4h3l2 11h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></g></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20c-7-5-9-8-9-11.5C3 6 5 4 7.5 4c2 0 3.5 1.5 4.5 3 1-1.5 2.5-3 4.5-3C19 4 21 6 21 8.5 21 12 19 15 12 20"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></g></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m3 7 9 6 9-6"/></g></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3h4l2 5-2.5 1.5c1 2.5 3.5 5 6 6L16 13l5 2v4c0 1-1 2-2 2-9 0-16-7-16-16 0-1 1-2 2-2"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></g></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 3 2.7 5.5 5.8.8-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.8-.8Z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></g></symbol>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-quiet" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 10v4m3-7v10m3-13v16m3-8h9"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h15v10H3zM21 10v4M7 10v4m3.5-4v4m3.5-4v4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0m-6 6v4m-3 0h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6zm-3.5 9l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l1 13H4zm4 3V7a3 3 0 0 1 6 0v4"/></symbol>
 </svg>
-<header class="site"><a href="#top">متجر نغمة</a></header>
+<header class="top">
+  <a class="brand" href="#top"><img src="images/logo.svg" alt="" width="64" height="64">صدى</a>
+  <nav aria-label="أقسام الصفحة"><a href="#quiet">الهدوء</a> <a href="#specs">المواصفات</a> <a href="#ask">أسئلة</a></nav>
+</header>
 
-<main class="product" id="top">
-  <section class="gallery" aria-label="صور السماعة">
-    <picture class="gallery__main">
-      <img id="main-img" src="data:image/webp;base64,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" alt="سماعة صدى السودا من قدام" width="1200" height="900" fetchpriority="high">
-    </picture>
-    <ul class="thumbs">
-      <li><button type="button" aria-pressed="true" data-name="front" data-alt="سماعة صدى السودا من قدام"><img src="data:image/webp;base64,UklGRvACAABXRUJQVlA4IOQCAADwFgCdASq0AIcAPsFgqU+npaQiJXOZgPAYCWlu4W5w7HNz5E2Sy6GC+nXaKHBNYZmZmZmZNQQvV/x9b9l2+KBulZbJzSO7u5yb82NNenECtBKJVij0IlNGO7oAEg6ez9dL1EnI2SAYHpGoR71mXVVip+nPSaivMHnOY3846jTQQO7iYzI9xcFAe/a5ZvovFgLpqqQnR+y1+IJ3fOnQumvvG1VLOvImNFQTNx21KmKEMGsF5bv9fIoGZm0fRn//94AA/v1cKO7kgcuqoSpSSUeWmU/bNMru+6k/g65+4IIWXiLP/CaCoX90mWENSxPPwubVrdm3HeoslbH3Wo6spuZBDm29W/pkuYIwihAozKcqDcZxSysHy6boDLdZoZ8obPPc+RNTfaC4hAjyFX5rj9bHOsl9M/lIrNv5SO+S5hUnwlc3H5F/yzjTIoWVLIqiH2of8r0Ql9848iEma2ZUzS2Bg5UMxIJzyBhuoNLmanIoM/t2iPDroJyk2OVu1SgDpCFw/8APpweJK+8WN2NUEri5bKt09+1YuNXmqI/yT/mhiIQEoUVzujdPPTjVJ+ve2PTU3rFrhGhKzKosfoo14fvl8M+pSoST3+wEId0O03J2mnMoJpTUWWT8cQIiGYFUCBC4u1lZJvZ0JHyxu309w9tf4XGdQf4gVEaHswC+dOeDVWJ3H3N8d3Mad5c9LjIbm+u2VQMnzl16b6jXOtOK43yHAXCb2rBeihRe+rydNCfrjoRD4v+LdzdGULajXItupKChwZ3wBGO4zND9OcNx8519q9LKKwRlFQpOia24TblWDFrfxOR7gPo++JU5Tlz2RexVip4TDRAibVE6AkSegQbALfC2DaGvVKZ3dBUsC61BDQI4D/znPZ+wHUbG6IiTNFdDYyjEaNWj7LdSwu2C2/iK3adUYAB8qMIwcm0Ei3517qJJYR6ThQBsyU60CBF5f1zoUP8RL0Jv20pdstCf04JbAAAAAA==" alt="" width="240" height="180" loading="lazy">السودا</button></li>
-      <li><button type="button" aria-pressed="false" data-name="sand" data-alt="سماعة صدى بلون الرملة من قدام"><img src="data:image/webp;base64,UklGRkACAABXRUJQVlA4IDQCAAAwFgCdASq0AIcAPsFgqk8npaQiJbG5QPAYCWlu4W5w7HNn55WczDghYUPxzhOKNFbrAwryZEc0DQt7MAogRxX8D4qSueQLzq8JMcK7owl9t8qrEtgvwPFtoH6CvsoQaQ3LNF02mhwIP8s3qJVMNNzbakMiSVu4S7p1MWDh/wR1RJIXyAHi6lf8B0kzaGGO7RfpgH6/49h0vyxCGaBGYQj6YXOjswHSsb1vlODHR9JSzOHQxza+Hm1KgAAA/vxuj/g2SKbja0NIACKPV7DOUxgZld/QNv2q3mftfX0PpX4QQyuDpin4L/7lnTBe4D0QvCFHhCw4Zf8btAAbLZSGx7+Tj3IORNSKyYgMgzdVU1e31sHMF1e57qfbbf8tRtbfPTfW6YWvc5pj4BLhsU4VjZxS4wkCPeY4lcTzPsMKzLXeCwkG6U9B5pvBJPY7i9cwE1DXrFEJbb59cYb9MAC/pAqmbBXSS7+eeE7hDRYNb8nzPQwHnhDTpD1t3G/La2fqnVlU21d3zTawTBdiIzXgMwN8aL8ccj0PgKFPSkDidNkYE9dRRmD2EpNq075kbt9XIAlRUmlhzfkdH6l8cnfA27V5aWj5n0p+zkspSg3qI40R0KSPfA/uRs+KUYbMTIOhUAw6AMjwHHyk2l9RrAWsyfYXullLuoOWAUKgMv2krewCR5sGKAAJlTXRa8dX5aFwwd0kOjnALFC86IuiLk6MFt9VIToJOHLTXnst7KWHeu1xAAAAAAA=" alt="" width="240" height="180" loading="lazy">رملي</button></li>
-      <li><button type="button" aria-pressed="false" data-name="side" data-alt="سماعة صدى الزرقا من الجنب"><img src="data:image/webp;base64,UklGRlIDAABXRUJQVlA4IEYDAABQGACdASq0AIcAPsFgqE+npaOiJlPZAPAYCWVu4XNAzTib3EeHb7c+xpptOwel7q7uJNfVOt9SPnDIT8dlR0Nt737B8YPfx+19RvWy0OY4VSFF2AyAflo6MqwC5sX4BLSWoIPKiYGFyelEur6SQIjZ0WsIMkUSlr8cRqQXGCAS4sqMpAS6rUEHn9ayAkkpTLdJ5gLi5s+53K0XqNWJ7KdNS1zPWAvCvXGMXNZd7KdHvrnYh7JlAHeT1EyR5ibXvyKti2sIIJchAwcKAAD+/o26bgfXwLEvNWTh3nuhwxD0pEMTzrzOrG+TFc0AGIZCnbHD6p6EENdnGs6jQg4Bup27R8noUXb7G7R5DRkp9QqYtbCPPB7UF5/bCBABKWymKXy3qgVe6FzjrmGSGqMEMuwIiheckYdbW/uinyMkRkRJI8UqpSJ5hhV5qgEkFmd3C09PXPiCwuM6gIfWjLi4EZEVHlYIb9nUowoNcLCMCChm+9hKO8VGox+R828MNTRv0IiU0dTPQW6GIpRPYjoJDzB5SAl+mgesMLZox7GTKwScWrWch70DN++I40HYKI9PRWbjZ/GiyBHjHy86PFDwb7T78r0lmHdPfFxovp90Q+LbIBCj1rwQKourzwBzYsHZ31ByTz5vreO5tmTW1W5+7+h6qQ6PtpPVISg+saQKdfseYyO5+t2BgvLqBTUjk3dbH5CIxrvOteJWcTaYsXQzryiYWiGHjSBJP4+VJXwd5Z6IT/Kl49Y0CmbkHxEYmJQyrDCfItq/pQ6e18KNSZJgQr9PNIQxkbU7W8FQk1bFnc1nSlX/h3Ztw2zYcO4Ssz/c9VJ4Z+ZjlrQ58TulwL7QdVFQybX8YFtUUHkhzb34GwfoWG1tFXEFxgXxqJVFSVCtD5O41oYtZshRZsL6FS6+OwEe4COj7/ckbaBe5rb0UqX3lW9EUrKiU91y45cSgmr2a/9ivurEDTeG6NnAy2KR0hlm70AewSQE5IdXQ3SvIYcf8prgETZl4Ketx0tAPe0Q3zxICMGEQlC5fXp6N6PehAIBPmMSO5muA4jHqpvoMISHAxMDsZGt8lvgpUmBADZkp1mMBF5WPNVFQl4UGFTDidoFuEQAAAAA" alt="" width="240" height="180" loading="lazy">من الجنب</button></li>
-      <li><button type="button" aria-pressed="false" data-name="fold" data-alt="سماعة صدى البنفسجي وهي متطبّقة"><img src="data:image/webp;base64,UklGRtoCAABXRUJQVlA4IM4CAACwFQCdASq0AIcAPsFcqE+npKOiJRlosPAYCWdu4XEw/bVqPt5WmU8QllMqmGgac3gAvxSQYpIMUkGKSDFJBqSZumRe5ukIENIOdoscRzRK6B6ylzlpkMH4h/xxY1wWF2B5ZLamZYniqhiOV2F6VQCl/d+zlqWNcHgWhG4+gDJjW8RgJAEQ2KFDEz8af7qogbRY4sl1iJPsq+YwWgMY8ZXDzRgU+M9FSpnMzZAqZvEGLD0wmIGHQAD+/ciHprIIJcMMVth8ueggfbkBp2n1vs6dwbKLgm0Vz6VcoRnrpx/WzKrDYoeoGoVt5wk31Giex+ENRKl1FoAX4ke0oxgfZG3xNxmi/t8dsGpNjYEK/0SE7v2HHtt1r+MVR08HGWrGBQ3wdfERGQ2QBGDIZRILdEZgBIaZ/f3chGefyTXQRZZuI3UHcMhcec+7Q+HS/uAdKLREvvHxCWdb0+J6Crjx6ICCiRjoj5azqj8tDz1yfsgErJxphPrZqsBbhSeEjdimvcUtu/FJUBsHCnGQdt6fq/10vxyRxY2K4k2H8xUf1e0vpM2VtPDxQyaR05Xf/DSt8iYY88TxrM5lWDSuPL7IcsOf+AtAGoB48dkwSGEh5ZhzbkUXDin9wewJSQq7CSL0Q6YYuPzT+yDMbv+jv/MmvN5uYU9TQ7LAkNLBMhPStv0jUl7ZZhqe5h2aJaIzVXlY3vtepAH61/Um/I2P1lHK6fluTGwmZ22Dgn7jAzO+CIcxPfGb5eMOlHiBv8vJ062OFsEEwkqNehyb5p6xLoBApGKEcpXzTXLfjF4sl+m9ddXrdxF5PxPBDhbYXyXjcs0b0k1auB8/Z/Iw5gVTdSAd21PJVXdgsS2ZKEdUDidMKXiNmENa71JkQaHmPDtOovDYAG78lOyXG0CD7FKLMckbK3mn4owbvxiUUD/cagReVekdO1HM6bA0AIkERSBsoAAA" alt="" width="240" height="180" loading="lazy">متطبّقة</button></li>
+<main id="top">
+  <div class="product">
+    <section class="gallery" aria-label="صور السماعة">
+      <picture class="gallery__main">
+        <source id="src-avif" media="not all">
+        <source id="src-webp" media="not all">
+        <img id="main-img" src="art/hp-front.svg" alt="سماعة صدى السودا من قدام" width="1200" height="900" fetchpriority="high">
+      </picture>
+      <ul class="thumbs">
+        <li><button type="button" aria-pressed="true" data-name="front" data-alt="سماعة صدى السودا من قدام"><img src="art/hp-front.svg" alt="" width="240" height="180" loading="lazy">سودا</button></li>
+        <li><button type="button" aria-pressed="false" data-name="sand" data-alt="سماعة صدى الرملي من قدام"><img src="art/hp-sand.svg" alt="" width="240" height="180" loading="lazy">رملي</button></li>
+        <li><button type="button" aria-pressed="false" data-name="side" data-alt="سماعة صدى البرتقاني من الجنب"><img src="art/hp-side.svg" alt="" width="240" height="180" loading="lazy">برتقاني</button></li>
+        <li><button type="button" aria-pressed="false" data-name="fold" data-alt="سماعة صدى الزيتوني وهي متطبّقة"><img src="art/hp-fold.svg" alt="" width="240" height="180" loading="lazy">زيتوني</button></li>
+      </ul>
+    </section>
+
+    <section class="buy" aria-labelledby="name">
+      <h1 id="name">صدى</h1>
+      <p class="tag">سماعة بتسكّت الشارع وتسيبلك المزيكا.</p>
+      <div class="rating">
+        <svg class="ring" viewBox="0 0 36 36" role="img" aria-labelledby="ring-t">
+          <title id="ring-t">التقييم ٤٫٦ من ٥</title>
+          <circle class="ring__track" cx="18" cy="18" r="15.5" pathLength="100"/>
+          <circle class="ring__fill" cx="18" cy="18" r="15.5" pathLength="100" style="--value: 92"/>
+        </svg>
+        <p><b>٤٫٦</b> من ٥، من ٢١٨ تقييم</p>
+      </div>
+      <p class="price"><b>٣٬٤٥٠ جنيه</b> <del>٣٬٩٥٠</del></p>
+      <ul class="features">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-quiet"></use></svg>إلغاء ضوضاء بزرار واحد</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-battery"></use></svg>بطارية ٤٠ ساعة</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>مكالمات بميكروفونين</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>ضمان سنتين</li>
+      </ul>
+      <button class="add" type="button"><svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>ضيفها للشنطة</button>
+      <p class="ship">توصيل في يومين، و ١٤ يوم ترجّعها فيهم.</p>
+    </section>
+
+    <section class="demo" aria-labelledby="demo-t">
+      <h2 id="demo-t">تمن ثواني</h2>
+      <video controls preload="metadata" poster="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBiMGMwZSIvPjxzdG9wIG9mZnNldD0iMC4yMiIgc3RvcC1jb2xvcj0iIzVhNjA2NiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMjQyNzJiIi8+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiM1YTYwNjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjBjMGUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iayIgPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBiMGMwZSIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjNWE2MDY2Ii8+PHN0b3Agb2Zmc2V0PSIwLjY1IiBzdG9wLWNvbG9yPSIjMjQyNzJiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGIwYzBlIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Im0iID48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2YjZlNzAiLz48c3RvcCBvZmZzZXQ9IjAuNCIgc3RvcC1jb2xvcj0iI2Y0ZjVmNCIvPjxzdG9wIG9mZnNldD0iMC43IiBzdG9wLWNvbG9yPSIjYTNhN2E4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTU1ODVhIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InEiIGN4PSIuMzYiIGN5PSIuMyIgcj0iLjg1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YTYwNjYiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzI0MjcyYiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMGMwZSIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0iI2RjZGNkNyIvPgo8Y2lyY2xlIGN4PSI0ODAiIGN5PSIyNTAiIHI9IjIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0YjFmIiBzdHJva2Utd2lkdGg9IjE1IiBvcGFjaXR5PSIwLjkwIi8+CjxjaXJjbGUgY3g9IjQ4MCIgY3k9IjI1MCIgcj0iMzAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjRiMWYiIHN0cm9rZS13aWR0aD0iMTMiIG9wYWNpdHk9IjAuODEiLz4KPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjUwIiByPSIzNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmNGIxZiIgc3Ryb2tlLXdpZHRoPSIxMSIgb3BhY2l0eT0iMC43MiIvPgo8Y2lyY2xlIGN4PSI0ODAiIGN5PSIyNTAiIHI9IjQ1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0YjFmIiBzdHJva2Utd2lkdGg9IjkiIG9wYWNpdHk9IjAuNjMiLz4KPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjUwIiByPSI1NDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmNGIxZiIgc3Ryb2tlLXdpZHRoPSI3IiBvcGFjaXR5PSIwLjU0Ii8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4MCAyOTgpIHNjYWxlKDAuNjIpIj48cGF0aCBkPSJNLTIxNC00MEMtMjMyLTMzMC0xMjAtNDIwIDAtNDIwczIzMiA5MCAyMTQgMzgwbC0zNC02QzE5NC0yOTAgMTA0LTM3MiAwLTM3MlMtMTk0LTI5MC0xODAtNDZ6IiBmaWxsPSJ1cmwoI2IpIi8+PHBhdGggZD0iTS0xNTAtMjUwQy0xMjAtMzQwLTYwLTM3MiAwLTM3MnMxMjAgMzIgMTUwIDEyMmwtMjIgMTRDMTAwLTMwNiA1Mi0zMzQgMC0zMzRzLTEwMCAyOC0xMjggOTh6IiBmaWxsPSIjMTUxNzFhIi8+PHBhdGggZD0iTS0xOTYtMTUwQy0xOTAtMzIwLTEwMC00MDAgMC00MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4zNSIvPjxnIHRyYW5zZm9ybT0ic2NhbGUoMSAxKSI+PHBhdGggZD0iTTE5Ni02MEMyMTQtMTAgMjE4IDIwIDIxNCA2MGwtMjIgMmM0LTQ0LTItNzgtMTQtMTEyeiIgZmlsbD0idXJsKCNtKSIvPjxyZWN0IHg9IjExMiIgeT0iMzAiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNTAiIHJ4PSIyOSIgZmlsbD0iIzE1MTcxYSIvPjxwYXRoIGQ9Ik0xMjQgNjZ2MTc4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuMTgiLz48cmVjdCB4PSIxNTgiIHk9IjE4IiB3aWR0aD0iOTgiIGhlaWdodD0iMjc0IiByeD0iNDYiIGZpbGw9InVybCgjaykiLz48cmVjdCB4PSIyMzIiIHk9Ijc4IiB3aWR0aD0iMjIiIGhlaWdodD0iMTU0IiByeD0iMTEiIGZpbGw9IiNmZjRiMWYiLz48cGF0aCBkPSJNMTc2IDU4YzQtMTQgMTQtMjIgMjYtMjR2MjQwYy0xMi00LTIyLTEyLTI2LTI0eiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4xNCIvPjwvZz48ZyB0cmFuc2Zvcm09InNjYWxlKC0xIDEpIj48cGF0aCBkPSJNMTk2LTYwQzIxNC0xMCAyMTggMjAgMjE0IDYwbC0yMiAyYzQtNDQtMi03OC0xNC0xMTJ6IiBmaWxsPSJ1cmwoI20pIi8+PHJlY3QgeD0iMTEyIiB5PSIzMCIgd2lkdGg9IjU4IiBoZWlnaHQ9IjI1MCIgcng9IjI5IiBmaWxsPSIjMTUxNzFhIi8+PHBhdGggZD0iTTEyNCA2NnYxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4xOCIvPjxyZWN0IHg9IjE1OCIgeT0iMTgiIHdpZHRoPSI5OCIgaGVpZ2h0PSIyNzQiIHJ4PSI0NiIgZmlsbD0idXJsKCNrKSIvPjxyZWN0IHg9IjIzMiIgeT0iNzgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxNTQiIHJ4PSIxMSIgZmlsbD0iI2ZmNGIxZiIvPjxwYXRoIGQ9Ik0xNzYgNThjNC0xNCAxNC0yMiAyNi0yNHYyNDBjLTEyLTQtMjItMTItMjYtMjR6IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjE0Ii8+PC9nPjwvZz4KPC9zdmc+" width="960" height="540">
+      </video>
+    </section>
+
+    <section class="review" aria-labelledby="review-t">
+      <h2 id="review-t">شهر في الميكروباص</h2>
+      <div class="facade" id="facade" data-src="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJ1dGYtOCI+Cjx0aXRsZT7Zhdi02LrZkdmEINin2YTYsdmK2YHZitmIPC90aXRsZT4KPHN0eWxlPgogIGJvZHkgeyBtYXJnaW46IDA7IGRpc3BsYXk6IGdyaWQ7IHBsYWNlLWl0ZW1zOiBjZW50ZXI7IGhlaWdodDogMTAwdmg7IGJhY2tncm91bmQ6ICMxNDE2MWE7IGNvbG9yOiAjZmZmOyBmb250OiA3MDAgMS4ycmVtICJTZWdvZSBVSSIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZjsgfQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8IS0tIHN0YW5kLWluIGZvciB0aGUgdmlkZW8gc2l0ZSdzIHBsYXllciBwYWdlIChpbiBhIHJlYWwgc2l0ZTogdGhlIHByb3ZpZGVyJ3MgL2VtYmVkLyBsaW5rKSAtLT4KPHA+2YfZhtinINmF2LTYutmR2YQg2YXZiNmC2Lkg2KfZhNmB2YrYr9mK2Yg8L3A+CjwvYm9keT4KPC9odG1sPg==">
+        <img src="images/review.svg" alt="" width="960" height="540" loading="lazy">
+        <button class="facade__play" type="button">شغّل الريفيو</button>
+      </div>
+      <p>كريم لبسها ٣٠ يوم رايح جاي، وحكى اللي حصل من غير تجميل.</p>
+    </section>
+  </div>
+
+  <section class="quiet" id="quiet" aria-labelledby="quiet-t">
+    <h2 id="quiet-t">الدوشة بتوصل لحد هنا وتقف</h2>
+    <svg viewBox="0 0 1200 200" aria-hidden="true">
+      <path class="noise" d="M0 100L12 127L24 160L36 80L48 156L60 24L72 156L84 156L96 145L108 13L120 89L132 151L144 62L156 122L168 105L180 47L192 92L204 13L216 166L228 57L240 13L252 101L264 61L276 87L288 22L300 119L312 173L324 164L336 103L348 61L360 31L372 80L384 171L396 101L408 70L420 16L432 35L444 17L456 67L468 121L480 66L492 187L504 183L516 129L528 190L540 141L552 129L564 99L576 108L588 116L600 115L612 100"/>
+      <path class="noise noise--2" d="M0 100L12 87L24 80L36 120L48 122L60 113L72 83L84 55L96 115L108 149L120 145L132 108L144 109L156 105L168 77L180 128L192 63L204 63L216 138L228 54L240 124L252 75L264 51L276 79L288 63L300 80L312 121L324 144L336 48L348 56L360 50L372 58L384 87L396 114L408 46L420 100L432 119L444 144L456 79L468 146L480 138L492 126L504 78L516 62L528 112L540 78L552 130L564 104L576 92L588 113L600 87L612 100"/>
+      <path class="calm" d="M612 100H1200"/>
+      <rect class="wall" x="596" y="10" width="32" height="180" rx="16"/>
+    </svg>
+    <ul>
+      <li><b>ميكروفون برة</b> بيسمع الشارع قبل ودنك.</li>
+      <li><b>صوت معكوس</b> بيتولّد في السماعة ويلغي اللي جاي.</li>
+      <li><b>زرار واحد</b> يرجّعلك الشارع لما حد يناديك.</li>
     </ul>
   </section>
 
-  <section class="buy" aria-labelledby="name">
-    <h1 id="name">سماعة صدى</h1>
-    <div class="rating">
-      <svg class="ring" viewBox="0 0 36 36" role="img" aria-labelledby="ring-t">
-        <title id="ring-t">التقييم ٤٫٦ من ٥</title>
-        <circle class="ring__track" cx="18" cy="18" r="15.5" pathLength="100"/>
-        <circle class="ring__fill" cx="18" cy="18" r="15.5" pathLength="100" style="--value: 92"/>
-      </svg>
-      <p><b>٤٫٦</b> من ٥ <span>(٢١٨ تقييم)</span></p>
-    </div>
-    <p class="price">٣٬٤٥٠ ج <del>٣٬٩٥٠ ج</del></p>
-    <ul class="features">
-      <li><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>إلغاء ضوضاء بزرار واحد</li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>بطارية ٤٠ ساعة</li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>مكالمات بميكروفونين</li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>ضمان سنتين</li>
-    </ul>
-    <button class="add" type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg>ضيف للسلة</button>
+  <section class="specs" id="specs" aria-labelledby="specs-t">
+    <h2 id="specs-t">بالأرقام</h2>
+    <table>
+      <tr><th scope="row">البطارية</th><td>٤٠ ساعة، و ١٠ دقايق شحن تكفي ٣ ساعات</td></tr>
+      <tr><th scope="row">الوزن</th><td>٢٤٦ جرام</td></tr>
+      <tr><th scope="row">الاتصال</th><td>Bluetooth 5.3 و USB-C</td></tr>
+      <tr><th scope="row">المخدات</th><td>بتتفك وتتغير من غير مفك</td></tr>
+      <tr><th scope="row">في العلبة</th><td>السماعة، وشنطة قماش، وكابل متر</td></tr>
+    </table>
   </section>
 
-  <section class="demo" aria-labelledby="demo-t">
-    <h2 id="demo-t">شوفها شغالة</h2>
-    <video controls preload="metadata" poster="data:image/webp;base64,UklGRiIGAABXRUJQVlA4IBYGAADwPQCdASoIAiQBPsFgp0+npagiIAyJABgJZ27gA08RWN/3/+m9bvZ6K9fQKtvoF/7KY+Afx/n/p/n+7vyAK6yfO5naaeLwNlGqzpKt7/z8RJlMyfO6xN96lOhud97j0muEwDUVRWjbrfUdwdJUhu3Ma/gKcBE1WBw6NvXNVgcfOr/Z06cxWpTGviNusmIDsbMG8A7cZP3/ovzFalMyfFON+yzaNX0FuzWJj+kMSDiXOnMVqUzC9K0ipHvP4Rku1fQZ6ssmtolSG7B4jgN85TPF37c3n9IYj+NsmnTmK1KYOPEpni8DYi5rrMNlJYDLsJCxGgp06cxWAw2h7z+pvce3ZWjaHvXpY3wcxKkN2BzYybtvU07/NPG8onFcTMysCpWqtSmZPinG9W01MLGw4ZHoMvCszP2xd1olSG7B4k0VxDJ4tulaNoe8/pbNk+d1olSG6pkTuMLLTeo+oqitIqq3vlDSuBv5pirsXHd7KEt8tVw/AE+8BtElZ21+gN/NMVdi48Vv/N9Jupjsb/A2Vsf0iSH1u4dOYrUpmT4pxvKHVvNPuFknjrkgkDnbgcWpTMnzutEl/szP4nNKt8mPl7WPxauQxyP53WiVIbsHYo7/NPF4Gypia2iTw7h05itSmZPoJn2YdjD+nNNdHK4G/mmKuxceK4A38gAA/vBTkPS0VnZ6W3X4FClYfgvU4dos3OHLEcdfytGNf1TtCwRuE0/QM5d/lBAWBP/ELnxTCi1yATZlyHB5OEvF3PcPlHMMzpJ0pramfmaTpod9PJ40huSCN91kBZ3PcEIEU1z4Ak/8AIejxBci3tkXb6onaqdn2PKQxs7AULyQLVlPphhmf5rk8MqtI4ZXYmyIz8zsK2zaB+QO7C0MVqhqQH1AOnCyYSyE5ZwmXUZBfUSTjz4SG6FOsIu/2mA8D41iEMv0K5i08DESTlN7DP+L0XyARxNKrJFu0ABsBIFFEFcQeczlG9eKV9iQkP+6otCiEvV0z3+sqa2YOwbnq5uOfX1JIxCo0n5VIsOpyNc/KVdenEJcmAAAQTguZOo6ZC3MgJ/jQDb+b8hLNVz4cPF0VOxrqWKVbPs48vffn34GA35i8GNYqYKqPkWYnHKAAE3NuMdgL1fr86LYWHAcgrNGCb7KAHpd9IuaRzHm6GGWgiMh0jF51Kw3Jppnspq+8rrk2cpvQAAAE0k4aUA1tfN3qDn0K40E2xpSx7A09G36r1Nfd2EEEBqi6M0bWPkEjkGQJlYJdKhF+0Ry0JB6NLQ+ZAABI+pXbnuyYcJuwTh7QSyhIjEahUnVjN784ZPmEFlNyw5mq3j3V4yrZXGqRhXFmoWe5oSoeawAIAAGeVkG2nQ9hnbEoblMQUrlnXoepk6ZUWibUX1/AAx/BJZIvUuNo0ndk+NGaMSS9xIV4UHfJapMFelYgAAD3sEBf+KxJlm043bSiGEh8JCFgYkyCef8RawsAhc0UE5tcyEeiKKuQfSVsqT0EXcqScCjU/t6IAABqwL8kmJNX6dt9LRhD0yb10O4bwfkPKb3nU51EHHkDQ5B9s5BGlOrh4Qe9xrFp071S1ESUAAAt6ee5mXXOvYrhh5QIuxL8m6SRJR3jJ/uc8meL6OQ7BlFzKtj0ENhvHihJogbdplRyMAAAAATdsi9wk6q2wxqkkvc9HLzbgA/Quo5XH7bQ1NVJajI3dQtJcOdNJEAYcM4AAAA+B0deMudRGIbrMBk3tAYK0rCPIM0ja+1GDzSeNwiIj3/AMAK9caqSAuaI1iPifJAAAB7DH3v72GpVdt6wGgTEFz25hGv8eBqz+DfA7jEYLmJ+jIx3AKSVnASvDWni8CNyLwstSAAAAABMOuMEjIy0D3Skvt1b86o2P6RXY7OR4C98FrUT1duv+8OAHONXEIsUAAAAAPjgdRfd5MIs06heB2u3dRe8k7Auj3QjGwAWtWq0SAVszENLCFWQAAAAAOq/IHhXENuqsdQR6dacrmk4jCmnb4RF+jgqDda1LbtgK3yitRl76gAAAABmN8M3n6GHdrKfU1005m6QH36OkKJKchUZhyye5qq12DAkwAAAAAAAAAA" width="960" height="540">
-    </video>
-  </section>
-
-  <section class="review" aria-labelledby="review-t">
-    <h2 id="review-t">ريفيو مستخدم</h2>
-    <div class="facade" id="facade" data-src="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJ1dGYtOCI+Cjx0aXRsZT7Zhdi02LrZkdmEINix2YrZgdmK2Ygg2KfZhNiz2YXYp9i52Kk8L3RpdGxlPgo8c3R5bGU+CiAgYm9keSB7IG1hcmdpbjogMDsgZGlzcGxheTogZ3JpZDsgcGxhY2UtaXRlbXM6IGNlbnRlcjsgaGVpZ2h0OiAxMDB2aDsgYmFja2dyb3VuZDogIzAwMDsgY29sb3I6ICNmZmY7IGZvbnQtZmFtaWx5OiBzeXN0ZW0tdWksIHNhbnMtc2VyaWY7IH0KPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KPCEtLSBzdGFuZC1pbiBmb3IgdGhlIHZpZGVvIHNpdGUncyBwbGF5ZXIgcGFnZSAoaW4gYSByZWFsIHNpdGU6IHRoZSBwcm92aWRlcidzIC9lbWJlZC8gbGluaykgLS0+CjxwPtmH2YbYpyDZhdi02LrZkdmEINmF2YjZgti5INin2YTZgdmK2K/ZitmIPC9wPgo8L2JvZHk+CjwvaHRtbD4=">
-      <img src="data:image/webp;base64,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" alt="" width="640" height="360" loading="lazy">
-      <button class="facade__play" type="button">▶ شغّل الريفيو</button>
-    </div>
+  <section class="ask" id="ask" aria-labelledby="ask-t">
+    <h2 id="ask-t">قبل ما تشتري</h2>
+    <details open><summary>بتشتغل بالكابل لو البطارية خلصت؟</summary><p>أيوه، بس من غير إلغاء الضوضاء.</p></details>
+    <details><summary>ينفع أوصّلها بجهازين؟</summary><p>موبايل ولابتوب مع بعض، والمكالمة بتاخد الأولوية.</p></details>
+    <details><summary>لو المخدة اتقطعت؟</summary><p>الجوز بـ ١٨٠ جنيه، وبيتركّب في نص دقيقة.</p></details>
   </section>
 </main>
-<script>
-// 1. gallery: a button swaps the big picture. Inside <picture> the browser picks a <source> first,
-//    so changing img.src alone would change nothing on a browser that supports AVIF: every source changes together
-const img = document.getElementById("main-img");
-const avif = document.getElementById("src-avif");
-const webp = document.getElementById("src-webp");
-const buttons = document.querySelectorAll(".thumbs button");
-buttons.forEach(btn => btn.addEventListener("click", () => {
-  const name = btn.dataset.name;
-  avif.srcset = "img/hp-" + name + ".avif";
-  webp.srcset = "img/hp-" + name + ".webp";
-  img.src = "img/hp-" + name + ".jpg";
-  img.alt = btn.dataset.alt;
-  buttons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-}));
 
-// 2. review facade: the player loads only after the click
-const facade = document.getElementById("facade");
-facade.querySelector(".facade__play").addEventListener("click", () => {
-  const frame = document.createElement("iframe");
-  frame.src = facade.dataset.src;
-  frame.title = "ريفيو سماعة صدى";
-  frame.allow = "autoplay; fullscreen";
-  facade.replaceChildren(frame);
-  frame.focus();
-});
+<footer class="end"><p>صدى منتج متخيل، والسماعة مرسومة بإيدنا.</p></footer>
+<script>
+// preview only: there are no image files beside this page, so the big picture takes the small one's drawing
+document.querySelectorAll(".thumbs button").forEach(b => b.addEventListener("click", () => setTimeout(() => { document.getElementById("main-img").src = b.querySelector("img").src; })));
 </script>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** على الكمبيوتر صورة سماعة كبيرة وتحتها ٤ صور صغيرة، والضغط على أي واحدة بيغيّر الكبيرة. جنبها صندوق أبيض فيه «سماعة صدى»، ودايرة تقييم صفرا مليانة ٩٢٪، والسعر، و ٤ مميزات بأيقونات زرقا، وزرار «ضيف للسلة». الصندوق ده بيفضل ظاهر وانت بتنزل. تحت: فيديو بترجمة عربي، وريفيو بزرار تشغيل.
+**هتشوف إيه:** ستوديو رمادي، والسماعة في النص وحواليها دواير صوت برتقاني، وجنبها «صدى» بخط ضخم والسعر. اضغط على «رملي» أو «برتقاني» أو «زيتوني» والصورة والخلفية بيتغيّروا. انزل: صندوق السعر ماشي معاك لحد آخر الريفيو. وبعده شريط أسود فيه دوشة الشارع بتقف عند السماعة وتبقى خط مستقيم.
 
-**الـ layout:** على الموبايل كله تحت بعض. على 64rem وأكبر grid بعمودين و [[grid-template-areas]]: الصور والفيديو والريفيو على جنب، والشرا على الجنب التاني في الـ ٣ صفوف. و [[.buy { position: sticky; top: 1rem; align-self: start }]] (من غير [[align-self: start]] الصندوق بيتمط لطول الـ ٣ صفوف ومبيلزقش، زي درس «sticky و fixed»).
+**الـ layout:** على الموبايل كله تحت بعض. ومن 64rem شبكة عمودين بأسامي: المعرض والفيديو والريفيو فوق بعض، و [[buy]] مكتوبة في التلات صفوف. و [[position: sticky; top: 1rem]] بتخليه يقف. و [[align-self: start]] شرط: من غيرها الصندوق بيتمط بطول التلات صفوف، فميبقاش عنده مسافة يمشي فيها.
 
-**المعرض والفخ اللي في [[<picture>]]:** الـ JS بيغيّر الـ [[srcset]] بتاع الـ ٢ [[<source>]] **و** [[src]] بتاع الـ [[<img>]]. ليه مش [[img.src]] بس؟ اتقاس: غيّرت [[img.src]] لوحده لصورة تانية، و [[currentSrc]] فضل [[hp-front.avif]]. المتصفح بياخد الـ [[<source>]] الأول اللي يناسبه، والـ [[src]] بتاع الـ img مبيتقريش أصلًا طول ما فيه source مناسب.
+**فخ [[<picture>]]:** لو غيّرت [[img.src]] بس، مفيش حاجة هتحصل. اتقاس: [[currentSrc]] فضل [[hp-front.avif]]. المتصفح بياخد أول [[<source>]] يناسبه، ومبيبصش على [[src]] طول ما لقى واحد. عشان كده الكود بيغيّر الـ [[srcset]] في الاتنين ومعاهم [[src]].
 
-**من غير JavaScript:** الصورة الأولى في الـ HTML زي ما هي، فالمعرض بيبان بأول صورة (اتقاس بـ Playwright والـ JS مقفول). الأزرار مش بتعمل حاجة بس الصفحة سليمة.
+**الصور الصغيرة أزرار مش لينكات:** بتغيّر حاجة في نفس الصفحة. و [[aria-pressed]] بيقول أنهي واحدة ظاهرة. والصورة جواها [[alt=""]] لأن كلمة «رملي» اللي جنبها هي الاسم.
 
-**الصور الصغيرة:** أزرار ([[<button>]] بـ [[aria-pressed]]) مش لينكات، لأنها بتغيّر حاجة في نفس الصفحة. والصورة جوه الزرار [[alt=""]] لأن الكلام اللي جنبها («رملي») هو اسم الزرار.
+**دايرة التقييم:** [[pathLength="100"]] معناها «اعتبر طول الدايرة 100»، فـ [[stroke-dasharray: 92 100]] بترسم 92 وتسيب الباقي فاضي. و 4.6 من 5 هي 92%. من غيره هتحسب المحيط بإيدك: 2 × π × 15.5 = 97.4. و [[rotate: -90deg]] عشان يبدأ من فوق.
 
-**دايرة التقييم:** [[pathLength="100"]] بيقول للمتصفح «اعتبر طول الدايرة 100»، فـ [[stroke-dasharray: var(--value) 100]] يعني «ارسم 92 وسيب 100». من غيره كان لازم تحسب محيط الدايرة (2 × π × 15.5 = 97.4). و [[rotate: -90deg]] عشان الخط يبدأ من فوق. والدايرة [[role="img"]] واسمها «التقييم ٤٫٦ من ٥».
+**نفس الـ sprite بلونين:** أيقونات المميزات برتقاني غامق، والشنطة اللي في الزرار بيضا من [[.add .icon { color: inherit }]]. الرسمة واحدة و [[currentColor]] هو اللي بيفرق. والبرتقاني الفاتح [[#ff4b1f]] للمساحات بس، لأنه على الرمادي تباينه ضعيف للأيقونات الرفيعة.
 
-**الترجمة:** [[<track>]] واحد عربي [[kind="captions"]] (نفس لغة الكلام) و [[default]]، وواحد إنجليزي [[kind="subtitles"]] (ترجمة). الاتنين بيظهروا في قايمة الـ CC في مشغّل المتصفح. أول نسخة كان العربي [[subtitles]] و axe قال [[video-caption]] «محتاج مراجعة»، لأنه بيدوّر على [[captions]].
+**الترجمة:** العربي [[kind="captions"]] ومعاه [[default]]، والإنجليزي [[kind="subtitles"]]. والاتنين بيظهروا في قايمة الفيديو. و [[captions]] مش شكليات: فاحص axe بيدوّر عليها بالاسم في أي فيديو.
 
-**الأداء:** الصورة الكبيرة [[fetchpriority="high"]] ومش lazy (هي الـ LCP)، والـ thumbnails والريفيو lazy، والفيديو [[preload="metadata"]] (مبيحمّلش الفيديو كله لحد ما حد يشغّله)، وكل صورة ليها [[width]] و [[height]].
+**الأداء:** الصورة الكبيرة هي الـ LCP، فعليها [[fetchpriority="high"]] ومش [[lazy]]. والفيديو [[preload="metadata"]] فمبيحمّلش كله إلا لما حد يشغّله. وأول ما الصفحة تفتح بيتحمّل ملف واحد من الأربع صور الكبار: [[hp-front.avif]]، وهو 25KB. نفس الصورة JPEG بـ 85KB.
 
-~~~text Lighthouse 13.6.0، موبايل (simulated throttling)
-CHROME_PATH="/c/Program Files/Google/Chrome/Application/chrome.exe" npx lighthouse@13.6.0 http://127.0.0.1:8765/headphone-page/index.html --chrome-flags="--headless=new" --only-categories=performance,accessibility --output=json --output-path=lh1.json
+**من غير JavaScript:** أول صورة مكتوبة في الـ HTML، فبتبان عادي، والسعر والمواصفات زي ما هم. الأزرار بس مبتعملش حاجة.
 
-Performance 100   Accessibility 100
-largest-contentful-paint   1.2 s     (عنصر الـ LCP: <img id="main-img">)
-cumulative-layout-shift    0
-first-contentful-paint     0.8 s
-total-blocking-time        50 ms
-الـ insights اللي تحت 0.9: cache و document-latency و render-blocking: كلهم من السيرفر المحلي (python http.server مبيبعتش cache headers ولا ضغط)، مش من الصفحة
-~~~
+| القياس | الرقم |
+|---|---|
+| Lighthouse 13.6.0 موبايل: Performance و Accessibility | 100 و 100 |
+| LCP | 1.8 ثانية |
+| CLS | 0 |
+| زرار «برتقاني» | [[hp-side.avif]] والـ alt اتغيّر |
+| أعلى صندوق السعر بعد scroll 700 | 16px |
+| عرض الصفحة على 360 | 360، والصندوق [[static]] |
+| عدد الـ iframe قبل الضغط | 0 |
 
-~~~text Playwright (Chrome 157)
-start: hp-front.avif | fetchpriority: high
-img.src only -> currentSrc: hp-front.avif          ← الفخ
-button «من الجنب» -> currentSrc: hp-side.avif | alt: سماعة صدى الزرقا من الجنب | pressed: front=false sand=false side=true fold=false
-Enter on «متطبّقة» -> hp-fold.avif
-text tracks: ar:showing en:disabled
-after switching to English: ar:disabled en:showing
-buy box top after scrolling 900: 16
-ring dash: 92px, 100px
-iframes before click: 0
-360: scrollWidth = 360 | buy position = static
-JS off: main picture = hp-front.avif | natural width = 1200
-axe (360 و 1280): 0 violations (كان video-caption «محتاج مراجعة» قبل captions)   CSS validator: No Error Found
-الـ validator: رسالتين على pathLength في <circle> (الـ validator لسه بيقرا SVG 1.1؛ pathLength على circle في SVG 2 و Chrome بيطبقه: الدايرة اتقاست 92px من 100)
-~~~` },
-        { lvl: 'فكرة', dir: "dash-mockup", t: R`mockup لوحة تحكم من غير ولا صورة`, what: R`اعمل «لقطة شاشة» لتطبيق متخيل جوه الهيرو بـ HTML و SVG بس: نافذة متصفح (٣ نقط وشريط عنوان)، و sidebar، وكروت أرقام، ورسم بياني [[<polyline>]]، و [[dir="ltr"]] على الأرقام. حاد على أي شاشة وبيتبدّل مع الثيم.`, done: R`الـ mockup مفيهوش ولا [[<img>]]، وبيتكبر من 360 لـ 1920 من غير ما يبوظ، وألوانه من CSS variables فلما تغيّر متغير بيتغيّر، وقارئ الشاشة بيقرا اسم واحد ليه ([[role="img"]] و [[aria-label]]).`, ext: R`حرّك الأرقام بـ count-up لما يظهر، وارسم الخط بـ [[stroke-dashoffset]]، واعمل نسخة dark، وقارن حجمها بلقطة PNG لنفس الشكل.`, sol: R`المثال اللي عملته: هيرو لتطبيق مصاريف بيت متخيل اسمه «رصيد»، وجنبه «لقطة» للتطبيق كلها HTML و SVG.
+الأرقام من سيرفر على نفس الجهاز، والموقع الحقيقي هيبقى أبطأ. والـ HTML validator بيعترض على [[pathLength]] في [[<circle>]]، وهي موجودة في SVG 2 و Chrome بيطبّقها.` },
+        { lvl: "فكرة",
+          dir: "dash-mockup",
+          t: R`mockup لوحة تحكم من غير ولا صورة`,
+          site: 1,
+          pic: "dash-mockup",
+          what: R`اعمل «لقطة شاشة» لتطبيق متخيل، وحطها في هيرو صفحته، بـ HTML و SVG بس: نافذة متصفح (٣ نقط وشريط عنوان)، وقايمة جانبية، وكروت أرقام، ورسم بياني [[<polyline>]]، و [[dir="ltr"]] على الأرقام. تفضل حادة على أي شاشة وتتبدّل مع الثيم. الفولدر الجاهز صفحة تطبيق اسمه «رصيد» ومكان اللقطة فاضي: استعمله، أو غيّر الاسم والفكرة لتطبيقك.`,
+          tree: R`dash-mockup/ | فولدر الموقع
+  index.html | صفحة التطبيق. وانت بتكتب اللقطة بس
+  css/ | ملفات الشكل
+    theme.css | ألوان الصفحة في الوضعين. جاهز، وعدّله لو التطبيق بتاعك مختلف
+    shot.css | اللقطة كلها. انت اللي بتعمله | ألوانها في أول سطرين، فتاخدها لتطبيق تاني وتغيّر رقمين
+  images/ | مفيهوش غير اللوجو | اللقطة نفسها مش صورة، وده المقصود
+    logo.svg | لوجو رصيد`,
+          ready: R`الفولدر فيه صفحة «رصيد» ومكان اللقطة فاضي. دي الملفات لو عايز تقراها:
 
 ~~~html index.html
 <!doctype html>
@@ -1747,222 +3886,237 @@ axe (360 و 1280): 0 violations (كان video-caption «محتاج مراجعة�
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رصيد: تطبيق مصاريف البيت</title>
-<link rel="stylesheet" href="style.css">
+<title>رصيد: مصاريف البيت في شاشة واحدة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/shot.css">
 </head>
 <body>
-<main class="hero">
-  <div class="hero__text">
-    <h1>اعرف فلوسك راحت فين</h1>
-    <p>«رصيد» بيجمع مصاريف البيت في مكان واحد، ويقولك كل شهر صرفت كام في إيه.</p>
-    <a class="btn" href="#start">جرّبه ببلاش</a>
-  </div>
+<header class="top"><a class="brand" href="#hero"><img src="images/logo.svg" alt="" width="64" height="64">رصيد</a><a href="#how">بيشتغل إزاي</a></header>
 
-  <!-- a picture of the app made of HTML and SVG: one name for screen readers, the inside is decoration -->
-  <div class="shot-wrap">
-    <div class="shot" role="img" aria-label="شكل التطبيق: ٣ كروت أرقام للشهر ورسم بياني المصاريف فيه بتزيد لحد آخر الشهر">
-      <div class="win">
-        <span class="win__dot"></span><span class="win__dot"></span><span class="win__dot"></span>
-        <span class="win__url" dir="ltr">app.raseed.example</span>
-      </div>
-      <div class="app">
-        <div class="app__side">
-          <span class="nav nav--on"></span><span class="nav"></span><span class="nav"></span><span class="nav"></span>
-        </div>
-        <div class="app__main">
-          <div class="kpis">
-            <div class="kpi"><span class="kpi__label">الشهر ده</span><span class="kpi__n" dir="ltr">8,420</span></div>
-            <div class="kpi"><span class="kpi__label">الأكل</span><span class="kpi__n" dir="ltr">3,150</span></div>
-            <div class="kpi"><span class="kpi__label">المواصلات</span><span class="kpi__n" dir="ltr">1,200</span></div>
-          </div>
-          <svg class="chart" viewBox="0 0 300 120" preserveAspectRatio="none">
-            <polyline class="chart__grid" points="0,30 300,30"/>
-            <polyline class="chart__grid" points="0,60 300,60"/>
-            <polyline class="chart__grid" points="0,90 300,90"/>
-            <polyline class="chart__line" points="0,95 40,80 80,85 120,55 160,62 200,35 240,48 300,20"/>
-          </svg>
-        </div>
-      </div>
+<main>
+<section class="hero" id="hero">
+  <div class="hero__text">
+    <h1>الفلوس راحت فين؟</h1>
+    <div>
+      <p>البيت كله بيكتب اللي صرفه في مكان واحد. وآخر الشهر الإجابة قدامكم من غير خناق.</p>
+      <a class="btn" href="#how">ابدأ بشهر واحد</a>
     </div>
   </div>
+
+  <!-- هنا الـ mockup بتاعك -->
+</section>
+
+<section class="how" id="how" aria-label="بيشتغل إزاي">
+  <p><b>٥ ثواني</b> تكتب فيهم المبلغ وتختار البند.</p>
+  <p><b>كل اللي في البيت</b> شايفين نفس الرقم في نفس اللحظة.</p>
+  <p><b>من غير حساب بنك</b> ومن غير ما نعرف رقم كارتك.</p>
+</section>
 </main>
 </body>
 </html>
 ~~~
 
-~~~css style.css
+~~~css css/theme.css
+/* رصيد: مشمشي وباذنجاني، وبيتبدّلوا مع ثيم الجهاز. جاهز، متلمسهوش */
 *, *::before, *::after { box-sizing: border-box; }
-:root {
-  color-scheme: light dark;
-  --page: #f8fafc;  --ink: #0f172a;  --muted: #475569;
-  --frame: #e2e8f0; --app: #ffffff;  --side: #eef2ff;  --card: #f1f5f9;
-  --brand: #4f46e5; --line: #4f46e5; --grid: #cbd5e1;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0b1120; --ink: #e2e8f0;  --muted: #94a3b8;
-    --frame: #1e293b; --app: #0f172a; --side: #1e1b4b;  --card: #1e293b;
-    --brand: #818cf8; --line: #a5b4fc; --grid: #334155;
-  }
-}
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: var(--page); color: var(--ink); }
+:root { color-scheme: light dark; --page: light-dark(#ffb48a, #2a142a); --ink: light-dark(#2f1630, #ffe4d3); --btn: light-dark(#3b1f3a, #ffb48a); --btn-ink: light-dark(#fff, #2f1630); }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.8 "Segoe UI", Tahoma, system-ui, sans-serif; }
+h1, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.top, .hero, .how { max-width: 74rem; margin-inline: auto; padding-inline: 1rem; }
+.top { display: flex; align-items: center; justify-content: space-between; padding-block: 0.8rem; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.4rem; font-weight: 900; text-decoration: none; }
+.brand img { width: 2.2rem; height: auto; }
+.hero__text { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; padding-block: 1.5rem 2rem; }
+h1 { font-size: clamp(2.6rem, 1.4rem + 6vw, 6rem); font-weight: 900; line-height: 1.2; }
+.hero__text > div { max-width: 20rem; }
+.hero__text p { font-size: 1.15rem; }
+.btn { display: inline-block; margin-block-start: 0.9rem; padding: 0.6rem 1.5rem; border-radius: 99px; background: var(--btn); color: var(--btn-ink); font-weight: 800; text-decoration: none; }
+.how { display: grid; gap: 1rem 2.5rem; padding-block: 3rem; }
+.how b { display: block; font-size: 1.4rem; }
+@media (min-width: 48rem) { .how { grid-template-columns: repeat(3, 1fr); } }
+~~~
 
-.hero { display: grid; gap: 2rem; align-items: center; max-width: 72rem; margin-inline: auto; padding: 2rem 1rem; }
-@media (min-width: 56rem) { .hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 2.5vw, 3rem); }
-.hero p { margin: 0 0 1.25rem; color: var(--muted); font-size: 1.1rem; }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
-@media (prefers-color-scheme: dark) { .btn { color: #0b1120; } }
-.btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+~~~svg images/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect x="0" y="0" width="64" height="64" fill="#3b1f3a" rx="32"/>
+<path d="M32 10a22 22 0 1 0 22 22H32z" fill="#ffb48a"/>
+<path d="M38 8a20 20 0 0 1 18 18H38z" fill="#fff"/>
+</svg>
+~~~`,
+          start: R`**١. نزّل الملفات الجاهزة وفكّها.** افتح «ملفات جاهزة» اللي فوق ونزّل [[dash-mockup.zip]]، وفكّه في المكان اللي بتحط فيه شغلك. لازم يطلعلك فولدر [[dash-mockup]] جواه الملفات اللي في الشجرة.
+
+**٢. اعمل ملفاتك.** من الترمنال:
+
+~~~powershell
+cd dash-mockup
+ni css/shot.css
+code .
+~~~
+
+~~~bash
+cd dash-mockup
+touch css/shot.css
+code .
+~~~
+
+**٣. ارسم اللقطة على ورقة الأول.** إيه أهم رقم في التطبيق؟ ده الكارت الكبير. وإيه السؤال اللي الناس بتفتحه عشانه؟ ده الرسم.
+
+**٤. الصندوق قبل اللي جواه.** اعمل [[container-type: inline-size]] على الغلاف، وكل مقاس بعد كده بـ [[cqi]]. ولو كتبت [[px]] أو [[rem]] في أي مكان جوه، هتعرف أول ما تصغّر الشاشة.
+
+**٥. بدّل ثيم الجهاز** وانت بتشتغل، وشوف اللقطة على 360 و 1200. وبعدها افتح الحل.`,
+          done: R`اللقطة مفيهاش ولا [[<img>]]، ونسبة عرضها لطولها واحدة على 360 و 1920. ولما تغيّر متغيّر لون واحد كل اللي بيستعمله بيتغيّر. وقارئ الشاشة بيقرا اسم واحد ليها ([[role="img"]] و [[aria-label]]).`,
+          ext: R`حرّك الأرقام بـ count-up لما تظهر، وارسم الخط بـ [[stroke-dashoffset]]، واعمل لقطة تانية للموبايل جنب الأولى.`,
+          sol: R`المثال اللي عملته لـ «رصيد»: تطبيق مصاريف بيت. وعشان يبقى بتاعك ابدأ من أول سطرين في [[shot.css]]: [[--accent]] و [[--paper]].
+
+~~~css css/shot.css
+/* change these two and the whole picture follows */
+.shot {
+  --accent: light-dark(#8a2f5d, #ffb48a);
+  --paper: light-dark(#fff, #3b1f3a);
+  /* the rest is mixed from them */
+  --ink: light-dark(#2f1630, #ffe9dc);
+  --soft: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  --line: color-mix(in srgb, var(--accent) 30%, var(--paper));
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--paper));
+}
 
 /* the picture: every size inside is cqi (1% of this box), so the whole thing scales like an image */
 .shot-wrap { container-type: inline-size; }
-.shot { border-radius: 2.5cqi; overflow: hidden; background: var(--frame); box-shadow: 0 3cqi 8cqi #0003; font-size: 2.6cqi; }
+.shot { overflow: hidden; border-radius: 1.6cqi; background: var(--line); color: var(--ink); box-shadow: 0 2cqi 6cqi #2f163055; font-size: 1.7cqi; line-height: 1.6; }
+.shot svg { fill: none; stroke: currentColor; }
 
-.win { display: flex; align-items: center; gap: 1.2cqi; padding: 1.8cqi 2.4cqi; }
-.win__dot { width: 2cqi; height: 2cqi; border-radius: 50%; background: #f87171; }
-.win__dot:nth-child(2) { background: #fbbf24; }
-.win__dot:nth-child(3) { background: #34d399; }
-.win__url { margin-inline-start: 2cqi; flex: 1; padding: 0.6cqi 2cqi; border-radius: 99cqi; background: var(--app); color: var(--muted); font-size: 2.2cqi; }
+.win { display: flex; align-items: center; gap: 0.8cqi; padding: 1.1cqi 1.6cqi; }
+.win__dot { width: 1.3cqi; height: 1.3cqi; border-radius: 50%; background: var(--accent); }
+.win__url { flex: 1; margin-inline-start: 1.5cqi; padding: 0.3cqi 1.6cqi; border-radius: 99cqi; background: var(--paper); color: var(--muted); font-size: 1.5cqi; }
 
-.app { display: grid; grid-template-columns: 14cqi 1fr; aspect-ratio: 16 / 9; background: var(--app); }
-.app__side { display: flex; flex-direction: column; gap: 2cqi; padding: 3cqi 2.4cqi; background: var(--side); }
-.nav { height: 2cqi; border-radius: 1cqi; background: var(--grid); }
-.nav--on { background: var(--brand); }
-.app__main { display: grid; grid-template-rows: auto 1fr; gap: 3cqi; padding: 3cqi; }
+.app { display: grid; grid-template-columns: 17cqi 1fr; aspect-ratio: 2 / 1; background: var(--paper); }
+.app__side { display: grid; align-content: start; gap: 0.8cqi; padding: 2cqi 1.4cqi; background: var(--soft); }
+.nav { display: flex; align-items: center; gap: 1cqi; padding: 0.6cqi 1cqi; border-radius: 0.8cqi; }
+.nav svg { width: 1.9cqi; stroke-width: 2; }
+.nav--on { background: var(--accent); color: var(--paper); font-weight: 700; }
 
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqi; }
-.kpi { display: grid; gap: 0.6cqi; padding: 2cqi; border-radius: 1.6cqi; background: var(--card); }
-.kpi__label { color: var(--muted); font-size: 2.1cqi; }
-.kpi__n { font-size: 4cqi; font-weight: 800; text-align: start; }
+.app__main { display: grid; grid-template: auto minmax(0, 1fr) / 1.7fr 1fr; gap: 1.6cqi; padding: 2cqi; }
+.kpis { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.6cqi; }
+.kpi { display: grid; padding: 1.2cqi 1.6cqi; border-radius: 1cqi; background: var(--soft); }
+.kpi b { font-size: 3.6cqi; line-height: 1.3; text-align: right; }
+.kpi--on { background: var(--accent); color: var(--paper); }
 
-.chart { width: 100%; height: 100%; }
-.chart polyline { fill: none; vector-effect: non-scaling-stroke; }
-.chart__grid { stroke: var(--grid); stroke-width: 1; }
-.chart__line { stroke: var(--line); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.panel { display: flex; flex-direction: column; gap: 0.9cqi; padding: 1.4cqi 1.6cqi; border: 0.15cqi solid var(--line); border-radius: 1cqi; }
+.panel__t { font-weight: 700; }
+.chart { flex: 1; width: 100%; min-height: 0; }
+.chart * { vector-effect: non-scaling-stroke; }
+.chart__grid { stroke: var(--line); }
+.chart__area { fill: var(--soft); stroke: none; }
+.chart__line { stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+
+/* a bar: the length is a background as wide as --w, starting from the right */
+.bar { display: flex; justify-content: space-between; padding-block-end: 0.7cqi; background: linear-gradient(var(--accent) 0 0) right bottom / var(--w) 0.6cqi no-repeat; font-size: 1.55cqi; }
 ~~~
 
-~~~view 560 520 الشكل النهائي
+~~~live 760 640 index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رصيد: تطبيق مصاريف البيت</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-:root {
-  color-scheme: light dark;
-  --page: #f8fafc;  --ink: #0f172a;  --muted: #475569;
-  --frame: #e2e8f0; --app: #ffffff;  --side: #eef2ff;  --card: #f1f5f9;
-  --brand: #4f46e5; --line: #4f46e5; --grid: #cbd5e1;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0b1120; --ink: #e2e8f0;  --muted: #94a3b8;
-    --frame: #1e293b; --app: #0f172a; --side: #1e1b4b;  --card: #1e293b;
-    --brand: #818cf8; --line: #a5b4fc; --grid: #334155;
-  }
-}
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: var(--page); color: var(--ink); }
-
-.hero { display: grid; gap: 2rem; align-items: center; max-width: 72rem; margin-inline: auto; padding: 2rem 1rem; }
-@media (min-width: 56rem) { .hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
-.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 1.2rem + 2.5vw, 3rem); }
-.hero p { margin: 0 0 1.25rem; color: var(--muted); font-size: 1.1rem; }
-.btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
-@media (prefers-color-scheme: dark) { .btn { color: #0b1120; } }
-.btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
-
-/* the picture: every size inside is cqi (1% of this box), so the whole thing scales like an image */
-.shot-wrap { container-type: inline-size; }
-.shot { border-radius: 2.5cqi; overflow: hidden; background: var(--frame); box-shadow: 0 3cqi 8cqi #0003; font-size: 2.6cqi; }
-
-.win { display: flex; align-items: center; gap: 1.2cqi; padding: 1.8cqi 2.4cqi; }
-.win__dot { width: 2cqi; height: 2cqi; border-radius: 50%; background: #f87171; }
-.win__dot:nth-child(2) { background: #fbbf24; }
-.win__dot:nth-child(3) { background: #34d399; }
-.win__url { margin-inline-start: 2cqi; flex: 1; padding: 0.6cqi 2cqi; border-radius: 99cqi; background: var(--app); color: var(--muted); font-size: 2.2cqi; }
-
-.app { display: grid; grid-template-columns: 14cqi 1fr; aspect-ratio: 16 / 9; background: var(--app); }
-.app__side { display: flex; flex-direction: column; gap: 2cqi; padding: 3cqi 2.4cqi; background: var(--side); }
-.nav { height: 2cqi; border-radius: 1cqi; background: var(--grid); }
-.nav--on { background: var(--brand); }
-.app__main { display: grid; grid-template-rows: auto 1fr; gap: 3cqi; padding: 3cqi; }
-
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqi; }
-.kpi { display: grid; gap: 0.6cqi; padding: 2cqi; border-radius: 1.6cqi; background: var(--card); }
-.kpi__label { color: var(--muted); font-size: 2.1cqi; }
-.kpi__n { font-size: 4cqi; font-weight: 800; text-align: start; }
-
-.chart { width: 100%; height: 100%; }
-.chart polyline { fill: none; vector-effect: non-scaling-stroke; }
-.chart__grid { stroke: var(--grid); stroke-width: 1; }
-.chart__line { stroke: var(--line); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-</style>
+<title>رصيد: مصاريف البيت في شاشة واحدة</title>
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/shot.css">
 </head>
 <body>
-<main class="hero">
+<header class="top"><a class="brand" href="#hero"><img src="images/logo.svg" alt="" width="64" height="64">رصيد</a><a href="#how">بيشتغل إزاي</a></header>
+
+<main>
+<section class="hero" id="hero">
   <div class="hero__text">
-    <h1>اعرف فلوسك راحت فين</h1>
-    <p>«رصيد» بيجمع مصاريف البيت في مكان واحد، ويقولك كل شهر صرفت كام في إيه.</p>
-    <a class="btn" href="#start">جرّبه ببلاش</a>
+    <h1>الفلوس راحت فين؟</h1>
+    <div>
+      <p>البيت كله بيكتب اللي صرفه في مكان واحد. وآخر الشهر الإجابة قدامكم من غير خناق.</p>
+      <a class="btn" href="#how">ابدأ بشهر واحد</a>
+    </div>
   </div>
 
-  <!-- a picture of the app made of HTML and SVG: one name for screen readers, the inside is decoration -->
+  <!-- a picture of the app made of HTML and SVG: one name for screen readers, the inside is only a drawing -->
   <div class="shot-wrap">
-    <div class="shot" role="img" aria-label="شكل التطبيق: ٣ كروت أرقام للشهر ورسم بياني المصاريف فيه بتزيد لحد آخر الشهر">
+    <div class="shot" role="img" aria-label="شاشة التطبيق: مصاريف الشهر ٨٤٢٠ جنيه، وخط بيطلع لحد آخر الشهر، والأكل أكبر بند">
       <div class="win">
         <span class="win__dot"></span><span class="win__dot"></span><span class="win__dot"></span>
         <span class="win__url" dir="ltr">app.raseed.example</span>
       </div>
       <div class="app">
         <div class="app__side">
-          <span class="nav nav--on"></span><span class="nav"></span><span class="nav"></span><span class="nav"></span>
+          <span class="nav nav--on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>الشهر</span>
+          <span class="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الحركات</span>
+          <span class="nav"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .1 0M12 8a4 4 0 1 0 .1 0"/></svg>الأهداف</span>
+          <span class="nav"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 .1 0M4 21c0-9 16-9 16 0"/></svg>البيت</span>
         </div>
         <div class="app__main">
           <div class="kpis">
-            <div class="kpi"><span class="kpi__label">الشهر ده</span><span class="kpi__n" dir="ltr">8,420</span></div>
-            <div class="kpi"><span class="kpi__label">الأكل</span><span class="kpi__n" dir="ltr">3,150</span></div>
-            <div class="kpi"><span class="kpi__label">المواصلات</span><span class="kpi__n" dir="ltr">1,200</span></div>
+            <div class="kpi kpi--on"><span>صرفنا الشهر ده</span><b dir="ltr">8,420</b></div>
+            <div class="kpi"><span>فاضل من الميزانية</span><b dir="ltr">1,580</b></div>
+            <div class="kpi"><span>على العمرة</span><b dir="ltr">62%</b></div>
           </div>
-          <svg class="chart" viewBox="0 0 300 120" preserveAspectRatio="none">
-            <polyline class="chart__grid" points="0,30 300,30"/>
-            <polyline class="chart__grid" points="0,60 300,60"/>
-            <polyline class="chart__grid" points="0,90 300,90"/>
-            <polyline class="chart__line" points="0,95 40,80 80,85 120,55 160,62 200,35 240,48 300,20"/>
-          </svg>
+          <div class="panel">
+            <span class="panel__t">المصاريف يوم بيوم</span>
+            <svg class="chart" viewBox="0 0 300 120" preserveAspectRatio="none">
+              <polyline class="chart__grid" points="0,30 300,30"/>
+              <polyline class="chart__grid" points="0,60 300,60"/>
+              <polyline class="chart__grid" points="0,90 300,90"/>
+              <polygon class="chart__area" points="0,120 0,95 40,80 80,85 120,55 160,62 200,35 240,48 300,20 300,120"/>
+              <polyline class="chart__line" points="0,95 40,80 80,85 120,55 160,62 200,35 240,48 300,20"/>
+            </svg>
+          </div>
+          <div class="panel">
+            <span class="panel__t">راحت فين</span>
+            <span class="bar" style="--w: 100%">أكل <b dir="ltr">3,150</b></span>
+            <span class="bar" style="--w: 83%">إيجار <b dir="ltr">2,600</b></span>
+            <span class="bar" style="--w: 38%">مواصلات <b dir="ltr">1,200</b></span>
+            <span class="bar" style="--w: 28%">نور ومية <b dir="ltr">870</b></span>
+            <span class="bar" style="--w: 19%">خروجات <b dir="ltr">600</b></span>
+          </div>
         </div>
       </div>
     </div>
   </div>
+</section>
+
+<section class="how" id="how" aria-label="بيشتغل إزاي">
+  <p><b>٥ ثواني</b> تكتب فيهم المبلغ وتختار البند.</p>
+  <p><b>كل اللي في البيت</b> شايفين نفس الرقم في نفس اللحظة.</p>
+  <p><b>من غير حساب بنك</b> ومن غير ما نعرف رقم كارتك.</p>
+</section>
 </main>
 </body>
 </html>
 ~~~
 
-**هتشوف إيه:** على يمين الهيرو «اعرف فلوسك راحت فين» وزرار. وعلى الشمال شباك متصفح صغير: ٣ نقط ملونة وشريط عنوان، وجواه تطبيق فيه عمود جانبي و ٣ كروت أرقام ورسم بياني خطي. لو جهازك على الوضع الغامق كله بيبقى غامق.
+**هتشوف إيه:** صفحة مشمشي وعليها سؤال كبير: «الفلوس راحت فين؟»، وتحته التطبيق كأنه متصوّر: قايمة على اليمين، و ٣ أرقام، وخط المصاريف، وترتيب البنود. ولو جهازك غامق الصفحة باذنجاني واللقطة معاها.
 
-**بيتكبّر زي صورة:** [[.shot-wrap { container-type: inline-size }]]، وكل مقاس جوه الـ mockup بـ [[cqi]] (1% من عرض الصندوق): الخط، والمسافات، والدواير. فلما الصندوق يكبر كل حاجة بتكبر بنفس النسبة. اتقاس: النسبة 1.561 على 360 و 1.565 على 1920، والرقم الكبير 13.1px و 23.9px.
+**بتكبر زي الصورة:** [[.shot-wrap { container-type: inline-size }]] بيخلي [[1cqi]] تساوي 1% من عرض الغلاف. وكل حاجة جوه، الخط والمسافات والدواير، بـ [[cqi]]. فالنسبة ثابتة:
 
-**الرسم البياني:** [[<polyline points="0,95 40,80 …">]] على [[viewBox="0 0 300 120"]] و [[preserveAspectRatio="none"]] (يتمط على قد مكانه). و [[vector-effect: non-scaling-stroke]] عشان الخط يفضل 3px حتى لو الرسمة اتمطت.
+| الشاشة | مقاس اللقطة | العرض ÷ الطول | الرقم الكبير |
+|---|---|---|---|
+| 360 | 328×181 | 1.812 | 11.8px |
+| 1200 | 1152×635.9 | 1.812 | 41.5px |
+| 1920 | 1152×635.9 | 1.812 | 41.5px |
 
-**الأرقام [[dir="ltr"]]:** «8,420» جوه صفحة عربي ممكن الفاصلة تتنقل. [[dir="ltr"]] على الرقم بيثبّته.
+على 360 أصغر كلام في اللقطة حوالي 5px، يعني مبيتقريش. وده مقبول لأنها **صورة** للتطبيق، ومعناها في الـ [[aria-label]] وفي الكلام اللي حواليها. لو في كلمة لازم تتقري، مكانها برّه اللقطة.
 
-**اسم واحد لقارئ الشاشة:** [[role="img"]] و [[aria-label]] على الـ mockup كله: قارئ الشاشة بيقول جملة واحدة بتوصف الصورة، ومش بيدخل جوه يقرا «8,420» و «الأكل» كأنهم كلام حقيقي في الصفحة.
+**لونين والباقي خلط:** [[--soft]] و [[--line]] معمولين بـ [[color-mix()]] من [[--accent]] و [[--paper]]. اتجربت: [[--accent: teal]] غيّرت الخط والزرار الشغال وخلفية القايمة مرة واحدة.
 
-**الثيم:** كل الألوان متغيرات على [[:root]]، و [[@media (prefers-color-scheme: dark)]] بيغيّرهم. [[color-scheme: light dark]] بيخلي المتصفح يلوّن الـ scrollbar والفورم بالثيم كمان.
+**الرسم البياني:** [[preserveAspectRatio="none"]] بيمط الرسمة على قد مكانها، و [[vector-effect: non-scaling-stroke]] بيخلي سُمك الخط 3px وميتمطش معاها. والمساحة اللي تحت الخط [[<polygon>]] بنفس النقط، ومعاهم ركنين تحت.
 
-**غلطة اتصلحت:** أول [[aria-label]] كان «المصاريف بتقل آخر الشهر»، والخط في الرسمة طالع. قارئ الشاشة كان هيقول عكس اللي مرسوم. الوصف لازم يتكتب من الرسمة نفسها.
+**أعمدة «راحت فين»:** كل سطر خلفيته gradient من لون واحد، وعرضه [[var(--w)]]. فالطول رقم في الـ HTML، والشكل كله في الـ CSS.
 
-~~~text الناتج (Playwright بـ Chrome 157)
-mockup 360  {"shotW":328,"shotH":210,"ratio":"1.561","kpiFont":"13.12px","imgs":0,"sw":360}
-mockup 1920 {"shotW":598,"shotH":382,"ratio":"1.565","kpiFont":"23.9363px","imgs":0,"sw":1920}
-mockup light rgb(255, 255, 255) / line rgb(79, 70, 229)
-mockup dark  rgb(15, 23, 42) / line rgb(165, 180, 252)
-axe (360 و 1280): 0 violations   الـ validator: مفيش رسايل
-CSS validator: 31 رسالة كلها container-type و cqi (الـ validator لسه مبيعرفهمش، وهما Baseline)
-~~~` },
+**الأرقام [[dir="ltr"]]:** عشان [[62%]] تتكتب والعلامة على اليمين، زي ما هي في التطبيقات اللي أرقامها إنجليزي.
+
+**اسم واحد:** [[role="img"]] بتقول لقارئ الشاشة «دي صورة»، فبيقرا الجملة ومبيدخلش يعدّ «8,420» و «أكل» كأنهم كلام في الصفحة. واكتب الجملة وانت باصص على الرسمة: لو الخط طالع والجملة بتقول «المصاريف بتقل»، اللي مش شايف هياخد معلومة غلط. وراجع الأرقام كمان: البنود الخمسة هنا مجموعهم 8,420.
+
+**قصاد لقطة PNG:** نفس الشكل صورة بعرض 1152 حوالي 37KB، و 95KB للشاشات اللي كثافتها 2، وبتحتاج نسخة تانية للوضع الغامق. والـ HTML بتاع اللقطة حوالي 2.5 ألف حرف، وحاد على أي كثافة، وبيتبدّل مع الثيم لوحده.` }
       ],
       items: [
         {
