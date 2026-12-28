@@ -108,10 +108,15 @@ const SITE_SHIM = '<!--site-ctx--><script>('+siteShim+')()<\/script>';
 const siteJs = code => code.replace(/(?<![\w$.'"`-])(?:window\.|document\.)?location\b(?!\s*[:'"-])/g, 'SITE_LOC').replace(/<\/script/g, '<\\/script');
 function sitePage(files, page){
   const uri = (from, u) => { const f = relPath(from, u); return /\.svg$/.test(f) && files[f] ? uri64(files[f], 'image/svg+xml') : u; };
+  const css = f => files[f].replace(/url\((["']?)([^"')]+)\1\)/g, (x, q, v) => 'url("'+uri(f, v)+'")');
+  // a <link id> can be pointed at another file by the project's script (link.href = 'css/modern.css'): its <style> answers the same way
+  const swap = (l, u) => { const id = (/\sid="([^"]*)"/.exec(l) || [])[1]; if (!id) return '';
+    const all = Object.fromEntries(Object.keys(files).filter(f => /\.css$/.test(f)).map(f => [f, css(f)]));
+    return '<script>(function(s,m,h){Object.defineProperty(s,"href",{get:function(){return h},set:function(v){var c=m[String(v).replace(/^(\\.\\.?\\/)+/,"")];h=String(v);if(c!==undefined)s.textContent=c}})})(document.getElementById('+JSON.stringify(id)+'),'+JSON.stringify(all).replace(/</g, '\\u003c')+','+JSON.stringify(u)+')<\/script>'; };
   const late = [];   // defer: runs after the page is read, in order, and every script sees the consts of the ones before it
   const html = files[page]
     .replace(/(<script\b(?![^>]*\ssrc=)(?![^>]*\stype="application)[^>]*>)([\s\S]*?)<\/script>/g, (l, a, code) => a+siteJs(code)+'<\/script>')
-    .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^":]+)"[^>]*>/g, (l, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<style'+(/\smedia="[^"]*"/.exec(l) || [''])[0]+'>'+files[f].replace(/url\((["']?)([^"')]+)\1\)/g, (x, q, v) => 'url("'+uri(f, v)+'")')+'</style>'; })
+    .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^":]+)"[^>]*>/g, (l, u) => { const f = relPath(page, u); return files[f] === undefined ? l : '<style'+(/\smedia="[^"]*"/.exec(l) || [''])[0]+(/\sid="[^"]*"/.exec(l) || [''])[0]+'>'+css(f)+'</style>'+swap(l, u); })
     .replace(/<script\b([^>]*)\ssrc="([^":]+)"([^>]*)><\/script>/g, (l, a, u) => { const f = relPath(page, u); if (files[f] === undefined) return l; const at = l.slice(0, l.indexOf('>')), mod = /type="module"/.test(at), s = '<script>'+(mod ? '{' : '')+siteJs(files[f])+(mod ? '\n}' : '\n')+'<\/script>'; if (mod || /\s(?:defer|async)\b/.test(at)){ late.push(s); return ''; } return s; })
     .replace(/(\s(?:src|href)=")([^":#]+\.svg)"/g, (x, a, u) => a+uri(page, u)+'"')
     .replace(/(\ssrcset=")([^"]+)"/g, (x, a, set) => a+set.split(/,\s+/).map(c => c.trim().replace(/^\S+/, u => uri(page, u))).join(', ')+'"');
