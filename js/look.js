@@ -56,8 +56,9 @@ function xDoneAll(){
   Object.keys(n).forEach(k => { if (TAB_META[k]) n[k] = Math.min(n[k], TAB_META[k].n); else delete n[k]; });
   return n;
 }
-/* the reader's picture or first letter once they signed in */
-const xFace = () => { const u = sbS && sbS.user; return !u ? xIcon('user', 22) : u.pic ? '<img src="'+esc(u.pic)+'" alt="" referrerpolicy="no-referrer" width="44" height="44">' : '<b>'+esc((u.name || u.email || '؟').trim()[0].toUpperCase())+'</b>'; };
+/* the reader's picture or first letter once they signed in; before that the word «ادخل», so the way in is easy to see */
+const xFace = () => { const u = sbS && sbS.user; return !u ? (sbUsable() ? '<span class="x-in">ادخل</span>' : xIcon('user', 22)) : u.pic ? '<img src="'+esc(u.pic)+'" alt="" referrerpolicy="no-referrer" width="44" height="44">' : '<b>'+esc((u.name || u.email || '؟').trim()[0].toUpperCase())+'</b>'; };
+const xFaceL = () => (!sbS && sbUsable() ? 'ادخل: ' : '')+xW('مذاكرتك وتقدّمك', 'دراستك وتقدّمك');
 const xBar = (d, n) => '<span class="x-bar" role="img" aria-label="'+d+' من '+n+' درس"><i style="width:'+(d ? Math.max(1.5, d / n * 100) : 0)+'%"></i></span>';
 const xGl = (k, c = '') => '<svg class="x-gl '+c+'" viewBox="0 0 24 24" aria-hidden="true">'+LOOK.gl[k]+'</svg>';
 const xMark = (k, s = 44) => '<span class="x-mrk" data-c="'+k+'" style="--ms:'+s+'px" aria-hidden="true">'+xGl(k)+'</span>';
@@ -118,10 +119,10 @@ function xTop(){
     '<form class="x-srch" role="search"><span class="x-si">'+xIcon('search')+'</span><input type="search" id="x-q" value="'+esc(q)+'" placeholder="'+xW('دوّر على كورس أو وحدة أو درس', 'ابحث عن دورة أو وحدة أو درس')+'" aria-label="'+xW('دوّر في الكورسات والدروس', 'ابحث في الدورات والدروس')+'" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="x-sug"><div id="x-sug" role="listbox" hidden></div></form>'+
     '<button class="x-tprog" type="button" aria-expanded="false" aria-controls="x-me">'+xRing(34)+'<span class="x-tt"><b>'+xToday()+' من '+LP_GOAL+'</b><small>'+xW('نقط النهارده', 'نقاط اليوم')+'</small></span></button>'+
     '<button class="x-ib x-th" type="button"></button>'+
-    '<button class="x-avatar" type="button" aria-label="'+xW('مذاكرتك وتقدّمك', 'دراستك وتقدّمك')+'" aria-expanded="false" aria-controls="x-me">'+xFace()+'</button></header>'+
+    '<button class="x-avatar" type="button" aria-label="'+xFaceL()+'" aria-expanded="false" aria-controls="x-me">'+xFace()+'</button></header>'+
     '<div id="x-mega" hidden></div><div id="x-me" hidden><div id="x-meb"></div></div><div class="x-scrim" hidden></div>';
   // js/sync.js fills this box when accounts are on; it lives in the panel instead of the old header
-  xById('x-me').append(xAcct);
+  xById('x-me')[sbS ? 'append' : 'prepend'](xAcct);   // signed out, the way in comes first
   xThemeIcon();
 }
 let xMp = 0, xMc = 'css', xSel = -1;

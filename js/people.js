@@ -3,7 +3,7 @@
    small functions; who may read what is decided there, in Postgres: this file only hides what a visitor has no use for.
    A visitor is a random number kept in their browser. Browsers that ask not to be tracked are not counted, and neither is the owner. */
 const PPL = {
-  on: false,   // turned on once supabase/admin.sql has run on the project; «?login=1» turns it on before that, for testing
+  on: true,   // supabase/admin.sql ran on the project on 27 Dec 2026
 };
 const pplOn = () => /^https?:$/.test(location.protocol) && (PPL.on || new URLSearchParams(location.search).has('login') || SB_LS.get('sb:try') === '1');
 const pplOwner = () => SB_LS.get('ppl:me') === '1';
@@ -137,7 +137,7 @@ function pplMe(){
     '<section class="x-sec"><div class="x-shd"><h2>أيامك</h2>'+(best > 1 ? '<p class="p-sub">أطول مدة ورا بعض: '+xPl(best, 'يوم', 'يومين', 'أيام', 'يوم')+'</p>' : '')+'</div>'+pplHeat()+'</section>'+
     '<section class="x-sec"><div class="x-shd"><h2>كورساتك</h2></div>'+(ks.length ? '<div class="p-crs">'+ks.map(k => '<a href="#'+k+'" class="x-cont" data-c="'+k+'">'+xMark(k, 52)+'<span class="x-ctx"><b>'+esc(tabName(k))+'</b><small>'+D[k]+' من '+xLes(TAB_META[k].n)+'، '+Math.floor(D[k] / TAB_META[k].n * 100)+'٪</small>'+xBar(D[k], TAB_META[k].n)+'</span>'+xIcon('left')+'</a>').join('')+'</div>' : '<p>لسه مفيش. <a class="x-lk" href="#home">شوف الكورسات</a></p>')+'</section>'+
     '<section class="x-sec"><div class="x-shd"><h2>إنجازاتك</h2><p class="p-sub">'+got+' من '+M.length+'</p></div><ul class="p-med">'+M.map(([t, v, max, ic]) => '<li class="'+(v >= max ? 'got' : '')+'" data-c="'+ic+'"><span class="p-mi">'+xGl(ic)+'</span><b>'+t+'</b><small>'+(v >= max ? 'اتحقق' : v+' من '+max)+'</small></li>').join('')+'</ul></section>'+
-    (pplOn() ? '<section class="x-sec p-end"><button type="button" class="x-lk" data-pmsg="idea">ابعت اقتراح أو مشكلة</button>'+(pplOwner() ? '<a class="x-lk" href="#admin">صفحة الأدمن</a>' : '')+'<button type="button" class="x-lk p-del" data-pforget>امسح بياناتي من السيرفر</button></section>' : '');
+    (pplOn() ? '<section class="x-sec p-end"><button type="button" class="x-lk" data-pmsg="idea">ابعت اقتراح أو مشكلة</button>'+(pplOwner() ? '<a class="x-lk" href="#admin">صفحة الأدمن</a>' : '')+'<button type="button" class="x-lk p-del" data-pforget>امسح بياناتي من السيرفر</button><a class="x-lk" href="privacy.html">الخصوصية</a></section>' : '');
 }
 async function pplForget(){
   const acc = !!sbS;
