@@ -17844,6 +17844,11 @@
   "date": "2026-11-05",
   "on": "docker ubuntu:24.04 and node:22-slim, pwsh 7.6 and PowerShell 5.1"
  },
+ "react|Activity": {
+  "hash": "e4e4a9d5d696",
+  "date": "2026-12-28",
+  "on": "Chrome 159, React 19.3.1, Windows"
+ },
  "react|DOM refs": {
   "hash": "7a9430a8f804",
   "date": "2026-12-25",
@@ -17933,6 +17938,11 @@
   "hash": "7e4330386bbf",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|Suspense boundaries": {
+  "hash": "9c2a11de7abb",
+  "date": "2026-12-28",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|TanStack Table": {
   "hash": "2956a0e913b9",
@@ -18150,9 +18160,9 @@
   "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|lazy و Suspense": {
-  "hash": "fafdefe7f270",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "090c3a753738",
+  "date": "2026-12-28",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|lifting state up": {
   "hash": "d35d2ea177b7",
@@ -18293,6 +18303,11 @@
   "hash": "314b7bd59cdd",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|use(Promise)": {
+  "hash": "26460209bda1",
+  "date": "2026-12-28",
+  "on": "Chrome 159, React 19.3.1, Windows"
  },
  "react|useActionState": {
   "hash": "26b1c2221629",
